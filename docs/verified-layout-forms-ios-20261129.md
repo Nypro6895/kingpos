@@ -34,3 +34,11 @@ An immediate test-only DOM snapshot during React's derived-state commit initiall
 ## Publication boundary
 
 Local tests are not upload, Apple acceptance, TestFlight availability or physical-device acceptance. The existing workflow chooses a build greater than Apple's current maximum and keeps marketing version 1.0.1. Record actual archive version/build/commit, Apple processing and existing-group availability after upload. Do not invite testers or claim App Store publication.
+
+## Shared History ownership guard
+
+Actual hosted Back verification found a dormant fallback reader could reseed old props under a destination cache key. The shared frame now disconnects unused fallback children while authorized local panels own the view, preserving checkout, local panel state, read guards and all native viewport helpers. An additional regression runs the real Booking live wrapper and shared cache in both engines. This extends the earlier navigation-only fixture; it does not change cache policy or any financial query implementation.
+
+Workflow 46316504467 for the first source revision was intentionally canceled after that finding. Its simulator/archive step was canceled and its Sign/upload step was skipped; it did not upload a binary. The corrected source is frozen and dispatched as a new revision.
+
+The final POS suite passes 4/4, including a preexisting mislabeled secondary snapshot and a valid newer same-day update. Booking rejects foreign-day snapshots and timestamps/restores; Reports rejects a foreign salon/viewer/date/range while retaining manual same-context updates. Cache policy, permission gates and financial calculations remain unchanged. The native baseline stays the actual uploaded build 106; the canceled workflow is not treated as an uploaded baseline.

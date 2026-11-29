@@ -162,7 +162,12 @@ export function OwnerLiveReports(initial:Props){
  const retained=useExperienceResource({scope:scope??'unavailable',key:snapshotKey,initialData:initial,
    initialUpdatedAt:initial.snapshotAt??mountedAt,tags:['report'],freshForMs:30000,retainForMs:30*60000,
    enabled:false,fetcher:async()=>({data:initial})});
- const data=oversize?.base===initial?oversize.data:retained.data??initial;
+ const cachedData=oversize?.base===initial?oversize.data:retained.data??initial;
+ // Keep manual same-context updates, but never borrow a different date/range
+ // from the secondary cache when a parent managed read owns this panel.
+ const retainedContextMatches=!initial.managedRead||(cachedData.salonId===initial.salonId&&cachedData.viewerId===initial.viewerId&&cachedData.report.reportDate===initial.report.reportDate&&
+   (['preset','startDate','endDate'] as const).every(key=>cachedData.reportOverview.range[key]===initial.reportOverview.range[key]));
+ const data=retainedContextMatches?cachedData:initial;
  const latest=useRef(data);
  useLayoutEffect(()=>{latest.current=data;},[data]);
  const generation=useRef(0);

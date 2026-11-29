@@ -1,0 +1,28 @@
+{
+  "dependencies": [],
+  "files": [
+    "app/pos/owner-workspace-frame.tsx",
+    "tests/owner-pos-managed-history-ui.test.mjs"
+  ],
+  "changeId": "verified-layout-forms-ios-20261129",
+  "summary": "Investigate and repair live Back/Forward stale-data case through the actual managed read/cache layer; prior upload canceled before publication",
+  "validation": [
+    {
+      "result": "pending",
+      "name": "Actual cached view History regression and live confirmation"
+    }
+  ],
+  "status": "working",
+  "channels": [
+    "ios"
+  ],
+  "kind": "change",
+  "source": {
+    "commit": "037cfb608a81885c0e93e47e509a8dd04d05e4dd"
+  },
+  "id": "9afb1cbe-e5ca-49c2-a696-2c48d7983dcf",
+  "recordedAt": "2026-11-29T22:24:18.394Z",
+  "worktree": "C:\\Reylumi-worktrees\\verified-layout-forms-ios-20261129",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}
