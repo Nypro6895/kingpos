@@ -1,0 +1,31 @@
+{
+  "kind": "release",
+  "summary": "Published category-first Services settings and confirmed bulk catalog deletion preserving booked history; migration applied and live warning/cancel flow verified",
+  "changes": [
+    "b7560a4a-99d5-4fa0-9d06-d3602cf4bc6c"
+  ],
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_A6NFKe14gZVTBGNRns9d2AkJmLiF",
+      "baselineDeploymentId": "dpl_2RHckziuPRJamDQH5xmikgz9qhyF",
+      "sourceSha256": "9918bee0f181e931371e6c7413bc93fd47e58414a3798ae058c583cfd44f7572",
+      "overlaySha256": "2ad7f23cb08e5351709fe81e3fdea65bd0e5209a3440c9d3b74864a6157cf068",
+      "evidence": "C:\\Reylumi-worktrees\\services-categories-live-20261129\\artifacts\\services-categories-live-20261129\\REPORT.md"
+    }
+  },
+  "commit": "aaf3cfc",
+  "database": {
+    "projectRef": "bowkoiprvqwjilwaxhda",
+    "migration": "20261129020000",
+    "status": "applied",
+    "verified": true,
+    "evidence": "C:\\Reylumi-worktrees\\services-categories-live-20261129\\artifacts\\services-categories-live-20261129\\db-after-ui-check.json"
+  },
+  "nativeAssessment": "Web-only compatible command change; no native binary issued",
+  "pendingDisposition": "C:\\Reylumi-worktrees\\services-categories-live-20261129\\artifacts\\services-categories-live-20261129\\pending-disposition.json",
+  "id": "74fa4f12-7199-42c8-974a-7f402009325a",
+  "recordedAt": "2026-11-29T07:29:27.749Z",
+  "worktree": "C:\\Reylumi-worktrees\\services-categories-live-20261129"
+}

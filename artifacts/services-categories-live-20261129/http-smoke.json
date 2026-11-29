@@ -1,0 +1,14 @@
+[
+  {
+    "path": "/explore",
+    "status": 200
+  },
+  {
+    "path": "/book/97443fc3-020a-5e81-a6d1-008b9b22a7d5",
+    "status": 200
+  },
+  {
+    "path": "/sitemap.xml",
+    "status": 200
+  }
+]

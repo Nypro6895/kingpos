@@ -1,0 +1,37 @@
+{
+  "url": "https://reylumi.com/services",
+  "method": "supported Computer Use on signed-in owner workspace",
+  "categoryFirst": true,
+  "categories": [
+    {
+      "name": "Add-ons",
+      "services": 29
+    },
+    {
+      "name": "Beauty Services",
+      "services": 2
+    },
+    {
+      "name": "Nails",
+      "services": 3
+    },
+    {
+      "name": "Pedicure",
+      "services": 5
+    },
+    {
+      "name": "Uncategorized",
+      "services": 1
+    }
+  ],
+  "selectedServices": [
+    "Full Set",
+    "Nail-Fill"
+  ],
+  "linkedBookingWarningCount": 25,
+  "confirmDeleteAvailable": true,
+  "confirmationCanceled": true,
+  "selectAllCount": 3,
+  "returnedToCategories": true,
+  "actualDeletionPerformed": false
+}

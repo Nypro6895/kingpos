@@ -1,0 +1,11 @@
+{
+  "baselineDeploymentId": "dpl_2RHckziuPRJamDQH5xmikgz9qhyF",
+  "candidateDeploymentId": "dpl_A6NFKe14gZVTBGNRns9d2AkJmLiF",
+  "baselineFiles": 4391,
+  "files": 4396,
+  "missingBaseline": [],
+  "unexpectedBaselineChanges": [],
+  "localMismatches": [],
+  "sourceSha256": "9918bee0f181e931371e6c7413bc93fd47e58414a3798ae058c583cfd44f7572",
+  "overlaySha256": "2ad7f23cb08e5351709fe81e3fdea65bd0e5209a3440c9d3b74864a6157cf068"
+}
