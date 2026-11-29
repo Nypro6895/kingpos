@@ -1,0 +1,31 @@
+{
+  "kind": "release",
+  "summary": "Published integrated Services/Add-ons, responsive booking and tab-resume fix; verified live public booking on six Chromium/WebKit viewport combinations.",
+  "changes": [
+    "c0b76f00-d000-4278-a252-cfa503b62405"
+  ],
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_DrkqwRnTtJE6x9oqYGnqJt4xHqVB",
+      "baselineDeploymentId": "dpl_HMeF5o5FLLbNsWFTri8zBLtwMibc",
+      "sourceSha256": "0e59b533ed8d922c17341d6eb862816f34927f9c8436e2e0666069521a9405e2",
+      "overlaySha256": "bc34ded75b1ad0cbfc74c556f45d2e30ba54a4ed94f636c1a1a468f45179d93a",
+      "evidence": "C:\\Reylumi-worktrees\\services-addons-settings-20261128\\artifacts\\release-20261128"
+    }
+  },
+  "commit": "70a3b9335f28975568228dc1c4be7b5dab9667ff",
+  "integratedIntents": [
+    "15026364-d3b9-4829-93ca-f17a21961fed",
+    "1c6ed72b-957b-48bd-a193-d6942dfe7136",
+    "ac72927d-4a2c-4ad4-83ce-5597189ef1ee",
+    "4214961a-d200-48d9-b8c3-2bfe6a3eb068",
+    "tab-resume-background-20261128"
+  ],
+  "nativeStatus": "Existing TestFlight workflow run 46229457941 in progress, not yet published",
+  "pendingDisposition": "C:\\Reylumi-worktrees\\services-addons-settings-20261128\\artifacts\\release-20261128\\pending-disposition.json",
+  "id": "123081f6-163b-4729-b51f-77ddff58c8db",
+  "recordedAt": "2026-11-29T05:33:53.532Z",
+  "worktree": "C:\\Reylumi-worktrees\\booking-services-release-20261128"
+}
