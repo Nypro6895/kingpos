@@ -148,3 +148,31 @@ test('a normal service can be booked independently or reused as another service 
  const extra=atNine(await load(c,{...selection,addOnSelections:[{parentServiceId:serviceId,serviceId:gelId}]}));assert.equal(extra.lines.length,2);assert.equal(extra.lines.reduce((sum,line)=>sum+line.unitPrice,0),50);
  const independent=atNine(await load(c,{...selection,serviceId:gelId,addOnSelections:[]}));assert.equal(independent.lines.length,1);assert.equal(independent.lines[0].unitPrice,10);
 });
+
+
+test('per-service staff work even when the legacy split setting is off', async()=>{
+ const c=extrasFixture(),second='88888888-8888-4888-8888-888888888888';
+ c.settings.split_staff_appointment_enabled=false;
+ c.staff.push({id:second,display_name:'Second'});
+ c.availability_rules.push(...c.availability_rules.map(rule=>({...rule,staff_id:second})));
+ c.assignments.find(a=>a.service_id===massageId).staff_id=second;
+ const slot=atNine(await load(c,{...selection,staffMode:'split',lineStaffIds:[staffId,staffId,second]}));
+ assert.ok(slot);assert.equal(slot.lines[2].staffId,second);
+});
+
+test('automatic rotation follows the saved salon cursor across days and skips unavailable staff',async()=>{
+ const c=fixture(),second='88888888-8888-4888-8888-888888888888';
+ c.settings.any_professional_enabled=true;c.settings.minimum_lead_time_minutes=0;
+ c.staff.push({id:second,display_name:'Second'});
+ c.assignments.push({...c.assignments[0],staff_id:second});
+ c.availability_rules.push(...c.availability_rules.map(rule=>({...rule,staff_id:second})));
+ const choose={date:'2026-10-13',serviceId,staffMode:'any'};
+ c.staff_cycle={last_staff_id:staffId,version:'1'};
+ assert.equal(atNine(await load(c,choose)).lines[0].staffId,second);
+ assert.equal((await load(c,{...choose,date:'2026-10-14'}))[0].lines[0].staffId,second,'new date does not reset rotation');
+ c.staff_cycle={last_staff_id:second,version:'2'};
+ assert.equal(atNine(await load(c,choose)).lines[0].staffId,staffId,'wrap to start');
+ assert.equal(atNine(await load(c,{...choose,staffMode:'specific',staffId:second})).lines[0].staffId,second,'manual choice wins');
+ c.time_blocks=[{staff_id:staffId,starts_at:'2026-10-13T14:00:00Z',ends_at:'2026-10-13T15:00:00Z'}];
+ assert.equal(atNine(await load(c,choose)).lines[0].staffId,second,'skip unavailable staff');
+});

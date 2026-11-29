@@ -326,7 +326,7 @@ function normalizeStoredBookingDraft(draft: StoredBookingDraft, data: PublicBook
   let staffMode = draft.staffMode;
   let staffId = draft.staffId;
   const specificValid = staffEligibleForServices(data, lines.map(line => line.serviceId)).some(staff => staff.id === staffId);
-  const splitValid = Boolean(data.settings?.splitStaffAppointmentEnabled && lines.length > 1 && lines.every(line => lineStaffByKey[line.key] || data.settings?.anyProfessionalEnabled));
+  const splitValid = Boolean(lines.length > 1 && lines.every(line => lineStaffByKey[line.key] || data.settings?.anyProfessionalEnabled));
   const staffValid = staffMode === "any" ? Boolean(data.settings?.anyProfessionalEnabled) : staffMode === "split" ? splitValid : specificValid;
   if (!staffValid) { staffMode = data.settings?.anyProfessionalEnabled ? "any" : "specific"; staffId = ""; }
   const today = zonedDateKey(new Date(), data.settings?.timezoneIana ?? "UTC");
@@ -982,13 +982,12 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
         0,
       );
   const splitSelectionValid = Boolean(
-    settings?.splitStaffAppointmentEnabled &&
-      summaryLines.length > 1 &&
+    summaryLines.length > 1 &&
       summaryLines.every((line, index) => {
         const selectedLineStaffId = lineStaffIds[index];
 
         return (
-          (!selectedLineStaffId && settings.anyProfessionalEnabled) ||
+          (!selectedLineStaffId && settings?.anyProfessionalEnabled) ||
           serviceStaffNames(data, line.service.id).some(
             (staff) => staff.id === selectedLineStaffId,
           )
@@ -1017,7 +1016,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
       });
     }
 
-    if (settings.splitStaffAppointmentEnabled && summaryLines.length > 1) {
+    if (summaryLines.length > 1) {
       for (const [index, line] of summaryLines.entries()) {
         const autoLineStaffIds = [...lineStaffIds];
         autoLineStaffIds[index] = "";
@@ -1671,8 +1670,8 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
 
     if (step === STEP_REVIEW) { submitBooking(); return; }
     if (step === STEP_TIME) { setStep(STEP_REVIEW); return; }
-    if (step === STEP_SERVICES && staffMode === "specific" && staffId && summaryLines.every(line => serviceStaffNames(data, line.service.id).some(staff => staff.id === staffId))) { setStep(STEP_TIME); return; }
-    if (step === STEP_SERVICES && settings?.splitStaffAppointmentEnabled && summaryLines.length > 1) {
+    if (step === STEP_SERVICES && summaryLines.length === 1 && staffMode === "specific" && staffId && summaryLines.every(line => serviceStaffNames(data, line.service.id).some(staff => staff.id === staffId))) { setStep(STEP_TIME); return; }
+    if (step === STEP_SERVICES && summaryLines.length > 1) {
       const preferredStaffId = (staffMode === "specific" ? staffId : null) || data.initialSelection.staffId;
       setLineStaffByKey(current => Object.fromEntries(summaryLines.map(line => {
         const eligible = serviceStaffNames(data, line.service.id);
@@ -1692,7 +1691,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
     }
   }
 
-  const splitStaff = settings.splitStaffAppointmentEnabled && summaryLines.length > 1;
+  const splitStaff = summaryLines.length > 1;
   const staffGroups = splitStaff ? summaryLines : [{ key: "all", service: { name: summaryServices.map(service => service.name).join(" + "), durationMinutes: totalMinutes } }];
   const optionsParent = selectedServices.find(service => service.id === optionsServiceId);
   const chooseStaff = (lineKey: string, value: string) => {

@@ -1,0 +1,19 @@
+✔ per-service staff options remain independent with legacy split setting disabled (8058.5657ms)
+✔ persistent SQL cycle advances only on successful automatic bookings, preserves manual choices and idempotent retries (1220.4512ms)
+✔ owned add-ons remain outside main booking menu and both groups contribute price/time (213.5713ms)
+✔ single-choice rejects two extras while optional empty selections preserve original booking (84.2067ms)
+✔ staff override and existing per-line buffers determine actual next bookable time (105.3923ms)
+✔ extras invalidate slots crossing next appointment, breaks or closing time (288.2376ms)
+✔ split staff retain their own occupied end instead of blocking every staff for the whole appointment (85.8382ms)
+✔ shared category extras stay outside the main menu and retain scheduling rules (104.6125ms)
+✔ a normal service can be booked independently or reused as another service add-on (128.8374ms)
+✔ per-service staff work even when the legacy split setting is off (43.3081ms)
+✔ automatic rotation follows the saved salon cursor across days and skips unavailable staff (177.1493ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8511.4642
