@@ -1,4 +1,5 @@
 "use client";
+import { useEffectEvent } from "react";
 
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import Link from "next/link";
@@ -83,6 +84,8 @@ export function ActionDialog({
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 
+  const closeFromEffect = useEffectEvent(() => onClose());
+
   useEffect(() => {
     if (!open) {
       return;
@@ -96,7 +99,7 @@ export function ActionDialog({
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopImmediatePropagation();
-        onClose();
+        closeFromEffect();
       }
     }
 
@@ -106,7 +109,7 @@ export function ActionDialog({
       window.clearTimeout(timeout);
       document.removeEventListener("keydown", onKeyDown, true);
     };
-  }, [onClose, open]);
+  }, [open]);
 
   if (!open) {
     return null;

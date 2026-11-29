@@ -1,4 +1,5 @@
 "use client";
+import { useEffectEvent } from "react";
 
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import { ReylumiIcon } from "@/components/reylumi-icons";
@@ -43,6 +44,8 @@ export function AuthIntentPrompt({
   const signupHref = authHrefForCurrentPage("signup");
   const loginHref = authHrefForCurrentPage("login");
 
+  const closeFromEffect = useEffectEvent(() => onClose());
+
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -51,7 +54,7 @@ export function AuthIntentPrompt({
 
     function closeOnEscape(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        onClose();
+        closeFromEffect();
       }
       if (event.key === 'Tab') {
         const elements=dialogRef.current?.querySelectorAll<HTMLElement>('a,button');
@@ -69,7 +72,7 @@ export function AuthIntentPrompt({
       document.removeEventListener("keydown", closeOnEscape);
       opener?.focus();
     };
-  }, [onClose]);
+  }, []);
 
   return createPortal(
     <div

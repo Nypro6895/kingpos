@@ -1,4 +1,5 @@
 "use client";
+import { useEffectEvent } from "react";
 import { useTransientOverlay } from "@/components/overlay-dismissal";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import { ConnectionsPanel } from "@/app/settings/connections-panel";
@@ -577,8 +578,11 @@ function SettingsDetailDrawer({
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const drawerRef = useRef<HTMLElement | null>(null);
 
+  const openRowId = row?.id ?? null;
+  const closeFromEffect = useEffectEvent(() => onClose());
+
   useEffect(() => {
-    if (!row) {
+    if (!openRowId) {
       return;
     }
 
@@ -600,7 +604,7 @@ function SettingsDetailDrawer({
       if (event.defaultPrevented || drawerRef.current?.querySelector("dialog[open]")) return;
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        closeFromEffect();
         return;
       }
 
@@ -633,7 +637,7 @@ function SettingsDetailDrawer({
       window.clearTimeout(focusTimer);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [onClose, row]);
+  }, [openRowId]);
 
   if (!row) {
     return null;

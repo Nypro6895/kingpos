@@ -1,4 +1,5 @@
 "use client";
+import { useEffectEvent } from "react";
 
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import { ActionDialog } from "@/app/action-dialog";
@@ -118,6 +119,8 @@ export function QuickWorkspacePanel({
     pendingMatches;
   const pendingSeparator = " " + String.fromCharCode(183) + " ";
 
+  const closeFromEffect = useEffectEvent(() => onClose());
+
   useEffect(() => {
     if (!isOpen) {
       return;
@@ -138,7 +141,7 @@ export function QuickWorkspacePanel({
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        closeFromEffect();
         return;
       }
 
@@ -170,7 +173,7 @@ export function QuickWorkspacePanel({
       window.clearTimeout(timeout);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) {
     return null;

@@ -1,4 +1,5 @@
 "use client";
+import { useEffectEvent } from "react";
 import { useTransientOverlay } from "@/components/overlay-dismissal";
 import { BookingDepositReceipt } from "@/components/booking-deposit-receipt";
 
@@ -165,6 +166,8 @@ function ModalShell({
   const modalRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
+  const closeFromEffect = useEffectEvent(() => onClose());
+
   useEffect(() => {
     if (!open) {
       return;
@@ -190,7 +193,7 @@ function ModalShell({
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        closeFromEffect();
         return;
       }
 
@@ -217,7 +220,7 @@ function ModalShell({
       document.removeEventListener("keydown", onKeyDown);
       previousFocusRef.current?.focus();
     };
-  }, [onClose, open]);
+  }, [open]);
 
   if (!open) {
     return null;
