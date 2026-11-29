@@ -1,0 +1,77 @@
+{
+  "kind": "change",
+  "changeId": "services-category-delete-20261129",
+  "status": "ready",
+  "summary": "Category-first service settings, multi-select deletion and confirmed removal of booked services with history preserved; locally validated, not deployed",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/services/delete-services-button.tsx",
+    "app/services/services-manager.tsx",
+    "app/services/services.css",
+    "app/settings/delete-unused-action.ts",
+    "app/settings/delete-unused-button.tsx",
+    "artifacts/services-category-delete-20261129/REPORT.md",
+    "artifacts/services-category-delete-20261129/final-build.log",
+    "artifacts/services-category-delete-20261129/final-tests.log",
+    "artifacts/services-category-delete-20261129/lint.log",
+    "lib/booking-setup.ts",
+    "lib/salon-profile.ts",
+    "lib/services.ts",
+    "supabase/migrations/20261129020000_services_catalog_deletion.sql",
+    "tests/service-create-options-ui.test.mjs",
+    "tests/service-owned-addons-ui.test.mjs",
+    "tests/services-catalog-deletion.integration.test.mjs",
+    "tests/services-category-delete-ui.test.mjs",
+    "tests/services-delete-action.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\services-category-bulk-delete-20261129\\artifacts\\services-category-delete-20261129\\frozen",
+    "commit": "6d7ae276a91f3c325e2259115a55c6a55842f93b"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Six SQL, action and browser regression tests; Chromium/WebKit at phone/tablet/desktop sizes",
+      "result": "passed",
+      "evidence": "artifacts/services-category-delete-20261129/final-tests.log"
+    },
+    {
+      "name": "Production build including TypeScript",
+      "result": "passed",
+      "evidence": "artifacts/services-category-delete-20261129/final-build.log"
+    },
+    {
+      "name": "ESLint: zero errors, one existing warning",
+      "result": "passed",
+      "evidence": "artifacts/services-category-delete-20261129/lint.log"
+    }
+  ],
+  "integrationPending": "Apply additive database migration before publishing web; no production changes made in this task.",
+  "id": "921525bf-83e5-43ab-90f1-0b0d24ad8853",
+  "recordedAt": "2026-11-29T07:01:31.211Z",
+  "worktree": "C:\\Reylumi-worktrees\\services-category-bulk-delete-20261129",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/services/delete-services-button.tsx": "82b911830e3e408b2cea99669836b4ce7f5bfbd0a093fbebcd927369e1b06d2e",
+    "app/services/services-manager.tsx": "090fe1e27898d95f68639ffd7fca842859ad87513edf548b330a77c9787ebcf8",
+    "app/services/services.css": "76a97382afcb30580a5a3e9df0e108a850707b8ec7470f93b1fe734b5c77400f",
+    "app/settings/delete-unused-action.ts": "4351562ea88fd47af192bf1bc7a57eb39f4c317f1fbd248eda625af6fb84d741",
+    "app/settings/delete-unused-button.tsx": "c3d6eb8a9caa2ee5baf25b356447f62c1dc80f56d780db4056de0d418027a71e",
+    "artifacts/services-category-delete-20261129/REPORT.md": "3339fb888e7046352bebf4e32679d3e05089b20f99b11c5a9257b86b27e0306e",
+    "artifacts/services-category-delete-20261129/final-build.log": "0c2074ca22cc70ee82230a1908d0fdd624392e5307c85c4d28fb0aa1e3b03aad",
+    "artifacts/services-category-delete-20261129/final-tests.log": "abdb615a3613ae5f7626cb094bfaaac285b3fa79fe16e9d444e121e9d0922b4f",
+    "artifacts/services-category-delete-20261129/lint.log": "2b68dfa6585cf50467db0ac089b1b7d9842299555c86b9fbae53f04b6e85e8d5",
+    "lib/booking-setup.ts": "99f0e223ec69eda50a99d2c2ce7020a3d030f7fbfbb52965672291998be502de",
+    "lib/salon-profile.ts": "d12adf58c74e1360ea0ce7c92b5f483c737fe79b230393b7d6596a30632baf62",
+    "lib/services.ts": "914848cf23a6edb31672252deb26fb4ef595285b021d5bdfcf91552c5b13a9ac",
+    "supabase/migrations/20261129020000_services_catalog_deletion.sql": "755d8c5a493a6f8ebe7d9a5ba43a1485f1f7d9af5710354d71fb7f9c566e10f1",
+    "tests/service-create-options-ui.test.mjs": "b97612ca6e3b534bc20334db06e8765eec97d6200a6b8b0c3ab15c99aba0742f",
+    "tests/service-owned-addons-ui.test.mjs": "b0b3a00c763bcd180854778d029c87ebb1325f06b8c5695ad00be002b61c3fc9",
+    "tests/services-catalog-deletion.integration.test.mjs": "af404e40a6566295900365eb362b0c24301fe0b0951f68dec5e93c9566a2f714",
+    "tests/services-category-delete-ui.test.mjs": "386b79930b6eeaa4dedffe005031ba663dc8590eb8f4831f74657571d3edd616",
+    "tests/services-delete-action.test.mjs": "8db7d8590b1b280307270948f56388e3af298e5f78ee5369e3311c5bd22b7ea6"
+  }
+}
