@@ -4,7 +4,7 @@ import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-l
 import { ContextualSupport } from "@/components/contextual-support";
 import { WorkspaceToolbar, toolbarStyles } from "@/components/workspace-toolbar";
 import { CompactFilters } from "@/components/compact-filters";
-import { DeleteUnusedButton } from "@/app/settings/delete-unused-button";
+import { DeleteServicesButton } from "./delete-services-button";
 import { invalidateServicesCatalogForMutation } from "@/lib/services-catalog-runtime";
 
 import {
@@ -232,18 +232,20 @@ function CreateServiceDrawer({
   onClose,
   onCreated,
   onStaffCreated,
+  initialCategory,
 }: {
   data: ServicesWorkspaceData;
   expectedSalonId?: string;
+  initialCategory?: string | null;
   embedded?: boolean;
   canManage: boolean;
   onClose: () => void;
-  onCreated: (serviceId: string) => void | Promise<void>;
+  onCreated: (serviceId: string, category: string | null) => void | Promise<void>;
   onStaffCreated: (staff: ServiceBookingStaff) => void;
 }) {
   const __vt = useWorkspaceTranslation();
 
-  const [draft, setDraft] = useState(EMPTY_CREATE_DRAFT);
+  const [draft, setDraft] = useState({...EMPTY_CREATE_DRAFT, category: initialCategory ?? null});
   const [result, setResult] = useState<SaveServiceConfigsResult | null>(null);
   const [isPending, startTransition] = useTransition();
   const [creatingStaff, setCreatingStaff] = useState(false);
@@ -290,7 +292,7 @@ function CreateServiceDrawer({
       setResult(response);
 
       if (response.ok && response.serviceIds[0]) {
-        await onCreated(response.serviceIds[0]);
+        await onCreated(response.serviceIds[0], draft.category?.trim() || null);
       }
     });
   }
@@ -479,10 +481,15 @@ export function ServicesManager({
 
   const [imageUploading,setImageUploading]=useState(false);
   const router = useRouter();
+  const [removedIds, setRemovedIds] = useState<string[]>([]);
+  const [selection, setSelection] = useState<{salonId?: string; ids: string[]}>({ids: []});
+  const [selecting, setSelecting] = useState(false);
   const [createdStaff, setCreatedStaff] = useState<Array<ServiceBookingStaff & {catalogSalonId?:string}>>([]);
-  const data = useMemo(()=>({...initialData, staff:[...initialData.staff,...createdStaff.filter(member=>member.catalogSalonId===catalogSalonId&&!initialData.staff.some(existing=>existing.id===member.id))]}),[initialData,createdStaff,catalogSalonId]);
+  const data = useMemo(()=>({...initialData, services: initialData.services.filter(service => !removedIds.includes(service.id)), staff:[...initialData.staff,...createdStaff.filter(member=>member.catalogSalonId===catalogSalonId&&!initialData.staff.some(existing=>existing.id===member.id))]}),[initialData,createdStaff,catalogSalonId,removedIds]);
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("all");
+  const [categoryOverride, setCategory] = useState<string | null>(null);
+  const initiallyRequestedService = data.services.find(service => service.id === initialServiceId);
+  const category = categoryOverride ?? (initiallyRequestedService ? initiallyRequestedService.category?.trim() || "Uncategorized" : "all");
   const [status, setStatus] = useState<StatusFilter>("all");
   const [expandedServiceId, setExpandedServiceId] = useState<string | null>(
     initialServiceId,
@@ -495,6 +502,8 @@ export function ServicesManager({
   const [refreshFailed, setRefreshFailed] = useState(false);
   const [isPending, startTransition] = useTransition();
   const dirtyIds = Object.keys(drafts);
+  const selectedIds = selection.salonId === catalogSalonId ? selection.ids.filter(id => data.services.some(service => service.id === id)) : [];
+  const setSelectedIds = (ids: string[]) => setSelection({salonId: catalogSalonId, ids});
   const normalizedQuery = normalizeSearchText(query);
 
   const effectiveConfigs = useMemo(
@@ -508,11 +517,8 @@ export function ServicesManager({
     [data.services, drafts],
   );
   const categories = useMemo(
-    () =>
-      [...new Set(data.services.map((service) => service.category?.trim()).filter(
-        (value): value is string => Boolean(value),
-      ))].sort((left, right) => left.localeCompare(right)),
-    [data.services],
+    () => [...new Set(data.services.map(service => (effectiveConfigs.get(service.id)?.category?.trim() || "Uncategorized")))].sort((left, right) => left.localeCompare(right)),
+    [data.services, effectiveConfigs],
   );
   const visibleServices = data.services.filter((service) => {
     const config = effectiveConfigs.get(service.id) ?? serviceConfig(service);
@@ -524,7 +530,7 @@ export function ServicesManager({
         normalizedQuery,
       );
     const matchesCategory =
-      category === "all" || (config.category || "Uncategorized") === category;
+      category === "all" || (config.category?.trim() || "Uncategorized") === category;
     const matchesStatus =
       status === "all" ||
       (status === "active" && config.isActive) ||
@@ -613,6 +619,13 @@ export function ServicesManager({
     setMessage(null);
   }
 
+  async function servicesDeleted(ids: string[]) {
+    setRemovedIds(current => [...new Set([...current, ...ids])]);
+    setSelectedIds([]); setExpandedServiceId(null);
+    setDrafts(current => Object.fromEntries(Object.entries(current).filter(([id]) => !ids.includes(id))));
+    setMessage({ok: true, serviceIds: ids, message: `${ids.length} service${ids.length === 1 ? "" : "s"} deleted.`});
+    await invalidateCatalogMutation(); await refreshAfterSave();
+  }
   async function refreshAfterSave() {
     try {
       if (onSaved) await onSaved();
@@ -670,7 +683,10 @@ export function ServicesManager({
     setMessage(null);
   }
 
-  async function handleCreated(serviceId: string) {
+  async function handleCreated(serviceId: string, createdCategory: string | null) {
+    setCategory(createdCategory || "Uncategorized");
+    setQuery("");
+    setStatus("all");
     await invalidateCatalogMutation();
     setShowCreate(false);
     setExpandedServiceId(serviceId);
@@ -720,11 +736,10 @@ export function ServicesManager({
           <label>
             <span className="mb-1 block text-xs font-medium"><WorkspaceText text="Category" /></span>
             <select className="h-11 w-full rounded-lg border border-zinc-300 bg-white px-2"
-              onChange={(event) => setCategory(event.target.value)}
+              onChange={(event) => {setCategory(event.target.value);setSelectedIds([]);setSelecting(false);}}
               value={category}
             >
               <option value="all"><WorkspaceText text="All categories" /></option>
-              <option value="Uncategorized"><WorkspaceText text="Uncategorized" /></option>
               {categories.map((item) => (
                 <option key={item} value={item}>
                   {item}
@@ -771,10 +786,32 @@ export function ServicesManager({
             <WorkspaceText text={categories.length === 1 ? "category" : "categories"} />
           </p>
 
+        {category !== "all" ? <div className="services-category-actions">
+          <button type="button" className="services-button services-button--secondary" onClick={() => { setCategory("all"); setExpandedServiceId(null); setSelecting(false); setSelectedIds([]); }}><WorkspaceText text="Back to categories" /></button>
+          <h2><WorkspaceText text={category} /></h2>
+          {data.canManage ? <button type="button" className="services-button services-button--secondary" onClick={() => { setSelecting(value => !value); setSelectedIds([]); }}><WorkspaceText text={selecting ? "Cancel selection" : "Select services"} /></button> : null}
+        </div> : null}
+        {category !== "all" && selecting && data.canManage ? <section className="services-bulk-actions" aria-label={__vt("Selected services")}>
+          <label><input type="checkbox" aria-label={__vt("Select all visible services")} checked={visibleServices.length > 0 && visibleServices.every(service => selectedIds.includes(service.id))} onChange={event => setSelectedIds(event.target.checked ? [...new Set([...selectedIds,...visibleServices.map(service => service.id)])] : selectedIds.filter(id => !visibleServices.some(service => service.id === id)))} /> <WorkspaceText text="Select all visible services" /></label>
+          <span><WorkspaceText text={`${selectedIds.length} selected`} /></span>
+          <DeleteServicesButton key={catalogSalonId} ids={selectedIds} expectedSalonId={catalogSalonId} disabled={isPending || imageUploading || selectedIds.some(id => Boolean(drafts[id]))} onDeleted={servicesDeleted} />
+          {selectedIds.some(id => Boolean(drafts[id])) ? <p><WorkspaceText text="Save or cancel changes to the selected services before deleting." /></p> : null}
+        </section> : null}
         {data.services.length === 0 ? (
           <section className="services-page__empty">
             <h2><WorkspaceText text="No services yet" /></h2>
             <p><WorkspaceText text="Create the first service when the salon catalog is ready." /></p>
+          </section>
+        ) : category === "all" ? (
+          <section className="services-categories" aria-label={__vt("Service categories")}>
+            {categories.map(name => {
+              const matches = visibleServices.filter(service => (effectiveConfigs.get(service.id)?.category?.trim() || "Uncategorized") === name);
+              if (matches.length === 0) return null;
+              return <button key={name} type="button" className="services-category-card" onClick={() => {setCategory(name);setExpandedServiceId(null);setSelectedIds([]);}}>
+                <strong><WorkspaceText text={name} /></strong><span><WorkspaceText text={`${matches.length} service${matches.length === 1 ? "" : "s"}`} /></span><span aria-hidden="true">&rsaquo;</span>
+              </button>;
+            })}
+            {visibleServices.length === 0 ? <p><WorkspaceText text="No matching categories or services." /></p> : null}
           </section>
         ) : visibleServices.length === 0 ? (
           <section className="services-page__empty">
@@ -807,6 +844,7 @@ export function ServicesManager({
                     data-expanded={expanded || undefined}
                     key={service.id}
                   >
+                    {selecting && data.canManage ? <label className="services-row-select"><input type="checkbox" aria-label={__vt(`Select ${config.name}`)} checked={selectedIds.includes(service.id)} disabled={isPending || imageUploading} onChange={event => setSelectedIds(event.target.checked ? [...selectedIds,service.id] : selectedIds.filter(id => id !== service.id))} /><WorkspaceText text="Select" /></label> : null}
                     <div className="service-row__summary">
                       <div className="service-row__identity">
                         <strong><WorkspaceText text={config.name || "Untitled service"} /></strong>
@@ -917,7 +955,7 @@ export function ServicesManager({
                           }}><WorkspaceText text="Cancel"/></button>
                           <button className="services-button services-button--primary" type="button" disabled={isPending || imageUploading || !dirty} onClick={() => saveAll(service.id)}><WorkspaceText text={isPending ? "Saving..." : "Save changes"}/></button></div>
                         </div> : null}
-                        {data.canManage ? <DeleteUnusedButton expectedSalonId={expectedSalonId} kind="services" id={service.id} name={config.name} onDeleted={async () => { await invalidateCatalogMutation(); await refreshAfterSave(); }} disabled={dirty || isPending} /> : null}
+                        {data.canManage ? <DeleteServicesButton key={catalogSalonId + service.id} expectedSalonId={catalogSalonId} ids={[service.id]} onDeleted={servicesDeleted} disabled={dirty || isPending || imageUploading} /> : null}
                       </>
                     ) : null}
                   </article>
@@ -961,6 +999,7 @@ export function ServicesManager({
       {!awaitingData && showCreate ? (
         <CreateServiceDrawer
           data={data}
+          initialCategory={category !== "all" && category !== "Uncategorized" ? category : null}
           embedded={embedded}
           expectedSalonId={expectedSalonId}
           canManage={data.canManage}

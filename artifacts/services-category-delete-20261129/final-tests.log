@@ -1,0 +1,14 @@
+✔ create service selects categories and existing/new booking staff before the first save (1765.5887ms)
+✔ service staff creation preserves permission/target failures and returns selectable staff (25.361ms)
+✔ shared picker saves IDs, POS toggles extras, Settings fields remain visible on desktop and phone (1292.8293ms)
+✔ confirmed bulk catalog deletion retains booked service identity and snapshots, checks scope, and prevents stale reactivation (932.681ms)
+✔ category-first catalog supports select-all, booked-service warning, cancel, retry and confirmed bulk deletion in a synthetic fixture (8499.3191ms)
+✔ service deletion action checks permission and salon, separates preview/confirmation, and retains staff history protection (33.6744ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8759.4885

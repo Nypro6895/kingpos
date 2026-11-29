@@ -299,6 +299,7 @@ export async function getCurrentSalonBookingSetup(
     supabase
       .from("services")
       .select(SERVICE_SELECT)
+      .is("deleted_at", null)
       .eq("salon_id", salon.id)
       .order("category", { ascending: true })
       .order("name", { ascending: true })
