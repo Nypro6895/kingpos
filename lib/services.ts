@@ -207,6 +207,9 @@ export async function saveServiceConfigurations(inputs: ServiceConfigInput[]) {
   const { data, error } = await supabase.rpc("save_shared_service_config_batch", {
     p_configs: inputs.map((input) => ({
       add_on_service_ids: input.addOnServiceIds,
+      ...(input.newAddOns?.length ? { new_add_ons: input.newAddOns.map(item => ({
+        name: item.name.trim(), base_price: item.basePrice, duration_minutes: item.durationMinutes, selection_group: item.group,
+      })) } : {}),
       ...(input.imageEnabled !== undefined ? {image_enabled:input.imageEnabled === true} : {}),
       ...(input.imagePath !== undefined ? {image_path:input.imagePath} : {}),
       ...(input.priceIsStarting !== undefined ? {price_is_starting:input.priceIsStarting === true} : {}),

@@ -77,6 +77,7 @@ export type ServicesWorkspaceData = {
 };
 
 export type ServiceConfigInput = {
+  newAddOns?: ServiceOwnedAddOn[];
   imageEnabled?: boolean;
   imagePath?: string | null;
   priceIsStarting?: boolean;

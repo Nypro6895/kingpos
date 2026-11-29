@@ -58,6 +58,7 @@ const UNRESOLVED_WORKSPACE: ServicesWorkspaceData = { services: [], staff: [], a
 
 const EMPTY_CREATE_DRAFT: Omit<ServiceConfigInput, "serviceId"> = {
   imageEnabled:false,imagePath:null,priceIsStarting:false,
+  newAddOns: [],
   addOnServiceIds: [],
   basePrice: 0,
   bookingStaffIds: [],
@@ -83,6 +84,7 @@ function money(value: number) {
 function serviceConfig(service: ServiceWorkspaceService): ServiceConfigInput {
   return {
     imageEnabled:service.image_enabled===true,imagePath:service.image_path??null,priceIsStarting:service.price_is_starting===true,
+    newAddOns: [],
     addOnServiceIds: [...service.addOnServiceIds],
     basePrice: Number(service.base_price),
     bookingStaffIds: [...service.bookingStaffIds],
@@ -201,7 +203,7 @@ function ServiceEditor({canManage,config,data,onChange,onImageBusy}: {
       <div className="service-editor__fields">
         <label className="services-field"><span><WorkspaceText text="Name" />:</span><input disabled={!canManage} maxLength={120} value={config.name} onChange={event => onChange({name:event.target.value})}/><FieldError errors={errors} field="name" /></label>
         <ServicePhotoEditor enabled={config.imageEnabled===true} path={config.imagePath} disabled={!canManage} expectedSalonId={data.salonId} onChange={onChange} onBusyChange={onImageBusy}/>
-        <label className="services-field"><span><WorkspaceText text="Category" />:</span><input disabled={!canManage} maxLength={80} list={"service-categories-" + config.serviceId} value={config.category ?? ""} placeholder={t("Uncategorized")} onChange={event => onChange({category:event.target.value || null,...(isAddOnCategoryDraft(event.target.value) ? {addOnServiceIds:[]} : {})})}/><FieldError errors={errors} field="category" /></label>
+        <label className="services-field"><span><WorkspaceText text="Category" />:</span><input disabled={!canManage} maxLength={80} list={"service-categories-" + config.serviceId} value={config.category ?? ""} placeholder={t("Uncategorized")} onChange={event => onChange({category:event.target.value || null,...(isAddOnCategoryDraft(event.target.value) ? {addOnServiceIds:[],newAddOns:[]} : {})})}/><FieldError errors={errors} field="category" /></label>
         <datalist id={"service-categories-" + config.serviceId}>{categories.map(category => <option value={category} key={category}/>)}</datalist>
         <label className="services-field"><span><WorkspaceText text="Price" />:</span><span className="services-number-field"><span>$</span><input disabled={!canManage} type="number" min={0} step="0.01" value={config.basePrice} onChange={event => onChange({basePrice:Number(event.target.value)})}/></span><FieldError errors={errors} field="basePrice" /></label>
         <label className="service-price-starting"><input type="checkbox" disabled={!canManage} checked={config.priceIsStarting===true} onChange={event=>onChange({priceIsStarting:event.target.checked})}/><WorkspaceText text="Starting price (+)"/></label>
@@ -219,7 +221,7 @@ function ServiceEditor({canManage,config,data,onChange,onImageBusy}: {
       {config.onlineBookingEnabled && !config.bookingStaffIds.length ? <p className="services-inline-warning"><WorkspaceText text="No booking staff selected."/></p> : null}
       <FieldError errors={errors} field="bookingStaffIds" />
     </section>
-    {!isAddOnCategoryDraft(config.category) && <ServiceAddOnPicker parentServiceId={config.serviceId} services={data.services} selectedIds={config.addOnServiceIds} disabled={!canManage} onChange={addOnServiceIds => onChange({addOnServiceIds})}/>}
+    {!isAddOnCategoryDraft(config.category) && <ServiceAddOnPicker parentServiceId={config.serviceId} services={data.services} selectedIds={config.addOnServiceIds} newAddOns={config.newAddOns ?? []} disabled={!canManage} onChange={(addOnServiceIds,newAddOns) => onChange({addOnServiceIds,newAddOns})}/>}
     <FieldError errors={errors} field="addOnServiceIds" />
   </div>;
 }
@@ -345,7 +347,7 @@ function CreateServiceDrawer({
             </label>
 
             <ServicePhotoEditor enabled={draft.imageEnabled===true} path={draft.imagePath} disabled={!canManage||isPending||creatingStaff} expectedSalonId={expectedSalonId??data.salonId} onChange={patch=>setDraft(current=>({...current,...patch}))} onBusyChange={setImageUploading}/>
-            <ServiceCategoryField value={draft.category} categories={["Add-ons",...data.services.map(service=>service.category?.trim()).filter((value):value is string=>Boolean(value))]} disabled={!canManage || busy} onChange={category=>setDraft(current=>({...current,category,...(isAddOnCategoryDraft(category)?{addOnServiceIds:[]}:{} )}))}/>
+            <ServiceCategoryField value={draft.category} categories={["Add-ons",...data.services.map(service=>service.category?.trim()).filter((value):value is string=>Boolean(value))]} disabled={!canManage || busy} onChange={category=>setDraft(current=>({...current,category,...(isAddOnCategoryDraft(category)?{addOnServiceIds:[],newAddOns:[]}:{} )}))}/>
             <FieldError errors={errors} field="category" />
             <p><WorkspaceText text="Services and items in Add-ons can be selected as extras for another service." /></p>
             <div className="service-drawer__two-columns">
@@ -434,7 +436,7 @@ function CreateServiceDrawer({
               <ServiceBookingStaffPicker staff={data.staff} selectedIds={draft.bookingStaffIds} disabled={!canManage || isPending} canCreate={data.canManageStaff === true} expectedSalonId={expectedSalonId ?? data.salonId} onChange={bookingStaffIds=>setDraft(current=>({...current,bookingStaffIds}))} onBusyChange={setCreatingStaff} onCreated={onStaffCreated}/>
               <FieldError errors={errors} field="bookingStaffIds" />
             </div>
-            {!isAddOnCategoryDraft(draft.category) && <ServiceAddOnPicker services={data.services} selectedIds={draft.addOnServiceIds} disabled={!canManage || busy} onChange={addOnServiceIds => setDraft(current => ({...current,addOnServiceIds}))}/>}
+            {!isAddOnCategoryDraft(draft.category) && <ServiceAddOnPicker services={data.services} selectedIds={draft.addOnServiceIds} newAddOns={draft.newAddOns ?? []} disabled={!canManage || busy} onChange={(addOnServiceIds,newAddOns) => setDraft(current => ({...current,addOnServiceIds,newAddOns}))}/>}
             <FieldError errors={errors} field="addOnServiceIds" />
           </fieldset>
 
