@@ -10,6 +10,8 @@ import { ReylumiIcon } from "@/components/reylumi-icons";
 import type { ExploreFeedItem, ExploreFeedMedia } from "@/types/explore";
 import Image from "next/image";
 import Link from "next/link";
+import { PostServiceLinks } from "@/components/post-service-links";
+import type { PostServiceLink } from "@/lib/post-seo";
 import { useSearchParams } from "next/navigation";
 import type {PostCommentViewer} from "@/types/post-comments";
 function mediaAspectRatio(media: ExploreFeedMedia | undefined) {
@@ -176,7 +178,7 @@ function PostMedia({ item }: { item: ExploreFeedItem }) {
   return firstMedia ? <SingleMedia item={item} media={firstMedia} /> : null;
 }
 
-export function BeautyPostReadView({item,commentViewer,profileId,postId}:{item:NonNullable<Awaited<ReturnType<typeof getPublicExploreBeautyPost>>>;commentViewer:PostCommentViewer;profileId:string;postId:string}){
+export function BeautyPostReadView({item,commentViewer,profileId,postId,services=[],servicesHref}:{item:NonNullable<Awaited<ReturnType<typeof getPublicExploreBeautyPost>>>;commentViewer:PostCommentViewer;profileId:string;postId:string;services?:PostServiceLink[];servicesHref?:string}){
   const fromLibrary = useSearchParams().get("from") === "library";
   const booking = item.booking?.eligible ? item.booking : null;
   const price = item.serviceName ? bookingPriceLabel(item) : null;
@@ -209,6 +211,7 @@ export function BeautyPostReadView({item,commentViewer,profileId,postId}:{item:N
             {item.salon.href ? <Link href={item.salon.href} className="inline-flex min-h-11 items-center rounded-full border border-divider-subtle px-4 text-sm font-semibold">View salon</Link> : null}
           </div>
           {item.serviceName ? <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-text-secondary"><span>{item.serviceName}</span>{price ? <span>{price}</span> : null}{duration ? <span>{duration}</span> : null}</p> : null}
+          <PostServiceLinks services={services} salonName={item.salon.name} salonHref={servicesHref} />
           {booking ? <p className="text-xs text-text-secondary">Choose Book to check available services and times.</p> : null}
         </section> : null}
       </section>

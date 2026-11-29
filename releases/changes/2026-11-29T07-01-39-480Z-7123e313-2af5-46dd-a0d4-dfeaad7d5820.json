@@ -1,0 +1,22 @@
+{
+  "kind": "change",
+  "changeId": "automatic-post-seo-20261129",
+  "status": "working",
+  "summary": "Live-derived unique post SEO, explicit public salon/service links, complete captions and request-scoped read deduplication with scoped speed comparison",
+  "channels": [
+    "web"
+  ],
+  "files": [],
+  "validation": [
+    {
+      "name": "automatic content updates, privacy and speed",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "7123e313-2af5-46dd-a0d4-dfeaad7d5820",
+  "recordedAt": "2026-11-29T07:01:39.480Z",
+  "worktree": "C:\\Reylumi-worktrees\\automatic-post-seo-20261129",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

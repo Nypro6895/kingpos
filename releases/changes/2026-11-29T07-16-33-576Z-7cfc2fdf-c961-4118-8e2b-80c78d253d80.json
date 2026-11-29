@@ -1,0 +1,70 @@
+{
+  "kind": "change",
+  "changeId": "automatic-post-seo-20261129",
+  "status": "ready",
+  "summary": "Live-derived individual post titles, complete captions, explicit service/salon links, sitemap cross-entity freshness, request-scoped deduplication and stable priority image layout",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/explore/beauty/[profileId]/posts/[postId]/page.tsx",
+    "app/(app)/explore/posts/[kind]/[postId]/page.tsx",
+    "app/explore/beauty/beauty-post-read-view.tsx",
+    "lib/public-seo-server.ts",
+    "components/post-service-links.tsx",
+    "lib/post-seo.ts",
+    "supabase/migrations/20261129071000_automatic_post_seo.sql",
+    "tests/automatic-post-seo.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\automatic-post-seo-20261129\\artifacts\\automatic-post-seo-20261129\\frozen"
+  },
+  "validation": [
+    {
+      "name": "production build and TypeScript",
+      "result": "passed",
+      "evidence": "artifacts/automatic-post-seo-20261129/build-final.log"
+    },
+    {
+      "name": "live-data lifecycle, private/held/blocked visibility, pagination and titles",
+      "result": "passed",
+      "evidence": "artifacts/automatic-post-seo-20261129/tests.log"
+    },
+    {
+      "name": "focused lint and whitespace",
+      "result": "passed",
+      "evidence": "artifacts/automatic-post-seo-20261129/lint-final.log"
+    },
+    {
+      "name": "anonymous Googlebot metadata and real service links",
+      "result": "passed",
+      "evidence": "artifacts/automatic-post-seo-20261129/http-auto-local.json"
+    },
+    {
+      "name": "16 public HTTP and sitemap-part checks",
+      "result": "passed",
+      "evidence": "artifacts/automatic-post-seo-20261129/http-local.json"
+    },
+    {
+      "name": "controlled before/after mobile lab speed measurement",
+      "result": "passed",
+      "evidence": "artifacts/automatic-post-seo-20261129/speed-comparison.json"
+    }
+  ],
+  "dependencies": [],
+  "id": "7cfc2fdf-c961-4118-8e2b-80c78d253d80",
+  "recordedAt": "2026-11-29T07:16:33.576Z",
+  "worktree": "C:\\Reylumi-worktrees\\automatic-post-seo-20261129",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/(app)/explore/beauty/[profileId]/posts/[postId]/page.tsx": "bbecd19929ef64db6b3a6531f6d722ce9e1f92d6d71229fe1cc3cd5a33a5c81d",
+    "app/(app)/explore/posts/[kind]/[postId]/page.tsx": "3c8e7bf52907454f00ef7475a5723522da588f40933c3ea02cd0626b3ab07139",
+    "app/explore/beauty/beauty-post-read-view.tsx": "7e26a1cb0bafeeba24bb00f2b4ff5f776c40638ff132681d0933a577f1f4e939",
+    "lib/public-seo-server.ts": "7476a38b4372b166111909c232d0902679e302a2b488121d02038e499245beb6",
+    "components/post-service-links.tsx": "57efaffc2fce39a008dcb9d84f738725fc74bf865ccc89b8f0f2359ab863eebc",
+    "lib/post-seo.ts": "05f2534023273cea7b1890c976a0d6e16f553756ec816d99b8a987815812b126",
+    "supabase/migrations/20261129071000_automatic_post_seo.sql": "f82299eae63705e63a7045b61eea9a33b69a69e7ef7c0409fa935611ed9df1fd",
+    "tests/automatic-post-seo.test.mjs": "6210894928f30fab5174d34fe936c9495ce3b31007b7d3fcfefee90e318e5dba"
+  }
+}
