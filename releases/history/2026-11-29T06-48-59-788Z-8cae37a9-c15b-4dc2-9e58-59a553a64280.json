@@ -1,0 +1,21 @@
+{
+  "kind": "release",
+  "summary": "Published public-only SEO, image sitemaps, robots and public post permalinks; preserved current Windows and native baseline",
+  "changes": [
+    "5742d109-d758-4ef0-a878-b5a6365bbdd5"
+  ],
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_7Qp3dJAkWuqLht7sWr2qho8nM7JL",
+      "baselineDeploymentId": "dpl_FxEdHR8NvjSq9HdY9hWNEALTUv4L",
+      "sourceSha256": "ba75c09300806fb3d3c06b7c237d31667fc229e66fa25eae87568c3783acec71",
+      "overlaySha256": "d0cf4b9a0e055b4bd91530066ac7afb870934f825f3d6cc324c431d0eb02c5ac",
+      "evidence": "artifacts/public-seo-20261129/RELEASE-RECEIPT.json"
+    }
+  },
+  "id": "8cae37a9-c15b-4dc2-9e58-59a553a64280",
+  "recordedAt": "2026-11-29T06:48:59.788Z",
+  "worktree": "C:\\Reylumi-worktrees\\public-seo-20261129"
+}
