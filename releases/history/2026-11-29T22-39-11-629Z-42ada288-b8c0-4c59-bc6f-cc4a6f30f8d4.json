@@ -1,0 +1,25 @@
+{
+  "kind": "release",
+  "summary": "Published verified layout/form repairs and live-confirmed POS/Reports History synchronization; design proposals deferred",
+  "changes": [
+    "ed11b9fe-bc72-4bef-a110-15332747f3ba"
+  ],
+  "targets": {
+    "web": {
+      "sourceSha256": "a334db9bf93ac1ae63b46afa046f4f1f759eb8fa6dd2924bbfad763da1dbbd73",
+      "evidence": "C:\\Reylumi\\outputs\\bug-layout-release-20261129\\REPORT.md",
+      "verified": true,
+      "baselineDeploymentId": "dpl_4P6qqeFCAPcxQxPSMtSyRR5EGLtG",
+      "deploymentId": "dpl_GDpdqkDZhAAFMtAU9539LsEJyr4R",
+      "status": "published",
+      "overlaySha256": "ce58a66fe9a8c3f0117c9e47f621a8452823a66e0505a15bcab4bfab4755385d"
+    }
+  },
+  "commit": "deb1ccd90a728b6b6cde8f80daf3389e694b48e6",
+  "initialBaselineDeploymentId": "dpl_27zd1sPSbqAbXMJL3CBX86hFjnJK",
+  "pendingDisposition": "C:\\Reylumi\\outputs\\bug-layout-release-20261129\\pending-disposition.json",
+  "nativeAssessment": "Separate source-bound bundled iOS revision in workflow 46318297163; not marked published by this web receipt",
+  "id": "42ada288-b8c0-4c59-bc6f-cc4a6f30f8d4",
+  "recordedAt": "2026-11-29T22:39:11.629Z",
+  "worktree": "C:\\Reylumi-worktrees\\verified-layout-forms-20261129"
+}
