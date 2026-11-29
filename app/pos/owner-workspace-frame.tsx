@@ -128,7 +128,9 @@ function WorkspaceFrame({ checkout, children, owner, localPanels }: Props) {
       {active !== "checkIn" ? <OwnerPosTabs active={active} /> : null}
       <div className="owner-workspace-content">
         {owner && localHref ? localPanels : null}
-        <div hidden={pending || Boolean(owner && localHref && ownerLocalHref(localHref))}>{children}</div>
+        {/* The local panels own these reads. A CSS-hidden RSC fallback still
+            observes route queries and can seed old props into a new read key. */}
+        <div hidden={pending}>{owner && localHref && ownerLocalHref(localHref) ? null : children}</div>
         {pending ? <div data-owner-tab-pending={active}><PosTabPlaceholder tab={active} /></div> : null}
       </div>
     </section>
