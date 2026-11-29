@@ -27,12 +27,12 @@ export function ServiceDisplaySettings() {
   const [error, setError] = useState(false);
   return <section className="device-setting-section" aria-label={t("Services")}>
     <h3><WorkspaceText text="Services" /></h3>
-    <label className="device-setting-check"><span><WorkspaceText text="Show service add-ons" /></span>
-      <input type="checkbox" checked={enabled} onChange={event => {
-        try { setPortableServiceAddOns(event.target.checked); setError(false); } catch { setError(true); }
-      }} />
-    </label>
-    <p><WorkspaceText text="Only after selecting a main service" /></p>
+    <div className="device-list-row"><span id="portable-add-ons-label"><WorkspaceText text="Show service add-ons" /></span>
+      <button type="button" role="switch" aria-labelledby="portable-add-ons-label" aria-checked={enabled} className="device-add-ons-switch" onClick={() => {
+        try { setPortableServiceAddOns(!enabled); setError(false); } catch { setError(true); }
+      }}><span aria-hidden="true" />{t(enabled ? "On" : "Off")}</button>
+    </div>
+    <p role="status"><WorkspaceText text={enabled ? "Add-ons are on. Choose a main service to see its available add-ons." : "Add-ons are hidden on this device."} /></p>
     {error && <p role="alert"><WorkspaceText text="Unable to save this device setting. Please try again." /></p>}
   </section>;
 }
@@ -79,10 +79,11 @@ function ApplicationSettings({ onUpdate }: { onUpdate: () => void }) {
   const available=Boolean(state?.version && ["available","ready","downloading"].includes(state.phase));
   const label=busy||state?.phase==="checking"?"Checking…":state?.phase==="downloading"?"Downloading…":available?"Update & restart":"Check & update";
   return <section className="device-setting-section" aria-label={t("Application")}><h3><WorkspaceText text="Application" /></h3>
-    <div className="device-list-row"><span><WorkspaceText text="Check for updates" /></span><button type="button" disabled={busy||["checking","downloading","preparing","installing"].includes(state?.phase??"")||!desktopDevice()?.updates?.now} onClick={()=>{setBusy(true);onUpdate();}}><WorkspaceText text={label} /></button></div>
+    <div className="device-list-row"><span><WorkspaceText text="Windows app update" /></span><button type="button" disabled={busy||["checking","downloading","preparing","installing"].includes(state?.phase??"")||!desktopDevice()?.updates?.now} onClick={()=>{setBusy(true);onUpdate();}}><WorkspaceText text={label} /></button></div>
+    <div className="device-list-row"><span><WorkspaceText text="POS logic" /></span><span className="device-version"><WorkspaceText text={desktopDevice()?.offline?.prepareUpdate ? "Updates automatically" : "Update Windows app to enable automatic POS updates"} /></span></div>
     <div className="device-list-row"><span><WorkspaceText text="About" /></span><span className="device-version">{state?.currentVersion ? `KingPOS ${state.currentVersion}` : "—"}</span></div>
     <div className="device-list-row"><span><WorkspaceText text="Help" /></span><a href="https://reylumi.com/help/windows-portable" target="_blank" rel="noreferrer" aria-label={t("Open help website")} onClick={event=>{const action=desktopDevice()?.windowControls?.action;if(action){event.preventDefault();void action("help").catch(()=>setError("Unable to open Help. Please try again."));}}}><ExternalIcon /></a></div>
-    {state?.message && <p role="status"><WorkspaceText text={state.message} /></p>}{error&&<p role="alert"><WorkspaceText text={error} /></p>}
+    {state?.message && <p role="status"><WorkspaceText text={state.phase==="idle"?"Windows app is up to date.":state.message} /></p>}{error&&<p role="alert"><WorkspaceText text={error} /></p>}
   </section>;
 }
 

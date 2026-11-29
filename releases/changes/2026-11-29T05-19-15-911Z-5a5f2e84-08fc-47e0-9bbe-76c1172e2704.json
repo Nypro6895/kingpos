@@ -1,0 +1,24 @@
+{
+  "changeId": "booking-service-staff-cycle-20261128",
+  "source": {
+    "commit": "3d44c8b"
+  },
+  "summary": "Per-service booking staff and persistent automatic rotation",
+  "dependencies": [],
+  "validation": [],
+  "kind": "change",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/book/[salonId]/public-booking-client.tsx",
+    "lib/public-booking.ts",
+    "supabase/migrations/20261129010000_booking_staff_cycle.sql"
+  ],
+  "status": "working",
+  "id": "5a5f2e84-08fc-47e0-9bbe-76c1172e2704",
+  "recordedAt": "2026-11-29T05:19:15.911Z",
+  "worktree": "C:\\Reylumi-worktrees\\booking-service-staff-cycle-20261128",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}
