@@ -1,0 +1,45 @@
+{
+  "kind": "change",
+  "changeId": "portable-addon-switch-native-20261129",
+  "status": "ready",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Fix Portable add-on switch precedence and accessible immediate On/Off state; retain uploaded native105 platform support.",
+  "files": [
+    "app/pos/portable/desktop-update.tsx",
+    "app/pos/portable/device-input-settings.css",
+    "app/pos/portable/device-settings-panel.tsx",
+    "app/pos/service-catalog.tsx",
+    "lib/portable-device-storage.ts",
+    "tests/portable-addon-switch-ui.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\windows-update-ios-20261129\\artifacts\\windows-update-ios-20261129\\frozen"
+  },
+  "validation": [
+    {
+      "name": "Actual switch Chromium/WebKit on/off/reload and selected-extra restoration",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\windows-update-ios-20261129\\artifacts\\windows-update-ios-20261129\\tests.log"
+    },
+    {
+      "name": "Safari16 native bundle zero unsupported actions",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\windows-update-ios-20261129\\artifacts\\windows-update-ios-20261129\\bundle-verify.log"
+    }
+  ],
+  "id": "3cacb31a-b3d9-48f5-b9ce-195cd9c03e99",
+  "recordedAt": "2026-11-29T06:17:24.274Z",
+  "worktree": "C:\\Reylumi-worktrees\\windows-update-ios-20261129",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/pos/portable/desktop-update.tsx": "8ad84522d6eabaa1897607c9f0d812cb0ad492d3eb4a61868eebe3ed7aff7eda",
+    "app/pos/portable/device-input-settings.css": "99513df02751db188db38277a15dadf059a490a4880317dfc8fa7111d900f5a3",
+    "app/pos/portable/device-settings-panel.tsx": "93a55fef9830af5415c996b90e20916e8dda081bb07b0526914a5fba38298b13",
+    "app/pos/service-catalog.tsx": "cf80a5efdf4ef22e684f811dc15fd6295dea2230c294c29ca48029719011ea62",
+    "lib/portable-device-storage.ts": "36727f5d4278752166ee56b5a4558a868df19cf9195b05ba24721a0e36ccb09f",
+    "tests/portable-addon-switch-ui.test.mjs": "6f513ff787b5b514c0f0d966ce96cfc55473bfd6c3185a7c957dea6ca580daa3"
+  }
+}

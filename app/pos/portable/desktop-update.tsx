@@ -46,13 +46,14 @@ export function DesktopUpdate({ onClose }: { onClose: () => void }) {
 
   const active = !error && (busy || ["checking", "downloading", "preparing", "installing"].includes(state?.phase ?? ""));
   const progress = Math.max(0, Math.min(100, state?.progress ?? 0));
-  const title = error ? "Update needs your attention" : state?.phase === "downloading" ? "Downloading update" : state?.phase === "preparing" ? "Saving your work" : state?.phase === "installing" ? "Installing and restarting" : active ? "Checking for updates" : state?.phase === "idle" ? "KingPOS is up to date" : "Update needs your attention";
+  const title = error ? "Update needs your attention" : state?.phase === "downloading" ? "Downloading update" : state?.phase === "preparing" ? "Saving your work" : state?.phase === "installing" ? "Installing and restarting" : active ? "Checking for updates" : state?.phase === "idle" ? "Windows app is up to date" : "Update needs your attention";
   return createPortal(<aside className="desktop-update-status" role="status" aria-live="polite" aria-label={t("KingPOS update")}>
     <header><div className="desktop-update-symbol" aria-hidden="true">↻</div><div><h2><WorkspaceText text={title} /></h2><small>KingPOS {state?.version || state?.currentVersion || ""}</small></div>
       {!active && <button type="button" aria-label={t("Close update status")} onClick={onClose}>×</button>}
     </header>
     {state?.phase === "downloading" && <><div className="desktop-update-progress" role="progressbar" aria-label={t("Download progress")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><i style={{ width: `${progress}%` }} /></div><p>{progress}% · <WorkspaceText text="KingPOS will install and reopen when the download is ready." /></p></>}
     {active && state?.phase !== "downloading" && <p><WorkspaceText text={state?.message || "Your saved tickets will be kept. KingPOS will reopen after updating."} /></p>}
+    {!active && state?.phase === "idle" && <p><WorkspaceText text="Service data and POS logic update automatically when online. Windows app updates download and install when you choose Update." /></p>}
     {!active && (error || state?.message) && <p><WorkspaceText text={error || state!.message} /></p>}
     {!active && <footer><button type="button" onClick={onClose}><WorkspaceText text="Close" /></button>{(error || state?.phase !== "idle") && <button type="button" className="desktop-update-primary" onClick={start}><WorkspaceText text="Retry update" /></button>}</footer>}
   </aside>, document.body);
