@@ -156,7 +156,7 @@ export default async function PortablePosLayout({
           <PortablePanels panels={panels} allowedPaths={workspaceLinks.map(link=>link.href)}>{children}</PortablePanels>
         </div>
         <PortableOfflineShell />
-        <PortableShellRefresh />
+        <PortableShellRefresh deploymentId={process.env.VERCEL_DEPLOYMENT_ID} />
         <PortableTouchKeyboard />
       </PortableWorkspaceStateProvider></WorkspaceLanguageProvider></SalonIdentityContext></PortableNativeStorageBoundary>
     </main>

@@ -1,0 +1,24 @@
+{
+  "kind": "change",
+  "changeId": "windows-update-channels-20261129",
+  "status": "working",
+  "summary": "Fix Portable add-on visibility control and separate automatic web generation updates from explicit Windows installer updates, preserving drafts and offline readiness.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/pos/portable/device-settings-panel.tsx",
+    "public/experience-offline-worker.js"
+  ],
+  "validation": [
+    {
+      "name": "Real switch reproduction, offline generation upgrade and installer flow verification",
+      "result": "pending"
+    }
+  ],
+  "id": "c08b09a8-855f-4ae8-9b39-806198c5c9fa",
+  "recordedAt": "2026-11-29T06:06:16.305Z",
+  "worktree": "C:\\Reylumi-worktrees\\windows-update-channels-20261129",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -25,7 +25,7 @@ type ServiceCatalogProps = {
 
 export function ServiceCatalog(props: ServiceCatalogProps) {
   const localShowAddOns=usePortableServiceAddOns();
-  const show=localShowAddOns&&props.preferences.showAddOns!==false;
+  const show=props.compact ? localShowAddOns : localShowAddOns&&props.preferences.showAddOns!==false;
   const services=props.preferences.showServices===false?[]:props.services.filter(service=>show||!isCatalogAddOn(service));
   props={...props,services,preferences:{...props.preferences,showAddOns:show}};
   return props.compact ? <CompactServiceCatalog {...props} /> : <LegacyServiceCatalog {...props} />;
@@ -94,6 +94,7 @@ function CompactServiceCatalog({ services, preferences, selectedId, disabled, cu
         <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
       </button>
     </div>
+    {showAddOns && !parent && <p className="pos-catalog-addon-hint" role="status"><WorkspaceText text="Add-ons are on. Choose a main service to see its available add-ons." /></p>}
     <div className="pos-catalog-scroll">
       <div data-pos-service-tiles>
         {ordered.map(service => tile(service))}

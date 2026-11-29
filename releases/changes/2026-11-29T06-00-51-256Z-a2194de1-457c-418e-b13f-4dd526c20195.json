@@ -1,0 +1,27 @@
+{
+  "kind": "change",
+  "changeId": "booking-staff-cycle-live-20261128",
+  "status": "working",
+  "summary": "Integrate staff cycle patch onto exact current production source and apply validated additive SQL migration",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/book/[salonId]/public-booking-client.tsx",
+    "lib/public-booking.ts",
+    "supabase/migrations/20261129010000_booking_staff_cycle.sql"
+  ],
+  "source": {
+    "commit": "b50fe2c",
+    "baseDeploymentId": "dpl_DrkqwRnTtJE6x9oqYGnqJt4xHqVB"
+  },
+  "validation": [],
+  "dependencies": [
+    "booking-service-staff-cycle-20261128"
+  ],
+  "id": "a2194de1-457c-418e-b13f-4dd526c20195",
+  "recordedAt": "2026-11-29T06:00:51.256Z",
+  "worktree": "C:\\Reylumi-worktrees\\booking-staff-cycle-live-20261128",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

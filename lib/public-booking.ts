@@ -329,6 +329,7 @@ type RawContext = {
   assignments: AssignmentRow[];
   availabilityRules: AvailabilityRuleRow[];
   busyLines: BusyLineRow[];
+  staffCycle: { lastStaffId: string | null; version: string };
   contentOptions: PublicContentBookingOption[];
   looks: PublicBookingLook[];
   profile: PublicBookingSalon | null;
@@ -542,6 +543,7 @@ function parseSettings(value: unknown): PublicBookingSettings | null {
 function parseContextPayload(payload: unknown): RawContext {
   const row = asRecord(payload);
   const profileRow = asRecord(row.profile);
+  const cycle = asRecord(row.staff_cycle);
   const state = nonEmptyString(row.state) ?? "not_found";
   const services: PublicBookingService[] = asArray(row.services)
     .map((item) => {
@@ -581,6 +583,7 @@ function parseContextPayload(payload: unknown): RawContext {
   }
 
   return {
+    staffCycle: { lastStaffId: cleanUuid(cycle.last_staff_id), version: String(cycle.version ?? "0") },
     assignments: asArray(row.assignments)
       .map((item) => {
         const assignment = asRecord(item);
@@ -1145,9 +1148,7 @@ function buildSlotPlan(
   const mode =
     requestedMode === "any" && !settings.anyProfessionalEnabled
       ? "specific"
-      : requestedMode === "split" && !settings.splitStaffAppointmentEnabled
-        ? "specific"
-        : requestedMode;
+      : requestedMode === "any" && lines.length > 1 ? "split" : requestedMode;
   const selectedStaffId = cleanUuid(request.staffId);
   const lineStaffIds = request.lineStaffIds ?? [];
   const visitStaffCandidates =
@@ -1161,25 +1162,25 @@ function buildSlotPlan(
         });
   const slotLines: PublicBookingSlotLine[] = [];
   let cursorMs = startMs;
+  let cycleStaffId = context.staffCycle.lastStaffId;
 
   for (const [index, line] of lines.entries()) {
     let candidates: string[] = [];
 
     if (mode === "split") {
       const lineStaffId = cleanUuid(lineStaffIds[index]);
+      if (!lineStaffId && !settings.anyProfessionalEnabled) return null;
       candidates = lineStaffId ? [lineStaffId] : eligibleStaffIds(context, line.service.id);
     } else {
       candidates = visitStaffCandidates;
     }
 
     if (mode !== "specific" && !(mode === "split" && cleanUuid(lineStaffIds[index]))) {
-      const date = timeZoneParts(new Date(cursorMs), settings.timezoneIana).date;
-      const load = (id: string) => context.busyLines.filter(busy => busy.staffId === id && timeZoneParts(new Date(busy.startsAt), settings.timezoneIana).date === date);
+      // A salon-wide cursor persists across booking dates. Explicit choices never move it.
       candidates = [...candidates].sort((a, b) => {
-        const left = load(a), right = load(b);
-        return new Set(left.map(row => row.bookingId)).size - new Set(right.map(row => row.bookingId)).size
-          || Math.max(0, ...left.map(row => Date.parse(row.startsAt))) - Math.max(0, ...right.map(row => Date.parse(row.startsAt)))
-          || a.localeCompare(b);
+        const sideA = cycleStaffId && a <= cycleStaffId ? 1 : 0;
+        const sideB = cycleStaffId && b <= cycleStaffId ? 1 : 0;
+        return sideA - sideB || a.localeCompare(b);
       });
     }
     const chosen = candidates.find((staffId) => {
@@ -1204,6 +1205,7 @@ function buildSlotPlan(
       return null;
     }
 
+    if (mode !== "specific" && !(mode === "split" && cleanUuid(lineStaffIds[index]))) cycleStaffId = chosen;
     const staff = context.staff.find((candidate) => candidate.id === chosen);
     const duration = assignmentDuration(context, line.service, chosen);
     const endMs =
@@ -1256,9 +1258,7 @@ function candidateStartsForDate(
   const mode =
     requestedMode === "any" && !settings.anyProfessionalEnabled
       ? "specific"
-      : requestedMode === "split" && !settings.splitStaffAppointmentEnabled
-        ? "specific"
-        : requestedMode;
+      : requestedMode === "any" && lines.length > 1 ? "split" : requestedMode;
   const selectedStaffId = cleanUuid(request.staffId);
   const firstLineStaffIds =
     mode === "split" && cleanUuid(request.lineStaffIds?.[0])
@@ -2189,6 +2189,7 @@ export async function createPublicBooking(
     p_idempotency_key: input.idempotencyKey?.trim() || crypto.randomUUID(),
     p_lines: slot.lines.map((line) => ({
       assigned_staff_id: line.staffId,
+      auto_assigned: input.staffMode !== "specific" && !(input.staffMode === "split" && cleanUuid(input.lineStaffIds?.[line.displayOrder])),
       cleanup_buffer_minutes: line.cleanupBufferMinutes,
       display_order: line.displayOrder,
       line_type: line.lineType,

@@ -12,7 +12,7 @@ declare global {
     __reylumiPortableDevice?: IOSPortableDevice;
     kingposDesktop?: {
       version: number;
-      offline?: { prepare(scope: string, assets: string[]): Promise<void>; lock(): boolean };
+      offline?: { prepare(scope: string, assets: string[]): Promise<void>; prepareUpdate?(scope: string, deploymentId: string): Promise<{deploymentId: string}>; lock(): boolean };
       updates?: { state(): Promise<DesktopUpdateState>; later(): Promise<DesktopUpdateState>; download?(): Promise<DesktopUpdateState>; schedule(at: number): Promise<DesktopUpdateState>; now(): Promise<DesktopUpdateState> };
       display?: { pair(token: string | null): Promise<void>; open(): Promise<void>; close(): Promise<void> };
       windowControls?: { fullscreen(toggle?: boolean): Promise<boolean>; menu(): void; action?(action: "help" | "reopen" | "offline" | "updates" | "about" | "minimize" | "zoomIn" | "zoomOut" | "resetZoom"): Promise<void>; onFullscreen(callback: (value: boolean) => void): () => void };
