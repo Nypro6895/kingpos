@@ -78,3 +78,17 @@
  .pos-settings-page .pos-settings .settings-launch>div>div>div{display:grid;grid-template-columns:minmax(0,1fr) auto}
  .pos-settings-page .pos-settings .settings-launch button{min-height:44px;padding:10px 12px;line-height:1.5}
 }
+
+/* Familiar form controls: visible boundaries even before focus, left-aligned text. */
+.settings-style :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]):not([type=color]):not([type=submit]):not([type=button]):not([type=reset]), select, textarea),
+.settings-hub :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]):not([type=color]):not([type=submit]):not([type=button]):not([type=reset]), select, textarea),
+.pos-settings-page .pos-settings :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]):not([type=color]), select, textarea) {
+ box-sizing:border-box; min-width:0; max-width:100%; min-height:44px;
+ border:1px solid #a1a1aa; border-radius:6px; background:#fff; color:#18181b;
+ padding:10px 12px; text-align:left; font-size:16px; line-height:1.4;
+}
+.settings-style :is(input,select,textarea):focus-visible,
+.settings-hub :is(input,select,textarea):focus-visible {outline:2px solid #35634e;outline-offset:2px;border-color:#35634e;}
+.settings-style :is(input,select,textarea):disabled,
+.settings-hub :is(input,select,textarea):disabled {background:#f4f4f5;color:#71717a;cursor:not-allowed;}
+.settings-style textarea,.settings-hub textarea {resize:vertical;}

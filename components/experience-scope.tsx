@@ -302,7 +302,7 @@ export function ExperienceScopeProvider({ context, children }: { context: Experi
       const trigger = event.type === "focus" ? "focus" : event.type === "online" ? "online" : "visible";
       // A continuously visible page already exposes this admitted view. Check
       // it without stopping child effects or treating focus as a route return.
-      const background = event.type === "focus" && checked.current > 0 && !documentHidden.current
+      const background = checked.current > 0
         && !blocking.current && !recovering.current && !reloadAfterValidation.current && retryDue.current <= Date.now();
       void validate(false, background, trigger);
     };

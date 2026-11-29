@@ -1,5 +1,6 @@
 "use client";
 
+import {ServicePhoto} from "@/components/service-photo";
 import type { PublicBookingAddOnSelection, PublicBookingService } from "@/lib/public-booking";
 import compact from "./booking-wizard.module.css";
 
@@ -29,8 +30,8 @@ export function BookingAddOnGroups({parentServiceId, options, selected, onChange
         {items.map(service => {
           const checked = selected.some(item => item.parentServiceId === parentServiceId && item.serviceId === service.id);
           return <div className={compact.service} key={service.id}><label>
-            <span><strong>{service.name}</strong><small className={compact.muted}>Adds {service.durationMinutes} min</small></span>
-            <span>+{new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(service.basePrice)}</span>
+            <span><ServicePhoto enabled={service.imageEnabled} path={service.imagePath}/><strong>{service.name}</strong><small className={compact.muted}>Adds {service.durationMinutes} min</small></span>
+            <span>+{new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(service.basePrice)}{service.priceIsStarting?"+":""}</span>
             <input type={group === "one" ? "radio" : "checkbox"} name={group === "one" ? `single-addon-${parentServiceId}` : undefined}
               className={compact.check} checked={checked} disabled={!checked && selected.length >= 6 && !(group === "one" && hasSingle)}
               aria-label={service.name} onChange={event => toggle(service,event.target.checked)}/>

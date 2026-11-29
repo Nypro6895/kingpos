@@ -64,7 +64,9 @@
     ],
     "app/services/actions.ts": [
       "createServiceAction",
-      "saveServiceConfigsAction"
+      "saveServiceConfigsAction",
+      "createServiceBookingStaffAction",
+      "uploadServiceImageAction"
     ],
     "app/pos-tickets/actions.ts": [
       "addPosPayment",

@@ -38,7 +38,7 @@ export type PosDeskCustomer = Pick<
 export type PosDeskService = Pick<
   Service,
   "id" | "name" | "category" | "base_price"
-> & { duration_minutes?: number; booking_parent_service_id?: string | null };
+> & { image_enabled?: boolean; image_path?: string | null; price_is_starting?: boolean; duration_minutes?: number; booking_parent_service_id?: string | null; booking_add_on_group?: "one" | "many" | null };
 
 export type PosDeskSubmitLine = {
   amountInput: string;

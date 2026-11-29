@@ -80,6 +80,9 @@ export type PublicBookingSettings = {
 };
 
 export type PublicBookingService = {
+  imageEnabled?: boolean;
+  imagePath?: string | null;
+  priceIsStarting?: boolean;
   addOnIds: string[];
   basePrice: number;
   category: string | null;
@@ -544,6 +547,9 @@ function parseContextPayload(payload: unknown): RawContext {
     .map((item) => {
       const service = asRecord(item);
       return {
+        imageEnabled: service.image_enabled === true,
+        imagePath: nonEmptyString(service.image_path),
+        priceIsStarting: service.price_is_starting === true,
         addOnIds: [],
         basePrice: numberValue(service.base_price, 0),
         category: nonEmptyString(service.category),
@@ -553,7 +559,7 @@ function parseContextPayload(payload: unknown): RawContext {
           Math.round(numberValue(service.duration_minutes, 30)),
         ),
         id: cleanUuid(service.id) ?? "",
-        isAddOnOnly: Boolean(cleanUuid(service.booking_parent_service_id)),
+        isAddOnOnly: Boolean(cleanUuid(service.booking_parent_service_id)) || service.booking_add_on_group === "one" || service.booking_add_on_group === "many" || /^add[\s-]?ons?$/i.test(nonEmptyString(service.category) ?? ""),
         addOnGroup: service.booking_add_on_group === "one" ? "one" as const : "many" as const,
         name: nonEmptyString(service.name) ?? "Service",
       } satisfies PublicBookingService;

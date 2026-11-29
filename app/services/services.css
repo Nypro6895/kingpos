@@ -2230,3 +2230,32 @@
  .services-page:not(.settings-inline-services) .service-row__summary>:is(.service-row__value,.service-row__state,.service-row__staff)::before{content:attr(data-label);font-size:11px;color:var(--text-secondary)}
  .services-page:not(.settings-inline-services) .service-row:not([data-expanded]) .service-row__summary>:is(.service-row__value,.service-row__state,.service-row__staff){display:none}
 }
+/* Creation controls stay explicit and usable before the first save. */
+.service-category-control {display:grid;gap:12px;min-width:0;}
+.service-category-new,.service-create-staff__form {display:grid;gap:12px;min-width:0;}
+.service-drawer__content {min-inline-size:0;border:0;margin:0;}
+.service-category-control .services-field select,
+.service-category-control .services-field input,
+.service-create-staff .services-field input {box-sizing:border-box;width:100%;min-width:0;min-height:44px;border:1px solid #a1a1aa;border-radius:6px;background:#fff;padding:10px 12px;color:#18181b;font:inherit;font-size:16px;text-align:left;}
+.service-category-control .services-field :is(input,select):focus-visible,
+.service-create-staff .services-field input:focus-visible {outline:2px solid #0f766e;outline-offset:2px;}
+.service-create-staff {display:grid;gap:12px;border-top:1px solid #e4e4e7;padding-block:16px;}
+.service-create-staff h3 {margin:0;font-size:16px;}
+.service-create-staff p {font-size:13px;color:#52525b;line-height:1.5;}
+.service-create-staff__actions {display:flex;flex-wrap:wrap;gap:8px;}
+.service-create-staff .booking-option-list {max-height:300px;overflow:auto;}
+.service-create-staff .booking-option-row {min-height:48px;}
+.service-create-staff input[type=checkbox] {width:20px;height:20px;flex-shrink:0;accent-color:#0f766e;}
+.service-drawer [hidden] {display:none!important;}
+
+.service-drawer__content .services-field :is(input,select,textarea) {border:1px solid #a1a1aa;border-radius:6px;background:#fff;padding:10px 12px;min-height:44px;font-size:16px;text-align:left;}
+.service-drawer__content .services-number-field {border:1px solid #a1a1aa;border-radius:6px;background:#fff;}
+.service-drawer__content .services-number-field input {border:0;border-radius:0;}
+
+.service-photo-editor {grid-column:1/-1;display:grid;gap:10px;padding:10px 0;}
+.service-photo-switch,.service-price-starting {display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;}
+.service-photo-switch input,.service-price-starting input {width:20px;height:20px;accent-color:#0f766e;}
+.service-photo-upload {display:flex;flex-wrap:wrap;align-items:center;gap:12px;}
+.service-photo-upload label {display:grid;gap:8px;min-width:0;max-width:100%;}
+.service-photo-upload input[type=file] {max-width:100%;font-size:14px;}
+.service-photo-upload small {flex-basis:100%;font-size:12px;color:#71717a;}
