@@ -1,0 +1,21 @@
+{
+  "kind": "release",
+  "summary": "Published automatic live-derived post SEO, related public service links, full captions and measured public post rendering improvements",
+  "changes": [
+    "7cfc2fdf-c961-4118-8e2b-80c78d253d80"
+  ],
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_2RHckziuPRJamDQH5xmikgz9qhyF",
+      "baselineDeploymentId": "dpl_7Qp3dJAkWuqLht7sWr2qho8nM7JL",
+      "sourceSha256": "643c128b39de1c1dcfec4771adfb37f830a23da39c8a4748f3bb1c31fca87027",
+      "overlaySha256": "6880fb59e61e8dfa9b4de963609321d0c57971cd1747605f187a3689bea07d73",
+      "evidence": "artifacts/automatic-post-seo-20261129/RELEASE-RECEIPT.json"
+    }
+  },
+  "id": "3e69989f-7026-4e99-95fb-31adcbccd349",
+  "recordedAt": "2026-11-29T07:19:49.078Z",
+  "worktree": "C:\\Reylumi-worktrees\\automatic-post-seo-20261129"
+}
