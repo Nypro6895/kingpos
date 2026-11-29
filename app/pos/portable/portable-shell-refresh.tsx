@@ -24,6 +24,8 @@ export function PortableShellRefresh({deploymentId}:{deploymentId?:string}) {
    preparedDeployment:async()=>preparedGeneration,
    canApply:()=>{
     if(!active||!navigator.onLine||document.visibilityState!=="visible"||location.pathname!=="/pos/portable"||Date.now()-lastInput<15000||document.querySelector('dialog[open], [role="dialog"]'))return false;
+    const focused=document.activeElement;
+    if(focused instanceof HTMLElement && focused.matches('input,textarea,select,[contenteditable=true]') && ((focused instanceof HTMLInputElement||focused instanceof HTMLTextAreaElement||focused instanceof HTMLSelectElement)?focused.value.trim():focused.textContent?.trim()))return false;
     const detail={saved:false,busy:true,operationBusy:true};window.dispatchEvent(new CustomEvent("kingpos:desktop-flush",{detail}));
     return detail.saved&&!detail.busy&&!detail.operationBusy;
    },

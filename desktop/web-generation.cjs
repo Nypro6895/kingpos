@@ -19,7 +19,7 @@ async function stageWebGeneration({origin,deploymentId,fetcher,cached=()=>null})
  if(!html.includes('data-portable-pos-shell')||!html.includes(deploymentId))throw Error('POS page is not part of this build.');
  const pack=(body,headers)=>({body:Buffer.from(body).toString('base64'),headers:{'content-type':headers.get('content-type')||'application/octet-stream',...(headers.get('content-security-policy')?{'content-security-policy':headers.get('content-security-policy')}:{})}});
  const rows=[[ROOT,pack(html,page.headers)]],paths=new Set();let total=0;
- for(const f of manifest.files){if(typeof f.path!=='string'||!/^\/_next\/static\/[A-Za-z0-9_./()%@+-]+$/.test(f.path)||f.path.includes('..')||/%2f|%5c/i.test(f.path)||!Number.isInteger(f.bytes)||f.bytes<=0||!/^([a-f0-9]{64})$/.test(f.sha256)||paths.has(f.path))throw Error('Invalid POS file manifest.');paths.add(f.path);total+=f.bytes;}
+ for(const f of manifest.files){if(typeof f.path!=='string'||!/^\/_next\/static\/[A-Za-z0-9_./()%@+\[\]-]+$/.test(f.path)||f.path.split('/').some(part=>part==='.'||part==='..')||/%2e|%2f|%5c/i.test(f.path)||!Number.isInteger(f.bytes)||f.bytes<=0||!/^([a-f0-9]{64})$/.test(f.sha256)||paths.has(f.path))throw Error('Invalid POS file manifest.');paths.add(f.path);total+=f.bytes;}
  if(total>MAX||total!==manifest.totalBytes)throw Error('Invalid POS build size.');
  for(const value of html.toString().match(/\/_next\/static\/[^"\s<>\\?]+/g)||[])if(!paths.has(value.replaceAll('&amp;','&')))throw Error('POS page and files differ.');
  const queue=[...manifest.files];let cursor=0;

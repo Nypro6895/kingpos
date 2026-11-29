@@ -1,4 +1,4 @@
-# Windows Portable 0.7.7
+# Windows Portable 0.7.8
 
 The installed Windows app opens https://reylumi.com/pos/portable and has two update paths.
 
@@ -7,4 +7,4 @@ The installed Windows app opens https://reylumi.com/pos/portable and has two upd
 
 The existing Online distribution channel and its signing policy are unchanged. Build with npm run dist:online. Installers remain versioned GitHub release assets. Production WINDOWS_POS_DOWNLOAD_URL, WINDOWS_POS_DOWNLOAD_VERSION, WINDOWS_POS_DOWNLOAD_SHA512 and WINDOWS_POS_DOWNLOAD_SIZE select the published installer and feed.
 
-Version 0.7.7 adds the native prepareUpdate bridge used for automatic POS generations. Earlier hosts remain usable with the new web UI and can upgrade through the existing Windows app update button.
+Version 0.7.8 adds the native prepareUpdate bridge used for automatic POS generations. Earlier hosts remain usable with the new web UI and can upgrade through the existing Windows app update button.
