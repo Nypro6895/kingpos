@@ -1,0 +1,25 @@
+{
+  "kind": "release",
+  "summary": "Verified TestFlight 1.0.1 (105): booking/service bundle and tab-resume fix; 280 native tests passed and Apple VALID/IN_BETA_TESTING.",
+  "changes": [
+    "366fdb42-0ed2-4f08-affc-a60727a2e4fd"
+  ],
+  "targets": {
+    "ios": {
+      "status": "testflight-available",
+      "verified": true,
+      "version": "1.0.1",
+      "build": "105",
+      "commit": "e9f4ff956f0521cc5c5f9ed52417a7c58cb8881f",
+      "evidence": "C:\\Reylumi-worktrees\\services-addons-settings-20261128\\artifacts\\release-20261128\\native-ci"
+    }
+  },
+  "workflow": "https://github.com/Nypro6895/kingpos/actions/runs/46229457941",
+  "nativeBaselineCommit": "074a4e33413b3aaa8253426ba1e306e800fde977",
+  "sourceSha256": "3faf57fa0d486e80b42746f379fecf38564b5c64c9eb14a6b9d94ca9a884d1f8",
+  "physicalDeviceAcceptance": "Not claimed",
+  "appStorePublication": "Not submitted by this release",
+  "id": "06dd4637-5d83-439a-be04-63fdb6943ca1",
+  "recordedAt": "2026-11-29T05:51:52.856Z",
+  "worktree": "C:\\Reylumi-worktrees\\booking-services-ios-20261128"
+}
