@@ -589,7 +589,7 @@ async function PosSettingsPage({
           <p className="text-sm leading-6 text-zinc-500"><WorkspaceText text="Staff check in each day. Late arrivals and returning staff follow your turn rules." /></p>
         </SettingsGroupForm></details>
         <details><summary><WorkspaceText text="Checkout &amp; saved tickets" /></summary><SettingsGroupForm group="checkout" snapshot={snapshot}>
-          <p className="text-sm font-semibold"><WorkspaceText text="Checkout options" /></p><div className="grid gap-2 sm:grid-cols-2">{([['showStaff','Staff'],['showServices','Services'],['showCustomer','Customer'],['showTip','Tip'],['showDiscount','Discount']] as const).map(([key,label])=><Checkbox key={key} name={key} label={__vt(label)} defaultChecked={preferences[key]}/>)}</div>
+          <p className="text-sm font-semibold"><WorkspaceText text="Checkout options" /></p><div className="grid gap-2 sm:grid-cols-2">{([['showStaff','Staff'],['showServices','Services'],['showAddOns','Add-ons'],['showCustomer','Customer'],['showTip','Tip'],['showDiscount','Discount']] as const).map(([key,label])=><Checkbox key={key} name={key} label={__vt(label)} defaultChecked={preferences[key]}/>)}</div>
           <p className="text-sm text-zinc-500"><WorkspaceText text="Staff is required when check-in is on." /></p>
           <Checkbox name="serviceCategoriesEnabled" label={__vt("Group and color services by category")} defaultChecked={preferences.serviceCategoriesEnabled}/>
           <p className="text-sm text-zinc-500"><WorkspaceText text="Services in the same category appear together in the same color. Set categories in Services." /></p>

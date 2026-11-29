@@ -10,6 +10,9 @@ export type Service = {
   online_booking_enabled: boolean;
   created_at: string;
   updated_at: string;
+  image_enabled?: boolean;
+  image_path?: string | null;
+  price_is_starting?: boolean;
   booking_parent_service_id?: string | null;
   booking_add_on_group?: "one" | "many" | null;
 };
@@ -65,6 +68,8 @@ export type ServiceWorkspaceService = Service & {
 };
 
 export type ServicesWorkspaceData = {
+  salonId?: string;
+  canManageStaff?: boolean;
   addOnLinks: ServiceAddOnLink[];
   canManage: boolean;
   services: ServiceWorkspaceService[];
@@ -72,6 +77,9 @@ export type ServicesWorkspaceData = {
 };
 
 export type ServiceConfigInput = {
+  imageEnabled?: boolean;
+  imagePath?: string | null;
+  priceIsStarting?: boolean;
   bookingAddOns?: ServiceOwnedAddOn[];
   addOnServiceIds: string[];
   basePrice: number;

@@ -95,6 +95,7 @@ export function PosSettingsPanel({
             [
               ["showStaff", "Show staff"],
               ["showServices", "Show services"],
+              ["showAddOns", "Show add-ons"],
               ["showCustomer", "Show customer"],
               ["showTip", "Show tips"],
               ["showDiscount", "Show discounts"],

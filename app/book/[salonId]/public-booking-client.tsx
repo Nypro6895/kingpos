@@ -22,6 +22,7 @@ import type {
   PublicBookingSlot,
   PublicBookingStaffMode,
 } from "@/lib/public-booking";
+import { ServicePhoto } from "@/components/service-photo";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { BookingCardPayment } from "@/components/booking-card-payment";
 import { bookingDepositCents } from "@/types/booking-deposit";
@@ -733,6 +734,10 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
   const [editDetails, setEditDetails] = useState(false);
   const [accountSessionChanged, setAccountSessionChanged] = useState(false);
   const [keepInitialStaff, setKeepInitialStaff] = useState(true);
+  const bookingContentRef=useRef<HTMLDivElement>(null);
+  const previousBookingStep=useRef(step);
+  useEffect(()=>{if(previousBookingStep.current===step)return;previousBookingStep.current=step;if(!embedded&&step<STEP_DONE){const title=bookingContentRef.current?.querySelector<HTMLElement>("h1");title?.focus({preventScroll:true});title?.scrollIntoView({block:"start",behavior:"instant"});}},[step,embedded]);
+  const [detailsServiceId,setDetailsServiceId]=useState<string|null>(null);
   const [optionsServiceId, setOptionsServiceId] = useState<string | null>(null);
   useTransientOverlay(() => setOptionsServiceId(null), Boolean(optionsServiceId));
   const optionsDialog = useRef<HTMLDialogElement>(null);
@@ -1715,36 +1720,41 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
         ) : null}<a href={`/explore/salons/${data.salon.salonId}`} className="hover:underline"><SalonName name={data.salon.name} salonId={data.salon.salonId}/></a></div>
         <a className={compact.icon} href="/explore" aria-label="Close booking">&times;</a>
       </header>}
-      {salonLocation ? <p className="px-4 py-2 text-xs text-zinc-600"><SalonAddressLink address={salonLocation} /></p> : null}
+      {salonLocation ? <div className={compact.address}><SalonAddressLink address={salonLocation} /></div> : null}
       {!embedded && step < STEP_DONE ? <nav className={compact.progress} aria-label="Booking progress" data-testid="public-booking-stepper">
-        {STEPS.map((label, index) => <span key={label} className="inline-flex items-center gap-3"><button aria-current={step === index ? "step" : undefined} disabled={index > step || isPending} onClick={() => setStep(index)} type="button">{label}</button>{index < STEPS.length - 1 ? <span aria-hidden="true">&rsaquo;</span> : null}</span>)}
+        {STEPS.map((label, index) => <span key={label} className="inline-flex items-center gap-3"><button aria-current={step === index ? "step" : undefined} data-complete={index<step} disabled={index > step || isPending} onClick={() => setStep(index)} type="button"><span className={compact.stepIndex} aria-hidden="true">{index+1}</span>{label}</button>{index < STEPS.length - 1 ? <span aria-hidden="true">&rsaquo;</span> : null}</span>)}
       </nav> : null}
-      <div className={compact.content} data-testid="public-booking-content">
+      <div ref={bookingContentRef} className={compact.content} data-testid="public-booking-content">
         {data.bookingPolicy ? <details className={compact.notes} open={step === STEP_REVIEW}><summary>Salon booking rules</summary><p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", padding: "12px 0" }}>{data.bookingPolicy}</p></details> : null}
         {error ? <div className={compact.error} role="alert"><p>{error}</p>{accountSessionChanged ? <a className={`${compact.textLink} mt-1 inline-block text-sm font-medium underline underline-offset-2`} href={signInHref} onClick={storeDraftForAuth}>sign in</a> : null}</div> : null}
         {!error && activeInspiration?.message && (activeInspiration.status === "service_unavailable" || activeInspiration.status === "staff_unavailable") ? <p className={compact.error} role="status">{activeInspiration.message}</p> : null}
         {step === STEP_SERVICES ? <section>
-          <h1>Choose services</h1>{embedded ? <p className={`${compact.muted} mb-3`}>{keepInitialStaff && data.initialSelection.staffId ? `With ${data.staff.find(staff => staff.id === data.initialSelection.staffId)?.displayName ?? "your selected staff"} \u00b7 ` : ""}<SalonName name={data.salon.name} salonId={data.salon.salonId}/></p> : null}
+          <h1 tabIndex={-1}>Choose services</h1><p className={compact.stepHint}>Select one or more services for your appointment.</p>{embedded ? <p className={`${compact.muted} mb-3`}>{keepInitialStaff && data.initialSelection.staffId ? `With ${data.staff.find(staff => staff.id === data.initialSelection.staffId)?.displayName ?? "your selected staff"} \u00b7 ` : ""}<SalonName name={data.salon.name} salonId={data.salon.salonId}/></p> : null}
           <input className={compact.field} value={search} onChange={event => setSearch(event.target.value)} placeholder="Search services..." aria-label="Search services" type="search" />
           <div className={compact.tabs} aria-label="Service categories">{["All", ...categoryNames.filter(name => name !== "All")].map(name => <button key={name} type="button" aria-pressed={category === name} onClick={() => setCategory(name)}>{name}</button>)}</div>
           <div className={compact.list}>{visibleServices.map(service => {
             const selected = selectedServiceIds.includes(service.id);
             const options = service.addOnIds.filter(id => data.services.some(item => item.id === id && !selectedServiceIds.includes(id)));
             const extras = selectedAddOnSelections.filter(item => item.parentServiceId === service.id).length;
-            return <div className={compact.service} key={service.id}>
-              <label><span><strong>{service.name}</strong><small className={compact.muted}>{service.description || service.category}{service.description || service.category ? " \u00b7 " : ""}{minutes(service.durationMinutes)}</small></span><span className="font-semibold">{money(service.basePrice)}</span><input aria-label={service.name} className={compact.check} type="checkbox" checked={selected} onChange={() => { chooseService(service.id); if (!selected && options.length > 0) setOptionsServiceId(service.id); }} /></label>
+            return <div className={compact.service} data-selected={selected} key={service.id}>
+              <div className={compact.serviceRow}>
+                <ServicePhoto enabled={service.imageEnabled} path={service.imagePath}/>
+                <label className={compact.serviceChoice}><span className={compact.serviceName}><strong>{service.name}</strong><small className={compact.muted}>{minutes(service.durationMinutes)}</small></span><span className={compact.leader} aria-hidden="true"/><span className={compact.servicePrice}>{money(service.basePrice)}{service.priceIsStarting?"+":""}</span><input aria-label={service.name} className={compact.check} type="checkbox" checked={selected} onChange={() => { chooseService(service.id); if (!selected && options.length > 0) setOptionsServiceId(service.id); }} /></label>
+                {service.description ? <button type="button" className={compact.detailsToggle} aria-label={`Details for ${service.name}`} aria-expanded={detailsServiceId===service.id} aria-controls={`service-details-${service.id}`} onClick={()=>setDetailsServiceId(current=>current===service.id?null:service.id)}><span aria-hidden="true">{detailsServiceId===service.id?"⌃":"⌄"}</span></button> : null}
+              </div>
+              {service.description && detailsServiceId===service.id ? <p id={`service-details-${service.id}`} className={compact.serviceDescription}>{service.description}</p> : null}
               {selected && options.length > 0 ? <button className={compact.textLink} type="button" onClick={() => setOptionsServiceId(service.id)}>Options{extras ? ` \u00b7 ${extras} selected` : ""} &rsaquo;</button> : null}
             </div>;
           })}</div>
-          {visibleServices.length === 0 ? <p className={compact.muted}>No matching services.</p> : null}
+          {visibleServices.length === 0 ? <div className={compact.emptyState}><p>No services match your search.</p><button type="button" className={compact.textLink} onClick={()=>{setSearch("");setCategory("All");}}>Clear filters</button></div> : null}
         </section> : null}
-        {step === STEP_PROFESSIONAL ? <section><h1>Choose staff</h1>{embedded ? <p className={compact.muted}><SalonName name={data.salon.name} salonId={data.salon.salonId}/></p> : null}
+        {step === STEP_PROFESSIONAL ? <section><h1 tabIndex={-1}>Choose staff</h1><p className={compact.stepHint}>Your professional, your preference.</p>{embedded ? <p className={compact.muted}><SalonName name={data.salon.name} salonId={data.salon.salonId}/></p> : null}
           {staffGroups.map(line => {
             const options = splitStaff ? serviceStaffNames(data, (line as SummaryLine).service.id) : eligibleStaff;
             const value = splitStaff ? staffMode === "specific" ? staffId : lineStaffByKey[line.key] ?? "" : staffMode === "specific" ? staffId : "";
             const hintKey = (id: string) => splitStaff ? splitHintKey(line.key, id || null) : id ? staffHintKey(id) : "any";
             return <fieldset className={compact.staffGroup} key={line.key}><legend>{line.service.name} <span className={compact.muted}>&middot; {minutes(line.service.durationMinutes)}</span></legend>
-              {[...(settings.anyProfessionalEnabled ? [{ id: "", displayName: "Any available", avatarUrl: null }] : []), ...options].map(staff => <label className={compact.staff} key={staff.id || "any"}>
+              {[...(settings.anyProfessionalEnabled ? [{ id: "", displayName: "Any available", avatarUrl: null }] : []), ...options].map(staff => <label className={compact.staff} data-selected={value===staff.id && (staffMode!=="specific"||Boolean(staffId))} key={staff.id || "any"}>
                 {staff.avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img className={compact.avatar} src={staff.avatarUrl} alt="" />
@@ -1757,11 +1767,11 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
           })}
           <p className={`${compact.muted} mt-4`}>Times shown are suggestions. Choose a start time next.</p>
         </section> : null}
-        {step === STEP_TIME ? <section><h1>Choose start time</h1>{embedded ? <div className={compact.quickSelection}>{activeInspiration?.imageUrl ? (
+        {step === STEP_TIME ? <section><h1 tabIndex={-1}>Choose start time</h1><p className={compact.stepHint}>Choose a day and time that works for you. All times are local to the salon.</p>{embedded ? <div className={compact.quickSelection}>{activeInspiration?.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={activeInspiration.imageUrl} alt="" />) : null}<div><div className={compact.selectionTitle}><strong>{selectedServiceNames}</strong>{addMoreButton}</div><p className={compact.muted}>{data.staff.find(staff => staff.id === staffId)?.displayName ?? "Any available"} &middot; <SalonName name={data.salon.name} salonId={data.salon.salonId}/></p><p className={compact.muted}>{minutes(totalMinutes)} &middot; Est. {money(total)}</p></div></div> : null}
           <div className={compact.dates} aria-label="Choose a date">{dateStrip.map(day => <button key={day.value} type="button" aria-label={day.label} aria-pressed={day.value === date} onClick={() => { manualDate.current = true; setSelectedSlotStart(""); setDate(day.value); }}><span>{embedded && day.value === zonedDateKey(new Date(), settings.timezoneIana) ? "Today" : embedded && day.value === addDaysKey(zonedDateKey(new Date(), settings.timezoneIana), 1) ? "Tomorrow" : day.label.split(",")[0].split(" ")[0]}</span><strong>{embedded ? new Intl.DateTimeFormat("en-US", {month:"short",day:"numeric",timeZone:"UTC"}).format(new Date(`${day.value}T12:00:00Z`)) : Number(day.value.slice(-2))}</strong></button>)}</div>
-          <div className="flex items-center justify-between gap-3"><label className={compact.textLink}>Choose date<input className="max-w-[9rem] text-xs text-text-secondary" type="date" aria-label="Choose another date" value={date} min={zonedDateKey(new Date(), settings.timezoneIana)} max={addDaysKey(zonedDateKey(new Date(), settings.timezoneIana), settings.maximumAdvanceWindowDays)} onChange={event => { if (event.target.value) { manualDate.current = true; setSelectedSlotStart(""); setDate(event.target.value); } }} /></label></div>
+          <div className={compact.dateControl}><label className={compact.textLink}>Choose date<input className="max-w-[9rem] text-xs text-text-secondary" type="date" aria-label="Choose another date" value={date} min={zonedDateKey(new Date(), settings.timezoneIana)} max={addDaysKey(zonedDateKey(new Date(), settings.timezoneIana), settings.maximumAdvanceWindowDays)} onChange={event => { if (event.target.value) { manualDate.current = true; setSelectedSlotStart(""); setDate(event.target.value); } }} /></label></div>
           <div className={compact.timePicker}>
             <button className={compact.icon} aria-label="Earlier times" type="button" onClick={() => timesRail.current?.scrollBy({ left: -240, behavior: "smooth" })}>&lsaquo;</button>
             <div className={compact.times} ref={timesRail}
@@ -1775,7 +1785,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
           {slotsLoading ? <p role="status" className={compact.muted}>Checking available times...</p> : slotError ? <p role="alert" className={compact.error}>Times could not be loaded. <button className={compact.textLink} type="button" onClick={() => setAvailabilityRetry(value => value + 1)}>Try again</button></p> : slots.length === 0 ? <p className={compact.muted}>No available times for this selection.</p> : <p className={compact.muted}>Available slots follow salon hours.</p>}
           {selectedSlot ? <div className={compact.selectedTime}><div><strong>{formatTime(selectedSlot.startAt, settings.timezoneIana)}&ndash;{formatTime(selectedSlot.endAt, settings.timezoneIana)}</strong><p className={compact.muted}>{[...new Set(selectedSlot.lines.map(line => line.staffName))].join(" + ")}</p></div><span className={compact.muted}>{minutes(totalMinutes)} &middot; {slotHour(selectedSlot, settings.timezoneIana) < 12 ? "Morning" : "Afternoon"}</span></div> : null}
         </section> : null}
-        {isReview ? <section><h1>Review &amp; confirm</h1>
+        {isReview ? <section><h1 tabIndex={-1}>Review &amp; confirm</h1><p className={compact.stepHint}>Check your appointment and contact details before confirming.</p>
           <div className={compact.receipt}>
             <div className={compact.receiptHeader}>{embedded ? <ReylumiIcon className="h-5 w-5 shrink-0" name="calendar" /> : null}<div><strong>{selectedSlot ? formatDateTime(selectedSlot.startAt, settings.timezoneIana) : "Choose a time"}{selectedSlot ? `\u2013${formatTime(selectedSlot.endAt, settings.timezoneIana)}` : ""}</strong><p className={compact.muted}><SalonName name={data.salon.name} salonId={data.salon.salonId}/> &middot; <SalonAddressLink address={salonLocation} /></p></div></div>
             {embedded && step < STEP_DONE ? <div className={compact.selectionTitle}><strong>Services</strong>{addMoreButton}</div> : null}
@@ -1791,7 +1801,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
             <img className={compact.avatar} src={data.currentUser.avatarUrl} alt="" />) : <span className={compact.avatar}>{initialsFor(accountDisplayName)}</span>}<span className="flex-1"><strong>{accountDisplayName}</strong><small>{contactDetailsGuidance}</small></span><button type="button" className={compact.textLink} onClick={() => setEditDetails(value => !value)}>{editDetails ? "Done" : "Edit"}</button></div> : signedIn ? <div className={compact.auth}><span><strong>{accountDisplayName}</strong><span className="block text-xs">{[accountMaskedEmail, accountMaskedPhone].filter(Boolean).join(" \u00b7 ")}</span></span><span>Saved to your account</span></div> : <a className={compact.auth} href={signInHref} onClick={storeDraftForAuth}><strong>Sign in to autofill</strong><span>&rsaquo;</span></a>}
           {!signedIn && !settings.guestBookingEnabled ? <p className={compact.muted}>Sign in to book this salon. <a className={compact.textLink} href={signupHref} onClick={storeDraftForAuth}>Create an account</a></p> : <>
             {step !== STEP_DONE && (editDetails || !signedIn || signedInNeedsName || signedInNeedsPhone || signedInNeedsEmail) ? <div className="mt-3 flex justify-between text-xs"><strong>Your details</strong><span className={compact.muted}>Required *</span></div> : null}
-            <div className={compact.fields}>{(["firstName", "lastName", "phone", "email"] as const).filter(key => editDetails || !signedIn || (key === "firstName" || key === "lastName" ? signedInNeedsName : key === "phone" ? signedInNeedsPhone : signedInNeedsEmail)).map(key => <label key={key}><span>{{ firstName: "First name", lastName: "Last name", phone: "Phone", email: "Email" }[key]} <span className="text-red-600">*</span></span><input id={`public-booking-${key}`} className={compact.field} autoComplete={{firstName:"given-name",lastName:"family-name",phone:"tel",email:"email"}[key]} type={key === "phone" ? "tel" : key === "email" ? "email" : "text"} value={customer[key]} required aria-invalid={Boolean(fieldErrors[key])} aria-describedby={fieldErrors[key] ? `error-${key}` : undefined} onChange={event => { setCustomerField(key,event.target.value); if (!signedIn) setIdentityMode("guest"); }} />{fieldErrors[key] ? <span id={`error-${key}`} className={compact.error}>{fieldErrors[key]}</span> : null}</label>)}</div>
+            <div className={compact.fields}>{(["firstName", "lastName", "phone", "email"] as const).filter(key => editDetails || !signedIn || (key === "firstName" || key === "lastName" ? signedInNeedsName : key === "phone" ? signedInNeedsPhone : signedInNeedsEmail)).map(key => <label key={key}><span>{{ firstName: "First name", lastName: "Last name", phone: "Phone", email: "Email" }[key]} <span className="text-red-600">*</span></span><input id={`public-booking-${key}`} onFocus={event=>{if(!embedded&&window.matchMedia("(max-width:767px), (max-height:500px)").matches)event.currentTarget.scrollIntoView({block:"center",behavior:"instant"});}} className={compact.field} autoComplete={{firstName:"given-name",lastName:"family-name",phone:"tel",email:"email"}[key]} type={key === "phone" ? "tel" : key === "email" ? "email" : "text"} value={customer[key]} required aria-invalid={Boolean(fieldErrors[key])} aria-describedby={fieldErrors[key] ? `error-${key}` : undefined} onChange={event => { setCustomerField(key,event.target.value); if (!signedIn) setIdentityMode("guest"); }} />{fieldErrors[key] ? <span id={`error-${key}`} className={compact.error}>{fieldErrors[key]}</span> : null}</label>)}</div>
             <details className={compact.notes}><summary>Add a note (optional)</summary><textarea className={compact.field} aria-label="Appointment note" value={customer.notes} onChange={event => setCustomerField("notes", event.target.value)} /></details>
           </>}
           <input aria-hidden="true" tabIndex={-1} className="hidden" autoComplete="off" value={honeypot} onChange={event => setHoneypot(event.target.value)} />

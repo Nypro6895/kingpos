@@ -1,5 +1,7 @@
 "use client";
 import { useTransientOverlay } from "@/components/overlay-dismissal";
+import {ServicePhoto} from "@/components/service-photo";
+import { isCatalogAddOn } from "@/lib/service-addons";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import { mergePortableStaff, usePortableWorkspaceState } from "@/app/pos/portable/portable-workspace-state";
 
@@ -87,12 +89,12 @@ export function PosRapidMobileBridge({ services, staff: serverStaff, staffCheckI
 
   const filteredServices = useMemo(() => {
     const query = serviceQuery.trim().toLowerCase();
-    const mainServices = services.filter(service => !service.booking_parent_service_id);
+    const mainServices = services.filter(service => !isCatalogAddOn(service));
     if (!query) return mainServices;
     return mainServices.filter((service) =>
       `${service.name} ${service.category ?? ""}`.toLowerCase().includes(query),
     );
-  }, [serviceQuery, services]);
+  }, [serviceQuery, services, workspace?.preferences.showAddOns, workspace?.preferences.showServices]);
 
   const engine = useCallback(
     () =>
@@ -600,7 +602,7 @@ export function PosRapidMobileBridge({ services, staff: serverStaff, staffCheckI
                       onClick={() => void chooseEditedService(service)}
                       type="button"
                     >
-                      <span className="block font-bold text-zinc-950">{service.name}</span>
+                      <ServicePhoto enabled={service.image_enabled} path={service.image_path}/><span className="block font-bold text-zinc-950">{service.name}</span>{service.base_price!=null?<small>${Number(service.base_price).toFixed(2)}{service.price_is_starting?"+":""}</small>:null}
                       {service.category ? (
                         <span className="mt-0.5 block text-xs font-medium text-zinc-500">
                           {service.category}

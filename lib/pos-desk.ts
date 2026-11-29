@@ -157,7 +157,7 @@ export async function getCurrentSalonPosDeskData({includeCustomers=true,includeW
         .returns<PosDeskCustomer[]>() : Promise.resolve({data:[] as PosDeskCustomer[],error:null}),
       supabase
         .from("services")
-        .select("id, name, category, base_price, booking_parent_service_id")
+        .select("id, name, category, base_price, booking_parent_service_id, booking_add_on_group, image_enabled, image_path, price_is_starting, add_on_links:service_add_on_links!service_add_on_links_parent_service_id_fkey(add_on_service_id,is_active)")
         .eq("salon_id", salon.id)
         .eq("is_active", true)
         .order("name", { ascending: true })

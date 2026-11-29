@@ -1,8 +1,10 @@
 "use client";
 
+import {ServicePhoto} from "@/components/service-photo";
+import {isCatalogAddOn} from "@/lib/service-addons";
 import { useEffect, useId, useRef, useState } from "react";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
-import { serviceCategoryColor, serviceCatalogParent, type CatalogService } from "@/lib/pos-service-catalog";
+import { serviceCategoryColor, serviceCatalogParent, serviceIsExtraFor, type CatalogService } from "@/lib/pos-service-catalog";
 import { searchTextMatches } from "@/lib/search-normalization";
 import { usePortableServiceAddOns } from "@/lib/portable-service-preference";
 import type { PosWorkspacePreferences } from "@/lib/pos-workspace-preferences";
@@ -11,7 +13,7 @@ import { LegacyServiceCatalog } from "./service-catalog-legacy";
 
 type ServiceCatalogProps = {
   services: CatalogService[];
-  preferences: Pick<PosWorkspacePreferences, "serviceCategoriesEnabled" | "serviceCategoryColors">;
+  preferences: Pick<PosWorkspacePreferences, "serviceCategoriesEnabled" | "serviceCategoryColors"> & {showServices?:boolean;showAddOns?:boolean};
   selectedId?: string | null;
   disabled?: boolean;
   customServiceDisabled?: boolean;
@@ -22,21 +24,27 @@ type ServiceCatalogProps = {
 };
 
 export function ServiceCatalog(props: ServiceCatalogProps) {
+  const localShowAddOns=usePortableServiceAddOns();
+  const show=localShowAddOns&&props.preferences.showAddOns!==false;
+  const services=props.preferences.showServices===false?[]:props.services.filter(service=>show||!isCatalogAddOn(service));
+  props={...props,services,preferences:{...props.preferences,showAddOns:show}};
   return props.compact ? <CompactServiceCatalog {...props} /> : <LegacyServiceCatalog {...props} />;
 }
 
 function CompactServiceCatalog({ services, preferences, selectedId, disabled, customServiceDisabled, onSelect, onSelectAddOn, onCustomService }: ServiceCatalogProps) {
   const t = useWorkspaceTranslation();
-  const showAddOns = usePortableServiceAddOns();
+  const deviceShowAddOns = usePortableServiceAddOns();
+  const showAddOns=deviceShowAddOns&&preferences.showAddOns!==false;
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [activeParentId,setActiveParentId]=useState<string|null>(null);
   const [category, setCategory] = useState<string | null>(null);
   const search = useRef<HTMLInputElement>(null);
   const searchButton = useRef<HTMLButtonElement>(null);
   const searchId = useId();
   useEffect(() => { if (searchOpen) search.current?.focus(); }, [searchOpen]);
 
-  const main = services.filter(service => !service.booking_parent_service_id);
+  const main = services.filter(service => !isCatalogAddOn(service));
   const categories = [...new Set(main.map(service => service.category?.trim()).filter((name): name is string => Boolean(name)))];
   const activeCategory = category && categories.includes(category) ? category : null;
   const filtered = main.filter(service => (!activeCategory || service.category?.trim() === activeCategory) && searchTextMatches([service.name, service.category], query));
@@ -48,8 +56,10 @@ function CompactServiceCatalog({ services, preferences, selectedId, disabled, cu
   const ordered = preferences.serviceCategoriesEnabled
     ? [...[...groups].filter(([name]) => name).flatMap(([, items]) => items), ...(groups.get("") ?? [])]
     : filtered;
-  const parent = serviceCatalogParent(services, selectedId);
-  const addOns = parent && showAddOns ? services.filter(service => service.booking_parent_service_id === parent.id) : [];
+  const selectedService=services.find(service=>service.id===selectedId);
+  const remembered=services.find(service=>service.id===activeParentId);
+  const parent=remembered && selectedService && (remembered.id===selectedService.id||serviceIsExtraFor(remembered,selectedService)) ? remembered : serviceCatalogParent(services,selectedId);
+  const addOns = parent && showAddOns ? services.filter(service => serviceIsExtraFor(parent,service)) : [];
 
   function closeSearch() {
     setQuery("");
@@ -63,10 +73,10 @@ function CompactServiceCatalog({ services, preferences, selectedId, disabled, cu
     return <button key={service.id} type="button" disabled={disabled} aria-pressed={addOn ? selectedId === service.id : parent?.id === service.id}
       data-pos-service-tile data-pos-service-id={service.id} data-pos-service-category={category || undefined} data-pos-requested-service={service.requested || undefined}
       title={category ? `${service.name} · ${category}` : service.name}
-      onClick={() => addOn ? (onSelectAddOn ?? onSelect)(service.id) : onSelect(service.id)}
+      onClick={() => {if(addOn){if(parent)setActiveParentId(parent.id);(onSelectAddOn??onSelect)(service.id);}else{setActiveParentId(service.id);onSelect(service.id);}}}
       style={color && !addOn ? { backgroundColor: color + "30", borderTop: "3px solid " + color } : undefined}>
-      <span>{addOn && <span aria-hidden="true">+ </span>}{service.name}</span>
-      {service.base_price != null && <small className="tabular-nums">{new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(service.base_price) || 0)}</small>}
+      <ServicePhoto enabled={service.image_enabled} path={service.image_path}/><span>{addOn && <span aria-hidden="true">+ </span>}{service.name}</span>
+      {service.base_price != null && <small className="tabular-nums">{new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(service.base_price) || 0)}{service.price_is_starting?"+":""}</small>}
     </button>;
   }
 

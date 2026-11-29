@@ -21,7 +21,7 @@ import type {
 import type { Staff } from "@/types/staff";
 
 export const SERVICE_SELECT =
-  "id, salon_id, name, category, base_price, duration_minutes, description, is_active, online_booking_enabled, created_at, updated_at, booking_parent_service_id, booking_add_on_group";
+  "id, salon_id, name, category, base_price, duration_minutes, description, is_active, online_booking_enabled, created_at, updated_at, booking_parent_service_id, booking_add_on_group, image_enabled, image_path, price_is_starting";
 const SERVICE_ADD_ON_LINK_SELECT =
   "id, parent_service_id, add_on_service_id, is_active, display_order";
 
@@ -68,7 +68,7 @@ export async function getCurrentSalonServicesWorkspace(
     throw new Error("This feature is temporarily unavailable. Please try again later.");
   }
 
-  const [servicesResult, linksResult, assignmentsResult, staffResult, canManage] =
+  const [servicesResult, linksResult, assignmentsResult, staffResult, canManage, canManageStaff] =
     await Promise.all([
       supabase
         .from("services")
@@ -95,6 +95,7 @@ export async function getCurrentSalonServicesWorkspace(
         .order("display_name", { ascending: true })
         .returns<Staff[]>(),
       hasPermission(SERVICE_PERMISSIONS.manage, resolvedContext),
+      hasPermission("staff.manage", resolvedContext),
     ]);
   const firstError =
     servicesResult.error ??
@@ -135,7 +136,7 @@ export async function getCurrentSalonServicesWorkspace(
       onlineBookingEnabled: member.online_booking_enabled,
     }),
   );
-  const services = rawServices.filter(service => !service.booking_parent_service_id).map((service) => ({
+  const services = rawServices.map((service) => ({
     ...service,
     bookingAddOns: addOnLinks.filter(link => link.parent_service_id === service.id && link.is_active)
       .flatMap(link => {
@@ -165,6 +166,8 @@ export async function getCurrentSalonServicesWorkspace(
   }));
 
   return {
+    salonId: salon.id,
+    canManageStaff,
     addOnLinks,
     canManage,
     services,
@@ -200,13 +203,12 @@ export async function saveServiceConfigurations(inputs: ServiceConfigInput[]) {
     throw new Error("Each service can appear only once in a save batch.");
   }
 
-  const { data, error } = await supabase.rpc("save_owned_service_config_batch", {
+  const { data, error } = await supabase.rpc("save_shared_service_config_batch", {
     p_configs: inputs.map((input) => ({
       add_on_service_ids: input.addOnServiceIds,
-      ...(input.bookingAddOns !== undefined ? { booking_add_ons: input.bookingAddOns.map(item => ({
-        service_id: item.serviceId || null, name: item.name.trim(), base_price: item.basePrice,
-        duration_minutes: item.durationMinutes, selection_group: item.group,
-      })) } : {}),
+      ...(input.imageEnabled !== undefined ? {image_enabled:input.imageEnabled === true} : {}),
+      ...(input.imagePath !== undefined ? {image_path:input.imagePath} : {}),
+      ...(input.priceIsStarting !== undefined ? {price_is_starting:input.priceIsStarting === true} : {}),
       base_price: input.basePrice,
       booking_staff_ids: input.bookingStaffIds,
       category: input.category?.trim() || null,

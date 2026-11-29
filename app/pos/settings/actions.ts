@@ -44,7 +44,7 @@ export async function savePosSettingsGroup(formData: FormData): Promise<{ok:bool
     if(group==='staff') values={large_turn_threshold:Math.max(1,readNumber(formData,'large_turn_threshold',25)),staff_check_in_enabled:readBoolean(formData,'staff_check_in_enabled')};
     else if(group==='checkout') values={tip_suggestions:readTipSuggestions(formData),workspace_preferences:normalizeWorkspacePreferences({
       ...normalizeWorkspacePreferences(expected.workspace_preferences),
-      ...Object.fromEntries(['showStaff','showServices','showCustomer','showTip','showDiscount','serviceCategoriesEnabled'].map(k=>[k,readBoolean(formData,k)])),
+      ...Object.fromEntries(['showStaff','showServices','showAddOns','showCustomer','showTip','showDiscount','serviceCategoriesEnabled'].map(k=>[k,readBoolean(formData,k)])),
       serviceCategoryColors: {...normalizeWorkspacePreferences(expected.workspace_preferences).serviceCategoryColors,...Object.fromEntries([...formData.entries()].filter(([key])=>key.startsWith('serviceCategoryColor:')).map(([key,value])=>[key.slice('serviceCategoryColor:'.length),value]))},
       idleMinutes:readNumber(formData,'idleMinutes',3),idleWarningSeconds:readNumber(formData,'idleWarningSeconds',60)})};
     else if(group==='appearance') {

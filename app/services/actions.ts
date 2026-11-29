@@ -100,3 +100,40 @@ export async function createServiceAction(
     },
   ], expectedSalonId);
 }
+
+/** Create a real booking staff record without requiring the service draft to be saved. */
+export async function createServiceBookingStaffAction(displayName: string, expectedSalonId?: string) {
+ return withSettingsTarget(expectedSalonId, async () => {
+  try {
+   const context = await getCurrentBusinessContext();
+   const { requirePermission } = await import("@/lib/permissions");
+   await requirePermission("services.manage", context);
+   if (expectedSalonId && context.salonId !== expectedSalonId) throw new Error("The selected salon changed. Reload services before saving.");
+   const name = typeof displayName === "string" ? displayName.trim() : "";
+   if (!name || name.length > 120) throw new Error("Enter a staff display name of 1–120 characters.");
+   const { createStaff } = await import("@/lib/staff");
+   // createStaff enforces staff.manage separately. This action sends no invitation.
+   const member = await createStaff({display_name:name,is_active:true,online_booking_enabled:true,pos_enabled:false,salon_profile_content_posting_enabled:false});
+   revalidatePath("/services");revalidatePath("/staff");revalidatePath("/settings");
+   return {ok:true as const,staff:{id:member.id,displayName:member.display_name,isActive:member.is_active,onlineBookingEnabled:member.online_booking_enabled,bookingReady:member.is_active && member.online_booking_enabled,avatarPath:null,avatarUrl:null}};
+  } catch (error) {
+   return {ok:false as const,error:error instanceof Error ? error.message : "Could not create staff. Try again."};
+  }
+ }, "manage");
+}
+
+export async function uploadServiceImageAction(form: FormData, expectedSalonId?: string) {
+ return withSettingsTarget(expectedSalonId,async()=>{
+  try{
+   const context=await getCurrentBusinessContext();const {requirePermission}=await import("@/lib/permissions");await requirePermission("services.manage",context);
+   if(!context.salonId || (expectedSalonId && context.salonId!==expectedSalonId))throw new Error("Choose the service salon before uploading.");
+   const file=form.get("image");if(!(file instanceof File))throw new Error("Choose a service photo.");
+   if(file.size>10*1024*1024)throw new Error("Choose an image under 10 MB.");
+   const {normalizeServiceImage}=await import("@/lib/normalize-service-image");const data=await normalizeServiceImage(new Uint8Array(await file.arrayBuffer()));
+   const {createAuthenticatedSupabaseServerClient}=await import("@/lib/supabase/server");const supabase=await createAuthenticatedSupabaseServerClient();if(!supabase)throw new Error("Sign in before uploading.");
+   const path=`${context.salonId}/${crypto.randomUUID()}.webp`;
+   const {error}=await supabase.storage.from("service-images").upload(path,data,{contentType:"image/webp",cacheControl:"31536000",upsert:false});if(error)throw new Error(error.message);
+   return {ok:true as const,path};
+  }catch(error){return {ok:false as const,error:error instanceof Error?error.message:"Could not upload the image."};}
+ },"manage");
+}

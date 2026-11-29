@@ -1,0 +1,33 @@
+{
+  "kind": "change",
+  "changeId": "booking-services-production-integration-20261128",
+  "status": "working",
+  "summary": "Integrate shared add-ons, service setup, photos, booking design and tab resume fix onto verified live source; preserve shipped POS and native command contracts.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "lib/app-local-command-policy.json",
+    "lib/pos-service-catalog.ts",
+    "components/experience-scope.tsx"
+  ],
+  "dependencies": [
+    "services-addons-settings-20261128",
+    "service-create-options-20261128",
+    "booking-menu-images-20261128",
+    "booking-design-polish-20261128",
+    "tab-resume-background-20261128"
+  ],
+  "validation": [
+    {
+      "name": "Final source integration checks",
+      "result": "pending"
+    }
+  ],
+  "id": "9dbd2155-22ce-426d-8980-a904d314b4e6",
+  "recordedAt": "2026-11-29T05:26:00.841Z",
+  "worktree": "C:\\Reylumi-worktrees\\booking-services-release-20261128",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}
