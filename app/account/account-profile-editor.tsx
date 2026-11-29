@@ -1,6 +1,7 @@
 "use client";
 import { useOverlayPortalHost, useTransientOverlay } from "@/components/overlay-dismissal";
 import { useDialogViewport } from "@/components/use-dialog-viewport";
+import { useSettingsDialogActions } from "@/app/settings/settings-dialog-layer";
 
 import {
   WorkspaceText,
@@ -617,6 +618,7 @@ export function AccountProfileEditor({
   phoneVerified = false,
 }: AccountProfileEditorProps) {
   const __vt = useWorkspaceTranslation();
+  const dialogActions = useSettingsDialogActions();
 
   const router = useRouter();
   const verificationTriggerRef = useRef<HTMLElement | null>(null);
@@ -1349,7 +1351,7 @@ export function AccountProfileEditor({
                 </div>
               ) : null}
               <div
-                className={`${avatarOnly ? "static" : `${styles.actions} sticky bottom-0 z-20`} border-t border-zinc-200 bg-white/95 px-4 py-3 shadow-[0_-10px_30px_rgba(24,24,27,.08)] backdrop-blur`}
+                className={`${avatarOnly || dialogActions ? "static" : `${styles.actions} sticky bottom-0 z-20`} border-t border-zinc-200 bg-white/95 px-4 py-3 shadow-[0_-10px_30px_rgba(24,24,27,.08)] backdrop-blur`}
               >
                 <div className="flex items-center justify-end gap-2">
                   <button

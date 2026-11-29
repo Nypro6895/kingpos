@@ -1,5 +1,6 @@
 "use client";
 import { useEffectEvent } from "react";
+import { useOverlayViewport } from "@/components/use-overlay-viewport";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -84,6 +85,8 @@ function TaxDialog({
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLElement>(null);
+  const backdrop = useRef<HTMLDivElement>(null);
+  useOverlayViewport(backdrop, true);
   const closeFromEffect = useEffectEvent(() => onClose());
 
   useEffect(() => {
@@ -118,7 +121,7 @@ function TaxDialog({
     };
   }, []);
   return (
-    <div className="tax-dialog-backdrop">
+    <div ref={backdrop} className="tax-dialog-backdrop">
       <section
         className={`tax-dialog ${wide ? "tax-dialog-wide" : ""}`}
         role="dialog"
