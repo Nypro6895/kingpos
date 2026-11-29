@@ -61,6 +61,7 @@ do $patch$
 declare definition text; anchor text;
 begin
  definition:=pg_get_functiondef('public.create_public_booking_without_deposit(uuid,text,text,text,text,timestamptz,timestamptz,jsonb,text,text,text,uuid,text)'::regprocedure);
+ definition:=replace(definition,chr(13),'');
  anchor:='  insert into public.bookings (';
  if position(anchor in definition)=0 then raise exception 'Public booking insertion changed; review cycle patch.'; end if;
  definition:=replace(definition,anchor,'  p_lines:=public.resolve_booking_staff_cycle(p_salon_id,p_lines);'||chr(10)||anchor);
@@ -76,9 +77,11 @@ $body$||anchor);
  execute definition;
 
  definition:=pg_get_functiondef('public.create_pos_portable_appointment_v2(uuid,text,text,text,text,uuid,uuid,timestamptz,uuid)'::regprocedure);
+ definition:=replace(definition,chr(13),'');
  anchor:=$old$order by (select count(*) from bookings b where b.salon_id=salon and b.staff_id=a.staff_id and b.auto_assigned
    and b.status not in ('cancelled','no_show') and (b.start_at at time zone tz)::date=(p_start_at at time zone tz)::date),
    (select max(b.created_at) from bookings b where b.salon_id=salon and b.staff_id=a.staff_id and b.auto_assigned) nulls first,a.staff_id$old$;
+ anchor:=replace(anchor,chr(13),'');
  if position(anchor in definition)=0 then raise exception 'Portable assignment order changed; review cycle patch.'; end if;
  definition:=replace(definition,anchor,$new$order by case when a.staff_id <= (select last_staff_id from booking_staff_cycle where salon_id=salon) then 1 else 0 end,a.staff_id$new$);
  anchor:=' select display_name into staff_name from staff where id=chosen;';
