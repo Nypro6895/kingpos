@@ -1,0 +1,36 @@
+{
+  "kind": "release",
+  "summary": "Published Windows0.7.8 installer and automatic verified POS generation updates; real installed-app On/Off switch verified against Callus Express/Gel Polish; original Off restored.",
+  "changes": [
+    "f98db818-1781-471b-a663-f8cd8a43a362"
+  ],
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_FxEdHR8NvjSq9HdY9hWNEALTUv4L",
+      "baselineDeploymentId": "dpl_8CijRoed2dn4Eoa2G9o6ibAAEkNd",
+      "sourceSha256": "ee140064d1d87ae18f9a4103803a731ec813ec2232d8f867bcbc52af788f5f9e",
+      "overlaySha256": "d988cd3b29a02802c1296ba63a49ee34fa1c2a5f5ca00d0cf012a0599e59147f",
+      "evidence": "C:\\Reylumi-worktrees\\windows-update-channels-20261129\\artifacts\\windows-update-channels-20261129"
+    }
+  },
+  "windows": {
+    "version": "0.7.8",
+    "releaseURL": "https://github.com/Nypro6895/kingpos/releases/tag/windows-v0.7.8",
+    "sha256": "38dc575733f78b15ed025cf0a36642991b0547719de4e2cc799881f9eb24c04e",
+    "sha512": "e7f8qu8C6yUi2W8Sqh7rrQp7vGAmixkTSnjt51AASJhPw1/oMYFuTZOhMz9u3rf+lTWrVjHUhB2InRGr7hlROw==",
+    "bytes": 111794253,
+    "ownerMachineInstalledVersion": "0.7.6",
+    "ownerMachineBinaryUpgrade": "Not performed; owner can use Windows app update button",
+    "realInstalledWebSwitchVerified": true,
+    "installerHandoffAndIsolatedInstallRelaunchVerified": true
+  },
+  "interimDeployment": "dpl_Dh3KrrGurMuMQ6698oFt4JmdMZtV",
+  "interimCorrection": "Installer feed draft asset URL corrected by metadata-only redeployment; final live206/MZ/size and feed SHA512 verified.",
+  "pendingScope": "Unrelated Store/reward preparation preserved; current booking staff-cycle production source preserved byte-for-byte.",
+  "sourceCommit": "0729d6a6c59cdf64fd6b3981f4753121d43bce03",
+  "id": "c3d988ac-fe32-4706-8ea1-2bb415506327",
+  "recordedAt": "2026-11-29T06:39:45.684Z",
+  "worktree": "C:\\Reylumi-worktrees\\windows-update-channels-20261129"
+}
