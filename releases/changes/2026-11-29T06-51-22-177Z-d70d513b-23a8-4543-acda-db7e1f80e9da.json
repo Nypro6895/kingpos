@@ -1,0 +1,24 @@
+{
+  "status": "working",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/services/services-manager.tsx",
+    "app/settings/delete-unused-action.ts",
+    "lib/services.ts"
+  ],
+  "kind": "change",
+  "validation": [],
+  "source": {
+    "commit": "440aa63"
+  },
+  "dependencies": [],
+  "summary": "Category-first Services settings and confirmed bulk catalog deletion preserving booking history",
+  "changeId": "services-category-delete-20261129",
+  "id": "d70d513b-23a8-4543-acda-db7e1f80e9da",
+  "recordedAt": "2026-11-29T06:51:22.177Z",
+  "worktree": "C:\\Reylumi-worktrees\\services-category-bulk-delete-20261129",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

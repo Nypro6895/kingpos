@@ -12,6 +12,7 @@ test('shared picker saves IDs, POS toggles extras, Settings fields remain visibl
     '@/components/contextual-support':`export const ContextualSupport=()=>null;`,
     '@/components/workspace-toolbar':`import React from 'react';export const WorkspaceToolbar=({children})=><div>{children}</div>;export const toolbarStyles={};`,
     '@/components/compact-filters':`import React from 'react';export const CompactFilters=({children})=><div>{children}</div>;`,
+    '@/app/settings/delete-unused-action':`export async function deleteUnusedRecordAction(){return{ok:false,message:'Not used by this fixture'}}`,
     '@/app/settings/delete-unused-button':`export const DeleteUnusedButton=()=>null;`,
     'next/navigation':`export const usePathname=()=>'/services';export const useSearchParams=()=>new URLSearchParams();export const useRouter=()=>({refresh(){window.refreshed=true},replace(){}});`,
     '@/app/services/actions':`export async function createServiceBookingStaffAction(){return{ok:false,error:'Not expected'}}export async function uploadServiceImageAction(){return{ok:false,error:"Not expected"}}export async function saveServiceConfigsAction(configs){window.calls.push(configs);return{ok:true,serviceIds:configs.map(x=>x.serviceId),message:'Service saved.'}}export const createServiceAction=async()=>({ok:true,serviceIds:['new']});`,

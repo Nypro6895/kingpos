@@ -3,6 +3,7 @@
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { DeleteServicesButton } from "@/app/services/delete-services-button";
 import { deleteUnusedRecordAction } from "./delete-unused-action";
 
 export function DeleteUnusedButton({ kind, id, name, disabled = false, expectedSalonId, onDeleted }: {
@@ -14,6 +15,7 @@ export function DeleteUnusedButton({ kind, id, name, disabled = false, expectedS
   const [confirming, setConfirming] = useState(false);
   const [message, setMessage] = useState("");
   const router = useRouter();
+  if (kind === "services") return <DeleteServicesButton ids={[id]} expectedSalonId={expectedSalonId} disabled={disabled} onDeleted={async () => { if(onDeleted) await onDeleted(); else router.refresh(); }} />;
   return <div className="p-2 text-xs">
     {confirming ? <div className="grid gap-2">
       <p><WorkspaceText text="Delete “" />{name}<WorkspaceText text="” permanently? Its setup will be removed. Financial records and bookings in use prevent deletion." /><WorkspaceText text={kind === "staff" ? " The linked person's login account will be kept." : ""} /></p>

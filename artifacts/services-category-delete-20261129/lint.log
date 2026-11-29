@@ -1,0 +1,6 @@
+
+C:\Reylumi-worktrees\services-category-bulk-delete-20261129\app\services\services-manager.tsx
+  593:6  warning  React Hook useEffect has a missing dependency: '__vt'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+✖ 1 problem (0 errors, 1 warning)
+
