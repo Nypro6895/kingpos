@@ -1,0 +1,52 @@
+{
+  "kind": "change",
+  "changeId": "booking-staff-cycle-live-20261128",
+  "status": "ready",
+  "summary": "Validated staff/service UI and persistent public/Portable rotation integrated on exact production deployment source",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/book/[salonId]/public-booking-client.tsx",
+    "lib/public-booking.ts",
+    "supabase/migrations/20261129010000_booking_staff_cycle.sql",
+    "tests/service-addon-scheduling.test.mjs",
+    "tests/booking-service-staff-ui.test.mjs",
+    "tests/booking-staff-cycle.integration.test.mjs"
+  ],
+  "source": {
+    "commit": "fcbabf9",
+    "snapshot": "C:\\Reylumi-worktrees\\booking-staff-cycle-live-20261128\\artifacts\\booking-staff-cycle-live-20261128\\frozen"
+  },
+  "dependencies": [],
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "11 scheduler, SQL, Chromium and WebKit tests",
+      "result": "passed",
+      "evidence": "artifacts/booking-staff-cycle-live-20261128/tests.log"
+    },
+    {
+      "name": "Production build including TypeScript",
+      "result": "passed",
+      "evidence": "artifacts/booking-staff-cycle-live-20261128/build.log"
+    },
+    {
+      "name": "Production database migration rolled-back dry-run",
+      "result": "passed",
+      "evidence": "artifacts/booking-staff-cycle-live-20261128/migration-dry-run.json"
+    }
+  ],
+  "id": "39d15ecd-5ee9-40e3-ba84-4d8959c935df",
+  "recordedAt": "2026-11-29T06:03:33.756Z",
+  "worktree": "C:\\Reylumi-worktrees\\booking-staff-cycle-live-20261128",
+  "deletedFiles": [],
+  "fileHashes": {
+    "app/book/[salonId]/public-booking-client.tsx": "fbe70b9375117f807961117caab749cc0ad707e4b7bf37360d2d989688315203",
+    "lib/public-booking.ts": "01d1bd370c698cab7c13788989cc59c4f132333a8157041a9752728e582c25fb",
+    "supabase/migrations/20261129010000_booking_staff_cycle.sql": "42eae40938e67069e55ec03ded5f17ed1429d59b0b45638853546478972955a2",
+    "tests/service-addon-scheduling.test.mjs": "61524599803cd9d92cdde294a6372adff996bf9328c6cd99d55962786e3b49c3",
+    "tests/booking-service-staff-ui.test.mjs": "0cb33dd53d534bbb28018be50a5e3f99ffd9bf1b12a339cd058faac7a40fcffa",
+    "tests/booking-staff-cycle.integration.test.mjs": "f8e30ad2fe4aa9271c9dcf6644792f2838e93146a7a6475714e682915024b59d"
+  }
+}

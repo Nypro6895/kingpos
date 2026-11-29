@@ -1,0 +1,31 @@
+{
+  "kind": "release",
+  "summary": "Published per-service booking staff and continuous public/Portable automatic staff rotation; additive database migration applied and live UI/API/cycle verified",
+  "changes": [
+    "28859969-6a83-427e-9f22-caa512895701",
+    "39d15ecd-5ee9-40e3-ba84-4d8959c935df"
+  ],
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_8CijRoed2dn4Eoa2G9o6ibAAEkNd",
+      "baselineDeploymentId": "dpl_DrkqwRnTtJE6x9oqYGnqJt4xHqVB",
+      "sourceSha256": "da8ed4000f70fa456515d45f8dc6f2219653c39dc24e5a978aa88788615251c1",
+      "overlaySha256": "0584a0b83a2fa21ad1f8550b46867a6e12fe1a884bc5785611a5c55cfbffe372",
+      "evidence": "C:\\Reylumi-worktrees\\booking-staff-cycle-live-20261128\\artifacts\\booking-staff-cycle-live-20261128\\REPORT.md"
+    }
+  },
+  "commit": "fcbabf9",
+  "database": {
+    "migration": "20261129010000",
+    "status": "applied",
+    "projectRef": "bowkoiprvqwjilwaxhda",
+    "evidence": "C:\\Reylumi-worktrees\\booking-staff-cycle-live-20261128\\artifacts\\booking-staff-cycle-live-20261128\\db-postflight.json"
+  },
+  "nativeAssessment": "Compatible hosted web/server/SQL change; no new native binary required",
+  "pendingDisposition": "C:\\Reylumi-worktrees\\booking-staff-cycle-live-20261128\\artifacts\\booking-staff-cycle-live-20261128\\pending-disposition.json",
+  "id": "a4cc42ea-99e7-4c75-927a-d664d58bd24e",
+  "recordedAt": "2026-11-29T06:07:48.423Z",
+  "worktree": "C:\\Reylumi-worktrees\\booking-staff-cycle-live-20261128"
+}
