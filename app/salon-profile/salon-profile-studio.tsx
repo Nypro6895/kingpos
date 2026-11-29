@@ -1,4 +1,5 @@
 "use client";
+import { useEffectEvent } from "react";
 import { discoverySetupAction } from "@/lib/salon-setup-navigation";
 import { useTransientOverlay } from "@/components/overlay-dismissal";
 import { compressImageCanvas } from "@/lib/image-upload-client";
@@ -397,19 +398,21 @@ function Drawer({
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const portalHost = useOverlayPortalHost();
 
+  const closeFromEffect = useEffectEvent(() => onClose());
+
   useEffect(() => {
     if (!portalHost) return;
     closeRef.current?.focus();
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        onClose();
+        closeFromEffect();
       }
     }
 
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [onClose, portalHost]);
+  }, [portalHost]);
 
   if (!portalHost) return null;
 

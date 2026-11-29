@@ -1,0 +1,30 @@
+{
+  "kind": "change",
+  "changeId": "verified-layout-forms-ios-20261129",
+  "status": "working",
+  "summary": "Repair native bundled Payroll tax field layout, retained POS query state, dialog focus and time interval forms without redesigning product pages",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "app/payroll/payroll-tax-item-fields.tsx",
+    "app/payroll/payroll-tax-item-fields.css"
+  ],
+  "source": {
+    "commit": "1d5e91b3f8e10c43e7e7d99aa7b4a30cb1fd72bd",
+    "nativeVersion": "1.0.1",
+    "nativeBuild": "106"
+  },
+  "validation": [
+    {
+      "name": "Current native source reproduction, logic preservation, UI regression, source-bound bundle and signed upload",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "6c6bd878-7fed-4e0b-ade4-b68bc1764d67",
+  "recordedAt": "2026-11-29T22:03:44.351Z",
+  "worktree": "C:\\Reylumi-worktrees\\verified-layout-forms-ios-20261129",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

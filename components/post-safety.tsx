@@ -1,4 +1,5 @@
 "use client";
+import { useEffectEvent } from "react";
 
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import Link from "next/link";
@@ -131,12 +132,14 @@ export function PostSafetyDialog({ target, mode, initialCaption, viewerId, onClo
     const timer = window.setTimeout(closeDialog, 2000);
     return () => window.clearTimeout(timer);
   }, [submitted, closeDialog]);
+  const closeFromEffect = useEffectEvent(() => { if (!busy) closeDialog(); });
+
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow; document.body.style.overflow = "hidden";
     ref.current?.querySelector<HTMLElement>("button")?.focus();
     const keydown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") { event.stopImmediatePropagation(); if (!busy) closeDialog(); }
+      if (event.key === "Escape") { event.stopImmediatePropagation(); closeFromEffect(); }
       if (event.key === "Tab") {
         const nodes = Array.from(ref.current?.querySelectorAll<HTMLElement>('button:not(:disabled),textarea,a[href]') ?? []);
         const first = nodes[0], last = nodes.at(-1);
@@ -146,7 +149,7 @@ export function PostSafetyDialog({ target, mode, initialCaption, viewerId, onClo
     };
     document.addEventListener("keydown", keydown, true);
     return () => { document.body.style.overflow = overflow; document.removeEventListener("keydown", keydown, true); previous?.focus(); };
-  }, [busy, closeDialog]);
+  }, []);
   async function submit() {
     if (submitting.current || (mode === "edit" && !captionReady)) return;
     submitting.current = true;

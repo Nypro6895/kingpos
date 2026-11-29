@@ -1477,10 +1477,10 @@
 .staff-hours-line { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--staff-booking-border); }
 .staff-hours-line > strong { padding-top: 10px; font-size: 13px; font-weight: 600; }
 .staff-hours-times { min-width: 0; }
-.staff-hours-pair { display: grid; grid-template-columns: minmax(0, 1fr) 8px minmax(0, 1fr) 32px; align-items: center; gap: 4px; }
+.staff-hours-pair { display: grid; grid-template-columns: minmax(0, 1fr) 8px minmax(0, 1fr) 44px; align-items: center; gap: 4px; }
 .staff-hours-pair input { min-width: 0; width: 100%; min-height: 38px; border: 0; background: transparent; font-size: 13px; padding: 4px 0; color: inherit; }
 .staff-hours-pair input::-webkit-calendar-picker-indicator { display: none; }
-.staff-small-remove { min-width: 32px; min-height: 38px; padding: 0; border: 0; background: none; color: var(--staff-booking-muted); font-size: 20px; cursor: pointer; }
+.staff-small-remove { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--staff-booking-muted); font-size: 20px; cursor: pointer; }
 .staff-subtle-link { background: none; border: 0; padding: 6px 0; width: fit-content; min-height: 32px; font-size: 12px; font-weight: 400; color: var(--staff-booking-muted); text-align: left; cursor: pointer; }
 .staff-subtle-link:hover { text-decoration: underline; }
 .staff-add-day { display: flex; align-items: center; gap: 12px; padding-top: 12px; font-size: 13px; }
@@ -1527,7 +1527,21 @@
   .staff-hours-times { column-gap: 3px; grid-template-columns: minmax(0, 1fr) 48px; }
   .staff-hours-pair { grid-template-columns: minmax(0, 1fr) 5px minmax(0, 1fr) 28px; gap: 2px; }
   .staff-hours-pair input { font-size: 12px; }
-  .staff-small-remove { min-width: 28px; }
+  .staff-small-remove { min-width: 44px; }
+}
+
+/* Give native 12-hour time controls enough room, with separate 44px text
+   actions. The day and Add interval share the first row on narrow phones. */
+.staff-booking-settings-sheet .staff-appointments-icon-button { width: 44px; height: 44px; min-height: 44px; }
+.staff-booking-settings-section-head .staff-appointments-primary-button { min-height: 44px; }
+.staff-hours-times > .staff-subtle-link { min-width: 44px; min-height: 44px; }
+@media (max-width: 540px) {
+  .staff-hours-line { grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: 4px 8px; }
+  .staff-hours-line > strong { padding-top: 0; }
+  .staff-hours-times { display: contents; }
+  .staff-hours-pair { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) 8px minmax(0, 1fr) 44px; gap: 4px; }
+  .staff-hours-pair input { min-height: 44px; font-size: 16px; }
+  .staff-hours-times > .staff-subtle-link { grid-column: 2; grid-row: 1; justify-self: end; min-height: 44px; padding: 8px 0; font-size: 12px; line-height: 1.4; }
 }
 
 /* Match the approved schedule mockup: flat rows, text statuses, outlined expansion. */

@@ -1,0 +1,82 @@
+/* Shared by Team Settings and the inline Payroll editor. Keep host form rules
+   from stretching checkboxes or squeezing their labels into a value column. */
+[data-payroll-tax-items] .payroll-tax-item-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  min-width: 0;
+}
+[data-payroll-tax-items] .payroll-tax-item {
+  min-width: 0;
+  margin: 0;
+  padding: 8px 0 0;
+  border: 0;
+  border-top: 1px solid #e4e4e7;
+}
+[data-payroll-tax-items] .payroll-tax-item > legend {
+  float: none;
+  width: auto;
+  padding: 0 8px 0 0;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+[data-payroll-tax-items] .payroll-tax-item-toggles {
+  display: block;
+}
+[data-payroll-tax-items] .payroll-tax-item .payroll-tax-item-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border-bottom: 1px solid #e7e5e4;
+  font-size: 14px;
+  line-height: 1.5;
+}
+[data-payroll-tax-items] .payroll-tax-item-row > span {
+  order: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: normal;
+}
+[data-payroll-tax-items] .payroll-tax-item-row > input[type="checkbox"] {
+  position: static;
+  order: 1;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin: 0;
+  padding: 0;
+  opacity: 1;
+  appearance: auto;
+  accent-color: #c24f16;
+}
+[data-payroll-tax-items] .payroll-tax-item-row > input[type="number"] {
+  flex: 0 1 112px;
+  width: 112px;
+  min-width: 0;
+  max-width: 45%;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: right;
+  font-size: 16px;
+}
+@media (min-width: 768px) {
+  [data-payroll-tax-items] .payroll-tax-item-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+}

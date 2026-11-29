@@ -1822,7 +1822,7 @@ display:none!important}
 /* Compact page chrome only inside the mobile POS workspaces. */
 @media (max-width: 979px) {
 
-  :is([data-owner-workspace], .portable-kiosk-surface) h1:not([data-ticket-title], [role="dialog"] h1, dialog h1) {
+  :is([data-owner-workspace], .portable-kiosk-surface) h1:not([data-ticket-title], [data-pos-context-title], [role="dialog"] h1, dialog h1) {
 
     display: none;
 

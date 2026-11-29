@@ -1,7 +1,8 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { OWNER_LOCATION_EVENT, useOwnerWorkspaceLocation } from "@/lib/use-owner-workspace-location";
 import { OwnerPosTabs } from "./owner-pos-tabs";
 import { PosTabPlaceholder, type PosWorkspaceTab } from "./pos-tab-placeholder";
 import { hasPreparedExperiencePath } from "@/lib/experience-offline-client";
@@ -25,8 +26,6 @@ function workspaceTab(path: string): PosWorkspaceTab | null {
 }
 
 type Props = { checkout: ReactNode; children: ReactNode; localPanels?: ReactNode; salonName?: string; owner?: { scope: string; ownerScope: string; salonId: string } };
-const locationEvent = "reylumi:owner-location";
-function subscribeLocation(changed: () => void) { window.addEventListener("popstate", changed); window.addEventListener(locationEvent, changed); return () => { window.removeEventListener("popstate", changed); window.removeEventListener(locationEvent, changed); }; }
 export function OwnerWorkspaceFrame(props: Props) {
   return props.owner ? <OwnerLocalWorkspace key={props.owner.scope + props.owner.ownerScope} {...props.owner}><WorkspaceFrame {...props} /></OwnerLocalWorkspace> : <WorkspaceFrame {...props} />;
 }
@@ -36,7 +35,7 @@ function WorkspaceFrame({ checkout, children, owner, localPanels }: Props) {
   const [intent, setIntent] = useState<{ from: string; target: string } | null>(null);
   const navigation = useRef(0);
   const [offlineMessage, setOfflineMessage] = useState(false);
-  const localHref = useSyncExternalStore(subscribeLocation, () => location.pathname + location.search, () => null);
+  const localHref = useOwnerWorkspaceLocation();
   // Clear old intent before Back can revisit the route where it was created.
   if (intent && intent.from !== path) setIntent(null);
   const destination = intent?.from === path ? intent.target : owner && localHref && ownerLocalHref(path) ? localHref.split("?")[0] : path;
@@ -74,7 +73,7 @@ function WorkspaceFrame({ checkout, children, owner, localPanels }: Props) {
     if (local) {
       setIntent(null);
       if (next.pathname + next.search + next.hash !== location.pathname + location.search + location.hash) window.history.pushState(null, "", local + next.hash);
-      window.dispatchEvent(new Event(locationEvent)); return;
+      window.dispatchEvent(new Event(OWNER_LOCATION_EVENT)); return;
     }
     setIntent(workspaceTab(next.pathname) && next.pathname !== path
       ? { from: path, target: next.pathname } : null);

@@ -886,3 +886,17 @@
 .staff-hours-booking p { margin: 8px 0 0; font-size: 12px; }
 .staff-hours-booking [role=alert] { color: var(--danger, #dc2626); }
 .staff-hours-readiness { color: var(--text-secondary, #72686d); }
+
+/* Keep interval controls usable without shrinking the native time fields. */
+.booking-availability-time-input { min-height: 44px; }
+.booking-availability-icon-button { width: 44px; height: 44px; }
+.booking-availability-interval-row { grid-template-columns: minmax(94px,1fr) 8px minmax(94px,1fr) 44px; }
+.availability-inline-editor .booking-availability-interval-row { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) 44px; }
+.availability-inline-editor .booking-availability-icon-button,
+.availability-inline-editor .booking-availability-link-button { min-height: 44px; }
+.availability-inline-editor input.booking-availability-time-input { min-height: 44px; }
+@media (max-width: 360px) {
+ .booking-availability-interval-row,
+ .availability-inline-editor .booking-availability-interval-row { grid-template-columns: minmax(0,1fr) 8px minmax(0,1fr); }
+ .booking-availability-interval-row > .booking-availability-icon-button { grid-column: 3; justify-self: end; }
+}

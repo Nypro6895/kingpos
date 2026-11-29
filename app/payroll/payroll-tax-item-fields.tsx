@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import { resolvePayrollTaxSettings, type PayrollItemTaxSettings } from "@/lib/payroll-tax-settings";
 import type { StaffPayrollSetting } from "@/types/payroll";
+import "./payroll-tax-item-fields.css";
 
 const items = [
   { key: "check_wage", label: "Check wages", show: "show_check_to_tax_company", apply: "tax_check", rate: "check_tax_rate" },
@@ -27,25 +28,25 @@ export function PayrollTaxItemFields({ setting }: { setting: Partial<StaffPayrol
     previousWageRule.current = { payType: setting?.pay_type, fixed: setting?.apply_tax_to_fixed_pay, rules: resolvePayrollTaxSettings({ ...setting, ...overrides, tax_tips: tips, tax_bonus: bonus }) };
   }, [setting?.pay_type, setting?.apply_tax_to_fixed_pay, setting, overrides, tips, bonus]);
   const rules = resolvePayrollTaxSettings({ ...setting, ...overrides, tax_tips: tips, tax_bonus: bonus });
-  return <section className="grid gap-3 min-w-0" aria-label={translate("Payroll item tax and sharing settings")}>
+  return <section data-payroll-tax-items className="grid gap-3 min-w-0" aria-label={translate("Payroll item tax and sharing settings")}>
     <input type="hidden" name="tax_tips" value={String(tips)} />
     <input type="hidden" name="tax_bonus" value={String(bonus)} />
     <p className="text-xs text-zinc-500"><WorkspaceText text="Show controls what your tax company can see. Apply tax and the rate control withholding. Leaving a rate blank uses the default tax rate." /></p>
-    <div className="grid gap-3 sm:grid-cols-2">
-      {items.map(item => <fieldset key={item.key} className="min-w-0 border-t border-zinc-200 pt-3">
+    <div className="payroll-tax-item-list">
+      {items.map(item => <fieldset key={item.key} className="payroll-tax-item">
         <legend className="px-1 text-sm font-semibold"><WorkspaceText text={item.label} /></legend>
         <input type="hidden" name={item.show} value={overrides[item.show] == null ? "" : String(overrides[item.show])} />
         {(item.apply === "tax_check" || item.apply === "tax_cash") && <input type="hidden" name={item.apply} value={overrides[item.apply] == null ? "" : String(overrides[item.apply])} />}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-          <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={rules[item.key].shown} aria-label={translate(`Show ${item.label} to tax company`)} onChange={event => setOverrides(value => ({ ...value, [item.show]: event.target.checked }))} /><WorkspaceText text="Show" /></label>
-          <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={rules[item.key].applied} aria-label={translate(`Apply tax to ${item.label}`)} onChange={event => {
+        <div className="payroll-tax-item-toggles">
+          <label className="payroll-tax-item-row"><input type="checkbox" checked={rules[item.key].shown} aria-label={translate(`Show ${item.label} to tax company`)} onChange={event => setOverrides(value => ({ ...value, [item.show]: event.target.checked }))} /><span><WorkspaceText text="Show" /></span></label>
+          <label className="payroll-tax-item-row"><input type="checkbox" checked={rules[item.key].applied} aria-label={translate(`Apply tax to ${item.label}`)} onChange={event => {
             setOverrides(value => ({ ...value, [item.show]: value[item.show] ?? rules[item.key].shown }));
             if (item.apply === "tax_tips") setTips(event.target.checked);
             else if (item.apply === "tax_bonus") setBonus(event.target.checked);
             else setOverrides(value => ({ ...value, [item.apply]: event.target.checked }));
-          }} /><WorkspaceText text="Apply tax" /></label>
+          }} /><span><WorkspaceText text="Apply tax" /></span></label>
         </div>
-        <label className="flex min-h-11 items-center gap-2 text-sm"><span><WorkspaceText text="Rate" /> %</span><input name={item.rate} type="number" min="0" max="100" step="0.01" className="min-h-11 w-24 rounded-md border border-zinc-300 px-2" aria-label={translate(`${item.label} tax rate`)} placeholder={translate("Default")} value={overrides[item.rate] ?? ""} onChange={event => setOverrides(value => ({ ...value, [item.rate]: event.target.value === "" ? null : Number(event.target.value) }))} /></label>
+        <label className="payroll-tax-item-row"><span><WorkspaceText text="Rate" /> %</span><input name={item.rate} type="number" min="0" max="100" step="0.01" aria-label={translate(`${item.label} tax rate`)} placeholder={translate("Default")} value={overrides[item.rate] ?? ""} onChange={event => setOverrides(value => ({ ...value, [item.rate]: event.target.value === "" ? null : Number(event.target.value) }))} /></label>
       </fieldset>)}
     </div>
   </section>;

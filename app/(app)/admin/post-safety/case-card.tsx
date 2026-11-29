@@ -1,4 +1,5 @@
 "use client";
+import { useEffectEvent } from "react";
 import { useTransientOverlay } from "@/components/overlay-dismissal";
 import {useCallback, useEffect, useRef, useState, useTransition, type ReactNode} from "react";
 import {createPortal} from "react-dom";
@@ -28,7 +29,8 @@ function Icon({name}: {name:string}) {
 }
 function ReviewDialog({title,children,onClose,busy=false}: {title:string;children:ReactNode;onClose:()=>void;busy?:boolean}) {
  const ref=useRef<HTMLDivElement>(null);
- useEffect(()=>{const previous=document.activeElement as HTMLElement|null;const overflow=document.body.style.overflow;document.body.style.overflow="hidden";ref.current?.querySelector<HTMLElement>("button")?.focus();const key=(event:KeyboardEvent)=>{if(event.key==="Escape"){event.stopImmediatePropagation();if(!busy)onClose();}if(event.key==="Tab"){const nodes=Array.from(ref.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input,textarea,a[href]')??[]);const first=nodes[0],last=nodes.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}};document.addEventListener("keydown",key,true);return()=>{document.body.style.overflow=overflow;document.removeEventListener("keydown",key,true);previous?.focus();};},[busy,onClose]);
+ const closeFromEffect = useEffectEvent(() => { if (!busy) onClose(); });
+ useEffect(()=>{const previous=document.activeElement as HTMLElement|null;const overflow=document.body.style.overflow;document.body.style.overflow="hidden";ref.current?.querySelector<HTMLElement>("button")?.focus();const key=(event:KeyboardEvent)=>{if(event.key==="Escape"){event.stopImmediatePropagation();closeFromEffect();}if(event.key==="Tab"){const nodes=Array.from(ref.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input,textarea,a[href]')??[]);const first=nodes[0],last=nodes.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}};document.addEventListener("keydown",key,true);return()=>{document.body.style.overflow=overflow;document.removeEventListener("keydown",key,true);previous?.focus();};},[]);
  return createPortal(<div className="fixed inset-0 z-[130] grid place-items-center bg-black/50 p-4" onClick={e=>{if(e.target===e.currentTarget&&!busy)onClose();}}><div ref={ref} role="dialog" aria-modal="true" aria-label={title} className="max-h-[90dvh] w-full max-w-2xl overflow-auto rounded-2xl bg-white p-5 shadow-xl"><div className="mb-4 flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">{title}</h2><button type="button" aria-label="Close review" disabled={busy} onClick={onClose} className="grid size-9 place-items-center rounded-full bg-zinc-100 text-xl">×</button></div>{children}</div></div>,document.body);
 }
 
