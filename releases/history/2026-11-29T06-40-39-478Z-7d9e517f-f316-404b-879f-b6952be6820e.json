@@ -1,0 +1,23 @@
+{
+  "kind": "release",
+  "summary": "Portable add-on switch correction available in TestFlight1.0.1(106);280native tests passed, upload accepted, Apple VALID/IN_BETA_TESTING.",
+  "changes": [
+    "3cacb31a-b3d9-48f5-b9ce-195cd9c03e99"
+  ],
+  "targets": {
+    "ios": {
+      "status": "testflight-available",
+      "verified": true,
+      "version": "1.0.1",
+      "build": "106",
+      "commit": "1d5e91b3f8e10c43e7e7d99aa7b4a30cb1fd72bd",
+      "evidence": "C:\\Reylumi-worktrees\\windows-update-channels-20261129\\artifacts\\windows-update-channels-20261129\\native-ci"
+    }
+  },
+  "workflow": "https://github.com/Nypro6895/kingpos/actions/runs/46232839766",
+  "physicalDeviceAcceptance": "Not claimed",
+  "appStorePublication": "Not submitted by this release",
+  "id": "7d9e517f-f316-404b-879f-b6952be6820e",
+  "recordedAt": "2026-11-29T06:40:39.478Z",
+  "worktree": "C:\\Reylumi-worktrees\\windows-update-ios-20261129"
+}
