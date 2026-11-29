@@ -1,0 +1,29 @@
+{
+  "kind": "release",
+  "summary": "Published restored single/multiple add-on groups with independent search and transactional creation; production migration and live UI verified",
+  "changes": [
+    "10fd5960-6686-4bff-9d4c-26b97a1a70c8"
+  ],
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_27zd1sPSbqAbXMJL3CBX86hFjnJK",
+      "baselineDeploymentId": "dpl_A6NFKe14gZVTBGNRns9d2AkJmLiF",
+      "sourceSha256": "7bfb8d7cb40ddce62670bbdef767d4c50bfe5ab19093e9d4e776c5e8d090f2f1",
+      "overlaySha256": "85270c60eba9d742695472cfd22989c6167f5e780e5f0b0d98f93ad392731236",
+      "evidence": "C:\\Reylumi-worktrees\\addon-two-groups-20261129\\artifacts\\addon-two-groups-20261129\\LIVE-REPORT.md"
+    }
+  },
+  "commit": "0469dd2b5316cb46d2f9ad181708aa8d4d80fc5e",
+  "database": {
+    "migration": "20261129040000",
+    "status": "applied",
+    "verified": true
+  },
+  "nativeAssessment": "Backward compatible existing service config JSON; no native binary required",
+  "pendingDisposition": "C:\\Reylumi-worktrees\\addon-two-groups-20261129\\artifacts\\addon-two-groups-20261129\\pending-disposition.json",
+  "id": "fd750719-c37a-4df6-90ed-3610f4dff794",
+  "recordedAt": "2026-11-29T08:10:10.691Z",
+  "worktree": "C:\\Reylumi-worktrees\\addon-two-groups-20261129"
+}
