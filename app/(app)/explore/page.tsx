@@ -1,4 +1,6 @@
 import { exploreCommentIdentity } from "@/lib/explore-comment-identity";
+import { publicMetadata } from "@/lib/public-seo";
+export const metadata = publicMetadata({ title: "Explore salons, beauty looks and public posts | Reylumi", description: "Discover salons, beauty professionals, customer photos and public beauty posts on Reylumi. Explore services and find your next appointment.", path: "/explore" });
 import { withExperiencePage } from "@/components/experience-page";
 import { Suspense } from "react";
 import { ExploreStartupShell } from "@/app/explore/explore-startup-shell";

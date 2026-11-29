@@ -2,6 +2,7 @@ import { withExperiencePage } from "@/components/experience-page";
 import { getPublicBeautyProfile, getBeautyProfileRoutePage } from "@/lib/beauty-relationship";
 import { BeautyProfileReadView } from "@/app/explore/beauty/beauty-profile-read-view";
 import type { Metadata } from "next";
+import { publicMetadata } from "@/lib/public-seo";
 import { notFound, redirect } from "next/navigation";
 
 type PublicBeautyProfilePageProps = {
@@ -12,7 +13,9 @@ type PublicBeautyProfilePageProps = {
 export async function generateMetadata({ params }: PublicBeautyProfilePageProps): Promise<Metadata> {
   const { profileId } = await params;
   const result = await getPublicBeautyProfile(profileId);
-  return { title: result.ok && result.profile ? result.profile.displayName + " | Reylumi Beauty" : "Beauty profile | Reylumi" };
+  if (!result.ok || !result.profile || result.profile.access !== "public") return { title: "Beauty profile | Reylumi", robots: { index: false, follow: false } };
+  const profile = result.profile;
+  return publicMetadata({ title: profile.displayName + " | Reylumi Beauty", description: profile.bio || `Explore public beauty posts and photos by ${profile.displayName} on Reylumi.`, path: `/explore/beauty/${profileId}`, images: profile.coverImageUrl ? [profile.coverImageUrl] : [] });
 }
 
 async function PublicBeautyProfilePage({

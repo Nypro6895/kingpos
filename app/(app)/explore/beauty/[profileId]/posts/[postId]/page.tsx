@@ -5,6 +5,8 @@ import { getPostCommentViewer } from "@/lib/post-comments";
 import { BeautyPostReadView } from "@/app/explore/beauty/beauty-post-read-view";
 import type { ExploreFeedItem } from "@/types/explore";
 import type { Metadata } from "next";
+import { publicMetadata, absolutePublicUrl } from "@/lib/public-seo";
+import { PublicSeoJsonLd } from "@/components/public-seo-jsonld";
 import { notFound } from "next/navigation";
 
 type PublicBeautyPostPageProps = {
@@ -30,13 +32,11 @@ export async function generateMetadata({
   if (!item) {
     return {
       title: "Beauty post not found | Reylumi",
+      robots: { index: false, follow: false },
     };
   }
 
-  return {
-    title: `${item.author.name} on Reylumi`,
-    description: item.caption ?? `Explore this ${postLabel(item)} on Reylumi.`,
-  };
+  return publicMetadata({ title: `${item.author.name} on Reylumi`, description: item.caption ?? `Explore this ${postLabel(item)} on Reylumi.`, path: `/explore/beauty/${profileId}/posts/${postId}`, images: item.media.map(media => media.imageUrl), article: true });
 }
 
 async function PublicBeautyPostPage({
@@ -53,7 +53,7 @@ async function PublicBeautyPostPage({
     notFound();
   }
 
-  return <BeautyPostReadView item={item} commentViewer={commentViewer} profileId={profileId} postId={postId} />;
+  return <><PublicSeoJsonLd value={{ "@context": "https://schema.org", "@type": "SocialMediaPosting", headline: `${item.author.name} on Reylumi`, articleBody: item.caption ?? "", datePublished: item.publishedAt, url: absolutePublicUrl(`/explore/beauty/${profileId}/posts/${postId}`), author: { "@type": "Person", name: item.author.name, url: absolutePublicUrl(`/explore/beauty/${profileId}`) }, image: item.media.map(media => media.imageUrl) }} /><BeautyPostReadView item={item} commentViewer={commentViewer} profileId={profileId} postId={postId} /></>;
 }
 
 export default withExperiencePage(PublicBeautyPostPage);

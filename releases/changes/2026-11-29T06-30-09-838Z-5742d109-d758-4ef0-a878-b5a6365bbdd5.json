@@ -1,0 +1,77 @@
+{
+  "kind": "change",
+  "changeId": "public-seo-20261129",
+  "status": "ready",
+  "summary": "Automatic public-only sitemap index with image discovery, robots, canonical and social metadata, structured public posts and crawlable salon post permalinks",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/explore/beauty/[profileId]/page.tsx",
+    "app/(app)/explore/beauty/[profileId]/posts/[postId]/page.tsx",
+    "app/(app)/explore/page.tsx",
+    "app/(app)/explore/salons/[salonId]/page.tsx",
+    "proxy.ts",
+    "app/(app)/explore/posts/[kind]/[postId]/page.tsx",
+    "app/robots.ts",
+    "app/sitemap.xml/route.ts",
+    "app/sitemaps/[kind]/[page]/route.ts",
+    "components/public-seo-jsonld.tsx",
+    "lib/public-seo-server.ts",
+    "lib/public-seo.ts",
+    "supabase/migrations/20261129062000_public_seo.sql",
+    "tests/public-seo.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\public-seo-20261129\\artifacts\\public-seo-20261129\\frozen"
+  },
+  "validation": [
+    {
+      "name": "production build and TypeScript",
+      "result": "passed",
+      "evidence": "artifacts/public-seo-20261129/build-final.log"
+    },
+    {
+      "name": "visibility, pagination, XML and canonical tests",
+      "result": "passed",
+      "evidence": "artifacts/public-seo-20261129/tests.log"
+    },
+    {
+      "name": "hosted schema dry-run rolled back",
+      "result": "passed",
+      "evidence": "artifacts/public-seo-20261129/migration-dry-run.json"
+    },
+    {
+      "name": "anonymous Googlebot HTTP metadata checks and browser guest profile/post",
+      "result": "passed",
+      "evidence": "artifacts/public-seo-20261129/http-local.json"
+    },
+    {
+      "name": "focused lint",
+      "result": "passed",
+      "evidence": "artifacts/public-seo-20261129/lint-final.log"
+    }
+  ],
+  "dependencies": [],
+  "id": "5742d109-d758-4ef0-a878-b5a6365bbdd5",
+  "recordedAt": "2026-11-29T06:30:09.838Z",
+  "worktree": "C:\\Reylumi-worktrees\\public-seo-20261129",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/(app)/explore/beauty/[profileId]/page.tsx": "820ba4acc572dbc328271aa869117b8ac9759e25a48a95722ef59694eb0f7203",
+    "app/(app)/explore/beauty/[profileId]/posts/[postId]/page.tsx": "a6e2dfa22eda813afbda560f66aa46434c00d952acddd9ee9e2a4f9b9e2e0e89",
+    "app/(app)/explore/page.tsx": "0c7543a936a94a6c3054da83a098a6ecb6c2ecc20fd1285e847424e07b419c33",
+    "app/(app)/explore/salons/[salonId]/page.tsx": "89f521c8d1bdb972ec5fda6e83289033f4703d64e4f971d74b0ec52b3969ef38",
+    "proxy.ts": "a9fc20bd12d0e530d87af4a8d5f07a524135df876082a7106766f1bcf722cfde",
+    "app/(app)/explore/posts/[kind]/[postId]/page.tsx": "8753e152639eb61b46aec43cc4b1edc1e43cee0c5665f52fba9cda2907c29a4c",
+    "app/robots.ts": "0b76ec86db97ba1e3e93944875afa198c41a1eab64b4eac666a2391cd3e15964",
+    "app/sitemap.xml/route.ts": "e0fb0464243a995ff43efd90106cb3c7b83d0ece2f2fda3b06f5c89253976495",
+    "app/sitemaps/[kind]/[page]/route.ts": "a4439f0538b59a496a4fe164927e7ac515ac14a9015817ebbc99efbd39c4722d",
+    "components/public-seo-jsonld.tsx": "83fcc2703735010fa30c7f6d36ef0798c8ac5606d70944aa870a550e2fcbe501",
+    "lib/public-seo-server.ts": "8d8b2e69fb7864d5864fcd5cb734d4b6343739153cfc3fd36b14901d47a79aba",
+    "lib/public-seo.ts": "158845dec3dc45f1aacfac7a7c76c8944cb243041acf75b23cf8886ecf1031c3",
+    "supabase/migrations/20261129062000_public_seo.sql": "d3fcfee676e04968aac16a43d1c8ff744b9e56a931a57a00ec21b062c370898a",
+    "tests/public-seo.test.mjs": "5883348a2ef4d5ed06df177e1388d87579e943c34d13e95fa381a2869a20d5d7"
+  }
+}

@@ -4,6 +4,7 @@ import { RewardSalonPanel } from "@/components/rewardlumi/reward-salon-panel";
 import { getCurrentBusinessContext, isSalonManageContext } from "@/lib/current-context";
 import { getPublicSalonProfileData } from "@/lib/salon-profile";
 import type { Metadata } from "next";
+import { publicMetadata } from "@/lib/public-seo";
 import { notFound, redirect } from "next/navigation";
 
 type PublicSalonProfilePageProps = {
@@ -21,16 +22,19 @@ export async function generateMetadata({
   if (!data) {
     return {
       title: "Salon not found | Reylumi",
+      robots: { index: false, follow: false },
     };
   }
 
-  return {
+  return publicMetadata({
     title: `${data.profile.name} | Reylumi`,
     description:
       data.profile.tagline ??
       data.profile.description ??
       "Explore this salon on Reylumi.",
-  };
+    path: `/explore/salons/${salonId}`,
+    images: [data.profile.coverImageUrl, data.profile.logoImageUrl].filter((url): url is string => Boolean(url)),
+  });
 }
 
 async function PublicSalonProfilePage({

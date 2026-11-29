@@ -1,0 +1,22 @@
+{
+  "kind": "change",
+  "changeId": "public-seo-20261129",
+  "status": "working",
+  "summary": "Public-only sitemap discovery, robots and metadata for Explore, profiles and posts",
+  "channels": [
+    "web"
+  ],
+  "files": [],
+  "validation": [
+    {
+      "name": "public visibility and production build",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "f2f405be-5f21-4a3c-ae72-775bb0f690b5",
+  "recordedAt": "2026-11-29T06:20:01.692Z",
+  "worktree": "C:\\Reylumi-worktrees\\public-seo-20261129",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}
