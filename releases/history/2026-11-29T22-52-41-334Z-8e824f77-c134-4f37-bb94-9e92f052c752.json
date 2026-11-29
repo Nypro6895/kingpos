@@ -1,0 +1,35 @@
+{
+  "kind": "release",
+  "physicalDeviceAcceptance": "not performed in this task",
+  "changes": [
+    "9cb81f69-03b8-43ec-99ff-637cbfc90785"
+  ],
+  "availabilityWorkflowRun": "46320098974",
+  "baseline": {
+    "build": "106",
+    "version": "1.0.1",
+    "commit": "1d5e91b3f8e10c43e7e7d99aa7b4a30cb1fd72bd"
+  },
+  "workflowRun": "46318297163",
+  "summary": "Published verified layout/form/Payroll repairs in TestFlight 1.0.1 build107; Apple processing and existing internal group association confirmed read-only",
+  "appStorePublication": "not performed",
+  "targets": {
+    "ios": {
+      "sourceVerification": "C:\\Reylumi\\outputs\\bug-layout-release-20261129\\native-source-verification.json",
+      "version": "1.0.1",
+      "evidence": "C:\\Reylumi\\outputs\\bug-layout-release-20261129\\REPORT.md",
+      "verified": true,
+      "commit": "122d1d361c49cbe799fc607ee6c1d48627657275",
+      "availability": "C:\\Reylumi\\outputs\\bug-layout-release-20261129\\native-availability\\testflight-availability.json",
+      "status": "testflight-available",
+      "build": "107"
+    }
+  },
+  "supersededIncompleteRun": {
+    "run": "46316504467",
+    "status": "cancelled before sign/upload; no binary uploaded"
+  },
+  "id": "8e824f77-c134-4f37-bb94-9e92f052c752",
+  "recordedAt": "2026-11-29T22:52:41.334Z",
+  "worktree": "C:\\Reylumi-worktrees\\verified-layout-forms-ios-20261129"
+}
