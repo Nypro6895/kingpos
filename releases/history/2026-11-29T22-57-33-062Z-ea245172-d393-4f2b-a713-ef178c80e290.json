@@ -1,0 +1,25 @@
+{
+  "commit": "9716d20b0fd41ff98d41f9af3f4d4a08c1a08325",
+  "kind": "release",
+  "preservedWebEvent": "ed11b9fe-bc72-4bef-a110-15332747f3ba",
+  "targets": {
+    "web": {
+      "baselineDeploymentId": "dpl_GDpdqkDZhAAFMtAU9539LsEJyr4R",
+      "evidence": "C:\\Reylumi\\outputs\\bug-layout-release-20261129\\REPORT.md",
+      "status": "published",
+      "verified": true,
+      "overlaySha256": "23697ecd57d8fda3241d7ee26a3b76f2c5cf823882ac72387e52b096a8d03010",
+      "sourceSha256": "ca1832859dbcde4c241440d47e20653d7ea4b25f18f95dfbad30fd730f5fb7fd",
+      "deploymentId": "dpl_CwXrLmQiTgghj4GjnSJMYq5fUNtz"
+    }
+  },
+  "changes": [
+    "dff8d1ea-a084-4b9e-bf18-118a4371d158"
+  ],
+  "nativeAssessment": "Original overlay runtime additions already present in native baseline106 and preserved/verified in TestFlight107; native release recorded independently",
+  "pendingDisposition": "C:\\Reylumi\\outputs\\bug-layout-release-20261129\\pending-disposition.json",
+  "summary": "Published verified hosted blocked-control and keyboard overlay repairs; live Settings dialog hit tests and final POS History verified",
+  "id": "ea245172-d393-4f2b-a713-ef178c80e290",
+  "recordedAt": "2026-11-29T22:57:33.062Z",
+  "worktree": "C:\\Reylumi-worktrees\\verified-layout-forms-20261129"
+}
