@@ -1,0 +1,100 @@
+{
+  "kind": "change",
+  "changeId": "verified-layout-forms-ios-20261129",
+  "status": "ready",
+  "summary": "Verified installed-app Payroll tax layout, POS queries, stable dialog/time focus and touch controls",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "app/(app)/admin/post-safety/case-card.tsx",
+    "app/action-dialog.tsx",
+    "app/booking-setup/booking-setup-editors.tsx",
+    "app/booking-setup/booking-setup.css",
+    "app/bookings/booking-workspace-client.tsx",
+    "app/bookings/booking-workspace.css",
+    "app/globals.css",
+    "app/my-bookings/[bookingId]/booking-detail-actions.tsx",
+    "app/payroll/payroll-tax-item-fields.tsx",
+    "app/pos/owner-local-panels.tsx",
+    "app/pos/owner-workspace-frame.tsx",
+    "app/quick-workspace-panel.tsx",
+    "app/salon-profile/operating-hours-quick.module.css",
+    "app/salon-profile/operating-hours-quick.tsx",
+    "app/salon-profile/salon-profile-studio.tsx",
+    "app/settings/all-settings-client.tsx",
+    "app/settings/settings-compact-children.css",
+    "app/staff/appointments/staff-appointments.css",
+    "app/tax/tax-workspace.tsx",
+    "components/auth-intent-prompt.tsx",
+    "components/post-safety.tsx",
+    "lib/use-owner-workspace-location.ts",
+    "tests/owner-pos-query-navigation-ui.test.mjs",
+    "tests/payroll-tax-item-ui.test.mjs",
+    "app/payroll/payroll-tax-item-fields.css",
+    "docs/verified-layout-forms-ios-20261129.md",
+    "scripts/audit-native-time-forms.mjs",
+    "scripts/audit-staff-booking.mjs",
+    "tests/input-focus-regression.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\verified-layout-forms-ios-20261129\\artifacts\\verified-layout-forms-ios\\frozen-ready",
+    "commit": "19735e181bdffaace8edf9cb40dd451e2a339f53",
+    "nativeBaselineCommit": "1d5e91b3f8e10c43e7e7d99aa7b4a30cb1fd72bd",
+    "nativeBaselineBuild": "106"
+  },
+  "validation": [
+    {
+      "name": "Payroll real CSS plus independent serialization and actual Save: Chromium11/11 and WebKit5/5",
+      "result": "passed",
+      "evidence": "artifacts/verified-layout-forms-ios/payroll-final-{chromium,webkit}.log"
+    },
+    {
+      "name": "Seven focus cases in both engines plus POS2/2, Staff and time-form fixtures",
+      "result": "passed",
+      "evidence": "artifacts/verified-layout-forms-ios/"
+    },
+    {
+      "name": "Safari16 bundled client compile:405 pinned actions,0 unsupported; scoped ESLint0 errors",
+      "result": "passed",
+      "evidence": "artifacts/verified-layout-forms-ios/bundle-verify.log"
+    }
+  ],
+  "dependencies": [],
+  "id": "42f26ce7-6b80-4967-9998-ac1f29278dfa",
+  "recordedAt": "2026-11-29T22:12:24.899Z",
+  "worktree": "C:\\Reylumi-worktrees\\verified-layout-forms-ios-20261129",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/(app)/admin/post-safety/case-card.tsx": "217d11369f63b8e13d92a073b368f5e9aab73e5e1c4ac75da4608f7f0ebcd1c0",
+    "app/action-dialog.tsx": "c22e1d4cf5fcc994aa27b4e3b37afbfbdcd959aea691a2cc2966b881072eb4da",
+    "app/booking-setup/booking-setup-editors.tsx": "269ae1641d4ebe10ad6ef29dc49a4cfaa534bd22ce69b0d7ac093ea9b4543e5b",
+    "app/booking-setup/booking-setup.css": "3b642d3e48bc3789f77f22170a5b34c58fa125175c9b6cae4eb5428f793d26c4",
+    "app/bookings/booking-workspace-client.tsx": "d1d89021c619d9860a465ac65f8609b2a64746e5f47fb7d5a5364c1e441dae59",
+    "app/bookings/booking-workspace.css": "862b3229438558bb5c303f502ed2bb36eedebceb955f0210c7d23aaa3acb3eb4",
+    "app/globals.css": "00035a4c04a02d7b60eb0cc0d0f754ac5d8bf1fe6d689e4f8cde4faa93697cd0",
+    "app/my-bookings/[bookingId]/booking-detail-actions.tsx": "dcc9e36f9d12e541b7b3e2106310f4b4f21ea1d7d0ec44b5bfdc1518226c2900",
+    "app/payroll/payroll-tax-item-fields.tsx": "88be3f08bbd6e4828f86d98d91d119774458fb26917bc20a31ed6781f274a3b3",
+    "app/pos/owner-local-panels.tsx": "f1f72109e2f3e39cd0e67fac5def62212497a78714f729003b2341ce288fcc1b",
+    "app/pos/owner-workspace-frame.tsx": "5fa9eb818d12fcd7625ed95638eeb9f8864e81f3fb4d5dc403b31c5e1afa49fd",
+    "app/quick-workspace-panel.tsx": "fb9dbfc566e2cc7eac07b0c09425bacc86a5373eb2914cf04a142b2556bd3a52",
+    "app/salon-profile/operating-hours-quick.module.css": "cf07753d4fea36fb5233ca83e79120dbb5f9a6a8445059934a0afff6efda8355",
+    "app/salon-profile/operating-hours-quick.tsx": "90240fc2b10318b2f36b5bdbf9060047ae13bb0e21dc2b507a8276e5f0b3e667",
+    "app/salon-profile/salon-profile-studio.tsx": "95df00b1b1f039a1d8421f1a68a74c24fefbc02d72a3fc87334630f65a7d2f05",
+    "app/settings/all-settings-client.tsx": "f639cb97b3504dda172157497a6400f01a4dcd6ce6d840948c9d7136fdd5c0c9",
+    "app/settings/settings-compact-children.css": "b2d2a18b2671c87a6769882f0e52901cbb41fa154c27596290d005b8e38a89b0",
+    "app/staff/appointments/staff-appointments.css": "ccdf0b6e90dbf0f35d6447558687a0395a5376437a6bd97ca19c0d154e49e329",
+    "app/tax/tax-workspace.tsx": "22b3e2598fb694fecd11b7475e81c2d8f2d4e3f93c06e0ec16170ab1de101d37",
+    "components/auth-intent-prompt.tsx": "8e2a19d68973ae3eadfb2b7b741bde7e02c8f3e99b542c4d92713e1c2a2c485c",
+    "components/post-safety.tsx": "08713c78594bbc12427494303c88316493017d6ecc16f95f5d8ef888a5d41b9b",
+    "lib/use-owner-workspace-location.ts": "1c8cea5772a811352473707e2ba8c7b95fd159670ad5cc2bec6d6fba0237816c",
+    "tests/owner-pos-query-navigation-ui.test.mjs": "1751605b45534803bbf5e4ef6038d4b2a31a21c35dd5d96a293cb05778deef80",
+    "tests/payroll-tax-item-ui.test.mjs": "08b12b7992cd7665b098e4803afd345afe1d427cc4df8aac4333a7a29cb7d440",
+    "app/payroll/payroll-tax-item-fields.css": "8b2f14129e622099d3ee0e2f42e2d0c9e5c0643d3966c82b3d4507fcd6c29905",
+    "docs/verified-layout-forms-ios-20261129.md": "53dc4112759ccabcec21c3cfa6f9b950f6e40cb24b8802917a903802e3415c1d",
+    "scripts/audit-native-time-forms.mjs": "9bec2e60b84b4377c027e53f68d83c076a338b46a9107443b8bc3a42a3b712ba",
+    "scripts/audit-staff-booking.mjs": "d06ec2cbc869214155e94841e6e6b4a905f236d1f0e6ba59da5f634f7c360b4c",
+    "tests/input-focus-regression.test.mjs": "7a70c594270a9f05dcbbcbc481765bc82c67251b7679031ab27806c79fa918f5"
+  }
+}
