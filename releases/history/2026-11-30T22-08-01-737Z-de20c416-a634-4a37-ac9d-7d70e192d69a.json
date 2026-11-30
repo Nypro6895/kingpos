@@ -1,0 +1,63 @@
+{
+  "kind": "release",
+  "summary": "Published Membership lookup and plan-benefit integration. Live automatic, explicit Search and Enter resolve the reported salon; guarded production migrations and rollback-only quota/access checks passed.",
+  "changes": [
+    "e4c65611-d516-41a7-97d1-745b8fa3cff5"
+  ],
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_5ZzzfVeP8pEc4eGkGKXbkR1fWw5x",
+      "baselineDeploymentId": "dpl_CwXrLmQiTgghj4GjnSJMYq5fUNtz",
+      "sourceSha256": "11b30af30352ca95f04d1734bd7b002ce619f04a4f946f578c81c93950aab08d",
+      "overlaySha256": "cbe5a7fc90647b8526f40142f151290b95ea04924ee21dc533e04e036d24bedc",
+      "evidence": [
+        "artifacts/membership-live-20261130-r1/source-verification.json",
+        "artifacts/membership-live-20261130-r1/live-browser-final.json",
+        "artifacts/membership-live-20261130-r1/live-http.json",
+        "C:/Reylumi-worktrees/admin-membership-salon-access-20261124/artifacts/membership-live-20261130-r1/schema/final/postapply-r3/receipt.json",
+        "C:/Reylumi-worktrees/admin-membership-salon-access-20261124/artifacts/membership-live-20261130-r1/schema/final/rollback-live-acceptance/receipt.json"
+      ]
+    }
+  },
+  "sourceCommit": "e52cdf121fd747caa65353f3d318cf4f225080ec",
+  "schema": {
+    "migrations": [
+      "202611240001",
+      "202611240002"
+    ],
+    "wrapperSha256": "b21d571ea6f79d8e9c2d9f26f9a774ea3ee6586620c8a4a5c08b452a6153013f",
+    "postFunctionFingerprintsVerified": 39,
+    "existingDataPreserved": true,
+    "realMembershipsGranted": false,
+    "rollbackQuotaAcceptancePassed": true
+  },
+  "actualBrowser": {
+    "automaticSearch": true,
+    "manualSearch": true,
+    "enterSearch": true,
+    "explicitSelectionRequired": true,
+    "draftPreserved": true,
+    "confirmationSubmitted": false
+  },
+  "nativeAssessment": {
+    "required": true,
+    "reason": "Shared Market/BookSMS and Portable language client bundle changes",
+    "baselineVersion": "1.0.1",
+    "baselineBuild": "107",
+    "baselineCommit": "122d1d361c49cbe799fc607ee6c1d48627657275",
+    "run": "46522131837",
+    "status": "in-progress",
+    "nativePublicationNotClaimed": true
+  },
+  "scope": "Only Membership changes and necessary integration; newer hosted layouts and channel-specific native operational/payment gates preserved.",
+  "limitations": [
+    "Live browser grant was left for the user; production helper acceptance used a rollback-only fictional demo term.",
+    "No real SMS, payment or carrier-delivery acceptance was performed.",
+    "Email/AI consumption adapters and physical-device acceptance remain unverified."
+  ],
+  "id": "de20c416-a634-4a37-ac9d-7d70e192d69a",
+  "recordedAt": "2026-11-30T22:08:01.737Z",
+  "worktree": "C:\\Reylumi-worktrees\\membership-live-20261130-r1"
+}
