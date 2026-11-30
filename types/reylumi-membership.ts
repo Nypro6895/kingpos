@@ -22,6 +22,7 @@ export type MembershipConfig = {
 };
 export type MembershipPlan = { key: TierKey; revision: number; config: MembershipConfig; published_version: string | null; published_config: MembershipConfig | null; selling: boolean; updated_at: string };
 export type PublicMembershipPlan = { key: TierKey; config: MembershipConfig; selling: boolean };
+export type MembershipSalonOption = { id: string; name: string; city: string | null; phone: string | null; profile_name?: string | null };
 export type SalonMembership = RenewalSchedule & { id: string; salon_id: string; salon_name: string; plan_key: TierKey; version_id: string; config: MembershipConfig; starts_at: string; ends_at: string; cancelled_at: string | null; source: "manual" | "gift" | "trial" | "paid_manual"; amount_cents: number; payment_method: string | null; payment_reference: string | null; reason: string; effective_status: "scheduled" | "active" | "expired" | "cancelled"; sms_balance?: number | null; campaign_balance?: number | null };
 export type MembershipEvent = { id: number; membership_id: string | null; action: string; actor_user_id: string; reason: string; details: Record<string, unknown>; created_at: string };
 export type MembershipSupport = { id: string; membership_id: string; salon_name: string; kind: "setup" | "training" | "support"; subject: string; state: "requested" | "assigned" | "scheduled" | "in_progress" | "completed" | "cancelled"; assignee: string; scheduled_at: string | null; minutes: number; note: string; revision: number };

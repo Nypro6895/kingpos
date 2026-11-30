@@ -1,0 +1,21 @@
+Membership BookSMS access
+
+Membership grants use the published plan version's SMS-segment allowance.
+The allowance must be positive and have usable balance before sending; no
+price, allowance amount, purchased balance or sender configuration is invented.
+
+The official published BookSMS plugin can use membership allowance while its
+separately sold Market subscription remains closed. Its fulfillment_ready flag
+approves a separate monthly price and allowance, as documented in
+system-messaging-booksms-2026-10-10.txt. Existing free trials already use their
+own allowance without opening that paid checkout. This change leaves the
+catalog flag, prices, provider setup and all paid checkout predicates intact.
+
+BookSMS remains installed and configured by the salon Owner. Sending still
+requires the salon's encrypted provider credentials, enabled message policy,
+selected confirmation/reminder type and a server-side segment reservation.
+Unpublished BookSMS is excluded from new membership entitlement. Other official
+plugins retain their publication and fulfillment-readiness requirements.
+
+No real SMS is sent by deployment or acceptance checks. Carrier delivery needs
+a separately authorized real-send check after provider configuration.

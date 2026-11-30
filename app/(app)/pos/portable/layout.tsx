@@ -24,6 +24,7 @@ import { PORTABLE_POS_CAPABILITIES } from "@/lib/pos-portable-capabilities";
 import { PORTABLE_POS_ROUTE_LINKS } from "@/lib/pos-portable-routes";
 import { WorkspaceLanguageProvider, WorkspaceText } from "@/components/workspace-language";
 import { marketServiceClient } from "@/lib/market-payments";
+import { membershipPluginActive, reylumiMembershipRuntime } from "@/lib/reylumi-membership-runtime";
 
 // Available in the initial server HTML, including login and every Portable tab.
 export const metadata: Metadata = {
@@ -93,7 +94,8 @@ export default async function PortablePosLayout({
     const { data } = await marketServiceClient().from("vietnamese_plugin_subscriptions").select("installed,portable_enabled,trial_ends_at,paid_until").eq("salon_id", session.salon_id).maybeSingle();
     return data;
   }).catch(() => null);
-  const languageExpiry = language ? [language.trial_ends_at, language.paid_until].filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0] : null;
+  const membership = await reylumiMembershipRuntime(session.salon_id);
+  const languageExpiry = language ? [language.trial_ends_at, language.paid_until, membershipPluginActive(membership, "vietnamese-language") ? membership.ends_at : null].filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0] : null;
   const vietnamese = Boolean(language?.installed && language.portable_enabled && languageExpiry && Date.parse(languageExpiry) > preparedAt);
 
   const workspaceLinks = PORTABLE_POS_ROUTE_LINKS.filter((link) => {

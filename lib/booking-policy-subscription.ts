@@ -1,4 +1,5 @@
 import { marketAccessActive, marketPaidActive } from "@/lib/market-access";
+import { membershipPluginActive, reylumiMembershipRuntime } from "@/lib/reylumi-membership-runtime";
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { marketPluginContext } from "@/lib/market-plugins";
@@ -11,7 +12,8 @@ export async function bookingPolicySubscription(salonId: string): Promise<Bookin
   if (scope.salonId !== salonId) throw new Error("Salon owner access required.");
   const { data, error } = await marketServiceClient().from("booking_policy_subscriptions").select("paid_until,trial_ends_at,stripe_subscription,content,published").eq("salon_id", salonId).maybeSingle();
   if (error) throw new Error("Booking Rules requires the latest database update.");
-  return { content: data?.content ?? "", published: data?.published ?? false, active: marketAccessActive(data), paid: marketPaidActive(data), subscribed: Boolean(data?.stripe_subscription) };
+  const membership = await reylumiMembershipRuntime(salonId);
+  return { content: data?.content ?? "", published: data?.published ?? false, active: marketAccessActive(data) || membershipPluginActive(membership, "booking-policy"), paid: marketPaidActive(data), subscribed: Boolean(data?.stripe_subscription) };
 }
 export async function syncBookingPolicySubscription(id: string) {
   if (!/^sub_[a-zA-Z0-9]+$/.test(id)) throw new Error("Invalid subscription.");
