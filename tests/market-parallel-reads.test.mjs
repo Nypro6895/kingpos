@@ -10,6 +10,7 @@ function fixture({ failPayment = false, failPayroll = false, bankVersion = 0 } =
   const installedLanguage = { active: true, installed: true, paid_until: '2027-01-01' };
   const getter = (name, value) => async () => { calls.push(name); if (name === 'counts') await first; if ((failPayment && name === 'payment-settings') || (failPayroll && name === 'payroll')) throw new Error(name); return value; };
   const modules = {
+    '@/lib/reylumi-membership-runtime': { reylumiMembershipRuntime: getter('membership', {active:true,ends_at:'2027-12-01T00:00:00Z',plugins:['checkin-receipt']}) },
     '@/lib/check-writer-market': { checkWriterMarketState: getter('check-writer', { active: false, subscribed: false, operationalReady: false }) },
     '@/lib/market-payment-return': { reconcileMarketPaymentReturn: getter('reconcile', undefined) },
     'server-only': {}, '@/lib/booksms': { bookSmsState: getter('sms', {}) }, '@/lib/tax-company-subscription': { taxCompanySubscription: getter('tax', { active: true }) }, '@/lib/platform-payment': { paymentConfig: getter('card', { enabled: true, mode: 'live', webhookSecret: 'fixture' }) }, '@/lib/market-tax': { marketTaxCheckoutSettings: getter('tax-settings', {}) }, '@/lib/booking-deposit': { bookingDepositState: getter('deposit', {}) }, '@/app/service-relay/actions': { serviceRelayInstalled: getter('relay', true) }, '@/lib/booking-policy-subscription': { bookingPolicySubscription: getter('policy', {}) }, '@/lib/market-installation-counts': { marketInstallationCounts: getter('counts', { campaigns: 4 }) }, '@/lib/checkin-receipt-subscription': { checkinReceiptSubscription: getter('receipt', {}) }, '@/app/campaigns/credit-actions': { campaignWalletAction: getter('campaign', { installed: true }) }, '@/lib/market-plugins': { payrollDataPluginInstalled: getter('payroll', true) }, '@/lib/vietnamese-plugin': { vietnamesePluginState: getter('language', installedLanguage) }, '@/types/vietnamese-plugin': { EMPTY_VIETNAMESE_PLUGIN: {} }, '@/lib/market-payments': { marketPaymentSettings: getter('payment-settings', { enabled: true, vietnamese_published: false }), marketPaymentReady: () => true }, '@/lib/market-bank-billing': { marketBankBillingState: getter('bank', { settings: { version: bankVersion } }) }, '@/lib/experience-context': { getExperienceContext: () => ({ scope: 'authorized-owner-salon' }) },
@@ -33,6 +34,7 @@ test('Market independent reads start together and preserve authorized plugin and
   assert.equal(data.vietnamesePublished, false);
   assert.equal(data.experienceScope, 'authorized-owner-salon');
   assert.equal(data.pluginLoadError, '');
+  assert.deepEqual(data.membershipCoverage,{ends_at:'2027-12-01T00:00:00Z',plugins:['checkin-receipt']});
   assert.equal(new Set(f.calls).size, f.calls.length, 'read once per resource');
 });
 

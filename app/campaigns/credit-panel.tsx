@@ -176,6 +176,7 @@ export function CreditPanel({
                   {formatCredits(wallet.available_credits)}{" "}
                   {text("credits available")}
                 </strong>
+                {(wallet.membership_credits ?? 0) > 0 && <p>{formatCredits(wallet.membership_credits!)} membership credits · {formatCredits(wallet.purchased_credits ?? 0)} wallet credits. Membership credits are used first{wallet.membership_credit_ends_at ? `. Current allowance ends ${new Date(wallet.membership_credit_ends_at).toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"})}` : ""}.</p>}
                 <p>
                   {text(
                     "Funded ads use their reserved credits. New periods need enough credits to continue.",
@@ -300,6 +301,7 @@ export function CreditPanel({
                 {formatCredits(wallet.available_credits)}{" "}
                 {text("credits available")}
               </p>
+              {(wallet.membership_credits ?? 0) > 0 && <p>{formatCredits(wallet.membership_credits!)} included in your membership · {formatCredits(wallet.purchased_credits ?? 0)} in your wallet.</p>}
               <div className={styles.chartChoice}>
                 {[500, 1500, 5000].map((n) => (
                   <button

@@ -51,7 +51,7 @@ export type OwnerCampaign = {
 };
 export type CampaignPrompt = { id: string; target: PostCommentTarget };
 export type CampaignCreativeTarget = Omit<PostCommentTarget, "sourceType"> & { sourceType: PostCommentTarget["sourceType"] | "custom" };
-export type CampaignWallet = { available_credits: number; reserved_credits: number; welcome_credits: number; installed: boolean; auto_topup_enabled: boolean; topup_credits: number; threshold_credits: number; monthly_limit_cents: number; payment_ready: boolean; has_payment_method: boolean; payment_blocked?: boolean; low_credit_reminders?: boolean };
+export type CampaignWallet = { available_credits: number; purchased_credits?: number; membership_credits?: number; membership_credit_ends_at?: string | null; reserved_credits: number; welcome_credits: number; installed: boolean; auto_topup_enabled: boolean; topup_credits: number; threshold_credits: number; monthly_limit_cents: number; payment_ready: boolean; has_payment_method: boolean; payment_blocked?: boolean; low_credit_reminders?: boolean };
 export type CampaignDay = { day: string; views: number; clicks: number; likes: number; comments: number; bookings: number };
 export type CampaignReport = {
   days: CampaignDay[]; deliveryReason: string; checkedAt: string; lastViewAt: string | null;

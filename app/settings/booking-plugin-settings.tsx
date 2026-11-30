@@ -153,6 +153,7 @@ export function BookSmsSettings({ salonId }: { salonId: string }) {
       }}
     >
       <div className={styles.options}>
+        {state?.membershipActive && <p>{t("Membership SMS segments remaining")}: {state.membershipBalance ?? 0}</p>}
         <label>
           <input
             type="checkbox"

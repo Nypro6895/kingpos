@@ -120,6 +120,7 @@ function MarketClientBody({
   payrollDownloadInstalled = false,
   pluginLoadError = "",
   campaignInstalled = false,
+  membershipCoverage,
   initialBrowse,
 }: {
   accessRevision?: string;
@@ -153,6 +154,7 @@ function MarketClientBody({
   vietnameseState?: VietnamesePluginState;
   vietnamesePublished?: boolean;
   campaignInstalled?: boolean;
+  membershipCoverage?: { ends_at: string; plugins: string[] };
   payrollDownloadInstalled?: boolean;
   pluginLoadError?: string;
   initialBrowse?: MarketBrowse;
@@ -167,6 +169,18 @@ function MarketClientBody({
   const __vt = useWorkspaceTranslation();
 
   const router = useRouter();
+  const [membershipNow,setMembershipNow]=useState(()=>Date.now());
+  useEffect(()=>{
+    if(!membershipCoverage||Date.parse(membershipCoverage.ends_at)<=membershipNow)return;
+    const delay=Math.max(0,Date.parse(membershipCoverage.ends_at)-Date.now());
+    if(!Number.isFinite(delay))return;
+    const timer=setTimeout(()=>{
+      const now=Date.now();setMembershipNow(now);
+      if(now>=Date.parse(membershipCoverage.ends_at))refreshMarketExperience({scope:experienceScope,refresh:onMarketRefresh,fallback:()=>router.refresh()});
+    },Math.min(delay+10,2_147_483_647));
+    return()=>clearTimeout(timer);
+  },[membershipCoverage,membershipNow,experienceScope,onMarketRefresh,router]);
+  const membershipPlugins=membershipCoverage&&Date.parse(membershipCoverage.ends_at)>membershipNow?membershipCoverage.plugins:[];
   const [bankBilling, setBankBilling] = useState(bankBillingState);
   const [bankSource, setBankSource] = useState(bankBillingState);
   if (bankSource !== bankBillingState) {
@@ -929,7 +943,8 @@ function MarketClientBody({
                   <li key={permission}>{permission}</li>
                 ))}
               </ul>
-              {(selected.id !== "print-check" || CHECK_WRITER_PRINTING_AVAILABLE) && MARKET_TRIAL_PLUGINS.some((id) => id === selected.id) && (
+              {membershipCoverage && membershipPlugins.includes(selected.id) && (selected.id !== "print-check" || CHECK_WRITER_PRINTING_AVAILABLE) && <p role="status">Included with your salon membership through {new Date(membershipCoverage.ends_at).toLocaleDateString("en-US")}. Activate and configure the plugin below. Existing separate subscriptions continue until you change them.</p>}
+              {(selected.id !== "print-check" || CHECK_WRITER_PRINTING_AVAILABLE) && !membershipPlugins.includes(selected.id) && MARKET_TRIAL_PLUGINS.some((id) => id === selected.id) && (
                 <MarketTrialPanel
                   key={`${experienceScope}:${selected.id}`}
                   pluginId={selected.id}
@@ -944,6 +959,7 @@ function MarketClientBody({
                 />
               )}
               {bankCheckout &&
+                !membershipPlugins.includes(selected.id) &&
                 bankBilling &&
                 [
                   "print-check",
@@ -993,7 +1009,7 @@ function MarketClientBody({
                 />
               ) : selected.id === "booksms" ? (
                 <BookSmsPanel
-                  key={`booksms-${booksms?.active}-${booksms?.monthlyLimit}`}
+                  key={`booksms-${booksms?.active}-${booksms?.monthlyLimit}-${booksms?.membershipBalance}`}
                   initial={booksms}
                   plannedLimit={
                     bankBilling?.catalog.find(

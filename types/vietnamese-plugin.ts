@@ -9,6 +9,7 @@ export type VietnamesePluginState = {
   portable_enabled: boolean;
   trial_ends_at: string | null;
   paid_until: string | null;
+  membership_until?: string | null;
   has_subscription: boolean;
 };
 export const EMPTY_VIETNAMESE_PLUGIN: VietnamesePluginState = {

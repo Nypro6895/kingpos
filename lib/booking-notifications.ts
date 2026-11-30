@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import {bookSmsConfig} from '@/lib/booksms';
+import { smsSegments } from "@/lib/sms-segments";
 import { getNotificationEmailConfig, sendSupportEmail } from "@/lib/support-email";
 import { sendSmtp } from "@/lib/smtp-mail";
 
@@ -38,9 +39,10 @@ export async function sendBookingMessage(message: Message): Promise<BookingMessa
       if (!/^\+[1-9]\d{7,14}$/.test(phone)) return { state: "failed", detail: "SMS requires a phone number with country code, for example +1." };
       const config=await bookSmsConfig(message.salon_id);
       if(!config) return {state:'unconfigured',detail:'Activate and configure BookSMS in Market.'};
-      const {data:reserved,error:reserveError}=await createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.SUPABASE_SERVICE_ROLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false}}).rpc('booksms_reserve_send',{p_salon:message.salon_id,p_reminder:message.event_key.startsWith('reminder:')});
-      if(reserveError || reserved!==true) return {state:'unconfigured',detail:'BookSMS access, message policy or SMS allowance is unavailable.'};
       if(!config.enabled) return {state:'unconfigured'};
+      const smsClient=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.SUPABASE_SERVICE_ROLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false}});
+      const {data:reserved,error:reserveError}=await smsClient.rpc('booksms_reserve_send',{p_salon:message.salon_id,p_reminder:message.event_key.startsWith('reminder:'),p_reference:message.id,p_segments:smsSegments(message.message)});
+      if(reserveError || reserved!==true) return {state:'unconfigured',detail:'BookSMS access, message policy or SMS allowance is unavailable.'};
       const sid = config.accountSid;
       const token = config.authToken;
       const service = config.messagingServiceSid;
@@ -50,6 +52,13 @@ export async function sendBookingMessage(message: Message): Promise<BookingMessa
         method: "POST", signal: AbortSignal.timeout(15000), body,
         headers: { Authorization: `Basic ${Buffer.from(`${sid}:${token}`).toString("base64")}`, "Content-Type": "application/x-www-form-urlencoded" },
       });
+      // A definite provider rejection cannot deliver this message. Return its
+      // original reservation once. Unknown outcomes keep the reservation and
+      // outbox lock for review, so a retry cannot create another send or credit.
+      if(!response.ok && response.status<500) {
+        const {error:releaseError}=await smsClient.rpc('booksms_release_send',{p_salon:message.salon_id,p_reference:message.id});
+        if(releaseError) return {state:'failed',detail:`Provider returned HTTP ${response.status}. SMS allowance reconciliation is pending.`};
+      }
     }
     if (!response.ok) return { state: response.status >= 500 ? "unknown" : "failed", detail: `Provider returned HTTP ${response.status}.` };
     const payload = await response.json() as { id?: string; sid?: string };

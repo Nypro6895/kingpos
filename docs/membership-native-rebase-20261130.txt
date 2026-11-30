@@ -1,0 +1,30 @@
+Membership native source rebase — 2026-11-30
+
+Baseline: actual uploaded iOS 1.0.1 (107), source
+122d1d361c49cbe799fc607ee6c1d48627657275. The older Membership candidate
+based on build 103 was not reused as the native release baseline.
+
+The original Membership source delta was reconciled onto build 107 with a
+three-way patch, preserving newer native UI, iOS automatic-purchase deferral,
+Stop/Block actions, and the Print Check unavailable gate. Known published
+BookSMS can use the immutable Membership SMS allowance while separately paid
+BookSMS purchases remain closed. No catalog price or quota was changed.
+
+Print Check Membership activation is explicitly gated by the existing
+CHECK_WRITER_PRINTING_AVAILABLE constant. Membership does not reopen native
+printing, new check creation, trials, or paid purchases. Existing independent
+payment facts remain separate from the operational availability gate.
+
+Local verification passed: focused runtime/SQL/authorization cases, native
+unavailable Print Check API/UI cases, native iPhone/iPad automatic-purchase
+deferral and Stop/Block cases, Membership Market UI, full TypeScript, scoped
+ESLint with zero warnings, and Safari 16 source-bundle verification (405 pinned
+actions, 1104 modules, zero unsupported actions, assetsWritten:false).
+
+The native source, signing and workflow machinery, package manifests and
+Print Check availability module are unchanged from build 107. The current
+source verification does not generate or activate packaged assets. The
+existing TestFlight workflow must rebuild the source-bound bundle and perform
+tests/archive/sign/upload before installed-app availability can be claimed.
+No workflow dispatch, upload, production migration, SMS, payment or physical
+device acceptance occurred in this rebase work.

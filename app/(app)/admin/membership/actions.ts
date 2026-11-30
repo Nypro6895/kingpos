@@ -4,7 +4,7 @@ import { requirePlatformAdmin } from "@/lib/platform-admin/auth";
 import { PLATFORM_ADMIN_PERMISSIONS as P } from "@/types/platform-admin";
 import { callPlatformAdminRpc } from "@/lib/platform-admin/rpc";
 import { loadMembershipDetail, loadMembershipWorkspace } from "@/lib/platform-admin/membership";
-import type { MembershipMutation } from "@/types/reylumi-membership";
+import type { MembershipMutation, MembershipSalonOption } from "@/types/reylumi-membership";
 
 export async function membershipWorkspaceAction(query: string, status: string, page: number, plan = "") {
   await requirePlatformAdmin(P.membershipRead);
@@ -18,7 +18,7 @@ export async function membershipDetailAction(id: string) {
 }
 export async function membershipSalonSearchAction(query: string) {
   await requirePlatformAdmin(P.membershipRead);
-  try { return { data: await callPlatformAdminRpc<Array<{ id: string; name: string; phone: string | null; city: string | null }>>("reylumi_membership_salons", { p_query: query }) }; }
+  try { return { data: await callPlatformAdminRpc<MembershipSalonOption[]>("reylumi_membership_salons", { p_query: query }) }; }
   catch (error) { return { error: error instanceof Error ? error.message : "Salon search could not load." }; }
 }
 export async function membershipActivityAction(kind: string, query: string, status: string, page: number) {
@@ -31,6 +31,9 @@ export async function membershipCommandAction(input: MembershipMutation) {
   try {
     const data = await callPlatformAdminRpc<Record<string, unknown>>("reylumi_membership_command", { p: input });
     revalidatePath("/admin/membership"); revalidatePath("/membership");
+    if (["grant", "cancel", "adjust_credit"].includes(input.action)) {
+      for (const path of ["/market", "/settings/plugins", "/settings/booksms", "/campaigns", "/booking-setup", "/pos/settings", "/payroll/tax-company"]) revalidatePath(path);
+    }
     return { data };
   } catch (error) { return { error: error instanceof Error ? error.message : "Membership could not be updated." }; }
 }

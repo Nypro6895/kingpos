@@ -17,6 +17,7 @@ async function load(entry, { actualContext = false } = {}) {
     "@/lib/tax-activation": `${fail("tax/activation")} export const taxActivationHref=forbidden;`,
     "@/lib/market-plugins": `${fail("workspace/context")} export const marketPluginContext=forbidden;`,
     "@/lib/market-payments": `${fail("provider/storage")} export const marketServiceClient=forbidden;`,
+    "@/lib/reylumi-membership-runtime": `${fail("membership/read")} export const membershipPluginActive=forbidden,reylumiMembershipRuntime=forbidden;`,
     "@/lib/current-context": `${fail("business/context")} export const getCurrentBusinessContext=forbidden;`,
     "@/lib/salon-business-clock": `${fail("business/date")} export const getContextBusinessDate=forbidden;`,
     "@/lib/payroll": `${fail("payroll/read")} export const getPayrollPageData=forbidden;`,

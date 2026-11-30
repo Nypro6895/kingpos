@@ -31,6 +31,7 @@ import { APP_LOCAL_SHELL_READS } from "./app-local-shell-metadata";
 import type { AppLocalShellConfiguration, AppLocalShellNavigation, AppLocalShellSummary, AppLocalShellNotice, AppLocalShellAuxiliary, AppLocalShellPart } from "./app-local-shell-metadata";
 import type { AppLocalRead } from "./app-local-host";
 import type { AppLocalHttpResponse } from "./app-local-http-client";
+import { membershipResourceBalance, reylumiMembershipRuntime } from "./reylumi-membership-runtime";
 
 const fail = (status: number, message: string): never => { throw Object.assign(new Error(message), { status }); };
 async function authorized(scope?: string, prewriteBusiness?: Awaited<ReturnType<typeof getRequestBusinessContext>>) {
@@ -79,7 +80,7 @@ async function configuration(context: Awaited<ReturnType<typeof getRequestBusine
   const salonId = context.workspaceType === "salon" ? context.salonMode === "staff" ? context.currentStaffSalon?.id : context.currentSalon?.id : null;
   const language = (async () => {
     const [plugin,preference] = await Promise.all([salonId ? runReadWithDeadline(vietnamesePluginState(salonId),8_000) : Promise.resolve(null),runReadWithDeadline(getSalonLanguageForContext(context),8_000).catch(()=>({...PERSONAL_LANGUAGE,loadError:"Could not load language settings. Please try again."}))]);
-    return { preference, enabled: effectiveLanguage(preference.selected,preference.offers,Date.now(),preference.selectedActivation)==="vi" && Boolean(plugin?.active && (context.salonMode === "manage" || context.salonMode === "staff" && plugin.staff_enabled)), portableEnabled: Boolean(plugin?.active && plugin.portable_enabled), expiresAt: plugin ? [plugin.trial_ends_at, plugin.paid_until].filter((value): value is string => Boolean(value)).sort((a, b) => Date.parse(b) - Date.parse(a))[0] ?? null : null };
+    return { preference, enabled: effectiveLanguage(preference.selected,preference.offers,Date.now(),preference.selectedActivation)==="vi" && Boolean(plugin?.active && (context.salonMode === "manage" || context.salonMode === "staff" && plugin.staff_enabled)), portableEnabled: Boolean(plugin?.active && plugin.portable_enabled), expiresAt: plugin ? [plugin.trial_ends_at, plugin.paid_until, plugin.membership_until].filter((value): value is string => Boolean(value)).sort((a, b) => Date.parse(b) - Date.parse(a))[0] ?? null : null };
   })();
   const campaign = (async () => {
     if (!context.user || context.user.status !== "active" || context.currentAccount?.status !== "active" || !isSalonManageContext(context) || !isOwnerMembership(context.currentMembership) || context.currentSalon?.status !== "active") return { installed: false, runtime: null };
@@ -89,7 +90,8 @@ async function configuration(context: Awaited<ReturnType<typeof getRequestBusine
     if (error) throw error;
     if (!data?.installed) return { installed: false, runtime: null };
     const settings = await runReadWithDeadline(ownerCampaignSettings(), 6_000).catch(() => null);
-    return { installed: true, runtime: settings ? { availableCredits: data.available_credits, scope: `${context.currentSalon.id}:${context.user.id}`, settings, location: { city: context.currentSalon.city ?? "", state: context.currentSalon.state ?? "", country: context.currentSalon.country } } : null };
+    const membership = await runReadWithDeadline(reylumiMembershipRuntime(context.currentSalon.id), 6_000).catch(() => null);
+    return { installed: true, runtime: settings ? { availableCredits: data.available_credits+(membership?membershipResourceBalance(membership,"campaign"):0), scope: `${context.currentSalon.id}:${context.user.id}`, settings, location: { city: context.currentSalon.city ?? "", state: context.currentSalon.state ?? "", country: context.currentSalon.country } } : null };
   })().catch(() => ({ installed: false, runtime: null }));
   const [languageValue, campaignValue] = await Promise.all([language, campaign]);
   return { scope, language: languageValue, campaign: campaignValue };
