@@ -1,0 +1,150 @@
+{
+  "kind": "change",
+  "changeId": "admin-membership-native-rebase-20261130",
+  "status": "ready",
+  "summary": "Membership salon search and plan benefits rebased and locally verified on actual native107; Print Check unavailable and iOS billing defer preserved; source ready for existing CI upload checks.",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "app/(app)/admin/membership/actions.ts",
+    "app/(app)/admin/membership/membership.module.css",
+    "app/(app)/admin/membership/operations.tsx",
+    "app/(app)/layout.tsx",
+    "app/(app)/pos/portable/layout.tsx",
+    "app/campaigns/credit-actions.ts",
+    "app/campaigns/credit-panel.tsx",
+    "app/market/booksms-panel.tsx",
+    "app/market/market-client.tsx",
+    "app/settings/booking-plugin-settings.tsx",
+    "docs/membership-native-rebase-20261130.txt",
+    "docs/membership-sms-entitlement-20261124.txt",
+    "lib/app-local-shell-server.ts",
+    "lib/booking-deposit-market.ts",
+    "lib/booking-deposit.ts",
+    "lib/booking-notifications.ts",
+    "lib/booking-policy-subscription.ts",
+    "lib/booksms.ts",
+    "lib/check-writer-server.ts",
+    "lib/check-writer-subscription.ts",
+    "lib/checkin-receipt-subscription.ts",
+    "lib/market-experience-data.ts",
+    "lib/reylumi-membership-runtime.ts",
+    "lib/sms-segments.ts",
+    "lib/tax-company-subscription.ts",
+    "lib/vietnamese-plugin.ts",
+    "lib/workspace-language-server.ts",
+    "scripts/verify-membership-browser.mjs",
+    "scripts/verify-membership-salon-picker.mjs",
+    "supabase/migrations/202611240001_membership_salon_search.sql",
+    "supabase/migrations/202611240002_membership_entitlements.sql",
+    "tests/check-writer-unavailable-api.test.mjs",
+    "tests/market-parallel-reads.test.mjs",
+    "tests/membership-campaign-wallet.test.mjs",
+    "tests/membership-entitlements.integration.test.mjs",
+    "tests/membership-market-ui.test.mjs",
+    "tests/membership-runtime.test.mjs",
+    "tests/membership-salon-search.integration.test.mjs",
+    "types/booksms.ts",
+    "types/owner-campaign.ts",
+    "types/reylumi-membership.ts",
+    "types/vietnamese-plugin.ts"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\membership-native-20261130-r1\\artifacts\\membership-native-20261130-r1\\frozen-source-fe502a4806b5",
+    "commit": "fe502a4806b5c63e61e3c61757e26dd31174f4c8",
+    "baselineCommit": "122d1d361c49cbe799fc607ee6c1d48627657275",
+    "baselineBuild": "107"
+  },
+  "dependencies": [
+    "admin-membership-salon-access-20261124"
+  ],
+  "validation": [
+    {
+      "name": "39 focused runtime, SQL, allowance and Print Check unavailable API cases",
+      "result": "passed",
+      "evidence": "artifacts/membership-native-20261130-r1/focused-tests.log"
+    },
+    {
+      "name": "17 native iOS auto-purchase deferral, Stop/Block, Print Check unavailable and Membership UI cases",
+      "result": "passed",
+      "evidence": "artifacts/membership-native-20261130-r1/native-ui-tests.log"
+    },
+    {
+      "name": "Exact final salon picker browser flow on actual new search controls",
+      "result": "passed",
+      "evidence": "artifacts/membership-native-20261130-r1/picker-browser.log"
+    },
+    {
+      "name": "Full TypeScript and scoped ESLint with zero warnings",
+      "result": "passed",
+      "evidence": "artifacts/membership-native-20261130-r1/typecheck-final.log; artifacts/membership-native-20261130-r1/lint-final.log"
+    },
+    {
+      "name": "Safari 16 source bundle: 405 actions, 1104 modules, zero unsupported actions, assetsWritten false",
+      "result": "passed",
+      "evidence": "artifacts/membership-native-20261130-r1/native-bundle-verify.log"
+    },
+    {
+      "name": "Build107 baseline native/signing/workflow/package and printing gate preserved byte-for-byte",
+      "result": "passed",
+      "evidence": "artifacts/membership-native-20261130-r1/frozen-source.json"
+    }
+  ],
+  "releaseRequirements": [
+    "Rebuild the source-bound local bundle in the existing TestFlight workflow.",
+    "Observe successful simulator tests/archive/sign/upload and Apple processing plus existing-group availability separately.",
+    "Hosted Membership migrations and web source must be reconciled by the release coordinator."
+  ],
+  "productionChanged": false,
+  "nativeArchiveOrUploadPerformed": false,
+  "id": "313b2947-12f5-459c-8c51-8a04e766e3f4",
+  "recordedAt": "2026-11-30T21:57:10.598Z",
+  "worktree": "C:\\Reylumi-worktrees\\membership-native-20261130-r1",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/(app)/admin/membership/actions.ts": "995cdb3ad5a7f8533551e1b458d64f4b33ffad062a24054a3e8934789ab3eee2",
+    "app/(app)/admin/membership/membership.module.css": "b7291d66cef82e69b3c8f4b938cec7ecfb169e6e8898473277953e822697813a",
+    "app/(app)/admin/membership/operations.tsx": "388618d654076585eb57848d5be0fae526bbfd36999539a8a68fa9ef19e34d28",
+    "app/(app)/layout.tsx": "b272ffdc1e0999b3c00b047c3b27cb541371019b71ec3d476148287bee8a4df7",
+    "app/(app)/pos/portable/layout.tsx": "5d47106c2e43350e0b7c71a0e9b758150ee18de2ade6238b6e74b3b3e1393c8c",
+    "app/campaigns/credit-actions.ts": "ee3bad756cf60a5612bfcbac51811bd55623fa30e06d1a2a2c59f158984f4bc5",
+    "app/campaigns/credit-panel.tsx": "74106dd35fc4ed0b391563590c85dae396fdf7c29815ed095c697e8d63d6df0c",
+    "app/market/booksms-panel.tsx": "9044ebd96ef6b3d3718c5367892c2b28b991bdedd4ed95579b4ea0bf700bc27b",
+    "app/market/market-client.tsx": "6ba1cf3475237b5a63c8c9141bd950840d686e2179f920dac92ed87caf6dc298",
+    "app/settings/booking-plugin-settings.tsx": "ff970aa8facbe28e1664418c7994e476314ab04f80dea18d8b8e52c7b318d259",
+    "docs/membership-native-rebase-20261130.txt": "88e26275028a380d0da8f539772dbb1c0187a1f3fd5099800d0ff484dd418a95",
+    "docs/membership-sms-entitlement-20261124.txt": "069775426eb4e9949a188c7645b683bae5dc84c6be7d3b7578ecc26c618ed39e",
+    "lib/app-local-shell-server.ts": "f81b972d99a731adcc2160ba6b1cbe63de43fc49d20e13a7ae0cc8316adbcad8",
+    "lib/booking-deposit-market.ts": "37b2898c8734649bd31711d761e4ee82b952e5bc23e44b7a94215d6a18b38b60",
+    "lib/booking-deposit.ts": "c37b49fbf45f3c95200faea210d31159fef6adf525ad74e658a800df5fd19e36",
+    "lib/booking-notifications.ts": "eef67384bf92656b2f676e2bbc20aba55d969cfb1bb8d858b2572e260d617317",
+    "lib/booking-policy-subscription.ts": "92c5f1266b12b43397b53937305c1b02394964faeb9c139b5d754c5c22d69266",
+    "lib/booksms.ts": "f0d05c5f1561bfd46af956cee7296161778e675a8b87352f740fa5056d9b6038",
+    "lib/check-writer-server.ts": "15b3acb676a79a9e32cabdc60b9ab0d7750a5fef4dd9afcb584f88b35fc71fb5",
+    "lib/check-writer-subscription.ts": "ebc964045192c3fead9ce785b45ed6b6dedcbf8ed8a0990942052d072dd6a588",
+    "lib/checkin-receipt-subscription.ts": "87552c7c3f02278dd93eb1bfd319d94c65085e8c480a43deb3601d8337b38563",
+    "lib/market-experience-data.ts": "2c118206dee6e6d3898f964b662f4e484b49e2d548f809b5b837835904a93213",
+    "lib/reylumi-membership-runtime.ts": "e75400390482c74c6ea7c7b8d272d897dc19c5a35f6fb14a89f77212c412f307",
+    "lib/sms-segments.ts": "0199e6819ae9e3fd4d4d478218ef45fa0d8cada2abfa007677289a8aba5f1f1f",
+    "lib/tax-company-subscription.ts": "00cec089d99833f5a7dd70ca8e9c21cdb9bc47ae199ec232775e5bebf4c72b87",
+    "lib/vietnamese-plugin.ts": "eb3ed43d8275484f3d31d9b33c9dbe956ec1bda3f320ba87c2dfc9695651d590",
+    "lib/workspace-language-server.ts": "eea437596c8190d6b3d9eb904656aae7aeaae9b28867e39bfa0b9efd3f7b0091",
+    "scripts/verify-membership-browser.mjs": "ac831a01eb5ce7f8ae65853d64e1c22f4d8584c763ad677056b4e09c16705fa4",
+    "scripts/verify-membership-salon-picker.mjs": "4589eadf21e727580755dc50dd496890407de13aa080f90ec576ffc35840acc8",
+    "supabase/migrations/202611240001_membership_salon_search.sql": "8c055c4d0751ce67e16949b3ce3d0b674af96cfbfab3cdc9f3875c1864a07cf0",
+    "supabase/migrations/202611240002_membership_entitlements.sql": "3d62f7d8e274915ed1fade996408bc4b02168b1f2fac80eaf666e2bf2cb8409a",
+    "tests/check-writer-unavailable-api.test.mjs": "228560d910cb44e3001713c34b133ee93a642dfef68de8567bcfff17d21453a8",
+    "tests/market-parallel-reads.test.mjs": "959587e242b7bc287b5918edab9743037e80edced024ce65b5caa42a2fad943e",
+    "tests/membership-campaign-wallet.test.mjs": "f21e3b367078ae78ff135cbcf17ac7b35b033e200d38bb8d6ae9f4b2a242c5ab",
+    "tests/membership-entitlements.integration.test.mjs": "38c88daa5b3a299f965c296bcc468f82c7aba0ea2469a110c14c5cab64c14a69",
+    "tests/membership-market-ui.test.mjs": "be804420842443bef28900a8a79129a318ed311dbad35e7f6aaf8124bde7901e",
+    "tests/membership-runtime.test.mjs": "78f0c611696ebc5d99ee0c6eca7e4b5bc5e7056fd7d5347355412a3f81d970b3",
+    "tests/membership-salon-search.integration.test.mjs": "d0377475fd4c0f62f60548cd49d9bb93bc8a413a047ef88359d9ce3ca49e5641",
+    "types/booksms.ts": "35e03af6502baab098de0c13eca04078453ff11701a8bc1f205dc7ed70fc036a",
+    "types/owner-campaign.ts": "35b3e3ae9321b11715d36b7fa1e6a8442d073ea99b2d57bc8d7bd7f8b4729e6a",
+    "types/reylumi-membership.ts": "4ad43b55e70daa8dd89b5bbe2d4cfc3cede661657106c8a85b983db5ffb2cdc4",
+    "types/vietnamese-plugin.ts": "aae8201645b7f510cf537f57cd11e22dbf4556d4bf9240d83d1621b762090d42"
+  }
+}
