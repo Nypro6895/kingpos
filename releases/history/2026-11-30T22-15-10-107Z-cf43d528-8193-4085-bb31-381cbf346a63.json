@@ -1,0 +1,99 @@
+{
+  "kind": "release",
+  "summary": "Membership iOS 1.0.1 (108) signed upload and Apple existing-group TestFlight availability verified on native107 baseline; hosted Membership changes remain in their separate web release record.",
+  "changes": [
+    "313b2947-12f5-459c-8c51-8a04e766e3f4"
+  ],
+  "targets": {
+    "ios": {
+      "status": "testflight-available",
+      "verified": true,
+      "version": "1.0.1",
+      "build": "108",
+      "commit": "8454055245ca9a42a315e8f2a37b3dab2a64b413",
+      "baselineCommit": "122d1d361c49cbe799fc607ee6c1d48627657275",
+      "baselineBuild": "107",
+      "sourceSha256": "3e96fb901a0390d3e5f26f582832e7164bc6c389aa27a062287e7ceb3b32d065",
+      "bundleSha256": "9ab292091e296192baa16778eef9025183c3738ac4afc62d4fa1aa2ad2ada8d7",
+      "bundleBuildId": "2689c668a74fcfe3ef3b98c88ea423a28beb9b042faa3662d7c895e659476548",
+      "workflowRun": "46522131837",
+      "availabilityRun": "46524875749",
+      "processingState": "VALID",
+      "internalBuildState": "IN_BETA_TESTING",
+      "availableToExistingInternalGroups": [
+        {
+          "id": "afe80011-9371-4a4c-afda-025b624f3275",
+          "name": "Reylumi Internal",
+          "associationConfirmed": true,
+          "existingDistributionGroup": true
+        },
+        {
+          "id": "d94e3e47-4837-485a-abbd-3681b6dfe3bc",
+          "name": "Reylumi support",
+          "associationConfirmed": true,
+          "existingDistributionGroup": true
+        }
+      ],
+      "nativeTests": {
+        "expected": 280,
+        "passed": 280,
+        "failures": 0,
+        "hostInvocations": 16
+      },
+      "sourceFilesVerified": 4462,
+      "bundleFilesVerified": 370,
+      "lineEndingExceptions": [
+        "android/gradlew.bat"
+      ],
+      "evidence": [
+        {
+          "path": "C:\\Reylumi-worktrees\\membership-native-20261130-r1\\artifacts\\membership-native-20261130-r1\\ci-evidence\\testflight-receipt.json",
+          "sha256": "213b49f79f7dc0c28af88697c25d4ebfbc406fab9fc8cb04bd6b907ecaa42e42"
+        },
+        {
+          "path": "C:\\Reylumi-worktrees\\membership-native-20261130-r1\\artifacts\\membership-native-20261130-r1\\ci-evidence\\build-receipt.json",
+          "sha256": "5793a988b06d05590b253633ad69444f73e6e4fec2b34febdcd3488c2a94d579"
+        },
+        {
+          "path": "C:\\Reylumi-worktrees\\membership-native-20261130-r1\\artifacts\\membership-native-20261130-r1\\ci-evidence\\test-execution-receipt.json",
+          "sha256": "7fae40d1fdf945a102737afae1847b10bd6ad5de0bb17b2a978865a813c0a66c"
+        },
+        {
+          "path": "C:\\Reylumi-worktrees\\membership-native-20261130-r1\\artifacts\\membership-native-20261130-r1\\ci-evidence\\local-bundle-provenance.json",
+          "sha256": "307fd8dcd48c9bf0f858b0086f96d15510bcd203cf4f0016daaf774d9254d4c4"
+        },
+        {
+          "path": "C:\\Reylumi-worktrees\\membership-native-20261130-r1\\artifacts\\membership-native-20261130-r1\\ci-evidence\\release-version-preflight.json",
+          "sha256": "802a93eb7c8ee4d85504de8531e1518b277c6bc80bae0b7d143cf01f62390ff6"
+        },
+        {
+          "path": "C:\\Reylumi-worktrees\\membership-native-20261130-r1\\artifacts\\membership-native-20261130-r1\\ci-evidence\\testflight-processing.json",
+          "sha256": "1b473e20ac84bec548ea0c70e980ddeb4cac6342aa45ef183b8d183b029ead8b"
+        },
+        {
+          "path": "C:\\Reylumi-worktrees\\membership-native-20261130-r1\\artifacts\\membership-native-20261130-r1\\ci-evidence-verification.json",
+          "sha256": "5f1b40727ab4cb9abc5f2723d793c50481db49f5dfe23377b31b23eeaae29b12"
+        },
+        {
+          "path": "C:\\Reylumi-worktrees\\membership-native-20261130-r1\\artifacts\\membership-native-20261130-r1\\availability-evidence\\testflight-availability.json",
+          "sha256": "1bf08a634b55a3c62b1284d6fba3574618b92b26e6fb731eb13c725c746e950d"
+        }
+      ]
+    }
+  },
+  "remaining": {
+    "physicalDeviceAcceptance": false,
+    "appStoreSubmitted": false,
+    "appStorePublished": false
+  },
+  "boundaries": {
+    "groupTesterInvitationOrAppStoreMetadataMutations": false,
+    "realSmsOrPaymentSent": false,
+    "printingAvailabilityAndIOSBillingDeferPreserved": true,
+    "webReleaseRecordedSeparately": true
+  },
+  "verifiedAt": "2026-11-30T22:15:09.784Z",
+  "id": "cf43d528-8193-4085-bb31-381cbf346a63",
+  "recordedAt": "2026-11-30T22:15:10.107Z",
+  "worktree": "C:\\Reylumi-worktrees\\membership-native-20261130-r1"
+}
