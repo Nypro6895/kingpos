@@ -67,5 +67,11 @@
   },
   "physicalDeviceAcceptance": false,
   "appStorePublication": false,
-  "sourcePreservedPOSBusiness": true
+  "sourcePreservedPOSBusiness": true,
+  "releaseEvents": {
+    "initialWeb": "4fc20951-0c98-4682-91aa-2efe99ae8bc7",
+    "finalWeb": "671b575f-11dc-4279-97da-04508e4d6cc3",
+    "ios": "e5c9211f-eb53-401f-aa03-e75623637271",
+    "windows": "ee60dc8d-2db1-4c73-b1bf-4461d424ba3c"
+  }
 }
