@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import { desktopDevice } from "@/lib/portable-device-storage";
-import { workstationRequest } from "@/lib/portable-workstation-client";
+import { workstationRequest, pendingCustomerPair, completeCustomerPair } from "@/lib/portable-workstation-client";
 import { getAppLocalHost } from "@/lib/app-local-host";
 import type { PortableWorkstationSession } from "@/types/portable-workstation";
 import { PortablePosLoginForm } from "./portable-login-form";
@@ -48,8 +48,10 @@ export function PortableEntry({ rememberedAccessId = "", initialRole = "staff" }
     event.preventDefault(); if (busy) return;
     setBusy(true); setError("");
     try {
-      const result = await workstationRequest<PortableWorkstationSession>({ action: "pair", code: code.replace(/\s/g, ""), label: label.trim() });
+      const attempt=await pendingCustomerPair(code.replace(/\s/g,""));
+      const result = await workstationRequest<PortableWorkstationSession>({ action: "pair", ...attempt, label: label.trim() });
       if (result.role !== "customer" || !result.current) throw new Error("The display could not be connected. Try a new code.");
+      completeCustomerPair();
       try { localStorage.setItem(ROLE_KEY, "customer"); } catch { /* Cookie stores enrollment. */ }
       const host = getAppLocalHost();
       if (host.isNative) await host.openOnline("/pos/portable/display");

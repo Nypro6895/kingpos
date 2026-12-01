@@ -9,11 +9,13 @@ test('enrolled Portable device authority and revocable customer connections', {t
   await f.db.exec(`
    alter table pos_portable_access_keys add column passcode_digest text default 'digest', add column capabilities text[] default array['portable.pos.use'];
    create function public.sign_in_pos_portable_access(p_access_id text,p_passcode text,p_user_agent text default null) returns jsonb language sql as $$select case when p_passcode='correct' then jsonb_build_object('key_id','${id(10)}','salon_id','${id(1)}','signature','legacy-static') else null end$$;
+   create function public.pos_portable_access_signature(uuid,text) returns text language sql as $$select 'legacy-static'$$;
    create function public.pos_portable_access_salon_id(p_key_id uuid,p_session_signature text) returns uuid language sql as $$select '${id(1)}'::uuid$$;
    create function public.pos_portable_access_has_capability(p_key_id uuid,p_session_signature text,p_capability text) returns boolean language sql as $$select true$$;
    create function public.user_has_salon_permission(p_salon uuid,p_permissions text[]) returns boolean language sql as $$select coalesce(current_setting('fixture.owner',true),'false')='true'$$;
   `);
   await f.db.exec(fs.readFileSync('supabase/migrations/20261130190000_portable_device_connections.sql','utf8'));
+  await f.db.exec("update portable_connection_policy set mode='enforced'");
   const enroll=async(device=id(100),secret='a'.repeat(64),pass='correct')=>(await f.db.query(`select enroll_pos_portable_device('counter', $1,$2::uuid,$3,'Front iPad','fixture') as r`,[pass,device,secret])).rows[0].r;
   const valid=async signature=>(await f.db.query('select pos_portable_access_salon_id($1::uuid,$2) as r',[id(10),signature])).rows[0].r;
   let login,station;
@@ -31,7 +33,7 @@ test('enrolled Portable device authority and revocable customer connections', {t
    assert.equal((await f.command('select',f.staff({deviceId:id(101)}),{workstationId:station.id})).status,401);
   });
   const actor=()=>f.staff({workstationId:station.id});
-  async function pair(secret,label){const codeHash=hash('code-'+secret);const code=await f.command('code',actor(),{codeHash});assert.ok(code.id);return f.command('pair',f.pair(),{codeHash,customerHash:hash(secret),label});}
+  async function pair(secret,label){const codeHash=hash('code-'+secret);const code=await f.command('code',actor(),{codeHash});assert.ok(code.id);return f.command('pair',f.pair(),{requestId:crypto.randomUUID(),codeHash,customerHash:hash(secret),label});}
   await t.test('multiple displays enroll with a single use code and only one controller',async()=>{
    const first=await pair('display-a','Customer iPad A');assert.equal(first.can_interact,true);
    const second=await pair('display-b','Customer iPad B');assert.ok(second.id);
@@ -39,7 +41,7 @@ test('enrolled Portable device authority and revocable customer connections', {t
    const b=await f.command('current',f.customer(station.id,'display-b'));
    assert.equal(a.can_interact,true);assert.equal(b.can_interact,false);
    assert.equal((await f.command('allowCustomer',f.customer(station.id,'display-b'),{})).status,403);
-   assert.equal((await f.command('pair',f.pair(),{codeHash:hash('code-display-b'),customerHash:hash('reuse'),label:'Other'})).status,400);
+   assert.equal((await f.command('pair',f.pair(),{requestId:crypto.randomUUID(),codeHash:hash('code-display-b'),customerHash:hash('reuse'),label:'Other'})).status,400);
    assert.equal((await f.command('current',actor())).connections.length,2);
   });
   await t.test('explicit controller transfer demotes the old screen and rotates the private stream',async()=>{

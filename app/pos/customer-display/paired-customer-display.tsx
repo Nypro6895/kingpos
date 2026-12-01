@@ -14,8 +14,9 @@ import { PortableGlassTheme } from "@/components/portable-glass-theme";
 export function PairedCustomerDisplay({ session }: { session: PortableWorkstationSession }) {
   const id = session.current?.id ?? "";
   const [removed, setRemoved] = useState(false);
-  const [canInteract,setCanInteract] = useState(session.current?.canInteract !== false);
-  const transport = useMemo(() => createPairedDisplayTransport(id, () => setRemoved(true), setCanInteract), [id]);
+  const [canInteract,setCanInteract] = useState(false);
+  const [permissionState,setPermissionState]=useState<"another-window"|"view-only"|"reconnecting">("reconnecting");
+  const transport = useMemo(() => createPairedDisplayTransport(id, () => setRemoved(true), (allowed,reason)=>{setCanInteract(allowed);setPermissionState(reason??"reconnecting");}), [id]);
   const actions = useMemo(() => ({ command: transport.command }), [transport]);
   if (!id || session.role !== "customer" || !session.settings || !Array.isArray(session.serviceCatalog)) return null;
   if (removed) return <><PortableGlassTheme scope="customer" /><main className={styles.welcome}><section className={`${styles.entry} ${styles.pairForm}`} role="status">
@@ -23,7 +24,7 @@ export function PairedCustomerDisplay({ session }: { session: PortableWorkstatio
     <p><WorkspaceText text="Create a new connection code on the employee POS to reconnect this screen." /></p>
     <a className={styles.primary} href="/pos/portable/display"><WorkspaceText text="Connect this screen" /></a>
   </section></main></>;
-  return <PairedCustomerActionsProvider value={actions}><div className="fixed left-2 top-2 z-50 rounded bg-white px-3 py-1 text-sm text-zinc-900">{session.current?.label} — <WorkspaceText text={canInteract ? "Interactive" : "View only"}/></div><div inert={!canInteract} className="h-full"><CustomerDisplayClient
+  return <PairedCustomerActionsProvider value={actions}><div className="fixed left-2 top-2 z-50 max-w-[calc(100vw-1rem)] rounded bg-white px-3 py-1 text-sm text-zinc-900">{session.current?.label} — <WorkspaceText text={canInteract ? "Interactive" : permissionState==='another-window' ? "Customer controls are active in another window. Close that window; this screen will reconnect automatically." : permissionState==='reconnecting' ? "Connecting customer controls…" : "View only"}/></div><div inert={!canInteract} className="h-full"><CustomerDisplayClient
     token={"workstation:" + id}
     settings={session.settings as CustomerDisplaySettings}
     serviceCatalog={session.serviceCatalog as CustomerVisitRequestedService[]}

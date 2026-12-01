@@ -1,5 +1,7 @@
 # Portable device connections — implementation handoff
 
+Follow-up: [connection hardening and revised staged rollout](portable-device-connections-hardening-20261130.md). Its rollout instructions replace the original migration/cutover paragraph below; this original note remains a historical record of the initial implementation.
+
 Date: 2026-11-30 (America/Chicago). Implementation only; no deployment, production database changes, Windows upload or iOS upload.
 
 ## Source and scope

@@ -145,7 +145,7 @@ export default async function PortablePosLayout({
       data-portable-shell
       data-pos-persistent-workspace
     >
-      <PortableNativeStorageBoundary nativeExpected={isReylumiIOSClient((await headers()).get("user-agent"))} scope={`${session.salon_id}:${session.key_id}`}><SalonIdentityContext salonId={session.salon_id}><WorkspaceLanguageProvider portableSession enabled={vietnamese} portableEnabled={vietnamese} expiresAt={languageExpiry ?? null}><PortableWorkspaceStateProvider timezone={session.salon_timezone} preparedAt={preparedAt} offlineEnabled={process.env.KINGPOS_PORTABLE_DRAFT_OUTBOX === "1"} scope={`${session.salon_id}:${session.key_id}`}>
+      <PortableNativeStorageBoundary nativeExpected={isReylumiIOSClient((await headers()).get("user-agent"))} scope={`${session.salon_id}:${session.key_id}`}><SalonIdentityContext salonId={session.salon_id}><WorkspaceLanguageProvider portableSession enabled={vietnamese} portableEnabled={vietnamese} expiresAt={languageExpiry ?? null}><PortableWorkspaceStateProvider legacyDraftTokens={session.legacy_draft_tokens} enrollmentGeneration={session.enrollment_generation} deviceId={session.device_id} timezone={session.salon_timezone} preparedAt={preparedAt} offlineEnabled={process.env.KINGPOS_PORTABLE_DRAFT_OUTBOX === "1"} scope={`${session.salon_id}:${session.key_id}`}>
         <PortableWorkspaceTabs
           canConfirmBookings={session.capabilities.includes(PORTABLE_POS_CAPABILITIES.bookCreate)}
           localPanels

@@ -28,7 +28,12 @@ export function PortablePosLoginForm({
   submitLabel?: string;
 }) {
   const [state, formAction, pending] = useActionState(
-    signInPortablePosAction,
+    async(previous:PortablePosLoginState,form:FormData)=>{
+      try{const prepare=()=>fetch('/api/pos/portable/device',{method:'POST',credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(10000)});const prepared=await(navigator.locks?navigator.locks.request('kingpos:prepare-portable-device',prepare):prepare());if(!prepared.ok)return{error:'This device could not be prepared. Connect and try again.'};}
+      catch{return{error:'Connect to prepare this device. No registration was attempted.'};}
+      // Identity cookies have been received before the enrollment can commit.
+      return signInPortablePosAction(previous,form);
+    },
     initialState,
   );
   const hasRememberedId = Boolean(rememberedAccessId);

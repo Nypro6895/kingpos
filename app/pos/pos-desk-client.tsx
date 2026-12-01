@@ -2,6 +2,7 @@
 import { readCheckInServiceOptions, CHECKIN_SERVICES_CHANGED } from '@/lib/customer-checkin-services';
 import { serviceAddOnIds as checkInExtraIds } from '@/lib/pos-service-catalog';
 import { isCatalogAddOn as isCheckInAddOn } from '@/lib/service-addons';
+import {DraftRegistrationRecovery} from "@/app/pos/portable/draft-registration-recovery";
 import { SalonName } from "@/components/salon-member-badge";
 
 import { useTransientOverlay } from "@/components/overlay-dismissal";
@@ -1315,8 +1316,12 @@ export function PosDeskClient({
     persistLocal: persistLocalPortableDraft,
     checkpoint: checkpointPortableDraft,
     recoveryKey: portableRecoveryKey,
+    registrationReview,legacyCandidates,recoverRegistration,chooseLegacy,
   } = usePortableDraft({
     paired: pairedWorkstation,
+    legacyTokens:portableWorkspaceState?.legacyDraftTokens,
+    registrationGeneration:portableWorkspaceState?.enrollmentGeneration,
+    registeredDeviceId:portableWorkspaceState?.deviceId,
     scope:
       localFirstDraft && liveDraftToken
         ? `${staffRealtimeSalonId}:${liveDraftToken}`
@@ -4437,6 +4442,7 @@ export function PosDeskClient({
 
   return (
     <>
+      {localFirstDraft&&<DraftRegistrationRecovery required={registrationReview} candidates={legacyCandidates} recover={recoverRegistration} choose={chooseLegacy}/>}
       {editingVisit && (
         <div
           className="fixed inset-0 z-[80] grid place-items-center bg-black/30"

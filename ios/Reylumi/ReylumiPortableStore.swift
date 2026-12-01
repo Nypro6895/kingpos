@@ -303,7 +303,15 @@ final class ReylumiPortableStore {
 
     private func validateOperation(_ operation: [String: Any], scope: String) throws {
         try validateScope(scope)
-        let allowed = Set(["sequence", "id", "scope", "kind", "occurredAt", "payload", "state", "result", "error", "cancelledAt", "syncedAt", "rejected"])
+        let allowed = Set(["sequence", "id", "scope", "kind", "occurredAt", "payload", "state", "result", "error", "cancelledAt", "syncedAt", "rejected", "enrollmentGeneration", "originDeviceId", "recoveryApproval"])
+        for field in ["enrollmentGeneration", "originDeviceId"] {
+            if let value = operation[field] { guard let string = value as? String, UUID(uuidString: string) != nil else { throw ReylumiPortableStoreError.invalidOperation } }
+        }
+        if let raw = operation["recoveryApproval"] {
+            guard let approval = raw as? [String: Any], Set(approval.keys) == Set(["generation", "proof"]),
+                  let generation = approval["generation"] as? String, UUID(uuidString: generation) != nil,
+                  let proof = approval["proof"] as? String, proof.range(of: "^[0-9]{1,16}\\.[a-f0-9]{64}$", options: .regularExpression) != nil else { throw ReylumiPortableStoreError.invalidOperation }
+        }
         guard Set(operation.keys).isSubset(of: allowed),
               let id = operation["id"] as? String, UUID(uuidString: id) != nil,
               operation["scope"] as? String == scope,
@@ -365,6 +373,8 @@ final class ReylumiPortableStore {
                     guard old["scope"] as? String == scope,
                           old["kind"] as? String == value["kind"] as? String,
                           old["occurredAt"] as? String == value["occurredAt"] as? String,
+                          old["enrollmentGeneration"] as? String == value["enrollmentGeneration"] as? String,
+                          old["originDeviceId"] as? String == value["originDeviceId"] as? String,
                           try Self.canonical(old["payload"] ?? NSNull()) == Self.canonical(value["payload"] ?? NSNull()) else { throw ReylumiPortableStoreError.immutableOperation }
                     if importing {
                         try execute("COMMIT", database: db)

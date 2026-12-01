@@ -27,7 +27,9 @@ const POS_DISPLAY_IMAGE_LIMIT = 15 * 1024 * 1024;
 export async function managePortableDeviceAction(action: string, keyId: string, label?: string, connectionId?: string) {
   const { supabase } = await requirePosSettingsMutationContext("access");
   if (!["read", "release", "rename", "removeCustomer"].includes(action)) return { error: "Unknown device action." };
+  const notify=["release","removeCustomer"].includes(action)?await import("@/lib/portable-workstation-server").then(m=>m.prepareOwnerConnectionNotification(keyId)).catch(()=>async()=>{}):async()=>{};
   const {data,error}=await supabase.rpc("manage_portable_device",{p_action:action,p_key:keyId,p_label:label??null,p_connection:connectionId??null});
+  if(!error)await notify();
   return error ? {error:error.message} : {data};
 }
 

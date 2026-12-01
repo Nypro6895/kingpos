@@ -1,6 +1,7 @@
 "use server";
 import { sharedPosLines } from "@/lib/pos-shared-line-ids";
-import { randomBytes, randomUUID } from "node:crypto";
+import {operationNeedsRecovery,OPERATION_RECOVERY_MESSAGE,type RecoverableOperation} from '@/lib/portable-operation-generation';
+import {authorizeOperationRecovery,verifyOperationRecovery} from '@/lib/portable-operation-recovery.server';
 import { loadTicketFinancialSourceMap } from "@/lib/pos-ticket-financial-sources";
 import type { PosTicketWithRelations } from "@/types/pos-ticket";
 import { closingPayload } from "@/lib/daily-closing-input";
@@ -298,6 +299,9 @@ export type PortablePosLoginState = {
 };
 
 export type PortablePosSession = {
+  enrollment_generation?:string;
+  device_id?:string;
+  legacy_draft_tokens?:string[];
   access_id: string;
   capabilities: PortablePosCapability[];
   key_id: string;
@@ -674,6 +678,9 @@ function normalizePortableSession(value: unknown): PortablePosSession | null {
 
   return {
     access_id: accessId,
+    enrollment_generation:typeof payload.enrollment_generation==='string'?payload.enrollment_generation:undefined,
+    device_id:typeof payload.device_id==='string'?payload.device_id:undefined,
+    legacy_draft_tokens:Array.isArray(payload.legacy_draft_tokens)?payload.legacy_draft_tokens.filter((v):v is string=>typeof v==='string'):[],
     capabilities: normalizePortableCapabilities(payload.capabilities),
     key_id: keyId,
     salon_id: salonId,
@@ -1612,8 +1619,9 @@ export async function signInPortablePosAction(
 
   const requestHeaders = await headers();
   const deviceCookies = await cookies();
-  const deviceId = deviceCookies.get("kingpos-workspace-device")?.value || randomUUID();
-  const deviceSecret = deviceCookies.get("reylumi-portable-device-secret")?.value || randomBytes(32).toString("hex");
+  const deviceId = deviceCookies.get("kingpos-workspace-device")?.value;
+  const deviceSecret = deviceCookies.get("reylumi-portable-device-secret")?.value;
+  if(!deviceId||!deviceSecret)return{error:'Connect once to prepare this device, then sign in again. No device was registered.'};
   const deviceLabel = readString(formData, "device_label").trim();
   if (!deviceLabel || deviceLabel.length > 64) return { error: "Enter a device name (1–64 characters)." };
   const { data, error } = await supabase.rpc("enroll_pos_portable_device", {
@@ -1713,7 +1721,13 @@ export async function getCurrentPortablePosSession() {
     return null;
   }
 
-  return normalizePortableSession(data);
+  return admittedPortableSession(data,session,supabase);
+}
+
+async function admittedPortableSession(data:unknown,session:{keyId:string;signature:string},supabase:NonNullable<ReturnType<typeof createSupabaseServerClient>>){
+ const {data:admission,error}=await supabase.rpc('get_portable_device_admission',{p_key:session.keyId,p_signature:session.signature});
+ if(error)throw Error('Update Portable and reconnect to confirm this device registration.');
+ return normalizePortableSession({...data as Record<string,unknown>,enrollment_generation:admission?.generation,device_id:admission?.deviceId,legacy_draft_tokens:admission?.legacyDraftTokens});
 }
 
 async function requirePortablePosSession() {
@@ -1761,7 +1775,7 @@ const requirePortablePosSessionContext = cache(
         p_session_signature: session.signature,
       },
     );
-    const portableSession = normalizePortableSession(data);
+    const portableSession = await admittedPortableSession(data,session,supabase);
 
     if (error || !portableSession) {
       throw new Error("Portable POS session expired. Log in again.");
@@ -2998,18 +3012,26 @@ export async function portableSyncDraftOperation(input: {
   id: string;
   expectedVersion: number;
   payload: Parameters<typeof portableUpdatePosActiveDraft>[0];
+  enrollmentGeneration?:string;originDeviceId?:string;occurredAt?:string;recoveryApproval?:{generation:string;proof:string};
 }) {
   try {
-    const { keyId, signature, supabase } = await requirePortableCapability(
+    const { keyId, signature, supabase, portableSession } = await requirePortableCapability(
       PORTABLE_POS_CAPABILITIES.posUse,
     );
+    const authority={generation:portableSession.enrollment_generation??'',deviceId:portableSession.device_id??''};
+    const operation:RecoverableOperation={...input,scope:portableSession.salon_id+':'+keyId,kind:'draft',occurredAt:input.occurredAt??'',payload:{token:input.token,expectedVersion:input.expectedVersion,snapshot:input.payload}};
+    const mode=!authority.generation?await supabase.rpc('get_portable_connection_policy'):null;
+    const legacyCompatible=!authority.generation&&!mode?.error&&mode?.data?.mode==='prepare';
+    const recovery=!legacyCompatible&&operationNeedsRecovery({...operation,recoveryApproval:undefined},authority);
+    if(recovery&&!verifyOperationRecovery(operation,authority))return {kind:'blocked' as const,message:OPERATION_RECOVERY_MESSAGE};
+    const token=recovery?await resolveRecoveredPortableToken(input.token,keyId,authority.deviceId):input.token;
     const { data, error } = await supabase.rpc("sync_pos_portable_draft", {
       p_key_id: keyId,
       p_session_signature: signature,
-      p_token: input.token,
+      p_token: token,
       p_operation_id: input.id,
       p_expected_version: input.expectedVersion,
-      p_payload: input.payload,
+      p_payload: {...input.payload,token},
     });
     if (error) {
       // Retry only transport/availability failures; permissions and validation
@@ -3502,6 +3524,7 @@ export async function replayPortableOperation(input: {
   kind: "receipt" | "attendance" | "booking" | "visit";
   occurredAt: string;
   payload: Record<string, unknown>;
+  enrollmentGeneration?:string;originDeviceId?:string;recoveryApproval?:{generation:string;proof:string};
 }) {
   try {
     const capability =
@@ -3517,7 +3540,24 @@ export async function replayPortableOperation(input: {
         kind: "blocked",
         message: "Sign in with the original POS ID to upload these items.",
       };
+    const authority={generation:portableSession.enrollment_generation??'',deviceId:portableSession.device_id??''};
+    const mode=!authority.generation?await supabase.rpc('get_portable_connection_policy'):null;
+    const legacyCompatible=!authority.generation&&!mode?.error&&mode?.data?.mode==='prepare';
+    if((!authority.generation||!authority.deviceId)&&!legacyCompatible)return{kind:'blocked',message:'Register this device before uploading saved work.'};
+    const needsRecovery=!legacyCompatible&&operationNeedsRecovery({...input,recoveryApproval:undefined},authority);
+    if(needsRecovery&&!verifyOperationRecovery(input,authority))return{kind:'blocked',message:OPERATION_RECOVERY_MESSAGE};
     const payload = { ...input.payload };
+    if(needsRecovery){
+      const oldToken=typeof payload.liveDraftToken==='string'?payload.liveDraftToken:typeof payload.token==='string'?payload.token:null;
+      if(oldToken){
+        const alias=await marketServiceClient().from('portable_retired_draft_tokens').select('draft_id').eq('token_hash',createHash('sha256').update(oldToken).digest('hex')).eq('key_id',keyId).eq('device_id',authority.deviceId).maybeSingle();
+        if(alias.error)return{kind:'retry'};
+        if(alias.data){const station=await assertPortableWorkstationWriter({keyId});if(!station||station.draft_id!==alias.data.draft_id)return{kind:'blocked',message:'This saved item belongs to another counter. Ask the owner to restore its original counter.'};
+          const target=await marketServiceClient().from('pos_live_drafts').select('token').eq('id',alias.data.draft_id).single();if(target.error||!target.data)return{kind:'retry'};
+          if(payload.liveDraftToken===oldToken)payload.liveDraftToken=target.data.token;if(payload.token===oldToken)payload.token=target.data.token;
+        }
+      }
+    }
     if (input.kind === "attendance") {
       const privateKey = process.env.KINGPOS_OFFLINE_PRIVATE_KEY;
       if (!privateKey) return { kind: "retry" };
@@ -3616,4 +3656,24 @@ export async function portableCancelPosHeldTicket(input: { visitId: string; revi
     await broadcastPosStaffChange(salonId, "pos");
     return { ok: true };
   } catch (error) { return { error: error instanceof Error ? error.message : "Could not delete saved ticket." }; }
+}
+
+export async function authorizePortableOperationRecovery(input:RecoverableOperation){
+ try{
+  const capability=input.kind==='attendance'?PORTABLE_POS_CAPABILITIES.checkInUse:input.kind==='booking'?PORTABLE_POS_CAPABILITIES.bookCreate:PORTABLE_POS_CAPABILITIES.posUse;
+  const {portableSession,keyId}=await requirePortableCapability(capability);
+  if(input.scope!==portableSession.salon_id+':'+keyId) return {message:'Sign in with the original POS ID to recover this work.'};
+  const authority={generation:portableSession.enrollment_generation??'',deviceId:portableSession.device_id??''};
+  if(!authority.generation||!authority.deviceId)return {message:'Register this device before recovering saved work.'};
+  if(input.originDeviceId&&input.originDeviceId!==authority.deviceId)return {message:'This saved work must be recovered on its original device.'};
+  return {recoveryApproval:authorizeOperationRecovery(input,authority)};
+ }catch{return{message:'Recovery could not be authorized. Your saved work has been kept.'};}
+}
+
+async function resolveRecoveredPortableToken(token:string,keyId:string,deviceId:string){
+ const service=marketServiceClient();const alias=await service.from('portable_retired_draft_tokens').select('draft_id').eq('token_hash',createHash('sha256').update(token).digest('hex')).eq('key_id',keyId).eq('device_id',deviceId).maybeSingle();
+ if(alias.error)throw Error('Could not resolve the original saved draft.');
+ if(!alias.data)return token;
+ const station=await assertPortableWorkstationWriter({keyId});if(!station||station.draft_id!==alias.data.draft_id)throw Error('Restore the original counter before recovering this draft.');
+ const target=await service.from('pos_live_drafts').select('token').eq('id',alias.data.draft_id).single();if(target.error||!target.data?.token)throw Error('The original draft is unavailable. Saved work has been kept.');return String(target.data.token);
 }

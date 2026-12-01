@@ -25,8 +25,8 @@ type Station = {
   can_interact?: boolean;
   connections?: PortableWorkstationSummary["connections"];
 };
-type StaffActor = { role: "staff"; keyId: string; salonId: string; deviceId: string; credentialHash: string; workstationId?: string };
-type CustomerActor = { role: "customer"; credentialHash: string; workstationId: string };
+type StaffActor = { role: "staff"; keyId: string; salonId: string; deviceId: string; credentialHash: string; workstationId?: string; enrollmentGeneration?:string };
+type CustomerActor = { role: "customer"; credentialHash: string; workstationId: string; windowId?: string };
 type Actor = StaffActor | CustomerActor | { role: "pair"; attemptHash: string; networkHash: string };
 type StaffContext = { actor: StaffActor; secret: string; signature: string; deviceId: string };
 
@@ -75,6 +75,8 @@ async function staffContext(request?: Request): Promise<StaffContext> {
   const { data, error } = await client.rpc("get_pos_portable_access_context", { p_key_id: keyId, p_session_signature: signature });
   if (error) throw new PortableWorkstationError("Portable POS is temporarily unavailable.", 503);
   if (!data || data.key_id !== keyId || !data.salon_id || !Array.isArray(data.capabilities) || !data.capabilities.includes("portable.pos.use")) throw new PortableWorkstationError("Portable POS access is unavailable. Sign in again.", 401);
+  const admission=await client.rpc('get_portable_device_admission',{p_key:keyId,p_signature:signature});
+  if(admission.error)throw new PortableWorkstationError('Could not confirm this device registration.',503);
   const enrolled = readEnrollment(store.get(PORTABLE_WORKSTATION_STAFF_COOKIE)?.value);
   const secret = enrolled?.secret ?? randomBytes(32).toString("hex");
   let deviceId = store.get("kingpos-workspace-device")?.value ?? "";
@@ -82,12 +84,12 @@ async function staffContext(request?: Request): Promise<StaffContext> {
     if (!request) throw new PortableWorkstationError("Prepare this POS device first.", 409);
     deviceId = randomUUID(); store.set("kingpos-workspace-device", deviceId, cookieOptions(request));
   }
-  return { secret, signature, deviceId, actor: { role: "staff", keyId, salonId: data.salon_id, deviceId, credentialHash: hash(secret), ...(enrolled ? { workstationId: enrolled.id } : {}) } };
+  return { secret, signature, deviceId, actor: { role: "staff", keyId, salonId: data.salon_id, deviceId, credentialHash: hash(secret),enrollmentGeneration:admission.data?.generation, ...(enrolled ? { workstationId: enrolled.id } : {}) } };
 }
-async function customerContext() {
+async function customerContext(windowId?: unknown) {
   const enrolled = readEnrollment((await cookies()).get(PORTABLE_WORKSTATION_CUSTOMER_COOKIE)?.value);
   if (!enrolled) throw new PortableWorkstationError("Pair this customer screen first.", 401);
-  const actor: CustomerActor = { role: "customer", workstationId: enrolled.id, credentialHash: hash(enrolled.secret) };
+  const actor: CustomerActor = { role: "customer", workstationId: enrolled.id, credentialHash: hash(enrolled.secret), ...(typeof windowId==="string"&&UUID.test(windowId)?{windowId}:{}) };
   const station = await command<Station>("current", actor);
   return { actor, station, enrolled };
 }
@@ -137,7 +139,7 @@ async function customerSession(station: Station): Promise<PortableWorkstationSes
   return sanitizePairedCustomerResult({ role: "customer", current: descriptor(station, "customer"), settings, serviceCatalog, snapshot: snapshot?.ok ? snapshot.data : null }, token);
 }
 
-export async function getPortableWorkstationSession(request?: Request, explicitRole?: "staff" | "customer"): Promise<PortableWorkstationSession> {
+async function readPortableWorkstationSession(request?: Request, explicitRole?: "staff" | "customer"): Promise<PortableWorkstationSession> {
   const store = await cookies();
   const requestedRole = explicitRole ?? (request ? new URL(request.url).searchParams.get("role") : null);
   const useCustomer = requestedRole === "customer" || requestedRole !== "staff" && !store.get("kingpos-portable-pos-session")?.value && !!store.get(PORTABLE_WORKSTATION_CUSTOMER_COOKIE)?.value;
@@ -231,10 +233,11 @@ async function assertCheckInVisit(actor: CustomerActor, visitId: unknown) {
     throw new PortableWorkstationError("Confirm your phone number before changing this check-in.", 403);
   }
 }
-async function runCustomerAction(commandName: string, input: RecordValue, request: Request) {
+async function runCustomerAction(commandName: string, input: RecordValue, request: Request, windowId?: unknown) {
   const startedAt = Date.now();
-  const { station, actor } = await customerContext();
+  const { station, actor } = await customerContext(windowId);
   if (station.can_interact === false && commandName !== "read") throw new PortableWorkstationError("This customer screen is view only.", 403);
+  if(commandName!=="read")await command("assertWindow",actor);
   const staffOnline = summary(station).staffOnline;
   // Enrollment authorizes the standalone kiosk throughout the day. Only live
   // checkout commands depend on the cashier's lease; signed intents retain the
@@ -302,16 +305,17 @@ async function runCustomerAction(commandName: string, input: RecordValue, reques
   return sanitizePairedCustomerResult(result, token);
 }
 
-export async function handlePortableWorkstationRequest(request: Request, input: RecordValue): Promise<unknown> {
+async function runPortableWorkstationRequest(request: Request, input: RecordValue): Promise<unknown> {
   const action = String(input.action ?? "");
   const store = await cookies();
   if (action === "pair") {
     if (typeof input.code !== "string" || !/^\d{8}$/.test(input.code.replace(/\s/g, ""))) throw new PortableWorkstationError("Enter the eight-digit pairing code.", 400);
     const attemptSecret = store.get(ATTEMPT_COOKIE)?.value ?? randomBytes(32).toString("hex");
     store.set(ATTEMPT_COOKIE, attemptSecret, cookieOptions(request));
-    const secret = randomBytes(32).toString("hex");
+    if(typeof input.requestId!=="string"||!UUID.test(input.requestId)||typeof input.secret!=="string"||!/^[a-f0-9]{64}$/.test(input.secret))throw new PortableWorkstationError("Update this Customer screen to connect safely.",426);
+    const secret = input.secret;
     const address = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "local";
-    const station = await command<Station>("pair", { role: "pair", attemptHash: keyedHash("pair-browser", attemptSecret), networkHash: keyedHash("pair-network", address) }, { codeHash: keyedHash("pair-code", input.code.replace(/\s/g, "")), customerHash: hash(secret), label: typeof input.label === "string" ? input.label.trim() : "Customer screen" });
+    const station = await command<Station>("pair", { role: "pair", attemptHash: keyedHash("pair-browser", attemptSecret), networkHash: keyedHash("pair-network", address) }, { requestId:input.requestId, codeHash: keyedHash("pair-code", input.code.replace(/\s/g, "")), customerHash: hash(secret), label: typeof input.label === "string" ? input.label.trim() : "Customer screen" });
     store.set(PORTABLE_WORKSTATION_CUSTOMER_COOKIE, `${station.id}.${secret}`, cookieOptions(request));
     // Pairing grants only a customer credential. Existing independent staff
     // cookies can coexist when two windows deliberately share a browser profile.
@@ -319,18 +323,25 @@ export async function handlePortableWorkstationRequest(request: Request, input: 
   }
   if (action === "customerAction") {
     if (!isRecord(input.input ?? {})) throw new PortableWorkstationError("Invalid customer action.", 400);
-    return runCustomerAction(String(input.command ?? ""), (input.input ?? {}) as RecordValue, request);
+    return runCustomerAction(String(input.command ?? ""), (input.input ?? {}) as RecordValue, request,input.windowId);
   }
   if (action === "intent") {
-    const { actor } = await customerContext();
+    const { actor } = await customerContext(input.windowId);
     return sendEvent(actor, "intent", isRecord(input.payload) ? input.payload : {}, typeof input.messageId === "string" ? input.messageId : undefined);
   }
   if (action === "unpair") {
+    const {actor,station}=await customerContext(input.windowId);
+    await command("unpair",actor);
+    await notifyRetiredChannel(station,"revoked").catch(()=>{});
     store.delete(PORTABLE_WORKSTATION_CUSTOMER_COOKIE);return { role: null, current: null };
   }
   if (action === "customerAdmission") {
-    const {station}=await customerContext();
-    return {current:{generation:station.generation,canInteract:station.can_interact!==false}};
+    const {actor}=await customerContext(input.windowId);
+    const station=await command<Station>("claimWindow",actor);
+    return {current:{generation:station.generation,canInteract:station.can_interact===true,waitForWindow:station.customer_hash===actor.credentialHash&&station.can_interact!==true}};
+  }
+  if(action==="releaseCustomerWindow"){
+    const {actor}=await customerContext(input.windowId);return command("releaseWindow",actor);
   }
   const context = await staffContext(request);
   if (action === "create" || action === "select") {
@@ -357,8 +368,8 @@ export async function handlePortableWorkstationRequest(request: Request, input: 
   if (["code", "removeCustomer", "controlCustomer"].includes(action)) {
     const previous = await command<Station>("current", context.actor);
     const code = String(randomInt(0, 100_000_000)).padStart(8, "0");
-    const station = await command<Station>(action, context.actor, { codeHash: keyedHash("pair-code", code), connectionId: input.connectionId });
-    if (previous.topic !== station.topic) await notifyRetiredChannel(previous, "revoked");
+    const station = await command<Station>(action, context.actor, { codeHash: keyedHash("pair-code", code), connectionId: input.connectionId, replaceConnectionId:input.replaceConnectionId });
+    if (previous.topic !== station.topic) await notifyRetiredChannel(previous, "revoked").catch(()=>{});
     return { ...(action === "code" ? { code, expiresAt: station.code_expires_at } : {}), role: "staff", current: descriptor(station, "staff") };
   }
   if (action === "heartbeat") {
@@ -373,7 +384,14 @@ export async function handlePortableWorkstationRequest(request: Request, input: 
 /** No Owner cookie is consulted. Every Portable writer must be enrolled. */
 export async function assertPortableWorkstationWriter({ keyId, deviceId, token }: { keyId: string; deviceId?: string; token?: string }) {
   const store = await cookies();
-  if (!store.get(PORTABLE_WORKSTATION_STAFF_COOKIE)?.value) throw new PortableWorkstationError("Sign in again to finish registering this POS device.", 401);
+  if (!store.get(PORTABLE_WORKSTATION_STAFF_COOKIE)?.value) {
+    const raw=createSupabaseServerClient();const key=store.get('kingpos-portable-pos-key-id')?.value;const signature=store.get('kingpos-portable-pos-session')?.value;
+    if(raw&&key===keyId&&signature){
+      const [mode,admission,legacy]=await Promise.all([raw.rpc('get_portable_connection_policy'),raw.rpc('get_portable_device_admission',{p_key:keyId,p_signature:signature}),raw.rpc('get_pos_portable_access_context',{p_key_id:keyId,p_session_signature:signature})]);
+      if(!mode.error&&!admission.error&&!legacy.error&&mode.data?.mode==='prepare'&&!admission.data&&legacy.data?.key_id===keyId)return null;
+    }
+    throw new PortableWorkstationError("Update Portable and sign in again to finish registering this device. Saved work has been kept.", 401);
+  }
   const context = await staffContext();
   if (context.actor.keyId !== keyId || deviceId && context.deviceId !== deviceId) throw new PortableWorkstationError("The workstation belongs to another POS session.", 403);
   const station = await command<Station>("current", context.actor);
@@ -417,4 +435,13 @@ export function portableWorkstationRpcClient<T extends NonNullable<ReturnType<ty
       })();
     };
   } });
+}
+
+// Clock/protocol metadata is authority from this server, never from a device.
+export async function getPortableWorkstationSession(request?:Request,role?:"staff"|"customer"):Promise<PortableWorkstationSession>{return {...await readPortableWorkstationSession(request,role),serverNow:Date.now(),protocolVersion:2};}
+export async function handlePortableWorkstationRequest(request:Request,input:RecordValue):Promise<unknown>{const value=await runPortableWorkstationRequest(request,input);return isRecord(value)?{...value,serverNow:Date.now(),protocolVersion:2}:value;}
+export async function prepareOwnerConnectionNotification(keyId:string){
+ const {data,error}=await serviceClient().from('portable_workstations').select('*').eq('key_id',keyId);
+ if(error)throw new PortableWorkstationError('Could not prepare device management.',503);
+ return async()=>{for(const station of data??[])await notifyRetiredChannel(station as Station,'revoked').catch(()=>{});};
 }

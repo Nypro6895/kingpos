@@ -8,7 +8,7 @@ function requestFixture(status, result) {
   const exports = {};
   const compiled = ts.transpileModule(fs.readFileSync("lib/portable-workstation-client.ts", "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
   vm.runInNewContext(compiled, {
-    exports, require: name => name.endsWith("app-local-host") ? { getAppLocalHost: () => ({ isNative: false }) } : {},
+    exports, require: name => name.endsWith("app-local-host") ? { getAppLocalHost: () => ({ isNative: false }),appLocalRequestId:()=>"00000000-0000-4000-8000-000000000001" } : {},
     fetch: async () => Response.json(result, { status }), AbortSignal, Response,
   });
   return exports.workstationRequest;

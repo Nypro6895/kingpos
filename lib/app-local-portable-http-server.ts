@@ -46,11 +46,9 @@ export async function runAppLocalPortableHttpCommand(name: string, args: Record<
   const current = await headers(), forwarded = new Headers({ "Content-Type": "application/json", Origin: origin }); const cookie = request.headers.get("cookie") ?? current.get("cookie"); if (cookie) forwarded.set("cookie", cookie);
   const handlers = { "portable.http.gift-cards": giftPOST, "portable.http.rewards": rewardPOST, "portable.http.operations": operationsPOST, "portable.http.draft": draftPOST, "portable.http.prepare-device": preparePOST }, rule = APP_LOCAL_PORTABLE_HTTP_COMMANDS[name as keyof typeof APP_LOCAL_PORTABLE_HTTP_COMMANDS];
   const original = await handlers[name as keyof typeof handlers](new NextRequest(new URL(rule.path, origin), { method: "POST", headers: forwarded, body }));
-  // This original endpoint returns its HttpOnly device cookie on NextResponse.
-  // Carry only that exact cookie to the outer route response; it is never JSON.
+  // Carry only the two identity cookies to the outer response. Neither is JSON.
   if (name === "portable.http.prepare-device" && original instanceof NextResponse && original.ok) {
-    const prepared = original.cookies.get("kingpos-workspace-device");
-    if (prepared) (await cookies()).set(prepared);
+    for(const name of ["kingpos-workspace-device","reylumi-portable-device-secret"]){const prepared=original.cookies.get(name);if(prepared)(await cookies()).set(prepared);}
   }
   const result = await wire(original);
   return { handled: true, status: result.status, data: result };

@@ -10,6 +10,7 @@ import {
   useMemo,
   useState,
   useRef,
+  useLayoutEffect,
   type ReactNode,
 } from "react";
 
@@ -18,6 +19,7 @@ import { usePosResourceRefresh } from "@/lib/pos-workspace-sync";
 import { DEFAULT_WORKSPACE_PREFERENCES, type PosWorkspacePreferences } from "@/lib/pos-workspace-preferences";
 import type { PosDeskStaff } from "@/types/pos-desk";
 import { listPortableOperations, PORTABLE_OPERATIONS_CHANGED } from "@/lib/portable-operations";
+import {registerOperationAuthority} from '@/lib/portable-operation-generation';
 
 export type PortableAttendanceState = {
   leaveCohortStaffIds?: string[];
@@ -29,6 +31,8 @@ export type PortableAttendanceState = {
 };
 
 type PortableWorkspaceStateValue = {
+  legacyDraftTokens?:string[];
+  enrollmentGeneration?:string;deviceId?:string;
   scope: string;
   businessDate: string;
   timezone: string;
@@ -54,14 +58,17 @@ export function PortableWorkspaceStateProvider({
   preparedAt = 0,
   timezone = "America/Chicago",
   children,
+  enrollmentGeneration,deviceId,legacyDraftTokens,
 }: {
   offlineEnabled: boolean;
   preparedAt?: number;
   timezone?: string;
   scope: string;
   children: ReactNode;
+  enrollmentGeneration?:string;deviceId?:string;legacyDraftTokens?:string[];
 }) {
   const __vt = useWorkspaceTranslation();
+  useLayoutEffect(()=>registerOperationAuthority(scope,enrollmentGeneration,deviceId),[scope,enrollmentGeneration,deviceId]);
 
   const [locked, setLocked] = useState(false);
   const [unlockMessage, setUnlockMessage] = useState("");
@@ -171,8 +178,8 @@ export function PortableWorkspaceStateProvider({
     [timezone],
   );
   const value = useMemo(
-    () => ({ scope, businessDate, timezone, preparedDay: portableBusinessDate(timezone, preparedAt), offlineEnabled, staffRoster, setStaffRoster:seedStaffRoster, attendanceByStaffId, setAttendance, preferences, settings }),
-    [scope, businessDate, timezone, preparedAt, offlineEnabled, staffRoster, seedStaffRoster, attendanceByStaffId, setAttendance, preferences, settings],
+    () => ({ enrollmentGeneration,deviceId,legacyDraftTokens,scope, businessDate, timezone, preparedDay: portableBusinessDate(timezone, preparedAt), offlineEnabled, staffRoster, setStaffRoster:seedStaffRoster, attendanceByStaffId, setAttendance, preferences, settings }),
+    [enrollmentGeneration,deviceId,legacyDraftTokens,scope, businessDate, timezone, preparedAt, offlineEnabled, staffRoster, seedStaffRoster, attendanceByStaffId, setAttendance, preferences, settings],
   );
 
   if (locked) return <section className="grid h-full place-items-center bg-zinc-100 p-6 text-center" role="dialog" aria-label={__vt("POS locked")}>
