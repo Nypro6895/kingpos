@@ -1,0 +1,39 @@
+{
+  "verifiedAt": "2026-12-01T15:53:54.222Z",
+  "releaseId": 465012204,
+  "tag": "windows-v0.7.9",
+  "source": "f26a3e0361fd51113545c1794f0e169a3e57032e",
+  "assets": [
+    {
+      "id": 818108414,
+      "name": "KingPOS.Portable-Setup-0.7.9.exe",
+      "size": 111794619,
+      "digest": "sha256:cb382808b2f32da182284960c9ff1e60cd9c682dab68d58cf2a8913df85a959d",
+      "url": "https://github.com/Nypro6895/kingpos/releases/download/windows-v0.7.9/KingPOS.Portable-Setup-0.7.9.exe",
+      "publicHttp": 200,
+      "sha256Verified": true
+    },
+    {
+      "id": 818109819,
+      "name": "KingPOS.Portable-Setup-0.7.9.exe.blockmap",
+      "size": 117989,
+      "digest": "sha256:3ad189e8f00b49ba0d42f1285f1b6f3064fae61fc35e6b6e7b3d4ad774287366",
+      "url": "https://github.com/Nypro6895/kingpos/releases/download/windows-v0.7.9/KingPOS.Portable-Setup-0.7.9.exe.blockmap",
+      "publicHttp": 200,
+      "sha256Verified": true
+    },
+    {
+      "id": 818109857,
+      "name": "latest.yml",
+      "size": 361,
+      "digest": "sha256:6e908cd31c0a4d1d7f8b00da02173fa83c1eaf234e73a19586f28d1c11896d6a",
+      "url": "https://github.com/Nypro6895/kingpos/releases/download/windows-v0.7.9/latest.yml",
+      "publicHttp": 200,
+      "sha256Verified": true
+    }
+  ],
+  "installerSha512": "XVqjV6G+XJS/DPFinncLl6ovGpyp3BD8Ild8r5IAFAmDRrfDL1wAN5+nY/szl1HEkSt1U67jtx+VYom2C83Q7w==",
+  "webFeedUpdated": false,
+  "ownerInstallModified": false,
+  "physicalAcceptance": false
+}

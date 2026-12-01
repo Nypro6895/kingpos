@@ -1,0 +1,35 @@
+{
+  "kind": "release",
+  "summary": "Windows0.7.9 binary published to GitHub from exactf26a source and all3public assets checksum/size verified. Web download feed remains for coordinator; this record does not claim Vercel publication.",
+  "changes": [
+    "2264b533-490a-4995-bf88-ca5fd3dc6485"
+  ],
+  "targets": {
+    "web": {
+      "status": "partial",
+      "verified": false,
+      "evidence": "releases/evidence/portable-windows-079-20261201.json"
+    }
+  },
+  "windows": {
+    "status": "published",
+    "verified": true,
+    "version": "0.7.9",
+    "releaseId": 465012204,
+    "tag": "windows-v0.7.9",
+    "sourceCommit": "f26a3e0361fd51113545c1794f0e169a3e57032e",
+    "baselineSourceCommit": "0729d6a6c59cdf64fd6b3981f4753121d43bce03",
+    "evidence": "releases/evidence/portable-windows-079-20261201.json"
+  },
+  "boundaries": {
+    "webFeedUpdated": false,
+    "ownerInstallationModified": false,
+    "physicalDeviceAcceptance": false
+  },
+  "remaining": {
+    "coordinatorWebFeedUpdate": true
+  },
+  "id": "ee60dc8d-2db1-4c73-b1bf-4461d424ba3c",
+  "recordedAt": "2026-12-01T15:54:12.929Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-windows-release-20261201"
+}
