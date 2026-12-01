@@ -63,7 +63,7 @@ async function PortableLoginScreen() {
   const rememberedAccessId = await getRememberedPortablePosAccessId();
 
   return (
-    <main className="grid h-dvh place-items-center overflow-hidden bg-zinc-100 px-4 py-8 text-zinc-950">
+    <main data-portable-login-page className="grid h-dvh place-items-center overflow-hidden bg-zinc-100 px-4 py-8 text-zinc-950">
       <div className="grid w-full justify-items-center gap-6">
         <ReylumiLogo />
         <PortableEntry rememberedAccessId={rememberedAccessId} />

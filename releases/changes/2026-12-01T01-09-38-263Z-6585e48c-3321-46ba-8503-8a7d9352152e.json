@@ -1,0 +1,25 @@
+{
+  "kind": "change",
+  "changeId": "portable-login-wallpaper-live-followup-20261130",
+  "status": "working",
+  "channels": [
+    "web"
+  ],
+  "summary": "Live screenshot found background attached to login form wrapper rather than full-height page. Move the scoped browser-only wallpaper to the existing page container.",
+  "files": [
+    "app/(app)/pos/portable/layout.tsx",
+    "components/portable-glass.css"
+  ],
+  "source": {
+    "baselineDeploymentId": "dpl_3BQTJ6uuPYNqp5AThkJ3s4bq9bGo"
+  },
+  "validation": [],
+  "dependencies": [
+    "reviewed-all-integration-20261130"
+  ],
+  "id": "6585e48c-3321-46ba-8503-8a7d9352152e",
+  "recordedAt": "2026-12-01T01:09:38.263Z",
+  "worktree": "C:\\Reylumi-worktrees\\reviewed-all-release-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

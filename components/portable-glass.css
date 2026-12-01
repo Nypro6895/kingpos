@@ -26,15 +26,16 @@ html[data-portable-glass] body {
   color: var(--pg-ink);
   background: #edf1f0 var(--pg-wallpaper) center / cover fixed;
 }
-html[data-portable-glass] :is([data-portable-shell], [data-portable-login-shell], .customer-display-kiosk-surface, [data-customer-display-shell]) {
-  color: var(--pg-ink);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
-  background: #edf1f0 var(--pg-wallpaper) center / cover;
-}
 html[data-portable-glass] :is([data-portable-pos-page], [data-pos-desk-root], [data-pos-persistent-workspace], [data-portable-shell]>div, .customer-display-auto-scale) { background-color: transparent; }
 html[data-portable-glass] :is([class~="bg-white"], [class*="bg-white/"], [class~="bg-zinc-50"], [class*="bg-zinc-50/"], [class~="bg-zinc-100"], [class~="bg-stone-50"]) {
   background-color: var(--pg-glass);
   background-image: none;
+}
+/* Page wallpaper must win over the legacy utility surface on the same node. */
+html[data-portable-glass] :is([data-portable-shell], [data-portable-login-page], .customer-display-kiosk-surface, [data-customer-display-shell]) {
+  color: var(--pg-ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  background: #edf1f0 var(--pg-wallpaper) center / cover;
 }
 html[data-portable-glass] :is([class~="text-zinc-950"], [class~="text-zinc-900"], [class~="text-zinc-800"], [class~="text-stone-950"]) { color: var(--pg-ink); }
 html[data-portable-glass] :is([class~="text-zinc-500"], [class~="text-zinc-600"], [class~="text-zinc-700"], [class~="text-stone-600"]) { color: var(--pg-muted); }
