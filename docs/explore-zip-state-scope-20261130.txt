@@ -1,0 +1,62 @@
+Explore ZIP suggestions and same-state search references
+Implementation only. No deployment or production database migration authorized.
+
+Baseline
+Production deployment: dpl_GqDdycUcu1D5m3iGserocXb7e8fS
+Local baseline commit: 5d342c811a42828d4b5668cc23786e2405418da1
+Production source archive SHA-256:
+BDC2A5514D0988E8EE878BCC4520C979853F55368095BABFAA8B0C5EEDB72F18
+
+Behavior
+- Suggestions retain the raw selected ZIP/city/state instead of dropping ZIP.
+- Prefix matches in region A precede same-state region B matches. B has a
+  visible scope label. King in 53218 is A for 53218, B for 53222.
+- Geographic/category/publication eligibility precedes the candidate cap.
+  Live public-profile checks remain bounded: 32 per branch, 64 overall.
+  Hidden candidates can exhaust this optional budget; no unbounded scan was
+  introduced to fill the suggestion list.
+- Explicit unresolved metadata regions never become nationwide suggestions.
+- Search references are constrained to the known state in the frozen selected
+  region, using both frozen and current salon state evidence. Primary matches,
+  rank keys, phases, query routing, filters and media rules remain unchanged.
+- Existing v3 continuation and delivered-media hydration use the same state
+  guard, including pre-address sessions. The validator's original OID is kept.
+- Anywhere, legacy v2 and GPS without a resolved state retain their contracts.
+  A raw point is not assigned a guessed state or ZIP centroid.
+- Old sessions keep their existing loaded/approximate candidate totals; rows
+  rejected by the new rule cannot be delivered or hydrated. New sessions apply
+  the rule before candidate batching.
+
+Integration
+Apply the two new additive function/index migrations before the web API change:
+  20261130010000_explore_search_reference_state.sql
+  20261130011000_explore_suggestion_regions.sql
+The old metadata RPC remains callable. If v2 is unavailable, the new API only
+returns safe static service/style hints; it never retries a ZIP-dropping RPC.
+No production data rows are rewritten by these migrations.
+This is a server/web-compatible change and does not require a new native binary.
+Refresh the exact production baseline before any future release; other chats
+can publish while this implementation awaits the owner's deployment request.
+
+Verification
+The selected suite is listed in tests/explore-region-scope-suite.json. It uses
+synthetic PGlite data, mocked entity providers and actual browser components.
+The state-policy tests load the exact production performance implementation
+before the new migration and compare the retained rows/evidence/order with the
+old allowed subsequence across 15 scenarios. They also cover existing cursors,
+hydration, state changes, private helpers and validator OID preservation.
+The metadata tests cover ZIP A/B, city/category starvation, time/public checks,
+bounded work, unknown regions, legacy calls, anonymous access and no sessions.
+Browser tests cover stale metadata cancellation, B labels, selection, desktop
+Chrome and emulated iPhone WebKit typing, spaces, caret/focus and IME.
+
+Existing test harnesses were adapted to current production imports and committed
+render timing; unrelated product behavior was not changed to satisfy old tests.
+The older empty-inspiration-feed harness is outside this selected search suite.
+This verification is not physical-iPhone or production-database acceptance.
+
+Reproduce in PowerShell from this worktree:
+  $scopeTests = Get-Content tests/explore-region-scope-suite.json -Raw | ConvertFrom-Json
+  node --test --test-concurrency=2 @scopeTests
+
+Build/type/lint and test logs are in artifacts/search-zip-state-20261130/.

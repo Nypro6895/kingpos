@@ -8,6 +8,8 @@ export type ExploreSearchSuggestion = {
   query: string;
   location?: string;
   category?: string;
+  scope?: "A" | "B";
+  scopeLabel?: string;
   target: "salons" | "posts" | "auto";
 };
 
@@ -29,7 +31,9 @@ export function normalizeExploreSuggestionRequest(input: { query?: unknown; loca
   const location = cleanExploreQueryText(input.location);
   const category = cleanExploreQueryText(input.category).slice(0, 80);
   const area = parseExploreQueryArea(location);
-  return { query, category: category.toLowerCase() === "all" ? "" : category,
+  // Keep the original region, including ZIP/unknown text. An unrecognized
+  // explicit region must never become an unscoped metadata request.
+  return { query, location, category: category.toLowerCase() === "all" ? "" : category,
     city: area?.kind === "city" ? area.city : "", state: area?.stateCode ?? "" };
 }
 
@@ -44,7 +48,11 @@ export function mergeExploreSearchSuggestions(rows: unknown, input: { query: str
     const id = cleanExploreQueryText(row.id), label = cleanExploreQueryText(row.label);
     if (!kind || !id || !label) return [];
     return [{ id, kind, label, detail: cleanExploreQueryText(row.detail),
-      query: label, location: kind === "area" ? label : undefined, target: "salons" }];
+      query: label, location: kind === "area" ? label : undefined, target: "salons",
+      ...(kind === "salon" && (row.scope === "A" || row.scope === "B") ? {
+        scope: row.scope, scopeLabel: cleanExploreQueryText(row.scopeLabel),
+      } : {}),
+    }];
   });
   const local: ExploreSearchSuggestion[] = [];
   for (const [kind, source] of [["service", services], ["idea", ideas]] as const) {

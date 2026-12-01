@@ -1,0 +1,33 @@
+{
+  "dependencies": [],
+  "kind": "change",
+  "changeId": "explore-zip-suggestions-state-references-20261130",
+  "channels": [
+    "web"
+  ],
+  "validation": [
+    {
+      "evidence": "artifacts/search-zip-state-20261130/baseline.json",
+      "result": "passed",
+      "name": "Production baseline downloaded and source frozen"
+    }
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/search-zip-state-20261130",
+    "commit": "5d342c811a42828d4b5668cc23786e2405418da1"
+  },
+  "files": [
+    "lib/explore-search-suggestions.ts",
+    "app/api/explore/suggestions/route.ts",
+    "app/explore/explore-search-input.tsx",
+    "supabase/migrations/20261130010000_explore_search_reference_state.sql",
+    "supabase/migrations/20261130011000_explore_suggestion_regions.sql"
+  ],
+  "status": "working",
+  "summary": "Repair ZIP autocomplete and keep resolved-area reference results within its state, preserving ranking and search contracts; implementation only, report before deploy",
+  "id": "ab71e572-2b55-475b-a716-65bcc93bdff9",
+  "recordedAt": "2026-12-01T02:37:53.552Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-zip-state-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -15,8 +15,11 @@ export async function GET(request: NextRequest) {
   try {
     const client = createSupabaseServerClient();
     if (!client) return NextResponse.json({ suggestions: mergeExploreSearchSuggestions([], input) }, { headers });
-    const result = await client.rpc("get_public_explore_search_suggestions", {
-      p_query: input.query, p_category: input.category || null, p_city: input.city || null, p_state: input.state || null, p_limit: 8,
+    // No legacy fallback: older city/state-only RPCs would silently discard ZIP.
+    // Before the additive DB migration is present, optional suggestions degrade
+    // to static service/style hints while the submitted search remains usable.
+    const result = await client.rpc("get_public_explore_search_suggestions_v2", {
+      p_query: input.query, p_category: input.category || null, p_location: input.location || null, p_limit: 8,
     }).abortSignal(abort.signal);
     if (request.signal.aborted) return new NextResponse(null, { status: 499, headers });
     return NextResponse.json({ suggestions: mergeExploreSearchSuggestions(result.error ? [] : result.data, input) }, { headers });

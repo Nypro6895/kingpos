@@ -26,7 +26,9 @@ function suggestions(value: unknown): ExploreSearchSuggestion[] {
       && typeof row.query === "string" && row.query.length <= 160 && typeof row.detail === "string"
       && ["salon", "area", "service", "idea"].includes(row.kind ?? "") && ["salons", "posts", "auto"].includes(row.target ?? "")
       && (row.location === undefined || typeof row.location === "string" && row.location.length <= 160)
-      && (row.category === undefined || typeof row.category === "string" && row.category.length <= 80);
+      && (row.category === undefined || typeof row.category === "string" && row.category.length <= 80)
+      && (row.scope === undefined || row.scope === "A" || row.scope === "B")
+      && (row.scopeLabel === undefined || typeof row.scopeLabel === "string" && row.scopeLabel.length <= 160);
   });
 }
 
@@ -175,6 +177,7 @@ function SearchInputSession(props: Props) {
         className={`flex w-full flex-col rounded-xl px-3 py-2 text-left text-sm transition hover:bg-orange-50 ${active === index ? "bg-orange-50" : ""}`}>
         <span className="font-semibold text-text-primary">{option.label}</span>
         {option.detail ? <span className="text-xs text-text-secondary"><WorkspaceText text={option.detail} /></span> : null}
+        {option.scope === "B" && option.scopeLabel ? <span data-testid="explore-suggestion-scope" className="text-xs text-text-muted"><WorkspaceText text={option.scopeLabel} /></span> : null}
       </button>)}
     </div> : null}
   </div>;
