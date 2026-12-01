@@ -24,6 +24,13 @@ import { createAuthenticatedSupabaseServerClient } from "@/lib/supabase/server";
 
 const POS_DISPLAY_IMAGE_LIMIT = 15 * 1024 * 1024;
 
+export async function managePortableDeviceAction(action: string, keyId: string, label?: string, connectionId?: string) {
+  const { supabase } = await requirePosSettingsMutationContext("access");
+  if (!["read", "release", "rename", "removeCustomer"].includes(action)) return { error: "Unknown device action." };
+  const {data,error}=await supabase.rpc("manage_portable_device",{p_action:action,p_key:keyId,p_label:label??null,p_connection:connectionId??null});
+  return error ? {error:error.message} : {data};
+}
+
 export async function loadDeviceDisplayAppearance(expectedSalonId?: string) {
   const context = await getCurrentBusinessContext();
   if (!context.user || !isSalonManageContext(context) || !context.currentSalon || !(await hasPermission(POS_TICKET_PERMISSIONS.manage, context)))
@@ -289,6 +296,8 @@ export async function createPortablePosAccessAction(formData: FormData) {
   const label = readOptionalString(formData, "label");
   const passcode = readRequiredString(formData, "passcode");
   const capabilities = readPortableCapabilities(formData);
+
+  if (!label || label.length > 64) redirectWithPortableAccessError("Enter a device / counter name (1–64 characters).");
 
   if (!accessId) {
     redirectWithPortableAccessError("POS ID is required.");

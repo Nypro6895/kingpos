@@ -183,7 +183,7 @@ export type PairedDisplayTransport = {
   dismiss(preview: LocalReceiptPreview): void;
   command<T>(command: string, input: Record<string, unknown>): Promise<T>;
 };
-export function createPairedDisplayTransport(id: string, onEnrollmentLost?: () => void): PairedDisplayTransport {
+export function createPairedDisplayTransport(id: string, onEnrollmentLost?: () => void, onPermission?: (allowed: boolean) => void): PairedDisplayTransport {
   let connection: ReturnType<typeof connectWorkstation> | null = null;
   let preview: LocalReceiptPreview | null = null;
   let unavailableSequence = -1;
@@ -207,8 +207,11 @@ export function createPairedDisplayTransport(id: string, onEnrollmentLost?: () =
         if (envelope.kind === "presence" || envelope.kind === "preview") lastPresence = Date.now();
         if (envelope.kind === "revoked" || envelope.kind === "presence" && envelope.payload.staffOnline === false) { unavailableSequence = envelope.sequence; preview = null; failPending(); receive(null); }
       } });
+      // Reconcile enrollment even when a removal broadcast was missed. A removed
+      // viewer must stop receiving bills and must never silently enroll again.
+      const admission = setInterval(() => { void workstationRequest<{current:Pick<PortableWorkstationDescriptor,"generation"|"canInteract">}>({action:"customerAdmission"}).then(s=>{onPermission?.(s.current.canInteract!==false);if(s.current.generation!==connection?.current()?.generation)workstationChanged();}).catch(error=>{if(error.status===401){preview=null;failPending();receive(null);connection?.close();onEnrollmentLost?.();}}); },10000);
       const liveness = setInterval(() => { if (preview && Date.now() - lastPresence > 30000) { preview = null; failPending(); receive(null); status?.("waiting"); } }, 3000);
-      return () => { clearInterval(liveness); connection?.close(); connection = null; failPending(); };
+      return () => { clearInterval(admission);clearInterval(liveness); connection?.close(); connection = null; failPending(); };
     },
     tip: (value, amount) => intent({ kind: "tip", cartId: value.cartId, revision: value.revision, amount } as Omit<WorkstationIntent, "id">),
     customer: (value, customer) => intent({ kind: "customer", cartId: value.cartId, revision: value.revision, customer } as Omit<WorkstationIntent, "id">),

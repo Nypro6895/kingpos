@@ -21,6 +21,8 @@ export type PortableWorkstationSummary = {
   customerPaired: boolean;
   staffOnline: boolean;
   canHandover: boolean;
+  canInteract?: boolean;
+  connections?: { id: string; label: string; canInteract: boolean; lastSeenAt: string }[];
 };
 export type PortableWorkstationDescriptor = PortableWorkstationSummary & {
   role: PortableWorkstationRole;

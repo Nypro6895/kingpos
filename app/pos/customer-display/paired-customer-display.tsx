@@ -14,7 +14,8 @@ import { PortableGlassTheme } from "@/components/portable-glass-theme";
 export function PairedCustomerDisplay({ session }: { session: PortableWorkstationSession }) {
   const id = session.current?.id ?? "";
   const [removed, setRemoved] = useState(false);
-  const transport = useMemo(() => createPairedDisplayTransport(id, () => setRemoved(true)), [id]);
+  const [canInteract,setCanInteract] = useState(session.current?.canInteract !== false);
+  const transport = useMemo(() => createPairedDisplayTransport(id, () => setRemoved(true), setCanInteract), [id]);
   const actions = useMemo(() => ({ command: transport.command }), [transport]);
   if (!id || session.role !== "customer" || !session.settings || !Array.isArray(session.serviceCatalog)) return null;
   if (removed) return <><PortableGlassTheme scope="customer" /><main className={styles.welcome}><section className={`${styles.entry} ${styles.pairForm}`} role="status">
@@ -22,11 +23,11 @@ export function PairedCustomerDisplay({ session }: { session: PortableWorkstatio
     <p><WorkspaceText text="Create a new connection code on the employee POS to reconnect this screen." /></p>
     <a className={styles.primary} href="/pos/portable/display"><WorkspaceText text="Connect this screen" /></a>
   </section></main></>;
-  return <PairedCustomerActionsProvider value={actions}><CustomerDisplayClient
+  return <PairedCustomerActionsProvider value={actions}><div className="fixed left-2 top-2 z-50 rounded bg-white px-3 py-1 text-sm text-zinc-900">{session.current?.label} — <WorkspaceText text={canInteract ? "Interactive" : "View only"}/></div><div inert={!canInteract} className="h-full"><CustomerDisplayClient
     token={"workstation:" + id}
     settings={session.settings as CustomerDisplaySettings}
     serviceCatalog={session.serviceCatalog as CustomerVisitRequestedService[]}
     initialSnapshot={session.snapshot ? { ...session.snapshot, id: "welcome", token: "workstation:" + id, status: "draft", staff_lines: [], customer: null, subtotal: 0, total: 0, total_before_tip: 0, tax: 0, tip: 0, discount: 0, completed_at: null, reset_at: null, customer_handoff_started_at: null, settled_receipt: undefined } : null}
     transport={transport}
-  /></PairedCustomerActionsProvider>;
+  /></div></PairedCustomerActionsProvider>;
 }

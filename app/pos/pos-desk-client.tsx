@@ -1362,6 +1362,16 @@ export function PosDeskClient({
   }, [isPortableSurface, hasUnsavedDraftWork, portableWorkspaceState?.scope]);
   useEffect(() => {
     if (!isPortableSurface) return;
+    const guard=(event:Event)=>{
+      const detail=(event as CustomEvent<{allowed:boolean}>).detail;
+      if(submitLockedRef.current||resetInFlightRef.current||workstationPending.current||
+        (localFirstDraft?!portableDraftReady:hasUnsavedDraftWork))detail.allowed=false;
+    };
+    window.addEventListener("kingpos:window-can-transfer",guard);
+    return()=>window.removeEventListener("kingpos:window-can-transfer",guard);
+  },[isPortableSurface,localFirstDraft,portableDraftReady,hasUnsavedDraftWork]);
+  useEffect(() => {
+    if (!isPortableSurface) return;
     const receive = (event: Event) => {
       const { appointment, respond } = (
         event as CustomEvent<BookingTicketRequest>

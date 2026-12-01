@@ -41,6 +41,9 @@ export function PortablePosLoginForm({
         action={formAction}
         className="grid gap-4 rounded-lg border border-zinc-200 bg-white p-5 shadow-sm"
       >
+        <label className="block"><span className="text-sm font-semibold text-zinc-700"><WorkspaceText text="Device name" /></span>
+          <input className="mt-2 min-h-11 w-full rounded-md border border-zinc-300 px-3 text-base" name="device_label" required maxLength={64} autoComplete="off" placeholder="iPad — Front counter" />
+        </label>
         {state.error ? (
           <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-800">
             <WorkspaceText text={state.error} />

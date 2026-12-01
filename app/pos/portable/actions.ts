@@ -1,5 +1,6 @@
 "use server";
 import { sharedPosLines } from "@/lib/pos-shared-line-ids";
+import { randomBytes, randomUUID } from "node:crypto";
 import { loadTicketFinancialSourceMap } from "@/lib/pos-ticket-financial-sources";
 import type { PosTicketWithRelations } from "@/types/pos-ticket";
 import { closingPayload } from "@/lib/daily-closing-input";
@@ -1610,9 +1611,15 @@ export async function signInPortablePosAction(
   }
 
   const requestHeaders = await headers();
-  const { data, error } = await supabase.rpc("sign_in_pos_portable_access", {
+  const deviceCookies = await cookies();
+  const deviceId = deviceCookies.get("kingpos-workspace-device")?.value || randomUUID();
+  const deviceSecret = deviceCookies.get("reylumi-portable-device-secret")?.value || randomBytes(32).toString("hex");
+  const deviceLabel = readString(formData, "device_label").trim();
+  if (!deviceLabel || deviceLabel.length > 64) return { error: "Enter a device name (1–64 characters)." };
+  const { data, error } = await supabase.rpc("enroll_pos_portable_device", {
     p_access_id: accessId,
     p_passcode: passcode,
+    p_device: deviceId, p_secret: deviceSecret, p_label: deviceLabel,
     p_user_agent: requestHeaders.get("user-agent") ?? "",
   });
 
@@ -1624,14 +1631,18 @@ export async function signInPortablePosAction(
     return { error: "POS ID or passcode is incorrect." };
   }
 
+  if (data.error) return { error: String(data.error) };
+
   const result = data as PortablePosSignInResult;
   const cookieStore = await cookies();
+  cookieStore.set("kingpos-workspace-device", deviceId, cookieOptions(31536000));
+  cookieStore.set("reylumi-portable-device-secret", deviceSecret, cookieOptions(31536000));
   cookieStore.delete("kingpos-portable-local-lock");
-  cookieStore.set(PORTABLE_POS_KEY_ID_COOKIE, result.key_id, cookieOptions());
+  cookieStore.set(PORTABLE_POS_KEY_ID_COOKIE, result.key_id, cookieOptions(31536000));
   cookieStore.set(
     PORTABLE_POS_SIGNATURE_COOKIE,
     result.signature,
-    cookieOptions(),
+    cookieOptions(31536000),
   );
 
   if (rememberId) {
@@ -1644,6 +1655,20 @@ export async function signInPortablePosAction(
     cookieStore.delete(PORTABLE_POS_REMEMBERED_ID_COOKIE);
   }
 
+  // Each ID has one counter. Bind it before checkout can mount; Owner cookies
+  // never participate in this selection and the original draft is preserved.
+  try {
+    const { getPortableWorkstationSession, handlePortableWorkstationRequest } = await import("@/lib/portable-workstation-server");
+    const req = new Request(`${process.env.NODE_ENV === "production" ? "https" : "http"}://${requestHeaders.get("host") || "localhost"}/api/pos/workstation`);
+    const state = await getPortableWorkstationSession(req, "staff");
+    const selectedStation = state.workstations?.find(station => station.id === data.workstation_id);
+    if (!state.current && !selectedStation && (state.workstations?.length ?? 0) > 1) return { error: "This POS ID has multiple existing counters. In Owner Settings, select its counter and release the device, then sign in again. No receipts were moved." };
+    if (!state.current) await handlePortableWorkstationRequest(req, state.workstations?.length
+      ? { action: "select", workstationId: selectedStation?.id ?? state.workstations[0].id }
+      : { action: "create", label: deviceLabel });
+  } catch (cause) {
+    return { error: cause instanceof Error ? cause.message : "Reconnect to finish registering this POS." };
+  }
   redirect(returnTo);
 }
 

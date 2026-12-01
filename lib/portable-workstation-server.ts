@@ -22,6 +22,8 @@ type Station = {
   lease_until: string | null; heartbeat_at: string | null; dirty: boolean; pending: boolean;
   customer_hash: string | null; latest_envelope: PortableWorkstationEnvelope | null;
   cart_id: string | null; revision: string | null; code_expires_at?: string;
+  can_interact?: boolean;
+  connections?: PortableWorkstationSummary["connections"];
 };
 type StaffActor = { role: "staff"; keyId: string; salonId: string; deviceId: string; credentialHash: string; workstationId?: string };
 type CustomerActor = { role: "customer"; credentialHash: string; workstationId: string };
@@ -95,6 +97,7 @@ function summary(station: Station): PortableWorkstationSummary {
   const receipt = preview && isRecord(preview.payload) ? preview.payload : null;
   const emptyPreview = preview?.cartId === station.cart_id && preview?.revision === station.revision && receipt && Array.isArray(receipt.staffLines) && receipt.staffLines.length === 0 && receipt.total === 0 && receipt.customer === null;
   return { id: station.id, label: station.label, generation: station.generation, customerPaired: !!station.customer_hash,
+    canInteract: station.can_interact !== false, connections: station.connections,
     staffOnline: !!station.lease_until && Date.parse(station.lease_until) > now,
     canHandover: !!station.heartbeat_at && Date.parse(station.heartbeat_at) > now - 20_000 && !station.dirty && !station.pending && !!station.cart_id && !!station.revision && !!emptyPreview };
 }
@@ -231,6 +234,7 @@ async function assertCheckInVisit(actor: CustomerActor, visitId: unknown) {
 async function runCustomerAction(commandName: string, input: RecordValue, request: Request) {
   const startedAt = Date.now();
   const { station, actor } = await customerContext();
+  if (station.can_interact === false && commandName !== "read") throw new PortableWorkstationError("This customer screen is view only.", 403);
   const staffOnline = summary(station).staffOnline;
   // Enrollment authorizes the standalone kiosk throughout the day. Only live
   // checkout commands depend on the cashier's lease; signed intents retain the
@@ -307,7 +311,7 @@ export async function handlePortableWorkstationRequest(request: Request, input: 
     store.set(ATTEMPT_COOKIE, attemptSecret, cookieOptions(request));
     const secret = randomBytes(32).toString("hex");
     const address = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "local";
-    const station = await command<Station>("pair", { role: "pair", attemptHash: keyedHash("pair-browser", attemptSecret), networkHash: keyedHash("pair-network", address) }, { codeHash: keyedHash("pair-code", input.code.replace(/\s/g, "")), customerHash: hash(secret) });
+    const station = await command<Station>("pair", { role: "pair", attemptHash: keyedHash("pair-browser", attemptSecret), networkHash: keyedHash("pair-network", address) }, { codeHash: keyedHash("pair-code", input.code.replace(/\s/g, "")), customerHash: hash(secret), label: typeof input.label === "string" ? input.label.trim() : "Customer screen" });
     store.set(PORTABLE_WORKSTATION_CUSTOMER_COOKIE, `${station.id}.${secret}`, cookieOptions(request));
     // Pairing grants only a customer credential. Existing independent staff
     // cookies can coexist when two windows deliberately share a browser profile.
@@ -323,6 +327,10 @@ export async function handlePortableWorkstationRequest(request: Request, input: 
   }
   if (action === "unpair") {
     store.delete(PORTABLE_WORKSTATION_CUSTOMER_COOKIE);return { role: null, current: null };
+  }
+  if (action === "customerAdmission") {
+    const {station}=await customerContext();
+    return {current:{generation:station.generation,canInteract:station.can_interact!==false}};
   }
   const context = await staffContext(request);
   if (action === "create" || action === "select") {
@@ -346,11 +354,11 @@ export async function handlePortableWorkstationRequest(request: Request, input: 
   }
   if (action === "list" || action === "current") return getPortableWorkstationSession(request);
   if (!context.actor.workstationId) throw new PortableWorkstationError("Create or select a workstation first.", 409);
-  if (action === "code" || action === "revoke") {
+  if (["code", "removeCustomer", "controlCustomer"].includes(action)) {
     const previous = await command<Station>("current", context.actor);
     const code = String(randomInt(0, 100_000_000)).padStart(8, "0");
-    const station = await command<Station>(action, context.actor, { codeHash: keyedHash("pair-code", code), replace: input.replace === true });
-    await notifyRetiredChannel(previous, action === "revoke" ? "revoked" : "replaced");
+    const station = await command<Station>(action, context.actor, { codeHash: keyedHash("pair-code", code), connectionId: input.connectionId });
+    if (previous.topic !== station.topic) await notifyRetiredChannel(previous, "revoked");
     return { ...(action === "code" ? { code, expiresAt: station.code_expires_at } : {}), role: "staff", current: descriptor(station, "staff") };
   }
   if (action === "heartbeat") {
@@ -362,22 +370,10 @@ export async function handlePortableWorkstationRequest(request: Request, input: 
   throw new PortableWorkstationError("Unknown workstation action.", 400);
 }
 
-/** No Owner cookie is consulted. No selection preserves the existing Windows path. */
+/** No Owner cookie is consulted. Every Portable writer must be enrolled. */
 export async function assertPortableWorkstationWriter({ keyId, deviceId, token }: { keyId: string; deviceId?: string; token?: string }) {
   const store = await cookies();
-  if (!store.get(PORTABLE_WORKSTATION_STAFF_COOKIE)?.value) {
-    if (token) {
-      const client = serviceClient();
-      const draft = await client.from("pos_live_drafts").select("id").eq("token", token).maybeSingle();
-      if (draft.error) throw new PortableWorkstationError("Unable to validate this workstation.", 503);
-      if (draft.data) {
-        const enrolled = await client.from("portable_workstations").select("id").eq("draft_id", draft.data.id).maybeSingle();
-        if (enrolled.error) throw new PortableWorkstationError("Unable to validate this workstation.", 503);
-        if (enrolled.data) throw new PortableWorkstationError("Select this workstation before editing its receipt.", 409);
-      }
-    }
-    return null;
-  }
+  if (!store.get(PORTABLE_WORKSTATION_STAFF_COOKIE)?.value) throw new PortableWorkstationError("Sign in again to finish registering this POS device.", 401);
   const context = await staffContext();
   if (context.actor.keyId !== keyId || deviceId && context.deviceId !== deviceId) throw new PortableWorkstationError("The workstation belongs to another POS session.", 403);
   const station = await command<Station>("current", context.actor);
