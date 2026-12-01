@@ -19,7 +19,7 @@ function fixture(file,registered){
   '@/components/workspace-language':{WorkspaceText:({text})=>text,WorkspaceLanguageProvider:pass},
   '@/lib/market-payments':{marketServiceClient:()=>({from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:null})})})})})},
   '@/lib/reylumi-membership-runtime':{reylumiMembershipRuntime:async()=>({}),membershipPluginActive:()=>false},
-  '@/lib/ios-client':{isReylumiIOSClient:()=>false},'next/headers':{headers:async()=>new Headers()},
+  '@/lib/ios-client':{isReylumiIOSClient:()=>false},'@/lib/portable-native-platform':{portableNativePlatform:()=>null},'next/headers':{headers:async()=>new Headers()},
  };
  const compiled=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;const exports={};
  vm.runInNewContext(compiled,{exports,require:name=>name==='react'?React:name==='react/jsx-runtime'?require(name):values[name]??stub,process:{env:{KINGPOS_PORTABLE_DRAFT_OUTBOX:'1'}},URL,Headers,Promise,Date,window:{localStorage:{getItem:key=>state.storage.get(key),setItem:()=>{state.storageWrites++;throw Error('Storage must remain untouched')},removeItem:()=>{state.storageWrites++;throw Error('Storage must remain untouched')}}}});
