@@ -1,6 +1,6 @@
 import { checkWriterAccessActive, checkWriterPaidActive } from "./check-writer-access";
+import { membershipPluginAccess, reylumiMembershipRuntime } from "@/lib/reylumi-membership-runtime";
 import { CHECK_WRITER_PRINTING_AVAILABLE } from "./check-writer-availability";
-import { membershipPluginActive, reylumiMembershipRuntime } from "@/lib/reylumi-membership-runtime";
 import "server-only";
 import type { marketServiceClient } from "@/lib/market-payments";
 export async function checkWriterSubscription(
@@ -32,8 +32,8 @@ export async function checkWriterSubscription(
   }
   const membership = await reylumiMembershipRuntime(salonId);
   return {
-    installed: Boolean(data),
-    active: checkWriterAccessActive(data, actor) || CHECK_WRITER_PRINTING_AVAILABLE && membershipPluginActive(membership, "print-check"),
+    installed: membershipPluginAccess(membership, "print-check", Boolean(data)),
+    active: membershipPluginAccess(membership, "print-check", checkWriterAccessActive(data, actor)) && (checkWriterAccessActive(data, actor) || CHECK_WRITER_PRINTING_AVAILABLE),
     paid: checkWriterPaidActive(data, actor),
     subscribed: Boolean(data?.stripe_subscription) && !verifiedCanceled,
     paidUntil: data?.paid_until ?? null,

@@ -1,4 +1,5 @@
 "use server";
+import { sharedPosLines } from "@/lib/pos-shared-line-ids";
 import { loadTicketFinancialSourceMap } from "@/lib/pos-ticket-financial-sources";
 import type { PosTicketWithRelations } from "@/types/pos-ticket";
 import { closingPayload } from "@/lib/daily-closing-input";
@@ -32,7 +33,7 @@ export async function portableUpdatePosHeldTicket(
         p_salon: portableSession.salon_id,
         p_visit: input.visitId,
         p_expected: input.revision,
-        p_lines: input.lines,
+        p_lines: sharedPosLines(input.lines),
         p_tip: input.tip,
         p_discount: input.discount,
         p_note: input.note ?? "",
@@ -64,7 +65,7 @@ export async function portableHoldPosDraft(input: HoldPosDraftInput) {
       p_request: input.requestId,
       p_customer: input.customerId,
       p_visit: input.visitId ?? null,
-      p_lines: input.lines,
+      p_lines: sharedPosLines(input.lines),
       p_tip: input.tip,
       p_discount: input.discount,
       p_key: keyId,
@@ -150,7 +151,7 @@ export async function portableSaveServiceRelayAtDesk(input: {
       p_salon: portableSession.salon_id,
       p_visit: input.visitId,
       p_expected: input.revision,
-      p_lines: input.lines,
+      p_lines: sharedPosLines(input.lines),
       p_key: keyId,
       p_signature: signature,
     });
@@ -3577,4 +3578,17 @@ export async function portablePosHeldTicketState(
           : "Could not refresh this visit.",
     };
   }
+}
+
+export async function portableCancelPosHeldTicket(input: { visitId: string; revision: number }): Promise<{ ok?: boolean; error?: string }> {
+  try {
+    const { keyId, signature, portableSession, supabase: client } = await requirePortableCapability(PORTABLE_POS_CAPABILITIES.posUse);
+    const salonId = portableSession.salon_id;
+    const { error } = await client.rpc("phone_checkin_cancel_pos_ticket", {
+      p_salon: salonId, p_visit: input.visitId, p_expected: input.revision, p_key: keyId, p_signature: signature
+    });
+    if (error) throw new Error(error.message);
+    await broadcastPosStaffChange(salonId, "pos");
+    return { ok: true };
+  } catch (error) { return { error: error instanceof Error ? error.message : "Could not delete saved ticket." }; }
 }

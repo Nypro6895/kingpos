@@ -5,6 +5,8 @@ import { coalesceReadInFlight } from "@/lib/read-context-scope";
 
 export type MembershipRuntime = {
   active: boolean;
+  managed?: boolean;
+  unavailable?: boolean;
   membership_id: string | null;
   ends_at: string | null;
   plugins: string[];
@@ -19,13 +21,14 @@ const runtimeReadKey=Symbol("membership-runtime");
 export const reylumiMembershipRuntime = cache((salonId: string): Promise<MembershipRuntime> => coalesceReadInFlight(runtimeReadKey,salonId,async () => {
   try {
     const { data, error } = await marketServiceClient().rpc("reylumi_membership_runtime", { p_salon: salonId });
-    if (error || !data || data.active !== true || typeof data.membership_id !== "string" || !data.membership_id || !data.ends_at || Date.parse(data.ends_at) <= Date.now()) return EMPTY;
-    if (!Number.isFinite(Date.parse(data.ends_at)) || !Array.isArray(data.plugins) || !Array.isArray(data.balances)) return EMPTY;
+    if (!error && data?.active === false) return { ...EMPTY, managed: data.managed === true };
+    if (error || !data || data.active !== true || typeof data.membership_id !== "string" || !data.membership_id || !data.ends_at || Date.parse(data.ends_at) <= Date.now()) return { ...EMPTY, unavailable: true };
+    if (!Number.isFinite(Date.parse(data.ends_at)) || !Array.isArray(data.plugins) || !Array.isArray(data.balances)) return { ...EMPTY, unavailable: true };
     return data as MembershipRuntime;
   } catch {
     // A missing migration or unavailable membership service never creates new
-    // access. Existing paid/trial subscriptions retain their own checks.
-    return EMPTY;
+    // access. An outage cannot restore a revoked membership through old paid flags.
+    return { ...EMPTY, unavailable: true };
   }
 }));
 
@@ -37,4 +40,11 @@ export function membershipResourceBalance(state: MembershipRuntime, resource: st
   if (!state.active || !state.ends_at || !(Date.parse(state.ends_at) > now)) return 0;
   return state.balances.filter(item => item.resource === resource && Date.parse(item.starts_at) <= now && Date.parse(item.ends_at) > now)
     .reduce((sum, item) => sum + (Number.isSafeInteger(item.balance) && item.balance > 0 ? item.balance : 0), 0);
+}
+
+// Admin membership owns activation for enrolled salons, including after revocation.
+// Financial subscription records remain unchanged; legacy salons keep their access.
+export function membershipPluginAccess(state: MembershipRuntime, plugin: string, legacy: boolean) {
+  if (state.unavailable) return false;
+  return state.managed ? membershipPluginActive(state, plugin) : legacy || membershipPluginActive(state, plugin);
 }

@@ -1,0 +1,74 @@
+{
+  "kind": "change",
+  "changeId": "portable-checkin-categories-20261130",
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Local-only customer check-in category/add-on switches, matching Settings styling and paired preview projection. Build, lint and 16 tests passed; screenshots available. No deployment.",
+  "files": [
+    "app/pos/actions.ts",
+    "app/pos/customer-display/check-in-panels.tsx",
+    "app/pos/customer-display/customer-display-client.tsx",
+    "app/pos/portable/device-settings-panel.tsx",
+    "app/pos/pos-desk-client.tsx",
+    "components/portable-glass.css",
+    "lib/pos-local-display.ts",
+    "lib/pos-service-catalog-server.ts",
+    "lib/customer-checkin-services.ts",
+    "lib/customer-checkin-services-preference.ts",
+    "types/customer-visit.ts",
+    "tests/helpers/portable-glass-ui-entry.tsx",
+    "tests/portable-glass-ui.test.mjs",
+    "tests/portable-checkin-categories.test.mjs",
+    "tests/portable-checkin-catalog.test.mjs",
+    "docs/portable-checkin-categories-20261130.md"
+  ],
+  "dependencies": [
+    "portable-customer-polish-20261130"
+  ],
+  "source": {
+    "commit": "1d8d911ef930507c05692fab874e7d5b29887b0e",
+    "snapshot": "C:\\Reylumi-worktrees\\reviewed-all-release-20261130\\artifacts\\checkin-categories-20261130\\source-r1"
+  },
+  "validation": [
+    {
+      "name": "16 browser, catalog admission and workstation regressions",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\reviewed-all-release-20261130\\artifacts\\checkin-categories-20261130\\verified-tests.log"
+    },
+    {
+      "name": "Production build, TypeScript and offline assets",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\reviewed-all-release-20261130\\artifacts\\checkin-categories-20261130\\final-build.log"
+    },
+    {
+      "name": "Targeted ESLint",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\reviewed-all-release-20261130\\artifacts\\checkin-categories-20261130\\lint.log"
+    }
+  ],
+  "id": "4ffb424e-5ed8-474f-a7c2-1651e3f4f4ab",
+  "recordedAt": "2026-12-01T03:08:23.008Z",
+  "worktree": "C:\\Reylumi-worktrees\\reviewed-all-release-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/pos/actions.ts": "6d9ca127ad6b1cc6c47ead262cb928a164b173f80fe98b30656fda93068f146c",
+    "app/pos/customer-display/check-in-panels.tsx": "97d1e348156400890830627ad55dff68930af34003c8287af8f3d970e9397dd8",
+    "app/pos/customer-display/customer-display-client.tsx": "7a94fef0919268dab19d440d252ece71b1dd8c7558db9c589fb0ec22900df366",
+    "app/pos/portable/device-settings-panel.tsx": "438e8dd0032e384e8ac29f8e11712d84afc9aa195f4bf306a1bd8cf7de41b8e8",
+    "app/pos/pos-desk-client.tsx": "56587d4d7298a3557ae6e84cc756c8ee973c2fc30cc90c8904d0bea67340207e",
+    "components/portable-glass.css": "6b06435f807ea5722616e98ab2f5c98147c8b2504631a6496c3710546d1c70d0",
+    "lib/pos-local-display.ts": "99d3bbf7c1697418b230f495411cd8f5ff8db0d4e7578b5dfc317428cd1db377",
+    "lib/pos-service-catalog-server.ts": "3081564061eefc69438b3647313c97bd2f5dd02cd0b9a8f69dd815b9ecebb0a0",
+    "lib/customer-checkin-services.ts": "7c9ecc6bcc4118fd8c69869ec217c16c5745960b88e54bb26ed7e4474f08203a",
+    "lib/customer-checkin-services-preference.ts": "f6ac7c01fc13f7bcf12eb3bf90b491c36d12faf6e2fd4d58a257354684221379",
+    "types/customer-visit.ts": "ae04eeed6bbbce98687197688065907951b03ed5ad95a89ab79ec46b0729cb5a",
+    "tests/helpers/portable-glass-ui-entry.tsx": "2ca5bd84236cf02524329ef2033933202f7ac1d8c23f0ba6471ecd2f9a469c05",
+    "tests/portable-glass-ui.test.mjs": "5bfc630afb958cfd43822fc789e6b4a17006c9b07161704bdbdc3578abb3aeb6",
+    "tests/portable-checkin-categories.test.mjs": "2b59b0d11f5de6e519a5b7b5b092d1fbfb684d19d67088bbabafa17a7a216769",
+    "tests/portable-checkin-catalog.test.mjs": "9b0ae16740eb5488560b41eb60159af6d09fcad7e6cd8cfe9473e05c92cc156f",
+    "docs/portable-checkin-categories-20261130.md": "0dcb7711211ad5c972233b9ec510af465f0f01583827ceafb7d032a993979707"
+  }
+}

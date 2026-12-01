@@ -121,6 +121,7 @@ function MarketClientBody({
   pluginLoadError = "",
   campaignInstalled = false,
   membershipCoverage,
+  membershipManaged = false,
   initialBrowse,
 }: {
   accessRevision?: string;
@@ -155,6 +156,7 @@ function MarketClientBody({
   vietnamesePublished?: boolean;
   campaignInstalled?: boolean;
   membershipCoverage?: { ends_at: string; plugins: string[] };
+  membershipManaged?: boolean;
   payrollDownloadInstalled?: boolean;
   pluginLoadError?: string;
   initialBrowse?: MarketBrowse;
@@ -336,7 +338,8 @@ function MarketClientBody({
   }
   const [pluginBusy, setPluginBusy] = useState(false);
   const [pluginMessage, setPluginMessage] = useState(pluginLoadError);
-  const added = [
+  const added = membershipManaged ? membershipPlugins : [
+    ...membershipPlugins,
     ...(checkWriter.active || checkWriter.subscribed || checkWriter.installed
       ? ["print-check"]
       : []),
@@ -726,16 +729,16 @@ function MarketClientBody({
                 ))}
               </div>
               <div className={styles.priceLine}>
-                <strong>{app.price}</strong>
-                <span>{app.trial}</span>
+                <strong>{membershipPlugins.includes(app.id) ? "Activated" : app.price}</strong>
+                <span>{membershipPlugins.includes(app.id) ? "Included with your membership" : app.trial}</span>
               </div>
               <div className={styles.cardBottom}>
                 <span>
                   <WorkspaceText
                     text={
                       added.includes(app.id)
-                        ? "Added to your salon"
-                        : "Per salon · USD"
+                        ? membershipPlugins.includes(app.id) ? "Activated" : "Added to your salon"
+                        : membershipManaged ? "Inactivated" : "Per salon · USD"
                     }
                   />
                 </span>
@@ -841,7 +844,7 @@ function MarketClientBody({
               <span className={styles.publisher}>
                 <WorkspaceText text="By" /> {selected.publisher}
               </span>
-              {bankCheckout &&
+              {bankCheckout && !membershipPlugins.includes(selected.id) &&
                 bankBilling?.catalog.some(
                   (item) =>
                     item.plugin_id === selected.id && !item.fulfillment_ready,
@@ -913,6 +916,7 @@ function MarketClientBody({
                   <li key={feature}>{feature}</li>
                 ))}
               </ul>
+              {!membershipPlugins.includes(selected.id) && <>
               <h3>
                 {["payroll-data-download", "campaigns"].includes(
                   selected.id,
@@ -935,6 +939,7 @@ function MarketClientBody({
                   </div>
                 ))}
               </div>
+              </>}
               <h3>
                 <WorkspaceText text="Access needed" />
               </h3>
@@ -943,7 +948,7 @@ function MarketClientBody({
                   <li key={permission}>{permission}</li>
                 ))}
               </ul>
-              {membershipCoverage && membershipPlugins.includes(selected.id) && (selected.id !== "print-check" || CHECK_WRITER_PRINTING_AVAILABLE) && <p role="status">Included with your salon membership through {new Date(membershipCoverage.ends_at).toLocaleDateString("en-US")}. Activate and configure the plugin below. Existing separate subscriptions continue until you change them.</p>}
+              {membershipCoverage && membershipPlugins.includes(selected.id) && (selected.id !== "print-check" || CHECK_WRITER_PRINTING_AVAILABLE) && <p role="status">Included with your salon membership through {new Date(membershipCoverage.ends_at).toLocaleDateString("en-US")}. Activated automatically. No separate purchase is required. Configure the feature below.</p>}
               {(selected.id !== "print-check" || CHECK_WRITER_PRINTING_AVAILABLE) && !membershipPlugins.includes(selected.id) && MARKET_TRIAL_PLUGINS.some((id) => id === selected.id) && (
                 <MarketTrialPanel
                   key={`${experienceScope}:${selected.id}`}
@@ -1021,37 +1026,40 @@ function MarketClientBody({
                 <TaxCompanyMarketPanel
                   key={`tax-company-${selected.id}`}
                   state={taxCompany}
-                  bankCheckout={bankCheckout}
+                  bankCheckout={bankCheckout || membershipPlugins.includes(selected.id)}
                   paymentsAvailable={paymentsAvailable}
                 />
               ) : selected.id === "booking-deposit" ? (
                 <BookingDepositPanel
                   key={`deposit-${bookingDeposit?.active}-${bookingDeposit?.subscribed}-${bookingDeposit?.testMode}`}
+                  membershipActive={membershipPlugins.includes(selected.id)}
                   initial={bookingDeposit}
                   paymentsAvailable={paymentsAvailable}
-                  bankCheckout={bankCheckout}
+                  bankCheckout={bankCheckout || membershipPlugins.includes(selected.id)}
                   monthlyPrice={selected.price}
                 />
               ) : selected.id === "booking-policy" ? (
                 <BookingPolicyPanel
                   key={`booking-policy-${selected.id}`}
+                  membershipActive={membershipPlugins.includes(selected.id)}
                   state={bookingPolicy}
                   paymentsAvailable={paymentsAvailable}
-                  bankCheckout={bankCheckout}
+                  bankCheckout={bankCheckout || membershipPlugins.includes(selected.id)}
                   monthlyPrice={selected.price}
                 />
               ) : selected.id === "vietnamese-language" ? (
                 <VietnamesePluginPanel
                   key={`vietnamese-${vietnamese.paid_until}-${vietnamese.active}-${vietnamese.has_subscription}`}
+                  membershipActive={membershipPlugins.includes(selected.id)}
                   initialState={vietnamese}
                   onChange={setVietnamese}
                   paymentsAvailable={paymentsAvailable}
-                  bankCheckout={bankCheckout}
+                  bankCheckout={bankCheckout || membershipPlugins.includes(selected.id)}
                   monthlyPrice={selected.price}
                 />
               ) : (
                 <>
-                  {selected.id === "checkin-receipt" && (
+                  {selected.id === "checkin-receipt" && !membershipPlugins.includes(selected.id) && (
                     <p>
                       {checkinReceipt.active
                         ? checkinReceipt.paid && checkinReceipt.subscribed
@@ -1065,7 +1073,7 @@ function MarketClientBody({
                   <p role="status">
                     <WorkspaceText text={pluginMessage} />
                   </p>
-                  {!(
+                  {!membershipPlugins.includes(selected.id) && !(
                     selected.id === "checkin-receipt" &&
                     bankCheckout &&
                     !checkinReceipt.subscribed

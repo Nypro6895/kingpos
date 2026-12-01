@@ -1,4 +1,6 @@
 "use server";
+import { membershipPluginAccess, reylumiMembershipRuntime } from "@/lib/reylumi-membership-runtime";
+import { sharedPosLines } from "@/lib/pos-shared-line-ids";
 import { getStaffPortalIdentity } from "@/lib/staff-portal-identity";
 import { getCurrentBusinessContext } from "@/lib/current-context";
 import {
@@ -49,8 +51,9 @@ async function deskContext() {
   return { client, salonId: context.currentSalon.id };
 }
 export async function serviceRelayInstalled(salonId: string) {
-  const client = await createAuthenticatedSupabaseServerClient();
-  if (!client) return false;
+  // Authorize the salon before the privileged membership read. A missing
+  // manual installation row is not evidence of access through RLS.
+  const { client } = await marketPluginContext(salonId);
   const { data, error } = await client
     .from("salon_market_plugins")
     .select("plugin_id")
@@ -58,7 +61,7 @@ export async function serviceRelayInstalled(salonId: string) {
     .eq("plugin_id", SERVICE_RELAY_PLUGIN)
     .maybeSingle();
   if (error) throw new Error("Could not load Phone Checkin.");
-  return Boolean(data);
+  return membershipPluginAccess(await reylumiMembershipRuntime(salonId), SERVICE_RELAY_PLUGIN, Boolean(data));
 }
 export async function setServiceRelayPlugin(installed: boolean) {
   try {
@@ -127,7 +130,7 @@ export async function saveServiceRelay(input: {
     const { error } = await client.rpc("service_relay_save", {
       p_salon: salonId,
       p_offer: input.offerId,
-      p_lines: input.lines,
+      p_lines: sharedPosLines(input.lines),
       p_done: input.done,
       p_expected: input.revision,
     });
@@ -205,7 +208,7 @@ export async function saveServiceRelayAtDesk(input: {
       p_salon: salonId,
       p_visit: input.visitId,
       p_expected: input.revision,
-      p_lines: input.lines,
+      p_lines: sharedPosLines(input.lines),
     });
     if (error) throw new Error(error.message);
     revalidateServiceRelay();
@@ -227,7 +230,7 @@ export async function holdPosDraft(input: HoldPosDraftInput) {
       p_key: null,
       p_signature: null,
       p_visit: input.visitId ?? null,
-      p_lines: input.lines,
+      p_lines: sharedPosLines(input.lines),
       p_tip: input.tip,
       p_discount: input.discount,
     });
@@ -255,7 +258,7 @@ export async function updatePosHeldTicket(
         p_salon: salonId,
         p_visit: input.visitId,
         p_expected: input.revision,
-        p_lines: input.lines,
+        p_lines: sharedPosLines(input.lines),
         p_tip: input.tip,
         p_discount: input.discount,
         p_note: input.note ?? "",
@@ -308,4 +311,16 @@ export async function getPosHeldTicketState(
   } catch (error) {
     return { error: message(error) };
   }
+}
+
+export async function cancelPosHeldTicket(input: { visitId: string; revision: number }): Promise<{ ok?: boolean; error?: string }> {
+  try {
+    const { client, salonId } = await deskContext();
+    const { error } = await client.rpc("phone_checkin_cancel_pos_ticket", {
+      p_salon: salonId, p_visit: input.visitId, p_expected: input.revision
+    });
+    if (error) throw new Error(error.message);
+    await broadcastPosStaffChange(salonId, "pos");
+    return { ok: true };
+  } catch (error) { return { error: error instanceof Error ? error.message : "Could not delete saved ticket." }; }
 }

@@ -56,7 +56,7 @@ test('approved Booking UI preserves independent description/selection, real-imag
   assert.equal(await page.locator('[id="'+descriptionId+'"]').isVisible(),true);
   await page.screenshot({path:'qa-evidence/booking-service-details/screenshots/'+size.name+'-expanded.png',fullPage:true});
   const hide=page.getByRole('button',{name:'Hide description for Full Set',exact:true});await hide.focus();await page.keyboard.press('Enter');
-  assert.equal(await checkbox.isChecked(),false);assert.equal(await page.locator('[id="'+descriptionId+'"]').isVisible(),false);
+  assert.equal(await checkbox.isChecked(),false);assert.equal(await page.getByRole('button',{name:'Show description for Full Set',exact:true}).getAttribute('aria-expanded'),'false');
   await page.getByRole('button',{name:'Show description for Full Set',exact:true}).click();
   if(size.name==='iphone')await checkbox.locator('..').tap();else await checkbox.check();await page.getByRole('dialog').waitFor();await page.getByRole('dialog').getByRole('button',{name:'Done',exact:true}).click();
   assert.equal(await page.getByRole('button',{name:'Hide description for Full Set',exact:true}).getAttribute('aria-expanded'),'true','selection does not close description');
@@ -64,11 +64,13 @@ test('approved Booking UI preserves independent description/selection, real-imag
   await page.getByRole('button',{name:/Options/}).click();const dialog=page.getByRole('dialog');
   await dialog.getByRole('checkbox',{name:/Gel polish/}).check();await dialog.getByRole('button',{name:'Done',exact:true}).click();
   assert.match(await footer.textContent(),/80/);assert.match(await footer.textContent(),/1 hr 25 min/);
+  await page.getByRole('button',{name:/Filter service categories/}).click();
   await page.locator('[aria-label="Service categories"]').getByRole('button',{name:'PEDICURE',exact:true}).click();
+  await page.getByRole('button',{name:/Filter service categories/}).click();
   await page.locator('[aria-label="Service categories"]').getByRole('button',{name:'NAILS',exact:true}).click();
   assert.equal(await checkbox.isChecked(),true);assert.equal(await page.getByRole('button',{name:'Hide description for Full Set',exact:true}).getAttribute('aria-expanded'),'true');
   await page.getByRole('searchbox',{name:'Search services',exact:true}).fill('preferred length');assert.equal(await checkbox.count(),1);await page.getByRole('searchbox',{name:'Search services',exact:true}).fill('');
-  if(size.name==='desktop'){const list=await page.locator('[data-booking-service="full"]').boundingBox(),summary=await footer.boundingBox();assert.ok(summary.x>list.x+list.width,'desktop summary is beside list');}
+  if(size.name==='desktop'){const list=await page.locator('[data-booking-service="full"]').boundingBox(),summary=await footer.boundingBox();assert.ok(summary.y>=list.y+list.height,'desktop summary is below list in consistent shell');}
   assert.equal(await page.getByTestId('public-booking-next').count(),1,'one primary action');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.getByTestId('public-booking-next').click();await page.getByRole('heading',{name:'Choose staff',exact:true}).waitFor();

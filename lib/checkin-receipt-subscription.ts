@@ -1,5 +1,5 @@
 import { marketAccessActive, marketPaidActive } from "@/lib/market-access";
-import { membershipPluginActive, reylumiMembershipRuntime } from "@/lib/reylumi-membership-runtime";
+import { membershipPluginAccess, reylumiMembershipRuntime } from "@/lib/reylumi-membership-runtime";
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { marketServiceClient, marketStripe, marketPaymentReady, marketPaymentSettings, assertLegacyMarketCheckoutAllowed } from "@/lib/market-payments";
@@ -10,7 +10,7 @@ export async function checkinReceiptSubscription(salonId: string): Promise<Check
   const { data, error } = await marketServiceClient().from("checkin_receipt_subscriptions").select("paid_until,trial_ends_at,stripe_subscription").eq("salon_id", salonId).maybeSingle();
   if (error) throw new Error("Check-in Receipt requires the latest database update.");
   const membership = await reylumiMembershipRuntime(salonId);
-  return { active: marketAccessActive(data) || membershipPluginActive(membership, "checkin-receipt"), paid: marketPaidActive(data), subscribed: Boolean(data?.stripe_subscription) };
+  return { active: membershipPluginAccess(membership, "checkin-receipt", marketAccessActive(data)), paid: marketPaidActive(data), subscribed: Boolean(data?.stripe_subscription) };
 }
 export async function syncCheckinReceiptSubscription(id: string) {
   if (!/^sub_[a-zA-Z0-9]+$/.test(id)) throw new Error("Invalid subscription.");

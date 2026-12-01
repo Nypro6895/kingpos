@@ -1,5 +1,7 @@
 "use client";
-import { PortableGlassTheme } from "@/components/portable-glass-theme";
+import { useCheckInServiceOptions } from '@/lib/customer-checkin-services-preference';
+import { checkInServiceVisible, normalizeCheckInServiceOptions, type CheckInServiceOptions } from '@/lib/customer-checkin-services';
+import { PortableGlassTheme, usePortableGlassEligible } from "@/components/portable-glass-theme";
 import { CustomerAppearanceButton } from "./customer-appearance-button";
 import { SalonName, SalonIdentityContext } from "@/components/salon-member-badge";
 
@@ -1540,6 +1542,12 @@ export function CustomerDisplayClient({
   const [newCustomerKey, setNewCustomerKey] = useState<string | null>(null);
   const [receiptPrinting, setReceiptPrinting] = useState(false);
   const [checkInState, setCheckInState] = useState<CheckInState | null>(null);
+  const glass = usePortableGlassEligible();
+  const deviceCheckInOptions = useCheckInServiceOptions();
+  const [pairedCheckInOptions,setPairedCheckInOptions] = useState<CheckInServiceOptions|null>(null);
+  const checkInOptions = pairedCheckInOptions ?? deviceCheckInOptions;
+  const visibleServiceCatalog = useMemo(()=>glass ? serviceCatalog.filter(service=>checkInServiceVisible(service,checkInOptions)) : serviceCatalog,[glass,serviceCatalog,checkInOptions]);
+  const [checkInReward, setCheckInReward] = useState<{visitId: string; view: RewardView | null} | null>(null);
   const [serviceSelectionState, setServiceSelectionState] =
     useState<CheckInState | null>(null);
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
@@ -1601,9 +1609,15 @@ export function CustomerDisplayClient({
   const liveDraftResetAt = liveDraft?.reset_at;
   const liveDraftStatus = liveDraft?.status;
   const checkInFirstName = checkInState?.visit.firstName ?? null;
+  const [selectionCatalog,setSelectionCatalog] = useState(visibleServiceCatalog);
+  if (selectionCatalog !== visibleServiceCatalog) {
+    setSelectionCatalog(visibleServiceCatalog);
+    const next = selectedServiceIds.filter(id=>visibleServiceCatalog.some(service=>service.id===id));
+    if (next.length !== selectedServiceIds.length) setSelectedServiceIds(next);
+  }
   const selectableServiceIds = useMemo(
-    () => new Set(serviceCatalog.map((service) => service.id)),
-    [serviceCatalog],
+    () => new Set(visibleServiceCatalog.map((service) => service.id)),
+    [visibleServiceCatalog],
   );
   const phoneDigits = digitsOnly(phoneInput);
   const currentServerMs = nowMs + serverOffsetMs;
@@ -1807,6 +1821,10 @@ export function CustomerDisplayClient({
   useEffect(() => transport ? undefined : subscribeLocalDisplay(token, applySnapshot), [token, applySnapshot, transport]);
   useEffect(() => {
     const receive = (value: LocalReceiptPreview) => {
+      if (value.checkInServices) {
+        const options=normalizeCheckInServiceOptions(value.checkInServices);
+        setPairedCheckInOptions(previous=>JSON.stringify(previous)===JSON.stringify(options)?previous:options);
+      }
       const baseline = liveDraftRef.current;
       const previous = localPreview.current;
       localPreview.current = { value, receivedAt: Date.now() };
@@ -1937,7 +1955,7 @@ export function CustomerDisplayClient({
 
       notifyWaitingChanged();
       standaloneCheckIn.current = true;
-      if (serviceCatalog.length > 0) {
+      if (visibleServiceCatalog.length > 0) {
         const nextSelectedIds = result.visit.requestedServices
           .map((service) => service.id)
           .filter((serviceId) => selectableServiceIds.has(serviceId));
@@ -1955,7 +1973,7 @@ export function CustomerDisplayClient({
       setCustomerStatus(null);
       lastSubmittedPhoneRef.current = "";
     },
-    [applySnapshot, selectableServiceIds, serviceCatalog.length, token, transport],
+    [applySnapshot, selectableServiceIds, visibleServiceCatalog.length, token, transport],
   );
 
   const submitDisplayPhone = useCallback(async (input: { phone: string; name?: string; identityChoice?: string; newCustomer?: boolean }): Promise<Awaited<ReturnType<typeof submitCustomerDisplayPhone>>> => {
@@ -2317,7 +2335,9 @@ export function CustomerDisplayClient({
       return;
     }
 
-    const timeoutId = window.setTimeout(() => {
+    let timeoutId: number;
+    const reset = () => {
+      if (glass && document.querySelector('dialog[open], .gc-modal[role=dialog]')) { timeoutId = window.setTimeout(reset, 1000); return; }
       phoneRequestGuard.current.reset();
       serviceRequestGuard.current.reset();
       standaloneCheckIn.current = false;
@@ -2337,10 +2357,11 @@ export function CustomerDisplayClient({
       setServiceSelectionState(null);
       setSelectedServiceIds([]);
       lastSubmittedPhoneRef.current = "";
-    }, CHECKIN_SUCCESS_RESET_MS);
+    };
+    timeoutId = window.setTimeout(reset, CHECKIN_SUCCESS_RESET_MS);
 
     return () => window.clearTimeout(timeoutId);
-  }, [checkInState, receiptPrinting]);
+  }, [checkInState, receiptPrinting, glass]);
 
   async function confirmCustomer(customer: PosLiveDraftCustomer) {
     const phone = digitsOnly(customer.phone ?? phoneInput).slice(0, 11);
@@ -2563,8 +2584,8 @@ export function CustomerDisplayClient({
     setIsServicePending(true);
     setError(null);
     try {
-      const result = await (transport ? transport.command<Awaited<ReturnType<typeof saveCustomerDisplayRequestedServices>>>("services", { serviceIds: selectedServiceIds, visitId: serviceSelectionState.visit.id }) : saveCustomerDisplayRequestedServices({
-        serviceIds: selectedServiceIds,
+      const result = await (transport ? transport.command<Awaited<ReturnType<typeof saveCustomerDisplayRequestedServices>>>("services", { serviceIds: selectedServiceIds.filter(id=>selectableServiceIds.has(id)), visitId: serviceSelectionState.visit.id }) : saveCustomerDisplayRequestedServices({
+        serviceIds: selectedServiceIds.filter(id=>selectableServiceIds.has(id)),
         token,
         visitId: serviceSelectionState.visit.id,
       }));
@@ -2638,16 +2659,19 @@ export function CustomerDisplayClient({
     lastSubmittedPhoneRef.current = "";
   }
 
+  const benefitVisitId = (checkInState ?? serviceSelectionState)?.visit.id;
+  const checkInPoints = benefitVisitId && checkInReward?.visitId === benefitVisitId ? checkInReward.view?.available : undefined;
+  const checkInBenefits = glass && benefitVisitId ? <div className="customer-checkin-benefits"><VisitRewards key={benefitVisitId} scope="display" presentation="checkout" token={token} visitId={benefitVisitId} onChange={view => setCheckInReward({visitId: benefitVisitId, view})} /></div> : undefined;
   return (
     <SalonIdentityContext reference={{kind:"display",value:token}}><PortableGlassTheme scope="customer" /><CustomerAppearanceButton /><div className={rootClass} ref={rootRef}>
-      {displayMode !== "tip" && displayMode !== "attract" && !(displayMode === "phone" && !hasCheckoutHandoff) && <div className="customer-gift-toolbar"><GiftCustomerControl key={token} token={token} onSession={receiveCheckoutGift} /></div>}
+      {(glass || displayMode !== "tip" && displayMode !== "attract" && !(displayMode === "phone" && !hasCheckoutHandoff)) && <div className="customer-gift-toolbar"><GiftCustomerControl key={glass ? `${token}:${benefitVisitId ?? checkoutIdentity}` : token} token={token} onSession={receiveCheckoutGift} /></div>}
       {displayMode === "tip" ? (
         <FullscreenButton hidden={isFullscreen} onClick={enterFullscreen} />
       ) : null}
       <div className="customer-display-auto-scale h-full w-full">
-        {(liveDraftCustomer?.id || checkInState?.visit.id) && displayMode !== "tip" && displayMode !== "completed" && displayMode !== "attract" && <VisitRewards key={liveDraftCustomer?.id ?? checkInState?.visit.id} scope="display" token={token} visitId={checkInState?.visit.id} />}
+        {!glass && (liveDraftCustomer?.id || checkInState?.visit.id) && displayMode !== "tip" && displayMode !== "completed" && displayMode !== "attract" && <VisitRewards key={liveDraftCustomer?.id ?? checkInState?.visit.id} scope="display" token={token} visitId={checkInState?.visit.id} />}
         {displayMode === "attract" || (displayMode === "phone" && !hasCheckoutHandoff) ? (
-          <CustomerIdleScreen showSalonName={settings.customerShowSalonName} salonLogoUrl={settings.salonLogoUrl} activeEntry={displayMode === "phone"} giftControl={<GiftCustomerControl key={token} token={token} />} token={token} images={attractImages} salonName={settings.salonName ?? "Welcome"} backgroundImageUrl={settings.customerBackgroundImageUrl ?? undefined}
+          <CustomerIdleScreen showSalonName={settings.customerShowSalonName} salonLogoUrl={settings.salonLogoUrl} activeEntry={displayMode === "phone"} giftControl={glass ? undefined : <GiftCustomerControl key={token} token={token} />} token={token} images={attractImages} salonName={settings.salonName ?? "Welcome"} backgroundImageUrl={settings.customerBackgroundImageUrl ?? undefined}
             title={settings.customerLeftAdText} body={settings.customerRightAdText} onBegin={beginFromAttract} fullscreenControl={<FullscreenButton hidden={isFullscreen} onClick={enterFullscreen} />}>
             <PhoneEntryPanel customerResults={customerResults} customerStatus={customerStatus}
               disabled={!token || liveDraftStatus !== "draft"} isCustomerPending={isCustomerPending} isSearching={isSearching}
@@ -2698,7 +2722,7 @@ export function CustomerDisplayClient({
                 tipOptions={tipOptions}
                 Keypad={MoneyKeypad}
                 benefits={liveDraftCustomer?.id ? <VisitRewards key={checkoutIdentity} scope="display" presentation="checkout" token={token} onChange={receiveCheckoutReward} onAvailabilityChange={setRewardsAvailable} /> : undefined}
-                giftControl={<GiftCustomerControl key={checkoutIdentity} checkout token={token} onSession={receiveCheckoutGift} />}
+                giftControl={glass ? undefined : <GiftCustomerControl key={checkoutIdentity} checkout token={token} onSession={receiveCheckoutGift} />}
               />
             ) : displayMode === "profile" ? (
               <><CustomerIdentityChoices candidates={identityCandidates} onBack={returnToPhoneEntry} disabled={isCustomerPending} onChoose={id => void createCustomerProfile(id)} /><ProfileCreationPanel hidden={identityCandidates.length > 0}
@@ -2741,15 +2765,18 @@ export function CustomerDisplayClient({
             settings={settings}
           >
             {displayMode === "checkin" && checkInState ? (
-              <div className="grid h-full min-h-0" style={{ gridTemplateRows: "minmax(0,1fr) auto" }}><CheckInConfirmationPanel checkIn={checkInState} /><CheckinReceiptPanel compact key={checkInState.visit.id} token={token} visitId={checkInState.visit.id} onPrintingChange={setReceiptPrinting} issueReceipt={issuePairedCheckinReceipt} /></div>
+              <div className="customer-checkin-success grid h-full min-h-0" style={{ gridTemplateRows: "minmax(0,1fr) auto" }}><CheckInConfirmationPanel checkIn={checkInState} points={checkInPoints} benefits={checkInBenefits} /><CheckinReceiptPanel compact key={checkInState.visit.id} token={token} visitId={checkInState.visit.id} onPrintingChange={setReceiptPrinting} issueReceipt={issuePairedCheckinReceipt} /></div>
             ) : displayMode === "service_select" && serviceSelectionState ? (
               <ServiceSelectionPanel
+                points={checkInPoints}
+                benefits={checkInBenefits}
                 checkIn={serviceSelectionState}
                 disabled={isServicePending}
                 onBack={returnToPhoneEntry}
                 onSubmit={() => void submitRequestedServices()}
                 selectedServiceIds={selectedServiceIds}
-                services={serviceCatalog}
+                services={visibleServiceCatalog}
+                showCategories={glass && checkInOptions.showCategories}
                 toggleService={toggleRequestedService}
               />
             ) : displayMode === "profile" ? (

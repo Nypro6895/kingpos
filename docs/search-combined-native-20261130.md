@@ -1,0 +1,13 @@
+# Combined native source integration, 2026-11-30
+
+This candidate starts from the source actually uploaded as iOS build 109, commit `c4de0bfdcd5cb5df63442cc64531c0ee713590ae`. The web changes were derived against the captured source of deployment `dpl_GqDdycUcu1D5m3iGserocXb7e8fS`, rather than replacing the native tree with a web archive.
+
+It integrates the two search changes and nine reviewed product groups: automatic membership activation, salon status overrides, Portable polish, customer check-in categories, cancellation of saved POS tickets, compact booking, booking audit fixes, primary-service staff selection, and an empty selection for generic booking entry. The three new command pins supplement all 405 existing native commands. The old command IDs and the server authorization boundary remain intact.
+
+The native Swift source, bundled assets, privacy/security configuration, native workflows, signing configuration and distribution helpers remain unchanged. No generated or minified LocalAppBundle assets were replaced. The native Print Check availability gate, profile follow loading state, search media-refresh hook, search cancellation check, and native metric compatibility fields remain present.
+
+The native split-staff setting is intentionally preserved at all five existing client checks. With two primary services and the setting disabled, the actual component submits one specific professional for the appointment. With the setting enabled, it can submit different professionals for the primary services. In both cases, add-ons inherit their own primary service's professional. Web already differed before this integration; this change does not alter that web behavior.
+
+Local validation includes the 209-test search suite, 28 Print Check and membership tests, 17 booking-entry/planner/native-policy tests, the 405-plus-three command contract, TypeScript, and focused integration regressions. In-memory compilation using the owned native source bundler targets Safari 16 and reports no unsupported commands. This compilation writes no bundled assets and is not an iOS binary build. Evidence, full manifests, conflict resolutions, validation results and the frozen source are in `artifacts/search-combined-native-20261130/` of the owning worktree.
+
+The completion event is `needs-integration`: the unsigned iOS suite/archive, physical Safari/iPhone acceptance, fresh build-number preflight, signing, upload, Apple processing and TestFlight availability remain separate pending release steps. No build number was selected, no Apple account settings were changed, and no push, signing or upload was performed by this integration task.

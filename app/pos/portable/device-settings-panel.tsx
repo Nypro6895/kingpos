@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import { WorkspaceNavigationIcon } from "@/components/workspace-navigation-icon";
 import { setSupplementalKeyboard, useSupplementalKeyboard } from "@/lib/portable-keyboard-preference";
+import { useCheckInServiceOptions, saveCheckInServiceOptions } from '@/lib/customer-checkin-services-preference';
 import { setPortableServiceAddOns, usePortableServiceAddOns } from "@/lib/portable-service-preference";
 import { saveCustomerDisplayPreferences, useCustomerDisplayPreferences } from "@/lib/customer-display-preferences";
 import { prepareLocalPromotionImages, saveLocalPromotionImages, useLocalPromotionImages } from "@/lib/customer-display-local-images";
@@ -24,9 +25,17 @@ const subscribeDesktop = () => () => {};
 const readDesktop = () => Boolean(desktopDevice());
 const serverDesktop = () => false;
 
+function CustomerCheckInServiceSettings() {
+ const t=useWorkspaceTranslation();const options=useCheckInServiceOptions();const [error,setError]=useState(false);
+ return <div className="customer-checkin-settings"><h4><WorkspaceText text="Customer check-in" /></h4>
+ {([{key:'showCategories',label:'Show service categories'},{key:'includeAddOns',label:'Include add-ons'}] as const).map(item=><div className="device-list-row" key={item.key}><span id={'checkin-'+item.key}><WorkspaceText text={item.label} /></span><button type="button" role="switch" className="device-add-ons-switch" aria-labelledby={'checkin-'+item.key} aria-checked={options[item.key]} onClick={()=>{try{saveCheckInServiceOptions({...options,[item.key]:!options[item.key]});setError(false);}catch{setError(true);}}}><span aria-hidden="true" />{t(options[item.key]?'On':'Off')}</button></div>)}
+ <p className="device-local-caption"><WorkspaceText text="Choose whether customers browse categories and see add-ons when selecting check-in services. Applies to this POS and its connected customer screen." /></p>
+ {error&&<p role="alert"><WorkspaceText text="Unable to save this device setting. Please try again." /></p>}</div>;
+}
 export function ServiceDisplaySettings() {
   const t = useWorkspaceTranslation();
   const enabled = usePortableServiceAddOns();
+  const glass = usePortableGlassEligible();
   const [error, setError] = useState(false);
   return <section className="device-setting-section" aria-label={t("Services")}>
     <h3><WorkspaceText text="Services" /></h3>
@@ -37,6 +46,7 @@ export function ServiceDisplaySettings() {
     </div>
     <p role="status"><WorkspaceText text={enabled ? "Add-ons are on. Choose a main service to see its available add-ons." : "Add-ons are hidden on this device."} /></p>
     {error && <p role="alert"><WorkspaceText text="Unable to save this device setting. Please try again." /></p>}
+    {glass && <CustomerCheckInServiceSettings />}
   </section>;
 }
 
@@ -76,17 +86,17 @@ export function CustomerDisplayPreferencesEditor() {
   </>;
 }
 
-function ApplicationSettings({ onUpdate }: { onUpdate: () => void }) {
-  const t=useWorkspaceTranslation();const [state,setState]=useState<DesktopUpdateState|null>(null);const [busy,setBusy]=useState(false);const [error,setError]=useState("");
+function ApplicationSettings({ onUpdate, updatePanel }: { onUpdate: () => void; updatePanel?: React.ReactNode }) {
+  const t=useWorkspaceTranslation();const [state,setState]=useState<DesktopUpdateState|null>(null);const [error,setError]=useState("");
   useEffect(()=>{let live=true;const read=()=>{void desktopDevice()?.updates?.state().then(value=>{if(live)setState(value);}).catch(()=>{});};read();const timer=setInterval(read,2000);return()=>{live=false;clearInterval(timer);};},[]);
   const available=Boolean(state?.version && ["available","ready","downloading"].includes(state.phase));
-  const label=busy||state?.phase==="checking"?"Checking…":state?.phase==="downloading"?"Downloading…":available?"Update & restart":"Check & update";
+  const label=state?.phase==="checking"?"Checking…":state?.phase==="downloading"?"Downloading…":available?"Update & restart":"Check & update";
   return <section className="device-setting-section" aria-label={t("Application")}><h3><WorkspaceText text="Application" /></h3>
-    <div className="device-list-row"><span><WorkspaceText text="Windows app update" /></span><button type="button" disabled={busy||["checking","downloading","preparing","installing"].includes(state?.phase??"")||!desktopDevice()?.updates?.now} onClick={()=>{setBusy(true);onUpdate();}}><WorkspaceText text={label} /></button></div>
+    <div className="device-list-row"><span><WorkspaceText text="Windows app update" /></span><button type="button" disabled={Boolean(updatePanel)||["checking","downloading","preparing","installing"].includes(state?.phase??"")||!desktopDevice()?.updates?.now} onClick={onUpdate}><WorkspaceText text={label} /></button></div>
     <div className="device-list-row"><span><WorkspaceText text="POS logic" /></span><span className="device-version"><WorkspaceText text={desktopDevice()?.offline?.prepareUpdate ? "Updates automatically" : "Update Windows app to enable automatic POS updates"} /></span></div>
     <div className="device-list-row"><span><WorkspaceText text="About" /></span><span className="device-version">{state?.currentVersion ? `KingPOS ${state.currentVersion}` : "—"}</span></div>
     <div className="device-list-row"><span><WorkspaceText text="Help" /></span><a href="https://reylumi.com/help/windows-portable" target="_blank" rel="noreferrer" aria-label={t("Open help website")} onClick={event=>{const action=desktopDevice()?.windowControls?.action;if(action){event.preventDefault();void action("help").catch(()=>setError("Unable to open Help. Please try again."));}}}><ExternalIcon /></a></div>
-    {state?.message && <p role="status"><WorkspaceText text={state.phase==="idle"?"Windows app is up to date.":state.message} /></p>}{error&&<p role="alert"><WorkspaceText text={error} /></p>}
+    {updatePanel}{!updatePanel && state?.message && <p role="status"><WorkspaceText text={state.phase==="idle"?"Windows app is up to date.":state.message} /></p>}{error&&<p role="alert"><WorkspaceText text={error} /></p>}
   </section>;
 }
 
@@ -113,9 +123,9 @@ export function DeviceInputSettingsButton({ desktopOnly=false }: {desktopOnly?:b
         {desktop&&<div className="device-list-row"><span><WorkspaceText text="Customer screen" /></span><button type="button" onClick={()=>{setError("");void desktopDevice()?.display?.open().catch(()=>setError("Open the POS tab first, then try again."));}}><WorkspaceText text="Open" /></button></div>}
         <CustomerDisplayPreferencesEditor />
       </section>
-      <div hidden={glass && group!=="application"}>{desktop&&<ApplicationSettings onUpdate={()=>{dialog.current?.close();setOpen(false);setUpdating(true);}} />}</div>{error&&<p role="alert"><WorkspaceText text={error}/></p>}
+      <div hidden={glass && group!=="application"}>{desktop&&<ApplicationSettings updatePanel={glass && updating ? <DesktopUpdate inline onClose={()=>setUpdating(false)} /> : undefined} onUpdate={()=>{if(!glass){dialog.current?.close();setOpen(false);}setUpdating(true);}} />}</div>{error&&<p role="alert"><WorkspaceText text={error}/></p>}
       </div></div>
     </dialog>,document.body)}
-    {updating&&<DesktopUpdate onClose={()=>setUpdating(false)} />}
+    {updating&&!glass&&<DesktopUpdate onClose={()=>setUpdating(false)} />}
   </>;
 }

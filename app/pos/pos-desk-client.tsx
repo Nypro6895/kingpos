@@ -1,4 +1,7 @@
 "use client";
+import { readCheckInServiceOptions, CHECKIN_SERVICES_CHANGED } from '@/lib/customer-checkin-services';
+import { serviceAddOnIds as checkInExtraIds } from '@/lib/pos-service-catalog';
+import { isCatalogAddOn as isCheckInAddOn } from '@/lib/service-addons';
 import { SalonName } from "@/components/salon-member-badge";
 import { optionalReceiptPrintSnapshot } from "@/lib/provisional-receipt-print";
 
@@ -550,6 +553,7 @@ export function PosDeskClient({
   heldTicketLoad,
   heldTicketState,
   heldTicketUpdate,
+  heldTicketCancel,
   holdSharedDraft,
   actions,
   canAdjustStaffTurn = false,
@@ -571,6 +575,7 @@ export function PosDeskClient({
   heldTicketLoad?: typeof loadServiceRelay;
   heldTicketState?: typeof getPosHeldTicketState;
   heldTicketUpdate?: typeof updatePosHeldTicket;
+  heldTicketCancel?: (input: { visitId: string; revision: number }) => Promise<{ ok?: boolean; error?: string }>;
   holdSharedDraft?: (
     input: HoldPosDraftInput,
   ) => Promise<{
@@ -1605,6 +1610,7 @@ export function PosDeskClient({
     const connection = connectLocalReceipt(liveDraftToken, callbacks);
     const paired = pairedWorkstation ? connectPairedStaffReceipt(callbacks) : null;
     let pairedCompletionTimer: ReturnType<typeof setTimeout> | null = null;
+    const checkInServices = () => ({ ...readCheckInServiceOptions(), addOnIds: [...new Set([...services.filter(isCheckInAddOn).map(service=>service.id), ...services.flatMap(checkInExtraIds)])] });
     const pairedPublish = () => {
       if (pairedCompletionTimer !== null) { clearTimeout(pairedCompletionTimer); pairedCompletionTimer = null; }
       if (!paired || submitLockedRef.current || resetInFlightRef.current || !localCartId.current) return;
@@ -1613,13 +1619,14 @@ export function PosDeskClient({
       // The paired stream is event driven; expiration itself must publish the
       // next idle draft even when nobody types after submitting the receipt.
       if (remaining > 0) pairedCompletionTimer = setTimeout(pairedPublish, remaining + 1);
-      paired.publish(completed && remaining > 0 ? completed : {
+      paired.publish({ ...(completed && remaining > 0 ? completed : {
         cartId: localCartId.current,
         revision: currentPortablePayload.current,
         payload: JSON.parse(currentPortablePayload.current),
-      });
+      }), checkInServices: checkInServices() });
     };
     pairedReceiptPublisher.current = pairedPublish;
+    window.addEventListener(CHECKIN_SERVICES_CHANGED, pairedPublish);
     pairedPublish();
     let lastPublished = "",
       publishedAt = 0;
@@ -1643,7 +1650,7 @@ export function PosDeskClient({
           return;
         lastPublished = signature;
         publishedAt = Date.now();
-        connection.publish(preview);
+        connection.publish({ ...preview, checkInServices: checkInServices() });
       }
     };
     publish();
@@ -1653,6 +1660,7 @@ export function PosDeskClient({
       if (pairedCompletionTimer !== null) clearTimeout(pairedCompletionTimer);
       connection.close();
       paired?.close();
+      window.removeEventListener(CHECKIN_SERVICES_CHANGED, pairedPublish);
       if (pairedReceiptPublisher.current === pairedPublish) pairedReceiptPublisher.current = null;
     };
   }, [
@@ -1661,6 +1669,7 @@ export function PosDeskClient({
     liveDraftToken,
     persistLocalPortableDraft,
     pairedWorkstation,
+    services,
     portableWorkspaceState?.scope,
   ]);
   // Paired devices receive each committed React edit immediately. The existing
@@ -2450,7 +2459,7 @@ export function PosDeskClient({
       amount,
       amount_input: amountInput,
       amount_parts: amount > 0 ? [amount] : [],
-      id: `local-${crypto.randomUUID()}`,
+      id: crypto.randomUUID(),
       service_id: serviceId,
       service_label: service?.name ?? (customName || `Service ${sortOrder}`),
       sort_order: sortOrder,
@@ -3178,6 +3187,15 @@ export function PosDeskClient({
       try {
         if (!localFirstDraft) await syncEmptyLiveDraft();
         if (localFirstDraft) {
+          const empty = { draft: { ...emptyDraft }, lines: [], customer: null };
+          const payload = { ...JSON.parse(liveDraftPayloadKey), customer: null,
+            selectedStaffId: null, staffLines: [], discount: 0, subtotal: 0,
+            tax: 0, tip: 0, total: 0, totalBeforeTip: 0 };
+          if (!persistLocalPortableDraft(payload, empty)) {
+            throw new Error("Unable to reset on this device. Your ticket is still open.");
+          }
+          currentPortablePayload.current = JSON.stringify(payload);
+          localRecovery.current = empty;
           localCartId.current = crypto.randomUUID();
           completedLocalReceipt.current = null;
           pendingLocalTip.current = null;
@@ -3205,7 +3223,7 @@ export function PosDeskClient({
         setIsResetting(false);
       }
     },
-    [clearDraft, localFirstDraft, showError, syncEmptyLiveDraft],
+    [clearDraft, localFirstDraft, showError, syncEmptyLiveDraft, liveDraftPayloadKey, persistLocalPortableDraft],
   );
 
   useEffect(() => {
@@ -5078,6 +5096,7 @@ export function PosDeskClient({
                           salonId={staffRealtimeSalonId}
                           embedded
                           load={() => heldTicketLoad(true)}
+                          cancel={heldTicketCancel}
                           onOpen={async (ticket) => {
                             await open(async () => {
                               const latest = await heldTicketLoad(true),

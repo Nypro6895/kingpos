@@ -30,7 +30,7 @@ export async function searchFixture(db,input={}){
  const params=[input.query??'',input.category??'Nails',input.location??'',input.latitude??null,input.longitude??null,input.sort??'relevance',input.limit??12,input.cursor??null,input.scopePolicy??'expandable',input.intent??'search',input.contentQuery??input.query??'',input.queryKind??'service',input.locationPriority??false,input.filters??{},input.hydrateIds??null];
  return (await db.query('SELECT search_public_explore_session($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) AS result',params)).rows[0].result;
 }
-export async function createUnifiedExploreFixture({seed=true,scale=0,addressPriority=true,anywhereSearch=true,localQuality=false,localQualityPrepared=true,onStage=()=>{}}={}){
+export async function createUnifiedExploreFixture({seed=true,scale=0,addressPriority=true,anywhereSearch=true,onStage=()=>{}}={}){
  const db=new PGlite({extensions:{pg_trgm,cube,earthdistance}});
  try{
   await db.exec(readFileSync(new URL('./explore-social-bootstrap.sql',import.meta.url),'utf8'));
@@ -75,7 +75,7 @@ export async function createUnifiedExploreFixture({seed=true,scale=0,addressPrio
   onStage('unified migration and real backfill');
   await db.exec(migration('20261016010001_explore_unified_salon_search.sql'));
   if(addressPriority)await db.exec(migration('20261017020000_explore_address_priority.sql'));
-  if(addressPriority&&anywhereSearch){await db.exec(migration('20261017030000_explore_anywhere_search.sql'));await db.exec(migration('20261017040000_explore_unified_query_performance.sql'));}
+  if(addressPriority&&anywhereSearch)await db.exec(migration('20261017030000_explore_anywhere_search.sql'));
   onStage('unified migration complete');
   const ids={};
   if(seed){
@@ -87,17 +87,6 @@ export async function createUnifiedExploreFixture({seed=true,scale=0,addressPrio
    await seedPost(db,104,4,{title:'Milky matcha',media:true});
    await seedPost(db,105,5,{title:'Milky matcha',media:true});
    await seedPost(db,106,6,{title:'French tips',caption:'White short square nails',media:true});
-  }
-  if(localQuality){
-   await db.exec(migration('20261119042923_explore_local_quality_search.sql'));
-   await db.exec(migration('20261119052341_explore_local_quality_preparation.sql'));
-   if(localQualityPrepared){
-    // Each batch is an independent autocommit, matching the foreground operator.
-    let state;
-    do{state=(await db.query('SELECT prepare_explore_local_quality_batch(100) AS state')).rows[0].state;}while(!state.done);
-    state=(await db.query('SELECT activate_explore_local_quality() AS state')).rows[0].state;
-    if(!state.ready)throw Error('Local quality fixture activation did not become ready');
-   }
   }
   return{db,ids,close:()=>db.close()};
  }catch(error){await db.close();throw error;}

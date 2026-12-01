@@ -10,7 +10,7 @@ function load(file, modules) {
 }
 const now=Date.now(),past=new Date(now-60000).toISOString(),periodEnd=new Date(now+86400000).toISOString(),termEnd=new Date(now+30*86400000).toISOString();
 function fixture() {
-  const state={denied:false,error:null,row:{available_credits:25,reserved_credits:10,installed:true,payment_owner:'owner',stripe_payment_method:'pm_fixture',auto_topup_enabled:false},calls:[],membership:{active:true,ends_at:termEnd,balances:[{resource:'campaign',amount:40,balance:40,starts_at:past,ends_at:periodEnd}]}};
+  const state={denied:false,error:null,row:{available_credits:25,reserved_credits:10,installed:true,payment_owner:'owner',stripe_payment_method:'pm_fixture',auto_topup_enabled:false},calls:[],membership:{active:true,managed:true,plugins:['campaigns'],ends_at:termEnd,balances:[{resource:'campaign',amount:40,balance:40,starts_at:past,ends_at:periodEnd}]}};
   const runtime=load('lib/reylumi-membership-runtime.ts',{react:{cache:fn=>fn}});
   const client={from(name){state.calls.push(name);return {select(){return this;},eq(_key,value){state.calls.push(value);return this;},async maybeSingle(){return {data:state.row,error:state.error};}};}};
   const actions=load('app/campaigns/credit-actions.ts',{
@@ -31,11 +31,11 @@ test('Campaigns exposes spendable package credits and keeps purchased balance an
   assert.equal(result.has_payment_method,true);
   assert.deepEqual(state.calls,['campaign_wallets','salon-a',['membership','salon-a']]);
 });
-test('Membership funds are visible without auto-installation, automatic purchases or a wallet record',async()=>{
+test('Membership activates Campaigns without automatic purchases or a wallet record',async()=>{
   const {state,read}=fixture();state.row=null;
   const result=await read();
   assert.equal(result.available_credits,40);assert.equal(result.purchased_credits,0);
-  assert.equal(result.installed,false);assert.equal(result.auto_topup_enabled,false);assert.equal(result.has_payment_method,false);
+  assert.equal(result.installed,true);assert.equal(result.auto_topup_enabled,false);assert.equal(result.has_payment_method,false);
 });
 test('Expired and cancelled package credits disappear while independently purchased funds remain',async()=>{
   const {state,read}=fixture();state.membership.active=false;

@@ -1,5 +1,5 @@
 import { marketAccessActive } from "@/lib/market-access";
-import { membershipPluginActive, reylumiMembershipRuntime } from "@/lib/reylumi-membership-runtime";
+import { membershipPluginAccess, reylumiMembershipRuntime } from "@/lib/reylumi-membership-runtime";
 import "server-only";
 import { marketPluginContext } from "@/lib/market-plugins";
 import { marketServiceClient, marketStripe } from "@/lib/market-payments";
@@ -14,7 +14,7 @@ export async function bookingDepositPurchaseState(salonId: string) {
     .select("installed,paid_until,trial_ends_at,stripe_subscription,stripe_checkout").eq("salon_id", salonId).maybeSingle();
   if (error) throw new Error("Booking Deposit could not load. Please try again.");
   const membership = await reylumiMembershipRuntime(salonId);
-  return { ...data, active: marketAccessActive(data) || membershipPluginActive(membership, "booking-deposit"), paid: Boolean(data?.paid_until && Date.parse(data.paid_until) > Date.now()) };
+  return { ...data, installed: membershipPluginAccess(membership, "booking-deposit", Boolean(data?.installed)), active: membershipPluginAccess(membership, "booking-deposit", marketAccessActive(data)), paid: Boolean(data?.paid_until && Date.parse(data.paid_until) > Date.now()) };
 }
 
 // A checkout return URL is only a navigation hint. Paid access comes from the

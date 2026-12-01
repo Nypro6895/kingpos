@@ -7,7 +7,7 @@ import "./desktop-update.css";
 
 // Mounted only after an explicit Update click. A status panel leaves business
 // dialogs and the legacy host's fail-closed installer check intact.
-export function DesktopUpdate({ onClose }: { onClose: () => void }) {
+export function DesktopUpdate({ onClose, inline = false }: { onClose: () => void; inline?: boolean }) {
   const t = useWorkspaceTranslation();
   const [state, setState] = useState<DesktopUpdateState | null>(null);
   const [error, setError] = useState("");
@@ -20,8 +20,8 @@ export function DesktopUpdate({ onClose }: { onClose: () => void }) {
     if (!updates) { setError("Updates are unavailable for this edition."); setBusy(false); return; }
     setBusy(true); setError("");
     setState(value => value ? { ...value, phase: "checking", message: "", progress: 0 } : null);
-    // Settings uses the browser top layer. Wait for its close/unmount before
-    // invoking either host; never close a receipt or business dialog.
+    // Let the status surface commit before invoking the host. Keep the same
+    // operation/flush guard whether this surface is inline or a portal.
     request.current = new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
       .then(() => {
         // Older hosts do not know the operationBusy flag. Protect an in-flight
@@ -42,12 +42,22 @@ export function DesktopUpdate({ onClose }: { onClose: () => void }) {
     read(); const timer = setInterval(read, 1000);
     return () => { live = false; clearInterval(timer); };
   }, []);
-  useEffect(() => { queueMicrotask(start); }, [start]);
+  useEffect(() => {
+    let live = true;
+    const updates = desktopDevice()?.updates;
+    if (inline && updates) void updates.state().then(value => {
+      if (!live) return;
+      if (["checking", "downloading", "preparing", "installing"].includes(value.phase)) { setState(value); setBusy(false); }
+      else start();
+    }).catch(() => { if (live) start(); });
+    else queueMicrotask(start);
+    return () => { live = false; };
+  }, [inline, start]);
 
   const active = !error && (busy || ["checking", "downloading", "preparing", "installing"].includes(state?.phase ?? ""));
   const progress = Math.max(0, Math.min(100, state?.progress ?? 0));
   const title = error ? "Update needs your attention" : state?.phase === "downloading" ? "Downloading update" : state?.phase === "preparing" ? "Saving your work" : state?.phase === "installing" ? "Installing and restarting" : active ? "Checking for updates" : state?.phase === "idle" ? "Windows app is up to date" : "Update needs your attention";
-  return createPortal(<aside className="desktop-update-status" role="status" aria-live="polite" aria-label={t("KingPOS update")}>
+  const content = <aside className={`desktop-update-status${inline ? " desktop-update-inline" : ""}`} role="status" aria-live="polite" aria-label={t("KingPOS update")}>
     <header><div className="desktop-update-symbol" aria-hidden="true">↻</div><div><h2><WorkspaceText text={title} /></h2><small>KingPOS {state?.version || state?.currentVersion || ""}</small></div>
       {!active && <button type="button" aria-label={t("Close update status")} onClick={onClose}>×</button>}
     </header>
@@ -56,5 +66,6 @@ export function DesktopUpdate({ onClose }: { onClose: () => void }) {
     {!active && state?.phase === "idle" && <p><WorkspaceText text="Service data and POS logic update automatically when online. Windows app updates download and install when you choose Update." /></p>}
     {!active && (error || state?.message) && <p><WorkspaceText text={error || state!.message} /></p>}
     {!active && <footer><button type="button" onClick={onClose}><WorkspaceText text="Close" /></button>{(error || state?.phase !== "idle") && <button type="button" className="desktop-update-primary" onClick={start}><WorkspaceText text="Retry update" /></button>}</footer>}
-  </aside>, document.body);
+  </aside>;
+  return inline ? content : createPortal(content, document.body);
 }

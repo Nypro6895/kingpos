@@ -293,19 +293,16 @@ function effectiveCloseMinutes(window: PreparedWindow) {
 }
 
 function isOpenInWindow(window: PreparedWindow, minuteOfDay: number) {
-  const currentMinute =
-    minuteOfDay < window.opensAtMinutes &&
-    window.closesAtMinutes <= window.opensAtMinutes
-      ? minuteOfDay + 1440
-      : minuteOfDay;
-
+  // Previous-day windows are already checked with minuteOfDay + 1440.
+  // Today's late-night window must not reopen a closed previous night.
   return (
-    currentMinute >= window.opensAtMinutes &&
-    currentMinute < effectiveCloseMinutes(window)
+    minuteOfDay >= window.opensAtMinutes &&
+    minuteOfDay < effectiveCloseMinutes(window)
   );
 }
 
 function nextOpening(input: {
+  override?: SalonOperatingStatusInput["override"];
   currentDate: string;
   currentMinute: number;
   specialByDate: Map<string, SalonSpecialHours>;
@@ -323,7 +320,9 @@ function nextOpening(input: {
         (window) => offset > 0 || window.opensAtMinutes > input.currentMinute,
       )
       .sort((left, right) => left.opensAtMinutes - right.opensAtMinutes);
-    const window = futureWindows[0];
+    const manualOpening = input.override?.mode === "open" && date >= input.override.startsOn
+      && (!input.override.reopensOn || date < input.override.reopensOn);
+    const window = manualOpening && offset > 0 ? { opensAtMinutes: 0, opensAtLocal: "00:00" } : futureWindows[0];
 
     if (!window) {
       continue;
@@ -418,11 +417,27 @@ export function resolveSalonOperatingStatus(
     });
   }
 
+  const override = input.override;
+  if (override && local.date >= override.startsOn && (!override.reopensOn || local.date < override.reopensOn)) {
+    return status({ checkedAt, isOpen: override.mode === "open", kind: override.mode === "open" ? "open" : "special_closure",
+      label: override.mode === "open" ? "Open now" : "Temporarily closed", localDate: local.date,
+      detail: override.reopensOn ? `Regular hours resume ${override.reopensOn}` : "Until changed manually",
+      source: "special_hours", timeZone, tone: override.mode === "open" ? "open" : "special" });
+  }
   const weeklyHours = normalizeWeeklyHours(input.weeklyHours);
   const specialByDate = specialByLocalDate(input.specialHours);
+  if (override?.mode === "closed") {
+    for (let offset = -1; offset <= SALON_OPERATING_STATUS_LOOKAHEAD_DAYS; offset++) {
+      const date = addLocalDays(local.date, offset);
+      if (date >= override.startsOn && (!override.reopensOn || date < override.reopensOn)) {
+        specialByDate.set(date, { id: "status-override", localDate: date, status: "closed", opensAtLocal: null, closesAtLocal: null, reason: null });
+      }
+    }
+  }
   const currentSpecial = specialByDate.get(local.date);
   const currentMinute = local.hour * 60 + local.minute;
   const next = nextOpening({
+    override,
     currentDate: local.date,
     currentMinute,
     specialByDate,

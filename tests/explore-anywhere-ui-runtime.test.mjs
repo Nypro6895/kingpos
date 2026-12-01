@@ -17,6 +17,7 @@ const intent = load('lib/explore-query-intent.ts');
 const searchContext = load('lib/explore-search-context.ts', { '@/lib/explore-feed-discovery': discovery, '@/lib/explore-query-intent': intent });
 const recommendations = load('lib/explore-search-recommendations.ts', { '@/lib/explore-feed-discovery': discovery });
 const rpc = load('lib/explore-search-rpc.ts');
+const homeScope = load('lib/explore-home-scope.ts');
 const source = readFileSync('app/explore/explore-client.tsx', 'utf8');
 const ast = ts.createSourceFile('explore-client.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 const main = ast.statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === 'ExploreClient');
@@ -54,13 +55,15 @@ function harness(initial = response('nails near me', { requiresGps: true })) {
   function ExploreSearchOnwardActions() {}
   const storageApi = { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) };
   const api = load('app/explore/explore-client.tsx', {
-    react, '@/components/overlay-dismissal': {useTransientOverlay(){}}, 'react/jsx-runtime': { jsx, jsxs: jsx },
+    react, 'react/jsx-runtime': { jsx, jsxs: jsx },
     'next/navigation': { useRouter: () => ({ push: url => navigations.push(url) }), usePathname: () => '/explore', useSearchParams: () => new URLSearchParams('q=nails+near+me&location=&type=salons') },
     'next/dynamic': { __esModule: true, default: () => () => null },
-    '@/lib/explore-home-scope': load('lib/explore-home-scope.ts'), '@/lib/explore-search-context': searchContext, '@/lib/explore-search-recommendations': recommendations, '@/lib/explore-search-rpc': rpc,
+    '@/lib/explore-search-context': searchContext, '@/lib/explore-search-recommendations': recommendations, '@/lib/explore-search-rpc': rpc,
     '@/lib/explore-viewport-priority': { useExploreFirstContentPaint() {} },
     '@/lib/use-explore-search-media': { useExploreSearchMedia: ({ results }) => results },
     '@/lib/explore-startup-interaction': { readExploreStartupInteraction: () => null },
+    '@/components/overlay-dismissal': { useTransientOverlay() {} },
+    '@/lib/explore-home-scope': homeScope,
     '@/lib/explore-search-client': { fetchExploreSearchPage: (input, signal) => new Promise((resolve, reject) => requests.push({ input, signal, resolve, reject })) },
     '@/app/explore/explore-search-toolbar': { ExploreSearchToolbar },
     '@/app/explore/explore-search-context': { ExploreSearchContext },

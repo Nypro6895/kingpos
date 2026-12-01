@@ -102,19 +102,24 @@ test('official plugin state opens with membership while payment and provider sub
   }
   const writer = load('lib/check-writer-subscription.ts', modules);
   const state = await writer.checkWriterSubscription(service, 'salon-a', 'owner-a');
-  assert.equal(state.active, false, 'Membership cannot reopen native Print Check while printing is unavailable'); assert.equal(state.paid, false); assert.equal(state.paidUntil, null); assert.equal(state.subscribed, false);
+  assert.equal(state.installed, true, 'membership activates entitlement metadata');
+  assert.equal(state.active, false, 'membership cannot reopen native109 Print Check unavailability');
+  assert.equal(state.paid, false); assert.equal(state.paidUntil, null); assert.equal(state.subscribed, false);
+  f.row = { paid_until: future, payment_owner:'owner-a' };f.membership={...runtime(),managed:true,active:false};
+  const revoked=await writer.checkWriterSubscription(service,'salon-a','owner-a');
+  assert.equal(revoked.active,false,'revoked managed access cannot resurrect through legacy payment flags');assert.equal(revoked.paid,true,'existing paid facts remain independent');
   f.denied = true;
   await assert.rejects(load('lib/tax-company-subscription.ts', modules).taxCompanySubscription('salon-a'), /Owner denied/);
 });
 
-test('BookSMS membership allowance preserves installation, configured sender, consent and paid fallback', async () => {
+test('BookSMS membership activates installation but still requires sender, consent and quota', async () => {
   const { f, modules } = serviceFixture({ installed: true, encrypted_config: 'encrypted', monthly_limit: 0 });
   const sms = load('lib/booksms.ts', modules);
   assert.ok(await sms.bookSmsConfig('salon-a'));
   const state = await sms.bookSmsState();
   assert.equal(state.active, true); assert.equal(state.paid, false); assert.equal(state.membershipBalance, 12);
   f.row.installed = false;
-  assert.equal(await sms.bookSmsConfig('salon-a'), null);
+  assert.ok(await sms.bookSmsConfig('salon-a'));
   f.row.installed = true; f.row.encrypted_config = null;
   assert.equal(await sms.bookSmsConfig('salon-a'), null);
   f.row.encrypted_config = 'encrypted'; f.membership = { ...runtime(), balances: [] };
@@ -125,14 +130,14 @@ test('BookSMS membership allowance preserves installation, configured sender, co
   assert.equal(await sms.bookSmsConfig('salon-a'), null);
 });
 
-test('language access retains install and audience controls while carrying membership expiry separately', async () => {
+test('language membership activates installation while preserving audience controls and expiry', async () => {
   const { f, modules } = serviceFixture({ installed: true, active: false, staff_enabled: false, portable_enabled: false, paid_until: null });
   const language = load('lib/vietnamese-plugin.ts', modules);
   const state = await language.vietnamesePluginState('salon-a');
   assert.equal(state.active, true); assert.equal(state.paid, false); assert.equal(state.paid_until, null);
   assert.equal(state.membership_until, future); assert.equal(state.staff_enabled, false); assert.equal(state.portable_enabled, false);
   f.row.installed = false;
-  assert.equal((await language.vietnamesePluginState('salon-a')).active, false);
+  assert.equal((await language.vietnamesePluginState('salon-a')).active, true);
 });
 
 test('SMS segment counts include GSM extensions, concatenated boundaries and UTF-16 emoji', () => {
@@ -166,4 +171,21 @@ test('booking SMS reserves each encoded message before sending and refunds defin
     f.calls = []; f.config = null;
     assert.equal((await notifications.sendBookingMessage(message)).state, 'unconfigured'); assert.equal(f.calls.length, 0);
   } finally { globalThis.fetch = previousFetch; }
+});
+
+
+test('membership-managed activation overrides old installs/paid trials and remains inactive after cancellation', async()=>{
+ const {f,modules}=serviceFixture({installed:true,active:true,paid_until:future,encrypted_config:'encrypted',monthly_limit:20});
+ f.membership={...runtime(),managed:true};
+ const language=load('lib/vietnamese-plugin.ts',modules),sms=load('lib/booksms.ts',modules);
+ assert.equal((await language.vietnamesePluginState('salon-a')).active,true);
+ f.membership={...runtime(),managed:true,active:false};
+ assert.equal((await language.vietnamesePluginState('salon-a')).active,false);
+ assert.equal((await language.vietnamesePluginState('salon-a')).installed,false);
+ assert.equal((await sms.bookSmsState()).active,false);
+ assert.equal(await sms.bookSmsConfig('salon-a'),null);
+ for(const [file,name] of [['lib/checkin-receipt-subscription.ts','checkinReceiptSubscription'],['lib/tax-company-subscription.ts','taxCompanySubscription'],['lib/booking-policy-subscription.ts','bookingPolicySubscription'],['lib/booking-deposit-market.ts','bookingDepositPurchaseState']])
+  assert.equal((await load(file,modules)[name]('salon-a')).active,false,name);
+ f.membership={...runtime(),managed:false,active:false};
+ assert.equal((await sms.bookSmsState()).active,true,'never-enrolled legacy paid access unchanged');
 });

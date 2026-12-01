@@ -26,7 +26,9 @@ function suggestions(value: unknown): ExploreSearchSuggestion[] {
       && typeof row.query === "string" && row.query.length <= 160 && typeof row.detail === "string"
       && ["salon", "area", "service", "idea"].includes(row.kind ?? "") && ["salons", "posts", "auto"].includes(row.target ?? "")
       && (row.location === undefined || typeof row.location === "string" && row.location.length <= 160)
-      && (row.category === undefined || typeof row.category === "string" && row.category.length <= 80);
+      && (row.category === undefined || typeof row.category === "string" && row.category.length <= 80)
+      && (row.scope === undefined || row.scope === "A" || row.scope === "B")
+      && (row.scopeLabel === undefined || typeof row.scopeLabel === "string" && row.scopeLabel.length <= 160);
   });
 }
 
@@ -58,10 +60,12 @@ function SearchInputSession(props: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const requestSequence = useRef(0);
   const metadataRequest = useRef<AbortController | null>(null);
+  const metadataKey = useRef<string | null>(null);
   const metadataDelay = useRef<ReturnType<typeof setTimeout> | null>(null);
   const metadataDeadline = useRef<ReturnType<typeof setTimeout> | null>(null);
   const listId = useId();
-  const requestKey = JSON.stringify([value, props.category ?? "", props.location ?? ""]);
+  const metadataQuery = value.trim().slice(0, 80);
+  const requestKey = JSON.stringify([metadataQuery, props.category ?? "", props.location ?? ""]);
   const options = suggestionState.key === requestKey ? suggestionState.rows : [];
   const shown = focused && !composing && options.length > 0;
 
@@ -73,7 +77,9 @@ function SearchInputSession(props: Props) {
     metadataDeadline.current = null;
     metadataRequest.current?.abort();
     metadataRequest.current = null;
+    metadataKey.current = null;
   }, []);
+  useEffect(() => cancelMetadata, [cancelMetadata]);
 
   useEffect(() => {
     const form = inputRef.current?.form;
@@ -90,17 +96,21 @@ function SearchInputSession(props: Props) {
   }, [cancelMetadata, liveSearch]);
 
   useEffect(() => {
+    if (!focused || composing || metadataQuery.length < 2) { cancelMetadata(); return; }
+    // Equivalent raw drafts share only pending metadata work. Keep the draft's
+    // spaces/caret, the original debounce and the existing request deadline.
+    if (metadataKey.current === requestKey && metadataRequest.current && !metadataRequest.current.signal.aborted) return;
     cancelMetadata();
     const sequence = ++requestSequence.current;
     const controller = new AbortController();
     metadataRequest.current = controller;
-    if (!focused || composing || value.trim().length < 2) return cancelMetadata;
+    metadataKey.current = requestKey;
     metadataDelay.current = setTimeout(async () => {
       metadataDelay.current = null;
       // Leave network time for the API's bounded 3.5s fallback response.
       metadataDeadline.current = setTimeout(() => controller.abort(), 4500);
       try {
-        const params = new URLSearchParams({ q: value.trim().slice(0, 80) });
+        const params = new URLSearchParams({ q: metadataQuery });
         if (props.category) params.set("category", props.category);
         if (props.location) params.set("location", props.location);
         const response = await fetch(`/api/explore/suggestions?${params}`, { signal: controller.signal, cache: "no-store" });
@@ -116,11 +126,15 @@ function SearchInputSession(props: Props) {
           if (metadataDeadline.current) clearTimeout(metadataDeadline.current);
           metadataDeadline.current = null;
           metadataRequest.current = null;
+          metadataKey.current = null;
         }
       }
     }, 280);
-    return cancelMetadata;
-  }, [value, focused, composing, props.category, props.location, requestKey, cancelMetadata]);
+    // Per-edit cleanup would abort the equivalent request before this effect
+    // can reuse it. Explicit actions and the separate unmount cleanup cancel.
+    // Raw value remains a dependency so a new edit can retry after completion,
+    // error, timeout or Escape; this introduces no completed-result cache.
+  }, [value, metadataQuery, focused, composing, props.category, props.location, requestKey, cancelMetadata]);
 
   function choose(option: ExploreSearchSuggestion) {
     liveSearch.cancel();
@@ -175,6 +189,7 @@ function SearchInputSession(props: Props) {
         className={`flex w-full flex-col rounded-xl px-3 py-2 text-left text-sm transition hover:bg-orange-50 ${active === index ? "bg-orange-50" : ""}`}>
         <span className="font-semibold text-text-primary">{option.label}</span>
         {option.detail ? <span className="text-xs text-text-secondary"><WorkspaceText text={option.detail} /></span> : null}
+        {option.scope === "B" && option.scopeLabel ? <span data-testid="explore-suggestion-scope" className="text-xs text-text-muted"><WorkspaceText text={option.scopeLabel} /></span> : null}
       </button>)}
     </div> : null}
   </div>;

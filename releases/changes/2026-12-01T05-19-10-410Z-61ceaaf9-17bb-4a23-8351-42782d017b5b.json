@@ -1,0 +1,29 @@
+{
+  "files": [
+    "lib/public-booking.ts",
+    "tests/public-booking-entry.test.mjs"
+  ],
+  "status": "needs-integration",
+  "channels": [
+    "web"
+  ],
+  "kind": "change",
+  "summary": "Remove automatic service selection from generic booking entry",
+  "validation": [
+    {
+      "name": "Booking entry runtime regression tests (TypeScript reused from addon-two-groups worktree)",
+      "evidence": "6/6 tests passed; generic entry empty, explicit service and exact-time links preserved",
+      "result": "passed"
+    }
+  ],
+  "dependencies": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\booking-empty-selection-20261130\\artifacts\\booking-empty-selection/frozen"
+  },
+  "changeId": "booking-empty-selection-20261130",
+  "id": "61ceaaf9-17bb-4a23-8351-42782d017b5b",
+  "recordedAt": "2026-12-01T05:19:10.410Z",
+  "worktree": "C:\\Reylumi-worktrees\\booking-empty-selection-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

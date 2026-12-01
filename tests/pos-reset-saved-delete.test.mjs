@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { build } from 'esbuild';
+import { PGlite } from '@electric-sql/pglite';
+const id = n => `00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
+const bundle = await build({entryPoints:['lib/pos-shared-line-ids.ts'],bundle:true,write:false,format:'esm'});
+const {sharedPosLines} = await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
+test('legacy local IDs become stable UUIDs across retries without changing services or amounts',()=>{
+ const rows=[{id:'local-'+id(1),serviceId:id(2),staffId:id(3),amount:'40'},{id:id(4),amount:'10'}];
+ const result=sharedPosLines(rows);
+ assert.equal(result[0].id,id(1)); assert.equal(result[1].id,id(4));
+ assert.deepEqual(result,sharedPosLines(rows)); assert.deepEqual(sharedPosLines(result),result);
+ assert.equal(rows[0].id,'local-'+id(1)); assert.equal(result[0].amount,'40');
+ assert.equal(result[0].staffId,id(3)); assert.equal(result[0].serviceId,id(2));
+ assert.throws(()=>sharedPosLines([{id:'local-broken'}]),/Invalid/);
+ assert.throws(()=>sharedPosLines([{id:id(1)},{id:'local-'+id(1)}]),/duplicate/);
+});
+test('shared cancellation guards authorization, salon, revision and receipts; retains service history',async()=>{
+ const db=new PGlite();
+ try {
+ await db.exec(`create role anon; create role authenticated;
+ create table service_relay_tickets(visit_id uuid primary key,salon_id uuid,revision int,status text,pos_ticket_id uuid);
+ create table customer_visits(id uuid primary key,salon_id uuid,status text,ticket_id uuid,cancelled_at timestamptz,cancelled_reason text);
+ create table service_relay_offers(id uuid primary key,visit_id uuid,status text);
+ create table service_relay_lines(id uuid primary key,offer_id uuid,amount numeric);
+ create function user_has_salon_permission(uuid,text[]) returns boolean language sql as $$select coalesce(current_setting('test.owner',true),'false')='true'$$;
+ create function pos_portable_access_salon_id(uuid,text) returns uuid language sql as $$select case when $2='valid' then $1 else null end$$;
+ create function pos_portable_access_has_capability(uuid,text,text) returns boolean language sql as $$select $2='valid'$$;`);
+ await db.exec(readFileSync('supabase/migrations/20261130220000_pos_held_ticket_cancel.sql','utf8'));
+ await db.query(`insert into service_relay_tickets values($1,$2,3,'in_service',null)`,[id(1),id(2)]);
+ await db.query(`insert into customer_visits values($1,$2,'in_service',null,null,null)`,[id(1),id(2)]);
+ await db.query(`insert into service_relay_offers values($1,$2,'working')`,[id(3),id(1)]);
+ await db.query(`insert into service_relay_lines values($1,$2,40)`,[id(4),id(3)]);
+ const cancel=(salon=id(2),revision=3,key=null,signature=null)=>db.query('select phone_checkin_cancel_pos_ticket($1,$2,$3,$4,$5)',[salon,id(1),revision,key,signature]);
+ await assert.rejects(cancel(),/Not authorized/);
+ await assert.rejects(cancel(id(9),3,id(9),'valid'),/unavailable in this salon/);
+ await assert.rejects(cancel(id(2),2,id(2),'valid'),/Ticket changed/);
+ await db.query(`update customer_visits set ticket_id=$1`,[id(8)]);
+ await assert.rejects(cancel(id(2),3,id(2),'valid'),/has a receipt/);
+ await db.exec('update customer_visits set ticket_id=null');
+ await cancel(id(2),3,id(2),'valid');
+ assert.equal((await db.query('select status from customer_visits')).rows[0].status,'cancelled');
+ assert.equal((await db.query('select status from service_relay_tickets')).rows[0].status,'cancelled');
+ assert.equal((await db.query('select status from service_relay_offers')).rows[0].status,'expired');
+ assert.equal(Number((await db.query('select amount from service_relay_lines')).rows[0].amount),40);
+ await cancel(id(2),3,id(2),'valid');
+ await db.exec(`set test.owner='true'; update service_relay_tickets set status='checkout',revision=5; update customer_visits set status='checkout'`);
+ await cancel(id(2),5);
+ assert.equal((await db.query('select revision from service_relay_tickets')).rows[0].revision,6);
+ } finally {await db.close();}
+});

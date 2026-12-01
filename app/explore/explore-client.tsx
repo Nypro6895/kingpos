@@ -44,7 +44,7 @@ import { ExploreIntroHeadline, ExploreSalonPreview } from "@/app/explore/explore
 import { exploreAlternatingShortcuts, exploreShortcutDiscovery } from "@/lib/explore-entry-presentation";
 import { consumeExploreDocumentReload, EXPLORE_HOME_RESET_EVENT, exploreHomeUrl } from "@/lib/explore-entry-navigation";
 import { ExploreSearchToolbar } from "@/app/explore/explore-search-toolbar";
-import { exploreSearchOnwardLink, groupExploreSearchRecommendations, isExplorePrimarySearchResult } from "@/lib/explore-search-recommendations";
+import { exploreSearchOnwardLink, exploreSearchReferenceDescription, exploreSearchResultHeading, groupExploreSearchRecommendations, isExplorePrimarySearchResult } from "@/lib/explore-search-recommendations";
 import { buildExploreCommittedSearchContext, type ExploreCommittedGpsContext } from "@/lib/explore-search-context";
 import type { ExploreSearchSuggestion } from "@/lib/explore-search-suggestions";
 import { fetchExploreSearchPage } from "@/lib/explore-search-client";
@@ -1405,21 +1405,6 @@ function quotedQuery(query: string) {
   return trimmedQuery ? `"${trimmedQuery}"` : "";
 }
 
-function resultSummary(input: {
-  bestCount: number;
-  category: string;
-  hasAnyResults: boolean;
-  hasPrimaryResults: boolean;
-  location: string;
-  nearbyCount: number;
-  query: string;
-  recommendedCount: number;
-}) {
-  const location = input.location.trim();
-  if (!input.hasPrimaryResults) return "No results found";
-  return input.query.trim() ? "Results for " + quotedQuery(input.query) + (location ? " in " + location : "") : location ? "Salons in " + location : "Recommended salons on Reylumi";
-}
-
 type SearchRankKind = "area" | "best" | "recommended";
 
 function searchRankBadge(kind: SearchRankKind, index: number) {
@@ -1531,7 +1516,8 @@ function SearchRecommendationSections({ results, location, renderCards }: {
   renderCards?: (results: ExploreSearchResult[]) => ReactNode;
 }) {
   return groupExploreSearchRecommendations(results, location).map((group, index) => (
-    <ExploreSearchRecommendations key={`${group.key}:${index}`} title={group.title}>
+    <ExploreSearchRecommendations key={`${group.key}:${index}`} title={group.title}
+      description={exploreSearchReferenceDescription(group.results, location)}>
       {renderCards ? renderCards(group.results) : <ResultSection hideHeading rankKind="recommended" results={group.results} title={group.title} />}
     </ExploreSearchRecommendations>
   ));
@@ -3152,15 +3138,12 @@ export function ExploreClient({
   const searchUnavailable = !isSearching && Boolean(activeSearchFailure || activeResponse.error || activeResponse.errorKind || activeResponse.lookupFailed);
   const requiresGps = !isSearching && !searchUnavailable && Boolean(activeResponse.requiresGps);
   const searchErrorKind = activeSearchFailure?.kind ?? activeResponse.errorKind;
-  const summaryText = searchUnavailable ? "Search is temporarily unavailable" : requiresGps ? "Choose a location to find salons near you" : !hasAnyResults && (isSearching || activeResponse.hasMore) ? "Loading results…" : resultSummary({
-    bestCount: activeSections.bestMatches.length,
-    category: committedSearch.category,
+  const summaryText = searchUnavailable ? "Search is temporarily unavailable" : requiresGps ? "Choose a location to find salons near you" : exploreSearchResultHeading({
     hasAnyResults,
     hasPrimaryResults,
     location: formatDisplayLocation(committedSearch.location),
-    nearbyCount: activeSections.nearby.length,
     query: activeResponse.query,
-    recommendedCount: activeSections.recommended.length,
+    page: activeResponse.page, hasMore: activeResponse.hasMore, nextCursor: activeResponse.nextCursor, pending: isSearching,
   });
 
   useEffect(() => {

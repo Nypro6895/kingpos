@@ -16,6 +16,7 @@ type BookingDepositPanelProps = {
   bankCheckout?: boolean;
   monthlyPrice?: string;
   settingsOnly?: boolean;
+  membershipActive?: boolean;
 };
 export function BookingDepositPanel(props: BookingDepositPanelProps) {
   return (
@@ -32,6 +33,7 @@ function BookingDepositPanelState({
   bankCheckout = false,
   monthlyPrice = "$5.90 / month",
   settingsOnly = false,
+  membershipActive = false,
 }: BookingDepositPanelProps) {
   const {
     bookingDepositBillingAction,
@@ -123,7 +125,7 @@ function BookingDepositPanelState({
       <header>
         <div>
           <h3>Booking Deposit</h3>
-          {!settingsOnly && <p>By Reylumi · {monthlyPrice} per salon</p>}
+          {!settingsOnly && <p>{membershipActive ? "Activated · Included with your membership" : `By Reylumi · ${monthlyPrice} per salon`}</p>}
         </div>
         <span className={styles.badge}>
           {state.testMode
@@ -146,7 +148,7 @@ function BookingDepositPanelState({
           appointments; their payment records are clearly marked as tests.
         </p>
       ) : null}
-      {!settingsOnly && (
+      {!settingsOnly && !membershipActive && (
         <button
           className={styles.install}
           disabled={busy || loading}

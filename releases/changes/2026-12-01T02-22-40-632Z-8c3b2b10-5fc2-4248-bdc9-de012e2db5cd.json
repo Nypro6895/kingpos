@@ -1,0 +1,62 @@
+{
+  "kind": "change",
+  "changeId": "pos-reset-saved-delete-20261130",
+  "status": "needs-integration",
+  "summary": "Owner queued for next combined deployment: POS legacy local UUID repair, durable Reset, and confirmed shared Saved tickets cancellation. Integrate commit 77d8f40; apply migration before UI publication and verify signed-in POS Reset. Do not deploy separately.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/pos/portable/page.tsx",
+    "app/pos/portable/actions.ts",
+    "app/pos/pos-desk-client.tsx",
+    "app/service-relay/actions.ts",
+    "app/service-relay/desk-relay.tsx",
+    "lib/pos-shared-line-ids.ts",
+    "supabase/migrations/20261130220000_pos_held_ticket_cancel.sql",
+    "tests/pos-reset-saved-delete.test.mjs",
+    "tests/pos-saved-delete-ui.test.mjs"
+  ],
+  "source": {
+    "commit": "77d8f40456fde71999ed0d668bb97a66a82ffbc3"
+  },
+  "validation": [
+    {
+      "name": "TypeScript project check",
+      "result": "passed",
+      "evidence": "artifacts/pos-reset-saved-delete/typecheck.txt"
+    },
+    {
+      "name": "Scoped ESLint",
+      "result": "passed",
+      "evidence": "artifacts/pos-reset-saved-delete/lint.txt"
+    },
+    {
+      "name": "3 local regression tests (PGlite and Chrome)",
+      "result": "passed",
+      "evidence": "artifacts/pos-reset-saved-delete/tests.txt"
+    },
+    {
+      "name": "Signed-in POS reset and assembled release migration",
+      "result": "pending"
+    }
+  ],
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "releaseIntent": {
+    "mode": "next-combined-deployment",
+    "requestedBy": "owner in this chat",
+    "deploySeparately": false,
+    "sourceCommit": "77d8f40456fde71999ed0d668bb97a66a82ffbc3",
+    "handoffCommit": "5e79de9",
+    "requirements": [
+      "Rebase/integrate against captured production source",
+      "Validate and apply 20261130220000_pos_held_ticket_cancel.sql before publishing Delete UI",
+      "Verify signed-in POS Reset and shared ticket cancellation",
+      "Run assembled release checks"
+    ]
+  },
+  "id": "8c3b2b10-5fc2-4248-bdc9-de012e2db5cd",
+  "recordedAt": "2026-12-01T02:22:40.632Z",
+  "worktree": "C:\\Reylumi-worktrees\\pos-reset-saved-delete-20261130"
+}

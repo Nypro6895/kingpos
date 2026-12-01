@@ -1,4 +1,5 @@
 "use server";
+import { withCustomerCatalogAddOns } from '@/lib/pos-service-catalog-server';
 import type { CustomerIdentityChoice } from "@/types/customer-identity";
 
 import { randomUUID } from "crypto";
@@ -1189,7 +1190,7 @@ export async function getCustomerDisplayServiceCatalog(
       throw new Error(error.message);
     }
 
-    return normalizeRequestedServices(data);
+    return await withCustomerCatalogAddOns(normalizeRequestedServices(data));
   } catch (error) {
     console.error("Unable to load customer display service catalog", {
       error: error instanceof Error ? error.message : error,

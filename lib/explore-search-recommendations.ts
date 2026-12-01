@@ -10,6 +10,57 @@ export function groupExploreSearchRecommendations(results: ExploreSearchResult[]
   return results.length ? [{ key: `suggestions:${selectedArea.trim()}`, title: "Suggestions", results }] : [];
 }
 
+const FEEDBACK_STATE_CODES = new Set("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" "));
+function feedbackState(value: string | null | undefined) {
+  const code = value?.trim().toUpperCase() ?? "";
+  return FEEDBACK_STATE_CODES.has(code) ? code : null;
+}
+function feedbackArea(value: string) {
+  const area = value.trim();
+  return /^\d{5}(?:-\d{4})?$/.test(area) ? `ZIP ${area}` : area;
+}
+
+/** Loaded references are useful results, but do not prove an entire search has no matches. */
+export function exploreSearchResultHeading(input: {
+  query: string; location: string; hasPrimaryResults: boolean; hasAnyResults: boolean;
+  page: number; hasMore?: boolean; nextCursor?: Record<string, unknown> | null; pending: boolean;
+}) {
+  const query = input.query.trim(), area = input.location.trim();
+  if (input.hasPrimaryResults) return query ? `Results for "${query}"${area ? ` in ${area}` : ""}`
+    : area ? `Salons in ${area}` : "Recommended salons on Reylumi";
+  if (input.pending) return "Loading results…";
+  const exhausted = input.page === 1 && input.hasMore === false && !input.nextCursor;
+  if (!exhausted) return input.hasAnyResults ? query ? `Suggestions for "${query}"` : "Suggestions to explore" : "Loading results…";
+  if (!input.hasAnyResults) return "No results found";
+  return area ? `No matching salons in ${feedbackArea(area)}` : "No matching salons found";
+}
+
+/** Describe existing server scope evidence without regrouping or changing salon order. */
+export function exploreSearchReferenceDescription(results: ExploreSearchResult[], selectedArea = "") {
+  const area = selectedArea.trim();
+  if (!results.length || !area) return undefined;
+  const local = (row: ExploreSearchResult) => row.searchScope === "A" || row.searchScope === "exact";
+  const broader = results.filter(row => row.searchScope === "B");
+  const onlyLocal = results.every(local);
+  const postal = /^\d{5}(?:-\d{4})?$/.test(area);
+  const selectedState = feedbackState(area) ?? feedbackState(area.match(/[,\s]+([A-Za-z]{2})$/)?.[1]);
+  const displayArea = postal || selectedState ? feedbackArea(area) : "your selected area";
+  if (onlyLocal) return `Other salons in ${displayArea}.`;
+  const state = broader.length ? feedbackState(broader[0].state) : null;
+  // ZIP digits never supply a state. Named-state copy requires each B row's
+  // state and the server's broader-area label to agree with the chosen context.
+  const stateProven = state && (postal || selectedState === state)
+    && broader.every(row => feedbackState(row.state) === state
+      && (feedbackState(row.recommendationAreaLabel) === state || feedbackState(row.scopeLabel) === state))
+    && results.every(row => local(row) || row.searchScope === "B");
+  if (stateProven) return results.every(row => row.searchScope === "B")
+    ? `Other salons in ${state}, outside ${displayArea}.`
+    : `Other salons in ${displayArea} and elsewhere in ${state}.`;
+  if (results.every(row => row.searchScope === "B" || row.searchScope === "C")) return "Other salons outside your selected area.";
+  if (results.some(local) && results.some(row => row.searchScope === "B" || row.searchScope === "C")) return "Other salons in and outside your selected area.";
+  return "Other salons to explore.";
+}
+
 /** A fresh category browse keeps the selected area without carrying a failed keyword. */
 export function exploreSearchOnwardLink(response: Pick<ExploreSearchResponse, "category" | "location" | "recommendationCategory">) {
   const category = response.category.trim() || response.recommendationCategory?.trim() || "";

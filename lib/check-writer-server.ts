@@ -3,7 +3,7 @@ import {
   assertCheckWriterPrintingAvailable,
   CHECK_WRITER_PRINTING_AVAILABLE,
 } from "./check-writer-availability";
-import { membershipPluginActive, reylumiMembershipRuntime } from "@/lib/reylumi-membership-runtime";
+import { membershipPluginAccess, reylumiMembershipRuntime } from "@/lib/reylumi-membership-runtime";
 import { getContextBusinessDate } from "@/lib/salon-business-clock";
 import "server-only";
 import { createHash } from "node:crypto";
@@ -209,7 +209,7 @@ export async function checkWriterState(
     settings: publicSettings,
     salonIssuer: salon.name,
     salonAddress: address,
-    active: checkWriterAccessActive(subscription.data, ctx.user.id) || CHECK_WRITER_PRINTING_AVAILABLE && membershipPluginActive(membership, "print-check"),
+    active: membershipPluginAccess(membership, "print-check", checkWriterAccessActive(subscription.data, ctx.user.id)) && (checkWriterAccessActive(subscription.data, ctx.user.id) || CHECK_WRITER_PRINTING_AVAILABLE),
     subscribed: Boolean(subscription.data?.stripe_subscription),
     runs: runOptions,
     selectedRun,

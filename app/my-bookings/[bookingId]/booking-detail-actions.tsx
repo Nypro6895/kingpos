@@ -1,5 +1,7 @@
 "use client";
 import { useEffectEvent } from "react";
+import { useOverlayViewport } from "@/components/use-overlay-viewport";
+import customer from "@/components/booking-ui/customer-booking.module.css";
 import { useTransientOverlay } from "@/components/overlay-dismissal";
 import { BookingDepositReceipt } from "@/components/booking-deposit-receipt";
 
@@ -164,6 +166,8 @@ function ModalShell({
   titleId,
 }: ModalShellProps) {
   const modalRef = useRef<HTMLDivElement | null>(null);
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  useOverlayViewport(frameRef, open, "frame", 0);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const closeFromEffect = useEffectEvent(() => onClose());
@@ -185,10 +189,10 @@ function ModalShell({
       "select:not([disabled])",
       "[tabindex]:not([tabindex='-1'])",
     ].join(",");
-    const focusable = Array.from(
+    const getFocusable = () => Array.from(
       modalRef.current?.querySelectorAll<HTMLElement>(focusableSelector) ?? [],
-    );
-    focusable[0]?.focus();
+    ).filter(element => element.getClientRects().length > 0);
+    getFocusable()[0]?.focus();
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -197,6 +201,8 @@ function ModalShell({
         return;
       }
 
+      // Availability and submit buttons can arrive or become enabled after opening.
+      const focusable = getFocusable();
       if (event.key !== "Tab" || focusable.length === 0) {
         return;
       }
@@ -228,7 +234,8 @@ function ModalShell({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#211c24]/45 px-3 py-4 sm:items-center"
+      ref={frameRef}
+      className={classNames(customer.surface, "fixed inset-0 z-50 flex items-end justify-center bg-[#211c24]/45 px-3 py-4 sm:items-center")}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -239,7 +246,7 @@ function ModalShell({
         aria-describedby={descriptionId}
         aria-labelledby={titleId}
         aria-modal="true"
-        className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-[0_26px_70px_rgba(33,28,36,0.22)] outline-none"
+        className={classNames(customer.modalPanel, "max-h-full w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-lg outline-none")}
         ref={modalRef}
         role="dialog"
       >
@@ -259,7 +266,7 @@ function EmptySlotState({
   const links = contactLinks(booking);
 
   return (
-    <div className="rounded-xl bg-[#fff0e8] p-4 text-sm text-[#f26f3d]">
+    <div className="rounded-xl bg-[#eef7f5] p-4 text-sm text-[#087f7c]">
       <p className="font-extrabold">{message}</p>
       {links.length > 0 ? (
         <div className="mt-3 flex flex-wrap gap-2">
@@ -395,8 +402,8 @@ function RescheduleModal({
           </button>
         </div>
 
-        <div className="rounded-xl border border-[#f0e6df] p-4">
-          <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-[#e85f2b]">
+        <div className="rounded-xl border border-[#e3e9e5] p-4">
+          <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-[#08736c]">
             Current appointment
           </p>
           <p className="mt-2 font-extrabold text-[#211c24]">
@@ -445,8 +452,8 @@ function RescheduleModal({
                   className={classNames(
                     "min-h-11 rounded-xl border px-3 text-sm font-extrabold transition",
                     selectedStartAt === slot.startAt
-                      ? "border-[#f26f3d] bg-[#f26f3d] text-white"
-                      : "border-[#ffd6c4] bg-white text-[#211c24] hover:border-[#e85f2b]",
+                      ? "border-[#087f7c] bg-[#087f7c] text-white"
+                      : "border-[#d7e3de] bg-white text-[#211c24] hover:border-[#08736c]",
                   )}
                   data-slot-start={slot.startAt}
                   key={slot.startAt}
@@ -461,8 +468,8 @@ function RescheduleModal({
         ) : null}
 
         {selectedSlot ? (
-          <div className="rounded-xl bg-[#fff0e8] p-4 text-sm">
-            <p className="font-extrabold text-[#f26f3d]">New appointment</p>
+          <div className="rounded-xl bg-[#eef7f5] p-4 text-sm">
+            <p className="font-extrabold text-[#087f7c]">New appointment</p>
             <p className="mt-1 text-[#211c24]">
               {formatDate(selectedSlot.startAt, timezone)},{" "}
               {formatTimeRange(selectedSlot.startAt, selectedSlot.endAt, timezone)}
@@ -563,7 +570,7 @@ function CancelModal({
           </button>
         </div>
 
-        <div className="rounded-xl border border-[#f0e6df] p-4">
+        <div className="rounded-xl border border-[#e3e9e5] p-4">
           <p className="font-extrabold text-[#211c24]">
             {formatDate(booking.start_at, timezone)}
           </p>
@@ -575,7 +582,7 @@ function CancelModal({
         <label className="grid gap-2">
           <span className="text-sm font-extrabold text-[#211c24]">Reason optional</span>
           <textarea
-            className="min-h-24 rounded-xl border border-[#f0e6df] px-3 py-2 text-sm text-[#211c24] outline-none focus:border-[#e85f2b] focus:ring-4 focus:ring-[#f26f3d]/10"
+            className="min-h-24 rounded-xl border border-[#e3e9e5] px-3 py-2 text-sm text-[#211c24] outline-none focus:border-[#08736c] focus:ring-4 focus:ring-[#087f7c]/10"
             onChange={(event) => setReason(event.target.value)}
             value={reason}
           />
@@ -628,9 +635,9 @@ export function BookingDetailActions({
 
   return (
     <>
-      <aside className={embedded ? "" : "lg:sticky lg:top-6"}>
+      <aside className={classNames(customer.surface, embedded ? "" : "lg:sticky lg:top-6")}>
         {!embedded ? <BookingDepositReceipt booking={booking} /> : null}
-        <div className={embedded ? "" : "rounded-2xl border border-[#f0e6df] bg-white p-4 shadow-[0_1px_0_rgba(33,28,36,0.03)]"}>
+        <div className={embedded ? "" : "rounded-2xl border border-[#e3e9e5] bg-white p-4 shadow-[0_1px_0_rgba(33,28,36,0.03)]"}>
           {!embedded ? <div className="flex items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-extrabold text-[#211c24]">
@@ -645,7 +652,7 @@ export function BookingDetailActions({
           <div className={embedded ? "grid grid-cols-2 gap-2" : "mt-4 grid gap-2"}>
             {upcoming ? (
               <button
-                className={embedded ? "inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-brand-orange px-3 text-sm font-semibold text-white hover:bg-brand-orange-hover" : classNames(styles.primaryButton, "w-full px-4")}
+                className={embedded ? "inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-[#087f7c] px-3 text-sm font-semibold text-white hover:bg-[#066c69]" : classNames(styles.primaryButton, "w-full px-4")}
                 onClick={() => setRescheduleOpen(true)}
                 type="button"
               >
@@ -655,7 +662,7 @@ export function BookingDetailActions({
 
             {canBookAgain ? (
               <Link prefetch={false}
-                className={embedded ? "inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-brand-orange px-3 text-sm font-semibold text-white hover:bg-brand-orange-hover" : classNames(styles.primaryButton, "w-full px-4")}
+                className={embedded ? "inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-[#087f7c] px-3 text-sm font-semibold text-white hover:bg-[#066c69]" : classNames(styles.primaryButton, "w-full px-4")}
                 href={`/book/${booking.salon_id}`}
               >
                 {embedded ? "Rebook" : "Book again"}
@@ -674,10 +681,10 @@ export function BookingDetailActions({
             ) : null}
 
             {contactOpen ? (
-              <div className="grid gap-2 rounded-xl bg-[#fff0e8] p-2">
+              <div className="grid gap-2 rounded-xl bg-[#eef7f5] p-2">
                 {contactOptions.map((link) => (
                   <a
-                    className="rounded-lg px-3 py-2 text-sm font-extrabold text-[#f26f3d] hover:bg-white"
+                    className="rounded-lg px-3 py-2 text-sm font-extrabold text-[#087f7c] hover:bg-white"
                     href={link.href}
                     key={link.label}
                     rel={link.target ? "noreferrer" : undefined}
@@ -701,7 +708,7 @@ export function BookingDetailActions({
             {upcoming ? (
               <button
                 aria-label="Cancel appointment"
-                className={embedded ? "min-h-10 rounded-lg border border-brand-orange px-3 text-sm font-semibold text-brand-orange hover:bg-brand-orange-soft" : "mt-1 min-h-10 rounded-xl px-4 text-sm font-extrabold text-red-700 transition hover:bg-red-50"}
+                className={embedded ? "min-h-10 rounded-lg border border-[#cddfd9] px-3 text-sm font-semibold text-[#087f7c] hover:bg-[#eef7f5]" : "mt-1 min-h-10 rounded-xl px-4 text-sm font-extrabold text-red-700 transition hover:bg-red-50"}
                 onClick={() => setCancelOpen(true)}
                 type="button"
               >

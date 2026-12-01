@@ -13,7 +13,7 @@ export function BookSmsPanel({initial=EMPTY_BOOKSMS,plannedLimit=0}:{initial?:Bo
  <p className="mb-4 text-sm text-zinc-500">Booking confirmations and appointment reminders use this plugin’s sender. Reylumi account verification uses the system configuration.</p>
  <form key={`${state.installed}:${state.enabled}`} action={form=>start(async()=>{const result=await saveBookSms(form);if(result.state)setState(result.state);setMessage(result.error??result.message??'');})} className="grid gap-4">
  <fieldset disabled={pending || !state.active} className="grid gap-4 disabled:opacity-60">
- <label className="flex gap-3"><input type="checkbox" name="installed" defaultChecked={state.installed}/>Activate BookSMS for this salon</label>
+ {state.membershipActive ? <><input type="hidden" name="installed" value="on"/><p>Activated automatically with your membership.</p></> : <label className="flex gap-3"><input type="checkbox" name="installed" defaultChecked={state.installed}/>Activate BookSMS for this salon</label>}
  <label className="flex gap-3"><input type="checkbox" name="enabled" defaultChecked={state.enabled}/>Enable booking SMS delivery</label>
  <label className="flex gap-3"><input type="checkbox" name="confirmation" defaultChecked={state.confirmation}/>Booking confirmations and updates</label>
  <label className="flex gap-3"><input type="checkbox" name="reminders" defaultChecked={state.reminders}/>Appointment reminders within 24 hours</label>

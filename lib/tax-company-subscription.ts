@@ -1,5 +1,5 @@
 import { marketAccessActive, marketPaidActive } from "@/lib/market-access";
-import { membershipPluginActive, reylumiMembershipRuntime } from "@/lib/reylumi-membership-runtime";
+import { membershipPluginAccess, reylumiMembershipRuntime } from "@/lib/reylumi-membership-runtime";
 import { taxPaymentReturnPath } from "@/lib/tax-flow";
 import "server-only";
 import { randomUUID } from "node:crypto";
@@ -33,7 +33,7 @@ export async function taxCompanySubscription(
     throw new Error("Tax Company requires the latest database update.");
   const membership = await reylumiMembershipRuntime(salonId);
   return {
-    active: marketAccessActive(data) || membershipPluginActive(membership, "tax-company"),
+    active: membershipPluginAccess(membership, "tax-company", marketAccessActive(data)),
     paid: marketPaidActive(data),
     subscribed: Boolean(data?.stripe_subscription),
   };

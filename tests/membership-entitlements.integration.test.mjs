@@ -309,3 +309,86 @@ test('consumption binds resource, units and salon to its reference; anchored all
   assert.equal(await rpc('reylumi_membership_consume',[otherSalon,'sms',1,'local:rollover-exhausted']),false);
  }finally{await db.close();}
 });
+
+test('admin membership automatically activates plugins and removal revokes activation', {timeout:120000}, async t=>{
+ const {db,rpc,command,grant,term}=await fixture();
+ try {
+  const phone=read('20261009150032_service_relay_phone_checkin.sql');
+  await db.exec(phone.slice(0,phone.indexOf('create function public.service_relay_entry'))+'commit;');
+  await db.exec(functionSql('20261009150032_service_relay_phone_checkin.sql','service_relay_entry'));
+  await db.exec("alter table salon_market_plugins drop constraint salon_market_plugins_plugin_id_check;alter table salon_market_plugins add constraint salon_market_plugins_plugin_id_check check(plugin_id in ('service-relay','campaigns','payroll-data-download'))");
+  await db.exec(read('20261130231000_membership_automatic_activation.sql'));
+  await t.test('backfill supplies activation without trials, billing, messages or payment requirements',async()=>{
+   const runtime=await rpc('reylumi_membership_runtime',[salon]);
+   assert.equal(runtime.managed,true);assert.equal(runtime.active,true);
+   assert.equal(runtime.plugins.length,10);
+   await db.exec("update market_billing_catalog set fulfillment_ready=false where plugin_id='print-check'");
+   assert.equal(await rpc('reylumi_membership_plugin_active',[salon,'print-check']),true,'membership activation is independent of separate paid sales readiness');
+   assert.equal(await rpc('staff_scan_available',[salon]),true);
+   const customer=randomUUID(),visit=randomUUID();
+   await db.query("insert into customers values($1,$2,'Local customer','+15555550101')",[customer,salon]);
+   await db.query("insert into customer_visits(id,salon_id,customer_id,status,origin_metadata,checked_in_at) values($1,$2,$3,'waiting','{\"token\":\"paired-auto\"}',now())",[visit,salon,customer]);
+   await db.query("insert into pos_live_drafts values($1,$2,'paired-auto','draft')",[randomUUID(),salon]);
+   assert.ok(await rpc('service_relay_entry',['paired-auto']),'real Phone Checkin token works without Market install');
+   assert.equal(await rpc('service_relay_entry',['unknown-pairing']),null);
+   await rpc('issue_checkin_receipt',['paired-auto',visit]);
+   assert.equal((await rpc('resolve_checkin_receipt',[salon,visit])).id,visit);
+   await rpc('booking_policy_save',[salon,'Automatic membership rules',true]);
+   assert.equal(await rpc('public_booking_policy',[salon]),'Automatic membership rules');
+   assert.equal(await rpc('campaign_plugin_installed',[salon]),true);
+   const installed=(await db.query('select plugin_id from reylumi_effective_market_plugins where salon_id=$1 order by plugin_id',[salon])).rows.map(x=>x.plugin_id);
+   assert.deepEqual(installed,['campaigns','payroll-data-download','service-relay']);
+   const vi=await rpc('vietnamese_plugin_state',[salon]);assert.equal(vi.installed,true);assert.equal(vi.active,true);
+   assert.ok(Date.parse(vi.trial_ends_at)<=Date.now(),'no automatic trial');
+   const sms=await rpc('booksms_owner_state',[salon]);assert.equal(sms.installed,true);assert.equal(sms.active,true);
+   assert.equal(await rpc('booksms_has_access',[salon]),false,'no SMS without provider and opt-in');
+   assert.equal(await rpc('public_booking_deposit',[salon]),null,'no automatic payment requirement');
+   const wallet=(await db.query('select available_credits,auto_topup_enabled,stripe_payment_method from campaign_wallets where salon_id=$1',[salon])).rows[0];
+   assert.deepEqual(wallet,{available_credits:0,auto_topup_enabled:false,stripe_payment_method:null});
+  });
+  await t.test('new grants provision all neutral configuration in the same transaction',async()=>{
+   await grant({salon_id:otherSalon});
+   assert.equal((await rpc('reylumi_membership_runtime',[otherSalon])).managed,true);
+   assert.equal(await rpc('campaign_plugin_installed',[otherSalon]),true);
+   assert.equal((await db.query('select count(*)::int n from vietnamese_plugin_subscriptions where salon_id=$1',[otherSalon])).rows[0].n,1);
+  });
+  await t.test('cancellation revokes backend activation even with old manual installs, paid time and trials',async()=>{
+   await db.exec(`insert into salon_market_plugins(salon_id,plugin_id) values('${salon}','service-relay') on conflict do nothing;
+    update booksms_subscriptions set installed=true,paid_until=now()+interval '1 month' where salon_id='${salon}';
+    update vietnamese_plugin_subscriptions set installed=true,paid_until=now()+interval '1 month' where salon_id='${salon}';
+    update checkin_receipt_subscriptions set paid_until=now()+interval '1 month' where salon_id='${salon}';`);
+   await command({action:'cancel',membership_id:term});
+   const runtime=await rpc('reylumi_membership_runtime',[salon]);assert.equal(runtime.active,false);assert.equal(runtime.managed,true);
+   assert.equal(await rpc('staff_scan_available',[salon]),false);
+   assert.equal(await rpc('service_relay_entry',['paired-auto']),null,'real Phone Checkin token is inactive after removal');
+   assert.equal(await rpc('public_booking_policy',[salon]),null);
+   await assert.rejects(rpc('check_writer_assert',[salon,owner,true]),/Activate Check Writer/);
+   const visit=(await db.query('select id from customer_visits where salon_id=$1',[salon])).rows[0].id;
+   assert.equal(await rpc('resolve_checkin_receipt',[salon,visit]),null);
+   assert.equal(await rpc('campaign_plugin_installed',[salon]),false);
+   assert.equal((await rpc('vietnamese_plugin_state',[salon])).active,false);
+   assert.equal((await rpc('vietnamese_plugin_state',[salon])).installed,false);
+   assert.equal((await rpc('booksms_owner_state',[salon])).active,false);
+   assert.equal((await rpc('booksms_owner_state',[salon])).installed,false);
+   assert.equal((await db.query('select count(*)::int n from reylumi_effective_market_plugins where salon_id=$1',[salon])).rows[0].n,0);
+   assert.ok((await db.query('select paid_until from booksms_subscriptions where salon_id=$1',[salon])).rows[0].paid_until,'billing retained');
+  });
+  await t.test('renewal, overlapping terms and expiry use current membership without reinstalling',async()=>{
+   const next=await grant();assert.equal(await rpc('campaign_plugin_installed',[salon]),true);
+   const {version_id,starts_at,ends_at}= (await db.query('select version_id,starts_at,ends_at from reylumi_membership_terms where id=$1',[next.membership_id])).rows[0];
+   const overlap={membership_id:randomUUID()};
+   await db.query("insert into reylumi_membership_terms(id,salon_id,version_id,starts_at,ends_at,source,amount_cents,reason) values($1,$2,$3,$4,$5,'gift',0,'Local overlap validation')",[overlap.membership_id,salon,version_id,starts_at,ends_at]);
+   await command({action:'cancel',membership_id:next.membership_id});
+   assert.equal(await rpc('campaign_plugin_installed',[salon]),true,'another current term still grants access');
+   await db.query("update reylumi_membership_terms set starts_at=now()-interval '2 months',ends_at=now()-interval '1 month' where id=$1",[overlap.membership_id]);
+   assert.equal(await rpc('campaign_plugin_installed',[salon]),false,'expiry needs no cleanup job');
+  });
+  await t.test('anonymous clients cannot read private activation state',async()=>{
+   await db.exec('set role anon');
+   await assert.rejects(db.query('select * from reylumi_effective_market_plugins'),/permission denied/);
+   await assert.rejects(db.query('select * from reylumi_membership_managed_salons'),/permission denied/);
+   await assert.rejects(rpc('reylumi_effective_plugin_access',[salon,'service-relay',true]),/permission denied/);
+   await db.exec('reset role');
+  });
+ } finally {await db.close();}
+});

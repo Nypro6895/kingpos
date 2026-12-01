@@ -3,6 +3,7 @@ import { classifyExploreSearchError, exploreSearchErrorMessage, runExploreSearch
 import { resolveExploreQueryRouting, type ExploreQueryRouting } from "@/lib/explore-query-routing";
 import { cleanExploreQueryText, exploreSearchContentTerms, normalizeExploreSearchFilters } from "@/lib/explore-query-intent";
 import { resolveExploreSearchMedia, type ExploreSearchMediaRow } from "@/lib/explore-search-media";
+import type { ExploreSearchPhase } from "@/lib/explore-search-metrics";
 
 import {
   getCurrentBusinessContext,
@@ -295,8 +296,12 @@ function groupResults(results: ExploreSearchResult[]) {
 
 export async function searchExploreSalons(
   input: ExploreSearchInput = {},
-  options: { signal?: AbortSignal; routing?: ExploreQueryRouting } = {},
+  options: { signal?: AbortSignal; routing?: ExploreQueryRouting; onTiming?: (phase: ExploreSearchPhase, durationMs: number) => void } = {},
 ): Promise<ExploreSearchResponse> {
+  const timingNow = () => { try { return performance.now(); } catch { return Date.now(); } };
+  const recordTiming = (phase: ExploreSearchPhase, started: number) => {
+    try { options.onTiming?.(phase, timingNow() - started); } catch { /* Optional telemetry never changes search. */ }
+  };
   let query = cleanExploreQueryText(input.query);
   let location = clean(input.location);
   let category = normalizeCategory(input.category);
@@ -350,7 +355,11 @@ export async function searchExploreSalons(
     };
     // A continuation already carries canonical filters from its frozen session.
     // Re-interpreting it could change region/category after data or GPS changes.
-    if (!routing && !input.cursor) routing = await resolveExploreQueryRouting(input, { rpc, signal: options.signal });
+    if (!routing && !input.cursor) {
+      const routingStarted = options.onTiming ? timingNow() : 0;
+      try { routing = await resolveExploreQueryRouting(input, { rpc, signal: options.signal }); }
+      finally { recordTiming("queryRouting", routingStarted); }
+    }
     if (routing) {
       query = routing.query; location = routing.location; category = routing.category;
       latitude = routing.latitude; longitude = routing.longitude; scopePolicy = routing.scopePolicy;
@@ -374,7 +383,9 @@ export async function searchExploreSalons(
         scope: { policy: "fixed", stage: "A", label: location, expanded: false } };
     }
     // Numbered links restart from the indexed cursor path; they never trigger OFFSET work.
-    const { data: rawData, error } = await runExploreSearchRpc(() => rpc("search_public_explore_session", {
+    const rpcStarted = options.onTiming ? timingNow() : 0;
+    let rpcResult: Awaited<ReturnType<RpcRunner>>;
+    try { rpcResult = await runExploreSearchRpc(() => rpc("search_public_explore_session", {
       p_category: category || null,
       p_latitude: latitude,
       p_location: location || null,
@@ -390,16 +401,11 @@ export async function searchExploreSalons(
       p_location_priority: locationPriority,
       p_filters: filters,
       p_hydrate_ids: input.hydrateIds ? [...new Set(input.hydrateIds)] : null,
-    }), options.signal);
+    }), options.signal); }
+    finally { recordTiming("searchRpc", rpcStarted); }
+    const { data: rawData, error } = rpcResult;
 
     if (error) {
-      console.warn("Explore public salon search unavailable", {
-        code: error.code,
-        details: error.details,
-        hint: error.hint,
-        message: error.message,
-      });
-
       return { ...emptyResponse({
         category,
         error: error.code === "PGRST202" || error.code === "42883" ? "Unified search is not available yet. Please try again after the search update is installed." : exploreSearchErrorMessage(classifyExploreSearchError(error)),
@@ -444,7 +450,10 @@ export async function searchExploreSalons(
 
     const salonIds = rows.map((row) => row.salon_id);
     options.signal?.throwIfAborted();
-    const [signalMap, logoPathMap, operatingStatusMap] = await Promise.all([
+    const enrichmentStarted = options.onTiming ? timingNow() : 0;
+    let enrichment: [Awaited<ReturnType<typeof getExploreDecisionSignalsBySalonId>>,
+      Awaited<ReturnType<typeof loadPublicSalonLogoPaths>>, Awaited<ReturnType<typeof getPublicSalonOperatingStatusesBySalonId>>];
+    try { enrichment = await Promise.all([
       getExploreDecisionSignalsBySalonId(rpc, salonIds),
       loadPublicSalonLogoPaths({
         rpc,
@@ -453,7 +462,9 @@ export async function searchExploreSalons(
           .map((row) => row.salon_id),
       }),
       getPublicSalonOperatingStatusesBySalonId(salonIds,rpc),
-    ]);
+    ]); }
+    finally { recordTiming("enrichment", enrichmentStarted); }
+    const [signalMap, logoPathMap, operatingStatusMap] = enrichment;
     const results = rows.map((row) =>
       ({ ...mapExploreRow(
         row,
@@ -504,10 +515,6 @@ export async function searchExploreSalons(
       totalPages: envelope?.hasMore ? page + 1 : page,
     };
   } catch (error) {
-    console.warn("Explore public salon search unavailable", {
-      message: error instanceof Error ? error.message : "Unknown error",
-    });
-
     return { ...emptyResponse({
       category,
       error: exploreSearchErrorMessage(classifyExploreSearchError(error)),

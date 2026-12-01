@@ -1,4 +1,4 @@
-import { cleanExploreQueryText, parseExploreQueryArea } from "@/lib/explore-query-intent";
+import { cleanExploreQueryText, exploreQueryAreaLabel, exploreQueryStreetAddress, parseExploreQueryArea } from "@/lib/explore-query-intent";
 
 export type ExploreSearchSuggestion = {
   id: string;
@@ -8,6 +8,8 @@ export type ExploreSearchSuggestion = {
   query: string;
   location?: string;
   category?: string;
+  scope?: "A" | "B";
+  scopeLabel?: string;
   target: "salons" | "posts" | "auto";
 };
 
@@ -26,10 +28,14 @@ const ideas = [
 
 export function normalizeExploreSuggestionRequest(input: { query?: unknown; location?: unknown; category?: unknown }) {
   const query = cleanExploreQueryText(input.query).slice(0, 80);
-  const location = cleanExploreQueryText(input.location);
+  const rawLocation = cleanExploreQueryText(input.location);
   const category = cleanExploreQueryText(input.category).slice(0, 80);
-  const area = parseExploreQueryArea(location);
-  return { query, category: category.toLowerCase() === "all" ? "" : category,
+  const area = parseExploreQueryArea(rawLocation);
+  const canonicalLocation = area ? exploreQueryAreaLabel(area) : exploreQueryStreetAddress(rawLocation) || rawLocation;
+  // Retain accepted state/city punctuation normalization without erasing ZIPs
+  // or unknown/address text. Unknown explicit regions never become anywhere.
+  const location = canonicalLocation.length <= 160 ? canonicalLocation : rawLocation;
+  return { query, location, category: category.toLowerCase() === "all" ? "" : category,
     city: area?.kind === "city" ? area.city : "", state: area?.stateCode ?? "" };
 }
 
@@ -44,7 +50,11 @@ export function mergeExploreSearchSuggestions(rows: unknown, input: { query: str
     const id = cleanExploreQueryText(row.id), label = cleanExploreQueryText(row.label);
     if (!kind || !id || !label) return [];
     return [{ id, kind, label, detail: cleanExploreQueryText(row.detail),
-      query: label, location: kind === "area" ? label : undefined, target: "salons" }];
+      query: label, location: kind === "area" ? label : undefined, target: "salons",
+      ...(kind === "salon" && (row.scope === "A" || row.scope === "B") ? {
+        scope: row.scope, scopeLabel: cleanExploreQueryText(row.scopeLabel),
+      } : {}),
+    }];
   });
   const local: ExploreSearchSuggestion[] = [];
   for (const [kind, source] of [["service", services], ["idea", ideas]] as const) {
