@@ -15,7 +15,7 @@ export function WorkstationDevices() {
  const [removing,setRemoving]=useState<string|null>(null);
  async function load(){setBusy(true);setError("");try{setSession(await workstationRequest<PortableWorkstationSession>(undefined,"staff"));}catch(e){setError(e instanceof Error?e.message:"Devices could not load.");}finally{setBusy(false);}}
  async function run(action:string,connectionId?:string){if(busy)return;setBusy(true);setError("");try{
-  const r=await workstationRequest<PortableWorkstationSession&{code?:string;expiresAt?:string|number}>({action,...(connectionId?{connectionId}:{})});
+  const r=await workstationRequest<PortableWorkstationSession&{code?:string;expiresAt?:string|number}>({action:action==='replace'?'code':action,...(connectionId?(action==='replace'?{replaceConnectionId:connectionId}:{connectionId}):{})});
   setSession(r);setCode(r.code?{code:r.code,expiresAt:r.expiresAt??""}:null);setRemoving(null);workstationChanged();
  }catch(e){setError(e instanceof Error?e.message:"The device could not be updated.");}finally{setBusy(false);}}
  const current=session?.current;
@@ -29,6 +29,7 @@ export function WorkstationDevices() {
  {code&&<div role="status"><p><WorkspaceText text="Enter this code on the customer screen"/></p><p className={styles.code}>{code.code}</p><p><WorkspaceText text="Valid until"/> {new Date(code.expiresAt).toLocaleTimeString()}. <WorkspaceText text="This code can be used once."/></p></div>}
  {current.connections?.map(c=><div key={c.id} className={styles.section}><p>{c.label} — <WorkspaceText text={c.canInteract?"Interactive":"View only"}/></p><p><WorkspaceText text="Last contact"/>: {new Date(c.lastSeenAt).toLocaleString()}</p><div className={styles.actions}>
  {!c.canInteract&&<button className={styles.secondary} disabled={busy} onClick={()=>void run("controlCustomer",c.id)}><WorkspaceText text="Allow interaction"/></button>}
+ <button className={styles.secondary} disabled={busy} onClick={()=>void run("replace",c.id)}><WorkspaceText text="Create replacement code"/></button>
  <button className={styles.secondary} disabled={busy} aria-label={t("Remove")+" "+c.label} onClick={()=>setRemoving(c.id)}>×</button></div></div>)}
  {removing&&<div className={styles.warning} role="alertdialog" aria-label={t("Remove customer screen")}><p><WorkspaceText text="Remove this customer screen? It will need a new code to reconnect."/></p><button disabled={busy} onClick={()=>void run("removeCustomer",removing)}><WorkspaceText text="Remove"/></button> <button onClick={()=>setRemoving(null)}><WorkspaceText text="Cancel"/></button></div>}
  </section>}

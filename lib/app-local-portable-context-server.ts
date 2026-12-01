@@ -40,5 +40,5 @@ export async function readAppLocalPortableContext(path: string, generation: stri
   return { schemaVersion: 1, context: { scope: grant.scope, viewerId: grant.viewerId, workspaceId: grant.workspaceId, salonId: grant.salonId, permissionRevision: grant.grantRevision, authenticated: false },
     grant, grantStatus: 200, display: { name: session.salon_name, language: "en", role: "portable" }, onlineValidatedAt: now,
     portable: { scope: grant.scope, keyId: session.key_id, salonId: session.salon_id, salonName: session.salon_name, salonLogoUrl: session.salon_logo_url, timeZone: session.salon_timezone,
-      capabilities: session.capabilities, touchKeyboardEnabled: session.touch_keyboard_enabled !== false, preparedAt: now, offlineEnabled: grant.localCommands === true, devicePrepared: Boolean(store.get("kingpos-workspace-device")?.value), receiptBrand } };
+      capabilities: session.capabilities, touchKeyboardEnabled: session.touch_keyboard_enabled !== false, preparedAt: now, offlineEnabled: grant.localCommands === true, devicePrepared: Boolean(store.get("kingpos-workspace-device")?.value), receiptBrand,enrollmentGeneration:session.enrollment_generation,deviceId:session.device_id,legacyDraftTokens:session.legacy_draft_tokens } };
 }

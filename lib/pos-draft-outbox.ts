@@ -1,6 +1,6 @@
 // Only replaceable receipt snapshots belong here. Never enqueue payments,
 // attendance credentials, ticket finalization or booking confirmations.
-export type DraftOperation<T> = { id: string; expectedVersion: number; payload: T };
+export type DraftOperation<T> = { id: string; expectedVersion: number; payload: T; enrollmentGeneration?:string; originDeviceId?:string; occurredAt?:string; recoveryApproval?:{generation:string;proof:string} };
 export type DraftReply = { kind: "ok"; version: number } |
   { kind: "retry" } | { kind: "blocked"; message: string };
 export type DraftOutboxState<T> = {
@@ -25,6 +25,7 @@ export class DraftOutbox<T> {
     send: (operation: DraftOperation<T>) => Promise<DraftReply>;
     online: () => boolean;
     id: () => string;
+    authority?:()=>{generation:string;deviceId:string}|undefined;
   }) {
     this.state = options.restored ? structuredClone(options.restored) : {
       schema: 1, version: options.version, head: null, next: null, blocked: null,
@@ -77,7 +78,8 @@ export class DraftOutbox<T> {
     // attempt before notifying them so it cannot dispatch the same head twice.
     this.running = true;
     if (!this.state.head && this.state.next) {
-      this.state.head = { id: this.options.id(), expectedVersion: this.state.version, payload: this.state.next };
+      const authority=this.options.authority?.();
+      this.state.head = { id: this.options.id(), expectedVersion: this.state.version, payload: this.state.next,...(authority?{enrollmentGeneration:authority.generation,originDeviceId:authority.deviceId,occurredAt:new Date().toISOString()}:{} ) };
       this.state.next = null;
     }
     // Retry the same head after disk recovery. Its exact identity must be

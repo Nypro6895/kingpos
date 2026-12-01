@@ -1,0 +1,28 @@
+{
+  "kind": "change",
+  "changeId": "portable-device-connections-hardening",
+  "status": "working",
+  "summary": "Fix reviewed Portable lifecycle failures: resumable pairing, generation reconciliation, window leases, offline authority recovery and staged upgrade compatibility. No POS business changes or deployment.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [],
+  "source": {
+    "commit": "38ad91a"
+  },
+  "validation": [
+    {
+      "name": "Hardening implementation and isolated regression coverage",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [
+    "portable-device-connections-20261130"
+  ],
+  "id": "9c485506-70c6-40c6-a38f-3efa157c105c",
+  "recordedAt": "2026-12-01T02:42:56.759Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-device-connections-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

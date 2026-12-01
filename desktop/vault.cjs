@@ -29,6 +29,8 @@ class Vault {
   checkpoint(scope, key) { this.scope(scope); return this.db.prepare('SELECT MAX(checkpoint) AS value FROM operations WHERE scope=? AND draft_key=?').get(scope, key).value ?? 0; }
   save(op) {
     this.scope(op?.scope);
+    for(const field of ['enrollmentGeneration','originDeviceId'])if(op[field]!==undefined&&(typeof op[field]!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(op[field])))throw Error('Invalid device registration metadata');
+    if(op.recoveryApproval!==undefined){const a=op.recoveryApproval;if(!a||typeof a!=='object'||Object.keys(a).sort().join(',')!=='generation,proof'||typeof a.generation!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(a.generation)||typeof a.proof!=='string'||!/^\d{1,16}\.[a-f0-9]{64}$/.test(a.proof))throw Error('Invalid recovery approval');}
     if (!/^[a-f0-9-]{36}$/i.test(op.id) || !['receipt','attendance','booking','visit'].includes(op.kind) ||
         !['pending','attention','synced','cancelled'].includes(op.state) || !Number.isFinite(Date.parse(op.occurredAt)) ||
         !op.payload || typeof op.payload !== 'object' || JSON.stringify(op).length > 2_000_000) throw Error('Invalid ticket');
@@ -36,6 +38,7 @@ class Vault {
     if (previous) {
       const old = this.decode(previous.body);
       if (old.scope !== op.scope || old.kind !== op.kind || old.occurredAt !== op.occurredAt || JSON.stringify(old.payload) !== JSON.stringify(op.payload)) throw Error('A saved ticket cannot be replaced');
+      if(old.enrollmentGeneration!==op.enrollmentGeneration||old.originDeviceId!==op.originDeviceId)throw Error('The original device registration cannot be replaced');
       if (old.state === 'synced' && op.state !== 'synced') throw Error('A completed upload cannot be reset');
       if (old.state === 'cancelled' && op.state !== 'cancelled') throw Error('A cancelled ticket cannot be reset');
       if (op.state === 'cancelled' && old.state !== 'cancelled' &&

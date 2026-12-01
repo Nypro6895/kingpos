@@ -58,7 +58,7 @@ export function AppLocalPortableWorkspace(props: AppLocalPageProps) {
   const allowed = (Object.keys(capability) as Area[]).filter(area => descriptor.capabilities.includes(capability[area]));
   const links = PORTABLE_POS_ROUTE_LINKS.filter(link => allowed.some(area => areaPath(area) === link.href));
   return <main className="portable-kiosk-surface relative flex h-dvh w-full flex-col overflow-hidden bg-zinc-100 text-zinc-950" data-portable-pos-shell data-portable-shell data-pos-persistent-workspace>
-    <PortableNativeStorageBoundary scope={descriptor.scope}><PortableWorkspaceStateProvider key={descriptor.scope} scope={descriptor.scope} offlineEnabled={descriptor.offlineEnabled} preparedAt={descriptor.preparedAt} timezone={descriptor.timeZone}>
+    <PortableNativeStorageBoundary scope={descriptor.scope}><PortableWorkspaceStateProvider enrollmentGeneration={descriptor.enrollmentGeneration} deviceId={descriptor.deviceId} legacyDraftTokens={descriptor.legacyDraftTokens} key={descriptor.scope} scope={descriptor.scope} offlineEnabled={descriptor.offlineEnabled} preparedAt={descriptor.preparedAt} timezone={descriptor.timeZone}>
       <ReceiptContextProvider scope={descriptor.scope} brand={descriptor.receiptBrand ?? { salonName: descriptor.salonName, logoUrl: descriptor.salonLogoUrl }} timezone={descriptor.timeZone}>
       {descriptor.offlineEnabled && <PortableNativePreparation scope={descriptor.scope} capabilities={descriptor.capabilities} />}
       <PortableWorkspaceTabs localPanels items={links} salonId={descriptor.salonId} salonLogoUrl={descriptor.salonLogoUrl} salonName={descriptor.salonName} salonTimezone={descriptor.timeZone} canConfirmBookings={descriptor.capabilities.includes(PORTABLE_POS_CAPABILITIES.bookCreate)} />

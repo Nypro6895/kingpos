@@ -6,7 +6,8 @@ import { CustomerName } from "@/components/customer-name";
 import { useEffect, useState, useRef } from "react";
 import { posUserMessage } from "@/lib/pos-user-messages";
 import { desktopDevice } from "@/lib/portable-device-storage";
-import { cancelPortableOperation, canCancelPortableOperation, retryPortableOperation, listPortableOperations, PORTABLE_OPERATIONS_CHANGED, syncPortableOperations, type PortableOperation } from "@/lib/portable-operations";
+import { cancelPortableOperation, canCancelPortableOperation, retryPortableOperation, recoverPortableOperation, listPortableOperations, PORTABLE_OPERATIONS_CHANGED, syncPortableOperations, type PortableOperation } from "@/lib/portable-operations";
+import {OPERATION_RECOVERY_MESSAGE} from '@/lib/portable-operation-generation';
 
 export function PortableSyncIndicator({ scope, visible = true }: { scope: string; visible?: boolean }) {
   const __vt = useWorkspaceTranslation();
@@ -35,6 +36,10 @@ export function PortableSyncIndicator({ scope, visible = true }: { scope: string
   const [open, setOpen] = useState(false);
   useTransientOverlay(() => setOpen(false), open);
   const [cancelling, setCancelling] = useState<PortableOperation | null>(null);
+  const [recovering,setRecovering]=useState<PortableOperation|null>(null);
+  const recoveryDialog=useRef<HTMLDialogElement>(null);
+  useNativeDialogNavigation(recoveryDialog);
+  useEffect(()=>{if(recovering)recoveryDialog.current?.showModal();else recoveryDialog.current?.close();},[recovering]);
   useTransientOverlay(() => setCancelling(null), Boolean(cancelling));
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
@@ -88,11 +93,17 @@ export function PortableSyncIndicator({ scope, visible = true }: { scope: string
         <p><WorkspaceText text={i.error === 'Assigned staff must be checked in and working.' ? "This ticket was not saved to the system because a staff member was not checked in." : `${({ receipt: "Ticket", attendance: "Staff check-in", booking: "Booking", visit: "Customer update" })[i.kind]}: ${posUserMessage(i.error ?? "Please check this item and try again.")}`} /></p>
         {i.kind==='receipt'&&Array.isArray(i.payload.lines)?<ul className="mt-2 text-xs text-zinc-700">{i.payload.lines.map((line,index)=><li key={index}>{String(line.serviceLabel??'Service')} · ${Number(line.total??0).toFixed(2)}</li>)}</ul>:null}
         <p className="mt-1 text-xs text-zinc-500"><CustomerName name={String(i.payload.customerName || "")} /> · {new Date(i.occurredAt).toLocaleString()} · {i.id.slice(0, 8)}</p>
-        <div className="mt-2 flex gap-2"><button disabled={busy} type="button" className="min-h-11 rounded-lg border px-3 shadow-sm transition hover:bg-amber-50 active:scale-95 disabled:opacity-50" onClick={() => { setBusy(true); setActionError(""); void retryPortableOperation(scope, i.id).catch(() => setActionError("Unable to try again. Please try once more.")).finally(() => setBusy(false)); }}><WorkspaceText text="Try again" /></button>
+        <div className="mt-2 flex gap-2"><button disabled={busy} type="button" className="min-h-11 rounded-lg border px-3 shadow-sm transition hover:bg-amber-50 active:scale-95 disabled:opacity-50" onClick={() => { setBusy(true); setActionError(""); void retryPortableOperation(scope, i.id).catch(() => setActionError("Unable to try again. Please try once more.")).finally(() => setBusy(false)); }}><WorkspaceText text="Try again" /></button>{i.error===OPERATION_RECOVERY_MESSAGE&&<button disabled={busy} type="button" onClick={()=>{setActionError("");setRecovering(i);setOpen(false);}} className="min-h-11 rounded-lg border px-3"><WorkspaceText text="Review saved work"/></button>}
         {canCancelPortableOperation(i) ? <button disabled={busy} type="button" className="min-h-11 rounded-lg border border-red-200 px-3 text-red-700 shadow-sm transition hover:bg-red-50 active:scale-95 disabled:opacity-50" onClick={() => { setActionError(""); setCancelling(i); setOpen(false); }}><WorkspaceText text="Cancel" /> <WorkspaceText text={i.kind==='receipt'?'ticket':'change'} /></button> : null}</div>
       </div>)}
       {actionError ? <p role="alert" className="mt-3 text-red-700"><WorkspaceText text={actionError} /></p> : null}
     </div> : null}
+    <dialog ref={recoveryDialog} className="fixed inset-0 m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl border-0 bg-white p-6 text-zinc-900 shadow-xl backdrop:bg-black/40" onCancel={e=>{if(busy)e.preventDefault();else setRecovering(null);}}>
+      <h2><WorkspaceText text="Recover saved work"/></h2><p><WorkspaceText text="This item was saved before this device registration. Review its original details before authorizing a new upload. Its original ID and data will be kept."/></p>
+      {recovering&&<p>{recovering.kind} · {new Date(recovering.occurredAt).toLocaleString()} · {recovering.id.slice(0,8)} · <CustomerName name={String(recovering.payload.customerName??'')}/></p>}
+      {actionError&&<p role="alert">{actionError}</p>}
+      <button disabled={busy} onClick={()=>{if(!recovering)return;setBusy(true);setActionError('');void recoverPortableOperation(scope,recovering.id).then(()=>setRecovering(null)).catch(e=>setActionError(e instanceof Error?e.message:'Recovery failed. Saved work has been kept.')).finally(()=>setBusy(false));}}><WorkspaceText text="Authorize upload of this item"/></button> <button disabled={busy} onClick={()=>setRecovering(null)}><WorkspaceText text="Keep saved without uploading"/></button>
+    </dialog>
     <dialog ref={confirmation} aria-labelledby="cancel-ticket-title" onCancel={event => { if (busy) event.preventDefault(); else setCancelling(null); }} className="fixed inset-0 m-auto w-[min(28rem,calc(100vw-2rem))] rounded-2xl border-0 bg-white p-6 text-zinc-900 shadow-xl backdrop:bg-black/40">
       <h2 id="cancel-ticket-title" className="text-lg font-semibold"><WorkspaceText text="Cancel this" /> <WorkspaceText text={cancelling?.kind==='receipt'?'ticket':'change'} />?</h2>
       <p className="mt-3 text-sm text-zinc-600"><WorkspaceText text="This item will not be uploaded. Its record will be kept on this device. Other tickets and staff changes will be kept." /></p>

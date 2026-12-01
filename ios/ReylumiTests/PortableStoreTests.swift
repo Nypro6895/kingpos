@@ -5,6 +5,27 @@ import SQLite3
 @testable import Reylumi
 
 final class PortableStoreTests: XCTestCase {
+    func testRegistrationAuthorityIsPreservedWhileRecoveryApprovalCanBeAdded() throws {
+        let (directory, service, store) = fixture(); defer { clean(directory, service) }
+        var original = operation(scope: scope)
+        let generation = UUID().uuidString.lowercased(), device = UUID().uuidString.lowercased()
+        original["enrollmentGeneration"] = generation; original["originDeviceId"] = device
+        _ = try store.save(original, scope: scope)
+        var reviewed = original
+        reviewed["recoveryApproval"] = ["generation": UUID().uuidString.lowercased(), "proof": "1800000000000." + String(repeating: "a", count: 64)]
+        _ = try store.save(reviewed, scope: scope)
+        let saved = try XCTUnwrap(try store.list(scope: scope).first)
+        XCTAssertEqual(saved["id"] as? String, original["id"] as? String)
+        XCTAssertEqual(saved["enrollmentGeneration"] as? String, generation)
+        XCTAssertEqual(saved["originDeviceId"] as? String, device)
+        XCTAssertNotNil(saved["recoveryApproval"])
+        var retagged = reviewed; retagged["enrollmentGeneration"] = UUID().uuidString.lowercased()
+        XCTAssertThrowsError(try store.save(retagged, scope: scope))
+        var moved = reviewed; moved["originDeviceId"] = UUID().uuidString.lowercased()
+        XCTAssertThrowsError(try store.save(moved, scope: scope))
+        var malformed = reviewed; malformed["recoveryApproval"] = ["generation": generation, "proof": "invalid"]
+        XCTAssertThrowsError(try store.save(malformed, scope: scope))
+    }
     private let scope = "00000000-0000-4000-8000-000000000002:00000000-0000-4000-8000-000000000003"
     private let otherScope = "00000000-0000-4000-8000-000000000002:00000000-0000-4000-8000-000000000004"
 

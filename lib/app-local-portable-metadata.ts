@@ -4,6 +4,7 @@ import type { ReceiptBrand } from "@/types/receipt-print";
 import type { getPortablePosDeskData, getPortableCheckInData, getPortableBookData, getPortableTicketData, getPortableReportData } from "@/app/pos/portable/actions";
 
 export type AppLocalPortableDescriptor = {
+  enrollmentGeneration?:string;deviceId?:string;legacyDraftTokens?:string[];
   scope: string; keyId: string; salonId: string; salonName: string; salonLogoUrl: string | null; timeZone: string;
   capabilities: PortablePosCapability[]; touchKeyboardEnabled: boolean; preparedAt: number; offlineEnabled: boolean; devicePrepared: boolean;
   receiptBrand?: ReceiptBrand;

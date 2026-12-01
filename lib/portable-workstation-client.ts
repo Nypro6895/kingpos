@@ -9,19 +9,38 @@ import { verifyPortableWorkstationSignature } from "./portable-workstation-signa
 
 export const PORTABLE_WORKSTATION_CHANGED = "kingpos:workstation-changed";
 export type PortableWorkstationAction = Record<string, unknown>;
+let clock: {server:number;monotonic:number}|null=null;
+const monotonic=()=>typeof performance!=="undefined"?performance.now():Date.now();
+export function workstationNow(){return clock?clock.server+Math.max(0,monotonic()-clock.monotonic):Date.now();}
+function acceptClock(value:unknown){const stamp=(value as {serverNow?:number})?.serverNow;if(Number.isFinite(stamp))clock={server:stamp!,monotonic:monotonic()};}
+let customerWindowId:string|undefined;
+function withWindow(input?:PortableWorkstationAction){if(!input)return input;if(!["intent","customerAction","customerAdmission","releaseCustomerWindow","unpair"].includes(String(input.action)))return input;customerWindowId??=appLocalRequestId();return{...input,windowId:customerWindowId};}
+export async function pendingCustomerPair(code:string){
+ const create=()=>{
+  const key='reylumi:pending-customer-pair:v2';
+  const old=localStorage.getItem(key);
+  if(old){try{const p=JSON.parse(old);if(p.code===code&&typeof p.requestId==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(p.requestId)&&/^[a-f0-9]{64}$/.test(p.secret))return p as {code:string;requestId:string;secret:string};}catch{/* Replace an invalid pending attempt. */}}
+  const secret=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
+  const attempt={code,requestId:appLocalRequestId(),secret};localStorage.setItem(key,JSON.stringify(attempt));return attempt;
+ };
+ return typeof navigator!=='undefined'&&navigator.locks?navigator.locks.request('kingpos:pending-customer-pair',create):create();
+}
+export function completeCustomerPair(){try{localStorage.removeItem('reylumi:pending-customer-pair:v2');}catch{/* The acknowledged HttpOnly enrollment already exists; cleanup must not turn success into a retry. */}}
 export async function workstationRequest<T = PortableWorkstationSession>(input?: PortableWorkstationAction, role?: "staff" | "customer"): Promise<T> {
+  input=withWindow(input);
   const host = getAppLocalHost();
-  if (host.isNative) return host.command<T>("portable.workstation", { method: input ? "POST" : "GET", role, ...(input ? { input } : {}) });
-  const response = await fetch("/api/pos/workstation" + (!input && role ? "?role=" + role : ""), { method: input ? "POST" : "GET", credentials: "same-origin", cache: "no-store", headers: input ? { "Content-Type": "application/json" } : undefined, ...(input ? { body: JSON.stringify(input) } : {}), signal: AbortSignal.timeout(15000) });
+  if (host.isNative){const result=await host.command<T>("portable.workstation", { method: input ? "POST" : "GET", role, ...(input ? { input } : {}) });acceptClock(result);return result;}
+  const response = await fetch("/api/pos/workstation" + (!input && role ? "?role=" + role : ""), { method: input ? "POST" : "GET", credentials: "same-origin", cache: "no-store",keepalive:input?.action==='releaseCustomerWindow', headers: input ? { "Content-Type": "application/json" } : undefined, ...(input ? { body: JSON.stringify(input) } : {}), signal: AbortSignal.timeout(15000) });
   const result = await response.json();
   // HTTP failures describe transport/enrollment errors. Successful customer
   // commands may return business steps such as profile_required or an account
   // choice; preserve those results so the existing display flow can handle them.
   if (!response.ok) throw Object.assign(new Error(result.error || "The POS connection could not be confirmed."), { status: response.status });
+  acceptClock(result);
   return result as T;
 }
 export function workstationChanged() { window.dispatchEvent(new Event(PORTABLE_WORKSTATION_CHANGED)); }
-export async function verifyWorkstationEnvelope(envelope: PortableWorkstationEnvelope, descriptor: PortableWorkstationDescriptor, now = Date.now()): Promise<boolean> {
+export async function verifyWorkstationEnvelope(envelope: PortableWorkstationEnvelope, descriptor: PortableWorkstationDescriptor, now = workstationNow()): Promise<boolean> {
   if (!envelope || envelope.version !== 1 || envelope.workstationId !== descriptor.id || envelope.generation !== descriptor.generation ||
       !Number.isSafeInteger(envelope.sequence) || envelope.sequence < 0 ||
       !Number.isFinite(envelope.issuedAt) || !Number.isFinite(envelope.expiresAt) || envelope.issuedAt > now + 30000 || envelope.expiresAt < now || envelope.expiresAt - envelope.issuedAt > (envelope.kind === "preview" ? 86400000 : 300000) || typeof envelope.messageId !== "string") return false;
@@ -105,10 +124,12 @@ export function connectWorkstation(callbacks: WorkstationCallbacks) {
   void refresh();
   return {
     current: () => descriptor,
+    reconcile(next:PortableWorkstationDescriptor|null|undefined){if(next&&(!descriptor||next.id!==descriptor.id||next.generation!==descriptor.generation||next.topic!==descriptor.topic))void refresh();},
     async send(action: string, payload: unknown, messageId = appLocalRequestId()) {
       if (!active || !descriptor) throw new Error("Connect this POS before continuing.");
       const expected = descriptor, ticket = epoch;
       const result = await workstationRequest<{ envelope?: PortableWorkstationEnvelope }>({ action, payload, messageId });
+      if(result.envelope&&result.envelope.generation!==expected.generation){void refresh();throw new Error("The POS connection changed. Please try again.");}
       if (!active || ticket !== epoch || descriptor !== expected) throw new Error("The POS connection changed. Please try again.");
       if (result.envelope) ingest(result.envelope, expected, ticket);
       return result;
@@ -167,7 +188,7 @@ export function connectPairedStaffReceipt(callbacks: StaffReceiptCallbacks) {
     } catch { sent = ""; } finally { sending = false; }
   }
   const state = () => callbacks.state?.() ?? { dirty: !!latest?.payload.staffLines.length, pending: false };
-  const heartbeat = setInterval(() => { if (connection.current()?.role === "staff") void workstationRequest({ action: "heartbeat", ...state(), cartId: latest?.cartId ?? null, revision: wireRevision || null }).catch(() => {}); void publishLatest(); }, 10000);
+  const heartbeat = setInterval(() => { if (connection.current()?.role === "staff") void workstationRequest<{current:PortableWorkstationDescriptor}>({ action: "heartbeat", ...state(), cartId: latest?.cartId ?? null, revision: wireRevision || null }).then(r=>connection.reconcile(r.current)).catch(() => {}); void publishLatest(); }, 10000);
   const locked = () => { void workstationRequest({ action: "heartbeat", online: false, ...state(), cartId: latest?.cartId ?? null, revision: wireRevision || null }).catch(() => {}); connection.close(); };
   window.addEventListener("kingpos:portable-lock", locked);
   return {
@@ -183,15 +204,16 @@ export type PairedDisplayTransport = {
   dismiss(preview: LocalReceiptPreview): void;
   command<T>(command: string, input: Record<string, unknown>): Promise<T>;
 };
-export function createPairedDisplayTransport(id: string, onEnrollmentLost?: () => void, onPermission?: (allowed: boolean) => void): PairedDisplayTransport {
+export function createPairedDisplayTransport(id: string, onEnrollmentLost?: () => void, onPermission?: (allowed: boolean,reason?:'another-window'|'view-only'|'reconnecting') => void): PairedDisplayTransport {
   let connection: ReturnType<typeof connectWorkstation> | null = null;
   let preview: LocalReceiptPreview | null = null;
   let unavailableSequence = -1;
   let lastPresence = Date.now();
+  let windowAllowed=false;
   const pending = new Map<string, { resolve(value: boolean): void; timer: ReturnType<typeof setTimeout> }>();
   const failPending = () => { for (const value of pending.values()) { clearTimeout(value.timer); value.resolve(false); } pending.clear(); };
   async function intent(value: Omit<WorkstationIntent, "id">): Promise<boolean> {
-    if (!connection || !preview || preview.cartId !== value.cartId || preview.revision !== value.revision) return false;
+    if (!windowAllowed || !connection || !preview || preview.cartId !== value.cartId || preview.revision !== value.revision) return false;
     const requestId = appLocalRequestId();
     return new Promise<boolean>(resolve => {
       const timer = setTimeout(() => { pending.delete(requestId); resolve(false); }, 12000);
@@ -209,9 +231,14 @@ export function createPairedDisplayTransport(id: string, onEnrollmentLost?: () =
       } });
       // Reconcile enrollment even when a removal broadcast was missed. A removed
       // viewer must stop receiving bills and must never silently enroll again.
-      const admission = setInterval(() => { void workstationRequest<{current:Pick<PortableWorkstationDescriptor,"generation"|"canInteract">}>({action:"customerAdmission"}).then(s=>{onPermission?.(s.current.canInteract!==false);if(s.current.generation!==connection?.current()?.generation)workstationChanged();}).catch(error=>{if(error.status===401){preview=null;failPending();receive(null);connection?.close();onEnrollmentLost?.();}}); },10000);
+      let admitting=false,closed=false;
+      const admit=async()=>{if(closed||admitting||document.visibilityState==='hidden')return;admitting=true;try{const s=await workstationRequest<{current:Pick<PortableWorkstationDescriptor,"generation"|"canInteract">&{waitForWindow?:boolean}}>({action:"customerAdmission"});if(closed)return;windowAllowed=s.current.canInteract===true;onPermission?.(windowAllowed,s.current.waitForWindow?"another-window":"view-only");if(s.current.generation!==connection?.current()?.generation)workstationChanged();}catch(error){windowAllowed=false;onPermission?.(false,"reconnecting");if((error as {status?:number}).status===401){preview=null;failPending();receive(null);connection?.close();onEnrollmentLost?.();}}finally{admitting=false;}};
+      void admit();const admission=setInterval(()=>void admit(),10000);
+      const release=()=>{windowAllowed=false;onPermission?.(false,"reconnecting");void workstationRequest({action:'releaseCustomerWindow'}).catch(()=>{});};
+      const visibility=()=>{if(document.visibilityState==='hidden')release();else void admit();};
+      window.addEventListener('pagehide',release);document.addEventListener('visibilitychange',visibility);
       const liveness = setInterval(() => { if (preview && Date.now() - lastPresence > 30000) { preview = null; failPending(); receive(null); status?.("waiting"); } }, 3000);
-      return () => { clearInterval(admission);clearInterval(liveness); connection?.close(); connection = null; failPending(); };
+      return () => { closed=true;window.removeEventListener('pagehide',release);document.removeEventListener('visibilitychange',visibility);release();clearInterval(admission);clearInterval(liveness); connection?.close(); connection = null; failPending(); };
     },
     tip: (value, amount) => intent({ kind: "tip", cartId: value.cartId, revision: value.revision, amount } as Omit<WorkstationIntent, "id">),
     customer: (value, customer) => intent({ kind: "customer", cartId: value.cartId, revision: value.revision, customer } as Omit<WorkstationIntent, "id">),

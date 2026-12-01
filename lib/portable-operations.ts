@@ -1,5 +1,6 @@
 "use client";
 import { portableDevice, nativePortableDevice } from "./portable-device-storage";
+import {operationAuthority,operationNeedsRecovery,OPERATION_RECOVERY_MESSAGE} from './portable-operation-generation';
 
 export type PortableOperation = {
   sequence?: number; id: string; scope: string; kind: "receipt" | "attendance" | "booking" | "visit";
@@ -7,6 +8,7 @@ export type PortableOperation = {
   state: "pending" | "synced" | "attention" | "cancelled"; result?: Record<string, unknown>; error?: string;
   cancelledAt?: string;
   syncedAt?: string; rejected?: boolean;
+  enrollmentGeneration?:string; originDeviceId?:string; recoveryApproval?:{generation:string;proof:string};
 };
 export const PORTABLE_OPERATIONS_CHANGED = "kingpos:operations-changed";
 let database: Promise<IDBDatabase> | undefined;
@@ -85,7 +87,9 @@ export async function portableCheckpoint(scope: string, draftKey: string): Promi
   });
 }
 export async function savePortableOperation(scope: string, kind: PortableOperation["kind"], payload: Record<string, unknown>) {
+  const authority=operationAuthority(scope);
   const operation: PortableOperation = { id: crypto.randomUUID(), scope, kind,
+    ...(authority?{enrollmentGeneration:authority.generation,originDeviceId:authority.deviceId}:{}),
     occurredAt: new Date().toISOString(), payload: structuredClone(payload), state: "pending" };
   const device = portableDevice();
   if (device) {
@@ -127,6 +131,10 @@ export async function syncPortableOperations(scope: string): Promise<void> {
     for (const operation of await listPortableOperations(scope)) {
       if (operation.state === "synced" || operation.state === "cancelled") continue;
       if (!navigator.onLine) break;
+      if(operationNeedsRecovery(operation)){
+        if(operation.error!==OPERATION_RECOVERY_MESSAGE)await update({...operation,state:'attention',error:OPERATION_RECOVERY_MESSAGE});
+        continue;
+      }
       // Keep dependent staff work ordered while letting unrelated work upload.
       if (operation.state === "attention" && !(operation.kind === "attendance" && operation.error === "Staff is already checked in.")) {
         if (operation.kind === "attendance") blockedStaff.add(String(operation.payload.staffId));
@@ -165,6 +173,18 @@ export async function retryPortableOperation(scope: string, id: string) {
     await update({ ...operation, state: "pending", error: undefined });
   });
   await syncPortableOperations(scope);
+}
+
+/** Explicitly authorize exactly the retained item; preserve its ID and payload. */
+export async function recoverPortableOperation(scope:string,id:string){
+ await withOperationLock(scope,async()=>{
+   const item=(await listPortableOperations(scope)).find(x=>x.id===id);
+   if(!item||item.state==='synced'||item.state==='cancelled')throw Error('This saved item is no longer pending.');
+   const response=await fetch('/api/pos/portable/operations',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({...item,action:'authorizeRecovery'}),signal:AbortSignal.timeout(15000)});
+   const result=await response.json();if(!response.ok||!result.recoveryApproval)throw Error(result.message||'Recovery could not be authorized. Your saved work has been kept.');
+   await update({...item,recoveryApproval:result.recoveryApproval,state:'pending',error:undefined});
+ });
+ await syncPortableOperations(scope);
 }
 
 // This business-rule rejection rolls back the receipt transaction. Network

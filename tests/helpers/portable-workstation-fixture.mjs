@@ -39,6 +39,12 @@ export async function workstationFixture({ beforeMigration } = {}) {
   const customer = (workstationId, secret = 'fixture-customer-a') => ({ role: 'customer', workstationId, credentialHash: credentialHash(secret) });
   const pair = (value = randomUUID()) => ({ role: 'pair', attemptHash: credentialHash('device:' + value), networkHash: credentialHash('network:' + value) });
   async function command(action, actor, input = {}, role = 'service_role') {
+    // Production staffContext attaches the verified registration generation.
+    // Supply it only when a test has not explicitly supplied a stale value.
+    if(actor.role==='staff'&&!Object.hasOwn(actor,'enrollmentGeneration')&&(await db.query("select to_regclass('public.portable_device_enrollments') as name")).rows[0].name){
+      const registration=(await db.query('select generation from portable_device_enrollments where key_id=$1',[actor.keyId])).rows[0];
+      if(registration)actor={...actor,enrollmentGeneration:registration.generation};
+    }
     if (!['service_role', 'anon', 'authenticated'].includes(role)) throw Error('Invalid fixture SQL role.');
     await db.exec(`set role ${role};select set_config('request.jwt.claim.role','${role}',false);`);
     try {

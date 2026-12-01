@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition, useRef } from "react";
 import { managePortableDeviceAction } from "./actions";
 import { WorkspaceText } from "@/components/workspace-language";
 type State = { device: { label: string; lastSeenAt: string; revoked: boolean } | null; counters: {id:string;label:string}[]; customers: { id: string; label: string; canInteract: boolean; lastSeenAt: string }[] };
@@ -8,8 +8,13 @@ export function OwnerDeviceConnections({ keyId }: { keyId: string }) {
   const [busy,start]=useTransition();
   const [confirm,setConfirm]=useState(false);
   const [counter,setCounter]=useState("");
-  useEffect(()=>{let active=true;void managePortableDeviceAction("read",keyId).then(result=>{if(!active)return;if(result.error)setError(result.error);else {setState(result.data as State);setLabel(result.data?.device?.label??"");}}).catch(()=>{if(active)setError("Reconnect to manage devices.");});return()=>{active=false;};},[keyId]);
-  function run(action:string,connectionId?:string){start(async()=>{try{const result=await managePortableDeviceAction(action,keyId,label,action==="release"?counter||undefined:connectionId);if(result.error)setError(result.error);else {setState(result.data as State);setError("");setConfirm(false);}}catch{setError("Reconnect to manage devices.");}});}
+  const mutating=useRef(false),revision=useRef(0);
+  useEffect(()=>{
+   let active=true;const load=async(initial=false)=>{if(mutating.current)return;const ticket=++revision.current;try{const result=await managePortableDeviceAction('read',keyId);if(!active||ticket!==revision.current)return;if(result.error)setError(result.error);else{setState(result.data as State);if(initial)setLabel(result.data?.device?.label??'');}}catch{if(active)setError('Reconnect to manage devices.');}};
+   void load(true);const refresh=()=>{if(document.visibilityState!=='hidden')void load();};const timer=setInterval(refresh,30000);window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh);
+   return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh);};
+  },[keyId]);
+  function run(action:string,connectionId?:string){if(mutating.current)return;mutating.current=true;revision.current++;start(async()=>{try{const result=await managePortableDeviceAction(action,keyId,label,action==="release"?counter||undefined:connectionId);if(result.error)setError(result.error);else {setState(result.data as State);setError("");setConfirm(false);}}catch{setError("Reconnect to manage devices.");}finally{mutating.current=false;}});}
   return <section className="grid gap-2 text-sm lg:col-span-3" aria-label="Registered devices">
     {error&&<p role="alert">{error}</p>}
     {state&&<><p><WorkspaceText text={state.device&&!state.device.revoked ? "Registered device" : "Ready to register a device"} />{state.device&&!state.device.revoked?`: ${state.device.label}`:""}</p>

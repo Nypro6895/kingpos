@@ -194,7 +194,7 @@ final class ReylumiPortableBridge: NSObject, WKScriptMessageHandlerWithReply {
                     guard self.admissionRevision == revision, self.authorized(scope) != nil else { replyHandler(self.error(), nil); return }
                     let launchPaths = [("portable.pos.use", "/pos/portable"), ("portable.checkin.use", "/pos/portable/check-in"), ("portable.book.view", "/pos/portable/book"), ("portable.today.view", "/pos/portable/ticket"), ("portable.report.view", "/pos/portable/report")]
                     if let launch = launchPaths.first(where: { capabilities.contains($0.0) }) { self.mode.rememberPortableLaunch(launch.1) }
-                    replyHandler(["ok": true, "prepared": true, "scope": scope, "pending": pending, "storage": "native", "offlineReady": ready, "expiresAt": ISO8601DateFormatter().string(from: lease.expiresAt)], nil)
+                    replyHandler(["ok": true, "prepared": true, "scope": scope, "pending": pending, "storage": "native", "connectionProtocol": 2, "offlineReady": ready, "expiresAt": ISO8601DateFormatter().string(from: lease.expiresAt)], nil)
                     return
                 }
                 guard let admission = self.authorized(body["scope"] as? String) else { replyHandler(self.error(), nil); return }
@@ -218,7 +218,7 @@ final class ReylumiPortableBridge: NSObject, WKScriptMessageHandlerWithReply {
                 if action == "offline.status" {
                     let ready = (try? await self.offlineReady(scope: admission.scope)) ?? false
                     guard self.authorized(admission.scope) != nil else { replyHandler(self.error(), nil); return }
-                    replyHandler(["ok": true, "prepared": true, "scope": admission.scope, "pending": try self.store.pendingCount(scope: admission.scope), "offlineReady": ready, "storage": "native", "expiresAt": ISO8601DateFormatter().string(from: admission.expiry)], nil); return
+                    replyHandler(["ok": true, "prepared": true, "scope": admission.scope, "pending": try self.store.pendingCount(scope: admission.scope), "offlineReady": ready, "storage": "native", "connectionProtocol": 2, "expiresAt": ISO8601DateFormatter().string(from: admission.expiry)], nil); return
                 }
                 guard ["operations.list", "operations.checkpoint", "operations.save", "operations.import"].contains(action) else { replyHandler(self.error("Portable request is not supported.", code: "unsupported-action"), nil); return }
                 if action == "operations.save" {

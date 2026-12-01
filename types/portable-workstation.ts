@@ -32,6 +32,8 @@ export type PortableWorkstationDescriptor = PortableWorkstationSummary & {
   latestEnvelope?: PortableWorkstationEnvelope | null;
 };
 export type PortableWorkstationSession = {
+  serverNow?: number;
+  protocolVersion?: number;
   role: PortableWorkstationRole | null;
   current: PortableWorkstationDescriptor | null;
   workstations?: PortableWorkstationSummary[];
