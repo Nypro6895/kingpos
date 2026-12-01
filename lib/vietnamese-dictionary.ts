@@ -14,6 +14,7 @@ import staffScanCopy from "@/lib/vietnamese-staff-scan.json";
 import personalQrCopy from "@/lib/vietnamese-personal-qr.json";
 import contextCopy from "@/lib/vietnamese-context-copy.json";
 import ticketDetailCopy from "@/lib/vietnamese-ticket-detail.json";
+import serviceOrderCopy from "@/lib/vietnamese-service-order.json";
 // UI copy only. Names, services, customer notes and financial values stay as entered.
 export const VIETNAMESE_UI: Record<string, string> = {
   "Shared reviews may have different totals.": "Tổng số có thể khác do bao gồm đánh giá từ nguồn khác.",
@@ -97,6 +98,7 @@ export const VIETNAMESE_UI: Record<string, string> = {
   ...personalQrCopy,
   ...checkWriterCopy,
   ...ticketDetailCopy,
+  ...serviceOrderCopy,
   "Salons I manage": "Tiệm tôi quản lý",
   "My staff workspaces": "Nơi tôi làm việc",
   "Services & booking": "Dịch vụ & đặt lịch",

@@ -83,6 +83,9 @@ export type PublicBookingService = {
   imageEnabled?: boolean;
   imagePath?: string | null;
   priceIsStarting?: boolean;
+  imageUrl?: string | null;
+  booking_category_order?: number | null;
+  booking_service_order?: number | null;
   addOnIds: string[];
   basePrice: number;
   category: string | null;
@@ -551,6 +554,8 @@ function parseContextPayload(payload: unknown): RawContext {
         imagePath: nonEmptyString(service.image_path),
         priceIsStarting: service.price_is_starting === true,
         addOnIds: [],
+        booking_category_order: typeof service.booking_category_order === "number" ? service.booking_category_order : null,
+        booking_service_order: typeof service.booking_service_order === "number" ? service.booking_service_order : null,
         basePrice: numberValue(service.base_price, 0),
         category: nonEmptyString(service.category),
         description: nonEmptyString(service.description),
@@ -762,6 +767,14 @@ async function loadRawContext(salonId: string, options?: { includeContentOptions
   const context = parseContextPayload(data);
 
   context.contentOptions = contentOptions;
+
+  // Reuse public content already linked to this exact service in this salon.
+  // Never substitute the salon cover or an unrelated content/service image.
+  for (const service of context.services ?? []) {
+    service.imageUrl = (context.looks ?? []).find(look => look.serviceId === service.id && look.imageUrl)?.imageUrl ??
+      contentOptions.find(option => option.salonId === salonId && option.primaryServiceId === service.id &&
+        (option.sourceType === "salon_profile_look" || option.sourceType === "salon_profile_update") && option.imageUrl)?.imageUrl ?? null;
+  }
 
   return context;
 }

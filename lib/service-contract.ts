@@ -131,6 +131,17 @@ export function validateServiceConfig(
       "Booking add-ons must be unique and cannot link to the same service.";
   }
 
+  if (input.newAddOns !== undefined) {
+    const extras = input.newAddOns;
+    if (!Array.isArray(extras) || extras.length > 40 ||
+      (/^add[\s-]?ons?$/i.test(input.category?.trim() ?? "") && extras.length > 0) ||
+      extras.some(item => !item || item.serviceId || typeof item.name !== "string" || !item.name.trim() || item.name.trim().length > 120 ||
+        !["one", "many"].includes(item.group) || !Number.isFinite(item.basePrice) || item.basePrice < 0 ||
+        !Number.isInteger(item.durationMinutes) || item.durationMinutes < 1 || item.durationMinutes > 1440)) {
+      fieldErrors.addOnServiceIds = "New add-ons need a name, a valid group, a non-negative price and 1–1,440 extra minutes. Maximum 40 add-ons.";
+    }
+  }
+
   if (input.bookingAddOns !== undefined) {
     const addons = input.bookingAddOns;
     const ids = Array.isArray(addons) ? addons.map(item => item?.serviceId).filter(Boolean) : [];

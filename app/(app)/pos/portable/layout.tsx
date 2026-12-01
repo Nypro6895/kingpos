@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PortableGlassTheme } from "@/components/portable-glass-theme";
 import { SalonIdentityContext } from "@/components/salon-member-badge";
 import { PortableOfflineShell } from "@/app/pos/portable/portable-offline-shell";
 import { PortableNativeStorageBoundary } from "@/app/pos/portable/portable-native-storage-boundary";
@@ -89,7 +90,7 @@ export default async function PortablePosLayout({
   const preparedAt = Date.now();
 
   if (!session) {
-    return <PortableLoginScreen />;
+    return <><PortableGlassTheme /><PortableLoginScreen /></>;
   }
   const receiptBrand = await loadPortableReceiptBrand(session);
   // Portable uses its own authenticated device session, rather than owner cookies.
@@ -141,7 +142,7 @@ export default async function PortablePosLayout({
 
 
   return (
-    <main
+    <><PortableGlassTheme /><main
       className="portable-kiosk-surface relative flex h-dvh w-dvw flex-col overflow-hidden bg-zinc-100 text-zinc-950"
       data-portable-pos-shell
       data-portable-shell
@@ -168,6 +169,6 @@ export default async function PortablePosLayout({
         <PortableTouchKeyboard />
         </ReceiptContextProvider>
       </PortableWorkspaceStateProvider></WorkspaceLanguageProvider></SalonIdentityContext></PortableNativeStorageBoundary>
-    </main>
+    </main></>
   );
 }
