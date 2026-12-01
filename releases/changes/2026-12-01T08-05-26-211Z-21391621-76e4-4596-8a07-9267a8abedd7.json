@@ -1,0 +1,93 @@
+{
+  "kind": "change",
+  "changeId": "all-release-booking-phone-web-20261201",
+  "status": "needs-integration",
+  "channels": [
+    "web"
+  ],
+  "summary": "Integrated14 reviewed non-Android phone booking files onto the current release; local checks and source preservation passed, final native workflow/physical acceptance recorded separately.",
+  "files": [
+    "app/(app)/book/[salonId]/page.tsx",
+    "app/book/[salonId]/booking-app-choice.module.css",
+    "app/book/[salonId]/booking-app-choice.tsx",
+    "docs/booking-phone-links-20261201.md",
+    "ios/Reylumi/Info.plist",
+    "ios/Reylumi/NavigationPolicy.swift",
+    "ios/Reylumi/ReylumiApp.swift",
+    "ios/Reylumi/ReylumiLocalAppViewController.swift",
+    "ios/Reylumi/ReylumiViewController.swift",
+    "ios/ReylumiTests/LocalHostedReturnTests.swift",
+    "ios/ReylumiTests/NavigationPolicyTests.swift",
+    "lib/booking-app-links.ts",
+    "tests/booking-app-choice-ui.test.mjs",
+    "tests/booking-app-links.test.mjs"
+  ],
+  "fileHashes": {
+    "app/(app)/book/[salonId]/page.tsx": "35e0a14d909c381749653765f00e2f6f5dc66d541c4ab5c801631f9c86bc1308",
+    "app/book/[salonId]/booking-app-choice.module.css": "0bdf2c34917aff17b8fc156f2f63def9b9a8b5959be6f70dd7b773bab14be11f",
+    "app/book/[salonId]/booking-app-choice.tsx": "83d05e57a1546df19cbdc302827d0491cb3442ec33d328222274f7fb1344a9b2",
+    "docs/booking-phone-links-20261201.md": "192c6365e68891476d1b1fe53e0d18b998a4a8a042b20e3ede2a39119d01a693",
+    "ios/Reylumi/Info.plist": "c4e4ed641fb1025e5e76cb5eaaceff108c8a1c0b756f4218e27467315fb4488d",
+    "ios/Reylumi/NavigationPolicy.swift": "ca459e3febc6413f32a3b83f478725153d36a74cfa490c7f4326d8ce330f4fe8",
+    "ios/Reylumi/ReylumiApp.swift": "407eff0bb02571c2b5b6983f14a8d507a15849ba4911d9a0639a48de57843af0",
+    "ios/Reylumi/ReylumiLocalAppViewController.swift": "38159767e0f60a745cfa1cea69bd57d973565365fec8f7003cecb1e49dd41881",
+    "ios/Reylumi/ReylumiViewController.swift": "5fc98c9ffe43acd45f5ca77c29adf1719e614b9f518ae57e99819b3c1a6873e7",
+    "ios/ReylumiTests/LocalHostedReturnTests.swift": "c6fac0ab035879ba33f93fd720c84abfc93856373f63c213558bee452c26fee4",
+    "ios/ReylumiTests/NavigationPolicyTests.swift": "d89c70d3a21f97043bc73867eaf31ac1bedcc11296584613ae94d47765e5abd4",
+    "lib/booking-app-links.ts": "b249c8da6220eb056db66ee74f7555f10b9b5c9d6f6b4583f89fe75a60956089",
+    "tests/booking-app-choice-ui.test.mjs": "577fabeada8a3c7e5b8d22fb42d7e335c9e953de5298dde7526c636196a15f8d",
+    "tests/booking-app-links.test.mjs": "28b7b9d1273dd001a574b38be29c71e9588a8d55c444844f83a712999055332b"
+  },
+  "source": {
+    "commit": "4b153d05ec6a141998c33cf3e65d1854203484e2",
+    "snapshot": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\frozen-phone-implementation-web-canonical",
+    "canonicalGitSourceSha256": "dab0c8949410cf6a53eaedfaf89a8540d8a95fd8fa82e9d61e8db65b228ad4f6",
+    "canonicalManifest": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\frozen-phone-implementation-web-canonical.manifest.json",
+    "identity": "Exact committed Git blob bytes; local Windows hashes/clean attributes are separate evidence",
+    "featureCommit": "d345cc70c5cd07dad5d635176acde8fb3ad4044b",
+    "featureEvent": "8c26b5db-f773-43dd-8ca9-646ee0bcd9cd",
+    "selectedFeatureFiles": 14,
+    "selectedFeatureOverlaySha256": "e32e43be110c3505c12bc89997f8c15371b6d1c329806297293f396bb5a044f4"
+  },
+  "validation": [
+    {
+      "name": "Explicit mobile booking link/platform tests and actual Chromium/WebKit choice modal, preserving browser selection and suppressing native/fallback/desktop auto-launch",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\phone-web-tests.log"
+    },
+    {
+      "name": "TypeScript noEmit",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\phone-web-typecheck.log"
+    },
+    {
+      "name": "Exact committed Git input map; observed raw Windows differences reproduce each committed object through actual Git attributes",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\frozen-phone-implementation-web-canonical.manifest.json"
+    },
+    {
+      "name": "Physical Safari/iPhone app launch/fallback and software keyboard/IME",
+      "result": "pending"
+    },
+    {
+      "name": "Production and artifact-only offline build; QA offline manifest and build metadata preserved",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\production-build-result.json"
+    },
+    {
+      "name": "Web changed-module ESLint",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\phone-web-lint.log"
+    }
+  ],
+  "dependencies": [
+    "booking-phone-links-20261201",
+    "search-combined-integration-20261130"
+  ],
+  "notes": "Original feature has18 declared files. Exactly14 non-Android files are selected in web/iOS;4 Android files are delivered from the separate actualpreview0729-based branch to avoid unrelated native-branch Android experiments/automatic APK workflow. Current109 Market/GiftCard/incoming-link cancellation and private admission are retained; web/native SQL/search/Portable security boundaries unchanged. Native oldce44 CI proves the prior source only; no extra unsigned run requested. No signing/upload/publication by this integration task.",
+  "id": "21391621-76e4-4596-8a07-9267a8abedd7",
+  "recordedAt": "2026-12-01T08:05:26.211Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-combined-live-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}
