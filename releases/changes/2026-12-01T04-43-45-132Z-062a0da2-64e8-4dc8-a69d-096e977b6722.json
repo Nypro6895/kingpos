@@ -1,0 +1,94 @@
+{
+  "changeId": "explore-search-request-metrics-feedback-20261130",
+  "status": "ready",
+  "kind": "change",
+  "dependencies": [
+    "explore-zip-suggestions-state-references-20261130"
+  ],
+  "summary": "Pending-only wire dedup, privacy-safe resilient metrics, and conservative reference-only feedback;209 regressions and production build passed;awaiting owner deployment request",
+  "validation": [
+    {
+      "name": "Full search regression suite:209 passed,0 failed",
+      "evidence": "artifacts/search-feedback-metrics-20261130/regression-final.log",
+      "result": "passed"
+    },
+    {
+      "name": "Production and offline asset build",
+      "evidence": "artifacts/search-feedback-metrics-20261130/build.log",
+      "result": "passed"
+    },
+    {
+      "name": "TypeScript noEmit",
+      "evidence": "artifacts/search-feedback-metrics-20261130/typecheck.log",
+      "result": "passed"
+    },
+    {
+      "name": "Targeted lint clean",
+      "evidence": "artifacts/search-feedback-metrics-20261130/lint.log",
+      "result": "passed"
+    },
+    {
+      "name": "Whole client lint has no new diagnostics versus base:1 existing error,22 warnings",
+      "evidence": "artifacts/search-feedback-metrics-20261130/lint-client-comparison.json",
+      "result": "passed"
+    },
+    {
+      "name": "Independent pending-lifecycle StrictMode and metrics privacy/response review",
+      "evidence": "tests/explore-suggestion-pending-dedup-ui.test.mjs",
+      "result": "passed"
+    },
+    {
+      "name": "Frozen hashes, preserved SQL/routing/ZIP contracts and unchanged normalized source text after EOL preservation",
+      "evidence": "artifacts/search-feedback-metrics-20261130/frozen-file-hashes.json",
+      "result": "passed"
+    }
+  ],
+  "channels": [
+    "web"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\search-feedback-metrics-20261130\\artifacts\\search-feedback-metrics-20261130\\frozen-source",
+    "commit": "e97e6b6b468891aa3f284d5c771872f85f9412b0"
+  },
+  "files": [
+    "app/api/explore/search/route.ts",
+    "app/api/explore/suggestions/route.ts",
+    "app/explore/explore-client.tsx",
+    "app/explore/explore-search-input.tsx",
+    "app/explore/explore-search-recommendations.tsx",
+    "lib/explore-search-metrics.ts",
+    "lib/explore-search-recommendations.ts",
+    "lib/explore-search.ts",
+    "tests/explore-search-context-ui-runtime.test.mjs",
+    "tests/explore-search-suggestions-runtime.test.mjs",
+    "tests/explore-search-metrics.test.mjs",
+    "tests/explore-operational-metrics-runtime.test.mjs",
+    "tests/explore-search-feedback-runtime.test.mjs",
+    "tests/explore-suggestion-pending-dedup-ui.test.mjs",
+    "tests/explore-search-optimization-suite.json",
+    "docs/explore-search-optimization-20261130.txt"
+  ],
+  "id": "062a0da2-64e8-4dc8-a69d-096e977b6722",
+  "recordedAt": "2026-12-01T04:43:45.132Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-feedback-metrics-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/api/explore/search/route.ts": "f18810fd646fc1e67f3270717e5069f35e94fdc8bd53a76caa58c67feed27b19",
+    "app/api/explore/suggestions/route.ts": "3e3b260e1f4222baa92767e324f6c44aaf0dc0adca80c891e33b29ede2cd8c71",
+    "app/explore/explore-client.tsx": "2c76e1f8f0a09888277739764bfce67f75012f2f6422178e2f10e8f1df4668ee",
+    "app/explore/explore-search-input.tsx": "5ba3267cf73ee234f36204ab0a1003ad3bfb829d31792df15f003db0818e7001",
+    "app/explore/explore-search-recommendations.tsx": "4e4ab152683a7188a9e86b9a4e1adbca9c9744c64b2c592c7d296c379d99586d",
+    "lib/explore-search-metrics.ts": "f49a55b243f018d68691da4fe2c65e592c8ac93a29d1928cea855c74b6ee0c99",
+    "lib/explore-search-recommendations.ts": "2be2301bb5be504cb1efa58ba8f656b49ec4f1ec8b17f4973ded79efbcdb9c5d",
+    "lib/explore-search.ts": "c4d287547312ed12fa59c98b84ef32b6f685814a0480d2e936e251fc58661123",
+    "tests/explore-search-context-ui-runtime.test.mjs": "97e203ec2b1cd7608510bcdc66b661ac42baddb08ce5a2e374cdbf7af9c1bb1f",
+    "tests/explore-search-suggestions-runtime.test.mjs": "880503221a9ff2476b97882cb7d579737b4e5ec874bc50cdfcf71179b8d13284",
+    "tests/explore-search-metrics.test.mjs": "386779d9b8129766f57474c8ee11607688cb02367643f629d084379f95151210",
+    "tests/explore-operational-metrics-runtime.test.mjs": "3d453335cf2dbf4bc87041d5364cb47517c42ea89e72792a74b564e490ff5f97",
+    "tests/explore-search-feedback-runtime.test.mjs": "c79307cbb3d0f2e81a03ba6c04e676780e120c5c78f445648efac740b660f8a3",
+    "tests/explore-suggestion-pending-dedup-ui.test.mjs": "2c62c37eb25f0a648d98cb13e48067cfc62d1681b604f4ee47f25891c99ccc58",
+    "tests/explore-search-optimization-suite.json": "36dc19e94b621e18fb70bbbf8a61d6b1536cef76c138f1c791c5a48f8412de4b",
+    "docs/explore-search-optimization-20261130.txt": "5bfcb988d6d0566d23adb623c9d957b1d6cf48207363299fff217e6f996a5f3c"
+  }
+}
