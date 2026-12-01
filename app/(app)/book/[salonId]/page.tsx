@@ -1,3 +1,4 @@
+import { BookingAppChoice } from "@/app/book/[salonId]/booking-app-choice";
 import { withExperiencePage } from "@/components/experience-page";
 import { PublicBookingClient } from "@/app/book/[salonId]/public-booking-client";
 import {
@@ -19,7 +20,10 @@ async function PublicBookingPage({
   const [{ salonId }, query] = await Promise.all([params, searchParams]);
   const data = await getPublicBookingPageData(salonId, query);
 
-  return <PublicBookingClient data={data} />;
+  return <>
+    {data.state === "ready" ? <BookingAppChoice /> : null}
+    <PublicBookingClient data={data} />
+  </>;
 }
 
 export default withExperiencePage(PublicBookingPage);

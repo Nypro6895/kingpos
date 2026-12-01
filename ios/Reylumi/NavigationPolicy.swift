@@ -99,4 +99,34 @@ struct NavigationPolicy {
               let id = UUID(uuidString: String(parts[2])), parts[2].count == 36 else { return nil }
         return "/qr?entry=" + id.uuidString.lowercased()
     }
+
+    /// Public navigation only. Server-side booking validation remains authoritative.
+    static func bookingPath(_ url: URL) -> String? {
+        let universal = url.scheme == "https" && ["reylumi.com", "www.reylumi.com"].contains(url.host?.lowercased() ?? "")
+        let explicitOpen = ["reylumi", "reylumi-booking"].contains(url.scheme ?? "") && url.host == "book"
+        guard universal || explicitOpen, url.user == nil, url.password == nil, url.port == nil,
+              url.fragment == nil, url.absoluteString.count <= 4096,
+              let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
+        let path = explicitOpen ? "/book" + components.percentEncodedPath : components.percentEncodedPath
+        let parts = path.split(separator: "/", omittingEmptySubsequences: false)
+        guard parts.count == 3 || (parts.count == 4 && parts[3].isEmpty),
+              parts[0].isEmpty, parts[1] == "book", parts[2].count == 36,
+              let id = UUID(uuidString: String(parts[2])) else { return nil }
+        let allowed: Set<String> = ["serviceId", "staffId", "date", "startAt", "inspiration", "lookId", "source"]
+        var seen = Set<String>()
+        var query: [URLQueryItem] = []
+        for item in components.queryItems ?? [] {
+            if universal && item.name == "openIn" && item.value == "browser" { return nil }
+            guard allowed.contains(item.name) else { continue }
+            let value = item.value ?? ""
+            guard seen.insert(item.name).inserted, value.count <= 256,
+                  !value.unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 }) else { return nil }
+            query.append(URLQueryItem(name: item.name, value: value))
+        }
+        var result = URLComponents()
+        result.path = "/book/" + id.uuidString.lowercased()
+        result.queryItems = query.isEmpty ? nil : query
+        return result.string
+    }
+
 }

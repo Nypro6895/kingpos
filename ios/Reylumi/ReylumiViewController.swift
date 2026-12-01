@@ -18,6 +18,13 @@ final class ReylumiViewController: UIViewController, WKNavigationDelegate, WKUID
         loadViewIfNeeded()
         openPublicDestination("/qr", query: [URLQueryItem(name: "entry", value: id.uuidString.lowercased())])
     }
+    func openBooking(path: String) {
+        guard let url = URL(string: path, relativeTo: URL(string: "https://reylumi.com")!)?.absoluteURL,
+              let safePath = NavigationPolicy.bookingPath(url),
+              let components = URLComponents(string: safePath) else { return }
+        loadViewIfNeeded()
+        openPublicDestination(components.path, query: components.queryItems ?? [])
+    }
     private var startupDisplayLink: CADisplayLink?
     private var firstPresentedFrame: CFTimeInterval?
     private lazy var startupFrameTarget = ReylumiStartupFrameTarget(self)
@@ -217,7 +224,8 @@ final class ReylumiViewController: UIViewController, WKNavigationDelegate, WKUID
     }
 
     private func openPublicDestination(_ path: String, query: [URLQueryItem] = []) {
-        guard ["/explore", "/market", "/qr"].contains(path),
+        let publicBooking = URL(string: path, relativeTo: URL(string: "https://reylumi.com")!).flatMap { NavigationPolicy.bookingPath($0.absoluteURL) }
+        guard ["/explore", "/market", "/qr"].contains(path) || publicBooking != nil,
               var components = URLComponents(url: policy.origin, resolvingAgainstBaseURL: false) else { return }
         components.path = path
         components.queryItems = query.isEmpty ? nil : query

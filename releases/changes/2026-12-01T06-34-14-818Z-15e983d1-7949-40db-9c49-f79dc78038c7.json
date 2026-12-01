@@ -1,0 +1,65 @@
+{
+  "kind": "change",
+  "changeId": "booking-phone-links-20261201",
+  "status": "needs-integration",
+  "summary": "Explicit phone booking app/browser choice with legacy-safe dedicated scheme; iOS cold/warm routing source and Android validated intent handling. Not deployed or uploaded.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "android/app/src/main/AndroidManifest.xml",
+    "android/app/src/main/java/com/reylumi/android/MainActivity.java",
+    "android/app/src/main/java/com/reylumi/android/NavigationPolicy.java",
+    "android/app/src/test/java/com/reylumi/android/NavigationPolicyTest.java",
+    "app/(app)/book/[salonId]/page.tsx",
+    "app/book/[salonId]/booking-app-choice.module.css",
+    "app/book/[salonId]/booking-app-choice.tsx",
+    "docs/booking-phone-links-20261201.md",
+    "ios/Reylumi/Info.plist",
+    "ios/Reylumi/NavigationPolicy.swift",
+    "ios/Reylumi/ReylumiApp.swift",
+    "ios/Reylumi/ReylumiLocalAppViewController.swift",
+    "ios/Reylumi/ReylumiViewController.swift",
+    "ios/ReylumiTests/LocalHostedReturnTests.swift",
+    "ios/ReylumiTests/NavigationPolicyTests.swift",
+    "lib/booking-app-links.ts",
+    "tests/booking-app-choice-ui.test.mjs",
+    "tests/booking-app-links.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/booking-phone-links-20261201-frozen",
+    "commit": "bba366a"
+  },
+  "validation": [
+    {
+      "name": "TypeScript noEmit and web ESLint",
+      "result": "passed"
+    },
+    {
+      "name": "Real booking UI with mobile app choice in Chromium and WebKit, 3 viewport sizes; link validation",
+      "result": "passed",
+      "evidence": "docs/booking-phone-links-20261201.md"
+    },
+    {
+      "name": "Android ten unit cases, lintDebug, assembleDebug",
+      "result": "passed",
+      "evidence": "android/app/build/reports/tests/testDebugUnitTest/index.html"
+    },
+    {
+      "name": "Xcode compilation and new cold/warm iOS XCTest cases",
+      "result": "pending",
+      "evidence": "docs/booking-phone-links-20261201.md"
+    },
+    {
+      "name": "Current production/native baseline integration, full production build, physical phone handoff/fallback",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "15e983d1-7949-40db-9c49-f79dc78038c7",
+  "recordedAt": "2026-12-01T06:34:14.818Z",
+  "worktree": "C:\\Reylumi-worktrees\\booking-phone-links-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

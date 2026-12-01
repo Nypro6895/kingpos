@@ -3,6 +3,24 @@ import XCTest
 
 final class NavigationPolicyTests: XCTestCase {
     let policy = NavigationPolicy(origin: URL(string: "https://reylumi.com")!)
+    func testBookingLinksPreserveOnlyPublicSelections() {
+        let id = "00000000-0000-4000-8000-000000000200"
+        for prefix in ["https://reylumi.com/book/", "https://www.reylumi.com/book/", "reylumi://book/", "reylumi-booking://book/"] {
+            let path = NavigationPolicy.bookingPath(URL(string: prefix + id + "?date=2026-12-10&serviceId=" + id + "&next=%2Fadmin&token=private")!)
+            let query = URLComponents(string: path!)!.queryItems!
+            XCTAssertEqual(URLComponents(string: path!)!.path, "/book/" + id)
+            XCTAssertEqual(query.count, 2)
+            XCTAssertEqual(query.first(where: { $0.name == "date" })?.value, "2026-12-10")
+        }
+        for value in ["http://reylumi.com/book/", "https://evil.test/book/", "https://user@reylumi.com/book/", "https://reylumi.com:443/book/", "reylumi://admin/"] {
+            XCTAssertNil(NavigationPolicy.bookingPath(URL(string: value + id)!))
+        }
+        for suffix in ["/more", "#fragment", "?date=a&date=b", "?source=%00", "?openIn=browser"] {
+            XCTAssertNil(NavigationPolicy.bookingPath(URL(string: "https://reylumi.com/book/" + id + suffix)!))
+        }
+        XCTAssertNil(NavigationPolicy.bookingPath(URL(string: "reylumi://book/not-a-uuid")!))
+    }
+
     func testCameraCheckinLinksAreStrictAndDoNotCarryIdentity() {
         let id = "00000000-0000-4000-8000-000000000200"
         for value in ["https://reylumi.com/check-in/\(id)", "https://www.reylumi.com/check-in/\(id)/", "reylumi://check-in/\(id)"] {

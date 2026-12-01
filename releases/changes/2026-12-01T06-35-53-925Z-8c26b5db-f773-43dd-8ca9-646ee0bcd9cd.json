@@ -1,0 +1,65 @@
+{
+  "kind": "change",
+  "changeId": "booking-phone-links-20261201",
+  "status": "needs-integration",
+  "summary": "Final modal revision of booking-phone-links-20261201: use this frozen source for integration instead of the earlier needs-integration snapshot. Explicit app/browser choice and legacy-safe native routes; not published.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "android/app/src/main/AndroidManifest.xml",
+    "android/app/src/main/java/com/reylumi/android/MainActivity.java",
+    "android/app/src/main/java/com/reylumi/android/NavigationPolicy.java",
+    "android/app/src/test/java/com/reylumi/android/NavigationPolicyTest.java",
+    "app/(app)/book/[salonId]/page.tsx",
+    "app/book/[salonId]/booking-app-choice.module.css",
+    "app/book/[salonId]/booking-app-choice.tsx",
+    "docs/booking-phone-links-20261201.md",
+    "ios/Reylumi/Info.plist",
+    "ios/Reylumi/NavigationPolicy.swift",
+    "ios/Reylumi/ReylumiApp.swift",
+    "ios/Reylumi/ReylumiLocalAppViewController.swift",
+    "ios/Reylumi/ReylumiViewController.swift",
+    "ios/ReylumiTests/LocalHostedReturnTests.swift",
+    "ios/ReylumiTests/NavigationPolicyTests.swift",
+    "lib/booking-app-links.ts",
+    "tests/booking-app-choice-ui.test.mjs",
+    "tests/booking-app-links.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/booking-phone-links-20261201-frozen-final",
+    "commit": "d345cc70c5cd07dad5d635176acde8fb3ad4044b"
+  },
+  "validation": [
+    {
+      "name": "TypeScript noEmit and web ESLint",
+      "result": "passed"
+    },
+    {
+      "name": "Real booking app-choice modal on Chromium/WebKit, 3 viewports: preserves service selection, footer visibility, explicit launch and hidden fallback/native states",
+      "result": "passed",
+      "evidence": "docs/booking-phone-links-20261201.md"
+    },
+    {
+      "name": "Android ten unit cases, lintDebug, assembleDebug",
+      "result": "passed",
+      "evidence": "android/app/build/reports/tests/testDebugUnitTest/index.html"
+    },
+    {
+      "name": "Xcode compilation and new cold/warm iOS XCTest cases",
+      "result": "pending",
+      "evidence": "docs/booking-phone-links-20261201.md"
+    },
+    {
+      "name": "Current production/native baseline integration, full production build, physical phone handoff/fallback",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "8c26b5db-f773-43dd-8ca9-646ee0bcd9cd",
+  "recordedAt": "2026-12-01T06:35:53.925Z",
+  "worktree": "C:\\Reylumi-worktrees\\booking-phone-links-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}
