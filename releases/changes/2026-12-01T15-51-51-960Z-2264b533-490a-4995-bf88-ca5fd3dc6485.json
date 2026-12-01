@@ -1,0 +1,64 @@
+{
+  "kind": "change",
+  "changeId": "portable-windows-079-20261201",
+  "status": "ready",
+  "summary": "Windows0.7.9 package prepared from actual0.7.8 source preserving online install policy; enrollment-only Customer navigation and immutable offline operation authority. No upload/publication by preparation agent.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "desktop/main.cjs",
+    "desktop/policy.cjs",
+    "desktop/vault.cjs",
+    "desktop/tests/customer-enrollment.test.cjs",
+    "desktop/tests/operation-authority.test.cjs",
+    "desktop/package.json",
+    "desktop/package-lock.json"
+  ],
+  "source": {
+    "commit": "f26a3e0361fd51113545c1794f0e169a3e57032e",
+    "snapshot": "C:\\Reylumi-worktrees\\portable-windows-release-20261201\\artifacts\\portable-windows-release-20261201\\frozen-source"
+  },
+  "dependencies": [
+    "portable-device-connections-hardening"
+  ],
+  "validation": [
+    {
+      "name": "19desktop tests",
+      "result": "passed",
+      "evidence": "artifacts/portable-windows-release-20261201/desktop-tests.log"
+    },
+    {
+      "name": "NSIS installer build and exact12runtime files/16production dependencies/metadata/config verification",
+      "result": "passed",
+      "evidence": "artifacts/portable-windows-release-20261201/packaged-source-verification.json"
+    },
+    {
+      "name": "Actual packaged Electron44.4.5 Vault and Customer policy synthetic runtime smoke",
+      "result": "passed",
+      "evidence": "artifacts/portable-windows-release-20261201/packaged-runtime-result.json"
+    },
+    {
+      "name": "CRLF-aware whitespace check and frozen source match",
+      "result": "passed",
+      "evidence": "artifacts/portable-windows-release-20261201/frozen-manifest.json"
+    }
+  ],
+  "limitations": [
+    "Prepared package only; no owner install/upgrade, physical-device acceptance, upload or production publication. Installer policy/templates unchanged from published0.7.8."
+  ],
+  "id": "2264b533-490a-4995-bf88-ca5fd3dc6485",
+  "recordedAt": "2026-12-01T15:51:51.960Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-windows-release-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "desktop/main.cjs": "88baea9f1908edce519003a2d92e533d517dff225f02a76373f6d249dd40c088",
+    "desktop/policy.cjs": "11dea30243414ec0f3a38a50ac940c96d60bf40528f9261dda22e9983e8ea0db",
+    "desktop/vault.cjs": "04a61387746be52838b90bed895b2f793eb1f14ad1662253a85002764bfc980c",
+    "desktop/tests/customer-enrollment.test.cjs": "66bfb612b7772f3504ca669d128c2dcbb8077ebda7461d743f01634817e43c3b",
+    "desktop/tests/operation-authority.test.cjs": "43f4f2638c1eb2245f44fd5fac70a1b9cf82fc5c4da53482f337f0ec798819de",
+    "desktop/package.json": "369788fbbf192301d2bb365c951b89468be319d14dc15e951395e4b3c2e10f44",
+    "desktop/package-lock.json": "5fe09008042378b49d303bef29813f830fd4030fb9c6b69498d7775734503b24"
+  }
+}
