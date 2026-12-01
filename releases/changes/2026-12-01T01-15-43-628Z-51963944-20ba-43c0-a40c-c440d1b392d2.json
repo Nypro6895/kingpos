@@ -1,0 +1,52 @@
+{
+  "kind": "change",
+  "changeId": "portable-login-wallpaper-live-followup-20261130",
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Full-viewport Portable login wallpaper and page-surface cascade fixed on Windows/iPad browsers; phone/native exclusions preserved.",
+  "files": [
+    "app/(app)/pos/portable/layout.tsx",
+    "components/portable-glass.css"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\reviewed-all-release-20261130\\artifacts\\reviewed-all-20261130\\login-r2\\frozen-23ef8db",
+    "commit": "23ef8db",
+    "baselineDeploymentId": "dpl_3BQTJ6uuPYNqp5AThkJ3s4bq9bGo"
+  },
+  "validation": [
+    {
+      "name": "Full final production build and offline assets",
+      "result": "passed",
+      "evidence": "artifacts/reviewed-all-20261130/login-build-final.log"
+    },
+    {
+      "name": "Actual local compiled Next login at1440/1024/768/390 widths with computed page wallpaper, full height and mobile exclusion",
+      "result": "passed",
+      "evidence": "artifacts/reviewed-all-20261130/login-local-qa.json"
+    },
+    {
+      "name": "Two Windows/iPad/customer flow and phone/native regression cases",
+      "result": "passed",
+      "evidence": "artifacts/reviewed-all-20261130/login-regression.log"
+    },
+    {
+      "name": "Exact4439 uploaded-source hashes preserved",
+      "result": "passed",
+      "evidence": "artifacts/reviewed-all-20261130/login-r2/source-verification.json"
+    }
+  ],
+  "dependencies": [
+    "reviewed-all-integration-20261130"
+  ],
+  "id": "51963944-20ba-43c0-a40c-c440d1b392d2",
+  "recordedAt": "2026-12-01T01:15:43.628Z",
+  "worktree": "C:\\Reylumi-worktrees\\reviewed-all-release-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/(app)/pos/portable/layout.tsx": "753b071a3adc9a9885ad73b16e7cb706d6e1169d44d75e8b5d9ae524ffb414f7",
+    "components/portable-glass.css": "51ff4697285bb7b306d3338f40af27c37d7ec60dafadfcf4abeb1ab5e4d29be5"
+  }
+}

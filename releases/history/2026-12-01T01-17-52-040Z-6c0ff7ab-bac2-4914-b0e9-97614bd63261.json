@@ -1,0 +1,32 @@
+{
+  "kind": "release",
+  "summary": "Full-viewport Portable login wallpaper and correct page-surface CSS cascade published; exact4439 files and live Windows/iPad/mobile exclusion verified.",
+  "changes": [
+    "51963944-20ba-43c0-a40c-c440d1b392d2"
+  ],
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_CyKpHX4Sb5sc8Zk12GPtBwivD9U4",
+      "baselineDeploymentId": "dpl_3BQTJ6uuPYNqp5AThkJ3s4bq9bGo",
+      "sourceSha256": "49cb5341111b8c7ae5d2497dbc8517e5d3af2efae22b7de70a2856119ef59a70",
+      "overlaySha256": "19b70c3f2c5432afaeea135caa8358f68c1170cc16e8ee4b40a8658097cd0857",
+      "commit": "23ef8db",
+      "evidence": [
+        "artifacts/reviewed-all-20261130/login-r2/source-verification.json",
+        "artifacts/reviewed-all-20261130/login-r2/login-live-qa.json",
+        "artifacts/reviewed-all-20261130/login-build-final.log",
+        "artifacts/reviewed-all-20261130/login-regression.log"
+      ]
+    }
+  },
+  "remaining": {
+    "nativePublicationRecordedSeparately": true,
+    "physicalDeviceAcceptance": false
+  },
+  "verifiedAt": "2026-12-01T01:17:51.772Z",
+  "id": "6c0ff7ab-bac2-4914-b0e9-97614bd63261",
+  "recordedAt": "2026-12-01T01:17:52.040Z",
+  "worktree": "C:\\Reylumi-worktrees\\reviewed-all-release-20261130"
+}
