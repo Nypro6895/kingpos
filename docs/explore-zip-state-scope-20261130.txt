@@ -12,10 +12,21 @@ Behavior
 - Prefix matches in region A precede same-state region B matches. B has a
   visible scope label. King in 53218 is A for 53218, B for 53222.
 - Geographic/category/publication eligibility precedes the candidate cap.
-  Live public-profile checks remain bounded: 32 per branch, 64 overall.
+  Live public-profile checks remain bounded: 32 per name branch (A/B), plus
+  at most 32 for public ZIP/address region proof, 96 overall.
   Hidden candidates can exhaust this optional budget; no unbounded scan was
   introduced to fill the suggestion list.
 - Explicit unresolved metadata regions never become nationwide suggestions.
+- Valid selected street addresses use the existing address normalization and
+  indexed house/token proof. At most 33 cheap candidate rows detect overflow;
+  overflow, unknown or ambiguous addresses fail closed. At most 32 current
+  public identities are checked to prove the unique city/state.
+- ZIP state evidence comes from current visible public identities; an invisible
+  salon cannot provide positive state proof for broader suggestions.
+- Legacy p_city remains an explicit city even when its name is also a state
+  (Washington/Indiana). Free-text v2 location retains normal state semantics.
+- Recognized city/state/ZIP punctuation is canonicalized without discarding an
+  unrecognized explicit location.
 - Search references are constrained to the known state in the frozen selected
   region, using both frozen and current salon state evidence. Primary matches,
   rank keys, phases, query routing, filters and media rules remain unchanged.
@@ -47,6 +58,9 @@ old allowed subsequence across 15 scenarios. They also cover existing cursors,
 hydration, state changes, private helpers and validator OID preservation.
 The metadata tests cover ZIP A/B, city/category starvation, time/public checks,
 bounded work, unknown regions, legacy calls, anonymous access and no sessions.
+The second review adds exact street-address identity, Washington city/state
+collisions, accepted punctuation/address prefixes, public-only ZIP state proof,
+ambiguous/overflow addresses and SQL views bound before the state migration.
 Browser tests cover stale metadata cancellation, B labels, selection, desktop
 Chrome and emulated iPhone WebKit typing, spaces, caret/focus and IME.
 

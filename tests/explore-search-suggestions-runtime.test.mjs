@@ -42,6 +42,16 @@ test('postal and unknown regions remain scoped, B metadata is retained and v2 fa
  const invalid=helpers.mergeExploreSearchSuggestions([{kind:'salon',id:'king',label:'King',scope:'C',scopeLabel:'Across regions'}],{query:'king',category:''})[0];
  assert.equal(invalid.scope,undefined);assert.equal(invalid.scopeLabel,undefined);
 });
+test('recognized address prefixes reuse the submitted-search street normalization while unknown text is preserved',async()=>{
+ const address='8333 W Appleton Ave Milwaukee WI 53218';
+ for(const prefix of ['address ','at address ']) {
+  const normalized=helpers.normalizeExploreSuggestionRequest({query:'king',location:prefix+address});
+  assert.equal(normalized.location,address);
+  const run=api(calls=>({rpc(name,args){calls.push({name,args});return{abortSignal:async()=>({data:[],error:null})};}}));
+  await run.GET(request({q:'king',location:prefix+address}));assert.equal(run.calls[0].args.p_location,address);
+ }
+ assert.equal(helpers.normalizeExploreSuggestionRequest({query:'king',location:'Unknown region text'}).location,'Unknown region text');
+});
 test('suggestion failure preserves useful static styles and aborted requests return no false suggestions',async()=>{
  const failed=api(()=>({rpc(){return{abortSignal:async()=>({data:null,error:{code:'57014'}})};}}));
  assert.equal((await failed.GET(request({q:'French'}))).body.suggestions[0].kind,'idea');

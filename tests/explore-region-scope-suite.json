@@ -27,5 +27,7 @@
   "tests/explore-address-priority.integration.test.mjs",
   "tests/explore-anywhere-search.integration.test.mjs",
   "tests/explore-negative-fuzzy-guard.integration.test.mjs",
-  "tests/explore-unified-search.integration.test.mjs"
+  "tests/explore-unified-search.integration.test.mjs",
+  "tests/explore-suggestion-review-regressions.test.mjs",
+  "tests/explore-search-reference-state-dependency.test.mjs"
 ]

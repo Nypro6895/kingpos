@@ -10,8 +10,8 @@ test('region-aware metadata retains ZIP A/B identity, state ceiling, bounded vis
  const db=new PGlite({extensions:{pg_trgm,cube,earthdistance}});
  const execFile=async path=>db.exec(readFileSync(path,'utf8'));
  const rpc=async(query,location,category=null,limit=8)=>(await db.query('SELECT get_public_explore_search_suggestions_v2($1,$2,$3,$4) AS rows',[query,category,location,limit])).rows[0].rows;
- const insert=async(id,name,city,state,zip,category='nails',created='now()')=>db.exec(`INSERT INTO explore_salon_documents(salon_id,salon_name,salon_name_search,city,city_search,state_code,postal_code,service_category_search_text,created_at)
-  VALUES(md5('${id}')::uuid,'${name}',normalize_search_text('${name}'),'${city}',normalize_search_text('${city}'),'${state}','${zip}','${category}',${created})`);
+ const insert=async(id,name,city,state,zip,category='nails',created='now()')=>db.exec(`INSERT INTO explore_salon_documents(salon_id,salon_name,salon_name_search,city,city_search,state_code,postal_code,service_category_search_text,created_at,has_public_profile)
+  VALUES(md5('${id}')::uuid,'${name}',normalize_search_text('${name}'),'${city}',normalize_search_text('${city}'),'${state}','${zip}','${category}',${created},true)`);
  try {
   await execFile('tests/fixtures/explore-search-session-bootstrap.sql');
   await execFile('supabase/migrations/20261009052031_explore_search_sessions.sql');
@@ -61,9 +61,12 @@ test('region-aware metadata retains ZIP A/B identity, state ceiling, bounded vis
    assert.equal(Number(checked.rows[0].last_value)+1,32);
    assert.equal((await rpc('King Z','WI'))[0].label,'King Z Public');
    for(let i=0;i<40;i++) await insert(`hidden-b-${i}`,`King A Other ${String(i).padStart(2,'0')}`,'Madison','WI','53703');
-   await db.exec(`INSERT INTO hidden_salons SELECT salon_id FROM explore_salon_documents WHERE salon_name_search LIKE 'king a other %';ALTER SEQUENCE visibility_checks RESTART WITH 0;`);
+   await db.exec(`INSERT INTO hidden_salons SELECT salon_id FROM explore_salon_documents WHERE salon_name_search LIKE 'king a other %';
+    INSERT INTO explore_salon_documents(salon_id,salon_name,salon_name_search,city,city_search,state_code,postal_code,created_at,has_public_profile)
+    VALUES('00000000-0000-0000-0000-000000000001','Area Anchor','area anchor','Milwaukee','milwaukee','WI','53218',now(),true);
+    ALTER SEQUENCE visibility_checks RESTART WITH 0;`);
    assert.equal((await rpc('King','53218')).length,0);
-   const both=await db.query('SELECT last_value FROM visibility_checks');assert.equal(Number(both.rows[0].last_value)+1,64,'A and B each evaluate at most32 live identities');
+   const both=await db.query('SELECT last_value FROM visibility_checks');assert.equal(Number(both.rows[0].last_value)+1,96,'region proof, A and B each evaluate at most32 live identities');
   });
 
   await t.test('metadata caps, future publication, local areas and anon privileges are retained',async()=>{
@@ -73,6 +76,8 @@ test('region-aware metadata retains ZIP A/B identity, state ceiling, bounded vis
    assert.equal((await rpc('King','WI',null,999)).length,5);assert.equal((await rpc('King','WI',null,1)).length,1);
    await db.exec(`UPDATE explore_salon_documents SET public_discovery_published_at=now()+interval '1 day' WHERE salon_name_search LIKE 'king public %'`);
    assert.equal((await rpc('King','WI')).length,0);
+   assert.equal((await rpc('Mil','53218')).length,0,'future-only ZIP evidence cannot enable area-vocabulary widening');
+   await insert('area-public','Area Anchor','Milwaukee','WI','53218');
    const areas=await rpc('Mil','53218');assert.ok(areas.length>0);assert.ok(areas.every(row=>row.label.endsWith(', WI')));
    assert.equal((await rpc('Mil','99999')).length,0);
    assert.equal((await db.query('SELECT count(*)::int AS count FROM explore_search_sessions')).rows[0].count,0);

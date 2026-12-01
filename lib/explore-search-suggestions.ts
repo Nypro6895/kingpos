@@ -1,4 +1,4 @@
-import { cleanExploreQueryText, parseExploreQueryArea } from "@/lib/explore-query-intent";
+import { cleanExploreQueryText, exploreQueryAreaLabel, exploreQueryStreetAddress, parseExploreQueryArea } from "@/lib/explore-query-intent";
 
 export type ExploreSearchSuggestion = {
   id: string;
@@ -28,11 +28,13 @@ const ideas = [
 
 export function normalizeExploreSuggestionRequest(input: { query?: unknown; location?: unknown; category?: unknown }) {
   const query = cleanExploreQueryText(input.query).slice(0, 80);
-  const location = cleanExploreQueryText(input.location);
+  const rawLocation = cleanExploreQueryText(input.location);
   const category = cleanExploreQueryText(input.category).slice(0, 80);
-  const area = parseExploreQueryArea(location);
-  // Keep the original region, including ZIP/unknown text. An unrecognized
-  // explicit region must never become an unscoped metadata request.
+  const area = parseExploreQueryArea(rawLocation);
+  const canonicalLocation = area ? exploreQueryAreaLabel(area) : exploreQueryStreetAddress(rawLocation) || rawLocation;
+  // Retain accepted state/city punctuation normalization without erasing ZIPs
+  // or unknown/address text. Unknown explicit regions never become anywhere.
+  const location = canonicalLocation.length <= 160 ? canonicalLocation : rawLocation;
   return { query, location, category: category.toLowerCase() === "all" ? "" : category,
     city: area?.kind === "city" ? area.city : "", state: area?.stateCode ?? "" };
 }
