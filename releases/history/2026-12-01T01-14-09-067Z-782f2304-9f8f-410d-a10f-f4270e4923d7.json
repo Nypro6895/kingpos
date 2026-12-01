@@ -1,0 +1,45 @@
+{
+  "kind": "release",
+  "summary": "Reviewed recent web changes published and source/live/schema verified: Portable glass on Windows/iPad browsers and customer display, responsive Services selectors, Services/Booking order and exact-service media, and account phone OTP preflight. Preserved current Membership and all4422 baseline files. Follow-up login full-page wallpaper correction tracked separately.",
+  "changes": [
+    "5e4884cf-3f67-44c4-8ec8-b2a678e8ca1d",
+    "5010e0d3-79bc-4d90-b7b1-738dfc0202f4",
+    "cd44fcc7-5816-4513-b3f1-3b26e144b45a",
+    "46e4430a-af67-417a-b661-f616ec99baaf",
+    "80138881-7399-4de3-998d-76748a44d705"
+  ],
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_3BQTJ6uuPYNqp5AThkJ3s4bq9bGo",
+      "baselineDeploymentId": "dpl_5ZzzfVeP8pEc4eGkGKXbkR1fWw5x",
+      "baselineSourceSha256": "11b30af30352ca95f04d1734bd7b002ce619f04a4f946f578c81c93950aab08d",
+      "sourceSha256": "77cc85f0f7daf7cf167dd13174faaa96bf8b9fbbdc9a2d2c17974e4bb4d300fe",
+      "overlaySha256": "10bab96cb6e6ded69199dad5fd493da5386c20cdc564602f871a0bbdc80a6f26",
+      "commit": "19f297f2d26c6568d99707aa3901edfcd48faad6",
+      "evidence": [
+        "artifacts/reviewed-all-20261130/source-verification.json",
+        "artifacts/reviewed-all-20261130/live-verification.json",
+        "artifacts/reviewed-all-20261130/db-postflight.json",
+        "artifacts/reviewed-all-20261130/schema-r2/apply-receipt.json",
+        "artifacts/reviewed-all-20261130/build-final.log"
+      ]
+    }
+  },
+  "remaining": {
+    "native": "Existing TestFlight workflow46550302370 in progress; no native publication claimed by this record.",
+    "loginWallpaper": "Follow-up browser-only revision under validation.",
+    "historical": "Older working/blocked and unresolved privacy/Store/backend-dependent sources not included. Inventory saved separately."
+  },
+  "boundaries": {
+    "productionSmsSent": false,
+    "realFinancialTransactions": false,
+    "storePublication": false,
+    "physicalDeviceAcceptance": false
+  },
+  "verifiedAt": "2026-12-01T01:08:51.244Z",
+  "id": "782f2304-9f8f-410d-a10f-f4270e4923d7",
+  "recordedAt": "2026-12-01T01:14:09.067Z",
+  "worktree": "C:\\Reylumi-worktrees\\reviewed-all-release-20261130"
+}
