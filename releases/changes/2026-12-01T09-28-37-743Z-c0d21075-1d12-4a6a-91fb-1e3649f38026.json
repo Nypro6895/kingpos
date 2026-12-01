@@ -1,0 +1,131 @@
+{
+  "kind": "change",
+  "changeId": "membership-auto-active-20261130",
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Admin membership automatically activates all ten supported Reylumi Market plugins; cancellation/expiry revokes activation while preserving configuration and financial history Integrated and verified on final web source.",
+  "files": [
+    "app/(app)/admin/membership/actions.ts",
+    "app/campaigns/credit-actions.ts",
+    "app/market/booking-deposit-panel.tsx",
+    "app/market/booking-policy-panel.tsx",
+    "app/market/booksms-panel.tsx",
+    "app/market/market-client.tsx",
+    "app/market/vietnamese-plugin-panel.tsx",
+    "app/service-relay/actions.ts",
+    "app/settings/plugin-market-settings.tsx",
+    "docs/membership-auto-activation-20261130.txt",
+    "lib/booking-deposit-market.ts",
+    "lib/booking-deposit.ts",
+    "lib/booking-policy-subscription.ts",
+    "lib/booksms.ts",
+    "lib/check-writer-server.ts",
+    "lib/check-writer-subscription.ts",
+    "lib/checkin-receipt-subscription.ts",
+    "lib/market-experience-data.ts",
+    "lib/market-plugins.ts",
+    "lib/reylumi-membership-runtime.ts",
+    "lib/tax-company-subscription.ts",
+    "lib/vietnamese-plugin.ts",
+    "supabase/migrations/20261130231000_membership_automatic_activation.sql",
+    "tests/membership-campaign-wallet.test.mjs",
+    "tests/membership-entitlements.integration.test.mjs",
+    "tests/membership-market-ui.test.mjs",
+    "tests/membership-runtime.test.mjs",
+    "tests/membership-settings-activation.test.mjs"
+  ],
+  "source": {
+    "commit": "34b91378719ced76cf0a2e34655b65654bb2f6c8",
+    "snapshot": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\frozen-client-empty-r2-web-canonical",
+    "canonicalManifest": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\frozen-client-empty-r2-web-canonical.manifest.json",
+    "canonicalGitSourceSha256": "a3a812597b8964340f1a4aff16fc3e8918876ebcc3220feecdfc258c06727945",
+    "canonicalManifestSha256": "5bd900a882ce502e1588418757937de26bbef8945f794768e0efdae8b5f0acb1",
+    "canonicalGitFileCount": 4645,
+    "incorporatedSourceEvents": [
+      "dd300db4-2ceb-4580-bd31-2eb866fb9001"
+    ],
+    "candidateDeployment": "dpl_3hFGcGso1kruerR2pW7NU1qvKAom",
+    "uploadedSourceFiles": 4503,
+    "uploadedSourceAggregate": "e23f7e546d656222702f499191694b684e5642d949624024f16f2400fac0f8fc",
+    "baselineDeployment": "dpl_E9fqdajK5uWDfj5r3b2dgUx6tvuY",
+    "originalBaselineDeployment": "dpl_GqDdycUcu1D5m3iGserocXb7e8fS"
+  },
+  "dependencies": [],
+  "supersedesEvents": [
+    "dd300db4-2ceb-4580-bd31-2eb866fb9001"
+  ],
+  "validation": [
+    {
+      "name": "Current client generic-empty, explicit selection, staff, inspiration and ordinary/auth draft matrix: 14 Chromium/WebKit scenarios",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\booking-empty-client-20261201\\browser-results.json"
+    },
+    {
+      "name": "Current focused booking suite, TypeScript and changed-client lint; inherited warnings unchanged",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\booking-empty-client-20261201\\validation-summary.json"
+    },
+    {
+      "name": "Production/offline build of the assembled web product inputs; successful ancestor feature regressions retained",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\client-empty-r2-build\\result.json"
+    },
+    {
+      "name": "Actual R2 candidate: all4503 uploaded file names, sizes and SHA256 match final canonical34b913 source; no missing/unexpected/forbidden files",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\uploaded-source-r2-3hFGcGso1kruerR2pW7NU1qvKAom\\uploaded-source-verification.json"
+    },
+    {
+      "name": "Actual R2 candidate: seven main search/cursor cases pass, scoped results remain Wisconsin and Anywhere remains multistate",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\r2-candidate-search-smoke.json"
+    },
+    {
+      "name": "Actual R2 public booking SSR: eleven service checkboxes, none selected, Next disabled, zero booking writes",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\r2-booking-ssr\\receipt.json"
+    },
+    {
+      "name": "Five production migrations applied exactly once; schema, ACL, OID and ledger postflight pass",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\db-refresh\\PRODUCTION-DB-APPLIED.json"
+    }
+  ],
+  "notes": "Original source events remain immutable. This record covers the reviewed final channel projection and merged semantics, not byte identity with older feature snapshots. The same14 browser scenarios run in both worktrees; counts are not additive. Existing stored selections intentionally restore. Physical Safari/iPhone and keyboard IME acceptance has not been established. Native source readiness does not establish Apple processing or TestFlight availability. Historical privacy/security/pricing/legal holds remain closed. Actual candidate checks are read-only; no booking/provider/SMS/payment writes. Readiness applies to web delivery under the owner renewed deploy-all instruction. Original E9 partial history remains immutable; physical Safari/iPhone, keyboard IME and real app handoff remain unestablished. Native readiness and Apple availability are separate gates.",
+  "id": "c0d21075-1d12-4a6a-91fb-1e3649f38026",
+  "recordedAt": "2026-12-01T09:28:37.743Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-combined-live-20261130",
+  "deletedFiles": [],
+  "fileHashes": {
+    "app/(app)/admin/membership/actions.ts": "63bc1387ae025f7bb9648cbec97b0093ce68d8119ed86be5bf4040d21b4248a4",
+    "app/campaigns/credit-actions.ts": "4a5bfa8aa6577576650a4699cd4d666da6236b48429ae51e94227b5cca17a22c",
+    "app/market/booking-deposit-panel.tsx": "459877525fd5c31a709e9d8788eee96341342da9d2498f0046d00391f6cb7122",
+    "app/market/booking-policy-panel.tsx": "10a101cd462d09985456a52154696a3c4a72097c3f59faa5cccd7986909e405d",
+    "app/market/booksms-panel.tsx": "9fdd8f69ae0c25f48c7d3f5af8b21cbaf857fa9fd30eeaaf2b39a3caa4fdceb7",
+    "app/market/market-client.tsx": "31bf6e60100e5d7fcaebd9837caec5a37e7295b9d22e552cc62a04f379254b61",
+    "app/market/vietnamese-plugin-panel.tsx": "20e7f7e9dc636e381a9de9faa9c7f68b9bd0b9fa1b6b7b76c90a8b1c1e6a10ac",
+    "app/service-relay/actions.ts": "169aa61171613d55c1b0217eb84f2346965b94791da44e20137bb34a9ae4c81d",
+    "app/settings/plugin-market-settings.tsx": "20b111b22da3c65e0d97ee7b8a767d5312c25ffe8399a8e80939ecf2782124c7",
+    "docs/membership-auto-activation-20261130.txt": "1d5b010ef2bff56302ab3bde26092ebec7cc9714e64d1631486e6fd1d577d9fa",
+    "lib/booking-deposit-market.ts": "e878b001e938b1a5d30a609471f758541c3aebd75c37718923cdf21952bda14f",
+    "lib/booking-deposit.ts": "92e144982ed25b8cfe2e6dfc12e8b28e6f9e05192558b8dc46b4f128f293fa85",
+    "lib/booking-policy-subscription.ts": "d6da2683b95c15763558bb1d56ff4a998eda20cd47a69fc6ed8338f8ae70743f",
+    "lib/booksms.ts": "fe818f7e5efc793d0d67eeb9a4e78644ca67bfb2ed0f9ca4d8502d19f1e101cc",
+    "lib/check-writer-server.ts": "4bd058e12c12db21f3024d3df0317df10293cb8c804b5baf197a7c14afd47619",
+    "lib/check-writer-subscription.ts": "3ba9414ba40531902baf85e3c846e17c10e136baeeb3f04039bb0b10fd4f6184",
+    "lib/checkin-receipt-subscription.ts": "1485eb60789dff0b3700980ad448c68e5a33c5d8c7cbe0c550529dc57f515008",
+    "lib/market-experience-data.ts": "98ed0c1036e4503d0fbbb56864011c100339ef83e0e51513e42e104b6cabe7c4",
+    "lib/market-plugins.ts": "f5bcc136ca9b4fa70937ea83da5f979ea159e61d87fcf53d8b88446dad293665",
+    "lib/reylumi-membership-runtime.ts": "14893fce6b0018de684a3bfae0044ebbb04a21421229b639c2fafccf069e3c69",
+    "lib/tax-company-subscription.ts": "ba66885c46ae418b25ae77d6458b7ef17cce9d493923d9af593c974d520dd6b8",
+    "lib/vietnamese-plugin.ts": "f640ea35865b42e946ba81e797358c0a7dc6886c7849e5881d775485992d90d7",
+    "supabase/migrations/20261130231000_membership_automatic_activation.sql": "4972c7747b1b217276bf3b79dd88e81440f10d7a428b3074cb964bde15ef9f65",
+    "tests/membership-campaign-wallet.test.mjs": "162446275070259675b8bef3d92914c16b9fce485524af3b723f4c44f93b600e",
+    "tests/membership-entitlements.integration.test.mjs": "3f2b7c704bb035bfd298bc77922812703c7b3fe8c8c7d46d2a691777e824b70e",
+    "tests/membership-market-ui.test.mjs": "37f8a3de98bb8fb489ba912995ef2c263f148b3c12ab89f60a65d2408d90870e",
+    "tests/membership-runtime.test.mjs": "3b231020754b145d86fe2ae4319191dd6adf0eec74a3d60dab2340cc7d8550af",
+    "tests/membership-settings-activation.test.mjs": "3f07455ac52b4b8da7aaaf4f0bb1d64e7643131516acf940fd101c5b22017937"
+  }
+}

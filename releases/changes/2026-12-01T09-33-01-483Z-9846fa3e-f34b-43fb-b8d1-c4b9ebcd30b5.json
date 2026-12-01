@@ -1,0 +1,91 @@
+{
+  "kind": "change",
+  "changeId": "pos-reset-saved-delete-20261130",
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Owner queued for next combined deployment: POS legacy local UUID repair, durable Reset, and confirmed shared Saved tickets cancellation. Integrate commit 77d8f40; apply migration before UI publication and verify signed-in POS Reset. Do not deploy separately. Integrated and verified on final web source.",
+  "files": [
+    "app/(app)/pos/portable/page.tsx",
+    "app/pos/portable/actions.ts",
+    "app/pos/pos-desk-client.tsx",
+    "app/service-relay/actions.ts",
+    "app/service-relay/desk-relay.tsx",
+    "lib/pos-shared-line-ids.ts",
+    "supabase/migrations/20261130220000_pos_held_ticket_cancel.sql",
+    "tests/pos-reset-saved-delete.test.mjs",
+    "tests/pos-saved-delete-ui.test.mjs"
+  ],
+  "source": {
+    "commit": "34b91378719ced76cf0a2e34655b65654bb2f6c8",
+    "snapshot": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\frozen-client-empty-r2-web-canonical",
+    "canonicalManifest": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\frozen-client-empty-r2-web-canonical.manifest.json",
+    "canonicalGitSourceSha256": "a3a812597b8964340f1a4aff16fc3e8918876ebcc3220feecdfc258c06727945",
+    "canonicalManifestSha256": "5bd900a882ce502e1588418757937de26bbef8945f794768e0efdae8b5f0acb1",
+    "canonicalGitFileCount": 4645,
+    "incorporatedSourceEvents": [
+      "8c3b2b10-5fc2-4248-bdc9-de012e2db5cd"
+    ],
+    "candidateDeployment": "dpl_3hFGcGso1kruerR2pW7NU1qvKAom",
+    "uploadedSourceFiles": 4503,
+    "uploadedSourceAggregate": "e23f7e546d656222702f499191694b684e5642d949624024f16f2400fac0f8fc",
+    "baselineDeployment": "dpl_E9fqdajK5uWDfj5r3b2dgUx6tvuY",
+    "originalBaselineDeployment": "dpl_GqDdycUcu1D5m3iGserocXb7e8fS"
+  },
+  "dependencies": [],
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Current client generic-empty, explicit selection, staff, inspiration and ordinary/auth draft matrix: 14 Chromium/WebKit scenarios",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\booking-empty-client-20261201\\browser-results.json"
+    },
+    {
+      "name": "Current focused booking suite, TypeScript and changed-client lint; inherited warnings unchanged",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\booking-empty-client-20261201\\validation-summary.json"
+    },
+    {
+      "name": "Production/offline build of the assembled web product inputs; successful ancestor feature regressions retained",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\client-empty-r2-build\\result.json"
+    },
+    {
+      "name": "Actual R2 candidate: all4503 uploaded file names, sizes and SHA256 match final canonical34b913 source; no missing/unexpected/forbidden files",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\uploaded-source-r2-3hFGcGso1kruerR2pW7NU1qvKAom\\uploaded-source-verification.json"
+    },
+    {
+      "name": "Actual R2 candidate: seven main search/cursor cases pass, scoped results remain Wisconsin and Anywhere remains multistate",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\r2-candidate-search-smoke.json"
+    },
+    {
+      "name": "Actual R2 public booking SSR: eleven service checkboxes, none selected, Next disabled, zero booking writes",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\r2-booking-ssr\\receipt.json"
+    },
+    {
+      "name": "Five production migrations applied exactly once; schema, ACL, OID and ledger postflight pass",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\db-refresh\\PRODUCTION-DB-APPLIED.json"
+    }
+  ],
+  "notes": "Original source events remain immutable. This record covers the reviewed final channel projection and merged semantics, not byte identity with older feature snapshots. The same14 browser scenarios run in both worktrees; counts are not additive. Existing stored selections intentionally restore. Physical Safari/iPhone and keyboard IME acceptance has not been established. Native source readiness does not establish Apple processing or TestFlight availability. Historical privacy/security/pricing/legal holds remain closed. Actual candidate checks are read-only; no booking/provider/SMS/payment writes. Readiness applies to web delivery under the owner renewed deploy-all instruction. Original E9 partial history remains immutable; physical Safari/iPhone, keyboard IME and real app handoff remain unestablished. Native readiness and Apple availability are separate gates.",
+  "id": "9846fa3e-f34b-43fb-b8d1-c4b9ebcd30b5",
+  "recordedAt": "2026-12-01T09:33:01.483Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-combined-live-20261130",
+  "deletedFiles": [],
+  "fileHashes": {
+    "app/(app)/pos/portable/page.tsx": "cb6ec06976b81b2332fbb23fe3ea06cac72358797340e7710a91f4ed06948a51",
+    "app/pos/portable/actions.ts": "2b0b6f6557f03bed5d2aaa95a42e6574d7044377cb37aaab4213227f410f6db3",
+    "app/pos/pos-desk-client.tsx": "183ddb0fbe17a6311259b8b986c26ec21648a459b4e4091da2571b6030c4b997",
+    "app/service-relay/actions.ts": "169aa61171613d55c1b0217eb84f2346965b94791da44e20137bb34a9ae4c81d",
+    "app/service-relay/desk-relay.tsx": "5be3fc27c7e732b36c857a74612232d4a2d53113edbf91b70fc3ed16b0a46f73",
+    "lib/pos-shared-line-ids.ts": "2b83a355c316ff0e4f0b032874884e7623e707fdf861fd2b521e569ed2dfb6b4",
+    "supabase/migrations/20261130220000_pos_held_ticket_cancel.sql": "85cb09dc44e639220d0d5172139b0f07436e66653a81fe795033eb682a3efb8d",
+    "tests/pos-reset-saved-delete.test.mjs": "9842b76a1193c425000ef5658da10e0dd79aa222d6ebb54c0942d7ca1d19073e",
+    "tests/pos-saved-delete-ui.test.mjs": "f57f07ebdccc3a2281631d38b476e64d254c0e39774ee5b6e5e6e76565ae0964"
+  }
+}

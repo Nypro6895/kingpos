@@ -1,0 +1,95 @@
+{
+  "kind": "change",
+  "changeId": "portable-customer-polish-20261130",
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Local-only Portable customer corrections validated and captured for owner review. No deployment, push or native release. Integrated and verified on final web source.",
+  "files": [
+    "app/pos/customer-display/check-in-panels.tsx",
+    "app/pos/customer-display/customer-display-client.tsx",
+    "app/pos/portable/desktop-update.css",
+    "app/pos/portable/desktop-update.tsx",
+    "app/pos/portable/device-settings-panel.tsx",
+    "components/gift-card/customer-gift-dialog.tsx",
+    "components/portable-glass.css",
+    "tests/helpers/portable-glass-ui-entry.tsx",
+    "tests/portable-customer-polish.test.mjs",
+    "docs/portable-customer-polish-20261130.md"
+  ],
+  "source": {
+    "commit": "34b91378719ced76cf0a2e34655b65654bb2f6c8",
+    "snapshot": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\frozen-client-empty-r2-web-canonical",
+    "canonicalManifest": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\frozen-client-empty-r2-web-canonical.manifest.json",
+    "canonicalGitSourceSha256": "a3a812597b8964340f1a4aff16fc3e8918876ebcc3220feecdfc258c06727945",
+    "canonicalManifestSha256": "5bd900a882ce502e1588418757937de26bbef8945f794768e0efdae8b5f0acb1",
+    "canonicalGitFileCount": 4645,
+    "incorporatedSourceEvents": [
+      "c7a392d3-521a-4353-b2c6-aa0d47c7b68f"
+    ],
+    "candidateDeployment": "dpl_3hFGcGso1kruerR2pW7NU1qvKAom",
+    "uploadedSourceFiles": 4503,
+    "uploadedSourceAggregate": "e23f7e546d656222702f499191694b684e5642d949624024f16f2400fac0f8fc",
+    "baselineDeployment": "dpl_E9fqdajK5uWDfj5r3b2dgUx6tvuY",
+    "originalBaselineDeployment": "dpl_GqDdycUcu1D5m3iGserocXb7e8fS"
+  },
+  "dependencies": [],
+  "supersedesEvents": [
+    "c7a392d3-521a-4353-b2c6-aa0d47c7b68f"
+  ],
+  "validation": [
+    {
+      "name": "Current client generic-empty, explicit selection, staff, inspiration and ordinary/auth draft matrix: 14 Chromium/WebKit scenarios",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\booking-empty-client-20261201\\browser-results.json"
+    },
+    {
+      "name": "Current focused booking suite, TypeScript and changed-client lint; inherited warnings unchanged",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\booking-empty-client-20261201\\validation-summary.json"
+    },
+    {
+      "name": "Production/offline build of the assembled web product inputs; successful ancestor feature regressions retained",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\client-empty-r2-build\\result.json"
+    },
+    {
+      "name": "Actual R2 candidate: all4503 uploaded file names, sizes and SHA256 match final canonical34b913 source; no missing/unexpected/forbidden files",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\uploaded-source-r2-3hFGcGso1kruerR2pW7NU1qvKAom\\uploaded-source-verification.json"
+    },
+    {
+      "name": "Actual R2 candidate: seven main search/cursor cases pass, scoped results remain Wisconsin and Anywhere remains multistate",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\r2-candidate-search-smoke.json"
+    },
+    {
+      "name": "Actual R2 public booking SSR: eleven service checkboxes, none selected, Next disabled, zero booking writes",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\r2-booking-ssr\\receipt.json"
+    },
+    {
+      "name": "Five production migrations applied exactly once; schema, ACL, OID and ledger postflight pass",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\db-refresh\\PRODUCTION-DB-APPLIED.json"
+    }
+  ],
+  "notes": "Original source events remain immutable. This record covers the reviewed final channel projection and merged semantics, not byte identity with older feature snapshots. The same14 browser scenarios run in both worktrees; counts are not additive. Existing stored selections intentionally restore. Physical Safari/iPhone and keyboard IME acceptance has not been established. Native source readiness does not establish Apple processing or TestFlight availability. Historical privacy/security/pricing/legal holds remain closed. Actual candidate checks are read-only; no booking/provider/SMS/payment writes. Readiness applies to web delivery under the owner renewed deploy-all instruction. Original E9 partial history remains immutable; physical Safari/iPhone, keyboard IME and real app handoff remain unestablished. Native readiness and Apple availability are separate gates.",
+  "id": "2183ab25-d97f-4e82-9cd2-ff710b5b9471",
+  "recordedAt": "2026-12-01T09:30:50.469Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-combined-live-20261130",
+  "deletedFiles": [],
+  "fileHashes": {
+    "app/pos/customer-display/check-in-panels.tsx": "ba78bc6d3e4c448c9527c1d50111373c6ed2a8afc6bcecaedf4fd9fe143479dc",
+    "app/pos/customer-display/customer-display-client.tsx": "7a94fef0919268dab19d440d252ece71b1dd8c7558db9c589fb0ec22900df366",
+    "app/pos/portable/desktop-update.css": "23ada4818a429e77935956a943c2d0b5651a67e700c06ed1ece9e1896f1f0ce4",
+    "app/pos/portable/desktop-update.tsx": "ef6476f83d41137962106557f75717dc0caa8c210f2881223acc03633c5f335f",
+    "app/pos/portable/device-settings-panel.tsx": "438e8dd0032e384e8ac29f8e11712d84afc9aa195f4bf306a1bd8cf7de41b8e8",
+    "components/gift-card/customer-gift-dialog.tsx": "567d29aaa7442829eec003f5a4351db05b98ab9dceced618bed62fce22b20df3",
+    "components/portable-glass.css": "6b06435f807ea5722616e98ab2f5c98147c8b2504631a6496c3710546d1c70d0",
+    "tests/helpers/portable-glass-ui-entry.tsx": "2ca5bd84236cf02524329ef2033933202f7ac1d8c23f0ba6471ecd2f9a469c05",
+    "tests/portable-customer-polish.test.mjs": "28fe3f591e17551316576c4672a19973cb98aa6ea3e25921abdaa090f6ae9bf7",
+    "docs/portable-customer-polish-20261130.md": "90b99850b0df562cd666444111e999d8ec5b6876abd361763eeddf70fc3feb41"
+  }
+}

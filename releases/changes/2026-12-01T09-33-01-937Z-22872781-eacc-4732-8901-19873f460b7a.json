@@ -1,0 +1,58 @@
+{
+  "kind": "change",
+  "changeId": "booking-compact-all-20261130",
+  "status": "needs-integration",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Compact consistent customer booking UI across services, staff, time, review, confirmation, payment and embedded quick booking; frozen local source, not deployed. Physical iOS acceptance pending. Final ios source prepared; current signed CI/archive validation is still required.",
+  "files": [
+    "app/book/[salonId]/public-booking-client.tsx",
+    "app/book/[salonId]/booking-service-row.tsx",
+    "app/book/[salonId]/booking-wizard.module.css",
+    "tests/booking-design-flow-ui.test.mjs",
+    "tests/booking-menu-images-ui.test.mjs",
+    "tests/booking-service-details-ui.test.mjs",
+    "tests/booking-compact-all-ui.test.mjs",
+    "docs/booking-compact-all-20261130.md"
+  ],
+  "source": {
+    "commit": "5d9aa892d83c6a5e7921d03fe624d089ce6939b5",
+    "snapshot": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\frozen-client-empty-r2-ios-canonical",
+    "canonicalManifest": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\frozen-client-empty-r2-ios-canonical.manifest.json",
+    "canonicalGitSourceSha256": "0451c266fe7df91de57e8244ce2f5ec36d0bd9e3bc7bdc7e9947b96347cb89cd",
+    "canonicalManifestSha256": "29d52bd5c400b1125c2ff0196ad9a8817ac6c5caf0c86243b854437b8ad7085a",
+    "canonicalGitFileCount": 6534,
+    "incorporatedSourceEvents": [
+      "c9256bbc-6049-41c9-acd9-8d959f183bd1"
+    ]
+  },
+  "dependencies": [],
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Current client generic-empty, explicit selection, staff, inspiration and ordinary/auth draft matrix: 14 Chromium/WebKit scenarios",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\booking-empty-client-20261201\\browser-results.json"
+    },
+    {
+      "name": "Current focused booking suite, TypeScript and changed-client lint; inherited warnings unchanged",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\booking-empty-client-20261201\\validation-summary.json"
+    },
+    {
+      "name": "Production/offline build of the assembled web product inputs; successful ancestor feature regressions retained",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\client-empty-r2-build\\result.json"
+    },
+    {
+      "name": "Actual signed iOS workflow source, tests and archive match final5d9aa892; command/read manifests preserve required rules and all three pins",
+      "result": "pending"
+    }
+  ],
+  "notes": "Record immediately after the corresponding final web READY so journal latest-event selection does not hide unresolved ios delivery. This does not supersede older ios READY revisions or claim native publication. Original immutable source event: c9256bbc-6049-41c9-acd9-8d959f183bd1",
+  "id": "22872781-eacc-4732-8901-19873f460b7a",
+  "recordedAt": "2026-12-01T09:33:01.937Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-combined-live-20261130",
+  "deletedFiles": []
+}

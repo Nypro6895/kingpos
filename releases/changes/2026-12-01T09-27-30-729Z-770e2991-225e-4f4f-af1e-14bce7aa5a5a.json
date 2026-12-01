@@ -1,0 +1,109 @@
+{
+  "kind": "change",
+  "changeId": "explore-search-request-metrics-feedback-20261130",
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Pending-only wire dedup, privacy-safe resilient metrics, and conservative reference-only feedback;209 regressions and production build passed;awaiting owner deployment request Integrated and verified on final web source.",
+  "files": [
+    "app/api/explore/search/route.ts",
+    "app/api/explore/suggestions/route.ts",
+    "app/explore/explore-client.tsx",
+    "app/explore/explore-search-input.tsx",
+    "app/explore/explore-search-recommendations.tsx",
+    "lib/explore-search-metrics.ts",
+    "lib/explore-search-recommendations.ts",
+    "lib/explore-search.ts",
+    "tests/explore-search-context-ui-runtime.test.mjs",
+    "tests/explore-search-suggestions-runtime.test.mjs",
+    "tests/explore-search-metrics.test.mjs",
+    "tests/explore-operational-metrics-runtime.test.mjs",
+    "tests/explore-search-feedback-runtime.test.mjs",
+    "tests/explore-suggestion-pending-dedup-ui.test.mjs",
+    "tests/explore-search-optimization-suite.json",
+    "docs/explore-search-optimization-20261130.txt"
+  ],
+  "source": {
+    "commit": "34b91378719ced76cf0a2e34655b65654bb2f6c8",
+    "snapshot": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\frozen-client-empty-r2-web-canonical",
+    "canonicalManifest": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\frozen-client-empty-r2-web-canonical.manifest.json",
+    "canonicalGitSourceSha256": "a3a812597b8964340f1a4aff16fc3e8918876ebcc3220feecdfc258c06727945",
+    "canonicalManifestSha256": "5bd900a882ce502e1588418757937de26bbef8945f794768e0efdae8b5f0acb1",
+    "canonicalGitFileCount": 4645,
+    "incorporatedSourceEvents": [
+      "062a0da2-64e8-4dc8-a69d-096e977b6722"
+    ],
+    "candidateDeployment": "dpl_3hFGcGso1kruerR2pW7NU1qvKAom",
+    "uploadedSourceFiles": 4503,
+    "uploadedSourceAggregate": "e23f7e546d656222702f499191694b684e5642d949624024f16f2400fac0f8fc",
+    "baselineDeployment": "dpl_E9fqdajK5uWDfj5r3b2dgUx6tvuY",
+    "originalBaselineDeployment": "dpl_GqDdycUcu1D5m3iGserocXb7e8fS"
+  },
+  "dependencies": [
+    "explore-zip-suggestions-state-references-20261130"
+  ],
+  "supersedesEvents": [
+    "062a0da2-64e8-4dc8-a69d-096e977b6722"
+  ],
+  "validation": [
+    {
+      "name": "Current client generic-empty, explicit selection, staff, inspiration and ordinary/auth draft matrix: 14 Chromium/WebKit scenarios",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\booking-empty-client-20261201\\browser-results.json"
+    },
+    {
+      "name": "Current focused booking suite, TypeScript and changed-client lint; inherited warnings unchanged",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\booking-empty-client-20261201\\validation-summary.json"
+    },
+    {
+      "name": "Production/offline build of the assembled web product inputs; successful ancestor feature regressions retained",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\client-empty-r2-build\\result.json"
+    },
+    {
+      "name": "Actual R2 candidate: all4503 uploaded file names, sizes and SHA256 match final canonical34b913 source; no missing/unexpected/forbidden files",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\uploaded-source-r2-3hFGcGso1kruerR2pW7NU1qvKAom\\uploaded-source-verification.json"
+    },
+    {
+      "name": "Actual R2 candidate: seven main search/cursor cases pass, scoped results remain Wisconsin and Anywhere remains multistate",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\r2-candidate-search-smoke.json"
+    },
+    {
+      "name": "Actual R2 public booking SSR: eleven service checkboxes, none selected, Next disabled, zero booking writes",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\r2-booking-ssr\\receipt.json"
+    },
+    {
+      "name": "Five production migrations applied exactly once; schema, ACL, OID and ledger postflight pass",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\db-refresh\\PRODUCTION-DB-APPLIED.json"
+    }
+  ],
+  "notes": "Original source events remain immutable. This record covers the reviewed final channel projection and merged semantics, not byte identity with older feature snapshots. The same14 browser scenarios run in both worktrees; counts are not additive. Existing stored selections intentionally restore. Physical Safari/iPhone and keyboard IME acceptance has not been established. Native source readiness does not establish Apple processing or TestFlight availability. Historical privacy/security/pricing/legal holds remain closed. Actual candidate checks are read-only; no booking/provider/SMS/payment writes. Readiness applies to web delivery under the owner renewed deploy-all instruction. Original E9 partial history remains immutable; physical Safari/iPhone, keyboard IME and real app handoff remain unestablished. Native readiness and Apple availability are separate gates.",
+  "id": "770e2991-225e-4f4f-af1e-14bce7aa5a5a",
+  "recordedAt": "2026-12-01T09:27:30.729Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-combined-live-20261130",
+  "deletedFiles": [],
+  "fileHashes": {
+    "app/api/explore/search/route.ts": "f18810fd646fc1e67f3270717e5069f35e94fdc8bd53a76caa58c67feed27b19",
+    "app/api/explore/suggestions/route.ts": "3e3b260e1f4222baa92767e324f6c44aaf0dc0adca80c891e33b29ede2cd8c71",
+    "app/explore/explore-client.tsx": "2c76e1f8f0a09888277739764bfce67f75012f2f6422178e2f10e8f1df4668ee",
+    "app/explore/explore-search-input.tsx": "5ba3267cf73ee234f36204ab0a1003ad3bfb829d31792df15f003db0818e7001",
+    "app/explore/explore-search-recommendations.tsx": "4e4ab152683a7188a9e86b9a4e1adbca9c9744c64b2c592c7d296c379d99586d",
+    "lib/explore-search-metrics.ts": "f49a55b243f018d68691da4fe2c65e592c8ac93a29d1928cea855c74b6ee0c99",
+    "lib/explore-search-recommendations.ts": "2be2301bb5be504cb1efa58ba8f656b49ec4f1ec8b17f4973ded79efbcdb9c5d",
+    "lib/explore-search.ts": "c4d287547312ed12fa59c98b84ef32b6f685814a0480d2e936e251fc58661123",
+    "tests/explore-search-context-ui-runtime.test.mjs": "97e203ec2b1cd7608510bcdc66b661ac42baddb08ce5a2e374cdbf7af9c1bb1f",
+    "tests/explore-search-suggestions-runtime.test.mjs": "880503221a9ff2476b97882cb7d579737b4e5ec874bc50cdfcf71179b8d13284",
+    "tests/explore-search-metrics.test.mjs": "386779d9b8129766f57474c8ee11607688cb02367643f629d084379f95151210",
+    "tests/explore-operational-metrics-runtime.test.mjs": "3d453335cf2dbf4bc87041d5364cb47517c42ea89e72792a74b564e490ff5f97",
+    "tests/explore-search-feedback-runtime.test.mjs": "c79307cbb3d0f2e81a03ba6c04e676780e120c5c78f445648efac740b660f8a3",
+    "tests/explore-suggestion-pending-dedup-ui.test.mjs": "2c62c37eb25f0a648d98cb13e48067cfc62d1681b604f4ee47f25891c99ccc58",
+    "tests/explore-search-optimization-suite.json": "36dc19e94b621e18fb70bbbf8a61d6b1536cef76c138f1c791c5a48f8412de4b",
+    "docs/explore-search-optimization-20261130.txt": "5bfcb988d6d0566d23adb623c9d957b1d6cf48207363299fff217e6f996a5f3c"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "kind": "release",
+  "summary": "Published reviewed web source34b913 with ZIP/state-safe suggestions and references, preserved ranking/cursors, nine integrated completed groups, explicit mobile app/browser links, Portable scope repair and completed generic Booking empty client. Actual live APIs and desktop/WebKit phone browser flows verified; physical device acceptance remains unestablished.",
+  "changes": [
+    "1355ef36-64c7-475d-802c-d90caa697b42",
+    "770e2991-225e-4f4f-af1e-14bce7aa5a5a",
+    "c0d21075-1d12-4a6a-91fb-1e3649f38026",
+    "f990fe95-d114-48dd-993f-e3dc3435fa71",
+    "2183ab25-d97f-4e82-9cd2-ff710b5b9471",
+    "b7a47641-e36a-43f2-8f77-dabd001ed2c7",
+    "9846fa3e-f34b-43fb-b8d1-c4b9ebcd30b5",
+    "4bd5e4be-a503-4701-905a-c5526ad81a74",
+    "9d268de0-49ed-4521-b82e-275729e47f4d",
+    "461049ca-779d-48ea-8a4b-c3aec2705ae8",
+    "b426c4bb-6312-43cb-9d0e-55c10ec78c41",
+    "6f093b5c-579d-45c3-8c7e-97b0826af8dc",
+    "ec4f8dd0-e007-4ab0-bc48-4a45162a9ccb",
+    "9325d7e0-00ce-4cc5-9d54-a00a2f640622",
+    "6b5bfbd1-fbe9-4c44-9218-6aae02b63ce3",
+    "1146d2c6-76a1-4e0e-b759-36fcdab323c2",
+    "51402b1d-38dd-46aa-a3f8-9f0c6320a1e4"
+  ],
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_3hFGcGso1kruerR2pW7NU1qvKAom",
+      "baselineDeploymentId": "dpl_E9fqdajK5uWDfj5r3b2dgUx6tvuY",
+      "sourceSha256": "e23f7e546d656222702f499191694b684e5642d949624024f16f2400fac0f8fc",
+      "overlaySha256": "996ba77ae9df377d134cb56e76125fbdbc50bc1faddcb9bd047cdb199336ac52",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\web-publication-r2-readback-sanitized.json",
+      "commit": "34b91378719ced76cf0a2e34655b65654bb2f6c8",
+      "canonicalSourceSha256": "a3a812597b8964340f1a4aff16fc3e8918876ebcc3220feecdfc258c06727945",
+      "sourceArchiveSha256": "98a9cb26fef7e794a3011538163eb938aef155a24cc600a30dd8a3a6a047506e",
+      "liveUrl": "https://reylumi.com"
+    }
+  },
+  "provenance": {
+    "initialBaselineDeploymentId": "dpl_GqDdycUcu1D5m3iGserocXb7e8fS",
+    "intermediatePartialDeploymentId": "dpl_E9fqdajK5uWDfj5r3b2dgUx6tvuY",
+    "intermediatePartialEvent": "274b6b4b-2e5d-4acd-9fd3-d5919703dbce",
+    "finalUploadedFiles": 4503,
+    "baselineByteRetentions": 76,
+    "finalRuntimeDeltaFromE9": "Only generic booking client removes the implicit first-service fallback; four new immutable journal records are also included."
+  },
+  "verification": {
+    "actualUploadedSource": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\uploaded-source-r2-3hFGcGso1kruerR2pW7NU1qvKAom\\uploaded-source-verification.json",
+    "liveSearch": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\r2-live-search-smoke.json",
+    "liveBrowser": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\r2-live-browser\\receipt.json",
+    "candidateSsr": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\r2-booking-ssr\\receipt.json",
+    "productionDatabase": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\db-refresh\\PRODUCTION-DB-APPLIED.json",
+    "ranking": "Ranking keys/order unchanged; existing209search checks, isolated8API cases and fresh live ZIP/cursor/Anywhere results retained separately without adding duplicate runs.",
+    "liveAliasGuard": "Production baseline verified: dpl_3hFGcGso1kruerR2pW7NU1qvKAom"
+  },
+  "limitations": [
+    "Physical Safari/iPhone, software keyboard/IME and OS-level app handoff are unestablished; browser WebKit viewport is not physical acceptance.",
+    "Existing validated saved Booking drafts intentionally continue restoring their prior selections.",
+    "iOS signed run46617284125 is independent and currently in progress; this web receipt does not resolve iOS channels.",
+    "Android ed9 debug APK is preview only; no Play publication or physical installation is claimed."
+  ],
+  "rollback": {
+    "webDeploymentId": "dpl_E9fqdajK5uWDfj5r3b2dgUx6tvuY",
+    "fullInitialDeploymentId": "dpl_GqDdycUcu1D5m3iGserocXb7e8fS",
+    "guard": "Only roll back this release after verifying alias remains its own deployment; never overwrite an external newer release.",
+    "database": "Five validated additive/backward-compatible migrations applied exactly once; no blind reapply or destructive down-migration."
+  },
+  "id": "f7f11c12-6474-44f6-ac0b-afea6e689d33",
+  "recordedAt": "2026-12-01T09:35:14.650Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-combined-live-20261130"
+}

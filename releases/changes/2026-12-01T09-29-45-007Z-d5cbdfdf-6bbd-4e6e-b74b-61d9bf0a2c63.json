@@ -1,0 +1,78 @@
+{
+  "kind": "change",
+  "changeId": "membership-auto-active-20261130",
+  "status": "needs-integration",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Admin membership automatically activates all ten supported Reylumi Market plugins; cancellation/expiry revokes activation while preserving configuration and financial history Final ios source prepared; current signed CI/archive validation is still required.",
+  "files": [
+    "app/(app)/admin/membership/actions.ts",
+    "app/campaigns/credit-actions.ts",
+    "app/market/booking-deposit-panel.tsx",
+    "app/market/booking-policy-panel.tsx",
+    "app/market/booksms-panel.tsx",
+    "app/market/market-client.tsx",
+    "app/market/vietnamese-plugin-panel.tsx",
+    "app/service-relay/actions.ts",
+    "app/settings/plugin-market-settings.tsx",
+    "docs/membership-auto-activation-20261130.txt",
+    "lib/booking-deposit-market.ts",
+    "lib/booking-deposit.ts",
+    "lib/booking-policy-subscription.ts",
+    "lib/booksms.ts",
+    "lib/check-writer-server.ts",
+    "lib/check-writer-subscription.ts",
+    "lib/checkin-receipt-subscription.ts",
+    "lib/market-experience-data.ts",
+    "lib/market-plugins.ts",
+    "lib/reylumi-membership-runtime.ts",
+    "lib/tax-company-subscription.ts",
+    "lib/vietnamese-plugin.ts",
+    "supabase/migrations/20261130231000_membership_automatic_activation.sql",
+    "tests/membership-campaign-wallet.test.mjs",
+    "tests/membership-entitlements.integration.test.mjs",
+    "tests/membership-market-ui.test.mjs",
+    "tests/membership-runtime.test.mjs",
+    "tests/membership-settings-activation.test.mjs"
+  ],
+  "source": {
+    "commit": "5d9aa892d83c6a5e7921d03fe624d089ce6939b5",
+    "snapshot": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\frozen-client-empty-r2-ios-canonical",
+    "canonicalManifest": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\frozen-client-empty-r2-ios-canonical.manifest.json",
+    "canonicalGitSourceSha256": "0451c266fe7df91de57e8244ce2f5ec36d0bd9e3bc7bdc7e9947b96347cb89cd",
+    "canonicalManifestSha256": "29d52bd5c400b1125c2ff0196ad9a8817ac6c5caf0c86243b854437b8ad7085a",
+    "canonicalGitFileCount": 6534,
+    "incorporatedSourceEvents": [
+      "dd300db4-2ceb-4580-bd31-2eb866fb9001"
+    ]
+  },
+  "dependencies": [],
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Current client generic-empty, explicit selection, staff, inspiration and ordinary/auth draft matrix: 14 Chromium/WebKit scenarios",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\booking-empty-client-20261201\\browser-results.json"
+    },
+    {
+      "name": "Current focused booking suite, TypeScript and changed-client lint; inherited warnings unchanged",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\booking-empty-client-20261201\\validation-summary.json"
+    },
+    {
+      "name": "Production/offline build of the assembled web product inputs; successful ancestor feature regressions retained",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\client-empty-r2-build\\result.json"
+    },
+    {
+      "name": "Actual signed iOS workflow source, tests and archive match final5d9aa892; command/read manifests preserve required rules and all three pins",
+      "result": "pending"
+    }
+  ],
+  "notes": "Record immediately after the corresponding final web READY so journal latest-event selection does not hide unresolved ios delivery. This does not supersede older ios READY revisions or claim native publication. Original immutable source event: dd300db4-2ceb-4580-bd31-2eb866fb9001",
+  "id": "d5cbdfdf-6bbd-4e6e-b74b-61d9bf0a2c63",
+  "recordedAt": "2026-12-01T09:29:45.007Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-combined-live-20261130",
+  "deletedFiles": []
+}
