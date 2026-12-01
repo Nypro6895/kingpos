@@ -26,6 +26,7 @@ import org.json.JSONObject;
 
 public final class MainActivity extends ComponentActivity {
     private WebView web;
+    private String pendingBookingUrl;
     private ProgressBar progress;
     private LinearLayout error;
     private ValueCallback<Uri[]> fileCallback;
@@ -68,6 +69,8 @@ public final class MainActivity extends ComponentActivity {
     @SuppressLint("SetJavaScriptEnabled")
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        pendingBookingUrl = state == null ? bookingIntentUrl(getIntent())
+            : (BuildConfig.QA_LOCAL ? null : NavigationPolicy.bookingUrl(state.getString("pendingBookingUrl")));
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         setContentView(root);
@@ -106,6 +109,7 @@ public final class MainActivity extends ComponentActivity {
             if (!BuildConfig.QA_LOCAL && connectivity.getActiveNetwork() == null) return;
             error.setVisibility(View.GONE); web.setVisibility(View.VISIBLE);
             if (web.getUrl() == null) web.loadUrl(startUrl());
+            else if (pendingBookingUrl != null) web.loadUrl(pendingBookingUrl);
             else web.reload();
         });
         error.addView(retry, new LinearLayout.LayoutParams(dp(180), dp(52)));
@@ -190,6 +194,7 @@ public final class MainActivity extends ComponentActivity {
                 return BuildConfig.QA_LOCAL ? qaNetworkResponse(request.getUrl().toString()) : null;
             }
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                if (url.equals(pendingBookingUrl)) pendingBookingUrl = null;
                 deviceAccess.cancelPending();
                 completeFileSelection(null);
             }
@@ -313,7 +318,23 @@ public final class MainActivity extends ComponentActivity {
             Toast.makeText(this, R.string.no_handler, Toast.LENGTH_LONG).show();
         }
     }
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String destination = bookingIntentUrl(intent);
+        if (destination == null) return;
+        pendingBookingUrl = destination;
+        if (connectivity.getActiveNetwork() == null) { showError(); return; }
+        error.setVisibility(View.GONE); web.setVisibility(View.VISIBLE);
+        web.loadUrl(destination);
+    }
+    private String bookingIntentUrl(Intent intent) {
+        // The fixture app must never navigate to production due to an external intent.
+        return BuildConfig.QA_LOCAL || intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())
+            ? null : NavigationPolicy.bookingUrl(intent.getDataString());
+    }
     private String startUrl() {
+        if (pendingBookingUrl != null) return pendingBookingUrl;
         String saved = getPreferences(MODE_PRIVATE).getString("resumeUrl", null);
         if (saved == null) return NavigationPolicy.initialUrl();
         String safe = NavigationPolicy.resumeUrl(saved);
@@ -333,7 +354,7 @@ public final class MainActivity extends ComponentActivity {
         });
     }
     private void showError() { progress.setVisibility(View.GONE); web.setVisibility(View.GONE); error.setVisibility(View.VISIBLE); }
-    @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
+    @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); out.putString("pendingBookingUrl", pendingBookingUrl); }
     @Override protected void onStart() { super.onStart(); if (web != null) web.onResume(); }
     @Override protected void onStop() {
         if (deviceAccess != null) deviceAccess.cancelPending();

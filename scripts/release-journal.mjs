@@ -58,7 +58,7 @@ export function recordEvent(input, { cwd = process.cwd() } = {}) {
   if (input.kind === 'change') {
     if (!/^[a-z0-9][a-z0-9._-]{0,127}$/.test(input.changeId ?? '') || !changeStatuses.has(input.status)) throw Error('Invalid changeId or change status');
     event.channels = strings(input.channels, 'channels');
-    if (!event.channels.length || event.channels.some(c => !['web', 'ios'].includes(c))) throw Error('Channels must be web and/or ios');
+    if (!event.channels.length || event.channels.some(c => !['web', 'ios', 'android'].includes(c))) throw Error('Channels must be web, ios and/or android');
     event.files = strings(input.files, 'files').map(relativeFile);
     event.deletedFiles = strings(input.deletedFiles ?? [], 'deletedFiles').map(relativeFile);
     if (event.deletedFiles.some(f => !event.files.includes(f))) throw Error('Deleted files must be included in files');

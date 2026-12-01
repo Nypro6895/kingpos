@@ -125,4 +125,35 @@ final class NavigationPolicy {
                 ? Decision.EXTERNAL : Decision.BLOCKED;
         } catch (Exception ignored) { return Decision.BLOCKED; }
     }
+
+    /** Accept only a public booking route, never arbitrary app/admin destinations. */
+    static String bookingUrl(String value) {
+        if (value == null || value.length() > 4096 || value.indexOf('\\') >= 0) return null;
+        try {
+            URI url = new URI(value);
+            boolean universal = "https".equals(url.getScheme()) &&
+                ("reylumi.com".equalsIgnoreCase(url.getHost()) || "www.reylumi.com".equalsIgnoreCase(url.getHost()));
+            boolean explicit = ("reylumi".equals(url.getScheme()) || "reylumi-booking".equals(url.getScheme())) && "book".equals(url.getHost());
+            if ((!universal && !explicit) || url.getUserInfo() != null || url.getPort() != -1 || url.getFragment() != null) return null;
+            String path = (explicit ? "/book" : "") + url.getRawPath();
+            if (!path.matches("/book/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/?")) return null;
+            if (path.endsWith("/")) path = path.substring(0, path.length() - 1);
+            java.util.Set<String> allowed = new java.util.HashSet<>(java.util.Arrays.asList("serviceId", "staffId", "date", "startAt", "inspiration", "lookId", "source"));
+            java.util.Set<String> seen = new java.util.HashSet<>();
+            StringBuilder query = new StringBuilder();
+            if (url.getRawQuery() != null) for (String pair : url.getRawQuery().split("&")) {
+                String[] parts = pair.split("=", 2);
+                String key = java.net.URLDecoder.decode(parts[0], "UTF-8");
+                String item = parts.length == 2 ? java.net.URLDecoder.decode(parts[1], "UTF-8") : "";
+                if (universal && key.equals("openIn") && item.equals("browser")) return null;
+                if (!allowed.contains(key)) continue;
+                if (!seen.add(key) || item.length() > 256) return null;
+                for (int i = 0; i < item.length(); i++) if (item.charAt(i) < 32 || item.charAt(i) == 127) return null;
+                if (query.length() > 0) query.append('&');
+                query.append(key).append('=').append(java.net.URLEncoder.encode(item, "UTF-8"));
+            }
+            return "https://reylumi.com" + path.toLowerCase(Locale.ROOT) + (query.length() == 0 ? "" : "?" + query);
+        } catch (Exception ignored) { return null; }
+    }
+
 }

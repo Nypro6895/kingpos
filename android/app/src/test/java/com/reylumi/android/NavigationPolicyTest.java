@@ -3,6 +3,18 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class NavigationPolicyTest {
+    @Test public void bookingLinksPreserveOnlyPublicSelections() {
+        String id = "00000000-0000-4000-8000-000000000200";
+        String expected = "https://reylumi.com/book/" + id + "?date=2026-12-10&serviceId=" + id;
+        for (String prefix : new String[]{"https://reylumi.com/book/", "https://www.reylumi.com/book/", "reylumi://book/", "reylumi-booking://book/"}) {
+            assertEquals(expected, NavigationPolicy.bookingUrl(prefix + id + "?date=2026-12-10&serviceId=" + id + "&next=%2Fadmin&token=private"));
+        }
+        for (String prefix : new String[]{"http://reylumi.com/book/", "https://evil.test/book/", "https://user@reylumi.com/book/", "https://reylumi.com:443/book/", "reylumi://admin/"})
+            assertNull(NavigationPolicy.bookingUrl(prefix + id));
+        for (String suffix : new String[]{"/more", "#fragment", "?date=a&date=b", "?source=%00", "?openIn=browser"})
+            assertNull(NavigationPolicy.bookingUrl("https://reylumi.com/book/" + id + suffix));
+        assertNull(NavigationPolicy.bookingUrl("reylumi://book/not-a-uuid"));
+    }
     @Test public void devicePermissionsRequireAnExactSecureOrigin() {
         assertTrue(NavigationPolicy.productionTrustedOrigin("https://reylumi.com"));
         assertTrue(NavigationPolicy.productionTrustedOrigin("https://reylumi.com/"));
