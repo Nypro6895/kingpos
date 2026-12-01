@@ -1,0 +1,76 @@
+{
+  "kind": "change",
+  "changeId": "portable-device-connections-20261130",
+  "status": "needs-integration",
+  "summary": "Implemented single-device Portable ID enrollment, Owner release/rename and legacy counter selection, checkpointed local window handoff, multiple named Customer enrollments with one interactive screen, server revocation and Windows enrollment navigation. No deployment.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/(app)/pos/settings/page.tsx",
+    "app/pos/customer-display/paired-customer-display.tsx",
+    "app/pos/portable/actions.ts",
+    "app/pos/portable/paired-workstation-bridge.tsx",
+    "app/pos/portable/portable-entry.tsx",
+    "app/pos/portable/portable-login-form.tsx",
+    "app/pos/portable/workstation-devices.tsx",
+    "app/pos/pos-desk-client.tsx",
+    "app/pos/settings/actions.ts",
+    "app/pos/settings/owner-device-connections.tsx",
+    "app/pos/single-workspace-window.tsx",
+    "desktop/main.cjs",
+    "desktop/policy.cjs",
+    "desktop/tests/customer-enrollment.test.cjs",
+    "docs/portable-device-connections-20261130.md",
+    "lib/portable-workstation-client.ts",
+    "lib/portable-workstation-server.ts",
+    "supabase/migrations/20261130190000_portable_device_connections.sql",
+    "tests/portable-device-connections.test.mjs",
+    "tests/portable-window-handoff.test.mjs",
+    "tests/portable-workstation-native-navigation.test.mjs",
+    "types/portable-workstation.ts"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\portable-device-connections-20261130\\artifacts\\portable-device-connections\\frozen-source",
+    "commit": "53b18e6769d3e4e701177645f4d4e1a72635f6ad"
+  },
+  "validation": [
+    {
+      "name": "Final full production build and TypeScript",
+      "result": "passed",
+      "evidence": "artifacts/portable-device-connections/build-final-source.log"
+    },
+    {
+      "name": "29 device authority, browser and workstation regression tests",
+      "result": "passed",
+      "evidence": "artifacts/portable-device-connections/all-tests.log"
+    },
+    {
+      "name": "18 Windows tests",
+      "result": "passed",
+      "evidence": "artifacts/portable-device-connections/windows-tests.log"
+    },
+    {
+      "name": "Changed source lint: no errors; one existing unused-disable warning",
+      "result": "passed",
+      "evidence": "artifacts/portable-device-connections/lint-final.log"
+    },
+    {
+      "name": "Current production schema migration, compatible native packaging and physical iPad acceptance",
+      "result": "pending",
+      "evidence": "docs/portable-device-connections-20261130.md"
+    },
+    {
+      "name": "Full local QA server",
+      "result": "pending",
+      "evidence": "Automatic approval review rejected startup: blocked by policy; isolated component fixtures used."
+    }
+  ],
+  "dependencies": [],
+  "id": "0b9e1645-4787-47bd-bcdc-acccd8a59670",
+  "recordedAt": "2026-12-01T02:25:37.901Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-device-connections-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}
