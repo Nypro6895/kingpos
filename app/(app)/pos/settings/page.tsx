@@ -241,32 +241,6 @@ function formatAccessDate(value: string | null) {
   }).format(new Date(value));
 }
 
-function getAccessSessionState(key: PortablePosAccessKey) {
-  if (!key.last_login_at) {
-    return {
-      label: "Never logged in",
-      tone: "border-zinc-200 bg-zinc-50 text-zinc-600",
-    };
-  }
-
-  const loginTime = new Date(key.last_login_at).getTime();
-  const logoutTime = key.last_logout_at
-    ? new Date(key.last_logout_at).getTime()
-    : 0;
-
-  if (loginTime > logoutTime) {
-    return {
-      label: "Logged in",
-      tone: "border-emerald-200 bg-emerald-50 text-emerald-800",
-    };
-  }
-
-  return {
-    label: "Logged out",
-    tone: "border-zinc-200 bg-zinc-50 text-zinc-600",
-  };
-}
-
 function OwnerPosMenu() { return <OwnerPosTabs active="settings"/>; }
 
 function PortableAccessSection({
@@ -288,10 +262,10 @@ function PortableAccessSection({
     <section className="settings-section-body" id="portable-access">
       <div>
         <h2 className="text-lg font-semibold text-zinc-950">
-          <WorkspaceText text="Staff access" />
+          <WorkspaceText text="POS IDs & devices" />
         </h2>
         <p className="mt-1 text-sm leading-6 text-zinc-600">
-          <WorkspaceText text="Staff sign in with a POS ID, without your Owner account." />
+          <WorkspaceText text="Each POS ID registers one browser or app. Create another ID for another POS device. Owner access is separate." />
         </p>
       </div>
 
@@ -327,10 +301,10 @@ function PortableAccessSection({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm font-semibold text-zinc-950">
-              <WorkspaceText text="Devices" />
+              <WorkspaceText text="Your POS IDs" />
             </p>
             <p className="mt-1 text-sm leading-6 text-zinc-600">
-              <WorkspaceText text="Disable an ID to stop new access." />
+              <WorkspaceText text="Registration stays after closing the app. Release a registration to move this ID; disable the ID to stop access." />
             </p>
           </div>
 
@@ -343,14 +317,11 @@ function PortableAccessSection({
         ) : (
           <div className="grid gap-2">
             {accessKeys.map((key) => {
-              const sessionState = getAccessSessionState(key);
-
               return (
                 <article
                   className="grid gap-3 rounded-md border border-zinc-200 p-3 lg:grid-cols-[minmax(0,1fr)_minmax(220px,auto)_auto] lg:items-center"
                   key={key.id}
                 >
-                  <OwnerDeviceConnections keyId={key.id} />
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="truncate text-sm font-semibold text-zinc-950">
@@ -364,7 +335,7 @@ function PortableAccessSection({
                             : "border-zinc-200 bg-zinc-50 text-zinc-600",
                         ].join(" ")}
                       >
-                        {key.is_active ? <WorkspaceText text="Active" /> : <WorkspaceText text="Disabled" />}
+                        {key.is_active ? <WorkspaceText text="ID enabled" /> : <WorkspaceText text="ID disabled" />}
                       </span>
                     </div>
                     <p className="mt-1 truncate text-sm text-zinc-600">
@@ -372,16 +343,8 @@ function PortableAccessSection({
                     </p>
                   </div>
                   <div className="grid gap-1 text-xs text-zinc-500">
-                    <span
-                      className={[
-                        "w-fit rounded-md border px-2 py-0.5 font-semibold",
-                        sessionState.tone,
-                      ].join(" ")}
-                    >
-                      <WorkspaceText text={sessionState.label} />
-                    </span>
-                    <span><WorkspaceText text="Login:" /> <WorkspaceText text={formatAccessDate(key.last_login_at)} /></span>
-                    <span><WorkspaceText text="Logout:" /> <WorkspaceText text={formatAccessDate(key.last_logout_at)} /></span>
+                    <span><WorkspaceText text="Last sign-in:" /> <WorkspaceText text={formatAccessDate(key.last_login_at)} /></span>
+                    <span><WorkspaceText text="Last sign-out:" /> <WorkspaceText text={formatAccessDate(key.last_logout_at)} /></span>
                   </div>
                   <form action={updatePortablePosAccessStatusAction}>
                     <input name="key_id" type="hidden" value={key.id} />
@@ -398,6 +361,7 @@ function PortableAccessSection({
                       <WorkspaceText text={key.is_active ? "Disable" : "Enable"} />
                     </SettingsSubmitButton>
                   </form>
+                  <OwnerDeviceConnections keyId={key.id} />
                   <details className="settings-permissions lg:col-span-3"><summary><WorkspaceText text="Edit permissions" /></summary>
                   <form
                     action={updatePortablePosAccessCapabilitiesAction}
