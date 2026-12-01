@@ -1,0 +1,25 @@
+{
+  "kind": "change",
+  "changeId": "portable-settings-window-recovery-20261201",
+  "status": "working",
+  "summary": "Clarify device Settings and resolve retained Owner-window lock with safe handoff. Prepare coordinated Portable deployment.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [],
+  "validation": [
+    {
+      "name": "Implementation and integrated verification",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [
+    "portable-device-connections-hardening"
+  ],
+  "id": "1a2feb2f-356f-48be-8a7f-9e81ecf47538",
+  "recordedAt": "2026-12-01T15:45:53.340Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-device-connections-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

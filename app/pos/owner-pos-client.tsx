@@ -149,12 +149,14 @@ export function OwnerPosClient({
   active = true,
   ...props
 }: Parameters<typeof OwnerPosWorkspace>[0] & { active?: boolean }) {
-  // The exclusive writer lease stays mounted while another role page is shown;
-  // hidden operational effects must not read or sync under that page's scope.
+  const writerCheckpoint = useRef<(() => {saved:boolean;busy:boolean}) | null>(null);
+  const registerCheckpoint=useCallback((fn:()=>{saved:boolean;busy:boolean})=>{writerCheckpoint.current=fn;},[]);
+  // The checkpoint survives Activity effect suspension. A hidden checkout may
+  // release its writer only after its original in-flight operation finishes.
   return (
-    <SingleWorkspaceWindow id={props.scope}>
+    <SingleWorkspaceWindow id={props.scope} active={active} onAcquired={()=>{writerCheckpoint.current=null;}} checkpoint={()=>writerCheckpoint.current?.()??{saved:false,busy:false}}>
       <Activity mode={active ? "visible" : "hidden"}>
-        <OwnerPosWorkspace {...props} />
+        <OwnerPosWorkspace {...props} registerCheckpoint={registerCheckpoint} />
       </Activity>
     </SingleWorkspaceWindow>
   );
@@ -166,6 +168,7 @@ function OwnerPosWorkspace({
   initial,
   preferences: initialPreferences = DEFAULT_WORKSPACE_PREFERENCES,
   showNavigation = true,
+  registerCheckpoint,
 }: {
   snapshotAt?: number;
   scope: string;
@@ -178,6 +181,7 @@ function OwnerPosWorkspace({
     today: string;
   };
   preferences?: PosWorkspacePreferences;
+  registerCheckpoint?:(fn:()=>{saved:boolean;busy:boolean})=>void;
   showNavigation?: boolean;
 }) {
   const __vt = useWorkspaceTranslation();
@@ -245,6 +249,7 @@ function OwnerPosWorkspace({
   const [giftSession, setGiftSession] = useState<GiftSession | null>(null);
   const [giftDelivery, setGiftDelivery] = useState<GiftSession | null>(null);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Clear the delivery handle when the external owner scope changes.
     setGiftDelivery(null);
   }, [scope]);
   const giftCheckout = useRef<GiftCheckout>(() => Promise.resolve(null));
@@ -314,6 +319,19 @@ function OwnerPosWorkspace({
     },
     [key],
   );
+  useEffect(() => {
+    if (!registerCheckpoint) return;
+    registerCheckpoint(() => {
+      if (busyRef.current) return {saved:false,busy:true};
+      if (openedKey.current!==key || !current.current) return {saved:false,busy:false};
+      try {
+        localStorage.setItem(key,JSON.stringify({savedAt:Date.now(),cart:current.current}));
+        return {saved:true,busy:false};
+      } catch {return {saved:false,busy:false};}
+    });
+    // Keep the callback available while Activity suspends the desk's effects.
+    // Its refs still describe the original operation and durable cart identity.
+  }, [key,registerCheckpoint]);
   useEffect(() => {
     if (openedKey.current === key && current.current) return;
     const controller = new AbortController();
