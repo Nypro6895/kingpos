@@ -1,0 +1,83 @@
+{
+  "kind": "change",
+  "changeId": "native-portable-held-ticket-renderer-20261201",
+  "status": "needs-integration",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Corrected both installed Portable cancellation callbacks; focused renderer/bridge/auth/SQL checks and full source bundle inventory passed; fresh unsigned archive and physical acceptance pending.",
+  "files": [
+    "components/app-local-portable-workspace.tsx",
+    "tests/after97-installed-portable.test.mjs",
+    "tests/fixtures/native20e-active-command-rules.json",
+    "tests/helpers/native-command-build-boundary.mjs",
+    "tests/helpers/portable-held-ticket-command-fixture.mjs",
+    "tests/native-portable-command-bundle.test.mjs",
+    "tests/native-portable-held-ticket-cancel-runtime.test.mjs",
+    "tests/portable-held-ticket-command-route.test.mjs"
+  ],
+  "fileHashes": {
+    "components/app-local-portable-workspace.tsx": "bfe781b805b75eb98fc714bab4757cd678b32cb8965dbf71fdbfb166153afa3e",
+    "tests/after97-installed-portable.test.mjs": "e8dee162b626dfd9061d645889a4ef77d726fceb7dabb0c4977a899cca2d8c1d",
+    "tests/fixtures/native20e-active-command-rules.json": "566bc2f2bf38345f37d36c543f168f4e836ce01bd1f04fb88e3d95c4b3357927",
+    "tests/helpers/native-command-build-boundary.mjs": "48d302c7dd4dc701b3307761fbe749ff2521b23ad011344363bbb4e6e6fd62e9",
+    "tests/helpers/portable-held-ticket-command-fixture.mjs": "8d0e3e1281bd97888fd9084c292384e0050565ba6bf78b9a2b3e5f04b454bd79",
+    "tests/native-portable-command-bundle.test.mjs": "be48acde792fc693dba2fad4369680e8bb1ed793498a5d750a935b6b31dcf664",
+    "tests/native-portable-held-ticket-cancel-runtime.test.mjs": "ccc6858ba605921ed0813b340533b05f2b5a27c6e40a158664120a2fe3c8b56c",
+    "tests/portable-held-ticket-command-route.test.mjs": "49d65135bfa0195b9cf2904c19a1924c4b5592ef9688809f70305763025c8883"
+  },
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\portable-native-cancel-r3-20261201\\frozen-source-r3",
+    "baselineCommit": "20e24617cfcc1b4590adaeb85357b63ea353c770",
+    "uploadedNativeBaseline": "c4de0bfdcd5cb5df63442cc64531c0ee713590ae",
+    "sourceSha256": "a1beaca6620c13a27ae309e3aa2d3e63caa34a49e4a60c3440d2b073c237e1ee",
+    "normalizedSourceSha256": "35e4921dccba9aee552572b1127757c6f1dd55812b3b102b1784458cf98ba116",
+    "overlaySha256": "0f57425227c978f41909a3e65a8f5fa6a74482d148a9b5d61c4104cb904acc18",
+    "peerEvidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\portable-native-cancel-r3-20261201\\peer-review-r3.json",
+    "peerEvidenceSha256": "b6811e1c61acb0f8505eac532fb102dfbc1c9b474d25a4c796fbaf57854de591"
+  },
+  "validation": [
+    {
+      "name": "19 affected checks including four actual wrapper/bridge fresh/revoked callback cases, backend route, SQL guards, existing command contracts and legacy binding fixture",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\portable-native-cancel-r3-20261201\\affected-tests-r3-final.log"
+    },
+    {
+      "name": "TypeScript noEmit and renderer lint",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\portable-native-cancel-r3-20261201\\typecheck.log"
+    },
+    {
+      "name": "Full installed-entry Safari16 in-memory bundle: all3 new IDs in JS and manifest, all375 prior rules preserved plus Portable793, unsupported0, assets unchanged",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\portable-native-cancel-r3-20261201\\bundle-command-proof.json"
+    },
+    {
+      "name": "Fresh source peer review",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\portable-native-cancel-r3-20261201\\peer-review-r3.json"
+    },
+    {
+      "name": "Unsigned iOS CI and archive for this revised source",
+      "result": "pending"
+    },
+    {
+      "name": "Physical Safari/iPhone and software keyboard/IME acceptance",
+      "result": "pending"
+    },
+    {
+      "name": "Fresh release preflight, signing/upload and Apple/TestFlight verification",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [
+    "portable-held-ticket-command-ios-20261130",
+    "pos-reset-saved-delete-20261130"
+  ],
+  "notes": "Only native renderer import plus two callback props change product behavior. No handler, SQL, Swift, security gate, signed assets, signing/distribution or web0bec changes. Test fixtures share the real route fixture and repair missing legacy fixture dependencies without weakening assertions. Old snapshots/20e archive are immutable; passing old CI is not R3 archive acceptance.",
+  "id": "764c034d-218c-4bc9-8e52-db7b614feb5e",
+  "recordedAt": "2026-12-01T06:36:13.225Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-combined-native-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

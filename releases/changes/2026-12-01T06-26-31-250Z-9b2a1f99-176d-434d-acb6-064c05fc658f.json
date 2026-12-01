@@ -1,0 +1,38 @@
+{
+  "kind": "change",
+  "changeId": "native-portable-held-ticket-renderer-20261201",
+  "status": "working",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Wire the reviewed Portable cancellation action into both installed native Saved-ticket consumers; exercise actual renderer, bridge, fresh backend scope and generated bundle command inventory.",
+  "files": [
+    "components/app-local-portable-workspace.tsx",
+    "tests/portable-held-ticket-command-route.test.mjs",
+    "tests/helpers/portable-held-ticket-command-fixture.mjs",
+    "tests/helpers/native-command-build-boundary.mjs",
+    "tests/native-portable-held-ticket-cancel-runtime.test.mjs",
+    "tests/native-portable-command-bundle.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\search-combined-native-20261130",
+    "baselineCommit": "20e24617cfcc1b4590adaeb85357b63ea353c770",
+    "nativeUploadedBaseline": "c4de0bfdcd5cb5df63442cc64531c0ee713590ae"
+  },
+  "dependencies": [
+    "portable-held-ticket-command-ios-20261130",
+    "pos-reset-saved-delete-20261130"
+  ],
+  "validation": [
+    {
+      "name": "Actual installed renderer and bridge, command route, capability/SQL regressions, TypeScript and source-bound Safari16 bundle command inventory",
+      "result": "pending"
+    }
+  ],
+  "notes": "Native-only renderer correction. The web server Portable page already supplies heldTicketCancel and does not use this custom native renderer. No handler, SQL, Swift, security gate, owner-command permission, native asset, signing or distribution changes. Old freezes and successful20e CI/archive remain immutable evidence of the old source.",
+  "id": "9b2a1f99-176d-434d-acb6-064c05fc658f",
+  "recordedAt": "2026-12-01T06:26:31.250Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-combined-native-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}
