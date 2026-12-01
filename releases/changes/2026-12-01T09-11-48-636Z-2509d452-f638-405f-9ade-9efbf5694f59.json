@@ -1,0 +1,47 @@
+{
+  "kind": "change",
+  "changeId": "booking-empty-selection-client-ios-20261201",
+  "status": "needs-integration",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Complete generic public booking entry in the actual client: no implicit first service, while explicit service(s), inspiration, selected staff and ordinary/auth drafts are preserved.",
+  "files": [
+    "app/book/[salonId]/public-booking-client.tsx",
+    "tests/public-booking-initial-selection-ui.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\booking-empty-client-20261201\\frozen",
+    "baselineCommit": "bf1fb71ea550b249e3bd42f711892d44ee0376a4"
+  },
+  "dependencies": [
+    "booking-empty-selection-20261130"
+  ],
+  "validation": [
+    {
+      "name": "Actual client Chromium/WebKit phone matrix: 14 scenarios, seven per engine",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\booking-empty-client-20261201\\browser-results.json"
+    },
+    {
+      "name": "Focused booking entry, scheduling, phone-choice and native staff-policy suite: 19 tests",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\booking-empty-client-20261201\\focused-tests.log"
+    },
+    {
+      "name": "TypeScript noEmit and changed-module lint: zero errors; six exact baseline warnings retained",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\booking-empty-client-20261201\\validation-summary.json"
+    },
+    {
+      "name": "Assembled candidate/live verification and new native signed CI/archive",
+      "result": "pending"
+    }
+  ],
+  "notes": "The same 14 browser scenarios run against both channel sources; counts are not additive. Existing saved selections intentionally restore, including previous-session defaults. No real booking, provider, SMS or payment writes. Browser WebKit does not establish physical-device acceptance. This scoped completion is not a release-ready or publication claim; coordinator will freeze and validate the final assembled source.",
+  "id": "2509d452-f638-405f-9ade-9efbf5694f59",
+  "recordedAt": "2026-12-01T09:11:48.636Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-combined-native-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}
