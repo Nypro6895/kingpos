@@ -15,6 +15,7 @@ import {
   validateServiceConfig,
 } from "@/lib/service-contract";
 import { normalizeSearchText, searchTextMatches } from "@/lib/search-normalization";
+import { groupServiceCatalog, moveInList, serializeServiceOrder, serviceCategoryKey, serviceOrderSnapshot } from "@/lib/service-order";
 import type {
   SaveServiceConfigsResult,
   ServiceConfigFieldErrors,
@@ -31,6 +32,7 @@ import { isAddOnCategory as isAddOnCategoryDraft } from "@/lib/service-addons";
 import { useRouter } from "next/navigation";
 import {
   type FormEvent,
+  type PointerEvent,
   useEffect,
   useMemo,
   useRef,
@@ -213,7 +215,7 @@ function ServiceEditor({canManage,config,data,onChange,onImageBusy}: {
     </section>
     <section className="service-editor__section">
       <div className="service-editor__subheading"><h3><WorkspaceText text="Staff available" /></h3><span>{config.bookingStaffIds.length} <WorkspaceText text="selected" /></span></div>
-      <div className="booking-option-list">{data.staff.map(member => <label className="booking-option-row" key={member.id}>
+      <div className="booking-option-list">{data.staff.map(member => <label className="booking-option-row booking-option-row--with-avatar" key={member.id}>
         <input type="checkbox" disabled={!canManage || (!member.isActive && !config.bookingStaffIds.includes(member.id))}
           checked={config.bookingStaffIds.includes(member.id)} onChange={event => onChange({bookingStaffIds:event.target.checked ? [...config.bookingStaffIds,member.id] : config.bookingStaffIds.filter(id => id !== member.id)})}/>
         <span className="booking-option-row__avatar" aria-hidden="true">{initials(member.displayName)}</span><span className="booking-option-row__body"><strong>{member.displayName}</strong><span><WorkspaceText text={member.bookingReady ? "Online booking enabled" : member.isActive ? "Online booking off" : "Inactive professional"}/></span></span>
@@ -502,6 +504,14 @@ export function ServicesManager({
   const [showCreate, setShowCreate] = useState(false);
   useTransientOverlay(() => setShowCreate(false), showCreate);
   const [refreshFailed, setRefreshFailed] = useState(false);
+  const [reordering, setReordering] = useState(false);
+  const [serviceOrder, setServiceOrder] = useState<string[] | null>(null);
+  const [categoryOrder, setCategoryOrder] = useState<string[] | null>(null);
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const [preview, setPreview] = useState(false);
+  const previewDialog = useRef<HTMLDialogElement>(null);
+  const [orderAnnouncement, setOrderAnnouncement] = useState("");
+  const drag = useRef<{ kind: "category" | "service"; key: string; x: number; y: number } | null>(null);
   const [isPending, startTransition] = useTransition();
   const dirtyIds = Object.keys(drafts);
   const selectedIds = selection.salonId === catalogSalonId ? selection.ids.filter(id => data.services.some(service => service.id === id)) : [];
@@ -518,9 +528,27 @@ export function ServicesManager({
       ),
     [data.services, drafts],
   );
+  // A service moved into another group must not carry its old group's rank.
+  const effectiveCategoryOrder = [...new Set([
+    ...(categoryOrder ?? groupServiceCatalog(data.services).map(group => group.key)),
+    ...data.services.map(service => serviceCategoryKey(effectiveConfigs.get(service.id)?.category ?? null)),
+  ])];
+  const groups = groupServiceCatalog(data.services.map(service => ({ ...service,
+    category: effectiveConfigs.get(service.id)?.category ?? null,
+    name: effectiveConfigs.get(service.id)?.name ?? service.name,
+  })), serviceOrder, effectiveCategoryOrder);
+  const orderDirty = serviceOrder !== null || categoryOrder !== null || dirtyIds.some(id =>
+    serviceCategoryKey(drafts[id].category) !== serviceCategoryKey(data.services.find(service => service.id === id)?.category ?? null));
+  const hasChanges = dirtyIds.length > 0 || orderDirty;
+  const filtered = Boolean(normalizedQuery || category !== "all" || status !== "all");
+  const canReorder = data.canManage && reordering && !filtered && !isPending;
+  useEffect(() => {
+    if (preview) previewDialog.current?.showModal();
+  }, [preview]);
   const categories = useMemo(
-    () => [...new Set(data.services.map(service => (effectiveConfigs.get(service.id)?.category?.trim() || "Uncategorized")))].sort((left, right) => left.localeCompare(right)),
-    [data.services, effectiveConfigs],
+    () =>
+      groups.map(group => group.key || "Uncategorized"),
+    [groups],
   );
   const visibleServices = data.services.filter((service) => {
     const config = effectiveConfigs.get(service.id) ?? serviceConfig(service);
@@ -558,7 +586,7 @@ export function ServicesManager({
   );
 
   useEffect(() => {
-    if (dirtyIds.length === 0) {
+    if (!hasChanges) {
       return;
     }
 
@@ -592,7 +620,64 @@ export function ServicesManager({
       window.removeEventListener("beforeunload", beforeUnload);
       document.removeEventListener("click", confirmNavigation, true);
     };
-  }, [dirtyIds.length]);
+  }, [hasChanges, __vt]);
+
+  function moveCategory(key: string, to: number) {
+    if (!canReorder) return;
+    const from = groups.findIndex(group => group.key === key);
+    if (from === to || to < 0 || to >= groups.length) return;
+    setCategoryOrder(moveInList(groups.map(group => group.key), from, to));
+    setOrderAnnouncement(__vt("Category moved. Save changes to apply."));
+  }
+
+  function moveService(id: string, targetId: string, targetCategory?: string) {
+    if (!canReorder || id === targetId) return;
+    const ids = groups.flatMap(group => group.services.map(service => service.id));
+    setServiceOrder(moveInList(ids, ids.indexOf(id), ids.indexOf(targetId)));
+    const service = data.services.find(item => item.id === id);
+    if (service && targetCategory !== undefined) updateService(service, { category: targetCategory || null });
+    setOrderAnnouncement(__vt("Service moved. Save changes to apply."));
+  }
+
+  function moveToCategory(id: string, key: string) {
+    if (!canReorder) return;
+    const service = data.services.find(item => item.id === id);
+    if (!service) return;
+    updateService(service, { category: key || null });
+    const ids = groups.flatMap(group => group.services.map(item => item.id)).filter(item => item !== id);
+    const target = groups.find(group => group.key === key)?.services.filter(item => item.id !== id).at(-1)?.id;
+    ids.splice(target ? ids.indexOf(target) + 1 : ids.length, 0, id);
+    setServiceOrder(ids);
+    setOrderAnnouncement(__vt("Service moved. Save changes to apply."));
+  }
+
+  function startDrag(event: PointerEvent<HTMLButtonElement>, kind: "category" | "service", key: string) {
+    if (!canReorder || event.button !== 0) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    drag.current = { kind, key, x: event.clientX, y: event.clientY };
+  }
+
+  function finishDrag(event: PointerEvent<HTMLButtonElement>) {
+    const source = drag.current;
+    drag.current = null;
+    if (!source || !canReorder || Math.hypot(event.clientX - source.x, event.clientY - source.y) < 8) return;
+    const target = document.elementFromPoint(event.clientX, event.clientY);
+    const categoryTarget = target?.closest<HTMLElement>("[data-order-category]")?.dataset.orderCategory;
+    if (source.kind === "category" && categoryTarget !== undefined) {
+      moveCategory(source.key, groups.findIndex(group => group.key === categoryTarget));
+    } else if (source.kind === "service") {
+      const serviceId = target?.closest<HTMLElement>("[data-order-service]")?.dataset.orderService;
+      if (serviceId) moveService(source.key, serviceId, categoryTarget);
+      else if (categoryTarget !== undefined) moveToCategory(source.key, categoryTarget);
+    }
+  }
+
+  function dragHandle(kind: "category" | "service", key: string, name: string) {
+    return canReorder ? <button className="services-drag-handle" type="button" aria-label={__vt(`Drag ${name}`)}
+      onPointerDown={event => startDrag(event, kind, key)} onPointerUp={finishDrag}
+      onPointerCancel={() => { drag.current = null; }}
+      onPointerMove={event => { if (drag.current && event.clientY > window.innerHeight - 90) window.scrollBy(0, 12); else if (drag.current && event.clientY < 90) window.scrollBy(0, -12); }}>⠿</button> : null;
+  }
 
   function updateService(
     service: ServiceWorkspaceService,
@@ -641,7 +726,7 @@ export function ServicesManager({
 
   function saveAll(onlyServiceId?: string) {
     const savingIds = onlyServiceId ? dirtyIds.filter(id => id === onlyServiceId) : dirtyIds;
-    if (awaitingData || !data.canManage || isPending || dirtyIds.length === 0) return;
+    if (awaitingData || !data.canManage || isPending || !hasChanges || (onlyServiceId && orderDirty)) return;
     const configs = savingIds.map((serviceId) => drafts[serviceId]);
     const firstInvalid = configs.find(
       (config) => !validateServiceConfig(config).valid,
@@ -659,12 +744,18 @@ export function ServicesManager({
     setMessage(null);
     startTransition(async () => {
       let response: SaveServiceConfigsResult;
-      try { response = await saveServiceConfigsAction(configs, expectedSalonId); }
+      try { response = await saveServiceConfigsAction(configs, expectedSalonId, orderDirty ? {
+        expected: serviceOrderSnapshot(data.services), next: serializeServiceOrder(groups),
+      } : undefined); }
       catch { setMessage({ ok: false, message: "Could not save services. Your changes are still here. Please try again." }); return; }
       setMessage(response);
 
       if (response.ok) {
         await invalidateCatalogMutation();
+        setOrderAnnouncement("");
+        setServiceOrder(null);
+        setCategoryOrder(null);
+        setReordering(false);
         setDrafts(current => Object.fromEntries(Object.entries(current).filter(([id]) => !savingIds.includes(id))));
         setServiceErrors(current => Object.fromEntries(Object.entries(current).filter(([id]) => !savingIds.includes(id))));
         await refreshAfterSave();
@@ -680,6 +771,10 @@ export function ServicesManager({
   }
 
   function discardAll() {
+    setOrderAnnouncement("");
+    setServiceOrder(null);
+    setCategoryOrder(null);
+    setReordering(false);
     setDrafts({});
     setServiceErrors({});
     setMessage(null);
@@ -766,6 +861,8 @@ export function ServicesManager({
           </CompactFilters>
         {data.canManage ? (
           <div className="services-page__actions">
+            <button type="button" className="services-text-action" aria-pressed={reordering} disabled={isPending}
+              onClick={() => setReordering(value => !value)}><WorkspaceText text={reordering ? "Done arranging" : "Reorder"}/></button>
             <button
               className={toolbarStyles.primary}
               aria-label={__vt("New service")}
@@ -783,6 +880,8 @@ export function ServicesManager({
         {awaitingData ? <section className="services-page__empty" aria-busy={!error}>
           {error ? <div role="alert"><p><WorkspaceText text={error} /></p>{onRetry && <button type="button" className="services-button services-button--secondary" onClick={() => void onRetry()}><WorkspaceText text="Try again" /></button>}</div> : <p role="status"><WorkspaceText text="Loading services…" /></p>}
         </section> : <>
+        <span className="sr-only" role="status">{orderAnnouncement}</span>
+        {reordering ? <p className="services-order-help"><WorkspaceText text={filtered ? "Clear search and filters to reorder the complete catalog." : "Drag categories or services, or use the move controls. Save changes to apply to Booking."}/>{filtered ? <button type="button" className="services-text-action" onClick={() => { setQuery(""); setCategory("all"); setStatus("all"); }}><WorkspaceText text="Clear filters"/></button> : null}</p> : null}
           <p className="text-xs leading-5 text-zinc-500">
             <WorkspaceText text={category !== "all" || status !== "all" ? `${visibleServices.length} matching · ` : ""} />{summary.active} <WorkspaceText text="active ·" /> {summary.online} <WorkspaceText text="online ·" /> {categories.length}{" "}
             <WorkspaceText text={categories.length === 1 ? "category" : "categories"} />
@@ -804,7 +903,7 @@ export function ServicesManager({
             <h2><WorkspaceText text="No services yet" /></h2>
             <p><WorkspaceText text="Create the first service when the salon catalog is ready." /></p>
           </section>
-        ) : category === "all" ? (
+        ) : category === "all" && !reordering ? (
           <section className="services-categories" aria-label={__vt("Service categories")}>
             {categories.map(name => {
               const matches = visibleServices.filter(service => (effectiveConfigs.get(service.id)?.category?.trim() || "Uncategorized") === name);
@@ -832,7 +931,21 @@ export function ServicesManager({
               <span />
             </div>
             <div className="services-list__rows">
-              {visibleServices.map((service) => {
+              {groups.map((group, groupIndex) => {
+                const matching = group.services.filter(service => visibleServices.some(item => item.id === service.id));
+                if (!matching.length) return null;
+                return <section className="services-category" key={group.key} data-order-category={group.key} aria-label={group.label}>
+                  <header className="services-category__header">
+                    {dragHandle("category", group.key, group.label)}
+                    <button type="button" className="services-category__title" aria-expanded={!collapsed.has(group.key)} onClick={() => setCollapsed(current => {
+                      const next = new Set(current); if (next.has(group.key)) next.delete(group.key); else next.add(group.key); return next;
+                    })}><strong><WorkspaceText text={group.label}/></strong><span>{matching.length}</span><span aria-hidden="true">{collapsed.has(group.key) ? "▸" : "▾"}</span></button>
+                    {canReorder ? <div className="services-category__moves">
+                      <button type="button" className="services-text-action" aria-label={__vt(`Move ${group.label} up`)} disabled={groupIndex === 0} onClick={() => moveCategory(group.key, groupIndex - 1)}>↑</button>
+                      <button type="button" className="services-text-action" aria-label={__vt(`Move ${group.label} down`)} disabled={groupIndex === groups.length - 1} onClick={() => moveCategory(group.key, groupIndex + 1)}>↓</button>
+                    </div> : null}
+                  </header>
+                  {!collapsed.has(group.key) ? matching.map((service) => {
                 const config =
                   effectiveConfigs.get(service.id) ?? serviceConfig(service);
                 const readiness = draftReadiness(config, data);
@@ -845,14 +958,27 @@ export function ServicesManager({
                     data-dirty={dirty || undefined}
                     data-expanded={expanded || undefined}
                     key={service.id}
+                    data-order-service={service.id}
                   >
                     {selecting && data.canManage ? <label className="services-row-select"><input type="checkbox" aria-label={__vt(`Select ${config.name}`)} checked={selectedIds.includes(service.id)} disabled={isPending || imageUploading} onChange={event => setSelectedIds(event.target.checked ? [...selectedIds,service.id] : selectedIds.filter(id => id !== service.id))} /><WorkspaceText text="Select" /></label> : null}
                     <div className="service-row__summary">
                       <div className="service-row__identity">
+                        {dragHandle("service", service.id, config.name)}
+                        <div className="service-row__name">
                         <strong><WorkspaceText text={config.name || "Untitled service"} /></strong>
                         <span><WorkspaceText text={config.category || "Uncategorized"} /></span>
                         {embedded?<small className="settings-service-summary-meta">{money(config.basePrice)} · {config.durationMinutes} <WorkspaceText text="min"/> · {config.bookingStaffIds.length} <WorkspaceText text="staff"/></small>:null}
                         {dirty ? <em><WorkspaceText text="Unsaved" /></em> : null}
+                        </div>
+                        {canReorder ? <details className="services-move-menu"><summary aria-label={__vt(`Move ${config.name}`)}>⋯</summary><div>
+                          <strong>{config.name}</strong>
+                          <button type="button" disabled={group.services[0]?.id === service.id} onClick={event => { moveService(service.id, group.services[group.services.findIndex(item => item.id === service.id) - 1]?.id); event.currentTarget.closest("details")?.removeAttribute("open"); }}><WorkspaceText text="Move up"/></button>
+                          <button type="button" disabled={group.services.at(-1)?.id === service.id} onClick={event => { moveService(service.id, group.services[group.services.findIndex(item => item.id === service.id) + 1]?.id); event.currentTarget.closest("details")?.removeAttribute("open"); }}><WorkspaceText text="Move down"/></button>
+                          <label><WorkspaceText text="Move to category"/><select aria-label={__vt(`Category for ${config.name}`)} value={group.key} onChange={event => { moveToCategory(service.id, event.target.value); event.currentTarget.closest("details")?.removeAttribute("open"); }}>
+                            {[...groups.map(item => ({ key: item.key, label: item.label })), ...(!groups.some(item => item.key === "") ? [{key:"",label:"Uncategorized"}] : [])].map(item => <option key={item.key} value={item.key}>{item.label}</option>)}
+                          </select></label>
+                          <button type="button" onClick={event => event.currentTarget.closest("details")?.removeAttribute("open")}><WorkspaceText text="Close"/></button>
+                        </div></details> : null}
                       </div>
                       <div className="service-row__value" data-label="Price">
                         {money(config.basePrice)}{config.priceIsStarting?"+":""}
@@ -955,13 +1081,15 @@ export function ServicesManager({
                             setDrafts(current => {const next={...current};delete next[service.id];return next;});
                             setServiceErrors(current => {const next={...current};delete next[service.id];return next;});setMessage(null);
                           }}><WorkspaceText text="Cancel"/></button>
-                          <button className="services-button services-button--primary" type="button" disabled={isPending || imageUploading || !dirty} onClick={() => saveAll(service.id)}><WorkspaceText text={isPending ? "Saving..." : "Save changes"}/></button></div>
+                          <button className="services-button services-button--primary" type="button" disabled={isPending || imageUploading || !dirty || orderDirty} onClick={() => saveAll(service.id)}><WorkspaceText text={isPending ? "Saving..." : "Save changes"}/></button></div>
                         </div> : null}
+                        {orderDirty ? <p className="services-order-help"><WorkspaceText text="Use Save all changes below to save service edits and order together."/></p> : null}
                         {data.canManage ? <DeleteServicesButton key={catalogSalonId + service.id} expectedSalonId={catalogSalonId} ids={[service.id]} onDeleted={servicesDeleted} disabled={dirty || isPending || imageUploading} /> : null}
                       </>
                     ) : null}
                   </article>
                 );
+              }) : null}</section>;
               })}
             </div>
           </section>
@@ -969,14 +1097,15 @@ export function ServicesManager({
         </>}
       </div>
 
-      {!awaitingData && dirtyIds.length > 0 ? (
+      {!awaitingData && hasChanges ? (
         <div className="services-save-bar" role="status">
           <div className="services-page__frame services-save-bar__inner">
             <p>
-              <strong>{dirtyIds.length}</strong> <WorkspaceText text="service" />
+              {orderDirty ? <WorkspaceText text="Unsaved service order · " /> : null}<strong>{dirtyIds.length}</strong> <WorkspaceText text="service" />
               <WorkspaceText text={dirtyIds.length === 1 ? " has" : "s have"} /> <WorkspaceText text="unsaved changes" />
             </p>
             <div>
+              <button type="button" className="services-text-action" disabled={isPending} onClick={() => setPreview(true)}><WorkspaceText text="Preview booking"/></button>
               <button
                 className="services-button services-button--secondary"
                 disabled={isPending || imageUploading}
@@ -997,6 +1126,13 @@ export function ServicesManager({
           </div>
         </div>
       ) : null}
+
+      {preview ? <dialog ref={previewDialog} className="services-order-preview" aria-label={__vt("Booking preview")} onCancel={() => setPreview(false)} onClose={() => setPreview(false)}>
+        <div><h2><WorkspaceText text="Booking preview"/></h2><p><WorkspaceText text="Category and service order. Only services ready for online booking are shown."/></p>
+          {groups.map(group => { const ready = group.services.filter(service => draftReadiness(effectiveConfigs.get(service.id)!, data).ready); return ready.length ? <section key={group.key}><h3>{group.label}</h3>{ready.map(service => { const config = effectiveConfigs.get(service.id)!; return <p key={service.id}><span>{config.name}</span><span>{money(config.basePrice)} · {config.durationMinutes} min</span></p>; })}</section> : null; })}
+          <button autoFocus type="button" className="services-text-action" onClick={() => setPreview(false)}><WorkspaceText text="Close preview"/></button>
+        </div>
+      </dialog> : null}
 
       {!awaitingData && showCreate ? (
         <CreateServiceDrawer

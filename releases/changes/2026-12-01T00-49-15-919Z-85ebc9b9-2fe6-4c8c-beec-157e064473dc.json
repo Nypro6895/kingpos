@@ -1,0 +1,26 @@
+{
+  "kind": "change",
+  "changeId": "reviewed-all-integration-20261130",
+  "status": "working",
+  "summary": "Review pending changes against exact current Membership production deployment, integrate completed compatible work and publish through existing channels. Preserve unfinished/deferred gates and native baseline.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [],
+  "source": {
+    "baselineDeploymentId": "dpl_5ZzzfVeP8pEc4eGkGKXbkR1fWw5x"
+  },
+  "validation": [
+    {
+      "name": "Assembled source and release verification",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "85ebc9b9-2fe6-4c8c-beec-157e064473dc",
+  "recordedAt": "2026-12-01T00:49:15.919Z",
+  "worktree": "C:\\Reylumi-worktrees\\reviewed-all-release-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -3,6 +3,8 @@ export type Service = {
   salon_id: string;
   name: string;
   category: string | null;
+  booking_category_order?: number | null;
+  booking_service_order?: number | null;
   base_price: number;
   duration_minutes: number;
   description: string | null;
@@ -92,6 +94,18 @@ export type ServiceConfigInput = {
   name: string;
   onlineBookingEnabled: boolean;
   serviceId?: string | null;
+};
+
+export type ServiceOrderRow = {
+  serviceId: string;
+  category: string | null;
+  categoryOrder: number | null;
+  serviceOrder: number | null;
+};
+
+export type ServiceOrderChange = {
+  expected: ServiceOrderRow[];
+  next: ServiceOrderRow[];
 };
 
 export type ServiceConfigFieldErrors = Partial<

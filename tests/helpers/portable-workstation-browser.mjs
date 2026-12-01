@@ -151,7 +151,7 @@ export async function workstationBrowserServer(f, { actualUI = false, customerJo
   } }] });
   const api = { exports: {} };
   new Function('module', 'exports', 'require', serverBundle.outputFiles[0].text)(api, api.exports, require);
-  const browserBundle = await build({ ...(actualUI ? { entryPoints: ['tests/helpers/portable-workstation-ui-entry.tsx'], outdir: 'fixture-ui', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"', 'process.env': '{}' } } : { stdin: { resolveDir: process.cwd(), loader: 'ts', contents: browserEntry } }), bundle: true, write: false, format: 'iife', platform: 'browser', plugins: [baselinePlugin, { name: 'loopback-realtime-adapter', setup(builder) {
+  const browserBundle = await build({ loader: { '.svg': 'dataurl' }, ...(actualUI ? { entryPoints: ['tests/helpers/portable-workstation-ui-entry.tsx'], outdir: 'fixture-ui', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"', 'process.env': '{}' } } : { stdin: { resolveDir: process.cwd(), loader: 'ts', contents: browserEntry } }), bundle: true, write: false, format: 'iife', platform: 'browser', plugins: [baselinePlugin, { name: 'loopback-realtime-adapter', setup(builder) {
     builder.onResolve({ filter: /^(?:@\/lib\/supabase\/browser|@\/lib\/app-local-host)$/ }, args => ({ path: args.path, namespace: 'workstation-browser-fixture' }));
     builder.onLoad({ filter: /.*/, namespace: 'workstation-browser-fixture' }, args => ({ contents: args.path.endsWith('app-local-host') ? 'export const getAppLocalHost=()=>({isNative:false});export const appLocalRequestId=()=>crypto.randomUUID();' : browserRealtime }));
   } }, ...(actualUI ? [{ name: 'actual-ui-unrelated-server-boundaries', setup(builder) {

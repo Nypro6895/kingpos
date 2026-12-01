@@ -9,6 +9,7 @@ import { saveServiceConfigurations } from "@/lib/services";
 import type {
   SaveServiceConfigsResult,
   ServiceConfigInput,
+  ServiceOrderChange,
 } from "@/types/service";
 import { revalidatePath } from "next/cache";
 import { getCurrentBusinessContext } from "@/lib/current-context";
@@ -43,13 +44,19 @@ function revalidateServiceConsumers(salonId: string) {
 export async function saveServiceConfigsAction(
   inputs: ServiceConfigInput[],
   expectedSalonId?: string,
+  order?: ServiceOrderChange,
 ): Promise<SaveServiceConfigsResult> {
  return withSettingsTarget(expectedSalonId, async () => {
-  if (!Array.isArray(inputs) || inputs.length === 0 || inputs.length > 100) {
+  if (!Array.isArray(inputs) || (!order && inputs.length === 0) || inputs.length > 100) {
     return {
       message: "Choose between 1 and 100 service drafts to save.",
       ok: false,
     };
+  }
+
+  if (order && (!Array.isArray(order.expected) || !Array.isArray(order.next) ||
+    order.expected.length > 10000 || order.next.length > 10000)) {
+    return failedServiceResult(inputs, "Invalid service order.");
   }
 
   for (const input of inputs) {
@@ -66,11 +73,11 @@ export async function saveServiceConfigsAction(
 
   try {
     if (expectedSalonId && (await getCurrentBusinessContext()).salonId !== expectedSalonId) throw new Error("The selected salon changed. Reload services before saving.");
-    const result = await saveServiceConfigurations(inputs);
+    const result = await saveServiceConfigurations(inputs, order);
     revalidateServiceConsumers(result.salonId);
 
     return {
-      message:
+      message: order ? "Services and booking order saved." :
         inputs.length === 1
           ? "Service saved."
           : `${inputs.length} services saved.`,

@@ -1,4 +1,6 @@
 "use client";
+import { PortableGlassTheme } from "@/components/portable-glass-theme";
+import { CustomerAppearanceButton } from "./customer-appearance-button";
 import { SalonName, SalonIdentityContext } from "@/components/salon-member-badge";
 
 import { GiftCustomerControl } from "@/components/gift-card/pos-gift-card";
@@ -2637,7 +2639,7 @@ export function CustomerDisplayClient({
   }
 
   return (
-    <SalonIdentityContext reference={{kind:"display",value:token}}><div className={rootClass} ref={rootRef}>
+    <SalonIdentityContext reference={{kind:"display",value:token}}><PortableGlassTheme scope="customer" /><CustomerAppearanceButton /><div className={rootClass} ref={rootRef}>
       {displayMode !== "tip" && displayMode !== "attract" && !(displayMode === "phone" && !hasCheckoutHandoff) && <div className="customer-gift-toolbar"><GiftCustomerControl key={token} token={token} onSession={receiveCheckoutGift} /></div>}
       {displayMode === "tip" ? (
         <FullscreenButton hidden={isFullscreen} onClick={enterFullscreen} />

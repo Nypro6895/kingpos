@@ -27,6 +27,8 @@ export type PhoneOtpProviderStatus = {
 export type PhoneOtpErrorCode =
   | "auth_user_changed"
   | "invalid_or_expired_code"
+  | "verification_unavailable"
+  | "confirmation_pending"
   | "invalid_phone"
   | "phone_change_not_created"
   | "provider_not_configured"
@@ -102,6 +104,10 @@ function phoneOtpMessage(code: PhoneOtpErrorCode) {
   switch (code) {
     case "auth_user_changed":
       return "Your session changed. Sign in again to verify your phone.";
+    case "verification_unavailable":
+      return "Phone verification is temporarily unavailable. Your attempt was not counted. Please try again shortly.";
+    case "confirmation_pending":
+      return "Phone verification is not complete yet. Use the latest code sent to your new phone.";
     case "invalid_phone":
       return "Enter a valid phone number.";
     case "phone_change_not_created":
@@ -224,7 +230,7 @@ function mapSendProviderError(error: { code?: string; message?: string; name?: s
   return failure("sms_send_failed");
 }
 
-function mapVerifyProviderError(error: { code?: string; message?: string; name?: string }) {
+function mapVerifyProviderError(error: { code?: string; message?: string; name?: string; status?: number }) {
   if (error.code === "over_request_rate_limit") {
     return failure("too_many_attempts");
   }
@@ -243,10 +249,12 @@ function mapVerifyProviderError(error: { code?: string; message?: string; name?:
 
   console.error("Supabase Auth phone OTP verification failed", {
     code: error.code,
-    message: error.message,
+    name: error.name,
+    status: error.status,
   });
 
-  return failure("invalid_or_expired_code");
+  // Unknown, transport and Auth server failures are not evidence of a wrong code.
+  return failure("verification_unavailable");
 }
 
 export async function sendPhoneVerificationOtp(input: {
@@ -381,6 +389,10 @@ export async function verifyPhoneVerificationOtp(input: {
   }
 
   const beforeAuthUserId = beforeUserResult.data.user.id;
+  // A previous request may have committed even if its response was lost.
+  if (userHasConfirmedPhone(beforeUserResult.data.user, normalizedPhone)) {
+    return { authUserId: beforeAuthUserId, ok: true, provider };
+  }
 
   const { data, error } = await input.supabase.auth.verifyOtp({
     phone: normalizedPhone,
@@ -410,6 +422,10 @@ export async function verifyPhoneVerificationOtp(input: {
     (returnedAuthUserId && returnedAuthUserId !== beforeAuthUserId)
   ) {
     return failure("auth_user_changed");
+  }
+
+  if (!userHasConfirmedPhone(afterUserResult.data.user, normalizedPhone)) {
+    return failure("confirmation_pending");
   }
 
   return {
