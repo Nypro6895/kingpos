@@ -1,0 +1,74 @@
+{
+  "verifiedAt": "2026-12-01T16:09:55.495Z",
+  "web": {
+    "status": "published",
+    "verified": true,
+    "deploymentId": "dpl_2Hk8RyBRujsiEUbwXMwAk3XgAMry",
+    "baselineDeploymentId": "dpl_9DNzj4FipipsMJTCywpiz8dpnhV8",
+    "sourceSha256": "0c3694932b01a2ab2542f581b7943ecfb4261d25e367886b2fcb7ebd6428359d",
+    "overlaySha256": "e2f174c881b2e12e0145b60346c5a354be4973be6b8cfd8a81fcf5fdc622a97f",
+    "evidence": "artifacts/portable-devices-release/registration-live-postflight.json",
+    "commit": "440635938cb8eea3d2227bd110f140e05251e724"
+  },
+  "actualSource": {
+    "readOnly": true,
+    "candidate": "dpl_2Hk8RyBRujsiEUbwXMwAk3XgAMry",
+    "commit": "440635938cb8eea3d2227bd110f140e05251e724",
+    "verifiedAt": "2026-12-01T16:05:56.787975+00:00",
+    "files": 4523,
+    "allUploadedFilePathsSizesAndSha256Matched": true,
+    "aggregateSha256": "0c3694932b01a2ab2542f581b7943ecfb4261d25e367886b2fcb7ebd6428359d",
+    "archiveSha256": "a03aaeb2054762678d4e5232b92646e0ffb38b0f0ab174b273d73c427b90a451",
+    "expectedMap": "expected-upload-map.json",
+    "actualMap": "actual-source-map.json",
+    "directoriesWithoutUploadedFiles": [
+      "desktop",
+      "tests"
+    ],
+    "noExtractionPerformed": true,
+    "promoted": false
+  },
+  "postflight": {
+    "checkedAt": "2026-12-01T16:08:37.003Z",
+    "deploymentId": "dpl_2Hk8RyBRujsiEUbwXMwAk3XgAMry",
+    "commit": "440635938cb8eea3d2227bd110f140e05251e724",
+    "rows": [
+      {
+        "path": "/pos/portable",
+        "status": 200
+      },
+      {
+        "path": "/pos/settings",
+        "status": 200,
+        "settingsAuthRedirect": true
+      },
+      {
+        "path": "/pos/customer-display",
+        "status": 200
+      },
+      {
+        "path": "/api/pos/windows-update/latest.yml",
+        "status": 200
+      }
+    ],
+    "legacySessionUIAdmissionValidatedBy": "tests/portable-modern-registration-gate.test.mjs",
+    "realUserSessionUsed": false,
+    "transactionsCreated": false,
+    "storageDeleted": false
+  },
+  "initialConnectionRelease": "4fc20951-0c98-4682-91aa-2efe99ae8bc7",
+  "registrationBoundaryRelease": "671b575f-11dc-4279-97da-04508e4d6cc3",
+  "databaseMode": "prepare",
+  "globalEnforcementActivated": false,
+  "windows": {
+    "version": "0.7.9",
+    "published": true,
+    "feedVerified": true
+  },
+  "ios": {
+    "commit": "ce87b87f8e355f9459799eeaf5cb75cd3403d880",
+    "workflowRun": 46686658449,
+    "publicationClaimed": false
+  },
+  "physicalDeviceAcceptance": false
+}

@@ -1,0 +1,27 @@
+{
+  "kind": "release",
+  "summary": "Publish explicit registration boundary for modern Portable UI, preserving old-client prepare compatibility and existing offline work. Device Settings/window recovery and Windows 0.7.9 remain live.",
+  "changes": [
+    "0f73fa2b-9fc0-46ca-b559-202c4c3cc696"
+  ],
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_2Hk8RyBRujsiEUbwXMwAk3XgAMry",
+      "baselineDeploymentId": "dpl_9DNzj4FipipsMJTCywpiz8dpnhV8",
+      "sourceSha256": "0c3694932b01a2ab2542f581b7943ecfb4261d25e367886b2fcb7ebd6428359d",
+      "overlaySha256": "e2f174c881b2e12e0145b60346c5a354be4973be6b8cfd8a81fcf5fdc622a97f",
+      "evidence": "artifacts/portable-devices-release/registration-live-postflight.json",
+      "commit": "440635938cb8eea3d2227bd110f140e05251e724"
+    }
+  },
+  "database": {
+    "mode": "prepare",
+    "globalEnforcementEnabled": false
+  },
+  "physicalDeviceAcceptance": false,
+  "id": "671b575f-11dc-4279-97da-04508e4d6cc3",
+  "recordedAt": "2026-12-01T16:08:37.316Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-devices-release-20261201"
+}
