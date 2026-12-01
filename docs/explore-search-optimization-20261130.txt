@@ -1,0 +1,73 @@
+Explore: pending request reuse, operational metrics and reference feedback
+Implementation only. No web deployment or production database changes.
+
+Source and dependency
+Base commit: 3cdfd9cbd68776dbb327b39578e92616af5a869e
+Retains reviewed ZIP suggestions and known-state reference ceiling, including
+street-address/legacy-city/public-ZIP-proof corrections. Dependency change:
+explore-zip-suggestions-state-references-20261130, ready event
+c8f1cc53-44b4-4cbb-9217-ded473a6cf8f.
+No SQL, query routing, ranking keys, eligibility, filters or cursor format is
+changed by this follow-up.
+
+1. Reuse pending wire-identical suggestion work
+The original raw-draft key avoided stale results and protected region changes.
+The wire request trims input and limits metadata to 80 characters. These are
+different identities: trailing spaces or edits after character 80 can produce
+the same API request while the visible draft must remain untouched.
+Reuse only a pending request whose wire query/category/location are identical.
+Keep its original 280ms debounce and 4.5s client deadline. Keep the separate
+450ms full-search scheduler and raw caret/IME behavior.
+Keep cancellation on changed context, IME, blur, submit, Escape, clear, choice
+and unmount. Sequence/controller guards still reject ignored-abort responses.
+After completion, failure, timeout or Escape, another edit may retry. No
+completed-response cache, cross-query cache or persisted GPS data was added.
+
+2. Server operational metrics
+Preserve outcome=matches for compatibility; add primary/reference role and
+bounded A/B/C/exact counts. Correct unified_indexed_scope classification.
+Measure API total time and optional query-routing/RPC/enrichment phases. RPC
+timing includes the original retry; enrichment retains the original concurrent
+lookups. Continuations keep canonical routing and omit phases not executed.
+Suggestion records distinguish completion, short query, unavailable provider,
+query/network failure, timeout, cancellation and static fallback.
+Metric dimensions are finite enums, bounded counts/durations and booleans. No
+query text, ZIP, coordinates, identity, cursor, salon name or raw error is logged.
+Both metric construction and output are best effort and cannot replace search
+or fallback responses if an observer, factory or logger throws.
+No new endpoint, tracking provider or additional database call was introduced.
+These metrics cover the API requests; this is not browser-render or real-device
+latency measurement. Existing constant retry diagnostics remain available.
+
+3. Truthful reference-only feedback
+The initial result response and continuation own distinct state. PrimaryCount=0
+on a loaded page does not prove an entire search has no matches.
+Keep primary headings and all rows/groups/order intact. While continuation or
+unconfirmed exhaustion remains, reference-only results say Suggestions for ...;
+pending work says Loading results. Only explicit first-page exhaustion with
+hasMore=false and no cursor permits No matching salons in ZIP 53222.
+The existing Suggestions section can describe local A or broader B scope. State
+copy requires consistent returned state and server scope evidence; ZIP digits
+alone do not establish city/state or distance. Unknown/GPS/Anywhere contexts
+remain conservative. Error/location-required notices retain their prior gates.
+
+Verification and limits
+Full regression list: tests/explore-search-optimization-suite.json, including
+the previous 190 tests plus pending-request, metrics and feedback regressions.
+Actual component checks cover desktop Chrome and emulated iPhone WebKit,
+including spaces, caret/focus, IME, timeout/retry and unmount. StrictMode replay
+was also checked independently. Metrics tests compare actual service results,
+RPC arguments/call order and phase behavior, including throwing observers and
+metric factories. Existing ZIP/state/legacy/privacy SQL tests remain included.
+Synthetic component screenshots are in artifacts/search-feedback-metrics-20261130/;
+they are not production screenshots or a registered live preview.
+Targeted lint is clean. Whole ExploreClient lint retains the same pre-existing
+1 error and 22 warnings; diagnostic comparison shows no new lint issue. These
+unrelated baseline effects were not rewritten as part of search optimization.
+Physical iPhone acceptance and production latency measurement remain separate.
+
+Future release
+Web-compatible; no native binary or device permission change is required.
+Requires the reviewed ZIP/state dependency when assembling a future release.
+Refresh the exact production source baseline, integrate both validated changes
+and recheck the alias before any owner-authorized deployment.

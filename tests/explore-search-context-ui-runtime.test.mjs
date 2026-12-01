@@ -145,7 +145,7 @@ test('empty unified responses keep onward browsing without a separate discovery 
 test('King nails with no primary match keeps its selected area and shows actual unified recommendations',()=>{
  const suggested={...item('related-salon'),resultGroup:'reference',isPrimaryMatch:false,isReferenceMatch:true,recommendationReason:'matching_in_broader_area',recommendationAreaLabel:'Wisconsin',imageProvenance:'salon_post'};
  const api=harness(response({searchVersion:3,query:'king nails',displayQuery:'King nails',primaryCount:0,results:[suggested],sections:{bestMatches:[],nearby:[],recommended:[],reference:[suggested]}})),tree=api.render();
- assert.ok(api.find(tree,node=>node.type==='h2'&&node.props.children==='No results found'));
+ assert.ok(api.find(tree,node=>node.type==='h2'&&node.props.children==='No matching salons in Milwaukee, WI'));
  const reference=api.walk(tree,'SearchRecommendationSections');assert.deepEqual(Array.from(reference.props.results,row=>row.id),['related-salon']);assert.equal(reference.props.location,'Milwaukee, WI');
  assert.equal(api.walk(tree,'ExploreDiscoveryFeed'),null);assert.equal(api.walk(tree,'NailSearchInspiration'),null);
 });
@@ -154,10 +154,29 @@ test('area-only or category-only suggestions never claim matching salons in the 
  const suggested={...item('other-city'),city:'Elk Grove',state:'CA',addressLine1:'9141 W Stockton Blvd #110',resultGroup:'reference',isPrimaryMatch:false,imageProvenance:'suggested'};
  for(const patch of [{query:'',displayQuery:''},{query:'nail near me',displayQuery:'Nail near me'},{query:'red nails',displayQuery:'red nails'}]){
   const api=harness(response({searchVersion:3,...patch,results:[suggested],sections:{bestMatches:[],nearby:[],recommended:[],reference:[suggested]}})),tree=api.render();
-  assert.ok(api.find(tree,node=>node.type==='h2'&&node.props.children==='No results found'));
+  assert.ok(api.find(tree,node=>node.type==='h2'&&node.props.children==='No matching salons in Milwaukee, WI'));
   const section=api.walk(tree,'SearchRecommendationSections');assert.equal(section.props.results[0],suggested,'suggestions retain actual salon identity, city, address and image provenance');
   assert.equal(api.find(tree,node=>node.type==='h2'&&typeof node.props.children==='string'&&/^Salons in|^Results for/.test(node.props.children)),null);
  }
+});
+
+test('reference-only feedback uses committed ZIP and never announces emptiness during continuation, pending or error states',()=>{
+ const suggested={...item('king-wi'),name:'King Nails Spa LLC',searchScope:'B',scopeLabel:'WI',recommendationAreaLabel:'WI',resultGroup:'reference',isPrimaryMatch:false};
+ const committed=response({searchVersion:3,query:'king na',location:'53222',hasMore:true,nextCursor:{session:'keep-current'},results:[suggested],sections:{bestMatches:[],nearby:[],recommended:[],reference:[suggested]}});
+ const api=harness(committed);
+ const heading=tree=>api.find(tree,node=>node.type==='h2')?.props.children;
+ assert.equal(heading(api.render()),'Suggestions for "king na"');
+ api.set('location','Chicago, IL');api.set('query','another draft');
+ assert.equal(api.walk(api.render(),'SearchRecommendationSections').props.location,'53222');
+ api.setPending(true);
+ assert.equal(heading(api.render()),'Loading results…');
+ for(const patch of [{error:'Offline'},{errorKind:'timeout'},{lookupFailed:true}]){
+  const failed=harness({...committed,...patch,hasMore:false,nextCursor:null}),tree=failed.render();
+  assert.equal(failed.find(tree,node=>node.type==='h2')?.props.children,'Search is temporarily unavailable');
+  assert.equal(failed.walk(tree,'SearchRecommendationSections'),null);
+ }
+ const complete=harness({...committed,hasMore:false,nextCursor:null});
+ assert.equal(complete.find(complete.render(),node=>node.type==='h2')?.props.children,'No matching salons in ZIP 53222');
 });
 
 test('errors, unresolved GPS and unfinished first pages do not announce empty results or mount suggestions',()=>{

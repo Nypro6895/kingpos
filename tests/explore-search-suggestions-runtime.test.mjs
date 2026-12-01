@@ -4,9 +4,11 @@ import vm from 'node:vm';
 import test from 'node:test';
 import ts from 'typescript';
 
-function load(file,deps={},globals={}){const exports={};vm.runInNewContext(ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports,URLSearchParams,AbortController,setTimeout,clearTimeout,require:name=>deps[name],...globals});return exports;}
+function load(file,deps={},globals={}){const exports={};vm.runInNewContext(ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports,URLSearchParams,AbortController,setTimeout,clearTimeout,performance,console:{info(){}},require:name=>deps[name],...globals});return exports;}
 const parser=load('lib/explore-query-intent.ts');
 const helpers=load('lib/explore-search-suggestions.ts',{'@/lib/explore-query-intent':parser});
+const metrics=load('lib/explore-search-metrics.ts');
+const classification=load('lib/explore-search-rpc.ts');
 test('suggestions retain meaningful styles, obey explicit category, cap metadata and do not invent business rows',()=>{
  const french=helpers.mergeExploreSearchSuggestions([],helpers.normalizeExploreSuggestionRequest({query:'Fre',category:'Nails'}));
  assert.equal(french[0].kind,'idea');assert.equal(french[0].query,'French nail design');assert.equal(french[0].target,'salons');
@@ -19,7 +21,7 @@ test('suggestions retain meaningful styles, obey explicit category, cap metadata
   assert.equal(normalized.query.length,80);assert.equal(normalized.location,'Milwaukee, WI');assert.equal(normalized.city,'Milwaukee');assert.equal(normalized.state,'WI');assert.equal(normalized.category,'');
 });
 
-function api(client){const calls=[];const module=load('app/api/explore/suggestions/route.ts',{'next/server':{NextResponse:class extends Response {static json(body,init){return {body,...init};}}},'@/lib/explore-search-suggestions':helpers,'@/lib/supabase/server':{createSupabaseServerClient:()=>client?.(calls)}});return{...module,calls};}
+function api(client){const calls=[];const module=load('app/api/explore/suggestions/route.ts',{'next/server':{NextResponse:class extends Response {static json(body,init){return {body,...init};}}},'@/lib/explore-search-metrics':metrics,'@/lib/explore-search-rpc':classification,'@/lib/explore-search-suggestions':helpers,'@/lib/supabase/server':{createSupabaseServerClient:()=>client?.(calls)}});return{...module,calls};}
 function request(q,signal=new AbortController().signal){return {nextUrl:new URL('https://reylumi.com/api/explore/suggestions?'+new URLSearchParams(q)),signal};}
 test('typing reads at most one metadata RPC, never a search/feed session or public profile',async()=>{
  const run=api(calls=>({rpc(name,args){calls.push({name,args});return{abortSignal:async()=>({data:[{kind:'salon',id:'salon-a',label:'King Nails',detail:'Milwaukee, WI'}],error:null})};}}));

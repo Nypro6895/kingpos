@@ -1,22 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
 import { searchExploreSalons } from "@/lib/explore-search";
-import { exploreSearchMetric } from "@/lib/explore-search-metrics";
-import type { ExploreSearchInput } from "@/types/explore";
+import { emitExploreMetric, exploreSearchMetric, type ExploreSearchTimings, type ExploreSearchRequestOutcome } from "@/lib/explore-search-metrics";
+import { classifyExploreSearchError } from "@/lib/explore-search-rpc";
+import type { ExploreSearchInput, ExploreSearchResponse } from "@/types/explore";
 import { cleanExploreQueryText, normalizeExploreSearchFilters } from "@/lib/explore-query-intent";
 
 export async function POST(request: NextRequest) {
   const started = performance.now();
+  let input: ExploreSearchInput = {};
+  let result: ExploreSearchResponse | null = null;
+  let outcome: ExploreSearchRequestOutcome | undefined;
+  let validated = false;
+  const timings: ExploreSearchTimings = {};
   // Search sessions are viewer-bound. Never cache another account's results at the edge.
   const headers = { "Cache-Control": "private, no-store" };
   try {
+    if (request.signal.aborted) { outcome = "cancelled"; return new NextResponse(null, { status: 499, headers }); }
     const body = await request.text();
-    if (body.length > 8192) return NextResponse.json({ error: "Search request is too large." }, { status: 400, headers });
+    if (body.length > 8192) { outcome = "invalid"; return NextResponse.json({ error: "Search request is too large." }, { status: 400, headers }); }
     const value: unknown = JSON.parse(body);
     if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid search request");
     const data = value as ExploreSearchInput;
     if (data.hydrateIds !== undefined && (!Array.isArray(data.hydrateIds) || data.hydrateIds.length > 100
       || data.hydrateIds.some(id => typeof id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)))) throw new Error("Invalid media hydration request");
-    const input: ExploreSearchInput = {
+    input = {
       target: data.target === "posts" || data.target === "salons" ? data.target : "auto",
       contentQuery: cleanExploreQueryText(data.contentQuery),
       displayQuery: cleanExploreQueryText(data.displayQuery),
@@ -38,14 +45,17 @@ export async function POST(request: NextRequest) {
       sort: data.sort,
       intent: data.intent,
     };
-    const result = await searchExploreSalons(input, { signal: request.signal });
-    if (request.signal.aborted) return new NextResponse(null, { status: 499, headers });
+    validated = true;
+    result = await searchExploreSalons(input, { signal: request.signal,
+      onTiming: (phase, durationMs) => { timings[phase] = durationMs; } });
+    if (request.signal.aborted) { outcome = "cancelled"; return new NextResponse(null, { status: 499, headers }); }
     const durationMs = performance.now() - started;
-    console.info(JSON.stringify(exploreSearchMetric(input, result, durationMs)));
     return NextResponse.json(result, { headers: { ...headers, "Server-Timing": `explore;dur=${durationMs.toFixed(1)}` } });
   } catch (error) {
-    if (request.signal.aborted) return new NextResponse(null, { status: 499, headers });
-    console.warn("Explore request rejected", { name: error instanceof Error ? error.name : "Unknown" });
+    if (request.signal.aborted) { outcome = "cancelled"; return new NextResponse(null, { status: 499, headers }); }
+    outcome = validated ? classifyExploreSearchError(error) : "invalid";
     return NextResponse.json({ error: "Invalid search request." }, { status: 400, headers });
+  } finally {
+    emitExploreMetric(() => exploreSearchMetric(input, result, performance.now() - started, { outcome, timings }));
   }
 }

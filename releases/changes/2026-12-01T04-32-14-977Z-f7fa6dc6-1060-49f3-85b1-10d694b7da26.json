@@ -1,0 +1,37 @@
+{
+  "summary": "Deduplicate wire-identical suggestions, add privacy-safe operational metrics, clarify reference-only feedback without changing ranking/search contracts; implementation only",
+  "channels": [
+    "web"
+  ],
+  "validation": [
+    {
+      "name": "Reviewed ZIP and state-cap dependency190 tests retained",
+      "evidence": "Base3cdfd9c;dependency ready event c8f1cc53-44b4-4cbb-9217-ded473a6cf8f",
+      "result": "passed"
+    }
+  ],
+  "status": "working",
+  "kind": "change",
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/search-feedback-metrics-20261130",
+    "commit": "3cdfd9cbd68776dbb327b39578e92616af5a869e"
+  },
+  "dependencies": [
+    "explore-zip-suggestions-state-references-20261130"
+  ],
+  "files": [
+    "app/explore/explore-search-input.tsx",
+    "lib/explore-search-metrics.ts",
+    "app/api/explore/search/route.ts",
+    "app/api/explore/suggestions/route.ts",
+    "lib/explore-search.ts",
+    "app/explore/explore-client.tsx",
+    "lib/explore-search-recommendations.ts"
+  ],
+  "changeId": "explore-search-request-metrics-feedback-20261130",
+  "id": "f7fa6dc6-1060-49f3-85b1-10d694b7da26",
+  "recordedAt": "2026-12-01T04:32:14.977Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-feedback-metrics-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -6,13 +6,16 @@ import type { ReactNode } from "react";
 export function ExploreSearchRecommendations({
   children,
   title,
+  description,
 }: {
   children: ReactNode;
   title: string;
+  description?: string;
 }) {
   return (
     <section className="grid gap-4 pt-5" aria-label="Search recommendations" data-testid="explore-search-recommendations">
       <h2 className="text-xl font-semibold text-text-primary">{title}</h2>
+      {description ? <p className="text-sm text-text-secondary" data-testid="explore-reference-context">{description}</p> : null}
       {children}
     </section>
   );
