@@ -50,7 +50,7 @@ async function OptionalLanguageConfiguration({ context, scope }: { context: Curr
   const languagePlugin = salonId ? await runReadWithDeadline(vietnamesePluginState(salonId), 8_000).catch(() => null) : null;
   const languageState = await runReadWithDeadline(getSalonLanguage(), 8_000).catch(() => ({...PERSONAL_LANGUAGE, salonId: salonId ?? null, salonName: (context.salonMode === "staff" ? context.currentStaffSalon?.name : context.currentSalon?.name) ?? "", loadError: "Could not load language settings. Please try again."}));
   const enabled = languageState.effective === "vi";
-  const expiresAt = languagePlugin ? [languagePlugin.trial_ends_at, languagePlugin.paid_until].filter((value): value is string => Boolean(value)).sort((a, b) => Date.parse(b) - Date.parse(a))[0] ?? null : null;
+  const expiresAt = languagePlugin ? [languagePlugin.trial_ends_at, languagePlugin.paid_until, languagePlugin.membership_until].filter((value): value is string => Boolean(value)).sort((a, b) => Date.parse(b) - Date.parse(a))[0] ?? null : null;
   return <><SalonLanguageConfiguration initial={languageState}/><WorkspaceLanguageConfiguration scope={scope} enabled={enabled} portableEnabled={Boolean(languagePlugin?.active && languagePlugin.portable_enabled)} expiresAt={expiresAt} /></>;
 }
 

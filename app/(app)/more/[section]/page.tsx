@@ -45,6 +45,7 @@ type MoreSectionPageProps = {
 };
 
 type MoreSection = {
+  title: string;
   actionHref: string;
   actionLabel: string;
   description: string;
@@ -52,18 +53,21 @@ type MoreSection = {
 
 const MORE_SECTIONS: Record<string, MoreSection> = {
   memberships: {
+    title: "Memberships",
     actionHref: "/explore",
     actionLabel: "Browse salons",
     description:
       "Customer memberships will appear here when they are available for your account.",
   },
   reviews: {
+    title: "My reviews",
     actionHref: "/explore",
     actionLabel: "Explore salons",
     description:
       "Reviews posted from your customer account will appear here.",
   },
   reports: {
+    title: "Support",
     actionHref: "/notifications",
     actionLabel: "Open notifications",
     description:
@@ -219,11 +223,18 @@ async function removeFollowingAction(formData: FormData) {
 }
 
 
+function MoreSectionHeading({ title }: { title: string }) {
+  return <header className="grid gap-1">
+    <Link href="/more" className="inline-flex min-h-11 w-fit items-center gap-1 text-sm text-text-secondary underline underline-offset-4"><span aria-hidden="true">‹</span><WorkspaceText text="Back to More" /></Link>
+    <h1 className="text-xl font-semibold text-text-primary"><WorkspaceText text={title} /></h1>
+  </header>;
+}
+
 function EmptyState({
   actionHref,
   actionLabel,
   description,
-}: MoreSection) {
+}: Omit<MoreSection, "title">) {
   return (
     <section className="content-surface grid gap-4 border-border-subtle bg-surface px-5 py-8 text-center rounded-none border-y shadow-none">
       <p className="mx-auto max-w-md text-sm leading-6 text-text-secondary">
@@ -578,6 +589,7 @@ async function MoreSectionPage({
     return (
       <main className="min-h-screen overflow-x-hidden bg-surface-muted px-4 py-5 sm:px-6 lg:px-8">
         <div className="mx-auto grid w-full max-w-4xl gap-5">
+          <MoreSectionHeading title="Saved posts" />
           <div className="grid gap-3">
             <SavedPostControls filter={filter} query={savedPostQuery} />
             <Suspense key={JSON.stringify([context.user.id, filter, page, savedPostQuery])} fallback={<LoadingStatus text="Loading saved posts…" />}>
@@ -608,6 +620,7 @@ async function MoreSectionPage({
     return (
       <main className="min-h-screen overflow-x-hidden bg-surface-muted px-4 py-5 sm:px-6 lg:px-8">
         <div className="mx-auto grid w-full max-w-4xl gap-5">
+          <MoreSectionHeading title="Following" />
           <div className="grid gap-3">
             <FollowingControls filter={filter} query={followingQuery} />
             <Suspense key={JSON.stringify([context.user.id, filter, page, followingQuery])} fallback={<LoadingStatus text="Loading following…" />}>
@@ -630,6 +643,7 @@ async function MoreSectionPage({
   return (
     <main className="min-h-screen overflow-x-hidden bg-surface-muted px-4 py-5 sm:px-6 lg:px-8">
       <div className="mx-auto grid w-full max-w-3xl gap-5">
+        <MoreSectionHeading title={content.title} />
         <EmptyState {...content} />
       </div>
     </main>

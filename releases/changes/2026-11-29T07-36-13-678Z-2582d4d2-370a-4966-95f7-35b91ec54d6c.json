@@ -1,0 +1,26 @@
+{
+  "files": [
+    "app/services/service-addon-picker.tsx",
+    "app/services/services-manager.tsx",
+    "lib/services.ts",
+    "lib/service-contract.ts",
+    "types/service.ts"
+  ],
+  "validation": [],
+  "source": {
+    "commit": "34028b2"
+  },
+  "summary": "Restore single/multiple add-on groups with separate search and transactional inline creation",
+  "kind": "change",
+  "changeId": "addon-two-groups-20261129",
+  "dependencies": [],
+  "channels": [
+    "web"
+  ],
+  "status": "working",
+  "id": "2582d4d2-370a-4966-95f7-35b91ec54d6c",
+  "recordedAt": "2026-11-29T07:36:13.678Z",
+  "worktree": "C:\\Reylumi-worktrees\\addon-two-groups-20261129",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -15,6 +15,8 @@ import { desktopDevice, type DesktopUpdateState } from "@/lib/portable-device-st
 import { DesktopUpdate } from "./desktop-update";
 import { dialogOutsideClick, dialogOutsidePointerDown } from "@/lib/dialog-outside-dismiss";
 import { PortableNativeModeSettings } from "./portable-native-mode-settings";
+import { usePortableGlassEligible } from "@/components/portable-glass-theme";
+import { PortableAppearanceSettings } from "./portable-appearance-settings";
 import "./device-input-settings.css";
 
 const subscribeDesktop = () => () => {};
@@ -90,19 +92,27 @@ function ApplicationSettings({ onUpdate }: { onUpdate: () => void }) {
 export function DeviceInputSettingsButton({ desktopOnly=false }: {desktopOnly?:boolean}) {
   const t=useWorkspaceTranslation();const [open,setOpen]=useState(false);const [error,setError]=useState("");const dialog=useRef<HTMLDialogElement>(null);const desktop=useSyncExternalStore(subscribeDesktop,readDesktop,serverDesktop);
   const [updating,setUpdating]=useState(false);
+  const glass = usePortableGlassEligible();
+  const [group, setGroup] = useState("appearance");
+  const settingsGroups = [{id:"appearance",label:"Appearance"},{id:"input",label:"Input"},{id:"services",label:"Services"},{id:"customer",label:"Customer display"},...(desktop?[{id:"application",label:"Application"}]:[])];
   useTransientOverlay(() => setOpen(false), open);
   useNativeDialogNavigation(dialog);
   useEffect(()=>{if(open)dialog.current?.showModal();},[open]);if(desktopOnly&&!desktop)return null;
   return <><button type="button" aria-label={t("Device settings")} title={t("Device settings")} onClick={()=>setOpen(true)} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-zinc-600 transition hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-orange-500"><WorkspaceNavigationIcon name="gear" className="h-5 w-5" /></button>
     {open&&createPortal(<dialog ref={dialog} onPointerDown={dialogOutsidePointerDown} onClick={dialogOutsideClick} aria-label={t("Device settings")} onClose={()=>setOpen(false)} className="portable-device-settings" data-touch-keyboard="off"><header><h2><WorkspaceText text="Settings" /></h2><button type="button" aria-label={t("Close settings")} onClick={()=>dialog.current?.close()}>×</button></header>
-      <DeviceInputSettings />
+      <div className={glass ? "portable-settings-layout" : undefined}>
+      {glass && <nav className="portable-settings-nav" aria-label={t("Settings groups")}>{settingsGroups.map(item=><button type="button" key={item.id} aria-pressed={group===item.id} onClick={()=>setGroup(item.id)}>{t(item.label)}</button>)}</nav>}
+      <div className={glass ? "portable-settings-content" : undefined}>
+      {glass && <div hidden={group!=="appearance"}><PortableAppearanceSettings /></div>}
+      <div hidden={glass && group!=="input"}><DeviceInputSettings /></div>
       <PortableNativeModeSettings />
-      <ServiceDisplaySettings />
-      <section className="device-setting-section" aria-label={t("Customer display")}><h3><WorkspaceText text="Customer display" /></h3>
+      <div hidden={glass && group!=="services"}><ServiceDisplaySettings /></div>
+      <section hidden={glass && group!=="customer"} className="device-setting-section" aria-label={t("Customer display")}><h3><WorkspaceText text="Customer display" /></h3>
         {desktop&&<div className="device-list-row"><span><WorkspaceText text="Customer screen" /></span><button type="button" onClick={()=>{setError("");void desktopDevice()?.display?.open().catch(()=>setError("Open the POS tab first, then try again."));}}><WorkspaceText text="Open" /></button></div>}
         <CustomerDisplayPreferencesEditor />
       </section>
-      {desktop&&<ApplicationSettings onUpdate={()=>{dialog.current?.close();setOpen(false);setUpdating(true);}} />}{error&&<p role="alert"><WorkspaceText text={error}/></p>}
+      <div hidden={glass && group!=="application"}>{desktop&&<ApplicationSettings onUpdate={()=>{dialog.current?.close();setOpen(false);setUpdating(true);}} />}</div>{error&&<p role="alert"><WorkspaceText text={error}/></p>}
+      </div></div>
     </dialog>,document.body)}
     {updating&&<DesktopUpdate onClose={()=>setUpdating(false)} />}
   </>;

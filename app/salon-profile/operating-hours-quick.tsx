@@ -32,11 +32,11 @@ export function OperatingHoursQuick({salonId}:{salonId:string}) {
       {days.map((day,dayOfWeek)=>{
         const intervals=draft.weeklyHours.map((window,index)=>({window,index})).filter(({window})=>window.dayOfWeek===dayOfWeek);
         return <div key={day} className={styles.day}><strong>{day}</strong><div>
-          {intervals.length?intervals.map(({window,index})=><div className={styles.interval} key={index}>
-            <input type="time" aria-label={__vt(`${day} opening time ${index+1}`)} value={window.opensAtLocal.slice(0,5)} required onChange={event=>setDraft({...draft,weeklyHours:draft.weeklyHours.map((row,i)=>i===index?{...row,opensAtLocal:event.target.value}:row)})}/>
+          {intervals.length?intervals.map(({window,index},rangeIndex)=><div className={styles.interval} key={index}>
+            <input type="time" aria-label={__vt(`${day} opening time ${rangeIndex+1}`)} value={window.opensAtLocal.slice(0,5)} required onChange={event=>setDraft({...draft,weeklyHours:draft.weeklyHours.map((row,i)=>i===index?{...row,opensAtLocal:event.target.value}:row)})}/>
             <span>–</span>
-            <input type="time" aria-label={__vt(`${day} closing time ${index+1}`)} value={window.closesAtLocal.slice(0,5)} required onChange={event=>setDraft({...draft,weeklyHours:draft.weeklyHours.map((row,i)=>i===index?{...row,closesAtLocal:event.target.value}:row)})}/>
-            <button type="button" aria-label={__vt(`Remove ${day} interval ${index+1}`)} onClick={()=>setDraft({...draft,weeklyHours:draft.weeklyHours.filter((_,i)=>i!==index)})}>×</button>
+            <input type="time" aria-label={__vt(`${day} closing time ${rangeIndex+1}`)} value={window.closesAtLocal.slice(0,5)} required onChange={event=>setDraft({...draft,weeklyHours:draft.weeklyHours.map((row,i)=>i===index?{...row,closesAtLocal:event.target.value}:row)})}/>
+            <button type="button" aria-label={__vt(`Remove ${day} interval ${rangeIndex+1}`)} onClick={()=>setDraft({...draft,weeklyHours:draft.weeklyHours.filter((_,i)=>i!==index)})}>×</button>
           </div>):<span className={styles.hint}><WorkspaceText text="Closed" /></span>}
           <button className={styles.add} type="button" onClick={()=>setDraft({...draft,weeklyHours:[...draft.weeklyHours,{dayOfWeek,opensAtLocal:"09:00",closesAtLocal:"17:00",sortOrder:intervals.length}]})}><WorkspaceText text={intervals.length?"add interval":"add hours"} /></button>
         </div></div>;

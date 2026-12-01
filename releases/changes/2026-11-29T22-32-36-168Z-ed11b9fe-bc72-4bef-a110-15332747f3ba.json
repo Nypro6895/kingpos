@@ -1,0 +1,108 @@
+{
+  "kind": "change",
+  "changeId": "verified-layout-forms-20261129",
+  "status": "ready",
+  "summary": "Verified hosted POS query/date synchronization, stable dialog/verification layers and responsive time forms",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/admin/post-safety/case-card.tsx",
+    "app/account/account-profile-editor.tsx",
+    "app/action-dialog.tsx",
+    "app/booking-setup/booking-setup-editors.tsx",
+    "app/booking-setup/booking-setup.css",
+    "app/bookings/booking-workspace-client.tsx",
+    "app/bookings/booking-workspace.css",
+    "app/bookings/owner-live-booking-workspace.tsx",
+    "app/globals.css",
+    "app/my-bookings/[bookingId]/booking-detail-actions.tsx",
+    "app/pos/owner-local-panels.tsx",
+    "app/pos/owner-workspace-frame.tsx",
+    "app/quick-workspace-panel.tsx",
+    "app/reports/owner-live-reports.tsx",
+    "app/salon-profile/operating-hours-quick.module.css",
+    "app/salon-profile/operating-hours-quick.tsx",
+    "app/salon-profile/salon-profile-studio.tsx",
+    "app/settings/all-settings-client.tsx",
+    "app/staff/appointments/staff-appointments.css",
+    "app/tax/tax-workspace.tsx",
+    "components/auth-intent-prompt.tsx",
+    "components/post-safety.tsx",
+    "docs/verified-layout-forms-20261129.md",
+    "lib/use-owner-workspace-location.ts",
+    "scripts/audit-native-time-forms.mjs",
+    "scripts/audit-staff-booking.mjs",
+    "tests/account-verification-dialog-layer.test.mjs",
+    "tests/input-focus-regression.test.mjs",
+    "tests/owner-pos-query-navigation-ui.test.mjs",
+    "tests/owner-pos-managed-history-ui.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\verified-layout-forms-20261129\\artifacts\\verified-layout-forms-r2\\frozen-ready",
+    "commit": "a95631ca011449d964faaf1725b6d01166922904",
+    "baselineDeploymentId": "dpl_4P6qqeFCAPcxQxPSMtSyRR5EGLtG"
+  },
+  "validation": [
+    {
+      "name": "Next production build, TypeScript and static generation",
+      "result": "passed",
+      "evidence": "artifacts/verified-layout-forms/build.log"
+    },
+    {
+      "name": "POS2/2, focus7/7, account layer11/11; time and Staff fixtures in both engines",
+      "result": "passed",
+      "evidence": "artifacts/verified-layout-forms/"
+    },
+    {
+      "name": "Scoped ESLint0 errors and CR-at-EOL-aware whitespace",
+      "result": "passed",
+      "evidence": "artifacts/verified-layout-forms/lint.log"
+    },
+    {
+      "name": "Actual Booking read wrapper/cache History, wrong-date quarantine and valid same-context update:4/4; final bundle/build and scoped lint",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/verified-layout-forms-20261129/artifacts/verified-layout-forms/history-r2-final.log"
+    }
+  ],
+  "dependencies": [],
+  "supersedesEvents": [
+    "4fe6f914-8375-4b07-b4e7-748fd0ec7df5"
+  ],
+  "id": "ed11b9fe-bc72-4bef-a110-15332747f3ba",
+  "recordedAt": "2026-11-29T22:32:36.168Z",
+  "worktree": "C:\\Reylumi-worktrees\\verified-layout-forms-20261129",
+  "deletedFiles": [],
+  "fileHashes": {
+    "app/(app)/admin/post-safety/case-card.tsx": "bfd9331f2678dae883388cdea46fcc914283b43fb16e4d17b0d04360c7bff073",
+    "app/account/account-profile-editor.tsx": "9aba55b296e364a5f17c3ea63edccc2f5872b28d32b787e04b57625144c3af72",
+    "app/action-dialog.tsx": "c22e1d4cf5fcc994aa27b4e3b37afbfbdcd959aea691a2cc2966b881072eb4da",
+    "app/booking-setup/booking-setup-editors.tsx": "269ae1641d4ebe10ad6ef29dc49a4cfaa534bd22ce69b0d7ac093ea9b4543e5b",
+    "app/booking-setup/booking-setup.css": "3b642d3e48bc3789f77f22170a5b34c58fa125175c9b6cae4eb5428f793d26c4",
+    "app/bookings/booking-workspace-client.tsx": "c7efc5f746d7edea21f54a6014ff72c1962c7da9ec935462d7f0008770d45323",
+    "app/bookings/booking-workspace.css": "e72db26cb9989aeec5e8ebd40dea5c4c9fd4267aa5157237e7bdd5d0541e3899",
+    "app/bookings/owner-live-booking-workspace.tsx": "424c92850cc85861abcb43bf38ce14f49f830f283b13d96c443694cca6736058",
+    "app/globals.css": "00035a4c04a02d7b60eb0cc0d0f754ac5d8bf1fe6d689e4f8cde4faa93697cd0",
+    "app/my-bookings/[bookingId]/booking-detail-actions.tsx": "dcc9e36f9d12e541b7b3e2106310f4b4f21ea1d7d0ec44b5bfdc1518226c2900",
+    "app/pos/owner-local-panels.tsx": "d1e2cec9339e1841f4d6b4d6c6650bf56345b56d54a45f9d1fcf9826c36b2de0",
+    "app/pos/owner-workspace-frame.tsx": "361d842c5bb77b0b2dc9d484e83fddf19fd88d49003b0614e674769c7bf21040",
+    "app/quick-workspace-panel.tsx": "5024de22d3933c68c8a297037fdf1241a29872a5636ceedb8fc43b5f270a41b9",
+    "app/reports/owner-live-reports.tsx": "7c78fae5c84e3b9db016c516a5df6ebe3d356fe316c5c52b76e3d881826cbe7e",
+    "app/salon-profile/operating-hours-quick.module.css": "cf07753d4fea36fb5233ca83e79120dbb5f9a6a8445059934a0afff6efda8355",
+    "app/salon-profile/operating-hours-quick.tsx": "90240fc2b10318b2f36b5bdbf9060047ae13bb0e21dc2b507a8276e5f0b3e667",
+    "app/salon-profile/salon-profile-studio.tsx": "95df00b1b1f039a1d8421f1a68a74c24fefbc02d72a3fc87334630f65a7d2f05",
+    "app/settings/all-settings-client.tsx": "f639cb97b3504dda172157497a6400f01a4dcd6ce6d840948c9d7136fdd5c0c9",
+    "app/staff/appointments/staff-appointments.css": "ccdf0b6e90dbf0f35d6447558687a0395a5376437a6bd97ca19c0d154e49e329",
+    "app/tax/tax-workspace.tsx": "a4259a226b868351921db97edbe0f401acaac7f7cf2c83f73b8567311a896482",
+    "components/auth-intent-prompt.tsx": "8e2a19d68973ae3eadfb2b7b741bde7e02c8f3e99b542c4d92713e1c2a2c485c",
+    "components/post-safety.tsx": "567d43179065a968e9d7a1222cf6a4b248f4f0c35cfe88e3894a4b7fd9dff470",
+    "docs/verified-layout-forms-20261129.md": "4ddfe33977b3a1ea0d0a0350d8a037716708b70bc3af8293ff9301cfa6f8530a",
+    "lib/use-owner-workspace-location.ts": "1c8cea5772a811352473707e2ba8c7b95fd159670ad5cc2bec6d6fba0237816c",
+    "scripts/audit-native-time-forms.mjs": "9bec2e60b84b4377c027e53f68d83c076a338b46a9107443b8bc3a42a3b712ba",
+    "scripts/audit-staff-booking.mjs": "55463d858c60ad54e993909a332e580abc0829c34848d1b8de45d759599ed01f",
+    "tests/account-verification-dialog-layer.test.mjs": "4552b4e324920fbccffaacf9744b9a4ee9564d1edfe54230ba86ab860bb70bbf",
+    "tests/input-focus-regression.test.mjs": "e572fb64f5ae98fc6eee63474e86fda6cb9c086a62638622d6a6014c8b83c4f9",
+    "tests/owner-pos-query-navigation-ui.test.mjs": "f4c3df6ae1825d7529877f0bd264e200dc234d9d6986185b7555841d41f9bde2",
+    "tests/owner-pos-managed-history-ui.test.mjs": "d840f698b152551be8ef16c03e25068857d510ba8b2632aabfb8c9ed54be1de2"
+  }
+}

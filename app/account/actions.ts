@@ -24,6 +24,7 @@ import {
   recordCustomerPhoneOtpVerificationFailure,
   recordCustomerVerifiedPhoneFromAuth,
 } from "@/lib/customer-phone-verification";
+import { accountPhoneAvailabilityError } from "@/lib/account-phone-availability";
 import { phoneChangeAuthorized } from "@/lib/account-phone-change";
 import { normalizePhoneForIdentity } from "@/lib/phone-normalization";
 import {
@@ -78,6 +79,8 @@ export type AccountPhoneOtpActionResult = {
   code?:
     | "already_verified"
     | "auth_user_changed"
+    | "verification_unavailable"
+    | "confirmation_pending"
     | "invalid_or_expired_code"
     | "phone_conflict"
     | "phone_change_not_created"
@@ -536,6 +539,9 @@ export async function sendAccountPhoneVerificationOtpAction(
     );
   }
 
+  const availabilityError = await accountPhoneAvailabilityError(supabase, normalizedPhone);
+  if (availabilityError) return availabilityError;
+
   const challenge = await beginCustomerPhoneOtpChallenge(normalizedPhone);
 
   if (!challenge.ok) {
@@ -640,9 +646,15 @@ export async function verifyAccountPhoneOtpAction(
   }
 
   if(!await phoneChangeAuthorized(user,normalizedPhone))return {error:"Verify your account email before changing your phone."};
+  const availabilityError = await accountPhoneAvailabilityError(supabase, normalizedPhone);
+  if (availabilityError) return availabilityError;
+
   const challenge = await beginCustomerPhoneOtpVerification(normalizedPhone);
 
   if (!challenge.ok) {
+    if (challenge.code === "database_error") {
+      return { code: "verification_unavailable", error: "Phone verification is temporarily unavailable. Your attempt was not counted. Please try again shortly." };
+    }
     return {
       code:
         challenge.code === "too_many_attempts"
@@ -664,7 +676,11 @@ export async function verifyAccountPhoneOtpAction(
   if (!verifyResult.ok) {
     if (
       verifyResult.code === "session_expired" ||
-      verifyResult.code === "auth_user_changed"
+      verifyResult.code === "auth_user_changed" ||
+      verifyResult.code === "verification_unavailable" ||
+      verifyResult.code === "confirmation_pending" ||
+      verifyResult.code === "provider_not_configured" ||
+      verifyResult.code === "too_many_attempts"
     ) {
       return {
         code: verifyResult.code,
@@ -700,6 +716,12 @@ export async function verifyAccountPhoneOtpAction(
   );
 
   if (!verifiedPhone.ok) {
+    if (verifiedPhone.code === "database_error") {
+      return { code: "verification_unavailable", error: "Phone verification is temporarily unavailable. Your attempt was not counted. Please try again shortly." };
+    }
+    if (verifiedPhone.code === "unverified_phone") {
+      return { code: "confirmation_pending", error: "Phone verification is not complete yet. Use the latest code sent to your new phone." };
+    }
     return {
       code:
         verifiedPhone.code === "phone_conflict"

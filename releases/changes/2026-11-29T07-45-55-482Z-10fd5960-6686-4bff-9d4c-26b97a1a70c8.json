@@ -1,0 +1,62 @@
+{
+  "kind": "change",
+  "changeId": "addon-two-groups-20261129",
+  "status": "ready",
+  "summary": "Restore Choose one and Choose multiple add-on groups, independent search and atomic creation with service save",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/services/service-addon-picker.tsx",
+    "app/services/services-manager.tsx",
+    "app/services/services.css",
+    "lib/service-contract.ts",
+    "lib/services.ts",
+    "supabase/migrations/20261129040000_grouped_addon_creation.sql",
+    "tests/addon-two-groups-ui.test.mjs",
+    "tests/grouped-addon-creation.integration.test.mjs",
+    "tests/grouped-addon-payload.test.mjs",
+    "types/service.ts"
+  ],
+  "dependencies": [],
+  "source": {
+    "commit": "0365a15dd3727995931060f9041230640fe877df",
+    "snapshot": "C:\\Reylumi-worktrees\\addon-two-groups-20261129\\artifacts\\addon-two-groups-20261129\\frozen-source"
+  },
+  "validation": [
+    {
+      "name": "15 UI, payload, PostgreSQL integration and booking regression tests",
+      "result": "passed",
+      "evidence": "artifacts/addon-two-groups-20261129/tests.log"
+    },
+    {
+      "name": "Production build and TypeScript",
+      "result": "passed",
+      "evidence": "artifacts/addon-two-groups-20261129/build.log"
+    },
+    {
+      "name": "Chromium and WebKit layout at 390, 820 and 1440 pixels",
+      "result": "passed",
+      "evidence": "artifacts/addon-two-groups-20261129/"
+    }
+  ],
+  "deploymentPending": true,
+  "migrationPending": "20261129040000_grouped_addon_creation.sql",
+  "id": "10fd5960-6686-4bff-9d4c-26b97a1a70c8",
+  "recordedAt": "2026-11-29T07:45:55.482Z",
+  "worktree": "C:\\Reylumi-worktrees\\addon-two-groups-20261129",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/services/service-addon-picker.tsx": "1a9e366af562b4ae8ce45bff083f064de7d196a386a539605988cf8a90097808",
+    "app/services/services-manager.tsx": "d22c7ec9e8c751681da9c7db2fe07bdb496b5d2fc815d30a959fa27607c50f3a",
+    "app/services/services.css": "f67f11c497f770eadd6c799afe4ae4edb409f15b63710253c17740508c094e65",
+    "lib/service-contract.ts": "7f87196793e41f2eaaa1978d8ce9a043e72f799928e20e881847f852398d6b49",
+    "lib/services.ts": "b959eec34cd04f4c422ad4767f20730d3a11ddd6375b8b7cb0e1ae440c02fbf8",
+    "supabase/migrations/20261129040000_grouped_addon_creation.sql": "1b5e0dd4b1ae12804dbb16bc1e0755c37bb3d2f1b984e6c0efcb48536324e239",
+    "tests/addon-two-groups-ui.test.mjs": "fa431d38b406d76b5557bbad2ba9a386d342f87973dda0628f522eb74b30d197",
+    "tests/grouped-addon-creation.integration.test.mjs": "43680cde9343d3ea406ee7912d3ef8e7817fc72e6dc3444404e0d7ba4e6de01b",
+    "tests/grouped-addon-payload.test.mjs": "3c9364dbebc5ce6a746c3e4219a7e4d76b3040a313eb944474f70cfd6c07c81b",
+    "types/service.ts": "f8eedb94a44bb7148bc140c564717682455ec8cc2d5621bcd8ca13747d7e2d46"
+  }
+}

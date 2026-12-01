@@ -1,0 +1,40 @@
+{
+  "kind": "change",
+  "changeId": "services-category-delete-20261129",
+  "status": "working",
+  "summary": "Integrate category-first Services and confirmed bulk deletion on refreshed live SEO baseline; deploy web only",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/services/delete-services-button.tsx",
+    "app/services/services-manager.tsx",
+    "app/services/services.css",
+    "app/settings/delete-unused-action.ts",
+    "app/settings/delete-unused-button.tsx",
+    "artifacts/services-category-delete-20261129/REPORT.md",
+    "artifacts/services-category-delete-20261129/final-build.log",
+    "artifacts/services-category-delete-20261129/final-tests.log",
+    "artifacts/services-category-delete-20261129/lint.log",
+    "lib/booking-setup.ts",
+    "lib/salon-profile.ts",
+    "lib/services.ts",
+    "supabase/migrations/20261129020000_services_catalog_deletion.sql",
+    "tests/service-create-options-ui.test.mjs",
+    "tests/service-owned-addons-ui.test.mjs",
+    "tests/services-catalog-deletion.integration.test.mjs",
+    "tests/services-category-delete-ui.test.mjs",
+    "tests/services-delete-action.test.mjs"
+  ],
+  "source": {
+    "commit": "ad4d537",
+    "baselineDeploymentId": "dpl_2RHckziuPRJamDQH5xmikgz9qhyF"
+  },
+  "dependencies": [],
+  "validation": [],
+  "id": "2f9d1d82-f0ec-4462-8a29-38adbd3a2f9f",
+  "recordedAt": "2026-11-29T07:22:03.910Z",
+  "worktree": "C:\\Reylumi-worktrees\\services-categories-live-20261129",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

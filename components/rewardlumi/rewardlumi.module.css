@@ -8,3 +8,12 @@
 .checkoutPanel button{min-height:44px}
 @media(max-width:1400px),(max-height:850px){.checkoutPanel{padding:14px 15px}.checkoutOffer{margin-top:12px;gap:10px}.checkoutOffer strong{font-size:17px}.checkoutPanel button{padding-inline:10px;font-size:11px}.checkoutFoot{margin-top:8px}}
 @media(max-width:480px){.checkoutHeading h3{font-size:15px}.checkoutHeading>strong{font-size:11px}.checkoutOffer{flex-wrap:wrap}.checkoutDialog{padding:22px 18px}.checkoutDialog .actions{grid-template-columns:1fr}.checkoutPanel button{min-height:44px}}
+
+:global(html[data-portable-glass]) .panel {background:var(--pg-glass);border-color:#ffffffd9;border-radius:14px;color:var(--pg-ink);box-shadow:var(--pg-shadow)}
+:global(html[data-portable-glass]) .panel button {background:#ffffffd9;border-color:var(--pg-line);border-radius:10px;color:var(--pg-ink)}
+:global(html[data-portable-glass]) .panel .primary {background:var(--pg-accent);border-color:var(--pg-accent);color:#fff}
+:global(html[data-portable-glass]) .checkoutPanel {background:var(--pg-glass);border-color:#ffffffd9;color:var(--pg-ink);box-shadow:var(--pg-shadow);border-radius:14px}
+:global(html[data-portable-glass]) .checkoutDialog {background:var(--pg-solid);border-color:#ffffffd9;color:var(--pg-ink);border-radius:18px}
+:global(html[data-portable-glass]) .checkoutDialog h2 {font-family:inherit;font-size:25px}
+:global(html[data-portable-glass]) .checkoutPanel button {background:#fffffff0;border-color:var(--pg-line);border-radius:10px;color:var(--pg-ink)}
+:global(html[data-portable-glass]) .checkoutPanel button.primary {background:var(--pg-accent);color:#fff;border-color:var(--pg-accent)}

@@ -205,3 +205,9 @@
 .heldRow strong {
   white-space: nowrap;
 }
+
+/* Portable-only nested relay and held-ticket surfaces. */
+:global(html[data-portable-glass]) .panel {background:var(--pg-glass);border:1px solid #ffffffd9;border-radius:14px;padding:14px;color:var(--pg-ink);box-shadow:var(--pg-shadow)}
+:global(html[data-portable-glass]) .card {background:#ffffffd9;border-color:var(--pg-line);border-radius:12px}
+:global(html[data-portable-glass]) .panel button {background:#ffffffd9;border-color:var(--pg-line);border-radius:10px;color:var(--pg-ink)}
+:global(html[data-portable-glass]) .panel .primary {background:var(--pg-accent);border-color:var(--pg-accent);color:#fff}

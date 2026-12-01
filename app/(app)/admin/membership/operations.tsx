@@ -1,7 +1,7 @@
 "use client";
-import { Children, cloneElement, isValidElement, useEffect, useId, useRef, useState, type FormEvent, type ReactElement, type ReactNode } from "react";
+import { Children, cloneElement, isValidElement, useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactElement, type ReactNode } from "react";
 import { allowanceDescription, serviceDescription, membershipMoney, parseMoney } from "@/lib/membership-model";
-import { usageResourceKeys, resourceLabels, type MembershipConfig, type MembershipDetail, type MembershipEvent, type MembershipMutation, type MembershipPlan, type MembershipSupport, type MembershipWorkspace, type SalonMembership } from "@/types/reylumi-membership";
+import { usageResourceKeys, resourceLabels, type MembershipConfig, type MembershipDetail, type MembershipEvent, type MembershipMutation, type MembershipPlan, type MembershipSalonOption, type MembershipSupport, type MembershipWorkspace, type SalonMembership } from "@/types/reylumi-membership";
 import { membershipActivityAction, membershipSalonSearchAction } from "./actions";
 import s from "./membership.module.css";
 
@@ -20,20 +20,70 @@ function MoneyField({label,value,setValue}:{label:string;value:number|null;setVa
   return <Field label={label}><input inputMode="decimal" value={text} placeholder="Not set" aria-invalid={invalid} onChange={e=>{setText(e.target.value);try{setValue(parseMoney(e.target.value));setInvalid(false);}catch{setInvalid(true);}}} onBlur={e=>{if(invalid){e.target.setCustomValidity('Enter a non-negative amount with at most two decimal places.');e.target.reportValidity();}else e.target.setCustomValidity('');}}/>{invalid&&<small role="alert">Use up to two decimal places. Invalid edits cannot be published.</small>}</Field>;
 }
 
-export type GrantInitial={salon?:{id:string;name:string};term?:SalonMembership;mode:'new'|'renew'|'replace'};
+type SelectedSalon = Pick<MembershipSalonOption, "id" | "name"> & Partial<MembershipSalonOption>;
+type SalonSearch = { phase: "idle" | "loading" | "complete" | "error"; results: MembershipSalonOption[]; error?: string };
+function SalonPicker({ onSelect }: { onSelect: (salon: MembershipSalonOption) => void }) {
+  const [query, setQuery] = useState("");
+  const [search, setSearch] = useState<SalonSearch>({ phase: "idle", results: [] });
+  const [active, setActive] = useState(-1), [open, setOpen] = useState(true);
+  const sequence = useRef(0), listId = useId(), inputId = useId(), statusId = useId();
+  const pendingTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+  const lookup=useCallback(async(value:string)=>{
+    const term=value.trim();
+    if(term.length<2)return;
+    const request=++sequence.current;
+    setActive(-1);setOpen(true);setSearch({phase:"loading",results:[]});
+    try{
+      const result=await membershipSalonSearchAction(term);
+      if(request!==sequence.current)return;
+      setSearch(result.data?{phase:"complete",results:result.data}:{phase:"error",results:[],error:result.error??"Salon search could not load."});
+    }catch(error){if(request===sequence.current)setSearch({phase:"error",results:[],error:errorMessage(error)});}
+  },[]);
+  useEffect(() => {
+    if (query.trim().length < 2) return;
+    const timer=setTimeout(()=>{pendingTimer.current=null;void lookup(query);},250);
+    pendingTimer.current=timer;
+    return()=>{clearTimeout(timer);if(pendingTimer.current===timer)pendingTimer.current=null;};
+  }, [query,lookup]);
+  useEffect(()=>()=>{sequence.current++;if(pendingTimer.current)clearTimeout(pendingTimer.current);},[]);
+  function searchNow(){if(pendingTimer.current){clearTimeout(pendingTimer.current);pendingTimer.current=null;}void lookup(query);}
+  const visible = open && search.phase === "complete" && search.results.length > 0;
+  function change(value: string) {
+    sequence.current++;
+    setQuery(value); setActive(-1); setOpen(true);
+    setSearch({ phase: value.trim().length < 2 ? "idle" : "loading", results: [] });
+  }
+  function choose(salon: MembershipSalonOption) { sequence.current++; onSelect(salon); }
+  return <div className={s.salonPicker}>
+    <div className={s.field}><label htmlFor={inputId}>Find active salon · name, profile name, ID or permitted phone</label><div className={s.salonSearchRow}>
+      <input id={inputId} autoFocus autoComplete="off" spellCheck={false} role="combobox" aria-autocomplete="list" aria-controls={listId} aria-expanded={visible} aria-describedby={statusId} aria-activedescendant={visible && active >= 0 ? `${listId}-${active}` : undefined} value={query} maxLength={100} placeholder="Salon name, profile name or salon ID" onFocus={() => setOpen(true)} onChange={e => change(e.target.value)} onKeyDown={e => {
+        if (e.key === "Escape") { e.preventDefault(); setOpen(false); setActive(-1); }
+        else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && search.results.length) { e.preventDefault(); setOpen(true); setActive(index => e.key === "ArrowDown" ? (index + 1) % search.results.length : (index <= 0 ? search.results.length : index) - 1); }
+        else if (e.key === "Enter") { e.preventDefault(); if (visible && active >= 0) choose(search.results[active]);else searchNow(); }
+      }}/>
+      <button type="button" className={s.primary} disabled={query.trim().length<2} onClick={searchNow}>Search salons</button>
+    </div></div>
+    <p id={statusId} className={s.muted} role="status">{search.phase === "idle" ? "Type at least two characters to search automatically, or press Search salons. Then choose a salon below." : search.phase === "loading" ? "Searching active salons…" : search.phase === "complete" ? search.results.length ? `${search.results.length} matching salon${search.results.length === 1 ? "" : "s"}. Choose one to continue.` : "No active salons found. Try the salon ID, profile name or a different spelling." : "Salon search could not load. Try again."}</p>
+    {search.phase === "error" && <div><p role="alert">{search.error}</p><button type="button" onClick={searchNow}>Retry salon search</button></div>}
+    <div id={listId} role="listbox" aria-label="Matching active salons" className={s.searchResults} hidden={!visible}>{search.results.map((salon, index) => <button type="button" role="option" id={`${listId}-${index}`} aria-selected={active === index} key={salon.id} onClick={() => choose(salon)} onFocus={() => setActive(index)}>
+      <strong>{salon.name}</strong>{salon.profile_name&&salon.profile_name!==salon.name&&<small>Profile: {salon.profile_name}</small>}<small>{[salon.city, salon.phone].filter(Boolean).join(" · ")}</small><small>Salon ID: {salon.id}</small>
+    </button>)}</div>
+  </div>;
+}
+
+export type GrantInitial={salon?:SelectedSalon;term?:SalonMembership;mode:'new'|'renew'|'replace'};
 export function GrantForm({plans,initial,busy,close,submit}:{plans:MembershipPlan[];initial:GrantInitial;busy:boolean;close:()=>void;submit:(input:Omit<MembershipMutation,'request_id'>&{action:string})=>Promise<void>}) {
-  const [salon,setSalon]=useState(initial.salon),[q,setQ]=useState(''),[results,setResults]=useState<Array<{id:string;name:string;phone:string|null;city:string|null}>>([]),[error,setError]=useState('');
+  const [salon,setSalon]=useState<SelectedSalon|undefined>(initial.salon),[error,setError]=useState('');
   const [key,setKey]=useState(initial.term?.plan_key??'growth'),[months,setMonths]=useState(1),[source,setSource]=useState('manual'),[method,setMethod]=useState('bank');
   const renewalStart=initial.term?.renewal_starts_at??initial.term?.ends_at;const termEnd=renewalStart?new Date(renewalStart):new Date();
   const [start,setStart]=useState(localTime(initial.mode==='renew'&&termEnd>new Date()?termEnd:new Date()));
   const [amount,setAmount]=useState<number|null>(null),[custom,setCustom]=useState(false);
   const pl=plans.find(x=>x.key===key),config=pl?.published_config;
   const price=months===12?config?.annual_cents:months===1?config?.monthly_cents:null;
-  useEffect(()=>{if(salon)return;let cancelled=false;const timer=setTimeout(async()=>{if(q.trim().length<2){setResults([]);return;}try{const r=await membershipSalonSearchAction(q);if(!cancelled){if(r.data)setResults(r.data);else setError(r.error??'Could not search.');}}catch(error){if(!cancelled)setError(errorMessage(error));}},250);return()=>{clearTimeout(timer);cancelled=true;};},[q,salon]);
   async function save(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!salon||!config||!pl?.selling||!pl.published_version){setError('Choose a salon and a published plan open for enrollment.');return;}const f=new FormData(e.currentTarget);if(e.currentTarget.querySelector('[aria-invalid="true"]')){setError('Correct the payment amount.');return;}setError('');const exactStart=initial.mode==='renew'&&renewalStart&&start===localTime(new Date(renewalStart))?renewalStart:new Date(start).toISOString();await submit({action:'grant',salon_id:salon.id,key,version_id:pl.published_version,source,months,starts_at:exactStart,replace_id:initial.mode==='replace'?initial.term?.id:null,amount_cents:custom?amount:price,payment_method:method,payment_reference:f.get('reference'),reason:f.get('reason')});}
   let endText='';try{const d=new Date(start);const originalDay=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+months);const last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();d.setUTCDate(Math.min(originalDay,last));endText=date(d.toISOString());}catch{/* invalid input is caught by native required validation */}
   return <form onSubmit={save} className={s.panel}><div className={s.subheading}><h2>{initial.mode==='renew'?'Renew membership':initial.mode==='replace'?'Replace current plan':'Add salon to a plan'}</h2><button type="button" onClick={close}>Close</button></div><fieldset disabled={busy} className={s.fieldset}>
-    {!salon?<><Field label="Find active salon · name, ID or permitted phone"><input autoFocus value={q} maxLength={100} onChange={e=>setQ(e.target.value)} placeholder="Type at least two characters"/></Field><div className={s.searchResults}>{results.map(x=><button type="button" key={x.id} onClick={()=>{setSalon(x);setResults([]);}}><strong>{x.name}</strong><small>{x.city} {x.phone} · {x.id.slice(0,8)}</small></button>)}</div></>:<p><strong>{salon.name}</strong> <small>{salon.id}</small>{!initial.salon&&<button type="button" onClick={()=>setSalon(undefined)}>Change salon</button>}</p>}
+    {!salon?<SalonPicker onSelect={selected=>{setSalon(selected);setError('');}}/>:<div className={s.selectedSalon}><strong>{salon.name}</strong>{salon.profile_name&&salon.profile_name!==salon.name&&<small>Profile: {salon.profile_name}</small>}<small>Salon ID: {salon.id}</small>{!initial.salon&&<button type="button" onClick={()=>{setSalon(undefined);setError('');}}>Change salon</button>}</div>}
     <div className={s.formGrid}><Field label="Plan"><select value={key} onChange={e=>{setKey(e.target.value as typeof key);setCustom(false);}}>{plans.map(x=><option key={x.key} value={x.key} disabled={!x.selling||!x.published_version}>{x.published_config?.name??x.config.name}{!x.selling?' · enrollment closed':''}</option>)}</select></Field><Field label="Duration"><select value={months} onChange={e=>{setMonths(Number(e.target.value));setCustom(false);}}>{[1,3,6,12].map(x=><option key={x} value={x}>{x} month{x>1?'s':''}</option>)}</select></Field><Field label="Starts · your local time"><input type="datetime-local" required value={start} disabled={initial.mode==='replace'} onChange={e=>setStart(e.target.value)}/></Field><Field label="Grant / payment source"><select value={source} onChange={e=>setSource(e.target.value)}><option value="manual">Manual access · no payment</option><option value="paid_manual">Payment verified by admin</option><option value="trial">Trial · no payment</option><option value="gift">Gift · no payment</option></select></Field></div>
     {source==='paid_manual'&&<div className={s.formGrid}><Field label="Payment method"><select value={method} onChange={e=>setMethod(e.target.value)}>{config?.payment_methods.map(x=><option key={x} value={x}>{x}</option>)}</select></Field><Field label="Payment reference / receipt"><input name="reference" required minLength={3} maxLength={200}/></Field><label className={s.check}><input type="checkbox" checked={custom} onChange={e=>setCustom(e.target.checked)}/>Custom received amount</label>{custom?<MoneyField label="Received amount · USD" value={amount} setValue={setAmount}/>:<p>Received amount: <strong>{price===null||price===undefined?'Set a custom amount for this duration':membershipMoney(price)}</strong></p>}</div>}
     <Field label="Reason"><input name="reason" required minLength={3} maxLength={1000} defaultValue={initial.mode==='renew'?'Membership renewal':initial.mode==='replace'?'Replace current membership':'Membership allocation'}/></Field>

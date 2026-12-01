@@ -861,3 +861,48 @@ a.auth {
 .notes summary::-webkit-details-marker {display:none;}
 .notes summary::after {content:"⌄";margin-left:auto;color:var(--booking-teal);font-size:18px;}
 .notes[open] summary::after {content:"⌃";}
+
+.bookingCategory {margin:16px 0;}
+.bookingCategoryTitle {font-size:14px;font-weight:650;margin:14px 0 4px;}
+
+.serviceGroup {min-width:0}.serviceGroup + .serviceGroup {margin-top:20px}.serviceGroup h2 {padding:9px 10px;font-size:13px;background:#f5f5f4}
+
+
+/* Service selection: selection and disclosure have independent touch targets. */
+.service { padding: 8px 0; }
+.serviceSummary { display: grid; grid-template-columns: minmax(0, 1fr) 44px 44px; align-items: center; gap: 0; }
+.serviceSummary > .serviceLabel { display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: 48px; gap: 10px; min-width: 0; }
+.serviceIdentity { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.serviceThumbnail { flex-shrink: 0; width: 48px; height: 48px; border-radius: 7px; object-fit: cover; }
+.serviceName { display: block; min-width: 0; overflow-wrap: anywhere; }
+.servicePrice { white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
+.serviceSummary > .checkTarget { display: flex; align-items: center; justify-content: center; grid-template-columns: none; min-width: 44px; min-height: 44px; }
+.serviceDisclosure { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: #168785; background: transparent; border: 0; border-radius: 6px; cursor: pointer; }
+.serviceDescription { padding: 8px 10px 6px; color: #52525b; font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.check { accent-color: #168785; }
+.primary { background: #b94626; min-height: 44px; }
+.tabs button { min-height: 44px; }
+.tabs button[aria-pressed=true] { background: #168785; }
+.progress button[aria-current] { color: #168785; }
+.summaryTitle,.summaryServices { display: none; }
+.content { padding-bottom: calc(160px + env(safe-area-inset-bottom)); }
+.footerSelection .selectionTitle > strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+@media(max-width:480px) {
+  .serviceThumbnail { width: 44px; height: 44px; }
+  .serviceIdentity { gap: 10px; }
+  .serviceSummary > .serviceLabel { gap: 6px; }
+  .servicePrice { font-size: 13px; }
+  .serviceDescription { font-size: 13px; padding-inline: 0; }
+}
+@media(min-width:1000px) {
+  .shell[data-services-step=true] { max-width: 1120px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto auto 1fr; overflow: visible; }
+  .shell[data-services-step=true] > .header,.shell[data-services-step=true] > .progress { grid-column: 1 / -1; }
+  .shell[data-services-step=true] > .content { grid-column: 1; grid-row: 3; min-width: 0; padding-bottom: 32px; }
+  .shell[data-services-step=true] > .footer { grid-column: 2; grid-row: 3; align-self: start; position: sticky; top: 24px; bottom: auto; left: auto; transform: none; display: block; width: auto; max-width: none; margin: 20px 24px 24px 0; padding: 18px; border: 1px solid #f0e6df; border-radius: 8px; }
+  .shell[data-services-step=true] .summaryTitle { display: block; margin: 0 0 16px; font-size: 16px; font-weight: 600; }
+  .shell[data-services-step=true] .summaryServices { display: grid; gap: 8px; padding: 0 0 16px; margin: 0 0 12px; border-bottom: 1px solid #f0e6df; font-size: 13px; overflow-wrap: anywhere; }
+  .shell[data-services-step=true] .summaryServices:empty { display: none; }
+  .shell[data-services-step=true] .footerMeta { margin-bottom: 16px; }
+  .shell[data-services-step=true] .selectionTitle { display: none; }
+  .shell[data-services-step=true] .footer .primary { width: 100%; min-width: 0; }
+}

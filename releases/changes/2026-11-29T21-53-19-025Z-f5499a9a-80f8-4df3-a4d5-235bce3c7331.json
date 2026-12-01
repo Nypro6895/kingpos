@@ -1,0 +1,34 @@
+{
+  "kind": "change",
+  "changeId": "verified-layout-forms-20261129",
+  "status": "working",
+  "summary": "Repair confirmed navigation, responsive form and interaction defects; investigate shared causes without redesigning Today, Payroll or Services",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/use-owner-workspace-location.ts",
+    "app/pos/owner-workspace-frame.tsx",
+    "app/pos/owner-local-panels.tsx",
+    "app/globals.css",
+    "app/bookings/booking-workspace-client.tsx",
+    "app/bookings/booking-workspace.css",
+    "app/staff/appointments/staff-appointments.css"
+  ],
+  "source": {
+    "commit": "0469dd2b5316cb46d2f9ad181708aa8d4d80fc5e",
+    "baselineDeploymentId": "dpl_27zd1sPSbqAbXMJL3CBX86hFjnJK"
+  },
+  "validation": [
+    {
+      "name": "Root cause, UI consequence, logic preservation and regression on exact production source",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "f5499a9a-80f8-4df3-a4d5-235bce3c7331",
+  "recordedAt": "2026-11-29T21:53:19.025Z",
+  "worktree": "C:\\Reylumi-worktrees\\verified-layout-forms-20261129",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

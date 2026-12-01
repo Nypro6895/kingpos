@@ -1,4 +1,5 @@
 import { checkWriterMarketState } from "@/lib/check-writer-market";
+import { reylumiMembershipRuntime } from "@/lib/reylumi-membership-runtime";
 import { reconcileMarketPaymentReturn } from "@/lib/market-payment-return";
 import "server-only";
 import { bookSmsState } from "@/lib/booksms";
@@ -48,6 +49,7 @@ export async function loadMarketExperienceData(
     taxCompany,
     booksms,
     checkWriter,
+    membership,
   ] = await Promise.all([
     marketInstallationCounts(),
     marketBankBillingState(context.currentSalon?.id ?? null),
@@ -113,6 +115,7 @@ export async function loadMarketExperienceData(
       : Promise.resolve({ active: false, subscribed: false }),
     bookSmsState().catch(() => undefined),
     checkWriterMarketState(),
+    context.currentSalon ? reylumiMembershipRuntime(context.currentSalon.id) : Promise.resolve(null),
   ]);
   let error =
     query.bookingStripe === "failed"
@@ -125,6 +128,7 @@ export async function loadMarketExperienceData(
     language.enabled &&
     marketPaymentReady();
   return {
+    membershipCoverage: membership?.active && membership.ends_at ? { ends_at: membership.ends_at, plugins: membership.plugins } : undefined,
     checkWriter,
     marketSalonName: context.currentSalon?.name,
     marketSalonId: context.currentSalon?.id,

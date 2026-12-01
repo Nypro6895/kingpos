@@ -1064,6 +1064,10 @@
 .owner-timeline-choice { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 .owner-schedule-date { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0; }
 .owner-schedule-date h1 { margin: 0; font-size: 18px; font-weight: 600; }
+@media (max-width: 979px) {
+  .owner-schedule-date { flex-wrap: wrap; padding: 10px 0; }
+  .owner-schedule-date h1[data-pos-context-title] { min-width: 0; font-size: 15px; line-height: 1.4; }
+}
 .owner-schedule-date > div { display: flex; align-items: center; gap: 14px; flex-shrink: 0; font-size: 13px; color: #2f6f6a; }
 .owner-schedule-new { color: var(--booking-orange); min-height: 40px; background: none; border: 0; padding: 4px; font-size: 13px; font-weight: 600; }
 .owner-active-filter { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--booking-muted); padding-bottom: 10px; }

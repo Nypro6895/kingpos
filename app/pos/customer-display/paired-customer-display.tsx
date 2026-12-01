@@ -8,6 +8,7 @@ import type { PortableWorkstationSession } from "@/types/portable-workstation";
 import type { CustomerVisitRequestedService } from "@/types/customer-visit";
 import { WorkspaceText } from "@/components/workspace-language";
 import styles from "@/app/pos/portable/portable-devices.module.css";
+import { PortableGlassTheme } from "@/components/portable-glass-theme";
 
 /** Retains the existing customer checkout UI; its authority is the pairing cookie. */
 export function PairedCustomerDisplay({ session }: { session: PortableWorkstationSession }) {
@@ -16,11 +17,11 @@ export function PairedCustomerDisplay({ session }: { session: PortableWorkstatio
   const transport = useMemo(() => createPairedDisplayTransport(id, () => setRemoved(true)), [id]);
   const actions = useMemo(() => ({ command: transport.command }), [transport]);
   if (!id || session.role !== "customer" || !session.settings || !Array.isArray(session.serviceCatalog)) return null;
-  if (removed) return <main className={styles.welcome}><section className={`${styles.entry} ${styles.pairForm}`} role="status">
+  if (removed) return <><PortableGlassTheme scope="customer" /><main className={styles.welcome}><section className={`${styles.entry} ${styles.pairForm}`} role="status">
     <h1><WorkspaceText text="This customer screen was removed or replaced." /></h1>
     <p><WorkspaceText text="Create a new connection code on the employee POS to reconnect this screen." /></p>
     <a className={styles.primary} href="/pos/portable/display"><WorkspaceText text="Connect this screen" /></a>
-  </section></main>;
+  </section></main></>;
   return <PairedCustomerActionsProvider value={actions}><CustomerDisplayClient
     token={"workstation:" + id}
     settings={session.settings as CustomerDisplaySettings}

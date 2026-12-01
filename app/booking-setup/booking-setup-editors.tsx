@@ -472,7 +472,7 @@ function IntervalEditor({
           {intervals.map((interval, index) => (
             <div
               className="booking-availability-interval-row"
-              key={`${interval.startsAt}-${interval.endsAt}-${index}`}
+              key={index}
             >
               <input
                 aria-label={__vt(`${label} start`)}

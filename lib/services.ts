@@ -16,12 +16,13 @@ import type {
   ServiceAddOnLink,
   ServiceBookingStaff,
   ServiceConfigInput,
+  ServiceOrderChange,
   ServicesWorkspaceData,
 } from "@/types/service";
 import type { Staff } from "@/types/staff";
 
 export const SERVICE_SELECT =
-  "id, salon_id, name, category, base_price, duration_minutes, description, is_active, online_booking_enabled, created_at, updated_at, booking_parent_service_id, booking_add_on_group, image_enabled, image_path, price_is_starting";
+  "id, salon_id, name, category, base_price, duration_minutes, description, is_active, online_booking_enabled, created_at, updated_at, booking_parent_service_id, booking_add_on_group, image_enabled, image_path, price_is_starting, booking_category_order, booking_service_order";
 const SERVICE_ADD_ON_LINK_SELECT =
   "id, parent_service_id, add_on_service_id, is_active, display_order";
 
@@ -73,6 +74,7 @@ export async function getCurrentSalonServicesWorkspace(
       supabase
         .from("services")
         .select(SERVICE_SELECT)
+        .is("deleted_at", null)
         .eq("salon_id", salon.id)
         .order("category", { ascending: true })
         .order("name", { ascending: true })
@@ -175,7 +177,7 @@ export async function getCurrentSalonServicesWorkspace(
   };
 }
 
-export async function saveServiceConfigurations(inputs: ServiceConfigInput[]) {
+export async function saveServiceConfigurations(inputs: ServiceConfigInput[], order?: ServiceOrderChange) {
   const context = await getCurrentBusinessContext();
 
   if (!context.user) {
@@ -191,7 +193,7 @@ export async function saveServiceConfigurations(inputs: ServiceConfigInput[]) {
     throw new Error("This feature is temporarily unavailable. Please try again later.");
   }
 
-  if (inputs.length === 0 || inputs.length > 100) {
+  if ((!order && inputs.length === 0) || inputs.length > 100) {
     throw new Error("Save between 1 and 100 service configurations at once.");
   }
 
@@ -203,9 +205,13 @@ export async function saveServiceConfigurations(inputs: ServiceConfigInput[]) {
     throw new Error("Each service can appear only once in a save batch.");
   }
 
-  const { data, error } = await supabase.rpc("save_shared_service_config_batch", {
+  const { data, error } = await supabase.rpc(order ? "save_service_workspace" : "save_shared_service_config_batch", {
+    ...(order ? { p_expected_order: order.expected, p_order: order.next } : {}),
     p_configs: inputs.map((input) => ({
       add_on_service_ids: input.addOnServiceIds,
+      ...(input.newAddOns?.length ? { new_add_ons: input.newAddOns.map(item => ({
+        name: item.name.trim(), base_price: item.basePrice, duration_minutes: item.durationMinutes, selection_group: item.group,
+      })) } : {}),
       ...(input.imageEnabled !== undefined ? {image_enabled:input.imageEnabled === true} : {}),
       ...(input.imagePath !== undefined ? {image_path:input.imagePath} : {}),
       ...(input.priceIsStarting !== undefined ? {price_is_starting:input.priceIsStarting === true} : {}),

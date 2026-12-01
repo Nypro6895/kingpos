@@ -1,4 +1,23 @@
 .workspace { height: 100%; overflow: auto; background: #fbfaf8; color:var(--text-primary); padding: 12px; }
+
+/* Scoped visual skin follows this entire workspace, including editor pickers
+   and dialogs. Native iOS and phone render the original rules below. */
+:global(html[data-portable-glass]) .workspace { background: transparent; }
+:global(html[data-portable-glass]) :is(.panel, .editor, .dialog, .editorPicker, .discardPrompt, .calendarPreview, .filterPanel, .customerPopover) {
+  background: var(--pg-glass);
+  color: var(--pg-ink);
+  border-color: #ffffffd9;
+  border-radius: 14px;
+  box-shadow: var(--pg-shadow);
+  backdrop-filter: blur(18px);
+}
+:global(html[data-portable-glass]) :is(.editorPicker, .discardPrompt, .calendarPreview, .filterPanel, .customerPopover) { background: var(--pg-solid); }
+:global(html[data-portable-glass]) :is(.toolbar, .table th, .timeHeading, .staffHeading, .timeScale, .editorFooter) { background: #f5faf8e6; border-color: var(--pg-line); }
+:global(html[data-portable-glass]) :is(.toolbar button, .filter summary, .detailsButton, .pickerOption, .editorSlots button, .categoryTabs button, .searchModes button) { border-color: var(--pg-line); border-radius: 9px; color: var(--pg-ink); background: #ffffffd4; }
+:global(html[data-portable-glass]) :is(.toolbar button, .categoryTabs button, .searchModes button, .editorSlots button)[aria-pressed=true] { background: var(--pg-accent-soft); color: #075c55; border-color: var(--pg-accent); }
+:global(html[data-portable-glass]) :is(.toolbar .create, .editorSave button:last-child) { background: var(--pg-accent); color: #fff; border-color: var(--pg-accent); border-radius: 10px; }
+:global(html[data-portable-glass]) .table td { border-color: var(--pg-line); }
+:global(html[data-portable-glass]) .table tr:hover td { background: #edf7f3b3; }
 .panel { background: white; border: 1px solid #eadfd9; border-radius: 8px; }
 .toolbar { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; border-bottom: 1px solid #eadfd9; }
 .toolbar button, .toolbar input, .toolbar select, .filter summary { min-height: 36px; border: 1px solid #e4d8d1; border-radius: 6px; background: white; font-size: 13px; padding: 6px 10px; }
@@ -234,3 +253,5 @@
 @media(max-width:1100px){.bookingBody[data-editing=true]{grid-template-columns:minmax(0,1fr) 390px}.editorBody{padding-left:16px;padding-right:16px}.editorHeading,.editorFooter{padding-left:16px;padding-right:16px}}
 @media(max-width:960px){.bookingBody[data-editing=true]{grid-template-columns:minmax(0,1fr);height:auto}.editor{position:fixed;right:0;top:76px;bottom:var(--portable-keyboard-height,0px);width:min(440px,100vw);z-index:45;box-shadow:-12px 0 36px #2222}.editorPicker{inset:64px 8px 142px}.editorBody{padding-bottom:12px}}
 @media(pointer:coarse){.editor button{min-height:44px}.editorService{grid-template-columns:57px minmax(0,1fr) 44px}.editor input,.editor textarea{font-size:16px}.categoryTabs button{min-height:44px}.scaleHandle{height:40px}}
+:global(html[data-portable-glass]) .editorPicker>header button {color:var(--pg-accent)}
+:global(html[data-portable-glass]) :is(.serviceMember,.serviceTitle,.noteToggle,.addService) {color:var(--pg-accent)}

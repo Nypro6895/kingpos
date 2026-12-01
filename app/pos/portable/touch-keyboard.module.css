@@ -6,3 +6,6 @@
 .row button:active,.row button[aria-pressed=true] { background:#dbeafe; }
 .row .space { flex:4; }
 @media(max-width:600px) { .row { gap:3px; } .row button { font-size:14px; min-height:38px; } }
+
+:global(html[data-portable-glass]) .keyboard {background:#e9f2eef5;border-color:var(--pg-line);backdrop-filter:blur(18px)}
+:global(html[data-portable-glass]) .row button {background:#ffffffd9;color:var(--pg-ink);border-color:#ffffffd9;border-radius:9px;box-shadow:inset 0 1px #fff,0 2px 5px #25494d0d}

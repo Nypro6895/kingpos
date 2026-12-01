@@ -1,4 +1,6 @@
 "use client";
+import { useEffectEvent } from "react";
+import { useOverlayViewport } from "@/components/use-overlay-viewport";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -83,6 +85,10 @@ function TaxDialog({
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLElement>(null);
+  const backdrop = useRef<HTMLDivElement>(null);
+  useOverlayViewport(backdrop, true);
+  const closeFromEffect = useEffectEvent(() => onClose());
+
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
@@ -91,7 +97,7 @@ function TaxDialog({
       ?.querySelector<HTMLElement>("button,input,select,textarea")
       ?.focus();
     const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") closeFromEffect();
       if (e.key !== "Tab") return;
       const list = Array.from(
         ref.current?.querySelectorAll<HTMLElement>(
@@ -113,9 +119,9 @@ function TaxDialog({
       document.removeEventListener("keydown", handler);
       previous?.focus();
     };
-  }, [onClose]);
+  }, []);
   return (
-    <div className="tax-dialog-backdrop">
+    <div ref={backdrop} className="tax-dialog-backdrop">
       <section
         className={`tax-dialog ${wide ? "tax-dialog-wide" : ""}`}
         role="dialog"

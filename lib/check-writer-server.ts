@@ -1,4 +1,5 @@
 import { checkWriterAccessActive } from "./check-writer-access";
+import { membershipPluginActive, reylumiMembershipRuntime } from "@/lib/reylumi-membership-runtime";
 import { getContextBusinessDate } from "@/lib/salon-business-clock";
 import "server-only";
 import { createHash } from "node:crypto";
@@ -51,6 +52,7 @@ export async function checkWriterState(
   options: { payroll?: boolean } = {},
 ) {
   const ctx = await checkWriterContext();
+  const membership = await reylumiMembershipRuntime(ctx.salonId);
   const [settings, subscription, runs, checks, events, businessDate] = await Promise.all([
     ctx.service
       .from("check_writer_settings")
@@ -202,7 +204,7 @@ export async function checkWriterState(
     settings: publicSettings,
     salonIssuer: salon.name,
     salonAddress: address,
-    active: checkWriterAccessActive(subscription.data, ctx.user.id),
+    active: checkWriterAccessActive(subscription.data, ctx.user.id) || membershipPluginActive(membership, "print-check"),
     subscribed: Boolean(subscription.data?.stripe_subscription),
     runs: runOptions,
     selectedRun,

@@ -5579,5 +5579,8 @@
   "Unable to read this device setting. Please try again.": "Chưa đọc được cài đặt thiết bị. Vui lòng thử lại.",
   "Keep POS open until your ticket is saved on this device.": "Giữ POS mở cho đến khi ticket được lưu trên thiết bị này.",
   "Could not open Reylumi. Your saved tickets remain on this device.": "Chưa mở được Reylumi. Ticket đã lưu vẫn còn trên thiết bị này.",
-  "Return to Reylumi": "Quay về Reylumi"
+  "Return to Reylumi": "Quay về Reylumi",
+  "This phone number is already used by another account. Use a different number or contact support to recover the existing account.": "Số điện thoại này đã được dùng để đăng ký tài khoản khác. Hãy dùng số khác hoặc liên hệ hỗ trợ để khôi phục tài khoản đã có.",
+  "Phone verification is temporarily unavailable. Your attempt was not counted. Please try again shortly.": "Tạm thời không thể xác minh điện thoại. Lần thử này không bị tính là nhập sai. Vui lòng thử lại sau ít phút.",
+  "Phone verification is not complete yet. Use the latest code sent to your new phone.": "Xác minh điện thoại chưa hoàn tất. Hãy dùng mã mới nhất được gửi đến số điện thoại mới của bạn."
 }

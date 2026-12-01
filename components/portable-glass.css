@@ -1,0 +1,312 @@
+/* Approved Portable glass system. Every rule is opt-in at document scope so
+   child pages and body portals share tokens without changing native/phone UI. */
+html[data-portable-glass] {
+  --pg-wallpaper: linear-gradient(135deg, #f2d9e3, #d4e8ed);
+  --pg-ink: #233b3d;
+  --pg-muted: #50656b;
+  --pg-accent: #087e77;
+  --pg-accent-soft: #e4f3ef;
+  --pg-line: #cbdcda;
+  --pg-glass: rgb(255 255 255 / 79%);
+  --pg-solid: #f7faf9;
+  --pg-shadow: inset 0 1px 0 #fff, 0 8px 28px #304d5e0c;
+  --portable-glass-page: transparent;
+  --text-primary: var(--pg-ink);
+  --text-secondary: var(--pg-muted);
+  --border-subtle: var(--pg-line);
+  --brand-orange: var(--pg-accent);
+  --brand-orange-soft: var(--pg-accent-soft);
+  --brand-orange-hover: #076960;
+  --surface-muted: #f2f7f5;
+  --surface-elevated: var(--pg-solid);
+  color-scheme: light;
+}
+html[data-portable-glass-clarity=readable] { --pg-glass: rgb(255 255 255 / 94%); }
+html[data-portable-glass] body {
+  color: var(--pg-ink);
+  background: #edf1f0 var(--pg-wallpaper) center / cover fixed;
+}
+html[data-portable-glass] :is([data-portable-pos-page], [data-pos-desk-root], [data-pos-persistent-workspace], [data-portable-shell]>div, .customer-display-auto-scale) { background-color: transparent; }
+html[data-portable-glass] :is([class~="bg-white"], [class*="bg-white/"], [class~="bg-zinc-50"], [class*="bg-zinc-50/"], [class~="bg-zinc-100"], [class~="bg-stone-50"]) {
+  background-color: var(--pg-glass);
+  background-image: none;
+}
+/* Page wallpaper must win over the legacy utility surface on the same node. */
+html[data-portable-glass] :is([data-portable-shell], [data-portable-login-page], .customer-display-kiosk-surface, [data-customer-display-shell]) {
+  color: var(--pg-ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  background: #edf1f0 var(--pg-wallpaper) center / cover;
+}
+html[data-portable-glass] :is([class~="text-zinc-950"], [class~="text-zinc-900"], [class~="text-zinc-800"], [class~="text-stone-950"]) { color: var(--pg-ink); }
+html[data-portable-glass] :is([class~="text-zinc-500"], [class~="text-zinc-600"], [class~="text-zinc-700"], [class~="text-stone-600"]) { color: var(--pg-muted); }
+html[data-portable-glass] :is([class~="border-zinc-200"], [class~="border-zinc-100"], [class~="border-stone-200"]) { border-color: var(--pg-line); }
+
+/* Shared chrome and controls; preserve danger, warning, disabled and validation
+   semantics. Dimensions are owned by the existing responsive workspaces. */
+html[data-portable-glass] [data-portable-shell]>header {
+  background: rgb(255 255 255 / 55%);
+  border-color: #ffffffb3;
+  backdrop-filter: blur(20px);
+  box-shadow: inset 0 1px #fff;
+}
+html[data-portable-glass] [data-portable-shell] header nav a { border-radius: 12px; margin: 4px 2px; min-height: 48px; }
+html[data-portable-glass] [data-portable-shell] header nav a[aria-current=page] { color: var(--pg-accent); background: #ffffffc9; box-shadow: var(--pg-shadow); }
+html[data-portable-glass] :is(button, a[role=button], summary) { touch-action: manipulation; }
+html[data-portable-glass] button:not(:disabled) { cursor: pointer; }
+html[data-portable-glass] button:disabled { cursor: default; }
+html[data-portable-glass] :is(button, a, input, select, textarea, summary):focus-visible { outline: 3px solid #087e77; outline-offset: 2px; }
+html[data-portable-glass] :is(input:not([type=checkbox]):not([type=radio]), select, textarea) {
+  border-color: var(--pg-line);
+  border-radius: 10px;
+  background-color: #fffffff0;
+  color: var(--pg-ink);
+}
+html[data-portable-glass] :is(input[type=checkbox], input[type=radio]) { accent-color: var(--pg-accent); }
+html[data-portable-glass] :is(button[class*="border-zinc"], button[class*="bg-white"], button[class*="bg-zinc-50"], .device-list-row>button, .device-list-row>a) {
+  background: linear-gradient(165deg, #fffffff2, #ffffffb8);
+  border-color: #ffffffd9;
+  border-radius: 10px;
+  box-shadow: inset 0 1px #fff, 0 3px 10px #25494d0b;
+  color: var(--pg-ink);
+}
+html[data-portable-glass] :is(button[class*="bg-teal-"], button[class*="bg-emerald-"], button[class*="bg-zinc-950"], button[type=submit][class*="bg-orange-"]) {
+  background: var(--pg-accent);
+  border-color: var(--pg-accent);
+  color: #fff;
+  border-radius: 10px;
+}
+html[data-portable-glass] button:is([aria-pressed=true], [aria-selected=true], [aria-checked=true]) {
+  border-color: var(--pg-accent);
+  background-color: var(--pg-accent-soft);
+  color: #075c55;
+}
+html[data-portable-glass] :is(dialog, [role=dialog], [data-pos-waiting-drawer], [data-pos-service-picker]) {
+  background: var(--pg-solid) var(--pg-wallpaper) center / cover;
+  color: var(--pg-ink);
+  border: 1px solid #ffffffdb;
+  border-radius: 18px;
+  box-shadow: inset 0 1px #fff, 0 24px 80px #213c4938;
+  overscroll-behavior: contain;
+}
+html[data-portable-glass] dialog::backdrop { background: #193e4255; backdrop-filter: blur(6px); }
+html[data-portable-glass] :is(dialog, [role=dialog]) :is(header, footer) { border-color: var(--pg-line); }
+html[data-portable-glass] :is(dialog, [role=dialog]) :is(h1, h2, h3) { font-family: inherit; color: var(--pg-ink); }
+html[data-portable-glass] :is([role=listbox], [role=menu], [role=alertdialog]) { background: var(--pg-solid); border-color: var(--pg-line); color: var(--pg-ink); border-radius: 12px; }
+
+/* POS: existing data, actions, receipt calculations and responsive columns stay
+   intact. Service photos occupy a background layer, never a second grid row. */
+html[data-portable-glass] :is([data-pos-receipt-panel], [data-pos-amount-panel], [data-pos-staff-turn-board], [data-pos-service-workspace]) {
+  border: 1px solid #ffffffcf;
+  border-radius: 14px;
+  background: var(--pg-glass);
+  box-shadow: var(--pg-shadow);
+  backdrop-filter: blur(18px);
+}
+html[data-portable-glass] [data-pos-current-input] { border-radius: 12px; background: #ffffffbd; border-color: #fff; box-shadow: inset 0 1px #fff; }
+html[data-portable-glass] [data-pos-amount-panel] [class~="grid-cols-3"]>button {
+  color: var(--pg-ink);
+  background: linear-gradient(155deg, #fff, #ffffffb3);
+  border: 1px solid #ffffffd9;
+  box-shadow: var(--pg-shadow);
+  border-radius: 10px;
+}
+html[data-portable-glass] [data-pos-staff-grid]>button { border-radius: 12px; box-shadow: inset 0 1px #fff; }
+html[data-portable-glass] [data-pos-staff-grid]>button[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--pg-accent), inset 0 1px #fff; }
+html[data-portable-glass] [data-pos-service-tiles],
+html[data-portable-glass] [data-portable-pos-shell] [data-adaptive-pos] [data-pos-compact-catalog] [data-pos-service-tiles] {
+  grid-auto-rows: 62px;
+  gap: 7px;
+}
+html[data-portable-glass] [data-pos-service-tile],
+html[data-portable-glass] [data-adaptive-pos] [data-pos-service-tile]:has(img) {
+  position: relative;
+  isolation: isolate;
+  grid-row: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  min-height: 62px;
+  height: 62px;
+  padding: 6px 9px;
+  overflow: hidden;
+  border: 1px solid #ffffffd9;
+  border-radius: 10px;
+  background: linear-gradient(155deg, #fffffff0, #ffffffad);
+  box-shadow: inset 0 1px #fff, 0 3px 10px #2445490a;
+  color: var(--pg-ink);
+}
+html[data-portable-glass] [data-pos-service-tile]>img {
+  position: absolute;
+  inset: 0;
+  grid-row: auto;
+  width: 100%!important;
+  height: 100%!important;
+  object-fit: cover;
+  border-radius: inherit!important;
+  z-index: -2;
+}
+html[data-portable-glass] [data-pos-service-tile]:has(img)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(90deg, #fffffff5 8%, #ffffffdc 56%, #ffffff8c);
+}
+html[data-portable-glass] [data-pos-service-tile]>span,
+html[data-portable-glass] [data-portable-pos-shell] [data-pos-service-tile]>span,
+html[data-portable-glass] .pos-addon-grid [data-pos-service-tile]>span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  font-size: 13px;
+  line-height: 15px;
+}
+html[data-portable-glass] [data-pos-service-tile]>small { flex-shrink: 0; font-size: 11px; margin-top: 2px; }
+html[data-portable-glass] [data-pos-service-tile][aria-pressed=true] { outline: 2px solid var(--pg-accent); outline-offset: -2px; background: #e4f3ef; }
+html[data-portable-glass] :is([data-pos-custom-service], [data-pos-service-folder]) { border-radius: 10px; min-height: 62px; background: #ffffffa3; border-color: #9bbfba; color: #305b57; }
+html[data-portable-glass] .pos-catalog-categories button { border-radius: 9px; background: #ffffffbf; border-color: #ffffffcf; }
+html[data-portable-glass] .pos-catalog-categories button[aria-pressed=true] { background: var(--pg-accent); color: #fff; border-color: var(--pg-accent); }
+html[data-portable-glass] .pos-catalog-addons { background: #eaf4efbf; border-color: #bbd9d1; border-radius: 12px; }
+html[data-portable-glass] .pos-catalog-addons h3 { background: #eff7f3; }
+html[data-portable-glass] [data-pos-checkout-footer] { background: var(--pg-glass); border-color: var(--pg-line); }
+html[data-portable-glass] [data-pos-checkout-actions]>button:last-child { background: var(--pg-accent); color: #fff; border-color: var(--pg-accent); }
+html[data-portable-glass] .portable-kiosk-surface [data-pos-checkout-actions]>button:last-child,
+html[data-portable-glass] .portable-kiosk-surface [data-pos-checkout-actions]>button:last-child:hover { background: var(--pg-accent); border-color: var(--pg-accent); color: #fff; }
+html[data-portable-glass] .portable-pos-auto-scale { --kiosk-auto-scale: 1; }
+html[data-portable-glass] [data-pos-desk-root][data-pos-desk-surface=portable] {
+  grid-template-columns: minmax(210px,.9fr) minmax(0,1.8fr) minmax(210px,.85fr)!important;
+}
+
+/* Nested workspaces, tables, drawers, report closing and ticket details. */
+html[data-portable-glass] [data-portable-pos-page]:not([data-portable-pos-page=pos]) { background: transparent; padding: 16px; }
+html[data-portable-glass] [data-portable-pos-page] :is([class~="rounded-lg"], [class~="rounded-xl"], [class~="rounded-2xl"]):is([class~="border"], [class*="bg-white"]) {
+  border-color: #ffffffce;
+  border-radius: 14px;
+  box-shadow: var(--pg-shadow);
+}
+html[data-portable-glass] table { color: var(--pg-ink); }
+html[data-portable-glass] thead { background: #f5faf8e8; color: var(--pg-muted); }
+html[data-portable-glass] tbody tr { border-color: var(--pg-line); }
+html[data-portable-glass] tbody tr:hover { background: #edf7f3a6; }
+
+/* Settings are organized by scope rather than one long list. The legacy view
+   remains the only rendering on native iOS and phone layouts. */
+html[data-portable-glass] .portable-device-settings {
+  width: min(800px, calc(100dvw - 40px))!important;
+  max-width: 800px!important;
+  padding: 20px;
+  overflow: auto;
+}
+html[data-portable-glass] .portable-device-settings>header { margin-bottom: 18px; }
+html[data-portable-glass] .portable-settings-layout { display: grid; grid-template-columns: 166px minmax(0, 1fr); gap: 22px; }
+html[data-portable-glass] .portable-settings-nav { display: flex; flex-direction: column; gap: 6px; }
+html[data-portable-glass] .portable-settings-nav>button { min-height: 44px; padding: 10px 12px; border: 1px solid transparent; border-radius: 10px; text-align: left; background: transparent; color: var(--pg-muted); }
+html[data-portable-glass] .portable-settings-nav>button[aria-pressed=true] { color: #075c55; border-color: #fff; background: #ffffffcf; box-shadow: var(--pg-shadow); }
+html[data-portable-glass] .portable-settings-content { min-width: 0; min-height: 340px; }
+html[data-portable-glass] .device-setting-section { border-top: 0; margin-top: 0; padding-top: 0; }
+html[data-portable-glass] :is(.device-setting-section, .portable-appearance-settings)>h3 { color: var(--pg-ink); text-transform: none; font-size: 16px; letter-spacing: 0; margin: 0 0 12px; font-weight: 600; }
+html[data-portable-glass] .device-list-row { border-bottom: 1px solid #cbdcda80; gap: 12px; min-height: 52px; }
+html[data-portable-glass] .device-local-caption { color: var(--pg-muted); line-height: 1.6; font-size: 12px; margin-top: 12px; }
+html[data-portable-glass] .portable-wallpapers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+html[data-portable-glass] .portable-wallpapers button { min-width: 0; padding: 7px; display: grid; gap: 5px; text-align: left; border: 1px solid #ffffffd9; border-radius: 12px; background: #ffffffbd; color: var(--pg-ink); font-size: 12px; }
+html[data-portable-glass] .portable-wallpapers button[aria-pressed=true] { outline: 2px solid var(--pg-accent); outline-offset: -2px; }
+html[data-portable-glass] .portable-wallpapers button>span:first-child { display: block; min-height: 82px; border-radius: 8px; background-size: cover; background-position: center; }
+html[data-portable-glass] .portable-settings-content [hidden] { display: none!important; }
+
+/* All customer states share the same backdrop and tactile controls, including
+   profile/identity choices, service selection, benefits, gifts and receipt. */
+html[data-portable-glass=customer] .customer-idle-screen,
+html[data-portable-glass=customer] .customer-checkout {
+  background: transparent!important;
+  color: var(--pg-ink);
+  --checkout-ink: var(--pg-ink);
+  --checkout-muted: var(--pg-muted);
+  --checkout-line: var(--pg-line);
+  --checkout-paper: var(--pg-glass);
+  --checkout-zone: var(--pg-glass);
+  --checkout-teal: var(--pg-accent);
+}
+html[data-portable-glass=customer] :is([data-customer-display-receipt-background], [data-customer-display-checkin-background], .customer-checkout-backdrop) { opacity: 0; }
+html[data-portable-glass=customer] :is(.customer-idle-phone, [data-customer-display-interaction-panel], .customer-checkout-receipt, .customer-checkout-actions, [data-customer-display-summary], [data-customer-display-service-selection], [data-customer-display-checkin-confirmation]) {
+  background: var(--pg-glass);
+  border: 1px solid #ffffffdc;
+  border-radius: 20px;
+  box-shadow: var(--pg-shadow);
+  backdrop-filter: blur(20px);
+  color: var(--pg-ink);
+}
+html[data-portable-glass=customer] .customer-idle-phone [data-customer-display-interaction-panel] { background: transparent; box-shadow: none; border: 0; backdrop-filter: none; }
+html[data-portable-glass=customer] .customer-idle-hero { border: 1px solid #ffffffb0; border-radius: 18px; box-shadow: var(--pg-shadow); }
+html[data-portable-glass=customer] :is(.customer-checkout-header strong, .customer-idle-heading, .customer-idle-brand) { color: var(--pg-ink); }
+html[data-portable-glass=customer] :is(.customer-checkout-receipt-heading h1, .customer-checkout-tips h2) { font-family: inherit; font-weight: 500; letter-spacing: -.5px; }
+html[data-portable-glass=customer] :is([data-customer-display-keypad-panel], [data-customer-display-money-keypad])>button {
+  background: linear-gradient(155deg, #fff, #ffffffb8)!important;
+  color: var(--pg-ink)!important;
+  border: 1px solid #ffffffdb!important;
+  border-radius: 14px;
+  box-shadow: inset 0 1px #fff, 0 4px 14px #25494d0a!important;
+}
+html[data-portable-glass=customer] .customer-checkout-tip-options button { background: linear-gradient(155deg, #fff, #ffffffb8); border: 1px solid #ffffffdb; border-radius: 12px; box-shadow: var(--pg-shadow); }
+html[data-portable-glass=customer] .customer-checkout-tip-options button[aria-pressed=true] { background: var(--pg-accent-soft); border-color: var(--pg-accent); color: #075c55; box-shadow: inset 0 0 0 1px var(--pg-accent); }
+html[data-portable-glass=customer] .customer-idle-services :is(.customer-gift-card, .customer-entry-card) { background: var(--pg-glass); border-color: #ffffffd9; border-radius: 16px; box-shadow: var(--pg-shadow); }
+html[data-portable-glass=customer] .customer-glass-appearance { position: fixed; bottom: 10px; left: 10px; z-index: 40; }
+html[data-portable-glass=customer] .customer-glass-appearance>button { min-height: 40px; min-width: 40px; padding: 8px; border-radius: 12px; background: #ffffffed; border: 1px solid #fff; color: var(--pg-muted); box-shadow: var(--pg-shadow); }
+html[data-portable-glass=customer] .customer-glass-appearance-dialog { width: min(560px, calc(100dvw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 24px; margin: auto; }
+html[data-portable-glass=customer] :is([data-customer-display-service-select], [data-customer-display-checkin]) { background: var(--pg-glass); border: 1px solid #ffffffd9; border-radius: 18px; box-shadow: var(--pg-shadow); }
+html[data-portable-glass=customer] [data-customer-display-service-card] { min-height: 76px; gap: 3px; padding: 10px 12px; background: #ffffffe0; border: 1px solid #ffffffd9; border-radius: 12px; box-shadow: var(--pg-shadow); }
+html[data-portable-glass=customer] [data-customer-display-service-card]>span:first-child { font-size: 16px; line-height: 1.3; }
+html[data-portable-glass=customer] [data-customer-display-service-card][aria-pressed=true] { border-color: var(--pg-accent); box-shadow: inset 0 0 0 1px var(--pg-accent); }
+html[data-portable-glass=customer] :is([data-customer-display-checkin-shell], [data-customer-display-checkout-shell]) { background: transparent; }
+html[data-portable-glass=customer] :is([data-customer-display-checkin-background], [data-customer-display-receipt-background])+div[aria-hidden=true] { opacity: 0; }
+html[data-portable-glass=customer] :is(.customer-display-auto-scale>div:has([data-customer-display-checkin-shell]), .customer-display-auto-scale>div:has([data-customer-display-checkout-shell]), [data-customer-display-completed]) { background: transparent; }
+html[data-portable-glass=customer] [data-customer-display-completed]>img,
+html[data-portable-glass=customer] [data-customer-display-completed]>div[aria-hidden=true] { opacity: 0; }
+html[data-portable-glass] .gc-modal-layer { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+html[data-portable-glass] :is(.gc-modal, .gc-panel, .customer-gift-card) { background: var(--pg-solid); border-color: #ffffffd9; border-radius: 18px; color: var(--pg-ink); box-shadow: var(--pg-shadow); }
+html[data-portable-glass] .gc-modal>header { background: var(--pg-solid); }
+html[data-portable-glass] .gc button { background: #fffffff0; border-color: var(--pg-line); border-radius: 10px; color: var(--pg-ink); }
+html[data-portable-glass] .gc button.gc-primary { background: var(--pg-accent); border-color: var(--pg-accent); color: #fff; }
+html[data-portable-glass] .gc button:is([aria-pressed=true], [aria-selected=true]) { background: var(--pg-accent-soft); border-color: var(--pg-accent); color: #075c55; }
+html[data-portable-glass] .gc .gc-approved-dialog { background: var(--pg-solid); color: var(--pg-ink); border-color: #ffffffd9; box-shadow: inset 0 1px #fff, 0 24px 80px #213c4938; }
+html[data-portable-glass] .gc .gc-approved-tabs { background: #eaf3ef; border-color: var(--pg-line); }
+html[data-portable-glass] .gc .gc-approved-dialog :is(button[aria-pressed=true],button.gc-primary) { background: var(--pg-accent); color: #fff; border-color: var(--pg-accent); }
+
+@media (max-width: 1023px) {
+  html[data-portable-glass] .portable-settings-layout { grid-template-columns: 145px minmax(0, 1fr); gap: 16px; }
+  html[data-portable-glass] [data-portable-pos-page]:not([data-portable-pos-page=pos]) { padding: 12px; }
+}
+@media (min-width: 768px) and (max-width: 1000px) {
+  html[data-portable-glass] [data-pos-desk-root][data-pos-desk-surface=portable] {
+    grid-template-columns: minmax(0,1.3fr) minmax(280px,1fr)!important;
+    grid-template-rows: minmax(160px,.65fr) minmax(0,1.35fr);
+  }
+  html[data-portable-glass] [data-pos-receipt-panel] { grid-column: 2; grid-row: 1; padding: 10px; }
+  html[data-portable-glass] [data-pos-staff-turn-board] { grid-column: 1; grid-row: 1 / 3; }
+  html[data-portable-glass] [data-pos-amount-panel] { grid-column: 2; grid-row: 2; padding: 10px; }
+  html[data-portable-glass] [data-pos-current-input] { margin-bottom: 6px; padding: 7px 10px; }
+  html[data-portable-glass] [data-pos-current-input] p:last-child { min-height: 30px; font-size: 26px; }
+  html[data-portable-glass] [data-pos-amount-panel] [class~="grid-cols-3"] { gap: 5px; }
+  html[data-portable-glass] [data-pos-amount-panel] [class~="grid-cols-3"]>button { min-height: 42px; }
+  html[data-portable-glass] [data-pos-receipt-header] { padding-bottom: 6px; }
+  html[data-portable-glass] [data-pos-receipt-header] input { min-height: 40px; }
+}
+@media (min-width: 768px) and (max-width: 1100px) {
+  html[data-portable-glass] [data-portable-shell] header nav a { min-width: 60px; padding-inline: 5px; gap: 5px; font-size: 12px; }
+  html[data-portable-glass] [data-portable-shell] header nav a>span { overflow: visible; text-overflow: clip; }
+}
+@media (pointer: coarse) {
+  html[data-portable-glass] :is(.pos-catalog-categories button, .pos-catalog-icon, .device-list-row>button, .device-image-controls>button) { min-height: 44px; }
+  html[data-portable-glass] .pos-catalog-toolbar { min-height: 44px; }
+}
+@media (prefers-reduced-transparency: reduce) { html[data-portable-glass] { --pg-glass: #f8fbfa; } }
+@supports not (backdrop-filter: blur(1px)) { html[data-portable-glass] { --pg-glass: #f8fbfa; } }
+@media (prefers-reduced-motion: reduce) { html[data-portable-glass] :is(button, a, dialog) { transition: none!important; } }
+@media print {
+  html[data-portable-glass] body { background: white; }
+  html[data-portable-glass] :is(.customer-glass-appearance, .portable-settings-nav) { display: none; }
+}

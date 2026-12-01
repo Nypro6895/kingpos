@@ -979,6 +979,7 @@ export async function getCurrentSalonProfileManageData(
     supabase
       .from("services")
       .select(SERVICE_SELECT)
+      .is("deleted_at", null)
       .eq("salon_id", salon.id)
       .order("name", { ascending: true })
       .returns<Service[]>(),

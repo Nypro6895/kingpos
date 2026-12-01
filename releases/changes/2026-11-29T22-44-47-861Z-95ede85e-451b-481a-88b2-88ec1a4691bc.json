@@ -1,0 +1,19 @@
+{
+  "kind": "change",
+  "changeId": "verified-overlay-forms-20261129",
+  "status": "working",
+  "summary": "Revalidate and integrate queued UI-only blocked-control and keyboard viewport repairs against exact current hosted baseline; native build 106 already contains shared helper",
+  "channels": [
+    "web"
+  ],
+  "files": [],
+  "source": {
+    "baselineDeploymentId": "dpl_GDpdqkDZhAAFMtAU9539LsEJyr4R"
+  },
+  "dependencies": [],
+  "id": "95ede85e-451b-481a-88b2-88ec1a4691bc",
+  "recordedAt": "2026-11-29T22:44:47.861Z",
+  "worktree": "C:\\Reylumi-worktrees\\verified-layout-forms-20261129",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

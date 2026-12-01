@@ -1,6 +1,7 @@
 "use client";
 
-import { Activity, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Activity, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { OWNER_LOCATION_EVENT, useOwnerWorkspaceLocation } from "@/lib/use-owner-workspace-location";
 import { OwnerLiveBookingWorkspace } from "@/app/bookings/owner-live-booking-workspace";
 import { OwnerLiveTickets } from "@/app/pos-tickets/owner-live-tickets";
 import { OwnerLiveReports } from "@/app/reports/owner-live-reports";
@@ -71,11 +72,9 @@ export function OwnerLocalPanels({ scope, salonId, activeHref, navigate, attenda
   return <>{paths.map(href => href.split("?")[0]==="/pos/check-in"?<OwnerPanel key={href} href={href} active={href===active} scope={scope} salonId={salonId} navigate={navigate} attendanceAction={attendanceAction}/>:<Activity key={href} mode={href===active?"visible":"hidden"}><OwnerPanel href={href} active={href === active} scope={scope} salonId={salonId} navigate={navigate} attendanceAction={attendanceAction} /></Activity>)}</>;
 }
 
-const locationEvent = "reylumi:owner-location";
-function subscribeLocation(changed: () => void) { window.addEventListener("popstate", changed); window.addEventListener(locationEvent, changed); return () => { window.removeEventListener("popstate", changed); window.removeEventListener(locationEvent, changed); }; }
 /** Next wrapper; the standalone host passes its activeHref/navigate directly. */
 export function OwnerLocalPanelsOutlet({ scope, salonId, attendanceAction }: { scope: string; salonId: string; attendanceAction?: AttendanceAction }) {
-  const href = useSyncExternalStore(subscribeLocation, () => location.pathname + location.search, () => null);
+  const href = useOwnerWorkspaceLocation();
   if (!href) return null;
-  return <OwnerLocalPanels scope={scope} salonId={salonId} activeHref={href} attendanceAction={attendanceAction} navigate={target => { const path = ownerLocalHref(target); if (path) { window.history.pushState(null, "", path); window.dispatchEvent(new Event(locationEvent)); } }} />;
+  return <OwnerLocalPanels scope={scope} salonId={salonId} activeHref={href} attendanceAction={attendanceAction} navigate={target => { const path = ownerLocalHref(target); if (path) { window.history.pushState(null, "", path); window.dispatchEvent(new Event(OWNER_LOCATION_EVENT)); } }} />;
 }

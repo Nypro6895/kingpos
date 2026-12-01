@@ -26,12 +26,16 @@ export function OwnerLiveBookingWorkspace(props:ComponentProps<typeof BookingWor
  const [oversize,setOversize]=useState<{base:typeof initial.bookings;data:typeof initial}|null>(null);
  const retained=useExperienceResource({scope:scope??'unavailable',key:snapshotKey,initialData:initial,
    initialUpdatedAt:snapshotAt??mountedAt,...policy,enabled:false,fetcher:async()=>({data:initial})});
- const data=oversize?.base===initial.bookings?oversize.data:retained.data??initial;
+ const cachedData=oversize?.base===initial.bookings?oversize.data:retained.data??initial;
+ // Managed props already belong to the parent read key. An older, mislabeled
+ // secondary snapshot must not replace that day; valid same-day updates remain.
+ const retainedContextMatches=!managedRead||cachedData.filters.date===initial.filters.date;
+ const data=retainedContextMatches?cachedData:initial;
  const latest=useRef(data);
  useLayoutEffect(()=>{latest.current=data;},[data]);
  usePersistentReadView({scope,domain:'owner-bookings',params:params.toString(),data,
-   updatedAt:Math.max(snapshotAt??0,scope?experienceResourceCache.get({scope,key:snapshotKey})?.updatedAt??0:0),
-   validate:(value:unknown):value is typeof initial=>{const item=value as Partial<typeof initial>|null;return Boolean(item&&Array.isArray(item.bookings)&&Array.isArray(item.requests)&&item.options&&item.filters&&typeof item.timezone==='string'&&typeof item.canManageBookings==='boolean');},
+   updatedAt:Math.max(snapshotAt??0,retainedContextMatches&&scope?experienceResourceCache.get({scope,key:snapshotKey})?.updatedAt??0:0),
+   validate:(value:unknown):value is typeof initial=>{const item=value as Partial<typeof initial>|null;return Boolean(item&&Array.isArray(item.bookings)&&Array.isArray(item.requests)&&item.options&&item.filters&&(!managedRead||item.filters.date===initial.filters.date)&&typeof item.timezone==='string'&&typeof item.canManageBookings==='boolean');},
    onRestore:(value,updatedAt)=>{if(!scope)return;if(experienceResourceCache.seed({scope,key:snapshotKey},value,policy,updatedAt))setOversize(null);else setOversize({base:initial.bookings,data:value});},
  });
  useEffect(()=>{generation.current+=1;},[initial.bookings,scope,snapshotKey]);

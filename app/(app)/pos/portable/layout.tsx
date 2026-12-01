@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PortableGlassTheme } from "@/components/portable-glass-theme";
 import { SalonIdentityContext } from "@/components/salon-member-badge";
 import { PortableOfflineShell } from "@/app/pos/portable/portable-offline-shell";
 import { PortableNativeStorageBoundary } from "@/app/pos/portable/portable-native-storage-boundary";
@@ -24,6 +25,7 @@ import { PORTABLE_POS_CAPABILITIES } from "@/lib/pos-portable-capabilities";
 import { PORTABLE_POS_ROUTE_LINKS } from "@/lib/pos-portable-routes";
 import { WorkspaceLanguageProvider, WorkspaceText } from "@/components/workspace-language";
 import { marketServiceClient } from "@/lib/market-payments";
+import { membershipPluginActive, reylumiMembershipRuntime } from "@/lib/reylumi-membership-runtime";
 
 // Available in the initial server HTML, including login and every Portable tab.
 export const metadata: Metadata = {
@@ -61,7 +63,7 @@ async function PortableLoginScreen() {
   const rememberedAccessId = await getRememberedPortablePosAccessId();
 
   return (
-    <main className="grid h-dvh place-items-center overflow-hidden bg-zinc-100 px-4 py-8 text-zinc-950">
+    <main data-portable-login-page className="grid h-dvh place-items-center overflow-hidden bg-zinc-100 px-4 py-8 text-zinc-950">
       <div className="grid w-full justify-items-center gap-6">
         <ReylumiLogo />
         <PortableEntry rememberedAccessId={rememberedAccessId} />
@@ -86,14 +88,15 @@ export default async function PortablePosLayout({
   const preparedAt = Date.now();
 
   if (!session) {
-    return <PortableLoginScreen />;
+    return <><PortableGlassTheme /><PortableLoginScreen /></>;
   }
   // Portable uses its own authenticated device session, rather than owner cookies.
   const language = await Promise.resolve().then(async () => {
     const { data } = await marketServiceClient().from("vietnamese_plugin_subscriptions").select("installed,portable_enabled,trial_ends_at,paid_until").eq("salon_id", session.salon_id).maybeSingle();
     return data;
   }).catch(() => null);
-  const languageExpiry = language ? [language.trial_ends_at, language.paid_until].filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0] : null;
+  const membership = await reylumiMembershipRuntime(session.salon_id);
+  const languageExpiry = language ? [language.trial_ends_at, language.paid_until, membershipPluginActive(membership, "vietnamese-language") ? membership.ends_at : null].filter(Boolean).sort((a, b) => Date.parse(b) - Date.parse(a))[0] : null;
   const vietnamese = Boolean(language?.installed && language.portable_enabled && languageExpiry && Date.parse(languageExpiry) > preparedAt);
 
   const workspaceLinks = PORTABLE_POS_ROUTE_LINKS.filter((link) => {
@@ -136,7 +139,7 @@ export default async function PortablePosLayout({
 
 
   return (
-    <main
+    <><PortableGlassTheme /><main
       className="portable-kiosk-surface relative flex h-dvh w-dvw flex-col overflow-hidden bg-zinc-100 text-zinc-950"
       data-portable-pos-shell
       data-portable-shell
@@ -159,6 +162,6 @@ export default async function PortablePosLayout({
         <PortableShellRefresh deploymentId={process.env.VERCEL_DEPLOYMENT_ID} />
         <PortableTouchKeyboard />
       </PortableWorkspaceStateProvider></WorkspaceLanguageProvider></SalonIdentityContext></PortableNativeStorageBoundary>
-    </main>
+    </main></>
   );
 }
