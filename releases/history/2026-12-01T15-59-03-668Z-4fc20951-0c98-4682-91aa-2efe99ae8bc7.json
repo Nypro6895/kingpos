@@ -1,0 +1,43 @@
+{
+  "kind": "release",
+  "summary": "Publish Portable Device Settings and safe window recovery, staged registration/Customer pairing and offline authority. Web promoted; Windows 0.7.9 feed verified. iOS build remains separately tracked.",
+  "changes": [
+    "71e2608d-2881-4819-87ab-b822bf105ebd",
+    "426109e0-5397-43c5-ac15-13aa6278d26b",
+    "f7952bf7-550a-4fb0-98bb-7ecd7f718647",
+    "2264b533-490a-4995-bf88-ca5fd3dc6485"
+  ],
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_9DNzj4FipipsMJTCywpiz8dpnhV8",
+      "baselineDeploymentId": "dpl_3hFGcGso1kruerR2pW7NU1qvKAom",
+      "sourceSha256": "9c6bfcc52cc46aa2398cce4f8f2aab7131d0fd7c2771e05d0c9380697ba819ad",
+      "overlaySha256": "b355c086e7ff61ee31d46b08c234b8935418f92236dbff2947c45dfd544590f0",
+      "evidence": "artifacts/portable-devices-release/live-postflight.json",
+      "commit": "a907c5a7eb09e89f07cd5f328ce81cc62f168ab8"
+    }
+  },
+  "database": {
+    "migration": "20261130190000",
+    "mode": "prepare",
+    "verified": true,
+    "evidence": "artifacts/portable-devices-release/db-postflight.json"
+  },
+  "windows": {
+    "version": "0.7.9",
+    "source": "f26a3e0361fd51113545c1794f0e169a3e57032e",
+    "published": true,
+    "feedVerified": true
+  },
+  "native": {
+    "source": "2196dcef409d5c82f9d55daf91a6d747c80c7efa",
+    "workflowRun": 46684256177,
+    "publicationNotYetClaimed": true
+  },
+  "physicalDeviceAcceptance": false,
+  "id": "4fc20951-0c98-4682-91aa-2efe99ae8bc7",
+  "recordedAt": "2026-12-01T15:59:03.668Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-devices-release-20261201"
+}

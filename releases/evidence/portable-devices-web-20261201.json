@@ -1,0 +1,87 @@
+{
+  "verifiedAt": "2026-12-01T16:00:24.588Z",
+  "deploymentId": "dpl_9DNzj4FipipsMJTCywpiz8dpnhV8",
+  "baseline": "dpl_3hFGcGso1kruerR2pW7NU1qvKAom",
+  "runtimeCommit": "a907c5a7eb09e89f07cd5f328ce81cc62f168ab8",
+  "uploadedSource": {
+    "readOnly": true,
+    "candidate": "dpl_9DNzj4FipipsMJTCywpiz8dpnhV8",
+    "commit": "a907c5a7eb09e89f07cd5f328ce81cc62f168ab8",
+    "verifiedAt": "2026-12-01T15:56:48.920116+00:00",
+    "files": 4516,
+    "allUploadedFilePathsSizesAndSha256Matched": true,
+    "aggregateSha256": "9c6bfcc52cc46aa2398cce4f8f2aab7131d0fd7c2771e05d0c9380697ba819ad",
+    "archiveSha256": "f54b27141158ac1a978097a1ca9fda6d5831dea7653c206b4ce8e9a059928267",
+    "expectedMap": "expected-upload-map.json",
+    "actualMap": "actual-source-map.json",
+    "directoriesWithoutUploadedFiles": [
+      "desktop",
+      "tests"
+    ],
+    "noExtractionPerformed": true,
+    "promoted": false
+  },
+  "postflight": {
+    "checkedAt": "2026-12-01T15:58:49.317Z",
+    "rows": [
+      {
+        "path": "/pos/portable",
+        "status": 200,
+        "finalUrl": "https://reylumi.com/pos/portable"
+      },
+      {
+        "path": "/pos/settings",
+        "status": 200,
+        "finalUrl": "https://reylumi.com/pos/settings",
+        "authRedirect": true
+      },
+      {
+        "path": "/pos/customer-display",
+        "status": 200,
+        "finalUrl": "https://reylumi.com/pos/customer-display"
+      },
+      {
+        "path": "/api/pos/windows-update/latest.yml",
+        "status": 200,
+        "finalUrl": "https://reylumi.com/api/pos/windows-update/latest.yml"
+      }
+    ],
+    "devicePreparation": {
+      "status": 200,
+      "secureHttpOnlyIdentityCookies": 2,
+      "existingMiddlewareCookieAlsoPresent": true,
+      "stableOnRetry": true,
+      "crossOriginStatus": 403,
+      "credentialValuesRecorded": false
+    },
+    "realUserLogin": false,
+    "productionTransactionsCreated": false
+  },
+  "database": [
+    {
+      "admission_ready": true,
+      "ledger_count": 1,
+      "mode": "prepare",
+      "owner_ready": true
+    }
+  ],
+  "tests": {
+    "application": 55,
+    "windows": 19,
+    "passed": 74
+  },
+  "artifactHashes": {
+    "candidate-r2-verified/source-verification.json": "b3e18f05f9f368f401af62103fd8fe47423a62c59e80dfc1de5833cbe9112d98",
+    "candidate-r2-verified/unauthenticated-smoke.json": "692bc2d3df93c26bb99f28aa9d40dafe365e2e0233d4305ca9ba92be4ae4dc63",
+    "live-alias.json": "36b276d527c6d30514964ade25c29b77cee90f03ebc760bcbde70b0f3e8f4b31",
+    "live-postflight.json": "3173f72098f6202475d1e496bb09d728577918e439a065d9409d9bc62f20a06d",
+    "db-apply-attempt.json": "f24b30d73f28a30e5161e48e19bfa353a8c256575f35394961a604dcae8a0410",
+    "db-postflight.json": "1a521dca31b883ad017caddc3ef54a0a197a518e587b95337d1cf72620b56aae",
+    "integrated-tests-final.log": "dd73db96e996c3e1938730f629835526e5cb947e16dab210857fcc701a7699a0",
+    "desktop-tests.log": "b3efca0ab9c738d1b9de9f44f8f75c0d2cf6f094d94ee961fee51afeac55a363",
+    "build.log": "4ce6530552074a9bb5613db9e99dc4df17a65d22f26b3ca5f9eb019f4a285eaa"
+  },
+  "nativePublicationClaimed": false,
+  "physicalAcceptance": false,
+  "policyMode": "prepare"
+}
