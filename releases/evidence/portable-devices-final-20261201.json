@@ -1,0 +1,71 @@
+{
+  "verifiedAt": "2026-12-01T16:31:26.363Z",
+  "web": {
+    "deploymentId": "dpl_2Hk8RyBRujsiEUbwXMwAk3XgAMry",
+    "source": "440635938cb8eea3d2227bd110f140e05251e724",
+    "verified": true
+  },
+  "windows": {
+    "version": "0.7.9",
+    "source": "f26a3e0361fd51113545c1794f0e169a3e57032e",
+    "published": true,
+    "liveFeedVerified": true
+  },
+  "ios": {
+    "version": "1.0.1",
+    "build": "111",
+    "commit": "ce87b87f8e355f9459799eeaf5cb75cd3403d880",
+    "tests": 283,
+    "failures": 0,
+    "upload": "accepted",
+    "availability": {
+      "verifiedAt": "2026-12-01T16:30:29.276Z",
+      "runId": 46691795734,
+      "commit": "ce87b87f8e355f9459799eeaf5cb75cd3403d880",
+      "version": "1.0.1",
+      "build": "111",
+      "processingState": "VALID",
+      "internalBuildState": "IN_BETA_TESTING",
+      "baselineBuild": "110",
+      "availableToExistingInternalGroup": true,
+      "groups": [
+        {
+          "id": "afe80011-9371-4a4c-afda-025b624f3275",
+          "name": "Reylumi Internal",
+          "isInternalGroup": true,
+          "hasAccessToAllBuilds": true,
+          "hadBaseline": true,
+          "preexistingAutomaticGroup": true,
+          "hasNewBuild": true,
+          "existingDistributionGroup": true,
+          "associationConfirmed": true
+        },
+        {
+          "id": "d94e3e47-4837-485a-abbd-3681b6dfe3bc",
+          "name": "Reylumi support",
+          "isInternalGroup": true,
+          "hasAccessToAllBuilds": true,
+          "hadBaseline": true,
+          "preexistingAutomaticGroup": true,
+          "hasNewBuild": true,
+          "existingDistributionGroup": true,
+          "associationConfirmed": true
+        }
+      ],
+      "digest": "sha256:a78bea73ba73cce8e1065d8f5109e67b498cf7aa5817e0ca06101099e98e3c25",
+      "operation": "GET requests only; no groups/testers/invitations/notifications/metadata changes"
+    }
+  },
+  "database": {
+    "migration": "20261130190000",
+    "mode": "prepare",
+    "globalEnforcementActivated": false
+  },
+  "localTests": {
+    "application": 57,
+    "desktop": 19
+  },
+  "physicalDeviceAcceptance": false,
+  "appStorePublication": false,
+  "sourcePreservedPOSBusiness": true
+}
