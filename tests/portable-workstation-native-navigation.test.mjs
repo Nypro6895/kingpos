@@ -31,35 +31,24 @@ async function withDevices(work, current = false) {
     const errors = []; page.on("pageerror", error => errors.push(error.message));
     await page.goto(`http://127.0.0.1:${server.address().port}/pos/portable`);
     await page.getByRole("button", { name: "Devices for this counter", exact: true }).click();
-    await page.getByRole("button", { name: "Create counter", exact: true }).waitFor();
+    await page.getByRole("heading", { name: "Devices for this counter", exact: true }).waitFor();
     await work(page);
     assert.deepEqual(errors, []);
   } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }
 }
 
-test("native enrollment checks the current cart then opens fresh staff source rather than only refreshing retained context", { timeout: 30000 }, async () => {
-  await withDevices(async page => {
-    await page.getByLabel("Counter name").fill("Counter 1");
-    await page.getByRole("button", { name: "Create counter", exact: true }).click();
-    await page.waitForFunction(() => window.fixture.trace.some(item => item.kind === "openOnline"));
-    const trace = await page.evaluate(() => window.fixture.trace);
-    assert.deepEqual(trace.filter(item => item.kind !== "request" || item.input), [{ kind: "guard" }, { kind: "request", input: { action: "create", label: "Counter 1" }, role: undefined }, { kind: "changed" }, { kind: "openOnline", path: "/pos/portable" }]);
-    assert.equal(await page.getByLabel("Ticket", { exact: true }).inputValue(), "Unsubmitted draft");
-    assert.equal(trace.some(item => item.kind === "router-refresh"), false);
-  });
+test("device management never creates or transfers a counter from a staff session", {timeout:30000}, async()=>{
+ await withDevices(async page=>{
+  await page.getByText("Sign in again to finish registering this device.",{exact:false}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'Create counter',exact:true}).count(),0);
+  assert.equal(await page.getByRole('button',{name:'Use this counter',exact:true}).count(),0);
+  const trace=await page.evaluate(()=>window.fixture.trace);
+  assert.equal(trace.some(item=>item.input||item.kind==='openOnline'||item.kind==='router-refresh'),false);
+  assert.equal(await page.getByLabel('Ticket',{exact:true}).inputValue(),'Unsubmitted draft');
+ });
 });
-test("pending draft blocks native enrollment before server mutation or navigation", { timeout: 30000 }, async () => {
-  await withDevices(async page => {
-    await page.evaluate(() => { window.fixture.blocked = true; });
-    await page.getByLabel("Counter name").fill("Counter 1");
-    await page.getByRole("button", { name: "Create counter", exact: true }).click();
-    await page.getByRole("alert").waitFor();
-    const trace = await page.evaluate(() => window.fixture.trace);
-    assert.equal(trace.some(item => item.input || item.kind === "openOnline"), false);
-    assert.equal(await page.getByLabel("Ticket", { exact: true }).inputValue(), "Unsubmitted draft");
-  });
-});
-test("rotating a pairing code rejoins its new generation and retains the current ticket", { timeout: 30000 }, async () => {
+
+test("creating a pairing code retains the current ticket without navigating the employee POS", { timeout: 30000 }, async () => {
   await withDevices(async page => {
     await page.getByRole("button", { name: "Connect customer screen", exact: true }).click();
     await page.getByText("12345678", { exact: true }).waitFor();

@@ -1,4 +1,5 @@
 import { withExperiencePage } from "@/components/experience-page";
+import { OwnerDeviceConnections } from "@/app/pos/settings/owner-device-connections";
 import { getWorkspaceTranslation } from "@/lib/workspace-language-server";
 import { WorkspaceText, WorkspaceElement } from "@/components/workspace-language";
 import { OwnerPosTabs } from "@/app/pos/owner-pos-tabs";
@@ -311,7 +312,7 @@ function PortableAccessSection({
           required
           type="password"
         />
-        <Field autoComplete="off" label="Device / position" name="label" />
+        <Field autoComplete="off" label="Device / position" name="label" required />
         <SettingsSubmitButton
           className="min-h-11 rounded-md bg-zinc-950 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-zinc-300"
           disabled={!canCreateAccess}
@@ -349,6 +350,7 @@ function PortableAccessSection({
                   className="grid gap-3 rounded-md border border-zinc-200 p-3 lg:grid-cols-[minmax(0,1fr)_minmax(220px,auto)_auto] lg:items-center"
                   key={key.id}
                 >
+                  <OwnerDeviceConnections keyId={key.id} />
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="truncate text-sm font-semibold text-zinc-950">

@@ -1,0 +1,25 @@
+{
+  "kind": "change",
+  "changeId": "portable-device-connections-20261130",
+  "status": "working",
+  "summary": "Bind each Portable POS ID to one enrolled device; owner revocation, window handoff and multiple revocable customer screens with one controller. Preserve POS business logic.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [],
+  "source": {
+    "commit": "9ec1107"
+  },
+  "validation": [
+    {
+      "name": "Implementation and isolated QA",
+      "result": "pending"
+    }
+  ],
+  "id": "6df13bcf-b1bc-400e-a945-f673499049b9",
+  "recordedAt": "2026-12-01T02:07:05.278Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-device-connections-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

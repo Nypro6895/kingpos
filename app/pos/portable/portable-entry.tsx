@@ -27,6 +27,7 @@ export function PortableEntry({ rememberedAccessId = "", initialRole = "staff" }
   const role = choice ?? (initialRole === "customer" ? initialRole : storedRole ?? initialRole);
   const desktop = useSyncExternalStore(subscribe, desktopSnapshot, () => true);
   const [code, setCode] = useState("");
+  const [label, setLabel] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -47,7 +48,7 @@ export function PortableEntry({ rememberedAccessId = "", initialRole = "staff" }
     event.preventDefault(); if (busy) return;
     setBusy(true); setError("");
     try {
-      const result = await workstationRequest<PortableWorkstationSession>({ action: "pair", code: code.replace(/\s/g, "") });
+      const result = await workstationRequest<PortableWorkstationSession>({ action: "pair", code: code.replace(/\s/g, ""), label: label.trim() });
       if (result.role !== "customer" || !result.current) throw new Error("The display could not be connected. Try a new code.");
       try { localStorage.setItem(ROLE_KEY, "customer"); } catch { /* Cookie stores enrollment. */ }
       const host = getAppLocalHost();
@@ -63,6 +64,7 @@ export function PortableEntry({ rememberedAccessId = "", initialRole = "staff" }
     </div>}
     {desktop || role === "staff" ? <PortablePosLoginForm rememberedAccessId={rememberedAccessId} /> : <>
       <form className={styles.pairForm} onSubmit={pair}>
+        <label><WorkspaceText text="Device name" /><input required maxLength={64} value={label} onChange={event => setLabel(event.target.value)} /></label>
         <h1><WorkspaceText text="Connect customer screen" /></h1>
         <p><WorkspaceText text="On the employee POS, open Devices for this counter and create a connection code. Enter it here once." /></p>
         <label><WorkspaceText text="Connection code" /><input name="pairing_code" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9 ]{6,12}" maxLength={12} required value={code} onChange={event => setCode(event.target.value.replace(/[^0-9 ]/g, ""))} /></label>
