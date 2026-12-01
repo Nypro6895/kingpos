@@ -1,0 +1,34 @@
+{
+  "kind": "release",
+  "summary": "Completed older ready POS navigation/layout integration on latest live source: preserved verified retained date/router behavior and staff controls, restored missing More subpage title/back link. Exact4439 uploaded files and final live routes verified.",
+  "changes": [
+    "54750e1f-a5bf-4d8b-8620-6ef310dc5f60"
+  ],
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_GqDdycUcu1D5m3iGserocXb7e8fS",
+      "baselineDeploymentId": "dpl_CyKpHX4Sb5sc8Zk12GPtBwivD9U4",
+      "sourceSha256": "827e36695c4af3acbfcef719beb665cc912230519ba67138f2ca83f0cd020c6c",
+      "overlaySha256": "ad68873831fb87567ecbf610bd2a5de785fd26465f7dcdfd775282dbbc140eb6",
+      "commit": "6b3bf3c",
+      "evidence": [
+        "artifacts/reviewed-all-20261130/posnav-r3/source-verification.json",
+        "artifacts/reviewed-all-20261130/posnav-r3/live-verification.json",
+        "artifacts/reviewed-all-20261130/posnav-build.log",
+        "artifacts/reviewed-all-20261130/pos-navigation-current.log",
+        "artifacts/reviewed-all-20261130/staff-chromium.log",
+        "artifacts/reviewed-all-20261130/staff-webkit.log"
+      ]
+    }
+  },
+  "remaining": {
+    "historicalGatesNotPublished": true,
+    "physicalDeviceAcceptance": false
+  },
+  "verifiedAt": "2026-12-01T01:27:55.325Z",
+  "id": "64d78a6c-97c2-4ef2-a447-c35ba9eb6cc2",
+  "recordedAt": "2026-12-01T01:29:02.022Z",
+  "worktree": "C:\\Reylumi-worktrees\\reviewed-all-release-20261130"
+}

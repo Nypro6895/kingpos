@@ -1,0 +1,66 @@
+{
+  "kind": "change",
+  "changeId": "pos-navigation-layout-20261129",
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Completed current-live reconciliation of retained POS query navigation, staff settings responsive controls and More subpage title/back-link. Preserve newer frame admission behavior; restore only the missing More heading subset.",
+  "files": [
+    "lib/use-owner-workspace-location.ts",
+    "app/pos/owner-workspace-frame.tsx",
+    "app/pos/owner-local-panels.tsx",
+    "app/globals.css",
+    "app/bookings/booking-workspace-client.tsx",
+    "app/bookings/booking-workspace.css",
+    "app/staff/appointments/staff-appointments.css",
+    "app/(app)/more/[section]/page.tsx",
+    "tests/owner-pos-query-navigation-ui.test.mjs",
+    "scripts/audit-staff-booking.mjs",
+    "docs/pos-navigation-layout-20261129.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\reviewed-all-release-20261130\\artifacts\\reviewed-all-20261130\\posnav-r3\\selected-source",
+    "commit": "6b3bf3c",
+    "baselineDeploymentId": "dpl_CyKpHX4Sb5sc8Zk12GPtBwivD9U4",
+    "integratedFromEvent": "1cbdd51f-f960-42c3-abbd-c4d6d50982a6"
+  },
+  "supersedesEvents": [
+    "1cbdd51f-f960-42c3-abbd-c4d6d50982a6"
+  ],
+  "validation": [
+    {
+      "name": "Current retained POS frame/History/query behavior in Chromium and WebKit",
+      "result": "passed",
+      "evidence": "artifacts/reviewed-all-20261130/pos-navigation-current.log"
+    },
+    {
+      "name": "Actual staff settings edit/validation/save/close at320/390/820/1440 in Chromium and WebKit",
+      "result": "passed",
+      "evidence": "artifacts/reviewed-all-20261130/staff-chromium.log; artifacts/reviewed-all-20261130/staff-webkit.log"
+    },
+    {
+      "name": "Full production build, TypeScript and offline assets",
+      "result": "passed",
+      "evidence": "artifacts/reviewed-all-20261130/posnav-build.log"
+    }
+  ],
+  "dependencies": [],
+  "id": "54750e1f-a5bf-4d8b-8620-6ef310dc5f60",
+  "recordedAt": "2026-12-01T01:25:04.351Z",
+  "worktree": "C:\\Reylumi-worktrees\\reviewed-all-release-20261130",
+  "deletedFiles": [],
+  "fileHashes": {
+    "lib/use-owner-workspace-location.ts": "1c8cea5772a811352473707e2ba8c7b95fd159670ad5cc2bec6d6fba0237816c",
+    "app/pos/owner-workspace-frame.tsx": "361d842c5bb77b0b2dc9d484e83fddf19fd88d49003b0614e674769c7bf21040",
+    "app/pos/owner-local-panels.tsx": "d1e2cec9339e1841f4d6b4d6c6650bf56345b56d54a45f9d1fcf9826c36b2de0",
+    "app/globals.css": "00035a4c04a02d7b60eb0cc0d0f754ac5d8bf1fe6d689e4f8cde4faa93697cd0",
+    "app/bookings/booking-workspace-client.tsx": "c7efc5f746d7edea21f54a6014ff72c1962c7da9ec935462d7f0008770d45323",
+    "app/bookings/booking-workspace.css": "e72db26cb9989aeec5e8ebd40dea5c4c9fd4267aa5157237e7bdd5d0541e3899",
+    "app/staff/appointments/staff-appointments.css": "ccdf0b6e90dbf0f35d6447558687a0395a5376437a6bd97ca19c0d154e49e329",
+    "app/(app)/more/[section]/page.tsx": "2023629edb7cac1d04ffdbf68f3d399218b18e7ca281bdce7ea80528019c9761",
+    "tests/owner-pos-query-navigation-ui.test.mjs": "f4c3df6ae1825d7529877f0bd264e200dc234d9d6986185b7555841d41f9bde2",
+    "scripts/audit-staff-booking.mjs": "55463d858c60ad54e993909a332e580abc0829c34848d1b8de45d759599ed01f",
+    "docs/pos-navigation-layout-20261129.md": "ccc5f85c966d6dde074eda1d1b6d972210d4c36ff70ca54eb4f505466bae100d"
+  }
+}
