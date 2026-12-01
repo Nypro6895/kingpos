@@ -1,0 +1,47 @@
+{
+  "kind": "change",
+  "changeId": "booking-empty-selection-client-web-20261201",
+  "status": "needs-integration",
+  "channels": [
+    "web"
+  ],
+  "summary": "Complete generic public booking entry in the actual client: no implicit first service, while explicit service(s), inspiration, selected staff and ordinary/auth drafts are preserved.",
+  "files": [
+    "app/book/[salonId]/public-booking-client.tsx",
+    "tests/public-booking-initial-selection-ui.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\booking-empty-client-20261201\\frozen",
+    "baselineCommit": "05be6e2d973b166028992c74afd4ea37ff4ad085"
+  },
+  "dependencies": [
+    "booking-empty-selection-20261130"
+  ],
+  "validation": [
+    {
+      "name": "Actual client Chromium/WebKit phone matrix: 14 scenarios, seven per engine",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\booking-empty-client-20261201\\browser-results.json"
+    },
+    {
+      "name": "Focused booking entry, scheduling, phone-choice suite: 17 tests",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\booking-empty-client-20261201\\focused-tests.log"
+    },
+    {
+      "name": "TypeScript noEmit and changed-module lint: zero errors; six exact baseline warnings retained",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\booking-empty-client-20261201\\validation-summary.json"
+    },
+    {
+      "name": "Assembled candidate/live verification",
+      "result": "pending"
+    }
+  ],
+  "notes": "The same 14 browser scenarios run against both channel sources; counts are not additive. Existing saved selections intentionally restore, including previous-session defaults. No real booking, provider, SMS or payment writes. Browser WebKit does not establish physical-device acceptance. This scoped completion is not a release-ready or publication claim; coordinator will freeze and validate the final assembled source.",
+  "id": "0204fc60-4df9-47cb-8d6f-ccac562498e5",
+  "recordedAt": "2026-12-01T09:11:48.408Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-combined-live-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

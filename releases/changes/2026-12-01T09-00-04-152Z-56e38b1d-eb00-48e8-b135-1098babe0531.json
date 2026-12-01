@@ -1,0 +1,32 @@
+{
+  "kind": "change",
+  "changeId": "booking-empty-selection-client-web-20261201",
+  "status": "working",
+  "channels": [
+    "web"
+  ],
+  "summary": "Complete generic empty booking entry in the real client by removing only implicit first-service selection; preserve explicit service(s), staff, inspiration and stored/auth handoff drafts.",
+  "files": [
+    "app/book/[salonId]/public-booking-client.tsx",
+    "tests/public-booking-initial-selection-ui.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\search-combined-live-20261130",
+    "baselineCommit": "05be6e2d973b166028992c74afd4ea37ff4ad085"
+  },
+  "dependencies": [
+    "booking-empty-selection-20261130"
+  ],
+  "validation": [
+    {
+      "name": "Actual Chromium/WebKit client selection/Next/modal/draft/auth regressions, existing entry/planner/phone flows and source checks",
+      "result": "pending"
+    }
+  ],
+  "notes": "Routine completion authorized by coordinator after actual published candidate showed the client still auto-selected the first catalog service. No backend/customer/provider calls; old source/journal records remain immutable. No commit before coordinator review.",
+  "id": "56e38b1d-eb00-48e8-b135-1098babe0531",
+  "recordedAt": "2026-12-01T09:00:04.152Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-combined-live-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

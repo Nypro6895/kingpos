@@ -1,0 +1,34 @@
+{
+  "kind": "release",
+  "summary": "E9 source promoted once and live search verified; actual public Booking smoke found a residual client first-service fallback, so this intermediate web publication is partial pending a corrected candidate. No native workflow/upload occurred.",
+  "changes": [
+    "3db80206-7f4a-4669-bca5-d07a9c6079c9"
+  ],
+  "targets": {
+    "web": {
+      "status": "partial",
+      "verified": false,
+      "deploymentId": "dpl_E9fqdajK5uWDfj5r3b2dgUx6tvuY",
+      "baselineDeploymentId": "dpl_GqDdycUcu1D5m3iGserocXb7e8fS",
+      "sourceSha256": "ebf04526c936aa8813dbb0ac58a9f3db1f8706462ad022d550a3dfff77f9febd",
+      "overlaySha256": "04ed6c44c804cab505b6d24bfbe557b3a92f5cc17c0ed5e7de0a63fc383a9c8f",
+      "evidence": "artifacts/all-release-20261201-0726/live-browser/receipt.json"
+    }
+  },
+  "checks": {
+    "search": "Live7cases passed; cursor unique/WI, Anywhere national; candidate10metadata passed",
+    "booking": "Generic link server initialSelection null/[] but actual client still checks first service; existing baseline client fallback requires completion"
+  },
+  "native": {
+    "status": "not-dispatched",
+    "commit": "bf1fb71ea550b249e3bd42f711892d44ee0376a4"
+  },
+  "physicalAcceptance": "Unestablished",
+  "rollback": {
+    "deploymentId": "dpl_GqDdycUcu1D5m3iGserocXb7e8fS",
+    "migrations": "Additive/backward compatible; do not blindly rerun/down-migrate production"
+  },
+  "id": "274b6b4b-2e5d-4acd-9fd3-d5919703dbce",
+  "recordedAt": "2026-12-01T08:57:54.004Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-combined-live-20261130"
+}

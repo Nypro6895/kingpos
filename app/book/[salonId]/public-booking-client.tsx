@@ -698,14 +698,11 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
     () => groupServiceCatalog(data.services.filter((service) => !service.isAddOnOnly)).flatMap(group => group.services),
     [data.services],
   );
-  const hasInitialInspiration = Boolean(data.initialSelection.inspiration);
   const initialServiceId =
     data.initialSelection.serviceId &&
     mainServices.some((service) => service.id === data.initialSelection.serviceId)
       ? data.initialSelection.serviceId
-      : hasInitialInspiration || data.initialSelection.staffId
-        ? ""
-      : (mainServices[0]?.id ?? "");
+      : "";
   const initialServiceIds = useMemo(() =>
     data.initialSelection.serviceIds.length > 0
       ? data.initialSelection.serviceIds.filter((serviceId) =>
