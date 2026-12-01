@@ -1,0 +1,97 @@
+{
+  "kind": "change",
+  "changeId": "all-release-booking-phone-ios-20261201",
+  "status": "needs-integration",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Integrated14 reviewed non-Android phone booking files onto the current release; local checks and source preservation passed, final native workflow/physical acceptance recorded separately.",
+  "files": [
+    "app/(app)/book/[salonId]/page.tsx",
+    "app/book/[salonId]/booking-app-choice.module.css",
+    "app/book/[salonId]/booking-app-choice.tsx",
+    "docs/booking-phone-links-20261201.md",
+    "ios/Reylumi/Info.plist",
+    "ios/Reylumi/NavigationPolicy.swift",
+    "ios/Reylumi/ReylumiApp.swift",
+    "ios/Reylumi/ReylumiLocalAppViewController.swift",
+    "ios/Reylumi/ReylumiViewController.swift",
+    "ios/ReylumiTests/LocalHostedReturnTests.swift",
+    "ios/ReylumiTests/NavigationPolicyTests.swift",
+    "lib/booking-app-links.ts",
+    "tests/booking-app-choice-ui.test.mjs",
+    "tests/booking-app-links.test.mjs"
+  ],
+  "fileHashes": {
+    "app/(app)/book/[salonId]/page.tsx": "35e0a14d909c381749653765f00e2f6f5dc66d541c4ab5c801631f9c86bc1308",
+    "app/book/[salonId]/booking-app-choice.module.css": "0bdf2c34917aff17b8fc156f2f63def9b9a8b5959be6f70dd7b773bab14be11f",
+    "app/book/[salonId]/booking-app-choice.tsx": "83d05e57a1546df19cbdc302827d0491cb3442ec33d328222274f7fb1344a9b2",
+    "docs/booking-phone-links-20261201.md": "192c6365e68891476d1b1fe53e0d18b998a4a8a042b20e3ede2a39119d01a693",
+    "ios/Reylumi/Info.plist": "36eda1505cac6d44f6b31dcc3cadfa5e4cf514369f1147a71610af011718c063",
+    "ios/Reylumi/NavigationPolicy.swift": "55f71441e7b7fa1ab8dc7ec74e6896a29600a0f1b38dc8cb7d6f89f37f08a55f",
+    "ios/Reylumi/ReylumiApp.swift": "292b0d66ba6dd2a2b23a3566ebc4ac011db0f976f95d6f8368a5047384e76ee9",
+    "ios/Reylumi/ReylumiLocalAppViewController.swift": "c9a94670b057dd0839849e4c0101040f6ad3079208a6596b3084877378cb5d0a",
+    "ios/Reylumi/ReylumiViewController.swift": "01d3535083caa00d96df6166e694f05ed935d2f6b0568b7cb4bb53aac20e7c8c",
+    "ios/ReylumiTests/LocalHostedReturnTests.swift": "2c8356d75929666028706c9680e098f224980ceb84ebdb8b5cf545e9417820d0",
+    "ios/ReylumiTests/NavigationPolicyTests.swift": "0af8e369959b79b8015dd306551a729e589ca4895cd159e5bbbd543ad68f59c9",
+    "lib/booking-app-links.ts": "b249c8da6220eb056db66ee74f7555f10b9b5c9d6f6b4583f89fe75a60956089",
+    "tests/booking-app-choice-ui.test.mjs": "577fabeada8a3c7e5b8d22fb42d7e335c9e953de5298dde7526c636196a15f8d",
+    "tests/booking-app-links.test.mjs": "28b7b9d1273dd001a574b38be29c71e9588a8d55c444844f83a712999055332b"
+  },
+  "source": {
+    "commit": "884df2c8f2515a7999f4e22e45ceb0cb4bc85725",
+    "snapshot": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\frozen-phone-implementation-ios-canonical",
+    "canonicalGitSourceSha256": "a6831270b116d123733ccfff23d57e2dee27d18723242c61954d9153bf295ef6",
+    "canonicalManifest": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\frozen-phone-implementation-ios-canonical.manifest.json",
+    "identity": "Exact committed Git blob bytes; local Windows hashes/clean attributes are separate evidence",
+    "featureCommit": "d345cc70c5cd07dad5d635176acde8fb3ad4044b",
+    "featureEvent": "8c26b5db-f773-43dd-8ca9-646ee0bcd9cd",
+    "selectedFeatureFiles": 14,
+    "selectedFeatureOverlaySha256": "e32e43be110c3505c12bc89997f8c15371b6d1c329806297293f396bb5a044f4"
+  },
+  "validation": [
+    {
+      "name": "Explicit mobile booking link/platform tests and actual Chromium/WebKit choice modal, preserving browser selection and suppressing native/fallback/desktop auto-launch",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\phone-web-tests.log"
+    },
+    {
+      "name": "TypeScript noEmit",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\phone-native-typecheck.log"
+    },
+    {
+      "name": "Exact committed Git input map; observed raw Windows differences reproduce each committed object through actual Git attributes",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\frozen-phone-implementation-ios-canonical.manifest.json"
+    },
+    {
+      "name": "Physical Safari/iPhone app launch/fallback and software keyboard/IME",
+      "result": "pending"
+    },
+    {
+      "name": "Native merged Swift/Info source preservation peer review",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\booking-phone-links-peer-review.json"
+    },
+    {
+      "name": "Full native JS bundle command matrix and Portable bridge/scope guards",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\phone-native-bundle-tests.log"
+    },
+    {
+      "name": "Final source Xcode tests/archive through existing signed workflow before upload",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [
+    "booking-phone-links-20261201",
+    "search-combined-native-20261130"
+  ],
+  "notes": "Original feature has18 declared files. Exactly14 non-Android files are selected in web/iOS;4 Android files are delivered from the separate actualpreview0729-based branch to avoid unrelated native-branch Android experiments/automatic APK workflow. Current109 Market/GiftCard/incoming-link cancellation and private admission are retained; web/native SQL/search/Portable security boundaries unchanged. Native oldce44 CI proves the prior source only; no extra unsigned run requested. No signing/upload/publication by this integration task.",
+  "id": "0be006c3-106b-4d32-b924-ddb837d2c5fc",
+  "recordedAt": "2026-12-01T08:05:26.524Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-combined-native-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}
