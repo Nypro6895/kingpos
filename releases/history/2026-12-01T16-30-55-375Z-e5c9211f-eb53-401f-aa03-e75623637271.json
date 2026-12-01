@@ -1,0 +1,31 @@
+{
+  "kind": "release",
+  "summary": "Publish Portable registration/settings/window recovery and modern registration admission boundary as verified existing-channel TestFlight1.0.1(111). Preserve shipped native baseline and pending offline work; global enforcement stays gated.",
+  "changes": [
+    "87866f97-9aea-437c-982e-3669f45d302e",
+    "cb8e69f3-8bfb-4e22-a006-0adcd8437738",
+    "bde34a49-cccc-4b8f-ad28-857f3dc1d443",
+    "132ad172-de8e-4a6f-bcb9-e90a7b9a28b3"
+  ],
+  "targets": {
+    "ios": {
+      "status": "testflight-available",
+      "verified": true,
+      "version": "1.0.1",
+      "build": "111",
+      "commit": "ce87b87f8e355f9459799eeaf5cb75cd3403d880",
+      "evidence": "releases/evidence/portable-ios-111-20261201.json",
+      "uploadRun": 46686658449,
+      "availabilityRun": 46691795734
+    }
+  },
+  "database": {
+    "mode": "prepare",
+    "globalEnforcementActivated": false
+  },
+  "physicalDeviceAcceptance": false,
+  "appStorePublication": false,
+  "id": "e5c9211f-eb53-401f-aa03-e75623637271",
+  "recordedAt": "2026-12-01T16:30:55.375Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-native-release-20261201"
+}
