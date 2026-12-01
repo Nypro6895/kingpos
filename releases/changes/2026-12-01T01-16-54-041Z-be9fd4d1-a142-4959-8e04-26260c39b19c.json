@@ -1,0 +1,83 @@
+{
+  "kind": "change",
+  "changeId": "settings-services-booking-order-20261130",
+  "status": "ready",
+  "summary": "Services/Booking ordering and exact-service media rebased on uploaded native108; current service deletion/inline add-on compatibility retained. Actual native source full TypeScript, Safari16 bundle and two current browser flows verified.",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "app/services/services-manager.tsx",
+    "app/services/services.css",
+    "app/services/actions.ts",
+    "app/book/[salonId]/public-booking-client.tsx",
+    "app/book/[salonId]/booking-wizard.module.css",
+    "lib/services.ts",
+    "lib/public-booking.ts",
+    "lib/service-order.ts",
+    "types/service.ts",
+    "lib/vietnamese-dictionary.ts",
+    "lib/vietnamese-service-order.json",
+    "supabase/migrations/20261130150000_service_booking_order.sql",
+    "tests/service-order.test.mjs",
+    "tests/service-booking-order-ui.test.mjs",
+    "tests/service-booking-order.integration.test.mjs",
+    "app/book/[salonId]/booking-service-row.tsx",
+    "tests/booking-service-details-ui.test.mjs",
+    "tests/booking-service-media.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\reviewed-all-native-20261130\\artifacts\\reviewed-all-native-20261130\\frozen-be83231f99d5",
+    "commit": "be83231f99d5d333acc789d061df43c9617e7601",
+    "baselineCommit": "8454055245ca9a42a315e8f2a37b3dab2a64b413",
+    "integratedFromEvent": "97db59ca-9835-489d-8940-0912a40027a3"
+  },
+  "validation": [
+    {
+      "name": "Full native-source TypeScript",
+      "result": "passed",
+      "evidence": "artifacts/reviewed-all-native-20261130/typecheck.log"
+    },
+    {
+      "name": "Eight service SQL/ordering/OTP cases",
+      "result": "passed",
+      "evidence": "artifacts/reviewed-all-native-20261130/focused-tests-r3.log"
+    },
+    {
+      "name": "Current Settings/Booking browser flows on rebased native source",
+      "result": "passed",
+      "evidence": "artifacts/reviewed-all-native-20261130/services-ui.log"
+    },
+    {
+      "name": "Safari16 source-bound production bundle and unchanged native gates",
+      "result": "passed",
+      "evidence": "artifacts/reviewed-all-native-20261130/native-bundle-verify.log"
+    }
+  ],
+  "dependencies": [],
+  "id": "be9fd4d1-a142-4959-8e04-26260c39b19c",
+  "recordedAt": "2026-12-01T01:16:54.041Z",
+  "worktree": "C:\\Reylumi-worktrees\\reviewed-all-native-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/services/services-manager.tsx": "95a83688f1e776275eba6f40a4e85b09d45410d2ef461952deb468184953687f",
+    "app/services/services.css": "e0c8bc64e6d176bf30521e9b30ebe2a953ef50eb2ef3ec056c45b361d92bc2c9",
+    "app/services/actions.ts": "d8baf992bd0a1e084b8501c97440764e8568c4989eec04d6ba38e7117d00be6a",
+    "app/book/[salonId]/public-booking-client.tsx": "0cf6e86d49b6b3217829545a25e09afb5050b0bec67cf549eb69846f2bed6b78",
+    "app/book/[salonId]/booking-wizard.module.css": "8392b2c4ff4a81b8c4845579ec26b604546ac589b75d5d4a2f8bdadff8a270b5",
+    "lib/services.ts": "d54021d1c8cf94978302339c401c50f6b0bcafbef43c2cdcc7e15bed381414c1",
+    "lib/public-booking.ts": "e65919d5db042ebab93f64cd6f4058bff5a1f10a5fb4f29a0bd43f3e236c1736",
+    "lib/service-order.ts": "ed56bd176e1d44d3cda5c044dae974920c5c26abcb9fb14740a27fbdf7a00551",
+    "types/service.ts": "10c733e36a13b51e4c6a0ca06160650893e0e649bab779d98fcc899b6770948c",
+    "lib/vietnamese-dictionary.ts": "d13bade925c6d3ac8b096aa93b6574bef0e0e1024329c8d89140ce31b56eea59",
+    "lib/vietnamese-service-order.json": "95e32be81cca7d1efc6524612c713a84997903da33a9405c29bbc0d9e5effb03",
+    "supabase/migrations/20261130150000_service_booking_order.sql": "d53d87f165878babe8dc7182683ee68294cebe2eeeac93ac4f2b70fa958282a3",
+    "tests/service-order.test.mjs": "832a69fb833d493d3995dfb3a92de53524dd346c29c80024e7e77725b4080784",
+    "tests/service-booking-order-ui.test.mjs": "2f17583002472e11e0bba78203c16cde2217c7096e7c21006c01dd1265d68468",
+    "tests/service-booking-order.integration.test.mjs": "bb2b0c0869cbfcec1242af4a5e8cdeefd9bb0f7e1ac83a9d4a21aeca4712d8b4",
+    "app/book/[salonId]/booking-service-row.tsx": "28a9d00e05ed394fcbf02953916f3476280045d4092f3eee89e287cf45ac598f",
+    "tests/booking-service-details-ui.test.mjs": "e464b62066ed4fbd0987a1c78da8004cc7290a444286c21d712ce11e1bf7760a",
+    "tests/booking-service-media.test.mjs": "2a49a969a35dc1a7746fd73a47b42b51e821be7d7468d1cabd2f0162d3c6cf82"
+  }
+}

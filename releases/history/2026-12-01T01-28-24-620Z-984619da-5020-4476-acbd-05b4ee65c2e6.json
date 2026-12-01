@@ -1,0 +1,94 @@
+{
+  "kind": "release",
+  "summary": "Reviewed native Services/Booking order, responsive selection and phone OTP preflight published to existing TestFlight groups as1.0.1(109), preserving actual uploaded108 baseline and all signing/printing/billing/privacy gates. Apple VALID,280/280 tests and exact source/archive bundle verified.",
+  "changes": [
+    "5cc9b643-7eaf-464b-a986-e4541538f38d",
+    "be9fd4d1-a142-4959-8e04-26260c39b19c",
+    "cd44fcc7-5816-4513-b3f1-3b26e144b45a"
+  ],
+  "targets": {
+    "ios": {
+      "status": "testflight-available",
+      "verified": true,
+      "version": "1.0.1",
+      "build": "109",
+      "commit": "c4de0bfdcd5cb5df63442cc64531c0ee713590ae",
+      "baselineCommit": "8454055245ca9a42a315e8f2a37b3dab2a64b413",
+      "baselineBuild": "108",
+      "sourceSha256": "53a69567d6102830dabdea56a7a697b5664ae3c5d2b5b8c77ad08b77a1bf1039",
+      "bundleSha256": "b061f38533ff136323ea7c56be6c891b6856c16c9c0ce832ff0eeeaf27a33f9f",
+      "bundleBuildId": "9e585daca66fda0917af909e4767a247f3d9ae94728fbafb2b2765e94b282fdb",
+      "workflowRun": "46550302370",
+      "availabilityRun": "46553382232",
+      "nativeTests": {
+        "expected": 280,
+        "passed": 280,
+        "failures": 0,
+        "hostInvocations": 16
+      },
+      "sourceFilesVerified": 4495,
+      "bundleFilesVerified": 378,
+      "processingState": "VALID",
+      "internalBuildState": "IN_BETA_TESTING",
+      "availableToExistingGroups": [
+        {
+          "name": "Reylumi Internal",
+          "id": "afe80011-9371-4a4c-afda-025b624f3275",
+          "associationConfirmed": true
+        },
+        {
+          "name": "Reylumi support",
+          "id": "d94e3e47-4837-485a-abbd-3681b6dfe3bc",
+          "associationConfirmed": true
+        }
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/reviewed-all-native-20261130/ci-evidence/testflight-receipt.json",
+          "sha256": "9c1e939e4aa9f9bab7215c2e71ae56f3fbf39548ba99cb8b197640e95e90c637"
+        },
+        {
+          "path": "artifacts/reviewed-all-native-20261130/ci-evidence/test-execution-receipt.json",
+          "sha256": "7fae40d1fdf945a102737afae1847b10bd6ad5de0bb17b2a978865a813c0a66c"
+        },
+        {
+          "path": "artifacts/reviewed-all-native-20261130/ci-evidence/build-receipt.json",
+          "sha256": "df55d787fb2990824977708e953cf350c3efd5effa045e80235fb96d04076af5"
+        },
+        {
+          "path": "artifacts/reviewed-all-native-20261130/ci-evidence/local-bundle-provenance.json",
+          "sha256": "e09a7f43b634cdbeccd121c7ab4e199b31914988f87a0a76215be378c606e4a7"
+        },
+        {
+          "path": "artifacts/reviewed-all-native-20261130/ci-evidence/testflight-processing.json",
+          "sha256": "af199af52f92c4aa49a703ac90ab2714465a3398e16257e791102a855debce44"
+        },
+        {
+          "path": "artifacts/reviewed-all-native-20261130/ci-evidence-verification.json",
+          "sha256": "27ec9662803f8ba3c45c882c49b1d63ed11c6c19ffe2badcf88d51abeea2e4db"
+        },
+        {
+          "path": "artifacts/reviewed-all-native-20261130/availability-evidence/testflight-availability.json",
+          "sha256": "41d7cbcacb782ea08c5c8f814221d47666b9787cda0311774b9d1b92866f2c99"
+        }
+      ]
+    }
+  },
+  "remaining": {
+    "physicalDeviceAcceptance": false,
+    "appStoreSubmitted": false,
+    "appStorePublished": false
+  },
+  "boundaries": {
+    "newGroupsOrTesters": false,
+    "invitationsOrNotifications": false,
+    "appStoreMetadataChanges": false,
+    "productionSmsOrPayment": false,
+    "protectedNativeMachineryUnchanged": true,
+    "printCheckUnavailableAndBillingDeferPreserved": true
+  },
+  "verifiedAt": "2026-12-01T01:28:24.368Z",
+  "id": "984619da-5020-4476-acbd-05b4ee65c2e6",
+  "recordedAt": "2026-12-01T01:28:24.620Z",
+  "worktree": "C:\\Reylumi-worktrees\\reviewed-all-native-20261130"
+}
