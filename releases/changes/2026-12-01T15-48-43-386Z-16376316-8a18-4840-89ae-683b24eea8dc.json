@@ -1,0 +1,27 @@
+{
+  "kind": "change",
+  "changeId": "portable-windows-079-20261201",
+  "status": "working",
+  "summary": "Integrate Portable customer enrollment navigation and immutable operation authority into Windows0.7.9 from actual published0.7.8 baseline, preserve online installer policy. Package only; coordinator handles publication.",
+  "channels": [
+    "web"
+  ],
+  "files": [],
+  "source": {
+    "commit": "0729d6a6c59cdf64fd6b3981f4753121d43bce03"
+  },
+  "dependencies": [
+    "portable-device-connections-hardening"
+  ],
+  "validation": [
+    {
+      "name": "Windows tests and packaged-source verification",
+      "result": "pending"
+    }
+  ],
+  "id": "16376316-8a18-4840-89ae-683b24eea8dc",
+  "recordedAt": "2026-12-01T15:48:43.386Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-windows-release-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -3,7 +3,7 @@ const { app, BrowserWindow, Menu, dialog, ipcMain, session, safeStorage, screen,
 const { join } = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { createHash } = require('node:crypto');
-const { validConfig, allowedPage } = require('./policy.cjs');
+const { validConfig, allowedPage, allowedCustomerDisplay } = require('./policy.cjs');
 const { Vault } = require('./vault.cjs');
 const { OfflineShell } = require('./offline-shell.cjs');
 const { UpdatePlan } = require('./update-plan.cjs');
@@ -34,14 +34,14 @@ function trusted(event) {
   return win && event.sender === win.webContents && event.senderFrame === win.webContents.mainFrame && allowedPage(event.senderFrame.url, config.origin);
 }
 function displayPage(url) {
-  try { const parsed = new URL(url); return parsed.origin === config.origin && parsed.pathname === '/pos/customer-display' && parsed.searchParams.get('token') === displayToken; } catch { return false; }
+  return allowedCustomerDisplay(url, config.origin);
 }
 function trustedDisplay(event) {
   return customerWindow && event.sender === customerWindow.webContents && event.senderFrame === customerWindow.webContents.mainFrame && displayPage(event.senderFrame.url);
 }
 function closeDisplay() { customerWindow?.destroy(); customerWindow = null; }
 async function openDisplay() {
-  if (!displayToken) throw Error('Open the POS tab first.');
+  // This window enrolls through its own Customer cookie and a one-use code.
   if (customerWindow && !customerWindow.isDestroyed()) { customerWindow.show(); customerWindow.focus(); return; }
   const current = screen.getDisplayMatching(win.getBounds());
   const other = screen.getAllDisplays().find(item => item.id !== current.id);
@@ -57,7 +57,7 @@ async function openDisplay() {
   display.webContents.on('will-navigate', (event, url) => { if (!displayPage(url)) event.preventDefault(); });
   display.webContents.on('will-redirect', (event, url) => { if (!displayPage(url)) event.preventDefault(); });
   display.webContents.on('will-attach-webview', event => event.preventDefault());
-  try { await display.loadURL(config.origin + '/pos/customer-display?token=' + encodeURIComponent(displayToken)); }
+  try { await display.loadURL(config.origin + '/pos/portable/display'); }
   catch { closeDisplay(); throw Error('Connect once to prepare the customer screen, then try again.'); }
 }
 async function start() {
@@ -150,10 +150,10 @@ async function start() {
     if (request?.method === 'pair') {
       const token = request.token;
       if (token !== null && (typeof token !== 'string' || !/^[A-Za-z0-9_-]{16,200}$/.test(token))) throw Error('Invalid display identity');
-      if (displayToken !== token) closeDisplay();
-      displayToken = token;
-      const scope = offlineShell.meta('scope');
-      if (token && scope) void offlineShell.prepare(scope, [], '/pos/customer-display?token=' + encodeURIComponent(token)).catch(() => {});
+      // Retain the old IPC shape for hosted web compatibility. A draft bearer
+      // no longer grants customer access; the display enters a pairing code.
+      if (token === null) closeDisplay();
+      displayToken = null;
       return;
     }
     if (request?.method === 'open') return openDisplay();

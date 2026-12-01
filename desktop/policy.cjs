@@ -19,8 +19,15 @@ function allowedPage(value, origin) {
       (url.pathname === '/pos/portable' || url.pathname.startsWith('/pos/portable/'));
   } catch { return false; }
 }
+function allowedCustomerDisplay(value, origin) {
+  try {
+    const url = new URL(value);
+    return url.origin === origin && !url.username && !url.password && !url.search && !url.hash &&
+      ['/pos/portable/display', '/pos/customer-display/setup'].includes(url.pathname);
+  } catch { return false; }
+}
 function validateKey(value) {
   if (typeof value !== 'string' || value.length > 1024 || !/^kingpos:(portable-draft:v1:|parked-tickets:v1:|closed-ticket-edits:v1:|report-inputs:|offline-staff:)/.test(value)) throw Error('Invalid storage key');
   return value;
 }
-module.exports = { validConfig, allowedPage, validateKey };
+module.exports = { validConfig, allowedPage, allowedCustomerDisplay, validateKey };
