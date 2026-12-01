@@ -31,7 +31,7 @@ async function withDevices(work, current = false) {
     const errors = []; page.on("pageerror", error => errors.push(error.message));
     await page.goto(`http://127.0.0.1:${server.address().port}/pos/portable`);
     await page.getByRole("button", { name: "Devices for this counter", exact: true }).click();
-    await page.getByRole("heading", { name: "Devices for this counter", exact: true }).waitFor();
+    await page.getByRole("heading", { name: "Customer screens", exact: true }).waitFor();
     await work(page);
     assert.deepEqual(errors, []);
   } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }
@@ -50,7 +50,7 @@ test("device management never creates or transfers a counter from a staff sessio
 
 test("creating a pairing code retains the current ticket without navigating the employee POS", { timeout: 30000 }, async () => {
   await withDevices(async page => {
-    await page.getByRole("button", { name: "Connect customer screen", exact: true }).click();
+    await page.getByRole("button", { name: "Add customer screen", exact: true }).click();
     await page.getByText("12345678", { exact: true }).waitFor();
     const trace = await page.evaluate(() => window.fixture.trace);
     assert.equal(trace.filter(item => item.kind === "changed").length, 1);
