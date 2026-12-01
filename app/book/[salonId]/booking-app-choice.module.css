@@ -1,0 +1,8 @@
+.choice { margin: auto; width: calc(100% - 32px); max-width: 400px; max-height: calc(100dvh - 32px); overflow-y: auto; box-sizing: border-box; padding: 16px; border: 1px solid #b9d9d5; border-radius: 16px; background: #f1f8f6; color: #152f30; font-size: 14px; line-height: 1.5; }
+.choice::backdrop { background: rgb(12 31 33 / 40%); }
+.choice p { margin: 4px 0 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.actions a, .actions button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 14px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; }
+.open { background: #087f7c; color: white; text-decoration: none; }
+.actions button { border: 1px solid #b9d9d5; background: white; color: #152f30; }
+.actions a:focus-visible, .actions button:focus-visible { outline: 3px solid #126c94; outline-offset: 3px; }

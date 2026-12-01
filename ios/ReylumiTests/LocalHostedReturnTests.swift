@@ -185,6 +185,37 @@ final class LocalHostedReturnTests: XCTestCase {
     }
 
     @MainActor
+    func testColdAndWarmBookingLinksOpenExactHostedSelection() async throws {
+        let id = "00000000-0000-4000-8000-000000000200"
+        for cold in [true, false] {
+            let (bundle, directory) = try readyBundle(); defer { try? FileManager.default.removeItem(at: directory) }
+            let server = try HostedReturnServer(); try await server.start(); defer { server.stop() }
+            let container = ReylumiAppContainer(origin: try XCTUnwrap(server.origin), bundle: bundle)
+            let path = "/book/" + id + "?serviceId=" + id + "&date=2026-12-10"
+            XCTAssertFalse(bundle.routeExists("/book/" + id))
+            if cold { container.openPublicLink(path: path, sequence: 1); XCTAssertNil(container.presentedViewController) }
+            let window = makeWindow(container); defer { window.isHidden = true; window.rootViewController = nil }
+            let local = try XCTUnwrap(container.local)
+            if !cold { container.openPublicLink(path: path, sequence: 1) }
+            var opened: ReylumiViewController?
+            for _ in 0..<250 {
+                if let hosted = (container.presentedViewController as? UINavigationController)?.viewControllers.first as? ReylumiViewController {
+                    hosted.initializeWebContentIfNeeded()
+                    let web = try XCTUnwrap(hosted.view.subviews.compactMap { $0 as? WKWebView }.first)
+                    try await wait("location.pathname === '/book/" + id + "' && new URLSearchParams(location.search).get('serviceId') === '" + id + "' && new URLSearchParams(location.search).get('date') === '2026-12-10'", in: web, timeout: 45)
+                    opened = hosted; break
+                }
+                try await Task.sleep(nanoseconds: 20_000_000)
+            }
+            let hosted = try XCTUnwrap(opened)
+            XCTAssertTrue(container.local === local)
+            XCTAssertFalse(try XCTUnwrap(hosted.navigationController).isNavigationBarHidden)
+            container.openPublicLink(path: path, sequence: 1)
+            XCTAssertTrue((container.presentedViewController as? UINavigationController)?.viewControllers.first === hosted)
+        }
+    }
+
+    @MainActor
     func testWarmPersonalCheckinUsesHostedOnlyRouteAndPreservesInstalledController() async throws {
         let (bundle, directory) = try readyBundle(); defer { try? FileManager.default.removeItem(at: directory) }
         XCTAssertFalse(bundle.routeExists("/qr"), "The real QR capability is deliberately hosted, not a local route")

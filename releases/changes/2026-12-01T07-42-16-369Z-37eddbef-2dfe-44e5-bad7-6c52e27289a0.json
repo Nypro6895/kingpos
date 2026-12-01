@@ -1,0 +1,53 @@
+{
+  "kind": "change",
+  "changeId": "all-release-booking-phone-ios-20261201",
+  "status": "working",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Integrate the completed explicit booking app/browser choice and bounded native booking route onto the exact reviewed current release; preserve current109-derived Market/GiftCard/private-admission and search/Portable guards.",
+  "files": [
+    "android/app/src/main/AndroidManifest.xml",
+    "android/app/src/main/java/com/reylumi/android/MainActivity.java",
+    "android/app/src/main/java/com/reylumi/android/NavigationPolicy.java",
+    "android/app/src/test/java/com/reylumi/android/NavigationPolicyTest.java",
+    "app/(app)/book/[salonId]/page.tsx",
+    "app/book/[salonId]/booking-app-choice.module.css",
+    "app/book/[salonId]/booking-app-choice.tsx",
+    "docs/booking-phone-links-20261201.md",
+    "ios/Reylumi/Info.plist",
+    "ios/Reylumi/NavigationPolicy.swift",
+    "ios/Reylumi/ReylumiApp.swift",
+    "ios/Reylumi/ReylumiLocalAppViewController.swift",
+    "ios/Reylumi/ReylumiViewController.swift",
+    "ios/ReylumiTests/LocalHostedReturnTests.swift",
+    "ios/ReylumiTests/NavigationPolicyTests.swift",
+    "lib/booking-app-links.ts",
+    "tests/booking-app-choice-ui.test.mjs",
+    "tests/booking-app-links.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/search-combined-native-20261130",
+    "baselineCommit": "ce44ce6c630a984d6c371a901ddcaa0f283ec1b1",
+    "featureCommit": "d345cc70c5cd07dad5d635176acde8fb3ad4044b",
+    "featureBase": "38ad440878a66d2397fc912e47699de54cd9d996",
+    "featureEvent": "8c26b5db-f773-43dd-8ca9-646ee0bcd9cd",
+    "featureFrozenOverlaySha256": "905c8e4d165b31e6b5200d2603fc170c46f414c3ae76b0faba932e784d5ffa29"
+  },
+  "dependencies": [
+    "booking-phone-links-20261201",
+    "search-combined-native-20261130"
+  ],
+  "validation": [
+    {
+      "name": "Exact feature-source integration, preservation review, link/modal and affected routing checks, production build and native compilation before upload",
+      "result": "pending"
+    }
+  ],
+  "notes": "Ordinary integration authorized by owner deploy-all request and coordinator. No pricing/provider/permission/security/legal exception opened; old snapshots immutable. Native actual109-derived ce44 remains the native base, never a wholesale old web/Swift replacement. No signing/upload/publication by this integration step.",
+  "id": "37eddbef-2dfe-44e5-bad7-6c52e27289a0",
+  "recordedAt": "2026-12-01T07:42:16.369Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-combined-native-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

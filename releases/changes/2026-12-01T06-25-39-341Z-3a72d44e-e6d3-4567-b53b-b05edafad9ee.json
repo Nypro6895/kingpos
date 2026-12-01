@@ -1,0 +1,22 @@
+{
+  "kind": "change",
+  "changeId": "booking-phone-links-20261201",
+  "status": "working",
+  "summary": "Phone booking app/browser choice, iOS and Android validated booking links",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/booking-phone-links-20261201",
+    "commit": "38ad440"
+  },
+  "validation": [],
+  "dependencies": [],
+  "id": "3a72d44e-e6d3-4567-b53b-b05edafad9ee",
+  "recordedAt": "2026-12-01T06:25:39.341Z",
+  "worktree": "C:\\Reylumi-worktrees\\booking-phone-links-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

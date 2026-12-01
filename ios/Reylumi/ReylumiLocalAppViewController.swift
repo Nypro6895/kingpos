@@ -476,8 +476,8 @@ final class ReylumiAppContainer: UIViewController {
     private var handoffID: UUID?
     private var marketReturnSequence = 0
     private var checkinSequence = 0
-    private var initialCheckinPath: String?
-    private var pendingHostedCheckinPath: String?
+    private var initialPublicLinkPath: String?
+    private var pendingHostedPublicLinkPath: String?
     private var giftCardSequence = 0
     private var pendingHostedGiftCardPath: String?
     private var incomingLinkGeneration = 0
@@ -492,23 +492,23 @@ final class ReylumiAppContainer: UIViewController {
         if let bundle = installedBundle ?? (try? ReylumiLocalBundle.installed()), bundle.manifest.productionReady == true {
             // A new process starts at the role home. Foreground resumes this
             // controller in place; explicit auth/payment returns keep their path.
-            let initialIsBundled = initialCheckinPath.flatMap { URLComponents(string: $0)?.path }.map(bundle.routeExists) ?? true
-            let hint = initialIsBundled ? (initialCheckinPath ?? portableMode.launchPath) : portableMode.launchPath
-            if !initialIsBundled { pendingHostedCheckinPath = initialCheckinPath }
+            let initialIsBundled = initialPublicLinkPath.flatMap { URLComponents(string: $0)?.path }.map(bundle.routeExists) ?? true
+            let hint = initialIsBundled ? (initialPublicLinkPath ?? portableMode.launchPath) : portableMode.launchPath
+            if !initialIsBundled { pendingHostedPublicLinkPath = initialPublicLinkPath }
             let controller = ReylumiLocalAppViewController(bundle: bundle, origin: origin, startPath: hint, transport: localTransport)
             local = controller; controller.onOpenOnline = { [weak self] path in self?.openOnline(path) }
             embed(controller)
-        } else { let path = initialCheckinPath ?? (portableMode.mode == .portable ? portableMode.launchPath : nil); let controller = ReylumiViewController(origin: origin, initialURL: path.flatMap { URL(string: $0, relativeTo: origin)?.absoluteURL }); hosted = controller; embed(controller) }
+        } else { let path = initialPublicLinkPath ?? (portableMode.mode == .portable ? portableMode.launchPath : nil); let controller = ReylumiViewController(origin: origin, initialURL: path.flatMap { URL(string: $0, relativeTo: origin)?.absoluteURL }); hosted = controller; embed(controller) }
     }
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        presentPendingHostedCheckin()
+        presentPendingHostedPublicLink()
         presentPendingHostedGiftCard()
     }
-    private func presentPendingHostedCheckin() {
+    private func presentPendingHostedPublicLink() {
         guard isViewLoaded, view.window != nil, presentedViewController == nil,
-              let path = pendingHostedCheckinPath else { return }
-        pendingHostedCheckinPath = nil
+              let path = pendingHostedPublicLinkPath else { return }
+        pendingHostedPublicLinkPath = nil
         openOnline(path)
     }
     private func presentPendingHostedGiftCard() {
@@ -546,7 +546,9 @@ final class ReylumiAppContainer: UIViewController {
         present(navigation, animated: true)
     }
     private func updateHostedControls(_ controller: ReylumiViewController, url: URL, showExit: Bool = false) {
-        let task = showExit || NavigationPolicy(origin: origin).needsHostedTaskControls(url)
+        let policy = NavigationPolicy(origin: origin)
+        let booking = policy.isInternal(url) && URL(string: url.path, relativeTo: URL(string: "https://reylumi.com")!).flatMap { NavigationPolicy.bookingPath($0.absoluteURL) } != nil
+        let task = showExit || booking || policy.needsHostedTaskControls(url)
         // Never use .done here: iOS renders it as a floating blue checkmark.
         // Explicit identity/capability tasks still have an understandable exit.
         let title = Locale.preferredLanguages.first?.hasPrefix("vi") == true ? "Trở về app" : "Back to app"
@@ -587,8 +589,8 @@ final class ReylumiAppContainer: UIViewController {
     func returnToMarket(sequence: Int, destination: NavigationPolicy.MarketReturn? = nil) {
         guard sequence > marketReturnSequence else { return }; marketReturnSequence = sequence
         incomingLinkGeneration += 1
-        initialCheckinPath = nil
-        pendingHostedCheckinPath = nil
+        initialPublicLinkPath = nil
+        pendingHostedPublicLinkPath = nil
         pendingHostedGiftCardPath = nil
         handoffTask?.cancel(); handoffID = nil
         loadViewIfNeeded()
@@ -600,16 +602,21 @@ final class ReylumiAppContainer: UIViewController {
         else { hosted?.returnToMarket(sequence: sequence, destination: destination) }
     }
     func openPersonalCheckin(path: String?, sequence: Int) {
+        openPublicLink(path: path, sequence: sequence)
+    }
+    func openPublicLink(path: String?, sequence: Int) {
         guard sequence > checkinSequence, let path,
-              let components = URLComponents(string: path), components.path == "/qr",
-              let entry = components.queryItems?.first(where: { $0.name == "entry" })?.value,
-              UUID(uuidString: entry) != nil else { return }
+              let components = URLComponents(string: path) else { return }
+        let entry = components.queryItems?.first(where: { $0.name == "entry" })?.value
+        let isCheckin = components.path == "/qr" && entry.flatMap(UUID.init(uuidString:)) != nil
+        let isBooking = URL(string: path, relativeTo: URL(string: "https://reylumi.com")!).flatMap { NavigationPolicy.bookingPath($0.absoluteURL) } == path
+        guard isCheckin || isBooking else { return }
         checkinSequence = sequence
         incomingLinkGeneration += 1
         let generation = incomingLinkGeneration
         pendingHostedGiftCardPath = nil
         if !isViewLoaded {
-            initialCheckinPath = path
+            initialPublicLinkPath = path
             loadViewIfNeeded()
             return
         }
@@ -622,11 +629,12 @@ final class ReylumiAppContainer: UIViewController {
                 else {
                     // /qr deliberately retains its original HTTPS authority.
                     // Never silently send a hosted-only destination to the local router.
-                    self.pendingHostedCheckinPath = path
-                    self.presentPendingHostedCheckin()
+                    self.pendingHostedPublicLinkPath = path
+                    self.presentPendingHostedPublicLink()
                 }
             }
-            else { self.hosted?.openPersonalCheckin(entry: entry) }
+            else if isBooking { self.hosted?.openBooking(path: path) }
+            else if let entry { self.hosted?.openPersonalCheckin(entry: entry) }
         }
         if presentedViewController != nil { dismiss(animated: false, completion: navigate) }
         else { navigate() }
@@ -638,8 +646,8 @@ final class ReylumiAppContainer: UIViewController {
         giftCardSequence = sequence
         incomingLinkGeneration += 1
         let generation = incomingLinkGeneration
-        initialCheckinPath = nil
-        pendingHostedCheckinPath = nil
+        initialPublicLinkPath = nil
+        pendingHostedPublicLinkPath = nil
         handoffTask?.cancel(); handoffID = nil
         pendingHostedGiftCardPath = validated
         if !isViewLoaded { loadViewIfNeeded(); return }
