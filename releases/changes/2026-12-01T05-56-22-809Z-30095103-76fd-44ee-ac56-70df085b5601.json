@@ -1,0 +1,33 @@
+{
+  "kind": "change",
+  "changeId": "portable-held-ticket-command-web-20261130",
+  "status": "working",
+  "channels": [
+    "web"
+  ],
+  "summary": "Repair the reviewed Portable held-ticket cancellation command allowlist and test the actual command transport; preserve every existing command and current capability/SQL guards.",
+  "files": [
+    "lib/app-local-portable-actions.generated.json",
+    "tests/portable-held-ticket-command-route.test.mjs",
+    "tests/fixtures/portable-command-allowlist-before-held-cancel.json"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/search-combined-live-20261130",
+    "baselineCommit": "012075c8303d1f81c2c1fb7585f3115be8dbd2a7"
+  },
+  "dependencies": [
+    "pos-reset-saved-delete-20261130"
+  ],
+  "validation": [
+    {
+      "name": "Actual command POST execution, fresh/stale/revoked scope, owner-only commands and handler denials; targeted cancellation tests and source build",
+      "result": "pending"
+    }
+  ],
+  "notes": "Only action.793d4e54fd1eae5c30244c72 is authorized for the Portable allowlist. Existing frozen source/checkpoint artifacts are immutable. No route/handler/SQL/generator edits, push, deployment, signing or upload.",
+  "id": "30095103-76fd-44ee-ac56-70df085b5601",
+  "recordedAt": "2026-12-01T05:56:22.809Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-combined-live-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}
