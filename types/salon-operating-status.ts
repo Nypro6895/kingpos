@@ -49,6 +49,7 @@ export type SalonSpecialHours = {
 };
 
 export type SalonOperatingStatusInput = {
+  override?: SalonStatusOverride | null;
   lifecycleStatus?: string | null;
   now?: Date | string;
   specialHours: SalonSpecialHours[];
@@ -57,6 +58,7 @@ export type SalonOperatingStatusInput = {
 };
 
 export type SalonOperatingHoursSettings = {
+  override?: SalonStatusOverride | null;
   specialHours: SalonSpecialHours[];
   status: SalonOperatingStatus;
   timeZone: string;
@@ -74,4 +76,11 @@ export type CreateSalonSpecialHoursInput = {
   opensAtLocal?: string | null;
   reason?: string | null;
   status: SalonSpecialHoursStatus;
+};
+
+/** End date is exclusive: normal weekly hours resume on that local date. */
+export type SalonStatusOverride = {
+  mode: "open" | "closed";
+  startsOn: string;
+  reopensOn: string | null;
 };

@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { BOOKING_POLICY_TEMPLATE, type BookingPolicyState } from "@/types/booking-policy";
 
 import styles from "./market.module.css";
-export function BookingPolicyPanel({ state, paymentsAvailable = true, bankCheckout = false, monthlyPrice = "$0.99 / month" }: { state: BookingPolicyState; paymentsAvailable?: boolean; bankCheckout?: boolean; monthlyPrice?: string }) {
+export function BookingPolicyPanel({ state, paymentsAvailable = true, bankCheckout = false, monthlyPrice = "$0.99 / month", membershipActive = false }: { state: BookingPolicyState; paymentsAvailable?: boolean; bankCheckout?: boolean; monthlyPrice?: string; membershipActive?: boolean }) {
  const { saveBookingPolicy, bookingPolicyPaymentAction } = useScopedMarketActions();
 
  const [content,setContent]=useState(state.content || BOOKING_POLICY_TEMPLATE);
@@ -18,7 +18,7 @@ export function BookingPolicyPanel({ state, paymentsAvailable = true, bankChecko
  const router=useRouter();
  return <section aria-label="Edit booking rules">
   <h3>Your salon&apos;s booking rules</h3>
-  <p>{monthlyPrice} USD per salon. Edit the suggested rules to match your salon before publishing.</p>
+  <p>{membershipActive ? "Activated · Included with your membership." : `${monthlyPrice} USD per salon.`} Edit the suggested rules to match your salon before publishing.</p>
   <fieldset disabled={busy} className={styles.languageOptions}>
    <label htmlFor="booking-policy-content">Booking rules</label>
    <textarea id="booking-policy-content" value={content} onChange={event=>setContent(event.target.value)} maxLength={6000} rows={12} style={{width:"100%",padding:12,border:"1px solid #ccc",borderRadius:12}} />

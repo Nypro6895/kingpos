@@ -102,18 +102,15 @@ test('extras invalidate slots crossing next appointment, breaks or closing time'
   }
 });
 
-test('split staff retain their own occupied end instead of blocking every staff for the whole appointment',async()=>{
+test('add-ons inherit their primary staff and ignore stale independent staff choices',async()=>{
   const c=extrasFixture(),secondStaff='88888888-8888-4888-8888-888888888888';
   c.settings.split_staff_appointment_enabled=true;
   c.staff.push({id:secondStaff,display_name:'Second professional'});
   c.availability_rules.push(...c.availability_rules.map(rule=>({...rule,staff_id:secondStaff})));
-  c.assignments.find(item=>item.service_id===massageId).staff_id=secondStaff;
-  const slot=atNine(await load(c,{...selection,staffMode:'split',lineStaffIds:[staffId,staffId,secondStaff]}));
-  assert.ok(slot);assert.equal(slot.lines[2].staffId,secondStaff);
+  c.assignments.push({...c.assignments.find(item=>item.service_id===massageId),staff_id:secondStaff});
+  const slot=atNine(await load(c,{...selection,staffMode:'split',lineStaffIds:[staffId,secondStaff,secondStaff]}));
+  assert.ok(slot);assert.ok(slot.lines.every(line=>line.staffId===staffId));
   assert.equal(slot.endAt,'2026-10-13T15:10:00.000Z');
-  c.busy_lines=slot.lines.map(line=>({booking_id:'77777777-7777-4777-8777-777777777777',staff_id:line.staffId,scheduled_start_at:line.startAt,scheduled_end_at:line.endAt}));
-  const next=await load(c,{...selection,addOnSelections:[]});
-  assert.equal(next[0].startAt,'2026-10-13T15:00:00.000Z','first staff is free once their own service and gel lines finish');
 });
 
 function loader(context) {
@@ -147,4 +144,32 @@ test('a normal service can be booked independently or reused as another service 
  const page=await loader(c).getPublicBookingPageData(salonId,{});assert.equal(page.services.find(service=>service.id===gelId).isAddOnOnly,false,'ordinary service stays in main menu');
  const extra=atNine(await load(c,{...selection,addOnSelections:[{parentServiceId:serviceId,serviceId:gelId}]}));assert.equal(extra.lines.length,2);assert.equal(extra.lines.reduce((sum,line)=>sum+line.unitPrice,0),50);
  const independent=atNine(await load(c,{...selection,serviceId:gelId,addOnSelections:[]}));assert.equal(independent.lines.length,1);assert.equal(independent.lines[0].unitPrice,10);
+});
+
+
+test('two primary services keep separate staff while each add-on follows its own parent',async()=>{
+  const c=extrasFixture(),secondStaff='88888888-8888-4888-8888-888888888888';
+  c.settings.split_staff_appointment_enabled=true;
+  c.staff.push({id:secondStaff,display_name:'Second professional'});
+  c.availability_rules.push(...c.availability_rules.map(rule=>({...rule,staff_id:secondStaff})));
+  c.services.push({id:frenchId.replace('55555555','99999999'),name:'Wax',duration_minutes:10,base_price:10});
+  const secondService=c.services.at(-1).id;
+  c.assignments.push({service_id:secondService,staff_id:secondStaff,custom_duration_minutes:null,custom_price:null});
+  c.assignments.push({...c.assignments.find(item=>item.service_id===massageId),staff_id:secondStaff});
+  c.add_on_links.push({parent_service_id:secondService,add_on_service_id:massageId});
+  const slot=atNine(await load(c,{...selection,serviceIds:[serviceId,secondService],staffMode:'split',lineStaffIds:[staffId,secondStaff,secondStaff,staffId],addOnSelections:[{parentServiceId:serviceId,serviceId:gelId},{parentServiceId:secondService,serviceId:massageId}]}));
+  assert.ok(slot);
+  assert.deepEqual(Array.from(slot.lines,line=>line.staffId),[staffId,staffId,secondStaff,secondStaff]);
+});
+
+
+test('any available chooses a primary professional qualified for all selected add-ons',async()=>{
+  const c=extrasFixture(),secondStaff='88888888-8888-4888-8888-888888888888';
+  c.settings.any_professional_enabled=true;
+  c.staff.push({id:secondStaff,display_name:'Second professional'});
+  c.availability_rules.push(...c.availability_rules.map(rule=>({...rule,staff_id:secondStaff})));
+  c.assignments.push({...c.assignments.find(item=>item.service_id===serviceId),staff_id:secondStaff});
+  c.assignments.filter(item=>item.service_id!==serviceId).forEach(item=>{item.staff_id=secondStaff;});
+  const slot=atNine(await load(c,{...selection,staffMode:'any',staffId:null}));
+  assert.ok(slot);assert.ok(slot.lines.every(line=>line.staffId===secondStaff));
 });

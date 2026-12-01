@@ -32,7 +32,7 @@ export async function membershipCommandAction(input: MembershipMutation) {
     const data = await callPlatformAdminRpc<Record<string, unknown>>("reylumi_membership_command", { p: input });
     revalidatePath("/admin/membership"); revalidatePath("/membership");
     if (["grant", "cancel", "adjust_credit"].includes(input.action)) {
-      for (const path of ["/market", "/settings/plugins", "/settings/booksms", "/campaigns", "/booking-setup", "/pos/settings", "/payroll/tax-company"]) revalidatePath(path);
+      for (const path of ["/market", "/settings/plugins", "/settings/booksms", "/campaigns", "/booking-setup", "/pos/settings", "/payroll/tax-company", "/settings", "/pos", "/staff/scan", "/check-in", "/payroll"]) revalidatePath(path);
     }
     return { data };
   } catch (error) { return { error: error instanceof Error ? error.message : "Membership could not be updated." }; }

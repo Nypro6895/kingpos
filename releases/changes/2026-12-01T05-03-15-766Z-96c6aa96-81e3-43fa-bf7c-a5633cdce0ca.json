@@ -1,0 +1,83 @@
+{
+  "kind": "change",
+  "changeId": "salon-status-settings-20261130",
+  "status": "ready",
+  "summary": "Continuous status editor plus regression fixes for malformed dates, future opening labels, salon switching, safe post-save refresh and Now across midnight; not deployed",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/salon-profile/operating-hours-actions.ts",
+    "app/salon-profile/salon-profile-view.tsx",
+    "app/salon-profile/salon-status-editor.css",
+    "app/salon-profile/salon-status-editor.tsx",
+    "app/salon-profile/salon-website-header.tsx",
+    "app/settings/salon-profile-preferences-panel.tsx",
+    "docs/salon-status-settings-20261130.md",
+    "lib/salon-operating-status-core.ts",
+    "lib/salon-operating-status.ts",
+    "lib/salon-status-override.ts",
+    "lib/vietnamese-workspace-copy.json",
+    "supabase/migrations/202611300001_salon_status_overrides.sql",
+    "tests/salon-status-editor.browser.mjs",
+    "tests/salon-status-override.test.mjs",
+    "types/salon-operating-status.ts",
+    "app/salon-profile/salon-status-calendar.tsx",
+    "lib/salon-status-calendar.ts",
+    "docs/salon-status-qa-20261130.md"
+  ],
+  "source": {
+    "commit": "14034bba636590c655a9217d6fa5d28d1e2dd8ee",
+    "snapshot": "C:\\Reylumi-worktrees\\salon-status-settings-20261130\\artifacts\\salon-status-settings\\frozen-14034bb"
+  },
+  "supersedesEvents": [
+    "aeffd3f1-7707-448d-82e9-d38aa2638a87"
+  ],
+  "validation": [
+    {
+      "name": "Final production build and TypeScript",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\salon-status-settings-20261130\\artifacts\\salon-status-settings\\qa-build-final.txt"
+    },
+    {
+      "name": "Targeted ESLint",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\salon-status-settings-20261130\\artifacts\\salon-status-settings\\qa-lint.txt"
+    },
+    {
+      "name": "Ten runtime, PostgreSQL and calendar checks",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\salon-status-settings-20261130\\artifacts\\salon-status-settings\\qa-tests.txt"
+    },
+    {
+      "name": "Actual-component browser and touch regression audit with synthetic actions",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\salon-status-settings-20261130\\artifacts\\salon-status-settings\\qa-browser.txt"
+    }
+  ],
+  "dependencies": [],
+  "id": "96c6aa96-81e3-43fa-bf7c-a5633cdce0ca",
+  "recordedAt": "2026-12-01T05:03:15.766Z",
+  "worktree": "C:\\Reylumi-worktrees\\salon-status-settings-20261130",
+  "deletedFiles": [],
+  "fileHashes": {
+    "app/salon-profile/operating-hours-actions.ts": "327be503552b4adc8e40309fb3a0d54418bdf16a7f3bdc1e38aa957a12659a7b",
+    "app/salon-profile/salon-profile-view.tsx": "e5daa1277517c6d565a0135652627781fed7201f92e2165a07ec1d94a9258bc5",
+    "app/salon-profile/salon-status-editor.css": "0c80794975e6f332cd16ce2b3bf4e3c2dff14484d296809f90bc2764b66c7250",
+    "app/salon-profile/salon-status-editor.tsx": "72590ddd72032078acd8b53899d50949b95e7c3b065e9d8e3cce2c8048996845",
+    "app/salon-profile/salon-website-header.tsx": "b1576d39276697be2b8f4213d84739448b3743cd3823f050960bcc3e145f1180",
+    "app/settings/salon-profile-preferences-panel.tsx": "21fbdc80550cbbe18d9c0e430d3c598a6271ed1748b88c1cdfbae0cbf779cdb6",
+    "docs/salon-status-settings-20261130.md": "b36e762096aab1f9b94997542f421683dd1671dc28817ab7bbc4f44901cf99f1",
+    "lib/salon-operating-status-core.ts": "4740755944b041c60dfca1ec9a55227516a1d1d8857bb9b8bc017bcad5ee359d",
+    "lib/salon-operating-status.ts": "b9b08d8b12ccc811b36501987402dd2ad2247976bb25511d494cc6e6adafc14e",
+    "lib/salon-status-override.ts": "36c669adb945d31507fd300c836293b138fe934032c96098d9cf7ea0fe312736",
+    "lib/vietnamese-workspace-copy.json": "ffd98b33b1b3cef876404176f262feeb6cf987ae5054d3c3b7acfcffad8a29c7",
+    "supabase/migrations/202611300001_salon_status_overrides.sql": "1499cb95c8e8994a97455308b2b77ca33eaee2cd86bd005b87e59cb4dabf328f",
+    "tests/salon-status-editor.browser.mjs": "1fb621cf88bbbd24f6564e033a625b1503a7521a7a64c8868665e4a8dd7d6ab2",
+    "tests/salon-status-override.test.mjs": "e191e5b826e0980b3cf572a0f4506307accfffd7365880aca64974c51c2ba60a",
+    "types/salon-operating-status.ts": "328104cc5006ff34997b722cc056c13912b5af4df0bf3827f1bbb89812d3da5a",
+    "app/salon-profile/salon-status-calendar.tsx": "5c887f54bea7768e010101e35ec74be303413e66187094c3c73f99235a83e11a",
+    "lib/salon-status-calendar.ts": "b67c58f117170659ab7ae8644ec11a468978ac7a64bc45f8a6babc29f1a9fd8d",
+    "docs/salon-status-qa-20261130.md": "82cb7f4406995653a277ceafa3b45582ecca9a91d92b9e7b9bebdfc559df1c4c"
+  }
+}

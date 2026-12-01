@@ -1,5 +1,5 @@
 import { checkWriterAccessActive } from "./check-writer-access";
-import { membershipPluginActive, reylumiMembershipRuntime } from "@/lib/reylumi-membership-runtime";
+import { membershipPluginAccess, reylumiMembershipRuntime } from "@/lib/reylumi-membership-runtime";
 import { getContextBusinessDate } from "@/lib/salon-business-clock";
 import "server-only";
 import { createHash } from "node:crypto";
@@ -204,7 +204,7 @@ export async function checkWriterState(
     settings: publicSettings,
     salonIssuer: salon.name,
     salonAddress: address,
-    active: checkWriterAccessActive(subscription.data, ctx.user.id) || membershipPluginActive(membership, "print-check"),
+    active: membershipPluginAccess(membership, "print-check", checkWriterAccessActive(subscription.data, ctx.user.id)),
     subscribed: Boolean(subscription.data?.stripe_subscription),
     runs: runOptions,
     selectedRun,

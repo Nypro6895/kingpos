@@ -5,6 +5,7 @@ import { BookingRewardPending } from "@/components/rewardlumi/booking-reward-pen
 import { browserPublicOrigin } from "@/lib/browser-public-origin";
 import { useNativeDialogNavigation } from "@/components/overlay-dismissal";
 import { useTransientOverlay } from "@/components/overlay-dismissal";
+import { BookingAddress } from "@/components/booking-ui/booking-address";
 import { SalonAddressLink } from "@/components/salon-address-link";
 import { groupServiceCatalog, serviceCategoryKey } from "@/lib/service-order";
 import "@/components/booking-ui/public-booking.css";
@@ -24,7 +25,7 @@ import type {
   PublicBookingStaffMode,
 } from "@/lib/public-booking";
 import { ServicePhoto } from "@/components/service-photo";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { BookingCardPayment } from "@/components/booking-card-payment";
 import { bookingDepositCents } from "@/types/booking-deposit";
 import type { PublicBookingActionResult } from "@/lib/public-booking";
@@ -316,10 +317,7 @@ function normalizeStoredBookingDraft(draft: StoredBookingDraft, data: PublicBook
     services.get(selection.parentServiceId)!.addOnIds.includes(selection.serviceId) &&
     all.findIndex(other => other?.parentServiceId === selection.parentServiceId && other?.serviceId === selection.serviceId) === index,
   );
-  const lines = selectedServiceIds.flatMap(id => [
-    { key: `service:${id}`, serviceId: id },
-    ...selectedAddOnSelections.filter(extra => extra.parentServiceId === id).map(extra => ({ key: `add_on:${id}:${extra.serviceId}`, serviceId: extra.serviceId })),
-  ]);
+  const lines = selectedServiceIds.map(id => ({ key: `service:${id}`, serviceId: id }));
   const lineStaffByKey: Record<string, string> = {};
   for (const line of lines) {
     const staffId = draft.lineStaffByKey[line.key];
@@ -327,6 +325,7 @@ function normalizeStoredBookingDraft(draft: StoredBookingDraft, data: PublicBook
   }
   let staffMode = draft.staffMode;
   let staffId = draft.staffId;
+  if (staffMode === "split" && lines.length === 1) { staffId = lineStaffByKey[lines[0].key] ?? ""; staffMode = staffId ? "specific" : "any"; }
   const specificValid = staffEligibleForServices(data, lines.map(line => line.serviceId)).some(staff => staff.id === staffId);
   const splitValid = Boolean(lines.length > 1 && lines.every(line => lineStaffByKey[line.key] || data.settings?.anyProfessionalEnabled));
   const staffValid = staffMode === "any" ? Boolean(data.settings?.anyProfessionalEnabled) : staffMode === "split" ? splitValid : specificValid;
@@ -732,7 +731,9 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
     Math.min(STEP_REVIEW, Math.max(STEP_SERVICES, data.initialSelection.initialStep)),
   );
   const [category, setCategory] = useState<string | null>(null);
-  const [expandedServiceIds, setExpandedServiceIds] = useState<Set<string>>(new Set());
+  const [expandedServiceId, setExpandedServiceId] = useState<string | null>(null);
+  const [categoryFilterOpen, setCategoryFilterOpen] = useState(false);
+  const categoryFilterId = useId();
   const [search, setSearch] = useState("");
   const [editDetails, setEditDetails] = useState(false);
   const [accountSessionChanged, setAccountSessionChanged] = useState(false);
@@ -908,8 +909,9 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
     () => summaryLines.map((line) => line.service),
     [summaryLines],
   );
+  const staffLines = useMemo(() => summaryLines.filter(line => line.lineType === "service"), [summaryLines]);
   const lineStaffIds = useMemo(
-    () => summaryLines.map((line) => lineStaffByKey[line.key] ?? ""),
+    () => summaryLines.map((line) => lineStaffByKey[line.lineType === "add_on" ? `service:${line.key.split(":")[1]}` : line.key] ?? ""),
     [lineStaffByKey, summaryLines],
   );
   const slotRequestSignature = useMemo(
@@ -945,8 +947,8 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
     selectedServiceIds.length > 0 &&
     (slotResult.signature !== slotRequestSignature && !slotError);
   const eligibleStaff = useMemo(
-    () => staffEligibleForServices(data, summaryServices.map((service) => service.id)),
-    [data, summaryServices],
+    () => staffEligibleForServices(data, selectedServices.map((service) => service.id)),
+    [data, selectedServices],
   );
   const selectedSlot = slots.find((slot) => slot.startAt === selectedSlotStart) ?? null;
   const professionalOnlyStaffId =
@@ -985,9 +987,9 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
         0,
       );
   const splitSelectionValid = Boolean(
-    summaryLines.length > 1 &&
-      summaryLines.every((line, index) => {
-        const selectedLineStaffId = lineStaffIds[index];
+    staffLines.length > 1 &&
+      staffLines.every((line) => {
+        const selectedLineStaffId = lineStaffByKey[line.key];
 
         return (
           (!selectedLineStaffId && settings?.anyProfessionalEnabled) ||
@@ -1019,10 +1021,11 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
       });
     }
 
-    if (summaryLines.length > 1) {
-      for (const [index, line] of summaryLines.entries()) {
+    if (staffLines.length > 1) {
+      for (const line of staffLines) {
+        const index = summaryLines.indexOf(line);
         const autoLineStaffIds = [...lineStaffIds];
-        autoLineStaffIds[index] = "";
+        summaryLines.forEach((item, i) => { if (i === index || item.key.startsWith(`add_on:${line.service.id}:`)) autoLineStaffIds[i] = ""; });
         scopes.push({
           key: splitHintKey(line.key, null),
           lineStaffIds: autoLineStaffIds,
@@ -1031,7 +1034,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
 
         for (const staff of serviceStaffNames(data, line.service.id)) {
           const nextLineStaffIds = [...lineStaffIds];
-          nextLineStaffIds[index] = staff.id;
+          summaryLines.forEach((item, i) => { if (i === index || item.key.startsWith(`add_on:${line.service.id}:`)) nextLineStaffIds[i] = staff.id; });
 
           scopes.push({
             key: splitHintKey(line.key, staff.id),
@@ -1043,7 +1046,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
     }
 
     return scopes;
-  }, [data, eligibleStaff, lineStaffIds, settings, summaryLines]);
+  }, [data, eligibleStaff, lineStaffIds, settings, summaryLines, staffLines]);
   const availabilityScopeSignature = useMemo(
     () => JSON.stringify({ scopes: availabilityScopes, serviceIds: selectedServiceIds, addOnSelections: selectedAddOnSelections, timezone: settings?.timezoneIana }),
     [availabilityScopes, selectedServiceIds, selectedAddOnSelections, settings?.timezoneIana],
@@ -1673,10 +1676,10 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
 
     if (step === STEP_REVIEW) { submitBooking(); return; }
     if (step === STEP_TIME) { setStep(STEP_REVIEW); return; }
-    if (step === STEP_SERVICES && summaryLines.length === 1 && staffMode === "specific" && staffId && summaryLines.every(line => serviceStaffNames(data, line.service.id).some(staff => staff.id === staffId))) { setStep(STEP_TIME); return; }
-    if (step === STEP_SERVICES && summaryLines.length > 1) {
+    if (step === STEP_SERVICES && staffLines.length === 1 && staffMode === "specific" && staffId && summaryLines.every(line => serviceStaffNames(data, line.service.id).some(staff => staff.id === staffId))) { setStep(STEP_TIME); return; }
+    if (step === STEP_SERVICES && staffLines.length > 1) {
       const preferredStaffId = (staffMode === "specific" ? staffId : null) || data.initialSelection.staffId;
-      setLineStaffByKey(current => Object.fromEntries(summaryLines.map(line => {
+      setLineStaffByKey(current => Object.fromEntries(staffLines.map(line => {
         const eligible = serviceStaffNames(data, line.service.id);
         const previous = current[line.key];
         return [line.key, previous && eligible.some(staff => staff.id === previous) ? previous : preferredStaffId && eligible.some(staff => staff.id === preferredStaffId) ? preferredStaffId : ""];
@@ -1694,8 +1697,8 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
     }
   }
 
-  const splitStaff = summaryLines.length > 1;
-  const staffGroups = splitStaff ? summaryLines : [{ key: "all", service: { name: summaryServices.map(service => service.name).join(" + "), durationMinutes: totalMinutes } }];
+  const splitStaff = staffLines.length > 1;
+  const staffGroups = splitStaff ? staffLines : [{ key: "all", service: { name: selectedServices.map(service => service.name).join(" + "), durationMinutes: totalMinutes } }];
   const optionsParent = selectedServices.find(service => service.id === optionsServiceId);
   const chooseStaff = (lineKey: string, value: string) => {
     setSelectedSlotStart("");
@@ -1710,19 +1713,26 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
   const selectedServiceNames = summaryLines.map(line => line.service.name).join(" + ");
   const addMoreButton = <button type="button" className={compact.textLink} disabled={isPending} onClick={() => { setKeepInitialStaff(false); setCategory(null); setSearch(""); setError(null); setStep(STEP_SERVICES); }}>+ Add more</button>;
 
-  if (payment) return <main className={`${compact.root} ${embedded ? compact.embedded : ""}`}><section className={compact.shell}><header className={compact.header}><div><strong><SalonName name={data.salon.name} salonId={data.salon.salonId}/></strong><p>Appointment payment</p></div>{embedded ? <button type="button" aria-label="Close payment" onClick={onClose}>×</button> : null}</header><div className="p-4"><BookingCardPayment payment={payment} /></div></section></main>;
+  if (payment) return <main className={`${compact.root} ${embedded ? compact.embedded : ""}`}><section className={compact.shell}>
+    <header className={compact.header}><span className={compact.icon} aria-hidden="true"/><div className={compact.salon}>{data.salon.logoUrl ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img className={compact.logo} src={data.salon.logoUrl} alt="" />
+    ) : null}<strong><SalonName name={data.salon.name} salonId={data.salon.salonId}/></strong></div>{embedded ? <button className={compact.icon} type="button" aria-label="Close payment" onClick={onClose}>&times;</button> : <span className={compact.icon} aria-hidden="true"/>}</header>
+    {salonLocation ? <BookingAddress address={salonLocation}/> : null}
+    <div className={`${compact.content} ${compact.paymentContent}`}><h1>Appointment payment</h1><BookingCardPayment payment={payment} /></div>
+  </section></main>;
 
   return <main className={`${compact.root} ${embedded ? compact.embedded : ""}`} data-booking-surface="public" onInputCapture={durableBookingDraft.markEdited} onClickCapture={durableBookingDraft.markEdited} data-booking-complete={step === STEP_DONE ? "true" : undefined} data-booking-flow-state={bookingFlowState} data-testid="public-booking-root">
-    <section className={compact.shell} data-testid="public-booking-shell" data-services-step={!embedded && step === STEP_SERVICES ? "true" : undefined}>
-      {embedded ? <header className={compact.quickHeader}><strong>{step === STEP_SERVICES ? "Choose services" : step === STEP_PROFESSIONAL ? "Choose staff" : step === STEP_TIME ? "Choose a time" : step === STEP_REVIEW ? "Confirm booking" : confirmationTitle}</strong><button className={compact.icon} onClick={onClose} aria-label="Close booking" type="button">&times;</button></header> : <header className={compact.header}>
-        {step > STEP_SERVICES && step < STEP_DONE ? <button className={compact.icon} type="button" aria-label="Back to previous step" onClick={goBack}>&larr;</button> : <a className={compact.icon} aria-label="Back to Explore" href="/explore">&larr;</a>}
+    <section className={compact.shell} data-testid="public-booking-shell" data-booking-step={step}>
+      <header className={compact.header}>
+        {step > STEP_SERVICES && step < STEP_DONE ? <button className={compact.icon} type="button" aria-label="Back to previous step" onClick={goBack}>&larr;</button> : embedded ? <span className={compact.icon} aria-hidden="true" /> : <a className={compact.icon} aria-label="Back to Explore" href="/explore">&larr;</a>}
         <div className={compact.salon}>{data.salon.logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img className={compact.logo} src={data.salon.logoUrl} alt="" />
         ) : null}<a href={`/explore/salons/${data.salon.salonId}`} className="hover:underline"><SalonName name={data.salon.name} salonId={data.salon.salonId}/></a></div>
-        <a className={compact.icon} href="/explore" aria-label="Close booking">&times;</a>
-      </header>}
-      {salonLocation ? <div className={compact.address}><SalonAddressLink address={salonLocation} /></div> : null}
+        {embedded ? <button className={compact.icon} onClick={onClose} aria-label="Close booking" type="button">&times;</button> : <a className={compact.icon} href="/explore" aria-label="Close booking">&times;</a>}
+      </header>
+      {salonLocation ? <BookingAddress address={salonLocation} /> : null}
       {!embedded && step < STEP_DONE ? <nav className={compact.progress} aria-label="Booking progress" data-testid="public-booking-stepper">
         {STEPS.map((label, index) => <span key={label} className="inline-flex items-center gap-3"><button aria-current={step === index ? "step" : undefined} data-complete={index<step} disabled={index > step || isPending} onClick={() => setStep(index)} type="button"><span className={compact.stepIndex} aria-hidden="true">{index+1}</span>{label}</button>{index < STEPS.length - 1 ? <span aria-hidden="true">&rsaquo;</span> : null}</span>)}
       </nav> : null}
@@ -1731,24 +1741,30 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
         {error ? <div className={compact.error} role="alert"><p>{error}</p>{accountSessionChanged ? <a className={`${compact.textLink} mt-1 inline-block text-sm font-medium underline underline-offset-2`} href={signInHref} onClick={storeDraftForAuth}>sign in</a> : null}</div> : null}
         {!error && activeInspiration?.message && (activeInspiration.status === "service_unavailable" || activeInspiration.status === "staff_unavailable") ? <p className={compact.error} role="status">{activeInspiration.message}</p> : null}
         {step === STEP_SERVICES ? <section>
-          <h1 tabIndex={-1}>Choose services</h1><p className={compact.stepHint}>Select one or more services for your appointment.</p>{embedded ? <p className={`${compact.muted} mb-3`}>{keepInitialStaff && data.initialSelection.staffId ? `With ${data.staff.find(staff => staff.id === data.initialSelection.staffId)?.displayName ?? "your selected staff"} \u00b7 ` : ""}<SalonName name={data.salon.name} salonId={data.salon.salonId}/></p> : null}
-          <input className={compact.field} value={search} onChange={event => setSearch(event.target.value)} placeholder="Search services..." aria-label="Search services" type="search" />
-          <div className={compact.tabs} aria-label="Service categories">{[null, ...categoryNames].map(key => <button key={key === null ? "all-categories" : `category-${key}`} type="button" aria-pressed={category === key} onClick={() => setCategory(key)}>{key === null ? "All" : key || "Uncategorized"}</button>)}</div>
+          <h1 className={compact.srOnly} tabIndex={-1}>Choose services</h1>
+          {embedded && keepInitialStaff && data.initialSelection.staffId ? <p className={compact.muted}>With {data.staff.find(staff => staff.id === data.initialSelection.staffId)?.displayName ?? "your selected staff"}</p> : null}
+          <div className={compact.searchRow}>
+            <input className={compact.field} value={search} onChange={event => setSearch(event.target.value)} placeholder="Search services" aria-label="Search services" type="search" />
+            <button className={compact.filterButton} type="button" aria-label={category === null ? "Filter service categories" : `Filter service categories: ${category || "Uncategorized"}`} aria-expanded={categoryFilterOpen} aria-controls={categoryFilterId} data-active={category !== null} onClick={() => setCategoryFilterOpen(value => !value)}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2" fill="white"/><circle cx="16" cy="12" r="2" fill="white"/><circle cx="10" cy="18" r="2" fill="white"/></svg>
+            </button>
+          </div>
+          {categoryFilterOpen ? <div id={categoryFilterId} className={compact.categoryFilter} role="group" aria-label="Service categories">{[null, ...categoryNames].map(key => <button key={key === null ? "all-categories" : `category-${key}`} type="button" aria-pressed={category === key} onClick={() => { setCategory(key); setCategoryFilterOpen(false); }}>{key === null ? "All services" : key || "Uncategorized"}</button>)}</div> : null}
           <div className={compact.list}>{groupServiceCatalog(visibleServices, visibleServices.map(service => service.id), groupServiceCatalog(mainServices).map(group => group.key)).map(group => <section key={group.key} aria-label={group.label} className={compact.serviceGroup}>
             <h2>{group.label}</h2>{group.services.map(service => {
             const selected = selectedServiceIds.includes(service.id);
             const options = service.addOnIds.filter(id => data.services.some(item => item.id === id && !selectedServiceIds.includes(id)));
             const extras = selectedAddOnSelections.filter(item => item.parentServiceId === service.id).length;
             return <BookingServiceRow key={service.id} service={service} imageUrl={service.imageUrl ?? data.looks?.find(look => look.serviceId === service.id && look.imageUrl)?.imageUrl}
-              selected={selected} expanded={expandedServiceIds.has(service.id)} disabled={isPending} price={`${money(service.basePrice)}${service.priceIsStarting ? "+" : ""}`} duration={minutes(service.durationMinutes)}
-              onToggle={() => setExpandedServiceIds(current => { const next = new Set(current); if (next.has(service.id)) next.delete(service.id); else next.add(service.id); return next; })}
+              selected={selected} expanded={expandedServiceId === service.id} disabled={isPending} price={`${money(service.basePrice)}${service.priceIsStarting ? "+" : ""}`} duration={minutes(service.durationMinutes)}
+              onToggle={() => setExpandedServiceId(current => current === service.id ? null : service.id)}
               onSelect={() => { chooseService(service.id); if (!selected && options.length > 0) setOptionsServiceId(service.id); }}>
               {selected && options.length > 0 ? <button className={compact.textLink} type="button" onClick={() => setOptionsServiceId(service.id)}>Options{extras ? ` \u00b7 ${extras} selected` : ""} &rsaquo;</button> : null}
             </BookingServiceRow>;
           })}</section>)}</div>
-                    {visibleServices.length === 0 ? <div className={compact.emptyState}><p>No services match your search.</p><button type="button" className={compact.textLink} onClick={()=>{setSearch("");setCategory("All");}}>Clear filters</button></div> : null}
+                    {visibleServices.length === 0 ? <div className={compact.emptyState}><p>No services match your search.</p><button type="button" className={compact.textLink} onClick={()=>{setSearch("");setCategory(null);}}>Clear filters</button></div> : null}
         </section> : null}
-        {step === STEP_PROFESSIONAL ? <section><h1 tabIndex={-1}>Choose staff</h1><p className={compact.stepHint}>Your professional, your preference.</p>{embedded ? <p className={compact.muted}><SalonName name={data.salon.name} salonId={data.salon.salonId}/></p> : null}
+        {step === STEP_PROFESSIONAL ? <section><h1 tabIndex={-1}>Choose staff</h1>{embedded ? <p className={compact.muted}><SalonName name={data.salon.name} salonId={data.salon.salonId}/></p> : null}
           {staffGroups.map(line => {
             const options = splitStaff ? serviceStaffNames(data, (line as SummaryLine).service.id) : eligibleStaff;
             const value = splitStaff ? staffMode === "specific" ? staffId : lineStaffByKey[line.key] ?? "" : staffMode === "specific" ? staffId : "";
@@ -1767,7 +1783,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
           })}
           <p className={`${compact.muted} mt-4`}>Times shown are suggestions. Choose a start time next.</p>
         </section> : null}
-        {step === STEP_TIME ? <section><h1 tabIndex={-1}>Choose start time</h1><p className={compact.stepHint}>Choose a day and time that works for you. All times are local to the salon.</p>{embedded ? <div className={compact.quickSelection}>{activeInspiration?.imageUrl ? (
+        {step === STEP_TIME ? <section><h1 tabIndex={-1}>Choose start time</h1><p className={compact.stepHint}>Times are local to the salon.</p>{embedded ? <div className={compact.quickSelection}>{activeInspiration?.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={activeInspiration.imageUrl} alt="" />) : null}<div><div className={compact.selectionTitle}><strong>{selectedServiceNames}</strong>{addMoreButton}</div><p className={compact.muted}>{data.staff.find(staff => staff.id === staffId)?.displayName ?? "Any available"} &middot; <SalonName name={data.salon.name} salonId={data.salon.salonId}/></p><p className={compact.muted}>{minutes(totalMinutes)} &middot; Est. {money(total)}</p></div></div> : null}
           <div className={compact.dates} aria-label="Choose a date">{dateStrip.map(day => <button key={day.value} type="button" aria-label={day.label} aria-pressed={day.value === date} onClick={() => { manualDate.current = true; setSelectedSlotStart(""); setDate(day.value); }}><span>{embedded && day.value === zonedDateKey(new Date(), settings.timezoneIana) ? "Today" : embedded && day.value === addDaysKey(zonedDateKey(new Date(), settings.timezoneIana), 1) ? "Tomorrow" : day.label.split(",")[0].split(" ")[0]}</span><strong>{embedded ? new Intl.DateTimeFormat("en-US", {month:"short",day:"numeric",timeZone:"UTC"}).format(new Date(`${day.value}T12:00:00Z`)) : Number(day.value.slice(-2))}</strong></button>)}</div>
@@ -1785,7 +1801,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
           {slotsLoading ? <p role="status" className={compact.muted}>Checking available times...</p> : slotError ? <p role="alert" className={compact.error}>Times could not be loaded. <button className={compact.textLink} type="button" onClick={() => setAvailabilityRetry(value => value + 1)}>Try again</button></p> : slots.length === 0 ? <p className={compact.muted}>No available times for this selection.</p> : <p className={compact.muted}>Available slots follow salon hours.</p>}
           {selectedSlot ? <div className={compact.selectedTime}><div><strong>{formatTime(selectedSlot.startAt, settings.timezoneIana)}&ndash;{formatTime(selectedSlot.endAt, settings.timezoneIana)}</strong><p className={compact.muted}>{[...new Set(selectedSlot.lines.map(line => line.staffName))].join(" + ")}</p></div><span className={compact.muted}>{minutes(totalMinutes)} &middot; {slotHour(selectedSlot, settings.timezoneIana) < 12 ? "Morning" : "Afternoon"}</span></div> : null}
         </section> : null}
-        {isReview ? <section><h1 tabIndex={-1}>Review &amp; confirm</h1><p className={compact.stepHint}>Check your appointment and contact details before confirming.</p>
+        {isReview ? <section><h1 tabIndex={-1}>Review &amp; confirm</h1>
           <div className={compact.receipt}>
             <div className={compact.receiptHeader}>{embedded ? <ReylumiIcon className="h-5 w-5 shrink-0" name="calendar" /> : null}<div><strong>{selectedSlot ? formatDateTime(selectedSlot.startAt, settings.timezoneIana) : "Choose a time"}{selectedSlot ? `\u2013${formatTime(selectedSlot.endAt, settings.timezoneIana)}` : ""}</strong><p className={compact.muted}><SalonName name={data.salon.name} salonId={data.salon.salonId}/> &middot; <SalonAddressLink address={salonLocation} /></p></div></div>
             {embedded && step < STEP_DONE ? <div className={compact.selectionTitle}><strong>Services</strong>{addMoreButton}</div> : null}
@@ -1813,7 +1829,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
       {step === STEP_DONE && result?.ok && result.accountLinked && result.bookingId ? <BookingRewardPending key={result.bookingId} bookingId={result.bookingId}/> : null}
       {step < STEP_DONE ? <footer data-overlay-sticky-edge="bottom" className={compact.footer}>
         {step === STEP_SERVICES ? <><h2 className={compact.summaryTitle}>Appointment summary</h2><ul className={compact.summaryServices} aria-label="Selected services">{summaryLines.map(line => <li key={line.key}>{line.service.name}</li>)}</ul></> : null}
-        <div className={compact.footerMeta} hidden={embedded && (step === STEP_TIME || step === STEP_REVIEW)}><div className={compact.footerSelection}><div className={compact.selectionTitle}><strong>{selectedServiceNames || "Choose services"}</strong>{step > STEP_SERVICES ? addMoreButton : null}</div><small>{minutes(totalMinutes)}</small></div><strong>{money(total)} est.</strong></div><button className={compact.primary} data-testid="public-booking-next" type="button" disabled={primaryActionDisabled} onClick={activatePrimaryAction}>{primaryActionLabel}</button></footer> : null}
+        <div className={compact.footerMeta} hidden={embedded && (step === STEP_TIME || step === STEP_REVIEW)}><div className={compact.footerSelection}><div className={compact.selectionTitle}><strong>{summaryLines.length ? `${summaryLines.length} ${summaryLines.length === 1 ? "service" : "services"}` : "Choose services"}</strong>{step > STEP_SERVICES ? addMoreButton : null}</div><small>{minutes(totalMinutes)}</small></div><strong>{money(total)} est.</strong></div><button className={compact.primary} data-testid="public-booking-next" type="button" disabled={primaryActionDisabled} onClick={activatePrimaryAction}>{primaryActionLabel}</button></footer> : null}
       {optionsServiceId && optionsParent ? <dialog className={compact.dialog} ref={optionsDialog} aria-labelledby="service-options-title" onClose={() => setOptionsServiceId(null)} onClick={event => { if (event.target === event.currentTarget) optionsDialog.current?.close(); }}><div className={compact.dialogTitle}><h2 id="service-options-title">{optionsParent.name} options</h2><button type="button" className={compact.icon} aria-label="Close service options" onClick={() => optionsDialog.current?.close()}>&times;</button></div>
         <BookingAddOnGroups parentServiceId={optionsServiceId}
           options={addOnOptions.filter(option => option.parent.id === optionsServiceId).map(option => option.service)}

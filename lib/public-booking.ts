@@ -1180,7 +1180,12 @@ function buildSlotPlan(
   for (const [index, line] of lines.entries()) {
     let candidates: string[] = [];
 
-    if (mode === "split") {
+    const parentStaffId = line.lineType === "add_on"
+      ? slotLines.find(item => item.lineType === "service" && item.serviceId === line.parentServiceId)?.staffId
+      : null;
+    if (line.lineType === "add_on") {
+      candidates = parentStaffId ? [parentStaffId] : [];
+    } else if (mode === "split") {
       const lineStaffId = cleanUuid(lineStaffIds[index]);
       if (!lineStaffId && !settings.anyProfessionalEnabled) return null;
       candidates = lineStaffId ? [lineStaffId] : eligibleStaffIds(context, line.service.id);
@@ -1197,6 +1202,12 @@ function buildSlotPlan(
       });
     }
     const chosen = candidates.find((staffId) => {
+      // Choose a primary professional who can also perform its selected extras.
+      // Extras never cause a separate professional to be assigned.
+      if (line.lineType === "service" && !staffCanPerformLines(context,
+        lines.filter(item => item === line || item.parentServiceId === line.service.id), staffId)) {
+        return false;
+      }
       if (!serviceAssignment(context, line.service.id, staffId)) {
         return false;
       }
@@ -1384,16 +1395,6 @@ export function generatePublicBookingSlots(
   }
 
   return slots;
-}
-
-function firstBookableServiceId(context: RawContext) {
-  return (
-    context.services.find(
-      (service) =>
-        !service.isAddOnOnly && eligibleStaffIds(context, service.id).length > 0,
-    )?.id ??
-    null
-  );
 }
 
 function inspirationParam(params: PublicBookingSearchParams) {
@@ -1723,7 +1724,7 @@ function normalizeInitialSelection(
       context.serviceMap.has(requestedServiceId) &&
       !context.serviceMap.get(requestedServiceId)?.isAddOnOnly
         ? requestedServiceId
-        : null) ?? (requestedStaffId || requestedServiceId ? null : firstBookableServiceId(context));
+        : null);
   const serviceStaff = serviceId ? eligibleStaffIds(context, serviceId) : [];
   const inspirationStaffEligible = Boolean(
     look?.recommendedStaffId && serviceStaff.includes(look.recommendedStaffId),

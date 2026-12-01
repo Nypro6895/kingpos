@@ -1,0 +1,108 @@
+{
+  "kind": "change",
+  "changeId": "membership-auto-active-20261130",
+  "status": "ready",
+  "summary": "Admin membership automatically activates all ten supported Reylumi Market plugins; cancellation/expiry revokes activation while preserving configuration and financial history",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/(app)/admin/membership/actions.ts",
+    "app/campaigns/credit-actions.ts",
+    "app/market/booking-deposit-panel.tsx",
+    "app/market/booking-policy-panel.tsx",
+    "app/market/booksms-panel.tsx",
+    "app/market/market-client.tsx",
+    "app/market/vietnamese-plugin-panel.tsx",
+    "app/service-relay/actions.ts",
+    "app/settings/plugin-market-settings.tsx",
+    "docs/membership-auto-activation-20261130.txt",
+    "lib/booking-deposit-market.ts",
+    "lib/booking-deposit.ts",
+    "lib/booking-policy-subscription.ts",
+    "lib/booksms.ts",
+    "lib/check-writer-server.ts",
+    "lib/check-writer-subscription.ts",
+    "lib/checkin-receipt-subscription.ts",
+    "lib/market-experience-data.ts",
+    "lib/market-plugins.ts",
+    "lib/reylumi-membership-runtime.ts",
+    "lib/tax-company-subscription.ts",
+    "lib/vietnamese-plugin.ts",
+    "releases/changes/2026-12-01T01-24-50-353Z-a152df39-31e0-4d57-a4dc-94e9bfe6d252.json",
+    "supabase/migrations/202611300001_membership_automatic_activation.sql",
+    "tests/membership-campaign-wallet.test.mjs",
+    "tests/membership-entitlements.integration.test.mjs",
+    "tests/membership-market-ui.test.mjs",
+    "tests/membership-runtime.test.mjs",
+    "tests/membership-settings-activation.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\membership-auto-active-20261130\\artifacts\\membership-auto-active-20261130\\frozen-source",
+    "commit": "c034d3d5e92fff1a8d5ac17426544c3cb84738a0"
+  },
+  "validation": [
+    {
+      "name": "Membership suite: 60 passing tests, including real SQL activation/revocation and desktop/phone Market checks",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/membership-auto-active-20261130/artifacts/membership-auto-active-20261130/membership-suite.log"
+    },
+    {
+      "name": "Focused final acceptance: 38 tests including cross-salon denial and Settings regression",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/membership-auto-active-20261130/artifacts/membership-auto-active-20261130/acceptance.log"
+    },
+    {
+      "name": "Production build and TypeScript for frozen source",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/membership-auto-active-20261130/artifacts/membership-auto-active-20261130/build-final.log"
+    },
+    {
+      "name": "ESLint on changed TypeScript/TSX and git diff whitespace checks",
+      "result": "passed"
+    },
+    {
+      "name": "Native impact assessed: app-local clients require coordinated iOS/Windows bundle rebuild on release; no binary upload claimed",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/membership-auto-active-20261130/docs/membership-auto-activation-20261130.txt"
+    }
+  ],
+  "dependencies": [],
+  "id": "dd300db4-2ceb-4580-bd31-2eb866fb9001",
+  "recordedAt": "2026-12-01T01:37:27.396Z",
+  "worktree": "C:\\Reylumi-worktrees\\membership-auto-active-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/(app)/admin/membership/actions.ts": "63bc1387ae025f7bb9648cbec97b0093ce68d8119ed86be5bf4040d21b4248a4",
+    "app/campaigns/credit-actions.ts": "15ebbc777aa09e9ee9b16d3c5768cb36912272ff4caadc5b13e7984fdd1cfbe9",
+    "app/market/booking-deposit-panel.tsx": "459877525fd5c31a709e9d8788eee96341342da9d2498f0046d00391f6cb7122",
+    "app/market/booking-policy-panel.tsx": "10a101cd462d09985456a52154696a3c4a72097c3f59faa5cccd7986909e405d",
+    "app/market/booksms-panel.tsx": "9fdd8f69ae0c25f48c7d3f5af8b21cbaf857fa9fd30eeaaf2b39a3caa4fdceb7",
+    "app/market/market-client.tsx": "31bf6e60100e5d7fcaebd9837caec5a37e7295b9d22e552cc62a04f379254b61",
+    "app/market/vietnamese-plugin-panel.tsx": "20e7f7e9dc636e381a9de9faa9c7f68b9bd0b9fa1b6b7b76c90a8b1c1e6a10ac",
+    "app/service-relay/actions.ts": "1a37d374c1e0cf98d975b74cb2e6af6d43c67f2bd4503518721d3d10b4469872",
+    "app/settings/plugin-market-settings.tsx": "20b111b22da3c65e0d97ee7b8a767d5312c25ffe8399a8e80939ecf2782124c7",
+    "docs/membership-auto-activation-20261130.txt": "6e25e8c425b8cd864f9ab37dd5cf48887499e6ded9cc1d88818ce067d3c5900f",
+    "lib/booking-deposit-market.ts": "e878b001e938b1a5d30a609471f758541c3aebd75c37718923cdf21952bda14f",
+    "lib/booking-deposit.ts": "92e144982ed25b8cfe2e6dfc12e8b28e6f9e05192558b8dc46b4f128f293fa85",
+    "lib/booking-policy-subscription.ts": "d6da2683b95c15763558bb1d56ff4a998eda20cd47a69fc6ed8338f8ae70743f",
+    "lib/booksms.ts": "fe818f7e5efc793d0d67eeb9a4e78644ca67bfb2ed0f9ca4d8502d19f1e101cc",
+    "lib/check-writer-server.ts": "4bd058e12c12db21f3024d3df0317df10293cb8c804b5baf197a7c14afd47619",
+    "lib/check-writer-subscription.ts": "5d60058bb46da848bb9c46aa232eaba607f00a155cdb722be09849ff51fb1ee5",
+    "lib/checkin-receipt-subscription.ts": "1485eb60789dff0b3700980ad448c68e5a33c5d8c7cbe0c550529dc57f515008",
+    "lib/market-experience-data.ts": "98ed0c1036e4503d0fbbb56864011c100339ef83e0e51513e42e104b6cabe7c4",
+    "lib/market-plugins.ts": "f5bcc136ca9b4fa70937ea83da5f979ea159e61d87fcf53d8b88446dad293665",
+    "lib/reylumi-membership-runtime.ts": "14893fce6b0018de684a3bfae0044ebbb04a21421229b639c2fafccf069e3c69",
+    "lib/tax-company-subscription.ts": "ba66885c46ae418b25ae77d6458b7ef17cce9d493923d9af593c974d520dd6b8",
+    "lib/vietnamese-plugin.ts": "7170bbd8206bccdb2c7c4c54e38f8acd50d00802a174d924c68403928060a6c4",
+    "releases/changes/2026-12-01T01-24-50-353Z-a152df39-31e0-4d57-a4dc-94e9bfe6d252.json": "c42810bf18c52e0c8ffd985a4f381ba14703c0ec7f052cec9d0dafb7001f8522",
+    "supabase/migrations/202611300001_membership_automatic_activation.sql": "f8589b93a77d05a2a4dd520dc868e6a78ed7417e48e05f1d92d957d3c21d891f",
+    "tests/membership-campaign-wallet.test.mjs": "162446275070259675b8bef3d92914c16b9fce485524af3b723f4c44f93b600e",
+    "tests/membership-entitlements.integration.test.mjs": "dc11053ccef6bb90e7df7e3e1583dbfcb2bb92401f0e1fcbe5dd56165ef43398",
+    "tests/membership-market-ui.test.mjs": "37f8a3de98bb8fb489ba912995ef2c263f148b3c12ab89f60a65d2408d90870e",
+    "tests/membership-runtime.test.mjs": "3b231020754b145d86fe2ae4319191dd6adf0eec74a3d60dab2340cc7d8550af",
+    "tests/membership-settings-activation.test.mjs": "3f07455ac52b4b8da7aaaf4f0bb1d64e7643131516acf940fd101c5b22017937"
+  }
+}

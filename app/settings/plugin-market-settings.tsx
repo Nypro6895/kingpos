@@ -41,7 +41,7 @@ export function PluginMarketSettings({
       {group === "pos" && (
         <p className="text-sm text-zinc-500">
           {t(
-            "Scan is available through active Check-in Receipt access or Phone Checkin. Phone Checkin is activated separately.",
+            "Scan is available through active Check-in Receipt access or Phone Checkin. Salon membership activates included features automatically.",
           )}
         </p>
       )}

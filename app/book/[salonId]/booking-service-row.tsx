@@ -23,7 +23,7 @@ export function BookingServiceRow({ service, imageUrl, selected, expanded, disab
   const description = service.description?.trim();
   const thumbnail = imageUrl && imageUrl !== failedImage && !isDefaultNailImage(imageUrl) ? imageUrl : null;
 
-  return <div className={styles.service} data-booking-service={service.id}>
+  return <div className={styles.service} data-booking-service={service.id} data-selected={selected}>
     <div className={styles.serviceSummary}>
       <label className={styles.serviceLabel} htmlFor={`${id}-select`}>
         <span className={styles.serviceIdentity}>
@@ -39,11 +39,11 @@ export function BookingServiceRow({ service, imageUrl, selected, expanded, disab
       <label className={styles.checkTarget}>
         <input id={`${id}-select`} aria-label={service.name} className={styles.check} type="checkbox" checked={selected} disabled={disabled} onChange={onSelect} />
       </label>
-      {description ? <button className={styles.serviceDisclosure} type="button" aria-label={`${expanded ? "Hide" : "Show"} description for ${service.name}`} aria-expanded={expanded} aria-controls={`${id}-description`} onClick={onToggle}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={expanded ? "m6 15 6-6 6 6" : "m6 9 6 6 6-6"}/></svg>
-      </button> : <span aria-hidden="true" />}
     </div>
-    {description ? <div id={`${id}-description`} className={styles.serviceDescription} hidden={!expanded} aria-labelledby={`${id}-name`}><p>{description}</p></div> : null}
+      {description ? <button className={styles.serviceDisclosure} type="button" aria-label={`${expanded ? "Hide" : "Show"} description for ${service.name}`} aria-expanded={expanded} aria-controls={`${id}-description`} onClick={onToggle}>
+        <span id={`${id}-description`} className={styles.descriptionPreview}>{description}</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={expanded ? "m6 15 6-6 6 6" : "m6 9 6 6 6-6"}/></svg>
+      </button> : null}
     {children}
   </div>;
 }

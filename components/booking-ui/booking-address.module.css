@@ -1,0 +1,2 @@
+.address { width:100%; min-width:0; height:22px; padding:0 12px 2px; text-align:center; line-height:20px; overflow:hidden; }
+.address .link { display:inline-block; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; vertical-align:top; color:#727979; text-decoration:none; font-size:12px; letter-spacing:-.015em; }

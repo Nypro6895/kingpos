@@ -1,0 +1,68 @@
+{
+  "kind": "change",
+  "changeId": "booking-compact-audit-20261130",
+  "status": "needs-integration",
+  "summary": "Completed expanded booking audit and scoped UI/accessibility fixes: customer manage consistency, dynamic modal Tab order, keyboard viewport handling, shared centered address and unique filter ARIA IDs. All local checks passed; physical iOS and deployment pending.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/book/[salonId]/public-booking-client.tsx",
+    "app/booking/manage/[token]/guest-manage-client.tsx",
+    "app/booking/manage/[token]/guest-manage.module.css",
+    "app/my-bookings/[bookingId]/booking-detail-actions.tsx",
+    "components/booking-ui/booking-address.module.css",
+    "components/booking-ui/booking-address.tsx",
+    "components/booking-ui/customer-booking.module.css",
+    "components/quick-booking.module.css",
+    "docs/booking-audit-20261130.md",
+    "tests/booking-entry-audit-ui.test.mjs",
+    "tests/booking-journey-audit-ui.test.mjs",
+    "tests/booking-manage-audit-ui.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/booking-compact-audit-20261130-frozen/source",
+    "commit": "912c69794bfb3194dc7e01ff14c6c0c229350697"
+  },
+  "dependencies": [
+    "booking-compact-all-20261130"
+  ],
+  "validation": [
+    {
+      "name": "Customer booking regression 11/11",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/booking-compact-all-20261130/artifacts/booking-audit-20261130/customer-regression.log"
+    },
+    {
+      "name": "Expanded manage/history 32 Chromium/WebKit scenarios",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/booking-compact-all-20261130/artifacts/booking-audit-20261130/manage-history.log"
+    },
+    {
+      "name": "Owner/staff/POS and booking route isolation 5/5",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/booking-compact-all-20261130/artifacts/booking-audit-20261130/isolation-final.log"
+    },
+    {
+      "name": "Final production build, TypeScript and offline assets",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/booking-compact-all-20261130/artifacts/booking-audit-20261130/build-final.log"
+    },
+    {
+      "name": "Lint 0 errors and patch whitespace checks",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/booking-compact-all-20261130/artifacts/booking-audit-20261130/lint.log"
+    },
+    {
+      "name": "Physical iPhone/iPad Safari and native WKWebView acceptance",
+      "result": "pending",
+      "evidence": "Not exercised. WebKit and keyboard/viewport simulation are separate local evidence."
+    }
+  ],
+  "id": "504c3cc5-5b35-4a30-86ec-80214f2b9101",
+  "recordedAt": "2026-12-01T04:24:51.187Z",
+  "worktree": "C:\\Reylumi-worktrees\\booking-compact-all-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -13,6 +13,7 @@ import { useTransientOverlay } from "@/components/overlay-dismissal";
 import { useOverlayViewport } from "@/components/use-overlay-viewport";
 import { subscribePosChanges } from "@/lib/pos-workspace-sync";
 import {
+  cancelPosHeldTicket,
   loadServiceRelay,
   submitServiceRelay,
   saveServiceRelayAtDesk,
@@ -39,6 +40,7 @@ export function DeskRelay({
   submit = submitServiceRelay,
   save = saveServiceRelayAtDesk,
   notify = notifyPersonalReady,
+  cancel = cancelPosHeldTicket,
 }: {
   salonId: string;
   onOpen?: (ticket: RelayTicket) => Promise<unknown>;
@@ -47,12 +49,16 @@ export function DeskRelay({
   submit?: Submit;
   save?: Save;
   notify?: Notify;
+  cancel?: typeof cancelPosHeldTicket;
 }) {
   const [data, setData] = useState<RelayWorkspace | null>(null),
     [open, setOpen] = useState(false),
     [error, setError] = useState("");
   useTransientOverlay(() => setOpen(false), open);
   const [selected, setSelected] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const deletePending = useRef(false);
+  const [cancelling, setCancelling] = useState(false);
   const loading = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
   useOverlayViewport(dialog, open);
@@ -118,6 +124,7 @@ export function DeskRelay({
               <button
                 type="button"
                 className={styles.heldRow}
+                disabled={deleting !== null}
                 aria-expanded={selected === ticket.visitId}
                 onClick={() => {
                   if (onOpen) {
@@ -131,14 +138,14 @@ export function DeskRelay({
                 }}
               >
                 <span>
-                  {ticket.customerName} · #{ticket.queueNumber}
+                  {ticket.customerName} Â· #{ticket.queueNumber}
                   <small>
                     <WorkspaceText
                       text={
                         ticket.status === "checkout"
                           ? "Waiting for POS payment"
                           : ticket.status === "in_service"
-                            ? "In service · Stand by"
+                            ? "In service Â· Stand by"
                             : "Waiting"
                       }
                     />
@@ -148,13 +155,13 @@ export function DeskRelay({
                       ? [
                           ...new Set(
                             ticket.lines.map(
-                              (l) => `${l.serviceName} · ${l.staffName}`,
+                              (l) => `${l.serviceName} Â· ${l.staffName}`,
                             ),
                           ),
                         ].join(" / ")
                       : ticket.requestedServices
                           .map((s) => s.name)
-                          .join(" · ") || "Services not selected"}
+                          .join(" Â· ") || "Services not selected"}
                   </small>
                 </span>
                 <strong>
@@ -168,6 +175,23 @@ export function DeskRelay({
                     : "Not priced"}
                 </strong>
               </button>
+              <button type="button" disabled={deleting !== null} className="min-h-11 rounded-lg border border-red-200 px-3 text-red-700"
+                aria-label={`Delete saved ticket ${ticket.customerName}`}
+                onClick={() => setDeleting(ticket.visitId)}><WorkspaceText text="Delete" /></button>
+              {deleting === ticket.visitId && <div role="alertdialog" aria-label="Delete saved ticket?" className="rounded-lg border border-red-200 p-3">
+                <p><WorkspaceText text="Cancel this unpaid ticket for all registers? Service history will be kept. This cannot be undone." /></p>
+                <button type="button" disabled={cancelling} className="min-h-11 px-3" onClick={() => { if (!deletePending.current) setDeleting(null); }}><WorkspaceText text="Keep ticket" /></button>
+                <button type="button" disabled={cancelling} className="min-h-11 px-3 text-red-700" onClick={async () => {
+                  if (deletePending.current) return;
+                  deletePending.current = true; setCancelling(true); setError("");
+                  try {
+                    const result = await cancel({ visitId: ticket.visitId, revision: ticket.revision });
+                    if (result.error || !result.ok) { setError(result.error ?? "Could not delete saved ticket."); return; }
+                    setDeleting(null); await refresh();
+                  } catch { setError("Could not delete saved ticket. Reconnect and try again."); }
+                  finally { deletePending.current = false; setCancelling(false); }
+                }}><WorkspaceText text="Delete ticket" /></button>
+              </div>}
               {!onOpen && selected === ticket.visitId && (
                 <DeskTicket
                   ticket={ticket}
@@ -195,8 +219,8 @@ export function DeskRelay({
       style={{ margin: 0, padding: 0, border: 0 }}
     >
       <button className={styles.deskButton} onClick={() => setOpen(true)}>
-        Service tickets · {data.tickets.length} open
-        {ready ? ` · ${ready} ready` : ""}
+        Service tickets Â· {data.tickets.length} open
+        {ready ? ` Â· ${ready} ready` : ""}
       </button>
       {open && (
         <dialog
@@ -291,7 +315,7 @@ function DeskTicket({
     <article className={`${styles.panel} ${styles.card}`}>
       <div className={styles.header}>
         <h3>
-          {ticket.customerName} · #{ticket.queueNumber}
+          {ticket.customerName} Â· #{ticket.queueNumber}
         </h3>
         <span className={styles.badge}>
           {ticket.status === "checkout"
@@ -305,7 +329,7 @@ function DeskTicket({
         .filter((o) => o.status !== "done")
         .map((o) => (
           <p key={o.id}>
-            {o.staffName} · {o.serviceName} ·{" "}
+            {o.staffName} Â· {o.serviceName} Â·{" "}
             {o.status === "working" ? "Working" : "Awaiting response"}
           </p>
         ))}
@@ -448,7 +472,7 @@ function DeskTicket({
             }
           }}
         >
-          {busy ? "Submitting…" : "Payment collected · Submit"}
+          {busy ? "Submittingâ€¦" : "Payment collected Â· Submit"}
         </button>
       )}
       {error && (
@@ -491,7 +515,7 @@ function ReadyCustomer({
               setStaffId(event.target.value);
             }}
           >
-            <option value="">—</option>
+            <option value="">â€”</option>
             {workspace.staff?.map((member) => (
               <option key={member.id} value={member.id}>
                 {member.name}
@@ -543,7 +567,7 @@ function ReadyCustomer({
             }
           }}
         >
-          <WorkspaceText text={busy ? "Sending…" : "Notify Ready"} />
+          <WorkspaceText text={busy ? "Sendingâ€¦" : "Notify Ready"} />
         </button>
       </div>
       {message && (

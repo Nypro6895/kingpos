@@ -1,7 +1,9 @@
 import type { PosLiveDraftView } from "@/types/pos-desk";
 import type { PortableDraftPayload } from "@/app/pos/portable/use-portable-draft";
 
-export type LocalReceiptPreview = { cartId: string; revision: string; payload: PortableDraftPayload; completedAt?: string; resetAt?: string; settledReceipt?:PosLiveDraftView["settled_receipt"] };
+import type { CheckInServiceOptions } from "./customer-checkin-services";
+
+export type LocalReceiptPreview = { checkInServices?: CheckInServiceOptions; cartId: string; revision: string; payload: PortableDraftPayload; completedAt?: string; resetAt?: string; settledReceipt?:PosLiveDraftView["settled_receipt"] };
 type LocalTipRequest = { cartId: string; revision: string; id: string; amount: number };
 type LocalCustomerRequest = { cartId: string; revision: string; id: string; customer: NonNullable<PosLiveDraftView["customer"]> };
 export function connectLocalReceipt(token: string, callbacks: {

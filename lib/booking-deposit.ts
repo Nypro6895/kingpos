@@ -1,5 +1,5 @@
 import { marketAccessActive, marketPaidActive } from "@/lib/market-access";
-import { membershipPluginActive, reylumiMembershipRuntime } from "@/lib/reylumi-membership-runtime";
+import { membershipPluginAccess, reylumiMembershipRuntime } from "@/lib/reylumi-membership-runtime";
 import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { marketServiceClient, marketPaymentSettings } from "@/lib/market-payments";
@@ -42,8 +42,8 @@ export async function bookingDepositState(salonId: string): Promise<BookingDepos
   }
   const testMode = (await marketPaymentSettings()).booking_deposit_test_enabled === true;
   const membership = await reylumiMembershipRuntime(salonId);
-  return { ...EMPTY_BOOKING_DEPOSIT, enabled: data?.enabled ?? false, mode: data?.mode ?? "fixed", checkout: data?.checkout ?? "both", value: Number(data?.value ?? 20), testMode, installed: Boolean(data?.installed),
-    active: Boolean(data?.installed && (testMode || marketAccessActive(data) || membershipPluginActive(membership, "booking-deposit"))), paid: marketPaidActive(data), subscribed: Boolean(data?.stripe_subscription), connected };
+  return { ...EMPTY_BOOKING_DEPOSIT, enabled: data?.enabled ?? false, mode: data?.mode ?? "fixed", checkout: data?.checkout ?? "both", value: Number(data?.value ?? 20), testMode, installed: membershipPluginAccess(membership, "booking-deposit", Boolean(data?.installed)),
+    active: membershipPluginAccess(membership, "booking-deposit", Boolean(data?.installed && (testMode || marketAccessActive(data)))), paid: marketPaidActive(data), subscribed: Boolean(data?.stripe_subscription), connected };
 }
 export async function prepareBookingDeposit(args: Record<string, unknown>, totalCents: number, actorId: string | null, requested: "embedded" | "hosted"): Promise<PublicBookingActionResult | null> {
   const salonId = String(args.p_salon_id);

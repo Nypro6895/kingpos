@@ -1,0 +1,67 @@
+{
+  "kind": "change",
+  "changeId": "portable-customer-polish-20261130",
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Local-only Portable customer corrections validated and captured for owner review. No deployment, push or native release.",
+  "files": [
+    "app/pos/customer-display/check-in-panels.tsx",
+    "app/pos/customer-display/customer-display-client.tsx",
+    "app/pos/portable/desktop-update.css",
+    "app/pos/portable/desktop-update.tsx",
+    "app/pos/portable/device-settings-panel.tsx",
+    "components/gift-card/customer-gift-dialog.tsx",
+    "components/portable-glass.css",
+    "tests/helpers/portable-glass-ui-entry.tsx",
+    "tests/portable-customer-polish.test.mjs",
+    "docs/portable-customer-polish-20261130.md"
+  ],
+  "source": {
+    "commit": "799696e6c34a2093d27472232c4210c62c2fd48f",
+    "snapshot": "C:\\Reylumi-worktrees\\reviewed-all-release-20261130\\artifacts\\portable-polish-20261130\\source-r1"
+  },
+  "validation": [
+    {
+      "result": "passed",
+      "name": "Windows Chromium / iPad WebKit landscape and portrait customer, wallet and inline updates",
+      "evidence": "C:\\Reylumi-worktrees\\reviewed-all-release-20261130\\artifacts\\portable-polish-20261130\\final-browser.log"
+    },
+    {
+      "result": "passed",
+      "name": "Five existing glass, mobile scope and safe update regressions",
+      "evidence": "C:\\Reylumi-worktrees\\reviewed-all-release-20261130\\artifacts\\portable-polish-20261130\\regression.log"
+    },
+    {
+      "result": "passed",
+      "name": "TypeScript and targeted lint",
+      "evidence": [
+        "C:\\Reylumi-worktrees\\reviewed-all-release-20261130\\artifacts\\portable-polish-20261130\\typecheck.log",
+        "C:\\Reylumi-worktrees\\reviewed-all-release-20261130\\artifacts\\portable-polish-20261130\\lint.log"
+      ]
+    },
+    {
+      "result": "passed",
+      "name": "Production build and offline assets",
+      "evidence": "C:\\Reylumi-worktrees\\reviewed-all-release-20261130\\artifacts\\portable-polish-20261130\\final-build.log"
+    }
+  ],
+  "id": "c7a392d3-521a-4353-b2c6-aa0d47c7b68f",
+  "recordedAt": "2026-12-01T02:25:18.479Z",
+  "worktree": "C:\\Reylumi-worktrees\\reviewed-all-release-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/pos/customer-display/check-in-panels.tsx": "65f208f25c884eb1f6d3e81e93226e91a4ba8983ffd9b9955fa514806cfc4c86",
+    "app/pos/customer-display/customer-display-client.tsx": "b95595231a440e9115527e7992eb769f8ae538ef85864cf7421804c0e7e05172",
+    "app/pos/portable/desktop-update.css": "23ada4818a429e77935956a943c2d0b5651a67e700c06ed1ece9e1896f1f0ce4",
+    "app/pos/portable/desktop-update.tsx": "ef6476f83d41137962106557f75717dc0caa8c210f2881223acc03633c5f335f",
+    "app/pos/portable/device-settings-panel.tsx": "670afaa3b5ac87f2216297daf5c478b01c5e01669825184558b490c37a340373",
+    "components/gift-card/customer-gift-dialog.tsx": "567d29aaa7442829eec003f5a4351db05b98ab9dceced618bed62fce22b20df3",
+    "components/portable-glass.css": "6780c6e2057bb8545c2ad199bab7628c6c5bd9b459d566ea5b342bcf57008aaf",
+    "tests/helpers/portable-glass-ui-entry.tsx": "d309a5cc57513139f23f036775f4f471e9839465a72cee082311e2979d16efb6",
+    "tests/portable-customer-polish.test.mjs": "28fe3f591e17551316576c4672a19973cb98aa6ea3e25921abdaa090f6ae9bf7",
+    "docs/portable-customer-polish-20261130.md": "90b99850b0df562cd666444111e999d8ec5b6876abd361763eeddf70fc3feb41"
+  }
+}

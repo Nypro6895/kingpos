@@ -1,0 +1,62 @@
+{
+  "kind": "change",
+  "changeId": "booking-compact-all-20261130",
+  "status": "needs-integration",
+  "summary": "Compact consistent customer booking UI across services, staff, time, review, confirmation, payment and embedded quick booking; frozen local source, not deployed. Physical iOS acceptance pending.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/book/[salonId]/public-booking-client.tsx",
+    "app/book/[salonId]/booking-service-row.tsx",
+    "app/book/[salonId]/booking-wizard.module.css",
+    "tests/booking-design-flow-ui.test.mjs",
+    "tests/booking-menu-images-ui.test.mjs",
+    "tests/booking-service-details-ui.test.mjs",
+    "tests/booking-compact-all-ui.test.mjs",
+    "docs/booking-compact-all-20261130.md"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/booking-compact-all-20261130-frozen/verified-source",
+    "commit": "605ff3e2bcf4092bea0bc5c1a895c66baecd7bfe"
+  },
+  "validation": [
+    {
+      "name": "Production build including TypeScript and offline assets",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/booking-compact-all-20261130/artifacts/booking-compact-all-20261130/build-final.log"
+    },
+    {
+      "name": "24 Chromium/WebKit journeys across six viewports, confirmation/payment and submission payload",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/booking-compact-all-20261130/artifacts/booking-compact-all-20261130/flow.log"
+    },
+    {
+      "name": "Service description, photos, add-ons and ordering regressions (6 tests)",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/booking-compact-all-20261130/artifacts/booking-compact-all-20261130/regression.log"
+    },
+    {
+      "name": "Quick-booking overlay keyboard regression in existing social layout suite",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/booking-compact-all-20261130/artifacts/social-booking-layout-20261119/"
+    },
+    {
+      "name": "ESLint 0 errors, existing warnings only",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/booking-compact-all-20261130/artifacts/booking-compact-all-20261130/lint.log"
+    },
+    {
+      "name": "Physical iPhone/iPad Safari and native WKWebView",
+      "result": "pending",
+      "evidence": "No physical Apple device or native simulator exercised; viewport/WebKit checks are not device acceptance."
+    }
+  ],
+  "dependencies": [],
+  "id": "c9256bbc-6049-41c9-acd9-8d959f183bd1",
+  "recordedAt": "2026-12-01T04:09:50.477Z",
+  "worktree": "C:\\Reylumi-worktrees\\booking-compact-all-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

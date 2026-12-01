@@ -14,6 +14,7 @@ import {
   portableSearchPosDeskCustomers,
   portableAdjustStaffTurn,
   portableCancelWaitingVisitForPos,
+  portableCancelPosHeldTicket,
   portableSubmitPosDeskReceipt,
   portableSelectWaitingVisitForPos,
   portableResolveScannedCheckinReceipt,
@@ -57,6 +58,7 @@ async function PortablePosPage() {
             heldTicketLoad={portableLoadServiceRelay}
             heldTicketState={portablePosHeldTicketState}
             heldTicketUpdate={portableUpdatePosHeldTicket}
+            heldTicketCancel={portableCancelPosHeldTicket}
             actions={{
               adjustStaffTurn: portableAdjustStaffTurn,
               cancelWaitingVisitForPos: portableCancelWaitingVisitForPos,

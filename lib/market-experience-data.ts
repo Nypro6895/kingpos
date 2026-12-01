@@ -128,6 +128,7 @@ export async function loadMarketExperienceData(
     language.enabled &&
     marketPaymentReady();
   return {
+    membershipManaged: membership?.managed === true,
     membershipCoverage: membership?.active && membership.ends_at ? { ends_at: membership.ends_at, plugins: membership.plugins } : undefined,
     checkWriter,
     marketSalonName: context.currentSalon?.name,

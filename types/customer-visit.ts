@@ -11,6 +11,7 @@ export type CustomerVisitStatus =
   | "waiting";
 
 export type CustomerVisitRequestedService = {
+  isAddOn?: boolean;
   basePrice: number;
   category: string | null;
   durationMinutes: number;

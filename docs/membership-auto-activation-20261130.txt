@@ -1,0 +1,57 @@
+MEMBERSHIP AUTOMATIC MARKET ACTIVATION — 2026-11-30 (America/Chicago)
+
+Owner requirement
+Admin membership grants automatically activate all ten implemented Reylumi Market
+plugins. Removal, cancellation and expiry deactivate membership-managed access.
+No separate purchase or manual installation is required. Re-grant restores access.
+
+Implementation
+- Migration 20261130231000_membership_automatic_activation.sql is additive and
+  transactional. It backfills neutral configuration for existing member salons
+  and provisions it in the same transaction as new grants.
+- A private enrollment marker preserves admin ownership of activation after a
+  cancellation/deletion. Old manual installs, trials and paid flags cannot silently
+  reactivate a membership-managed salon. Never-enrolled salons retain legacy access.
+- Dynamic SQL access predicates and a private effective-installations view share
+  current active-term checks. No expiry cleanup job is needed; another valid
+  overlapping term continues access. Actor/Owner/token checks remain in place.
+- Market cards show Activated and membership coverage. Duplicate purchase/trial
+  panels and manual install/remove controls are suppressed for included features.
+  Revoked member salons show Inactivated. Settings uses the same effective rights.
+- Published, supported Reylumi plugins are covered: Phone Checkin, Check-in Receipt,
+  Booking Rules, Booking Deposit, BookSMS, Tax Company, Vietnamese, Print Check,
+  Payroll Data Download and Campaigns. External apps and concept listings are not
+  made functional by membership. Paid-sale fulfillment readiness is separate from
+  the membership activation badge; operational release/provider gates remain.
+
+Preserved configuration and financial facts
+Activation does not create a Stripe subscription, start a trial, grant welcome
+credits, enable automatic top-ups, publish rules, enable booking payments, connect
+a tax company, select a user's language, create provider credentials or dispatch
+messages. Existing SMS/credit allowances and consent/provider requirements remain.
+Revocation does not erase settings, customers, tickets, financial history or wallet
+balances, and does NOT cancel existing separately billed provider subscriptions.
+Existing in-progress tickets retain their established settlement path.
+
+Release/integration
+Implementation only: no production migration, deployment, live salon mutation,
+provider payment/SMS, native packaging or physical-device acceptance performed.
+Base source: 23ef8db9d51e0095c2e6ba249c281f8b45cd3a36, identified from the production
+metadata during this investigation. This is not permission to promote that old
+baseline later; the release coordinator must recapture exact live source and merge
+this frozen patch under the release policy.
+Apply the new migration and deploy matching application source together.
+Native assessment: Market client/panel modules participate in the app-local bundle;
+a later release must assess/rebuild the shipped iOS/Windows local bundles against
+their actual uploaded baselines. No native release is claimed by this local build.
+Optional Live Preview viewer was not running; it was not launched.
+
+Validation evidence
+artifacts/membership-auto-active-20261130/acceptance.log
+artifacts/membership-auto-active-20261130/membership-suite.log
+artifacts/membership-auto-active-20261130/build-final.log
+artifacts/membership-market-ui/phone-included-booksms.png
+artifacts/membership-market-ui/desktop-included-booksms.png
+Browser tests render actual Market components with fictional data and assert
+activation, configuration controls, no duplicate purchase prompts and expiry.
+They are Chromium checks, not Safari/native/physical acceptance.

@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import type { VietnamesePluginState } from "@/types/vietnamese-plugin";
 import styles from "./market.module.css";
 
-export function VietnamesePluginPanel({ initialState, onChange, paymentsAvailable = true, bankCheckout = false, monthlyPrice = "$3.99 / tháng" }: { initialState: VietnamesePluginState; onChange: (state: VietnamesePluginState) => void; paymentsAvailable?: boolean; bankCheckout?: boolean; monthlyPrice?: string }) {
+export function VietnamesePluginPanel({ initialState, onChange, paymentsAvailable = true, bankCheckout = false, monthlyPrice = "$3.99 / tháng", membershipActive = false }: { initialState: VietnamesePluginState; onChange: (state: VietnamesePluginState) => void; paymentsAvailable?: boolean; bankCheckout?: boolean; monthlyPrice?: string; membershipActive?: boolean }) {
  const { setVietnamesePlugin, vietnamesePaymentAction } = useScopedMarketActions();
 
   const router = useRouter();
@@ -48,7 +48,7 @@ export function VietnamesePluginPanel({ initialState, onChange, paymentsAvailabl
   const prepaid = state.active && !trial && !state.has_subscription;
   return <section lang="vi" aria-label="Tùy chọn plugin tiếng Việt">
     <h3>Tiếng Việt cho tiệm của bạn</h3>
-    <p>{monthlyPrice} USD / tiệm · Dùng thử 5 ngày. Tùy chọn nhân viên và Portable đã bao gồm trong giá.</p>
+    <p>{membershipActive ? "Đã kích hoạt tự động theo membership của tiệm. Không cần mua riêng." : `${monthlyPrice} USD / tiệm · Dùng thử 5 ngày. Tùy chọn nhân viên và Portable đã bao gồm trong giá.`}</p>
     <p>Giao diện chủ tiệm: điều hướng, lịch hẹn, nhân viên, dịch vụ, khách hàng, bán hàng, lương và báo cáo. Tên, ghi chú và nội dung do người dùng nhập được giữ nguyên.</p>
     <p>Kích hoạt gói không tự đổi ngôn ngữ. Bạn chọn trong Settings → Language; nhân viên được mời chuyển khi mở app và có thể đổi trực tiếp từ thông báo.</p>
     <fieldset disabled={busy} className={styles.languageOptions}>
@@ -62,7 +62,7 @@ export function VietnamesePluginPanel({ initialState, onChange, paymentsAvailabl
     {prepaid && state.paid && <p>Bạn vẫn có quyền sử dụng đến hết kỳ đã thanh toán. Có thể đăng ký lại khi kỳ này kết thúc.</p>}
     <div className={styles.languageActions}>
       <button className={styles.primary} disabled={busy} aria-busy={busy && operation === "save"} onClick={() => save(true)}><ActionFeedback pending={busy && operation === "save"} pendingLabel="Đang lưu…">{state.installed ? "Lưu tùy chọn" : state.trial_ends_at ? "Thêm lại plugin" : "Dùng thử miễn phí 5 ngày"}</ActionFeedback></button>
-      {state.installed && <button className={styles.secondary} disabled={busy} aria-busy={busy && operation === "remove"} onClick={() => save(false)}><ActionFeedback pending={busy && operation === "remove"} pendingLabel="Đang gỡ…">Gỡ plugin</ActionFeedback></button>}
+      {state.installed && !membershipActive && <button className={styles.secondary} disabled={busy} aria-busy={busy && operation === "remove"} onClick={() => save(false)}><ActionFeedback pending={busy && operation === "remove"} pendingLabel="Đang gỡ…">Gỡ plugin</ActionFeedback></button>}
       {(state.has_subscription || (!bankCheckout && state.installed && !trial)) && <button className={styles.secondary} disabled={busy || (!state.has_subscription && (!paymentsAvailable || prepaid))} aria-busy={busy && operation === "payment"} onClick={payment}><ActionFeedback pending={busy && operation === "payment"} pendingLabel="Đang mở…">{state.has_subscription ? "Quản lý thuê bao" : "Đăng ký $3.99 / tháng"}</ActionFeedback></button>}
     </div>
     {!bankCheckout && !state.has_subscription && <p>Không cần thẻ để dùng thử. Hết 5 ngày, bạn có thể đăng ký thanh toán hàng tháng. Không tự động thu tiền trong thời gian dùng thử.</p>}

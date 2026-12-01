@@ -28,6 +28,7 @@ import type {
   SalonOperatingHoursWindow,
   SalonOperatingStatus,
   SalonSpecialHours,
+  SalonStatusOverride,
   UpdateSalonOperatingHoursInput,
 } from "@/types/salon-operating-status";
 
@@ -193,6 +194,13 @@ function mapPublicSpecialHours(value: unknown): SalonSpecialHours[] {
     .filter((item): item is SalonSpecialHours => Boolean(item));
 }
 
+/** Override metadata shares the existing public RPC's special-hours JSON envelope. */
+function mapPublicOverride(value: unknown): SalonStatusOverride | null {
+  const row = asArray(value).map(asRecord).find(row => row?.type === "status_override");
+  if (!row || (row.mode !== "open" && row.mode !== "closed") || typeof row.startsOn !== "string") return null;
+  return { mode: row.mode, startsOn: row.startsOn, reopensOn: typeof row.reopensOn === "string" ? row.reopensOn : null };
+}
+
 function isUuid(value: string) {
   if (value.length !== 36) {
     return false;
@@ -347,6 +355,10 @@ export async function getCurrentSalonOperatingHoursSettings(
     throw new Error("This feature is temporarily unavailable. Please try again later.");
   }
 
+  const { data: overrideRow, error: overrideError } = await supabase.from("salon_status_overrides")
+    .select("mode,starts_on,reopens_on").eq("salon_id", salon.id).maybeSingle();
+  if (overrideError && overrideError.code !== "42P01" && overrideError.code !== "PGRST205") throw new Error("Could not load salon status.");
+  const override: SalonStatusOverride | null = overrideRow ? { mode: overrideRow.mode, startsOn: overrideRow.starts_on, reopensOn: overrideRow.reopens_on } : null;
   const timeZone = await loadOperatingTimezone({ salonId: salon.id, supabase });
   const localToday = getZonedLocalParts(new Date(), timeZone).date;
   const rangeStart = addLocalDays(localToday, -1);
@@ -388,6 +400,7 @@ export async function getCurrentSalonOperatingHoursSettings(
   const weeklyHours = (weeklyResult.data ?? []).map(mapOperatingHoursRow);
   const specialHours = (specialResult.data ?? []).map(mapSpecialHoursRow);
   const status = resolveSalonOperatingStatus({
+    override,
     lifecycleStatus: salon.status,
     specialHours,
     timeZone,
@@ -395,6 +408,7 @@ export async function getCurrentSalonOperatingHoursSettings(
   });
 
   return {
+    override,
     specialHours,
     status,
     timeZone,
@@ -633,7 +647,7 @@ export async function getPublicSalonOperatingHours(salonId: string): Promise<Sal
   const weeklyHours = mapPublicWeeklyHours(row.weekly_hours);
   const specialHours = mapPublicSpecialHours(row.special_hours);
   const timeZone = normalizeOperatingTimeZone(row.timezone_iana);
-  return { weeklyHours, specialHours, timeZone, status: resolveSalonOperatingStatus({ lifecycleStatus: row.lifecycle_status, weeklyHours, specialHours, timeZone }) };
+  return { override: mapPublicOverride(row.special_hours), weeklyHours, specialHours, timeZone, status: resolveSalonOperatingStatus({ override: mapPublicOverride(row.special_hours), lifecycleStatus: row.lifecycle_status, weeklyHours, specialHours, timeZone }) };
 }
 
 export async function getPublicSalonOperatingStatusesBySalonId(
@@ -688,6 +702,7 @@ export async function getPublicSalonOperatingStatusesBySalonId(
       row.salon_id,
       resolveSalonOperatingStatus({
         lifecycleStatus: row.lifecycle_status,
+        override: mapPublicOverride(row.special_hours),
         specialHours: mapPublicSpecialHours(row.special_hours),
         timeZone: row.timezone_iana,
         weeklyHours: mapPublicWeeklyHours(row.weekly_hours),

@@ -1,0 +1,23 @@
+/* Customer-only controls; owner/staff/POS booking keeps its existing theme. */
+.surface {
+  --brand-orange:#087f7c;
+  --brand-orange-hover:#066c69;
+  --booking-orange:#087f7c;
+  --booking-orange-hover:#066c69;
+  --booking-orange-soft:#eef7f5;
+  --booking-orange-light:#81b8ab;
+  --booking-strong-border:#d7e3de;
+  --booking-border:#e3e9e5;
+  color:#242b2b;
+  font-family:var(--font-booking-sans,-apple-system),BlinkMacSystemFont,"Segoe UI",sans-serif;
+  min-width:0;
+}
+.surface :is(button,a) { min-height:44px; }
+.surface button { font-weight:600; box-shadow:none; }
+.surface :is(input,textarea,select) { font-size:16px; min-height:44px; max-width:100%; }
+.surface :is(input,textarea,select):focus-visible { outline:2px solid #087f7c; outline-offset:2px; }
+.surface h2 { font-size:18px; font-weight:600; }
+.modalPanel { max-height:100%; overscroll-behavior:contain; min-width:0; }
+.modalPanel>div { gap:16px; }
+.surface :is(button,a):focus-visible { outline:2px solid #087f7c; outline-offset:2px; }
+.surface a { overflow-wrap:anywhere; }

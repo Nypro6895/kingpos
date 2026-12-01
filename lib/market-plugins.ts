@@ -1,4 +1,5 @@
 import "server-only";
+import { membershipPluginAccess, reylumiMembershipRuntime } from "@/lib/reylumi-membership-runtime";
 import { resolveMarketTarget } from "@/lib/market-target-context";
 import { createAuthenticatedSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -32,5 +33,5 @@ export async function payrollDataPluginInstalled() {
     throw new Error(
       "Market features could not be loaded. Please try again later.",
     );
-  return Boolean(data);
+  return membershipPluginAccess(await reylumiMembershipRuntime(salonId), PAYROLL_DATA_PLUGIN, Boolean(data));
 }

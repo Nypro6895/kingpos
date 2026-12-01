@@ -1,0 +1,45 @@
+{
+  "kind": "change",
+  "changeId": "booking-primary-staff-20261130",
+  "status": "needs-integration",
+  "summary": "Booking lists primary service staff only; add-ons inherit parent staff. Phone booking app-link audit identifies missing native handlers.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/book/[salonId]/public-booking-client.tsx",
+    "lib/public-booking.ts",
+    "tests/booking-compact-all-ui.test.mjs",
+    "tests/service-addon-scheduling.test.mjs",
+    "docs/booking-primary-staff-20261130.md"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/booking-primary-staff-20261130-frozen",
+    "commit": "15e4513"
+  },
+  "validation": [
+    {
+      "name": "Nine slot planner cases",
+      "result": "passed"
+    },
+    {
+      "name": "Chromium/WebKit UI, six viewports, booking/payment fixtures with selected add-on",
+      "result": "passed",
+      "evidence": "docs/booking-primary-staff-20261130.md"
+    },
+    {
+      "name": "ESLint zero errors and diff whitespace",
+      "result": "passed"
+    },
+    {
+      "name": "Current release integration, production build and physical phone acceptance",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "8254ba68-6b9c-45ae-9a8d-0fa7f0b33b8c",
+  "recordedAt": "2026-12-01T05:02:38.195Z",
+  "worktree": "C:\\Reylumi-worktrees\\booking-primary-staff-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

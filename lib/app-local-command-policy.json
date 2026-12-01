@@ -40,7 +40,8 @@
       "notifyPersonalReady",
       "holdPosDraft",
       "updatePosHeldTicket",
-      "getPosHeldTicketState"
+      "getPosHeldTicketState",
+      "cancelPosHeldTicket"
     ],
     "app/bookings/actions.ts": [
       "createBookingPosTicketAction",
@@ -303,7 +304,8 @@
     "app/salon-profile/operating-hours-actions.ts": [
       "loadProfileOperatingHours",
       "loadVisibleProfileHours",
-      "saveProfileOperatingHours"
+      "saveProfileOperatingHours",
+      "saveProfileStatusOverride"
     ],
     "app/post-comments/actions.ts": [
       "createPostCommentAction",
@@ -473,7 +475,8 @@
       "savePortableReportClosing",
       "portableHoldPosDraft",
       "portablePosHeldTicketState",
-      "portableUpdatePosHeldTicket"
+      "portableUpdatePosHeldTicket",
+      "portableCancelPosHeldTicket"
     ],
     "app/pos/checkin-receipt-actions.ts": [
       "issueCheckinReceipt"

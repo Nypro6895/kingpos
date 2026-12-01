@@ -36,3 +36,22 @@ export async function saveProfileOperatingHours(salonId:string,input:UpdateSalon
     return {ok:true,error:null};
   } catch(error) {return {ok:false,error:error instanceof Error?error.message:"Could not save hours."};}
 }
+
+export async function saveProfileStatusOverride(salonId: string, input: import("@/types/salon-operating-status").SalonStatusOverride | null) {
+  try {
+    const context = await currentSalon(salonId);
+    if (!await hasPermission(SALON_SETTING_PERMISSIONS.manage, context)) throw new Error("You do not have permission to change salon hours.");
+    const { createAuthenticatedSupabaseServerClient } = await import("@/lib/supabase/server");
+    const { validateStatusOverride } = await import("@/lib/salon-status-override");
+    const { getZonedLocalParts } = await import("@/lib/salon-operating-status-core");
+    const settings = await getCurrentSalonOperatingHoursSettings(context);
+    const value = validateStatusOverride(input, getZonedLocalParts(new Date(), settings.timeZone).date);
+    const client = await createAuthenticatedSupabaseServerClient();
+    if (!client) throw new Error("Could not save salon status.");
+    const result = value ? await client.from("salon_status_overrides").upsert({ salon_id: salonId, mode: value.mode, starts_on: value.startsOn, reopens_on: value.reopensOn })
+      : await client.from("salon_status_overrides").delete().eq("salon_id", salonId);
+    if (result.error) throw new Error("Could not save salon status. Please try again.");
+    for (const path of ["/salon-profile", "/salon-settings", "/settings", "/explore", `/explore/salons/${salonId}`]) revalidatePath(path);
+    return { ok: true, error: null };
+  } catch (error) { return { ok: false, error: error instanceof Error ? error.message : "Could not save salon status." }; }
+}
