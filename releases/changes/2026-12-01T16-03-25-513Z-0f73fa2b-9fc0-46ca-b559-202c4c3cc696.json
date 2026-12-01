@@ -1,0 +1,64 @@
+{
+  "kind": "change",
+  "changeId": "portable-modern-registration-boundary-20261201",
+  "status": "ready",
+  "summary": "Modern web/native Portable UI requires complete registration before mounting writable panels. Existing cookies/offline work and legacy prepare APIs are preserved; original POS ID is prefilled for explicit registration.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/pos/portable/layout.tsx",
+    "components/app-local-portable-workspace.tsx",
+    "docs/portable-device-release-20261201.md",
+    "releases/changes/2026-12-01T15-55-29-140Z-71e2608d-2881-4819-87ab-b822bf105ebd.json",
+    "releases/changes/2026-12-01T15-55-29-360Z-426109e0-5397-43c5-ac15-13aa6278d26b.json",
+    "releases/changes/2026-12-01T15-55-29-609Z-f7952bf7-550a-4fb0-98bb-7ecd7f718647.json",
+    "releases/changes/2026-12-01T16-01-07-341Z-f2393ae3-fe76-4236-a9f3-be8b8714ed91.json",
+    "releases/evidence/portable-devices-web-20261201.json",
+    "releases/history/2026-12-01T15-59-03-668Z-4fc20951-0c98-4682-91aa-2efe99ae8bc7.json",
+    "tests/portable-modern-registration-gate.test.mjs",
+    "tests/portable-workstation-native-navigation.test.mjs"
+  ],
+  "source": {
+    "commit": "440635938cb8eea3d2227bd110f140e05251e724",
+    "snapshot": "C:\\Reylumi-worktrees\\portable-devices-release-20261201\\artifacts\\portable-devices-release\\registration-candidate-source"
+  },
+  "validation": [
+    {
+      "name": "2 registration-boundary regressions plus13 authority/runtime regressions",
+      "result": "passed",
+      "evidence": "artifacts/portable-devices-release/registration-boundary-tests.log"
+    },
+    {
+      "name": "Next production webpack build and TypeScript",
+      "result": "passed",
+      "evidence": "artifacts/portable-devices-release/registration-boundary-build.log"
+    },
+    {
+      "name": "Changed UI ESLint",
+      "result": "passed",
+      "evidence": "artifacts/portable-devices-release/registration-boundary-lint.log"
+    }
+  ],
+  "dependencies": [
+    "portable-device-connections-hardening"
+  ],
+  "id": "0f73fa2b-9fc0-46ca-b559-202c4c3cc696",
+  "recordedAt": "2026-12-01T16:03:25.513Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-devices-release-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/(app)/pos/portable/layout.tsx": "50ad283c968576876e012257e4f5d29d0596e949bbb806bd73bb996102bc9617",
+    "components/app-local-portable-workspace.tsx": "22ceb62be1fb6bb03c177a4d019e38a70c9154d1d2ce6bc21e0bdb9bbef1f425",
+    "docs/portable-device-release-20261201.md": "86ef3af7fe1fa02d3415819d5bc1ae39a845078db0af43162fa649a8273314e6",
+    "releases/changes/2026-12-01T15-55-29-140Z-71e2608d-2881-4819-87ab-b822bf105ebd.json": "7dd4ab6c8c99a489982c028c1cfbd4f21359266af035bd3579254413d327f72c",
+    "releases/changes/2026-12-01T15-55-29-360Z-426109e0-5397-43c5-ac15-13aa6278d26b.json": "f2dc41d5e7da684cfbef9b0dc6118b224b82ff8a6cd3000cde8eb1e6bb2707ea",
+    "releases/changes/2026-12-01T15-55-29-609Z-f7952bf7-550a-4fb0-98bb-7ecd7f718647.json": "feb0a25b98316ef63eac08fbf2d940a8aa2c2ab3ba46f4fa842878a32a8717ab",
+    "releases/changes/2026-12-01T16-01-07-341Z-f2393ae3-fe76-4236-a9f3-be8b8714ed91.json": "5d433eed91df3d0fcb427c5890543bb613160c49535da9a6e7149330a86d5e9b",
+    "releases/evidence/portable-devices-web-20261201.json": "84ff249a2dfbbdfe76403c73b65e56aa0c0a453d77a4171d8a9a39d2d8e4c875",
+    "releases/history/2026-12-01T15-59-03-668Z-4fc20951-0c98-4682-91aa-2efe99ae8bc7.json": "a9c70c992db89486ada80494e12dae8a54f1d3a30064b7308237070b22eea7fd",
+    "tests/portable-modern-registration-gate.test.mjs": "293dd85d3e49dcf4b6a3e495630108fffdf25a0ee769f0a70bd3c27fea86b7f5",
+    "tests/portable-workstation-native-navigation.test.mjs": "da631a79eb3318a860bb73a1529de902706ed522ea5bc83c1dabb380402c9f96"
+  }
+}

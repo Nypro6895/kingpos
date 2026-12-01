@@ -28,3 +28,9 @@ Windows packaging preserves the published 0.7.8 online installer policy and adds
 Physical-device acceptance is still separate from CI, source verification, publication and TestFlight availability. No production tickets, payments, messages or customer actions were created for QA.
 
 Final deployment IDs, database evidence, binary versions and exact published event IDs are recorded in the immutable release journal and the final handoff artifact.
+
+## Legacy-session admission follow-up
+
+Postflight review found that a valid never-enrolled legacy session could enter the modern UI in prepare mode, then create new queued work without the authority required to send it. The queue retained the data; it did not silently upload or erase it. Runtime commit `440635938cb8eea3d2227bd110f140e05251e724` adds a boundary before modern hosted/native writable providers mount. It asks the user to complete registration with the same POS ID, preserves cookies and saved work, and leaves old-client backend compatibility unchanged. The direct staff form avoids a remembered Customer role hiding the registration step.
+
+Two additional regression tests cover missing/partial authority, successful registered admission and untouched offline storage. Both changed UI files pass ESLint; the production build/TypeScript and the authority runtime tests pass. The initial native CI run was cancelled before upload so the corrected source could be tested and uploaded instead; no publication is claimed for that cancelled source.
