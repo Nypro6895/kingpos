@@ -18,6 +18,7 @@ import {
   getRememberedPortablePosAccessId,
 } from "@/app/pos/portable/actions";
 import { PortableEntry } from "@/app/pos/portable/portable-entry";
+import { PortablePosLoginForm } from "@/app/pos/portable/portable-login-form";
 import { PortableShellRefresh } from "@/app/pos/portable/portable-shell-refresh";
 import { PortableWorkspaceTabs } from "@/app/pos/portable/portable-workspace-tabs";
 import { PortableWorkspaceStateProvider } from "@/app/pos/portable/portable-workspace-state";
@@ -59,14 +60,14 @@ async function PreparedPanel({ render }: { render: () => Promise<React.ReactNode
   }
 }
 
-async function PortableLoginScreen() {
-  const rememberedAccessId = await getRememberedPortablePosAccessId();
+async function PortableLoginScreen({ registrationId }: { registrationId?: string } = {}) {
+  const rememberedAccessId = registrationId ?? await getRememberedPortablePosAccessId();
 
   return (
     <main data-portable-login-page className="grid h-dvh place-items-center overflow-hidden bg-zinc-100 px-4 py-8 text-zinc-950">
-      <div className="grid w-full justify-items-center gap-6">
+      <div className="grid max-h-full w-full justify-items-center gap-6 overflow-y-auto">
         <ReylumiLogo />
-        <PortableEntry rememberedAccessId={rememberedAccessId} />
+        {registrationId ? <><div className="max-w-sm rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm" role="status"><h1 className="font-semibold"><WorkspaceText text="Complete device registration"/></h1><p className="mt-2"><WorkspaceText text="Sign in again with this POS ID to register this browser or app. Existing saved tickets stay on this device and can be reviewed after registration."/></p></div><PortablePosLoginForm rememberedAccessId={rememberedAccessId}/></> : <PortableEntry rememberedAccessId={rememberedAccessId} />}
       </div>
     </main>
   );
@@ -89,6 +90,12 @@ export default async function PortablePosLayout({
 
   if (!session) {
     return <><PortableGlassTheme /><PortableLoginScreen /></>;
+  }
+  // Legacy APIs remain compatible during prepare, but this modern UI must not
+  // accept new queued work without the registration authority required to send it.
+  // Keep all existing cookies and local recovery data until explicit sign-in.
+  if (!session.enrollment_generation || !session.device_id) {
+    return <><PortableGlassTheme /><PortableLoginScreen registrationId={session.access_id}/></>;
   }
   // Portable uses its own authenticated device session, rather than owner cookies.
   const language = await Promise.resolve().then(async () => {

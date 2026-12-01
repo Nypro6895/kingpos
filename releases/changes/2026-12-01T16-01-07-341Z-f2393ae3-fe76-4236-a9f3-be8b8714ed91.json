@@ -1,0 +1,25 @@
+{
+  "kind": "change",
+  "changeId": "portable-modern-registration-boundary-20261201",
+  "status": "working",
+  "summary": "Require explicit device registration before mounting modern writable Portable UI; preserve legacy API prepare compatibility and offline work.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [],
+  "validation": [
+    {
+      "name": "Modern legacy-session admission regression",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [
+    "portable-device-connections-hardening"
+  ],
+  "id": "f2393ae3-fe76-4236-a9f3-be8b8714ed91",
+  "recordedAt": "2026-12-01T16:01:07.341Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-devices-release-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

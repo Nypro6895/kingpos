@@ -54,6 +54,10 @@ export function AppLocalPortableWorkspace(props: AppLocalPageProps) {
   const [visited, setVisited] = useState<Partial<Record<Area, string>>>({ [active]: props.path });
   if (visited[active] !== props.path) setVisited({ ...visited, [active]: props.path });
   if (!context || !descriptor || context.grant?.kind !== "portable" || context.context.scope !== descriptor.scope || context.grant.scope !== descriptor.scope) return <main className="grid h-full place-items-center p-6"><div><h1 className="text-2xl font-semibold">Portable POS</h1><p className="mt-3">Open this POS with its POS ID and passcode.</p><button className="mt-4 rounded border px-4 py-2" onClick={() => void (props.host ?? getAppLocalHost()).openOnline("/pos/portable")}>Open Portable POS</button></div></main>;
+  // Cached legacy admission may be valid during prepare. Do not mount providers
+  // or writable panels until a fresh, explicit registration supplies authority.
+  // This branch does not clear cookies, checkpoints, vaults or queued operations.
+  if (!descriptor.enrollmentGeneration || !descriptor.deviceId) return <main className="grid h-full place-items-center p-6"><div className="max-w-md"><h1 className="text-2xl font-semibold">Complete device registration</h1><p className="mt-3">Connect and sign in again with the same POS ID to register this app. Existing saved tickets stay on this device and can be reviewed after registration.</p><button className="mt-5 min-h-12 rounded-xl border px-5 py-3 font-semibold" onClick={() => void (props.host ?? getAppLocalHost()).openOnline("/pos/portable")}>Complete registration</button></div></main>;
   const allowed = (Object.keys(capability) as Area[]).filter(area => descriptor.capabilities.includes(capability[area]));
   const links = PORTABLE_POS_ROUTE_LINKS.filter(link => allowed.some(area => areaPath(area) === link.href));
   return <main className="portable-kiosk-surface relative flex h-dvh w-full flex-col overflow-hidden bg-zinc-100 text-zinc-950" data-portable-pos-shell data-portable-shell data-pos-persistent-workspace>
