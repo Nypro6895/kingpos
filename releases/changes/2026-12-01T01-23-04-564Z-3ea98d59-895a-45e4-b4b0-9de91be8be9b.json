@@ -1,0 +1,23 @@
+{
+  "kind": "change",
+  "changeId": "pos-navigation-layout-20261129",
+  "status": "working",
+  "summary": "Reconcile ready POS navigation revision with current live source: date/location fix already retained and current browser regressions pass; restore missing More subpage heading/back-link subset without replacing improved frame.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/more/[section]/page.tsx"
+  ],
+  "source": {
+    "baselineDeploymentId": "dpl_CyKpHX4Sb5sc8Zk12GPtBwivD9U4",
+    "originalReadyEvent": "1cbdd51f-f960-42c3-abbd-c4d6d50982a6"
+  },
+  "validation": [],
+  "dependencies": [],
+  "id": "3ea98d59-895a-45e4-b4b0-9de91be8be9b",
+  "recordedAt": "2026-12-01T01:23:04.564Z",
+  "worktree": "C:\\Reylumi-worktrees\\reviewed-all-release-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}
