@@ -1,0 +1,91 @@
+{
+  "kind": "change",
+  "changeId": "pos-reset-saved-delete-20261130",
+  "status": "ready",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Owner queued for next combined deployment: POS legacy local UUID repair, durable Reset, and confirmed shared Saved tickets cancellation. Integrate commit 77d8f40; apply migration before UI publication and verify signed-in POS Reset. Do not deploy separately. Integrated and verified on final ios source.",
+  "files": [
+    "app/(app)/pos/portable/page.tsx",
+    "app/pos/portable/actions.ts",
+    "app/pos/pos-desk-client.tsx",
+    "app/service-relay/actions.ts",
+    "app/service-relay/desk-relay.tsx",
+    "lib/pos-shared-line-ids.ts",
+    "supabase/migrations/20261130220000_pos_held_ticket_cancel.sql",
+    "tests/pos-reset-saved-delete.test.mjs",
+    "tests/pos-saved-delete-ui.test.mjs"
+  ],
+  "source": {
+    "commit": "5d9aa892d83c6a5e7921d03fe624d089ce6939b5",
+    "snapshot": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\frozen-client-empty-r2-ios-canonical",
+    "canonicalManifest": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\frozen-client-empty-r2-ios-canonical.manifest.json",
+    "canonicalGitSourceSha256": "0451c266fe7df91de57e8244ce2f5ec36d0bd9e3bc7bdc7e9947b96347cb89cd",
+    "canonicalManifestSha256": "29d52bd5c400b1125c2ff0196ad9a8817ac6c5caf0c86243b854437b8ad7085a",
+    "canonicalGitFileCount": 6534,
+    "incorporatedSourceEvents": [
+      "8c3b2b10-5fc2-4248-bdc9-de012e2db5cd"
+    ],
+    "ciRun": 46617284125,
+    "ciRunAttempt": 2,
+    "version": "1.0.1",
+    "build": "110",
+    "sourceInputsVerified": 4584,
+    "actualBundleResources": 378,
+    "actualBundleSha256": "eb66972cec819d83c2a1c4331a7d246413e76e1fa935942c21fd0de36a8e4158",
+    "uploadAccepted": true,
+    "appleProcessingState": "VALID",
+    "groupAvailabilityVerified": false
+  },
+  "dependencies": [],
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Current client generic-empty, explicit selection, staff, inspiration and ordinary/auth draft matrix: 14 Chromium/WebKit scenarios",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\booking-empty-client-20261201\\browser-results.json"
+    },
+    {
+      "name": "Current focused booking suite, TypeScript and changed-client lint; inherited warnings unchanged",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\booking-empty-client-20261201\\validation-summary.json"
+    },
+    {
+      "name": "Production/offline build of the assembled web product inputs; successful ancestor feature regressions retained",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\client-empty-r2-build\\result.json"
+    },
+    {
+      "name": "Actual authorized signed CI46617284125 attempt2: exact final5d9 source,282/282 tests across16 hosts,4584 input files and378 rebuilt resources hash-bound to unsigned/signed archive and upload",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\ios-r2\\ci-evidence-verification.json"
+    },
+    {
+      "name": "Actual archive/export1.0.1(110), fresh Apple109-to110 preflight, all prior280 plus2 new booking-link cases and unchanged purpose/privacy-manifest bytes",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\ios-r2\\additional-native-evidence-verification.json"
+    },
+    {
+      "name": "Actual GitHub artifact reylumi-testflight-151-2 downloaded with provider digest verification and exact run/source binding",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\ios-r2\\ci-download-receipt.json"
+    }
+  ],
+  "notes": "Original source events remain immutable. This record covers the reviewed final channel projection and merged semantics, not byte identity with older feature snapshots. The same14 browser scenarios run in both worktrees; counts are not additive. Existing stored selections intentionally restore. Physical Safari/iPhone and keyboard IME acceptance has not been established. Native source readiness does not establish Apple processing or TestFlight availability. Historical privacy/security/pricing/legal holds remain closed. SOURCE READINESS ONLY. Actual CI archive/upload hash binding is established; the separate375-to376/all-three-pin command matrix remains current-source structural proof, with configured local app.js-to-CI byte equivalence not claimed by this record. Canonical source inventory includes tracked generated products; actual rebuilt archive resources are checked separately through CI provenance. Apple VALID/IN_BETA_TESTING does not establish existing-group association: group GET availability is pending separately. No physical-device, keyboard/IME, real handoff, automatic installed update or App Store acceptance is claimed. Original historical privacy/legal/security holds remain closed.",
+  "id": "8bd676d7-21f7-42cd-9a77-4db198bcad7b",
+  "recordedAt": "2026-12-01T10:18:31.441Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-combined-native-20261130",
+  "deletedFiles": [],
+  "fileHashes": {
+    "app/(app)/pos/portable/page.tsx": "ff3bcf9d03fc436ec4cf0e873f8ff6f20a09842207e4947ad8ef005d98a8eb5e",
+    "app/pos/portable/actions.ts": "2b0b6f6557f03bed5d2aaa95a42e6574d7044377cb37aaab4213227f410f6db3",
+    "app/pos/pos-desk-client.tsx": "8f29262925732ca99529b460192f19f42b12e0cc0baa3ed336565739107e2930",
+    "app/service-relay/actions.ts": "169aa61171613d55c1b0217eb84f2346965b94791da44e20137bb34a9ae4c81d",
+    "app/service-relay/desk-relay.tsx": "5be3fc27c7e732b36c857a74612232d4a2d53113edbf91b70fc3ed16b0a46f73",
+    "lib/pos-shared-line-ids.ts": "2b83a355c316ff0e4f0b032874884e7623e707fdf861fd2b521e569ed2dfb6b4",
+    "supabase/migrations/20261130220000_pos_held_ticket_cancel.sql": "85cb09dc44e639220d0d5172139b0f07436e66653a81fe795033eb682a3efb8d",
+    "tests/pos-reset-saved-delete.test.mjs": "9842b76a1193c425000ef5658da10e0dd79aa222d6ebb54c0942d7ca1d19073e",
+    "tests/pos-saved-delete-ui.test.mjs": "f57f07ebdccc3a2281631d38b476e64d254c0e39774ee5b6e5e6e76565ae0964"
+  }
+}

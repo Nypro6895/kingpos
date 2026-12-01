@@ -1,0 +1,109 @@
+{
+  "kind": "change",
+  "changeId": "salon-status-settings-20261130",
+  "status": "ready",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Continuous status editor plus regression fixes for malformed dates, future opening labels, salon switching, safe post-save refresh and Now across midnight; not deployed Integrated and verified on final ios source.",
+  "files": [
+    "app/salon-profile/operating-hours-actions.ts",
+    "app/salon-profile/salon-profile-view.tsx",
+    "app/salon-profile/salon-status-editor.css",
+    "app/salon-profile/salon-status-editor.tsx",
+    "app/salon-profile/salon-website-header.tsx",
+    "app/settings/salon-profile-preferences-panel.tsx",
+    "docs/salon-status-settings-20261130.md",
+    "lib/salon-operating-status-core.ts",
+    "lib/salon-operating-status.ts",
+    "lib/salon-status-override.ts",
+    "lib/vietnamese-workspace-copy.json",
+    "supabase/migrations/20261130231100_salon_status_overrides.sql",
+    "tests/salon-status-editor.browser.mjs",
+    "tests/salon-status-override.test.mjs",
+    "types/salon-operating-status.ts",
+    "app/salon-profile/salon-status-calendar.tsx",
+    "lib/salon-status-calendar.ts",
+    "docs/salon-status-qa-20261130.md"
+  ],
+  "source": {
+    "commit": "5d9aa892d83c6a5e7921d03fe624d089ce6939b5",
+    "snapshot": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\frozen-client-empty-r2-ios-canonical",
+    "canonicalManifest": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\frozen-client-empty-r2-ios-canonical.manifest.json",
+    "canonicalGitSourceSha256": "0451c266fe7df91de57e8244ce2f5ec36d0bd9e3bc7bdc7e9947b96347cb89cd",
+    "canonicalManifestSha256": "29d52bd5c400b1125c2ff0196ad9a8817ac6c5caf0c86243b854437b8ad7085a",
+    "canonicalGitFileCount": 6534,
+    "incorporatedSourceEvents": [
+      "96c6aa96-81e3-43fa-bf7c-a5633cdce0ca"
+    ],
+    "ciRun": 46617284125,
+    "ciRunAttempt": 2,
+    "version": "1.0.1",
+    "build": "110",
+    "sourceInputsVerified": 4584,
+    "actualBundleResources": 378,
+    "actualBundleSha256": "eb66972cec819d83c2a1c4331a7d246413e76e1fa935942c21fd0de36a8e4158",
+    "uploadAccepted": true,
+    "appleProcessingState": "VALID",
+    "groupAvailabilityVerified": false
+  },
+  "dependencies": [],
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Current client generic-empty, explicit selection, staff, inspiration and ordinary/auth draft matrix: 14 Chromium/WebKit scenarios",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\booking-empty-client-20261201\\browser-results.json"
+    },
+    {
+      "name": "Current focused booking suite, TypeScript and changed-client lint; inherited warnings unchanged",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\booking-empty-client-20261201\\validation-summary.json"
+    },
+    {
+      "name": "Production/offline build of the assembled web product inputs; successful ancestor feature regressions retained",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\client-empty-r2-build\\result.json"
+    },
+    {
+      "name": "Actual authorized signed CI46617284125 attempt2: exact final5d9 source,282/282 tests across16 hosts,4584 input files and378 rebuilt resources hash-bound to unsigned/signed archive and upload",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\ios-r2\\ci-evidence-verification.json"
+    },
+    {
+      "name": "Actual archive/export1.0.1(110), fresh Apple109-to110 preflight, all prior280 plus2 new booking-link cases and unchanged purpose/privacy-manifest bytes",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\ios-r2\\additional-native-evidence-verification.json"
+    },
+    {
+      "name": "Actual GitHub artifact reylumi-testflight-151-2 downloaded with provider digest verification and exact run/source binding",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\ios-r2\\ci-download-receipt.json"
+    }
+  ],
+  "notes": "Original source events remain immutable. This record covers the reviewed final channel projection and merged semantics, not byte identity with older feature snapshots. The same14 browser scenarios run in both worktrees; counts are not additive. Existing stored selections intentionally restore. Physical Safari/iPhone and keyboard IME acceptance has not been established. Native source readiness does not establish Apple processing or TestFlight availability. Historical privacy/security/pricing/legal holds remain closed. SOURCE READINESS ONLY. Actual CI archive/upload hash binding is established; the separate375-to376/all-three-pin command matrix remains current-source structural proof, with configured local app.js-to-CI byte equivalence not claimed by this record. Canonical source inventory includes tracked generated products; actual rebuilt archive resources are checked separately through CI provenance. Apple VALID/IN_BETA_TESTING does not establish existing-group association: group GET availability is pending separately. No physical-device, keyboard/IME, real handoff, automatic installed update or App Store acceptance is claimed. Original historical privacy/legal/security holds remain closed.",
+  "id": "640586a8-4c98-437b-ba51-fffba9b9acfc",
+  "recordedAt": "2026-12-01T10:18:30.622Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-combined-native-20261130",
+  "deletedFiles": [],
+  "fileHashes": {
+    "app/salon-profile/operating-hours-actions.ts": "327be503552b4adc8e40309fb3a0d54418bdf16a7f3bdc1e38aa957a12659a7b",
+    "app/salon-profile/salon-profile-view.tsx": "d2d118e7f84899014bd4f829457cc4f87848bffe7ff5296f22d36507bb1d51df",
+    "app/salon-profile/salon-status-editor.css": "0c80794975e6f332cd16ce2b3bf4e3c2dff14484d296809f90bc2764b66c7250",
+    "app/salon-profile/salon-status-editor.tsx": "72590ddd72032078acd8b53899d50949b95e7c3b065e9d8e3cce2c8048996845",
+    "app/salon-profile/salon-website-header.tsx": "b1576d39276697be2b8f4213d84739448b3743cd3823f050960bcc3e145f1180",
+    "app/settings/salon-profile-preferences-panel.tsx": "21fbdc80550cbbe18d9c0e430d3c598a6271ed1748b88c1cdfbae0cbf779cdb6",
+    "docs/salon-status-settings-20261130.md": "4557d1d813306c46304bddf557871dcc812ac026ba6320a7ccf07b7b4c39f7ea",
+    "lib/salon-operating-status-core.ts": "4740755944b041c60dfca1ec9a55227516a1d1d8857bb9b8bc017bcad5ee359d",
+    "lib/salon-operating-status.ts": "b9b08d8b12ccc811b36501987402dd2ad2247976bb25511d494cc6e6adafc14e",
+    "lib/salon-status-override.ts": "36c669adb945d31507fd300c836293b138fe934032c96098d9cf7ea0fe312736",
+    "lib/vietnamese-workspace-copy.json": "d0f77c12b61dc6f2cb26d47a3fd7c466cc8f2827694a34b5f2a24e3239ae114f",
+    "supabase/migrations/20261130231100_salon_status_overrides.sql": "1499cb95c8e8994a97455308b2b77ca33eaee2cd86bd005b87e59cb4dabf328f",
+    "tests/salon-status-editor.browser.mjs": "1fb621cf88bbbd24f6564e033a625b1503a7521a7a64c8868665e4a8dd7d6ab2",
+    "tests/salon-status-override.test.mjs": "7d29fae723ad8d0deb75b2f0c393f7f7b7c2b21d8893166279d771f52f236d66",
+    "types/salon-operating-status.ts": "328104cc5006ff34997b722cc056c13912b5af4df0bf3827f1bbb89812d3da5a",
+    "app/salon-profile/salon-status-calendar.tsx": "5c887f54bea7768e010101e35ec74be303413e66187094c3c73f99235a83e11a",
+    "lib/salon-status-calendar.ts": "b67c58f117170659ab7ae8644ec11a468978ac7a64bc45f8a6babc29f1a9fd8d",
+    "docs/salon-status-qa-20261130.md": "82cb7f4406995653a277ceafa3b45582ecca9a91d92b9e7b9bebdfc559df1c4c"
+  }
+}

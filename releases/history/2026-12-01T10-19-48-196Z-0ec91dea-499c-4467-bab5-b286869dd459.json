@@ -1,0 +1,93 @@
+{
+  "kind": "release",
+  "summary": "Published native iOS1.0.1(110) to both existing internal TestFlight groups from exact reviewed5d9 source.282 native tests and source/archive/export/bundle/privacy proofs passed; AppleVALID and group associations confirmed by GET only. No physical-device or App Store publication claim.",
+  "changes": [
+    "399addce-53c0-4dd9-8f15-3bd6e67a51f2",
+    "2116ca74-1b1f-48e0-b1ba-367bf8b32b14",
+    "9785aaf1-5f4b-40a6-9205-b12d6f0fa4c8",
+    "3edb89b0-9079-46c0-b0db-7dea21979b0d",
+    "640586a8-4c98-437b-ba51-fffba9b9acfc",
+    "2e1f895f-dd29-4dc3-ac81-b1f5490af252",
+    "bd9057ef-d120-41ff-99e8-6366ecafe5e4",
+    "8bd676d7-21f7-42cd-9a77-4db198bcad7b",
+    "5240403c-862a-48db-8631-345e7e7d617e",
+    "e48d330c-c8c0-4fa4-910b-43195be4af91",
+    "cd36bd1a-bf62-4f83-9ff2-9643a67baf03",
+    "10fcffa6-4612-4a98-9d57-b3f7e8df52e3",
+    "cf0a7630-2240-4ae8-9e84-d7fa0014bd8f",
+    "580e4b13-9fed-477c-8d79-fda8c30be1e0",
+    "ba6c5db2-20c1-438d-a978-bc02528ac56e",
+    "1da37a85-cb03-4862-9959-f5a29f75dd4b",
+    "da2ae121-132c-4999-8fb9-7b3743dfa978",
+    "21e41ecc-2545-43d0-9f60-6ce4696162fd"
+  ],
+  "targets": {
+    "ios": {
+      "status": "testflight-available",
+      "verified": true,
+      "version": "1.0.1",
+      "build": "110",
+      "commit": "5d9aa892d83c6a5e7921d03fe624d089ce6939b5",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\ios-r2\\final-testflight-verification-receipt.json",
+      "baselineCommit": "c4de0bfdcd5cb5df63442cc64531c0ee713590ae",
+      "baselineBuild": "109",
+      "sourceSha256": "dd1c7298bc8aec3f9efa87efb021f021efba7774129a51fa37b67dca94b6ffbb",
+      "canonicalSourceSha256": "0451c266fe7df91de57e8244ce2f5ec36d0bd9e3bc7bdc7e9947b96347cb89cd",
+      "bundleSha256": "eb66972cec819d83c2a1c4331a7d246413e76e1fa935942c21fd0de36a8e4158",
+      "appJsSha256": "2919cbf9ce5d01b8e573999c52b34b31271f4cff374f8aebb4c052025d457416",
+      "workflowRunId": 46617284125,
+      "workflowAttempt": 2
+    }
+  },
+  "verification": {
+    "nativeTests": {
+      "expected": 282,
+      "passed": 282,
+      "failures": 0,
+      "hostInvocations": 16
+    },
+    "prior280Retained": true,
+    "newPassedCases": [
+      "LocalHostedReturnTests/testColdAndWarmBookingLinksOpenExactHostedSelection",
+      "NavigationPolicyTests/testBookingLinksPreserveOnlyPublicSelections"
+    ],
+    "canonicalGitFiles": 6534,
+    "ciSourceFiles": 4584,
+    "bundleResources": 378,
+    "checkoutException": "Only committed android/gradlew.bat text/eol=crlf; Swift raw CRLF or missing input rejected",
+    "sourceAndArchive": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\ios-r2\\ci-evidence-verification.json",
+    "actualInfoPrivacy": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\ios-r2\\additional-native-evidence-verification.json",
+    "configuredByteEquivalence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\ios-r2\\configured-bundle-equivalence-proof.json",
+    "existingGroups": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\ios-r2\\availability-verification.json",
+    "publicConfig": "Exactly4 public value hashes match freshCI; publishable-key semantics/project acceptance verified, no JWT role/ref claim and no values printed",
+    "commandPins": "All3 pins present in byte-identical actualapp.js. Portable permits only793; Owner473/statusc752 remain denied.375 prior rules retained +793→376 via exact source-bound generator; archived manifest.commands bytes were not independently reread."
+  },
+  "providerRetry": {
+    "runId": 46617284125,
+    "attempt1": "Hosted macOS arm64 capacity failure;0executed steps,0artifacts,0uploads",
+    "attempt2": "One explicitly authorized same-source/same-config rerun acquired runner and completed",
+    "workflowRunnerIdentityBudgetChanged": false,
+    "failedAttemptReleaseEvent": "70cdc084-98fb-4607-9625-539ede6cdcb5"
+  },
+  "limitations": [
+    "Physical Safari/iPhone software keyboard/IME and real browser-to-app handoff remain unestablished.",
+    "Existing-group availability does not establish automatic phone upgrade or device installation.",
+    "App-wide privacy classification/legal/Store declarations remain separate; unchanged purpose strings/manifest do not establish a new Apple privacy attestation.",
+    "This is TestFlight availability; App Store submission/approval/publication is not claimed."
+  ],
+  "distributionSafety": {
+    "groupOrTesterMutation": false,
+    "newIdentityOrPermissionChange": false,
+    "storeMetadataChanged": false,
+    "privateSigningMaterialInspected": false
+  },
+  "rollback": {
+    "priorUploadedVersion": "1.0.1",
+    "priorUploadedBuild": "109",
+    "priorUploadedSource": "c4de0bfdcd5cb5df63442cc64531c0ee713590ae",
+    "note": "Prior build remains evidence; no device downgrade, data reset, group reassignment or automatic destructive rollback was performed."
+  },
+  "id": "0ec91dea-499c-4467-bab5-b286869dd459",
+  "recordedAt": "2026-12-01T10:19:48.196Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-combined-native-20261130"
+}

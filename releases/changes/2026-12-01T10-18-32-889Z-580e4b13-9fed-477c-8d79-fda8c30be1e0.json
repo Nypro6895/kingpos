@@ -1,0 +1,81 @@
+{
+  "kind": "change",
+  "changeId": "portable-held-ticket-command-ios-20261130",
+  "status": "ready",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Repaired the missing Portable held-ticket cancellation allowlist ID; all30 existing IDs retained, other new Owner/settings pins denied; local tests passed and assembled release acceptance remains pending. Integrated and verified on final ios source.",
+  "files": [
+    "lib/app-local-portable-actions.generated.json",
+    "tests/portable-held-ticket-command-route.test.mjs",
+    "tests/fixtures/portable-command-allowlist-before-held-cancel.json"
+  ],
+  "source": {
+    "commit": "5d9aa892d83c6a5e7921d03fe624d089ce6939b5",
+    "snapshot": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\frozen-client-empty-r2-ios-canonical",
+    "canonicalManifest": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\frozen-client-empty-r2-ios-canonical.manifest.json",
+    "canonicalGitSourceSha256": "0451c266fe7df91de57e8244ce2f5ec36d0bd9e3bc7bdc7e9947b96347cb89cd",
+    "canonicalManifestSha256": "29d52bd5c400b1125c2ff0196ad9a8817ac6c5caf0c86243b854437b8ad7085a",
+    "canonicalGitFileCount": 6534,
+    "incorporatedSourceEvents": [
+      "6c690998-c48a-4879-95bc-c5fe9751c446"
+    ],
+    "ciRun": 46617284125,
+    "ciRunAttempt": 2,
+    "version": "1.0.1",
+    "build": "110",
+    "sourceInputsVerified": 4584,
+    "actualBundleResources": 378,
+    "actualBundleSha256": "eb66972cec819d83c2a1c4331a7d246413e76e1fa935942c21fd0de36a8e4158",
+    "uploadAccepted": true,
+    "appleProcessingState": "VALID",
+    "groupAvailabilityVerified": false
+  },
+  "dependencies": [
+    "pos-reset-saved-delete-20261130"
+  ],
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Current client generic-empty, explicit selection, staff, inspiration and ordinary/auth draft matrix: 14 Chromium/WebKit scenarios",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\booking-empty-client-20261201\\browser-results.json"
+    },
+    {
+      "name": "Current focused booking suite, TypeScript and changed-client lint; inherited warnings unchanged",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\booking-empty-client-20261201\\validation-summary.json"
+    },
+    {
+      "name": "Production/offline build of the assembled web product inputs; successful ancestor feature regressions retained",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\client-empty-r2-build\\result.json"
+    },
+    {
+      "name": "Actual authorized signed CI46617284125 attempt2: exact final5d9 source,282/282 tests across16 hosts,4584 input files and378 rebuilt resources hash-bound to unsigned/signed archive and upload",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\ios-r2\\ci-evidence-verification.json"
+    },
+    {
+      "name": "Actual archive/export1.0.1(110), fresh Apple109-to110 preflight, all prior280 plus2 new booking-link cases and unchanged purpose/privacy-manifest bytes",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\ios-r2\\additional-native-evidence-verification.json"
+    },
+    {
+      "name": "Actual GitHub artifact reylumi-testflight-151-2 downloaded with provider digest verification and exact run/source binding",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\ios-r2\\ci-download-receipt.json"
+    }
+  ],
+  "notes": "Original source events remain immutable. This record covers the reviewed final channel projection and merged semantics, not byte identity with older feature snapshots. The same14 browser scenarios run in both worktrees; counts are not additive. Existing stored selections intentionally restore. Physical Safari/iPhone and keyboard IME acceptance has not been established. Native source readiness does not establish Apple processing or TestFlight availability. Historical privacy/security/pricing/legal holds remain closed. SOURCE READINESS ONLY. Actual CI archive/upload hash binding is established; the separate375-to376/all-three-pin command matrix remains current-source structural proof, with configured local app.js-to-CI byte equivalence not claimed by this record. Canonical source inventory includes tracked generated products; actual rebuilt archive resources are checked separately through CI provenance. Apple VALID/IN_BETA_TESTING does not establish existing-group association: group GET availability is pending separately. No physical-device, keyboard/IME, real handoff, automatic installed update or App Store acceptance is claimed. Original historical privacy/legal/security holds remain closed.",
+  "id": "580e4b13-9fed-477c-8d79-fda8c30be1e0",
+  "recordedAt": "2026-12-01T10:18:32.889Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-combined-native-20261130",
+  "deletedFiles": [],
+  "fileHashes": {
+    "lib/app-local-portable-actions.generated.json": "3e8a1d953131b9cca1abdfbe456e1395a13a33738808ad3b698b0005caece506",
+    "tests/portable-held-ticket-command-route.test.mjs": "49d65135bfa0195b9cf2904c19a1924c4b5592ef9688809f70305763025c8883",
+    "tests/fixtures/portable-command-allowlist-before-held-cancel.json": "0343ed7b9bef42afbab6223107f1b3040d485021e65a3715f78b30515538e7dc"
+  }
+}

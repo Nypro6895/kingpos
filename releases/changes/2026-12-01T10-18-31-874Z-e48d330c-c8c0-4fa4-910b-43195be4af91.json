@@ -1,0 +1,99 @@
+{
+  "kind": "change",
+  "changeId": "booking-compact-audit-20261130",
+  "status": "ready",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Completed expanded booking audit and scoped UI/accessibility fixes: customer manage consistency, dynamic modal Tab order, keyboard viewport handling, shared centered address and unique filter ARIA IDs. All local checks passed; physical iOS and deployment pending. Integrated and verified on final ios source.",
+  "files": [
+    "app/book/[salonId]/public-booking-client.tsx",
+    "app/booking/manage/[token]/guest-manage-client.tsx",
+    "app/booking/manage/[token]/guest-manage.module.css",
+    "app/my-bookings/[bookingId]/booking-detail-actions.tsx",
+    "components/booking-ui/booking-address.module.css",
+    "components/booking-ui/booking-address.tsx",
+    "components/booking-ui/customer-booking.module.css",
+    "components/quick-booking.module.css",
+    "docs/booking-audit-20261130.md",
+    "tests/booking-entry-audit-ui.test.mjs",
+    "tests/booking-journey-audit-ui.test.mjs",
+    "tests/booking-manage-audit-ui.test.mjs"
+  ],
+  "source": {
+    "commit": "5d9aa892d83c6a5e7921d03fe624d089ce6939b5",
+    "snapshot": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\frozen-client-empty-r2-ios-canonical",
+    "canonicalManifest": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\frozen-client-empty-r2-ios-canonical.manifest.json",
+    "canonicalGitSourceSha256": "0451c266fe7df91de57e8244ce2f5ec36d0bd9e3bc7bdc7e9947b96347cb89cd",
+    "canonicalManifestSha256": "29d52bd5c400b1125c2ff0196ad9a8817ac6c5caf0c86243b854437b8ad7085a",
+    "canonicalGitFileCount": 6534,
+    "incorporatedSourceEvents": [
+      "504c3cc5-5b35-4a30-86ec-80214f2b9101"
+    ],
+    "ciRun": 46617284125,
+    "ciRunAttempt": 2,
+    "version": "1.0.1",
+    "build": "110",
+    "sourceInputsVerified": 4584,
+    "actualBundleResources": 378,
+    "actualBundleSha256": "eb66972cec819d83c2a1c4331a7d246413e76e1fa935942c21fd0de36a8e4158",
+    "uploadAccepted": true,
+    "appleProcessingState": "VALID",
+    "groupAvailabilityVerified": false
+  },
+  "dependencies": [
+    "booking-compact-all-20261130"
+  ],
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Current client generic-empty, explicit selection, staff, inspiration and ordinary/auth draft matrix: 14 Chromium/WebKit scenarios",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\booking-empty-client-20261201\\browser-results.json"
+    },
+    {
+      "name": "Current focused booking suite, TypeScript and changed-client lint; inherited warnings unchanged",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\booking-empty-client-20261201\\validation-summary.json"
+    },
+    {
+      "name": "Production/offline build of the assembled web product inputs; successful ancestor feature regressions retained",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\client-empty-r2-build\\result.json"
+    },
+    {
+      "name": "Actual authorized signed CI46617284125 attempt2: exact final5d9 source,282/282 tests across16 hosts,4584 input files and378 rebuilt resources hash-bound to unsigned/signed archive and upload",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\ios-r2\\ci-evidence-verification.json"
+    },
+    {
+      "name": "Actual archive/export1.0.1(110), fresh Apple109-to110 preflight, all prior280 plus2 new booking-link cases and unchanged purpose/privacy-manifest bytes",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\ios-r2\\additional-native-evidence-verification.json"
+    },
+    {
+      "name": "Actual GitHub artifact reylumi-testflight-151-2 downloaded with provider digest verification and exact run/source binding",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\ios-r2\\ci-download-receipt.json"
+    }
+  ],
+  "notes": "Original source events remain immutable. This record covers the reviewed final channel projection and merged semantics, not byte identity with older feature snapshots. The same14 browser scenarios run in both worktrees; counts are not additive. Existing stored selections intentionally restore. Physical Safari/iPhone and keyboard IME acceptance has not been established. Native source readiness does not establish Apple processing or TestFlight availability. Historical privacy/security/pricing/legal holds remain closed. SOURCE READINESS ONLY. Actual CI archive/upload hash binding is established; the separate375-to376/all-three-pin command matrix remains current-source structural proof, with configured local app.js-to-CI byte equivalence not claimed by this record. Canonical source inventory includes tracked generated products; actual rebuilt archive resources are checked separately through CI provenance. Apple VALID/IN_BETA_TESTING does not establish existing-group association: group GET availability is pending separately. No physical-device, keyboard/IME, real handoff, automatic installed update or App Store acceptance is claimed. Original historical privacy/legal/security holds remain closed.",
+  "id": "e48d330c-c8c0-4fa4-910b-43195be4af91",
+  "recordedAt": "2026-12-01T10:18:31.874Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-combined-native-20261130",
+  "deletedFiles": [],
+  "fileHashes": {
+    "app/book/[salonId]/public-booking-client.tsx": "55ca9778ed01b93f31bf7dbcfa8e8832f06d22044a07146bb26d3e4fb2604756",
+    "app/booking/manage/[token]/guest-manage-client.tsx": "84080f3fa7ede021eac4778886836f5322c558eb84a88651f31e52a0b2f7ce42",
+    "app/booking/manage/[token]/guest-manage.module.css": "d2c9926233526197e3d24f347677643919b620ada13a9fd542b1bbc4fc98f3ae",
+    "app/my-bookings/[bookingId]/booking-detail-actions.tsx": "f7fe983b0dc5055c7f42700dd59680bad31a9cd051245fbd42f89b327db60bd2",
+    "components/booking-ui/booking-address.module.css": "f566492ef08066f3fc0a48cf4dffce2cc1d1c39b5455cbc7f7be524da2718622",
+    "components/booking-ui/booking-address.tsx": "ed5594363b7557f800a70681d0b990a4a70a71372b631e0cb4a85e85187ace15",
+    "components/booking-ui/customer-booking.module.css": "1eeb931bb8b00df950b489e6a48f5c6a912d035246ff02d124dc1e876c1f593f",
+    "components/quick-booking.module.css": "db9ade3219c49a96f0f7b951a3f73fec39911c7c291df8e55901a1f07c97ebdf",
+    "docs/booking-audit-20261130.md": "87c5c68f557756f06d11d897c00c3caa912a8eedcb2c05d4def3202d3d706837",
+    "tests/booking-entry-audit-ui.test.mjs": "8a476689d0b6d4cdc991fea9c16cbf21887f719f218d4fd9cc2857a8eb5528e9",
+    "tests/booking-journey-audit-ui.test.mjs": "91f8cf8317ea957767ec97dc0d9163c1e210db94dfd775c89b68cf9ad7cee060",
+    "tests/booking-manage-audit-ui.test.mjs": "6f390fe49633726fadd9c8511b7a4a031c792dbbe7f1e3775a4ed2a8f5a4f227"
+  }
+}

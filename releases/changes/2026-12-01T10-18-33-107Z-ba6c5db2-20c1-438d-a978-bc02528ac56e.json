@@ -1,0 +1,92 @@
+{
+  "kind": "change",
+  "changeId": "native-portable-held-ticket-renderer-20261201",
+  "status": "ready",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Corrected both installed Portable cancellation callbacks; focused renderer/bridge/auth/SQL checks and full source bundle inventory passed; fresh unsigned archive and physical acceptance pending. Integrated and verified on final ios source.",
+  "files": [
+    "components/app-local-portable-workspace.tsx",
+    "tests/after97-installed-portable.test.mjs",
+    "tests/fixtures/native20e-active-command-rules.json",
+    "tests/helpers/native-command-build-boundary.mjs",
+    "tests/helpers/portable-held-ticket-command-fixture.mjs",
+    "tests/native-portable-command-bundle.test.mjs",
+    "tests/native-portable-held-ticket-cancel-runtime.test.mjs",
+    "tests/portable-held-ticket-command-route.test.mjs"
+  ],
+  "source": {
+    "commit": "5d9aa892d83c6a5e7921d03fe624d089ce6939b5",
+    "snapshot": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\frozen-client-empty-r2-ios-canonical",
+    "canonicalManifest": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\frozen-client-empty-r2-ios-canonical.manifest.json",
+    "canonicalGitSourceSha256": "0451c266fe7df91de57e8244ce2f5ec36d0bd9e3bc7bdc7e9947b96347cb89cd",
+    "canonicalManifestSha256": "29d52bd5c400b1125c2ff0196ad9a8817ac6c5caf0c86243b854437b8ad7085a",
+    "canonicalGitFileCount": 6534,
+    "incorporatedSourceEvents": [
+      "764c034d-218c-4bc9-8e52-db7b614feb5e"
+    ],
+    "ciRun": 46617284125,
+    "ciRunAttempt": 2,
+    "version": "1.0.1",
+    "build": "110",
+    "sourceInputsVerified": 4584,
+    "actualBundleResources": 378,
+    "actualBundleSha256": "eb66972cec819d83c2a1c4331a7d246413e76e1fa935942c21fd0de36a8e4158",
+    "uploadAccepted": true,
+    "appleProcessingState": "VALID",
+    "groupAvailabilityVerified": false
+  },
+  "dependencies": [
+    "portable-held-ticket-command-ios-20261130",
+    "pos-reset-saved-delete-20261130"
+  ],
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Current client generic-empty, explicit selection, staff, inspiration and ordinary/auth draft matrix: 14 Chromium/WebKit scenarios",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\booking-empty-client-20261201\\browser-results.json"
+    },
+    {
+      "name": "Current focused booking suite, TypeScript and changed-client lint; inherited warnings unchanged",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\booking-empty-client-20261201\\validation-summary.json"
+    },
+    {
+      "name": "Production/offline build of the assembled web product inputs; successful ancestor feature regressions retained",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\client-empty-r2-build\\result.json"
+    },
+    {
+      "name": "Actual authorized signed CI46617284125 attempt2: exact final5d9 source,282/282 tests across16 hosts,4584 input files and378 rebuilt resources hash-bound to unsigned/signed archive and upload",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\ios-r2\\ci-evidence-verification.json"
+    },
+    {
+      "name": "Actual archive/export1.0.1(110), fresh Apple109-to110 preflight, all prior280 plus2 new booking-link cases and unchanged purpose/privacy-manifest bytes",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\ios-r2\\additional-native-evidence-verification.json"
+    },
+    {
+      "name": "Actual GitHub artifact reylumi-testflight-151-2 downloaded with provider digest verification and exact run/source binding",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-native-20261130\\artifacts\\all-release-20261201-0726\\ios-r2\\ci-download-receipt.json"
+    }
+  ],
+  "notes": "Original source events remain immutable. This record covers the reviewed final channel projection and merged semantics, not byte identity with older feature snapshots. The same14 browser scenarios run in both worktrees; counts are not additive. Existing stored selections intentionally restore. Physical Safari/iPhone and keyboard IME acceptance has not been established. Native source readiness does not establish Apple processing or TestFlight availability. Historical privacy/security/pricing/legal holds remain closed. SOURCE READINESS ONLY. Actual CI archive/upload hash binding is established; the separate375-to376/all-three-pin command matrix remains current-source structural proof, with configured local app.js-to-CI byte equivalence not claimed by this record. Canonical source inventory includes tracked generated products; actual rebuilt archive resources are checked separately through CI provenance. Apple VALID/IN_BETA_TESTING does not establish existing-group association: group GET availability is pending separately. No physical-device, keyboard/IME, real handoff, automatic installed update or App Store acceptance is claimed. Original historical privacy/legal/security holds remain closed.",
+  "id": "ba6c5db2-20c1-438d-a978-bc02528ac56e",
+  "recordedAt": "2026-12-01T10:18:33.107Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-combined-native-20261130",
+  "deletedFiles": [],
+  "fileHashes": {
+    "components/app-local-portable-workspace.tsx": "bfe781b805b75eb98fc714bab4757cd678b32cb8965dbf71fdbfb166153afa3e",
+    "tests/after97-installed-portable.test.mjs": "e8dee162b626dfd9061d645889a4ef77d726fceb7dabb0c4977a899cca2d8c1d",
+    "tests/fixtures/native20e-active-command-rules.json": "566bc2f2bf38345f37d36c543f168f4e836ce01bd1f04fb88e3d95c4b3357927",
+    "tests/helpers/native-command-build-boundary.mjs": "48d302c7dd4dc701b3307761fbe749ff2521b23ad011344363bbb4e6e6fd62e9",
+    "tests/helpers/portable-held-ticket-command-fixture.mjs": "8d0e3e1281bd97888fd9084c292384e0050565ba6bf78b9a2b3e5f04b454bd79",
+    "tests/native-portable-command-bundle.test.mjs": "be48acde792fc693dba2fad4369680e8bb1ed793498a5d750a935b6b31dcf664",
+    "tests/native-portable-held-ticket-cancel-runtime.test.mjs": "ccc6858ba605921ed0813b340533b05f2b5a27c6e40a158664120a2fe3c8b56c",
+    "tests/portable-held-ticket-command-route.test.mjs": "49d65135bfa0195b9cf2904c19a1924c4b5592ef9688809f70305763025c8883"
+  }
+}
