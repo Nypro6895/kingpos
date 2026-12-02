@@ -1,6 +1,11 @@
-name: Reylumi TestFlight
+name: Reylumi TestFlight Intel release 696e467
 on:
   workflow_dispatch:
+    inputs:
+      release_source_commit:
+        description: Exact app source commit for this release
+        type: string
+        required: true
   push:
     branches: [codex/reylumi-ios-webview]
     paths:
@@ -13,12 +18,18 @@ concurrency:
   cancel-in-progress: false
 jobs:
   upload:
-    runs-on: macos-15
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release/ios-standard-intel-20261202' && inputs.release_source_commit == '696e467261b5d62c6d7bc885351cf1c7f64b40d3'
+    runs-on: macos-15-intel
     timeout-minutes: 45
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 696e467261b5d62c6d7bc885351cf1c7f64b40d3
+      - name: Verify pinned release source
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "696e467261b5d62c6d7bc885351cf1c7f64b40d3"
       - uses: actions/setup-node@v4
         with:
           node-version: '24'

@@ -1,0 +1,30 @@
+{
+  "kind": "change",
+  "changeId": "ios-standard-intel-release-orchestrator-20261202",
+  "status": "working",
+  "summary": "Prepare standard Intel GitHub release orchestration after hosted arm64 runner allocation failure, while checkout and all app/test/signing source remain pinned to canonical696.",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    ".github/workflows/reylumi-ios-testflight.yml"
+  ],
+  "validation": [
+    {
+      "name": "Only runner architecture and exact source checkout/assertion change; all287 tests/archive/signing steps unchanged",
+      "result": "pending"
+    }
+  ],
+  "boundaries": {
+    "appSourceCommit": "696e467261b5d62c6d7bc885351cf1c7f64b40d3",
+    "standardHostedRunnerOnly": true,
+    "noLargerRunnerOrBillingConfiguration": true,
+    "noCredentialTransport": true,
+    "sameSigningIdentityAndDistributionChannel": true
+  },
+  "id": "ee38f504-4bc8-46a0-b775-f5caaef9297d",
+  "recordedAt": "2026-12-02T19:32:35.533Z",
+  "worktree": "C:\\Reylumi-worktrees\\ios-standard-intel-release-20261202",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}
