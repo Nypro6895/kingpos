@@ -6,7 +6,7 @@ on:
         description: Read availability or audit version eligibility
         default: availability
         type: choice
-        options: [availability, version-preflight, apple-native-preflight, provision-notification-profile]
+        options: [availability, version-preflight, apple-native-preflight, provision-notification-profile, verify-approved-profile]
       build:
         description: Exact uploaded CFBundleVersion
         required: true
@@ -55,7 +55,11 @@ jobs:
           IOS_PROVISIONING_PROFILE: ${{ (inputs.operation == 'apple-native-preflight' || inputs.operation == 'provision-notification-profile') && secrets.IOS_PROVISIONING_PROFILE || '' }}
           APPROVED_PROVISIONING_SCOPE: ${{ inputs.operation == 'provision-notification-profile' && 'reylumi-notifications-same-identity-20261201' || '' }}
         run: |
-          if [ "$READ_OPERATION" = provision-notification-profile ]; then
+          if [ "$READ_OPERATION" = verify-approved-profile ]; then
+            profile_dir=$(mktemp -d "$RUNNER_TEMP/reylumi-profile-verify.XXXXXX")
+            trap 'rm -f "$profile_dir/profile.mobileprovision"; rmdir "$profile_dir"' EXIT
+            node ios/scripts/fetch-notification-distribution-profile.mjs "$profile_dir/profile.mobileprovision"
+          elif [ "$READ_OPERATION" = provision-notification-profile ]; then
             node ios/scripts/apple-notification-provision.mjs
           elif [ "$READ_OPERATION" = apple-native-preflight ]; then
             node ios/scripts/apple-native-preflight.mjs
@@ -73,6 +77,7 @@ jobs:
             build/release-version-preflight.json
             build/apple-native-preflight.json
             build/apple-notification-provision.json
+            build/notification-profile-selection.json
           if-no-files-found: error
           retention-days: 7
 
