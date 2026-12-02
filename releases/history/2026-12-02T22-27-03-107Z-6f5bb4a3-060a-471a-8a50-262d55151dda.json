@@ -1,0 +1,21 @@
+{
+  "kind": "release",
+  "summary": "Published scoped session-denial recovery and safe logout patch to reylumi.com; server-compatible with installed iPhone app",
+  "changes": [
+    "8201710b-15c3-4ed1-b59b-f236f8a87e1f"
+  ],
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_1kqFogyXKL3YPWZPa3JEU3NqsaVr",
+      "baselineDeploymentId": "dpl_8S3M3rtMxR7JJPcptZfCwsD4FKoi",
+      "sourceSha256": "ecd569a73b8f59a99a5ae929abf27d0473ea712334724f4080bb2e136a1533be",
+      "overlaySha256": "721b263aa9f7350839a6a68231acfed09834b5723f5766af2e816544771a04be",
+      "evidence": "C:/Reylumi-worktrees/session-logout-recovery-20261202/artifacts/session-logout-recovery/release/RELEASE-RECEIPT.json"
+    }
+  },
+  "id": "6f5bb4a3-060a-471a-8a50-262d55151dda",
+  "recordedAt": "2026-12-02T22:27:03.107Z",
+  "worktree": "C:\\Reylumi-worktrees\\session-logout-recovery-20261202"
+}
