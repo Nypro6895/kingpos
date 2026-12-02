@@ -1,6 +1,7 @@
 import 'server-only';
 import {createClient} from '@supabase/supabase-js';
 import {getSupportEmailConfig,sendSupportEmail} from './support-email';
+import {cleanupPortableWorkstationTransients} from './portable-workstation-retention';
 
 type Job={userId:string;authUserId:string|null;lease:string};
 type ObjectTask={bucket_id:string;object_path:string;disposition:'purge'|'retain_business'};
@@ -64,6 +65,7 @@ export async function processAccountErasure(client:Client,job:Job,deadline:numbe
 
 export async function runAccountErasures(){
  const client=accountErasureClient(),deadline=Date.now()+230000;let completed=0,failed=0;
+ const portableTransientCleanup=await cleanupPortableWorkstationTransients(client);
  const due=await rpc(client,'finalize_due_account_deletions',{p_limit:10});
  failed+=Number(due?.skipped_count??0);
  for(let i=0;i<10&&Date.now()<deadline;i++){
@@ -79,12 +81,12 @@ export async function runAccountErasures(){
   if(Date.now()>deadline)break;
   try{
    const expired=Date.now()-Date.parse(job.completed_at)>7*86400000;
-   const result=expired?null:await sendSupportEmail(await getSupportEmailConfig(),{id:`account-erasure-${job.user_id}`,to:job.notification_email,name:'there',subject:'Your Reylumi account has been deleted',body:'Your account deletion is complete. Your sign-in identity, personal profile content and personal uploads have been removed. Some business, payroll, tax, audit and security records may remain under applicable retention rules and access restrictions described in our Privacy Policy. Your saved deletion receipt also shows completion.'});
+   const result=expired?null:await sendSupportEmail(await getSupportEmailConfig(),{id:`account-erasure-${job.user_id}`,to:job.notification_email,name:'there',subject:'Your Reylumi account has been deleted',body:'Your personal account deletion is complete. The sign-in identity and personal account items covered by this process have been removed or cleared. Particular business, payroll, tax or security records may remain only where retention is permitted for a specific purpose under applicable law. Check your saved private deletion receipt for status, and contact Support about a retained record or another privacy request.'});
    if(expired||result?.status==='sent'){
     const saved=await client.from('account_erasure_jobs').update({notification_email:null,...(!expired?{notified_at:new Date().toISOString()}:{})}).eq('user_id',job.user_id).eq('status','complete');
     if(saved.error)failed++;
    }else failed++;
   }catch{failed++;}
  }
- return {completed,failed};
+ return {completed,failed,portableTransientCleanup};
 }

@@ -80,13 +80,16 @@ export function AddressAutocomplete({ defaultValue = "", label = "Address", name
     inputRef.current?.focus();
   }
 
-  return <div className="relative min-w-0">
+  return <div className="relative min-w-0" onBlur={event => {
+    if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return;
+    setFocused(false); setActive(-1);
+  }}>
     <label htmlFor={id} className="mb-1 block text-sm font-medium"><WorkspaceText text={label} /></label>
     <input ref={inputRef} id={id} name={name} value={value} required={required} maxLength={200}
       autoComplete={mode === "address" ? "address-line1" : "off"} role="combobox" aria-autocomplete="list"
       aria-expanded={options.length > 0} aria-controls={listId} aria-activedescendant={active >= 0 && options[active] ? `${listId}-${active}` : undefined}
       className={className ?? "min-h-11 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-950 outline-none focus:border-zinc-950"}
-      onFocus={() => setFocused(true)} onBlur={() => { setFocused(false); setActive(-1); }}
+      onFocus={() => setFocused(true)}
       onCompositionStart={() => setComposing(true)} onCompositionEnd={() => setComposing(false)}
       onChange={event => { setValue(event.target.value); onValueChange?.(event.target.value); setDismissed(false); setActive(-1); }}
       onKeyDown={event => {
@@ -96,13 +99,18 @@ export function AddressAutocomplete({ defaultValue = "", label = "Address", name
         else if (event.key === "ArrowUp" && options.length) { event.preventDefault(); setActive(index => (index <= 0 ? options.length : index) - 1); }
         else if (event.key === "Enter" && active >= 0 && options[active]) { event.preventDefault(); select(options[active]); }
       }} />
-    <ul id={listId} role="listbox" aria-label={label} hidden={!options.length}
+    <div hidden={!options.length}
       className="absolute inset-x-0 top-full z-50 mt-1 max-h-64 overflow-y-auto rounded-xl border border-zinc-200 bg-white p-1 shadow-lg">
-      {options.map((option, index) => <li key={option.id} id={`${listId}-${index}`} role="option" aria-selected={active === index}
-        className={`cursor-pointer rounded-lg px-3 py-3 text-sm text-zinc-900 ${active === index ? "bg-emerald-50" : "hover:bg-zinc-50"}`}
-        onPointerDown={event => event.preventDefault()} onClick={() => select(option)}>{option.label}</li>)}
-      {options.length ? <li role="presentation" className="px-3 py-1 text-[10px] text-zinc-500">© MapTiler © OpenStreetMap contributors</li> : null}
-    </ul>
+      <ul id={listId} role="listbox" aria-label={label}>
+        {options.map((option, index) => <li key={option.id} id={`${listId}-${index}`} role="option" aria-selected={active === index}
+          className={`cursor-pointer rounded-lg px-3 py-3 text-sm text-zinc-900 ${active === index ? "bg-emerald-50" : "hover:bg-zinc-50"}`}
+          onPointerDown={event => event.preventDefault()} onClick={() => select(option)}>{option.label}</li>)}
+      </ul>
+      {options.length ? <div className="px-3 py-1 text-[10px] text-zinc-500">
+        <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener noreferrer" onPointerDown={event => event.preventDefault()} className="underline">© MapTiler</a>{" "}
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" onPointerDown={event => event.preventDefault()} className="underline">© OpenStreetMap contributors</a>
+      </div> : null}
+    </div>
     {focused && !dismissed && result.query === query && !result.available ? <p role="status" className="mt-1 text-xs text-zinc-500"><WorkspaceText text="Address suggestions are unavailable. You can still enter your address manually." /></p> : null}
   </div>;
 }

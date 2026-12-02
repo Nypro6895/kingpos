@@ -1,0 +1,33 @@
+{
+  "kind": "change",
+  "changeId": "compact-filters-ios16-integration-20261202",
+  "status": "working",
+  "summary": "Restore shipped iOS16 CompactFilters dialog fallback with original query/form ownership and retained overlay lifecycle.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "components/compact-filters.tsx",
+    "components/workspace-toolbar.module.css",
+    "tests/compact-filters-compatibility.browser.test.mjs"
+  ],
+  "source": {
+    "commit": "94913e89b907860895261972c0ea0ac1b1c09f05"
+  },
+  "dependencies": [
+    "compact-filters-ios16-compatibility-20261119"
+  ],
+  "validation": [
+    {
+      "name": "Authoritative frozenr4 equals actual native111 exact bodies",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\compact-filters\\preimages.json"
+    }
+  ],
+  "id": "8664a161-f3e0-4faf-b1b1-e4fb6e24443c",
+  "recordedAt": "2026-12-02T08:32:06.974Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

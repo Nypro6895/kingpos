@@ -1,4 +1,8 @@
 {
+  "Your publisher page uses your name, website and introduction below. Only approved apps appear in its plugin list. HTML and scripts are displayed as text.": "Trang nhà phát hành sử dụng tên, website và phần giới thiệu bên dưới. Danh sách plugin chỉ hiển thị ứng dụng đã duyệt. HTML và script được hiển thị dưới dạng văn bản.",
+  "Used for your developer account contact; this address is not displayed on the publisher page.": "Dùng để liên hệ tài khoản nhà phát triển; địa chỉ này không hiển thị trên trang nhà phát hành.",
+  "View my publisher page": "Xem trang nhà phát hành của tôi",
+  "You can view your page before an app is approved. Other users can see it after your first approved app is published.": "Bạn có thể xem trang của mình trước khi ứng dụng được duyệt. Người dùng khác có thể xem khi bạn có ứng dụng đầu tiên đã duyệt và được công bố.",
   "Choose an active salon in your Owner workspace to manage developer apps.": "Chọn tiệm đang hoạt động trong không gian Chủ tiệm để quản lý app của nhà phát triển.",
   "Developer apps could not be loaded. Please refresh Market.": "Chưa tải được app của nhà phát triển. Vui lòng tải lại Market.",
   "Developer app": "App của nhà phát triển",

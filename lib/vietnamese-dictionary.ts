@@ -1,3 +1,4 @@
+import publisherCopy from "@/lib/vietnamese-market-publishers.json";
 import statisticsCopy from "@/lib/vietnamese-today-statistics.json";
 import checkWriterCopy from "@/lib/vietnamese-check-writer.json";
 import terminologyCopy from "@/lib/vietnamese-terminology-copy.json";
@@ -18,6 +19,7 @@ import servicesCompactCopy from "@/lib/vietnamese-services-compact.json";
 import settingsCompactCompleteCopy from "@/lib/vietnamese-settings-compact-complete.json";
 // UI copy only. Names, services, customer notes and financial values stay as entered.
 export const VIETNAMESE_UI: Record<string, string> = {
+  ...publisherCopy,
   "Shared reviews may have different totals.": "Tổng số có thể khác do bao gồm đánh giá từ nguồn khác.",
   "Verified visits only": "Chỉ lượt ghé xác thực",
   "Positive": "Tích cực",

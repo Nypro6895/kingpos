@@ -39,7 +39,7 @@ declare k pos_portable_access_keys%rowtype; channel text; result jsonb;begin
   result:=manage_portable_pair_before_browser('create',p_salon,p_key,p_access_id,p_passcode);
   if result ? 'error' then return result;end if;
   insert into portable_pair_management_scopes(key_id,management_scope,classified_by)
-   select id,case when p_action='createWindows' then 'windows' else 'browser' end,auth.uid() from pos_portable_access_keys where salon_id=p_salon and lower(btrim(access_id))=lower(btrim(p_access_id));
+   select id,case when p_action='createWindows' then 'windows' else 'browser' end,public.current_public_user_id() from pos_portable_access_keys where salon_id=p_salon and lower(btrim(access_id))=lower(btrim(p_access_id));
   return portable_pair_summary(p_salon);
  end if;
  select * into k from pos_portable_access_keys where id=p_key and salon_id=p_salon and pair_deleted_at is null for update;
@@ -47,7 +47,7 @@ declare k pos_portable_access_keys%rowtype; channel text; result jsonb;begin
  select management_scope into channel from portable_pair_management_scopes where key_id=k.id;
  if p_action='protectWindows' then
   if channel='browser' then return jsonb_build_object('error','A browser ID cannot be reclassified as Windows. Create a separate Windows ID.','status',409);end if;
-  insert into portable_pair_management_scopes(key_id,management_scope,classified_by) values(k.id,'windows',auth.uid()) on conflict(key_id) do nothing;
+  insert into portable_pair_management_scopes(key_id,management_scope,classified_by) values(k.id,'windows',public.current_public_user_id()) on conflict(key_id) do nothing;
   return portable_pair_summary(p_salon);
  end if;
  if p_action='convertBrowser' then
@@ -55,13 +55,13 @@ declare k pos_portable_access_keys%rowtype; channel text; result jsonb;begin
   if channel='browser' then return jsonb_build_object('error','This ID is already managed as a browser pair.','status',409);end if;
   if exists(select 1 from portable_pair_security where key_id=k.id and permanently_locked_at is not null) then
    -- Classification does not change credentials or reactivate a permanently locked ID.
-   insert into portable_pair_management_scopes(key_id,management_scope,classified_by) values(k.id,'browser',auth.uid());
+   insert into portable_pair_management_scopes(key_id,management_scope,classified_by) values(k.id,'browser',public.current_public_user_id());
    return portable_pair_summary(p_salon)||jsonb_build_object('classificationOnly',true);
   end if;
   if coalesce(p_passcode,'')!~'^[0-9]{4}$' then return jsonb_build_object('error','Passcode must be exactly four digits.','status',400);end if;
   result:=manage_portable_pair_before_browser(case when k.pair_mode then 'passcode' else 'reset' end,p_salon,p_key,null,p_passcode);
   if result ? 'error' then return result;end if;
-  insert into portable_pair_management_scopes(key_id,management_scope,classified_by) values(k.id,'browser',auth.uid());
+  insert into portable_pair_management_scopes(key_id,management_scope,classified_by) values(k.id,'browser',public.current_public_user_id());
   return portable_pair_summary(p_salon);
  end if;
  if channel is distinct from 'browser' then return jsonb_build_object('error',case when channel='windows' then 'This Windows ID is protected from browser management.' else 'This older ID is protected. Confirm it belongs only to browsers before converting it, or protect it as Windows.' end,'status',409);end if;
@@ -77,13 +77,13 @@ grant execute on function public.manage_portable_pair(text,uuid,uuid,text,text) 
 create function public.manage_browser_portable_pairs(p_action text,p_salon uuid,p_request uuid) returns jsonb
 language plpgsql security definer set search_path=public as $$
 declare receipt portable_browser_bulk_receipts%rowtype; key_id uuid; affected integer:=0;protected integer;result jsonb;begin
- if p_salon is null or not user_has_salon_permission(p_salon,array['salon_settings.manage']) or auth.uid() is null then raise exception 'Owner browser management permission required.' using errcode='42501';end if;
+ if p_salon is null or not user_has_salon_permission(p_salon,array['salon_settings.manage']) or public.current_public_user_id() is null then raise exception 'Owner browser management permission required.' using errcode='42501';end if;
  if p_action not in ('signoutAll','deleteAll') or p_action is null or p_request is null then return jsonb_build_object('error','Choose a browser action and request ID.','status',400);end if;
  -- Request lock precedes salon then sorted key locks on every bulk request.
  perform pg_advisory_xact_lock(hashtextextended('portable-browser-request:'||p_request::text,0));
  select * into receipt from portable_browser_bulk_receipts where request_id=p_request;
  if receipt.request_id is not null then
-  if receipt.salon_id<>p_salon or receipt.owner_id<>auth.uid() or receipt.action<>p_action then return jsonb_build_object('error','This request belongs to another management action.','status',409);end if;
+  if receipt.salon_id<>p_salon or receipt.owner_id<>public.current_public_user_id() or receipt.action<>p_action then return jsonb_build_object('error','This request belongs to another management action.','status',409);end if;
   return portable_pair_summary(p_salon)||jsonb_build_object('affectedCount',receipt.affected_count,'protectedCount',receipt.protected_count,'replayed',true);
  end if;
  perform pg_advisory_xact_lock(hashtextextended('portable-browser-management:'||p_salon::text,0));
@@ -96,7 +96,7 @@ declare receipt portable_browser_bulk_receipts%rowtype; key_id uuid; affected in
   end if;
   affected:=affected+1;
  end loop;
- insert into portable_browser_bulk_receipts(request_id,salon_id,owner_id,action,affected_count,protected_count) values(p_request,p_salon,auth.uid(),p_action,affected,protected);
+ insert into portable_browser_bulk_receipts(request_id,salon_id,owner_id,action,affected_count,protected_count) values(p_request,p_salon,public.current_public_user_id(),p_action,affected,protected);
  return portable_pair_summary(p_salon)||jsonb_build_object('affectedCount',affected,'protectedCount',protected,'replayed',false);
 end;$$;
 revoke all on function public.manage_browser_portable_pairs(text,uuid,uuid) from public,anon,service_role;

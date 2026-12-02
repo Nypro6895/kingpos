@@ -36,6 +36,10 @@ import { refreshMarketExperience } from "@/lib/refresh-market-experience";
 import { useRememberedExperience } from "@/lib/use-remembered-experience";
 import { clearExperienceState } from "@/lib/experience-state";
 import { rankMarketApps } from "@/lib/market-ranking";
+import { marketProductId, marketProductKey } from "@/lib/market-product-link";
+import { PublisherLink } from "./publisher-link";
+import { DeveloperAppDetails, developerAppCount, developerMarketForSalon } from "./developer-app-details";
+import type { OwnerMarketState } from "@/types/market-platform-owner";
 import { sampleApps, type MarketApp } from "./sample-apps";
 import { CardCheckoutPanel as BankCheckoutPanel } from "./card-checkout-panel";
 import type { MarketBankBillingState } from "@/types/market-bank-billing";
@@ -123,6 +127,7 @@ function MarketClientBody({
   membershipCoverage,
   membershipManaged = false,
   initialBrowse,
+  developerMarket: incomingDeveloperMarket,
 }: {
   accessRevision?: string;
   onMarketRefresh?: () => void;
@@ -160,6 +165,7 @@ function MarketClientBody({
   payrollDownloadInstalled?: boolean;
   pluginLoadError?: string;
   initialBrowse?: MarketBrowse;
+  developerMarket?: OwnerMarketState;
 }) {
   const {
     setServiceRelayPlugin,
@@ -167,6 +173,7 @@ function MarketClientBody({
     setCampaignPluginAction,
     setPayrollDataPlugin,
   } = useScopedMarketActions();
+  const developerMarket = developerMarketForSalon(incomingDeveloperMarket, marketSalonId);
 
   const __vt = useWorkspaceTranslation();
 
@@ -364,6 +371,7 @@ function MarketClientBody({
   const [comingSoon, setComingSoon] = useState(false);
   useTransientOverlay(() => setComingSoon(false), comingSoon);
   const [selectedApp, setSelected] = useState<MarketApp | null>(null);
+  const productSelection = useRef<{ scope: string | undefined; plugin: string | undefined } | null>(null);
   useTransientOverlay(() => setSelected(null), Boolean(selectedApp));
   const selected = selectedApp
     ? (apps.find((app) => app.id === selectedApp.id) ?? selectedApp)
@@ -526,7 +534,7 @@ function MarketClientBody({
     }
   }
 
-  const visible = rankMarketApps(apps, installationCounts).filter(
+  const listed = rankMarketApps(apps, installationCounts).filter(
     (app) =>
       (!bankCheckout ||
         !bankBilling?.hidden_plugin_ids?.includes(app.id) ||
@@ -546,13 +554,37 @@ function MarketClientBody({
       (bankCheckout ||
         app.id !== "vietnamese-language" ||
         vietnamesePublished ||
-        vietnamese.installed) &&
-      (view === "discover" || added.includes(app.id)) &&
+        vietnamese.installed),
+  );
+  const visible = listed.filter(
+    (app) => (view === "discover" || added.includes(app.id)) &&
       (category === "All features" || category === app.category) &&
       `${app.name} ${app.category} ${app.summary}`
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
+
+  const productKey = marketProductKey(initialBrowse?.plugin);
+  const initialInternalProduct = listed.find(app => app.id === marketProductId(productKey, "internal"));
+  const visibleCount = visible.length + developerAppCount(developerMarket, view === "my-apps", query, category);
+  const installedFeatureCount = added.length + developerAppCount(developerMarket, true);
+  useEffect(() => {
+    const previous = productSelection.current;
+    if (previous && previous.scope === experienceScope && previous.plugin === productKey) return;
+    const frame = requestAnimationFrame(() => {
+      productSelection.current = { scope: experienceScope, plugin: productKey };
+      if (initialInternalProduct) {
+        if (initialInternalProduct.id === "booking-deposit") {
+          router.replace(marketTargetHref("/market/booking-deposit", marketSalonId));
+          return;
+        }
+        setSelected(initialInternalProduct); setDeveloper(false); setComingSoon(false);
+      } else if (previous && (previous.plugin || previous.scope !== experienceScope)) {
+        setSelected(null); setDeveloper(false); setComingSoon(false);
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [experienceScope, productKey, initialInternalProduct, router, marketSalonId]);
 
   return (
     <main className={styles.page}>
@@ -651,7 +683,7 @@ function MarketClientBody({
               setView("my-apps");
             }}
           >
-            <WorkspaceText text="My features" /> <span>{added.length}</span>
+            <WorkspaceText text="My features" /> <span>{installedFeatureCount}</span>
           </button>
         </nav>
         <div className={styles.toolbar}>
@@ -703,9 +735,9 @@ function MarketClientBody({
             )}
           </h2>
           <span aria-live="polite">
-            {visible.length}{" "}
+            {visibleCount}{" "}
             <WorkspaceText
-              text={visible.length === 1 ? "feature" : "features"}
+              text={visibleCount === 1 ? "feature" : "features"}
             />
           </span>
         </div>
@@ -720,7 +752,7 @@ function MarketClientBody({
                 <button onClick={() => openFeature(app)}>{app.name}</button>
               </h3>
               <span className={styles.publisher}>
-                <WorkspaceText text="By" /> {app.publisher}
+                <PublisherLink moduleId={app.id} name={app.publisher} salonId={marketSalonId} />
               </span>
               <p>{app.summary}</p>
               <div className={styles.cardBenefits}>
@@ -752,13 +784,15 @@ function MarketClientBody({
               </div>
             </article>
           ))}
+          <DeveloperAppDetails key={JSON.stringify([experienceScope, productKey])} state={developerMarket} query={query} category={category} view={view}
+            initialAppId={marketProductId(productKey, "external")} />
         </div>
-        {!visible.length && (
+        {!visibleCount && (
           <div className={styles.empty}>
             <h3>
               <WorkspaceText
                 text={
-                  view === "my-apps" && !added.length
+                  view === "my-apps" && !installedFeatureCount
                     ? "Your next connection starts here"
                     : "No features match these filters"
                 }
@@ -767,7 +801,7 @@ function MarketClientBody({
             <p>
               <WorkspaceText
                 text={
-                  view === "my-apps" && !added.length
+                  view === "my-apps" && !installedFeatureCount
                     ? "Discover features to add to your Reylumi workspace."
                     : "Try another category or a different search."
                 }
@@ -842,7 +876,7 @@ function MarketClientBody({
               </span>
               <h2 id="market-dialog-title">{selected.name}</h2>
               <span className={styles.publisher}>
-                <WorkspaceText text="By" /> {selected.publisher}
+                <PublisherLink moduleId={selected.id} name={selected.publisher} salonId={marketSalonId} onNavigate={close} />
               </span>
               {bankCheckout && !membershipPlugins.includes(selected.id) &&
                 bankBilling?.catalog.some(

@@ -1,0 +1,67 @@
+{
+  "kind": "change",
+  "changeId": "ios-auto-credit-option-a-integrated-20261202",
+  "status": "ready",
+  "summary": "Integrate approved Option A native iOS automatic credit setup read-only presentation while retaining existing Stop and all current scoped financial actions and membership details",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\ios-auto-credit-source",
+    "authoredEvent": "1cc47f2a-e7a1-49b0-87e2-e9fbf7eae109",
+    "authoredSnapshot": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/combined-release-20261120-ios-final-r1/billing/frozen-source-r1",
+    "authoredManifestSha256": "1e6e2da43a77df59ff77d33663e489334df18c280f4cbf4bcc38f7308ae10386",
+    "baseCommit": "94913e89b907860895261972c0ea0ac1b1c09f05"
+  },
+  "files": [
+    "app/campaigns/credit-panel.tsx",
+    "lib/vietnamese-campaign-copy.json",
+    "tests/campaign-ios-auto-credit-ui.test.mjs"
+  ],
+  "dependencies": [
+    "ios-store-privacy-20261116"
+  ],
+  "validation": [
+    {
+      "name": "Exact author event1cc47f2a manifest and three source hashes verified",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/release-finalization/ios-auto-credit-option-a-source-review.json"
+    },
+    {
+      "name": "Actual component native/web UI 8/8 including scoped actions, stale DOM, pending Stop, preserved membership balances",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/ios-auto-credit-ui-test.log"
+    },
+    {
+      "name": "Native EN/VI screenshots inspected",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/ios-auto-credit-ui"
+    },
+    {
+      "name": "Scoped ESLint zero warnings and owned diff whitespace",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/ios-auto-credit-eslint.log"
+    },
+    {
+      "name": "Full TypeScript noEmit incremental=false",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/ios-auto-credit-tsc.log"
+    },
+    {
+      "name": "Full app-local verify-only 414pins/1171modules/zero unsupported; generated file unchanged",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/ios-auto-credit-local-bundle.log"
+    }
+  ],
+  "id": "02736d30-b881-4a9f-8c66-f0c0936c1bf7",
+  "recordedAt": "2026-12-02T08:37:49.963Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/campaigns/credit-panel.tsx": "74106dd35fc4ed0b391563590c85dae396fdf7c29815ed095c697e8d63d6df0c",
+    "lib/vietnamese-campaign-copy.json": "1e188f9d83488a83ea7e4f6b62ecd6a0c8ae86fbfc083132256372148b2d0e91",
+    "tests/campaign-ios-auto-credit-ui.test.mjs": "7c057263e636b36e3d648b3ac1b16235b3aeb8bf301407aa7f3d8c4e6dfff198"
+  }
+}

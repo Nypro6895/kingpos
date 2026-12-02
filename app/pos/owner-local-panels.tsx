@@ -33,7 +33,7 @@ export function OwnerLocalPanelBody({ data, snapshotAt, query, attendanceAction 
 }
 
 export function OwnerPanel({ href, active, scope, salonId, navigate, attendanceAction, ticketsPath }: { href: string; active: boolean; scope: string; salonId: string; navigate: Navigate; attendanceAction?: AttendanceAction; ticketsPath?: string }) {
-  const name = ownerLocalReadName(href.split("?")[0]), args = ownerLocalReadArgs(href), query = String(args.query ?? "");
+  const name = ownerLocalReadName(href.split("?")[0]), args = ownerLocalReadArgs(href), query = new URL(href, "https://reylumi.com").searchParams.toString();
   const resource = useAppLocalResource<OwnerLocalPanelData>(scope, name, args, { enabled: active });
   const current = useRef(resource);
   const lifetime = useRef({ generation: 0 });

@@ -1,5 +1,7 @@
+import { marketProductKey } from "@/lib/market-product-link";
+
 export const MARKET_CATEGORIES = ["All features", "Customer care", "Payroll", "Payments", "Operations", "Marketing", "Commerce", "Reporting"] as const;
-export type MarketBrowse = { query: string; category: typeof MARKET_CATEGORIES[number] };
+export type MarketBrowse = { query: string; category: typeof MARKET_CATEGORIES[number]; plugin?: string };
 type StartupDraft = { browse: MarketBrowse; href: string; scope?: string; focused: boolean; selectionStart: number | null; selectionEnd: number | null; savedAt: number };
 let startupDraft: StartupDraft | undefined;
 let listeningForReset = false;
@@ -30,10 +32,12 @@ export function takeMarketStartupDraft(scope?: string): StartupDraft | undefined
   return draft;
 }
 
-export function marketBrowseFromQuery(query: { q?: unknown; category?: unknown }): MarketBrowse | undefined {
-  if (query.q === undefined && query.category === undefined) return undefined;
+export function marketBrowseFromQuery(query: { q?: unknown; category?: unknown; plugin?: unknown }): MarketBrowse | undefined {
+  const plugin = marketProductKey(query.plugin);
+  if (query.q === undefined && query.category === undefined && !plugin) return undefined;
   return {
     query: typeof query.q === "string" ? query.q.slice(0, 200) : "",
     category: MARKET_CATEGORIES.find(category => category === query.category) ?? "All features",
+    ...(plugin ? { plugin } : {}),
   };
 }

@@ -1,0 +1,34 @@
+{
+  "kind": "change",
+  "changeId": "customer-keyboard-integration-20261202",
+  "status": "working",
+  "summary": "Recover approved Customer form keyboard footer and retained-Activity cleanup from a63bc8fe/a25ebec3 while preserving current global glass navigation, identity matching, form payloads and authorization.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/customers/customer-form-actions.tsx",
+    "app/customers/customer-form.css",
+    "app/customers/customer-form.tsx",
+    "tests/iphone-customer-keyboard-retention.test.mjs"
+  ],
+  "source": {
+    "commit": "94913e89b907860895261972c0ea0ac1b1c09f05"
+  },
+  "validation": [
+    {
+      "name": "Authoritative intent and actual native111 semantic comparison",
+      "result": "passed",
+      "evidence": "a25ebec3 customer helpers match ce87; modern global keyboard navigation exists but does not supply the missing form footer behavior."
+    }
+  ],
+  "dependencies": [
+    "iphone-qa-approved-fixes-20261115"
+  ],
+  "id": "604c7ccc-3c4c-4f16-a817-cf57efe13cb5",
+  "recordedAt": "2026-12-02T08:09:38.177Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

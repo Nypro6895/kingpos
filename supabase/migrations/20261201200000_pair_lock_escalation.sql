@@ -137,7 +137,7 @@ declare k pos_portable_access_keys%rowtype; salt text; access_query text; chosen
     insert into pos_portable_access_keys(salon_id,access_id,label,passcode_salt,passcode_digest,capabilities,created_by,is_active,pair_mode)
       values(p_salon,btrim(p_access_id),btrim(p_access_id),salt,
         encode(extensions.digest(access_query||':'||p_passcode||':'||salt,'sha256'),'hex'),
-        array['portable.pos.use','portable.today.view','portable.checkin.use','portable.book.view','portable.book.create','portable.book.cancel','portable.report.view'],auth.uid(),true,true);
+        array['portable.pos.use','portable.today.view','portable.checkin.use','portable.book.view','portable.book.create','portable.book.cancel','portable.report.view'],public.current_public_user_id(),true,true);
     perform set_config('reylumi.pair_management','0',true);
   else
     select * into k from pos_portable_access_keys where id=p_key and salon_id=p_salon and pair_deleted_at is null for update;

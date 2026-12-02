@@ -135,7 +135,7 @@ create function public.manage_portable_id(p_action text,p_salon uuid,p_key uuid 
 returns jsonb language plpgsql security definer set search_path=public as $$
 declare k pos_portable_access_keys%rowtype; receipt portable_id_management_receipts%rowtype; payload text;
  access_query text; salt text; nonce text; affected uuid; outcome jsonb:='{}';begin
- if p_salon is null or auth.uid() is null or not user_has_salon_permission(p_salon,array['salon_settings.manage']) then
+ if p_salon is null or public.current_public_user_id() is null or not user_has_salon_permission(p_salon,array['salon_settings.manage']) then
   raise exception 'Owner ID management permission required.' using errcode='42501';end if;
  if p_action='list' then return portable_pair_summary(p_salon);end if;
  if p_action is null or p_action not in ('create','signout','passcode','delete') or p_request is null then
@@ -147,7 +147,7 @@ declare k pos_portable_access_keys%rowtype; receipt portable_id_management_recei
  perform pg_advisory_xact_lock(hashtextextended('portable-id-management:'||p_request::text,0));
  select * into receipt from portable_id_management_receipts where request_id=p_request;
  if receipt.request_id is not null then
-  if receipt.owner_id<>auth.uid() or receipt.salon_id<>p_salon or receipt.action<>p_action
+  if receipt.owner_id<>public.current_public_user_id() or receipt.salon_id<>p_salon or receipt.action<>p_action
    or receipt.input_hmac is distinct from encode(extensions.hmac(payload,receipt.request_salt,'sha256'),'hex') then
    return jsonb_build_object('error','This request belongs to another management action.','status',409);end if;
   return portable_pair_summary(p_salon)||receipt.outcome||jsonb_build_object('replayed',true);
@@ -162,7 +162,7 @@ declare k pos_portable_access_keys%rowtype; receipt portable_id_management_recei
   perform set_config('reylumi.pair_management','1',true);
   insert into pos_portable_access_keys(salon_id,access_id,label,passcode_salt,passcode_digest,capabilities,created_by,is_active,pair_mode)
    values(p_salon,btrim(p_access_id),btrim(p_access_id),salt,encode(extensions.digest(access_query||':'||p_passcode||':'||salt,'sha256'),'hex'),
-    array['portable.pos.use','portable.today.view','portable.checkin.use','portable.book.view','portable.book.create','portable.book.cancel','portable.report.view'],auth.uid(),true,true)
+    array['portable.pos.use','portable.today.view','portable.checkin.use','portable.book.view','portable.book.create','portable.book.cancel','portable.report.view'],public.current_public_user_id(),true,true)
    returning id into affected;
   perform set_config('reylumi.pair_management','0',true);
  else
@@ -193,7 +193,7 @@ declare k pos_portable_access_keys%rowtype; receipt portable_id_management_recei
  end if;
  nonce:=encode(extensions.gen_random_bytes(32),'hex');
  insert into portable_id_management_receipts(request_id,owner_id,salon_id,key_id,action,request_salt,input_hmac,outcome)
-  values(p_request,auth.uid(),p_salon,affected,p_action,nonce,encode(extensions.hmac(payload,nonce,'sha256'),'hex'),outcome);
+  values(p_request,public.current_public_user_id(),p_salon,affected,p_action,nonce,encode(extensions.hmac(payload,nonce,'sha256'),'hex'),outcome);
  return portable_pair_summary(p_salon)||outcome||jsonb_build_object('replayed',false);
 end;$$;
 revoke all on function public.manage_portable_id(text,uuid,uuid,text,text,uuid) from public,anon,service_role;

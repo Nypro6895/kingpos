@@ -4,22 +4,20 @@ import { withExperiencePage } from "@/components/experience-page";
 import { notFound } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { personalSalonEntry } from "@/lib/personal-qr";
+import { publicAppInviteConfig, REYLUMI_IOS_APP_ID } from "@/lib/public-app-invite-config";
 
 function validEntry(entry: string) {
   return personalSalonEntry(`https://reylumi.com/check-in/${entry}`);
 }
 function installUrl(): string | undefined {
-  try {
-    const url = new URL(process.env.REYLUMI_CUSTOMER_IOS_INSTALL_URL ?? "");
-    if (url.protocol === "https:" && ["apps.apple.com", "testflight.apple.com"].includes(url.hostname) && !url.username && !url.password && !url.port) return url.href;
-  } catch { /* No public install channel is configured yet. */ }
+  return publicAppInviteConfig().iosStoreUrl ?? undefined;
 }
 export async function generateMetadata({ params }: { params: Promise<{ entry: string }> }): Promise<Metadata> {
   const { entry } = await params;
   if (!validEntry(entry)) return {};
   // Invited TestFlight groups do not constitute a public customer install link.
   const install = installUrl();
-  return install && new URL(install).hostname === "apps.apple.com" ? { itunes: { appId: "6821394475", appArgument: `https://reylumi.com/check-in/${entry}` } } : {};
+  return install ? { itunes: { appId: REYLUMI_IOS_APP_ID, appArgument: `https://reylumi.com/check-in/${entry}` } } : {};
 }
 async function PhoneCheckinPage({ params }: { params: Promise<{ entry: string }> }) {
   const { entry } = await params;

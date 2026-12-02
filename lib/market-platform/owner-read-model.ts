@@ -11,12 +11,14 @@ const https = (value: unknown): value is string => {
 function version(value: unknown): OwnerVersion | null {
   if (!object(value) || !uuid(value.id) || !uuid(value.app_id) || typeof value.version !== "string" || !/^\d+\.\d+\.\d+$/.test(value.version) || value.version.length > 100
     || typeof value.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(value.sha256) || typeof value.canonical !== "string" || typeof value.publisher !== "string"
+    || (value.publisherId !== undefined && !uuid(value.publisherId))
     || typeof value.entitled !== "boolean" || typeof value.connectionReady !== "boolean" || !object(value.manifest)) return null;
   const m = value.manifest, price = m.price;
   if (m.schemaVersion !== 1 || m.type !== "hosted-app" || m.version !== value.version || typeof m.name !== "string" || typeof m.description !== "string"
     || !https(m.launchUrl) || !https(m.privacyUrl) || !https(m.supportUrl) || !scopes(m.scopes) || !object(price) || price.currency !== "usd"
     || !Number.isSafeInteger(price.amountCents) || (price.amountCents as number) < 0 || price.billing !== "one-time-version") return null;
   return { id: value.id, app_id: value.app_id, version: value.version, sha256: value.sha256, canonical: value.canonical, publisher: value.publisher,
+    ...(value.publisherId !== undefined ? { publisherId: value.publisherId as string } : {}),
     entitled: value.entitled, connectionReady: value.connectionReady,
     manifest: { schemaVersion: 1, type: "hosted-app", version: value.version, name: m.name, description: m.description, launchUrl: m.launchUrl, privacyUrl: m.privacyUrl, supportUrl: m.supportUrl, scopes: [...m.scopes], price: { currency: "usd", amountCents: price.amountCents as number, billing: "one-time-version" } } };
 }

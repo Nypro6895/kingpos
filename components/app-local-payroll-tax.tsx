@@ -83,6 +83,7 @@ function PeriodSelector({
   return (
     <PayrollFilterToolbar summary={<WorkspaceText text={period.label} />} periodLabel={period.label} active={period.preset === "custom"}>
       <NavigationForm
+        data-app-local-read-filter="payroll-tax-period"
         action="/payroll/tax-company"
         className="flex flex-wrap items-end gap-3"
       >
@@ -159,6 +160,7 @@ function PeriodSelector({
           <WorkspaceText text="Advanced custom range" />
         </summary>
         <NavigationForm
+          data-app-local-read-filter="payroll-tax-period"
           action="/payroll/tax-company"
           className="mt-3 flex flex-wrap items-end gap-3"
         >

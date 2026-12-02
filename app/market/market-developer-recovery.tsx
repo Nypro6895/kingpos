@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import type { OwnerMarketplace, OwnerMarketState } from "@/types/market-platform-owner";
-import { DeveloperAppCards, developerAppCount } from "./developer-apps";
+import { DeveloperAppDetails, developerAppCount } from "./developer-app-details";
+import { marketProductId } from "@/lib/market-product-link";
 import styles from "./market.module.css";
 import recovery from "./market-developer-recovery.module.css";
 
@@ -15,22 +16,15 @@ export function recoveryState(initial: OwnerMarketState, observation: OwnerMarke
     && Date.parse(observation.observedAt) >= Date.parse(initial.data.observedAt)
     ? { status: "ready", data: observation } : initial;
 }
-export function MarketDeveloperRecovery({ initial, initialQuery = "" }: {
+export function MarketDeveloperRecovery({ initial, initialQuery = "", initialPlugin }: {
   initial: OwnerMarketState;
   initialQuery?: string;
+  initialPlugin?: string;
 }) {
-  const [observation, setObservation] = useState<OwnerMarketplace | null>(null);
-  const state = recoveryState(initial, observation);
+  const state = initial;
   const translate = useWorkspaceTranslation();
   const [query, setQuery] = useState(initialQuery);
   const [view, setView] = useState<"discover" | "my-apps">("discover");
-  const confirmed = (next: OwnerMarketplace) => {
-    setObservation(current => {
-      const latest = recoveryState(initial, current);
-      const applied = recoveryState(latest, next);
-      return applied.status === "ready" && applied.data === next ? next : current;
-    });
-  };
   return <main className={styles.page}>
     <div className={styles.container}>
       <header className={styles.header}>
@@ -46,7 +40,7 @@ export function MarketDeveloperRecovery({ initial, initialQuery = "" }: {
         <button type="button" aria-pressed={view === "my-apps"} onClick={() => setView("my-apps")}><WorkspaceText text="Installed developer apps" />{state.status === "ready" && <span>{developerAppCount(state, true)}</span>}</button>
       </nav>
       <label className={recovery.search}><WorkspaceText text="Find a developer app" /><input type="search" value={query} maxLength={200} onChange={event => setQuery(event.target.value)} /></label>
-      <div className={styles.grid}><DeveloperAppCards state={state} query={query} category="All features" view={view} onConfirmed={confirmed} /></div>
+      <div className={styles.grid}><DeveloperAppDetails key={initialPlugin} state={state} query={query} category="All features" view={view} initialAppId={marketProductId(initialPlugin, "external")} /></div>
       {state.status === "ready" && developerAppCount(state, view === "my-apps", query) === 0
         && <p><WorkspaceText text="No developer apps match this view." /></p>}
       </>}

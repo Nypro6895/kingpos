@@ -50,10 +50,15 @@ test('management UUID receipts are bound to Owner, salon, action and input witho
  const f=await pairFlowFixture();try{
   const request=randomUUID(),created=await f.manage('create',null,'owner-receipt','0123',f.id(1),request),pair=created.pairs.find(p=>p.accessId==='owner-receipt');assert.ok(pair.id);
   const receipt=(await f.db.query('select * from portable_id_management_receipts where request_id=$1',[request])).rows[0];
+  assert.equal(receipt.owner_id,f.id(999));
+  const identities=(await f.db.query('select auth.uid() as auth_id,public.current_public_user_id() as profile_id')).rows[0];
+  assert.equal(identities.auth_id,f.id(6999));assert.equal(identities.profile_id,f.id(999));
+  assert.notEqual(identities.auth_id,identities.profile_id);
+  assert.equal((await f.db.query('select created_by from pos_portable_access_keys where id=$1',[pair.id])).rows[0].created_by,identities.profile_id);
   assert.match(receipt.input_hmac,/^[a-f0-9]{64}$/);assert.match(receipt.request_salt,/^[a-f0-9]{64}$/);assert.equal(JSON.stringify(receipt).includes('"0123"'),false);
   assert.equal((await f.manage('create',null,'owner-receipt','9999',f.id(1),request)).status,409);
   await assert.rejects(()=>f.manage('create',null,'owner-receipt','0123',f.id(2),request),/permission/);
-  await f.db.exec(`create or replace function auth.uid() returns uuid language sql stable as $$select '${f.id(998)}'::uuid$$`);
+  await f.db.exec(`create or replace function auth.uid() returns uuid language sql stable as $$select '${f.id(6998)}'::uuid$$`);
   assert.equal((await f.manage('create',null,'owner-receipt','0123',f.id(1),request)).status,409);
  }finally{await f.close();}
 });

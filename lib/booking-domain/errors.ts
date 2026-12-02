@@ -79,6 +79,18 @@ export function bookingFailureFromUnknown(error: unknown): BookingDomainResult<n
     return bookingFailure("invalid_input", db.message, "startLocal");
   }
 
+  if (db?.code === "P0001" && typeof db.message === "string") {
+    const message = db.message;
+    const leadTime = /^Allow at least (?:0|[1-9]\d{0,9}) minutes before the appointment\.$/.exec(message);
+    const bookAhead = /^Appointments can be booked up to [1-9]\d{0,9} days ahead\.$/.exec(message);
+    const knownTimePolicy = [
+      "Choose a valid appointment time and duration.",
+      "Choose a future appointment time. Past times cannot be booked.",
+      "Same-day booking is disabled. Choose tomorrow or a later date.",
+    ].includes(message) || leadTime?.[0] === message || bookAhead?.[0] === message;
+    if (knownTimePolicy) return bookingFailure("invalid_input", message, "startLocal");
+  }
+
   if (error instanceof Error) {
     return bookingFailure("database_error", error.message);
   }

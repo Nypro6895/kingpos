@@ -15,7 +15,7 @@ import type { MarketBrowse } from "./market-browse";
 const MARKET_RESOURCES = ["catalog", "settings"] as const;
 
 export function MarketExperienceClient({ context, initial, transient = false, initialBrowse }: { context: ExperienceContext; initial: LiveResourceSnapshot<MarketExperienceData>; transient?: boolean; initialBrowse?: MarketBrowse }) {
-  return transient ? <MarketClient {...initial.data} accessRevision={`${initial.revision}:${initial.updatedAt}`} /> : <CachedMarketExperience context={context} initial={initial} initialBrowse={initialBrowse} />;
+  return transient ? <MarketClient {...initial.data} accessRevision={`${initial.revision}:${initial.updatedAt}`} initialBrowse={initialBrowse} /> : <CachedMarketExperience context={context} initial={initial} initialBrowse={initialBrowse} />;
 }
 
 function CachedMarketExperience({ context, initial, initialBrowse }: { context: ExperienceContext; initial: LiveResourceSnapshot<MarketExperienceData>; initialBrowse?: MarketBrowse }) {

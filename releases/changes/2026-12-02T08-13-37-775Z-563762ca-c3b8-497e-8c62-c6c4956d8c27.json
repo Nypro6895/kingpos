@@ -1,0 +1,33 @@
+{
+  "kind": "change",
+  "changeId": "coordinated-all-pending-release-20261201",
+  "status": "needs-integration",
+  "summary": "Final actual installed/schema QA found invalid Waiting column and actual Auth/profile ID mismatch in new Owner ID creation; full residual audit also found omitted Portable retention, Tax custody, readonly Market, gated invitation, Customer keyboard and read-key normalization intents. Earlier web-ready e01abbb2 is NOT a publication candidate. Integrate and revalidate all completed scope before new source freeze.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "supabase/migrations/20261202020000_attention_selection.sql",
+    "supabase/migrations/20261201230000_portable_id_sessions.sql"
+  ],
+  "source": {
+    "commit": "94913e89b907860895261972c0ea0ac1b1c09f05"
+  },
+  "validation": [
+    {
+      "name": "Actual full-schema Owner Waiting and Owner create-ID on real GoTrue identity",
+      "result": "failed",
+      "evidence": "artifacts/all-pending-release-20261201/native-integration/owned-waiting-fix-application.json; residual-runtime-audit/portable-tax-late-r1/result.json"
+    },
+    {
+      "name": "Source corrective integration and complete residual scope",
+      "result": "pending"
+    }
+  ],
+  "id": "563762ca-c3b8-497e-8c62-c6c4956d8c27",
+  "recordedAt": "2026-12-02T08:13:37.775Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

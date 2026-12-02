@@ -18,7 +18,7 @@ export async function platformRpc<T>(operation: string, params?: Record<string, 
   return data as T;
 }
 
-export type Version = { id: string; app_id: string; version: string; sha256: string; canonical: string; manifest: Manifest; publisher?: string; review?: { decision: string; reason: string } | null };
+export type Version = { id: string; app_id: string; version: string; sha256: string; canonical: string; manifest: Manifest; publisher?: string; publisherId?: string; review?: { decision: string; reason: string } | null };
 export type Manifest = { schemaVersion: 1; type: "hosted-app"; version: string; name: string; description: string; launchUrl: string; privacyUrl: string; supportUrl: string; scopes: string[]; price: { currency: "usd"; amountCents: number; billing: "one-time-version" } };
 export type Installation = { id: string; salon_id: string; version_id: string; state: string; manifest: Manifest };
 export type CommerceWorkspace = { testEnabled: boolean; seller: { charges_enabled: boolean; payouts_enabled: boolean; details_submitted: boolean } | null; orders: { id: string; charge_id: string | null; version_id: string; amount_cents: number; fee_cents: number; refunded_cents: number; disputed: boolean; state: string; transfer_id: string | null }[]; payouts: { payout_id: string; amount_cents: number; currency: string; status: string }[] };

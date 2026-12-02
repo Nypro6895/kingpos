@@ -288,9 +288,13 @@ export async function respondPlaceRequest(id: string, operation: string) {
   return attempt(async () => {
     const { supabase } = await client();
     switch (operation) {
-      case "accept_invite":
-        await acceptStaffInviteByRequestId(id);
+      case "accept_invite": {
+        const result = await acceptStaffInviteByRequestId(id);
+        if (result?.status !== "accepted" || typeof result.staff_id !== "string" || !result.staff_id.trim()) {
+          throw new Error("We could not confirm your staff connection. Contact Support.");
+        }
         break;
+      }
       case "decline_invite":
         await declineStaffInviteByRequestId(id);
         break;

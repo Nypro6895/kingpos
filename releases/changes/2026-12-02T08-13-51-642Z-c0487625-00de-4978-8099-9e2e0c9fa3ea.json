@@ -1,0 +1,54 @@
+{
+  "kind": "change",
+  "changeId": "market-publisher-readonly-integrated-20261202",
+  "status": "working",
+  "summary": "Integrate the completed63149 publisher and scoped Owner Market read-only entry/recovery into current combined source, preserving billing/role/availability and platform activation gates",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "source": {
+    "commit": "94913e89b907860895261972c0ea0ac1b1c09f05"
+  },
+  "files": [
+    "app/(app)/market/page.tsx",
+    "app/(app)/market/publishers/[publisherId]/page.tsx",
+    "app/(market-platform)/developer-platform/account-panel.tsx",
+    "app/(market-platform)/developer-platform/actions.ts",
+    "app/market/market-client.tsx",
+    "app/market/market-developer-recovery.tsx",
+    "app/market/market-browse.ts",
+    "app/market/market-experience-client.tsx",
+    "app/market/developer-app-details.tsx",
+    "app/market/publisher-link.tsx",
+    "app/market/publisher-profile.tsx",
+    "app/market/publisher-profile.module.css",
+    "lib/market-product-link.ts",
+    "lib/market-publisher-copy.ts",
+    "lib/market-publisher-server.ts",
+    "lib/market-publishers.ts",
+    "lib/market-experience-data.ts",
+    "lib/market-platform/server.ts",
+    "lib/market-platform/owner-read-model.ts",
+    "lib/app-local-page-registry.tsx",
+    "lib/vietnamese-market-publishers.json",
+    "lib/vietnamese-developer-market.json",
+    "lib/vietnamese-dictionary.ts",
+    "supabase/migrations/20261124190000_market_publisher_profiles_compat.sql",
+    "supabase/migrations/20261124190100_market_publisher_profile_editor_compat.sql"
+  ],
+  "dependencies": [
+    "store-market-publisher-restore-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Exact completed source425ed16 scope reviewed; implementation in progress",
+      "result": "pending"
+    }
+  ],
+  "id": "c0487625-00de-4978-8099-9e2e0c9fa3ea",
+  "recordedAt": "2026-12-02T08:13:51.642Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

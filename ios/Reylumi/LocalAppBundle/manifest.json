@@ -1,7 +1,7 @@
 {
   "version": 1,
   "productionReady": false,
-  "buildId": "625ab0037074473dcc27349a7a6039abc8d63f8ce7af4d5b98408c77cbe251bc",
+  "buildId": "c3f12adb8fd1452a879acc9042206bc10fb44c6141225b755cbb688647a56213",
   "entry": "index.html",
   "connectOrigins": [],
   "mapOrigins": [],
@@ -14,14 +14,14 @@
     },
     {
       "path": "app.css",
-      "bytes": 1052030,
-      "sha256": "562cd8dfd4879e5dabeb8a0c63a9eda1bdf19bccc8387155e0670a30b76f3af3",
+      "bytes": 1055611,
+      "sha256": "1f0beeea88759a7021f04fbf382f63750a18f705cc78f6b2df224d011ff44e80",
       "mime": "text/css"
     },
     {
       "path": "app.js",
-      "bytes": 6209024,
-      "sha256": "bcb3a54544955c644d855670b4ec266389600edb52f64a347cfce62688be98e3",
+      "bytes": 6241060,
+      "sha256": "9be0a216c05fb627707bb6fd9b03b180b8cb7968beac35cb65eee31b5e515a3d",
       "mime": "text/javascript"
     },
     {

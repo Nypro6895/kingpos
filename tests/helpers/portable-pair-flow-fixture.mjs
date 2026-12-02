@@ -13,7 +13,11 @@ export async function pairFlowFixture(){
    create unique index fixture_workspace_draft_unique on pos_workspace_drafts(draft_id);
    update pos_portable_access_keys set access_id=case when id='${id(10)}' then 'legacy-counter' else 'other-counter' end;
    update pos_portable_access_keys set passcode_digest=encode(extensions.digest(lower(access_id)||':legacy-pass:'||passcode_salt,'sha256'),'hex');
-   create function auth.uid() returns uuid language sql stable as $$select '${id(999)}'::uuid$$;
+   create table public.users(id uuid primary key,auth_user_id uuid unique not null);
+   insert into public.users values('${id(999)}','${id(6999)}'),('${id(998)}','${id(6998)}');
+   alter table pos_portable_access_keys add constraint pos_portable_access_keys_created_by_fkey foreign key(created_by) references public.users(id);
+   create function auth.uid() returns uuid language sql stable as $$select '${id(6999)}'::uuid$$;
+   create function public.current_public_user_id() returns uuid language sql stable security definer set search_path=public as $$select id from public.users where auth_user_id=auth.uid()$$;
    create function user_has_salon_permission(uuid,text[]) returns boolean language sql stable as $$select coalesce(current_setting('fixture.owner',true),'false')='true' and $1='${id(1)}'::uuid$$;
    create function pos_portable_access_signature(uuid,text) returns text language sql immutable as $$select encode(extensions.hmac($1::text,$2,'sha256'),'hex')$$;
    create function pos_portable_access_salon_id(uuid,text) returns uuid language sql stable as $$select salon_id from pos_portable_access_keys where id=$1 and is_active and pos_portable_access_signature(id,passcode_digest)=$2$$;
@@ -43,7 +47,7 @@ export async function pairFlowFixture(){
   create unique index fixture_notification_event on app_notifications(recipient_user_id,event_key) where event_key is not null;
   alter table app_notifications enable row level security;
   grant select on app_notifications to authenticated;
-  create policy fixture_notification_recipient on app_notifications for select to authenticated using(recipient_user_id=auth.uid());
+  create policy fixture_notification_recipient on app_notifications for select to authenticated using(recipient_user_id=public.current_public_user_id());
  `);
  await f.db.exec(fs.readFileSync('supabase/migrations/20261201200000_pair_lock_escalation.sql','utf8'));
  await f.db.exec(fs.readFileSync('supabase/migrations/20261201220000_browser_pair_management.sql','utf8'));

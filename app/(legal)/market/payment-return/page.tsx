@@ -1,5 +1,5 @@
 import { withExperiencePage } from "@/components/experience-page";
-import { marketTargetHref } from "@/lib/market-target-url";
+import { marketPaymentReturnNavigation } from "@/lib/market-target-url";
 import Link from "next/link";
 import { Suspense } from "react";
 import { TaxPaymentReturnLinks } from "@/app/market/tax-payment-return-links";
@@ -14,15 +14,7 @@ async function MarketPaymentReturn({
   searchParams: Promise<{ salon?: string; cancelled?: string }>;
 }) {
   const query = await searchParams;
-  const salonId =
-    query.salon &&
-    /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(query.salon)
-      ? query.salon
-      : undefined;
-  const marketHref = marketTargetHref(
-    `/market?payment=${query.cancelled === "1" ? "cancelled" : "received"}`,
-    salonId,
-  );
+  const navigation = marketPaymentReturnNavigation(query.salon, query.cancelled);
   return (
     <main
       data-reylumi-shell-ready="true"
@@ -37,13 +29,13 @@ async function MarketPaymentReturn({
         fallback={
           <>
             <a
-              href={`reylumi://market${salonId ? `?salon=${encodeURIComponent(salonId)}` : ""}`}
+              href={navigation.appHref}
               className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-zinc-950 px-5 text-white"
             >
               Open Reylumi app
             </a>
             <p className="mt-4">
-              <Link href={marketHref} className="underline">
+              <Link href={navigation.marketHref} className="underline">
                 Continue on the website
               </Link>
             </p>

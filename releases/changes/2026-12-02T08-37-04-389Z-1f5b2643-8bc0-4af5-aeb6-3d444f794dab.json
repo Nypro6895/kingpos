@@ -1,0 +1,54 @@
+{
+  "kind": "change",
+  "changeId": "compact-filters-ios16-integration-20261202",
+  "status": "ready",
+  "summary": "Restore shipped iOS16 CompactFilters fallback, exact panel styling and retained form/query lifecycle without changing submission or security boundaries.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "components/compact-filters.tsx",
+    "components/workspace-toolbar.module.css",
+    "tests/compact-filters-compatibility.browser.test.mjs"
+  ],
+  "source": {
+    "commit": "94913e89b907860895261972c0ea0ac1b1c09f05",
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\compact-filters\\frozen-source-r1"
+  },
+  "dependencies": [
+    "compact-filters-ios16-compatibility-20261119"
+  ],
+  "validation": [
+    {
+      "name": "Actual component/CSS capability compatibility:14/14",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\compact-filters\\compatibility-14-final.log"
+    },
+    {
+      "name": "Current read/search navigation regression:25/25",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\compact-filters\\read-navigation-regressions.log"
+    },
+    {
+      "name": "Whole TypeScript and scoped ESLint",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\compact-filters\\semantic-audit.json"
+    },
+    {
+      "name": "Restored normalized bodies equal actual native111",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\compact-filters\\semantic-audit.json"
+    }
+  ],
+  "id": "1f5b2643-8bc0-4af5-aeb6-3d444f794dab",
+  "recordedAt": "2026-12-02T08:37:04.389Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "components/compact-filters.tsx": "829f8e122c73a966dccef4a938656e5937f6a835e677a3ae7884d59248ee628d",
+    "components/workspace-toolbar.module.css": "b3188458ef4b05348daba1d333d1c28aad51d91171e395b4caf6712193c77e30",
+    "tests/compact-filters-compatibility.browser.test.mjs": "4b2cc7ff20d67d1c24d5b96da017357c0f3779ef922ac76d301351b26e89c1f5"
+  }
+}

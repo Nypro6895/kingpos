@@ -1,4 +1,5 @@
 import { checkWriterMarketState } from "@/lib/check-writer-market";
+import { loadOwnerMarketplace } from "@/lib/market-platform/owner";
 import { reylumiMembershipRuntime } from "@/lib/reylumi-membership-runtime";
 import { reconcileMarketPaymentReturn } from "@/lib/market-payment-return";
 import "server-only";
@@ -50,6 +51,7 @@ export async function loadMarketExperienceData(
     booksms,
     checkWriter,
     membership,
+    developerMarket,
   ] = await Promise.all([
     marketInstallationCounts(),
     marketBankBillingState(context.currentSalon?.id ?? null),
@@ -116,6 +118,7 @@ export async function loadMarketExperienceData(
     bookSmsState().catch(() => undefined),
     checkWriterMarketState(),
     context.currentSalon ? reylumiMembershipRuntime(context.currentSalon.id) : Promise.resolve(null),
+    loadOwnerMarketplace(context).catch(() => ({ status: "unavailable" as const, message: "Developer apps could not be loaded. Please refresh Market." })),
   ]);
   let error =
     query.bookingStripe === "failed"
@@ -128,6 +131,7 @@ export async function loadMarketExperienceData(
     language.enabled &&
     marketPaymentReady();
   return {
+    developerMarket,
     membershipManaged: membership?.managed === true,
     membershipCoverage: membership?.active && membership.ends_at ? { ends_at: membership.ends_at, plugins: membership.plugins } : undefined,
     checkWriter,

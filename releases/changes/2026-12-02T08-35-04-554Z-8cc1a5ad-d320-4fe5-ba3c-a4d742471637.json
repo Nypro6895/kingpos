@@ -1,0 +1,32 @@
+{
+  "kind": "change",
+  "changeId": "ios-auto-credit-option-a-integrated-20261202",
+  "status": "working",
+  "summary": "Integrate approved Option A native iOS automatic credit setup read-only presentation while retaining existing Stop and all current scoped financial actions and membership details",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "source": {
+    "commit": "94913e89b907860895261972c0ea0ac1b1c09f05"
+  },
+  "files": [
+    "app/campaigns/credit-panel.tsx",
+    "lib/vietnamese-campaign-copy.json",
+    "tests/campaign-ios-auto-credit-ui.test.mjs"
+  ],
+  "dependencies": [
+    "ios-store-privacy-20261116"
+  ],
+  "validation": [
+    {
+      "name": "Review exact approved Option A source1cc47f2a and preserve modern scoped actions and membership details",
+      "result": "pending"
+    }
+  ],
+  "id": "8cc1a5ad-d320-4fe5-ba3c-a4d742471637",
+  "recordedAt": "2026-12-02T08:35:04.554Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

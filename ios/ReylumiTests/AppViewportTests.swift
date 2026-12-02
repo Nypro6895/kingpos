@@ -35,7 +35,8 @@ final class AppViewportTests: XCTestCase {
             "AppViewport": "styles.dataset.reylumiAppViewport = ''",
             "NativeBridge": "Object.defineProperty(window, '__reylumiNativePayments', {value: 1})",
             "ReceiptPrintBridge": "Object.defineProperty(window, '__reylumiReceiptPrint'",
-            "PortableDeviceBridge": "const handler = window.webkit?.messageHandlers?.portableDevice;"
+            "PortableDeviceBridge": "const handler = window.webkit?.messageHandlers?.portableDevice;",
+            "NativeNotifications": "Object.defineProperty(window, '__reylumiNativeNotifications', { configurable: false, value: Object.freeze({"
         ]
         XCTAssertEqual(scripts.count, expectedScripts.count)
         for (name, marker) in expectedScripts {

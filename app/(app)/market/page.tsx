@@ -11,10 +11,12 @@ import { createLiveResourceSnapshot } from "@/lib/experience-live-resource-serve
 import { MarketExperienceClient } from "@/app/market/market-experience-client";
 import { MarketStartupView } from "@/app/market/market-startup-view";
 import { marketBrowseFromQuery, type MarketBrowse } from "@/app/market/market-browse";
-import { runReadWithDeadline } from "@/lib/bounded-get";
+import { ReadConnectionError, runReadWithDeadline } from "@/lib/bounded-get";
+import { loadOwnerMarketplace } from "@/lib/market-platform/owner";
+import { MarketDeveloperRecovery } from "@/app/market/market-developer-recovery";
 
 export const metadata: Metadata = { title: "Market | Reylumi", description: "Explore features to add to your Reylumi salon workspace." };
-type MarketQuery = { bookingStripe?: string; payment?: string; q?: string; category?: string; salon?: string };
+type MarketQuery = { bookingStripe?: string; payment?: string; q?: string; category?: string; salon?: string; plugin?: string };
 async function MarketPage({ searchParams }: { searchParams: Promise<MarketQuery> }) {
   const query = await searchParams;
   // Payment returns must resolve their authoritative state before a fresh page revision is revealed.
@@ -29,7 +31,17 @@ async function MarketContent({ query, transient = false, initialBrowse }: { quer
   const context = query.salon !== undefined ? await resolveMarketTarget(query.salon).catch(()=>null) : await getRequestBusinessContext();
   if(!context)return <MarketTargetAccessNotice/>;
   const read = runInBusinessContext(context, () => loadMarketExperienceData(context, query));
-  const data = await runReadWithDeadline(read, 20_000);
+  let data;
+  try {
+    data = await runReadWithDeadline(read, 20_000);
+  } catch (cause) {
+    // A payment return must retain its authoritative read/reconciliation path.
+    // Expected independent read outages may reveal only freshly scoped developer data.
+    if (transient || !(cause instanceof ReadConnectionError)) throw cause;
+    const developer = await runInBusinessContext(context, () => loadOwnerMarketplace(context));
+    return <MarketDeveloperRecovery key={JSON.stringify([getExperienceContext(context).scope, initialBrowse?.plugin])}
+      initial={developer} initialQuery={initialBrowse?.query} initialPlugin={initialBrowse?.plugin} />;
+  }
   return <MarketExperienceClient transient={transient} initialBrowse={initialBrowse} context={getExperienceContext(context)} initial={createLiveResourceSnapshot(data)} />;
 }
 

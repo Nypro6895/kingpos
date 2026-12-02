@@ -11,7 +11,7 @@ const date = (v: unknown) => typeof v === "string" && /^\d{4}-\d\d-\d\dT/.test(v
 
 /** Acknowledgement checks only. SQL still owns actor, entitlement, consent and immutable review authority. */
 export function developerMutationConfirmed(operation: string, value: unknown, args: Record<string, unknown>): boolean {
-  if (["profile_save", "moderate", "rotate_client"].includes(operation)) return value === true;
+  if (["profile_save", "profile_update", "moderate", "rotate_client"].includes(operation)) return value === true;
   if (operation === "register") return responseUuid(value);
   if (!object(value)) return false;
   if (operation === "review" || operation === "review_exact") return (operation !== "review_exact" || value.publisher_name === args.p_publisher_name) && value.version_id === args.p_version && value.decision === args.p_decision && typeof args.p_reason === "string" && value.reason === args.p_reason.replace(/^ +| +$/g, "") && responseUuid(value.actor_id) && date(value.created_at);

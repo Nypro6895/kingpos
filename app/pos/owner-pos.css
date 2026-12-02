@@ -336,3 +336,6 @@
 .owner-checkout[data-owner-reference] .owner-compact-toolbar [data-pos-saved-launcher]>[data-pos-saved-count]{position:absolute;top:0;right:2px;display:grid;place-items:center;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:#e9f6f4;color:#1d807c;font-size:10px;line-height:1}
 
 .owner-checkout[data-owner-reference] .owner-compact-toolbar [data-pos-saved-save]{display:flex;flex:0 0 48px;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:44px;min-height:48px!important;padding:4px!important;border:0;border-right:1px solid #edf0f1;border-radius:0;background:transparent;box-shadow:none;color:#1d807c;font-size:11px;line-height:1.2}
+@media(min-width:768px){
+ html[data-owner-device="tablet"] .owner-checkout[data-owner-reference] .owner-compact-toolbar [data-pos-saved-save]{flex:0 0 auto;min-width:48px;white-space:nowrap;overflow-wrap:normal;word-break:normal}
+}

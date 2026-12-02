@@ -14,6 +14,8 @@ import { appLocalContextFailureReason, isAppLocalContextCancellation } from "./a
 import { appLocalReadTraceFields } from "./read-request-trace-protocol";
 import { readPriorityScheduler } from "./read-priority-scheduler";
 import { payrollReadTab } from "./payroll-read-args";
+import { ownerStaffReadArgsFromRecord } from "./owner-staff-read-args";
+import { ownerLocalReadArgsFromRecord } from "./owner-local-workspace";
 
 function traceResource(name: string, args: Record<string, unknown>): Pick<ExperienceTraceFields, "area" | "phase"> {
   const phase = ["shell", "staff", "bookings", "waiting", "financials", "extras", "full"].includes(String(args.phase)) ? args.phase as ExperienceTraceFields["phase"] : "none";
@@ -236,6 +238,8 @@ export function seedAppLocalResource<T>(scope: string, name: string, args: Recor
   // Older hosts still label equivalent money-tab bootstrap DTOs with the
   // visible tab. Admit that same fresh DTO under the client's shared read key.
   if (name === "page.owner-payroll" && typeof args.tab === "string") args = { ...args, tab: payrollReadTab(args.tab) };
+  if (name === "page.owner-staff") args = ownerStaffReadArgsFromRecord(args);
+  if (name === "owner.bookings") args = ownerLocalReadArgsFromRecord(name, args);
   if (snapshot.scope !== scope || snapshot.status !== 200 || snapshot.data === undefined) return;
   const { cell } = cellFor(scope, name, args);
   if ((snapshot.updatedAt >= cell.state.updatedAt || cell.state.offline && !snapshot.offline) && appLocalResourceCache.isAvailable(cell.context)) {

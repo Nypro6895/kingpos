@@ -171,7 +171,7 @@ declare uid uuid:=public.current_public_user_id(); result jsonb;
 begin
  if not coalesce(public.lifecycle_user_is_salon_owner(p_salon,uid,false),false) then raise exception 'Owner access required' using errcode='42501';end if;
  with waiting as (
-  select v.id,md5(jsonb_build_array(v.id,v.checked_in_at,v.status,v.assigned_staff_id,v.ticket_id)::text) as revision
+  select v.id,md5(jsonb_build_array(v.id,v.checked_in_at,v.status,v.ticket_id,v.updated_at)::text) as revision
   from public.customer_visits v where v.salon_id=p_salon and v.status='waiting'
  ) select jsonb_build_object('viewerId',uid,'revisions',coalesce((select jsonb_object_agg(id,revision) from waiting),'{}'::jsonb),
   'ignored',coalesce((select jsonb_agg(w.id) from waiting w join public.owner_waiting_reminder_acknowledgments a on a.visit_id=w.id and a.revision=w.revision where a.salon_id=p_salon and a.user_id=uid),'[]'::jsonb),
@@ -193,7 +193,7 @@ begin
   if op.request_digest<>digest or op.kind<>'waiting' then raise exception 'Request changed' using errcode='22023';end if;
   return jsonb_build_object('operationId',op.id,'undone',op.undone_at is not null);
  end if;
- select md5(jsonb_build_array(v.id,v.checked_in_at,v.status,v.assigned_staff_id,v.ticket_id)::text) into current_revision
+ select md5(jsonb_build_array(v.id,v.checked_in_at,v.status,v.ticket_id,v.updated_at)::text) into current_revision
  from public.customer_visits v where v.id=p_visit and v.salon_id=p_salon and v.status='waiting' for share;
  if current_revision is null or current_revision is distinct from p_revision then raise exception 'Visit changed. Refresh before continuing.' using errcode='40001';end if;
  insert into public.owner_attention_operations(salon_id,user_id,request_id,request_digest,kind) values(p_salon,uid,p_request,digest,'waiting') returning * into op;

@@ -7268,6 +7268,18 @@ export function BookingWorkspaceClient({
     });
   }
 
+  function openNewAppointment() {
+    setDrawerPrefill({
+      startLocal: defaultBookingStart(filters.date, {
+        sameDayBookingEnabled: settings.same_day_booking_enabled,
+        minimumLeadTimeMinutes: settings.minimum_lead_time_minutes,
+        maximumAdvanceWindowDays: settings.maximum_advance_window_days,
+        slotIntervalMinutes: settings.slot_interval_minutes,
+      }, timezone),
+    });
+    setShowCreate(true);
+  }
+
   function openRequest(request: BookingWorkspaceRequest) {
     setDrawerPrefill({
       customerUserId: request.customerUserId,
@@ -7332,7 +7344,7 @@ export function BookingWorkspaceClient({
 </div>
         <div className="owner-schedule-date">
           <h1 data-pos-context-title>{filters.tab==='calendar' ? `${filters.dateRange==='day' && filters.view!=='week' ? filters.date===today?'Today, ':filters.date===tomorrow?'Tomorrow, ':'' : ''}${filters.dateRange==='day' && filters.view!=='week' ? new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(`${filters.date}T12:00:00Z`)):formatToolbarRange(filters,timezone)}` : filters.tab==='booking-page'?'Booking page':filters.tab==='availability'?'Availability':<WorkspaceText text="Booking settings" />}</h1>
-          <div><span><WorkspaceText text={filters.tab === "availability" ? `${options.staff.length} professionals` : `${appointmentCount} booked`} /></span>{canManageBookings && filters.tab !== "availability" ? <button type="button" className="owner-schedule-new" data-testid="booking-owner-new-appointment" onClick={()=>{setDrawerPrefill(null);setShowCreate(true);}}><WorkspaceText text="＋ New" /></button>:null}</div>
+          <div><span><WorkspaceText text={filters.tab === "availability" ? `${options.staff.length} professionals` : `${appointmentCount} booked`} /></span>{canManageBookings && filters.tab !== "availability" ? <button type="button" className="owner-schedule-new" data-testid="booking-owner-new-appointment" onClick={openNewAppointment}><WorkspaceText text="＋ New" /></button>:null}</div>
         </div>
         {filters.query || filters.staffId || filters.status || filters.serviceId || filters.source ? <div className="owner-active-filter"><WorkspaceText text="Filtered appointments" /> <a href={buildUrl(pathname,searchParams,{q:null,staff:null,status:null,service:null,source:null})}><WorkspaceText text="Clear filters" /></a></div>:null}
       </section>

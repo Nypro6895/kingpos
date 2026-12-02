@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { createHash, createHmac, createPrivateKey, createPublicKey, randomBytes, randomUUID, sign, timingSafeEqual } from "node:crypto";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { portableWorkstationSigningPayload, validWorkstationPreview } from "@/lib/portable-workstation-protocol";
+import { portableWorkstationSigningPayload, validWorkstationPreview, type WorkstationAck } from "@/lib/portable-workstation-protocol";
 import type { PortableWorkstationDescriptor, PortableWorkstationEnvelope, PortableWorkstationEventKind, PortableWorkstationSession, PortableWorkstationSummary } from "@/types/portable-workstation";
 import type { PosLiveDraftView } from "@/types/pos-desk";
 
@@ -197,14 +197,27 @@ function validEvent(kind: PortableWorkstationEventKind, payload: RecordValue) {
 }
 async function sendEvent(actor: StaffActor | CustomerActor, kind: PortableWorkstationEventKind, payload: RecordValue, messageId?: string) {
   if (!validEvent(kind, payload)) throw new PortableWorkstationError("Invalid workstation event.", 400);
-  const station = await command<Station>("reserveEvent", actor, { kind, payload });
+  const station = await command<Station & { replayedAcknowledgement?: WorkstationAck }>("reserveEvent", actor, {
+    kind, payload, ...(kind === "intent" ? { ackReplayVersion: 1 } : {}),
+  });
+  const replay = station.replayedAcknowledgement;
+  if (replay) {
+    if (kind !== "intent" || !validEvent("ack", replay) || replay.id !== payload.id || replay.cartId !== payload.cartId || replay.revision !== payload.revision) {
+      throw new PortableWorkstationError("The customer acknowledgement could not be verified.", 409);
+    }
+    kind = "ack"; payload = replay;
+  }
   // The bearer is never permitted in the customer-facing preview or revision.
   if (JSON.stringify(payload).includes(await draftToken(station))) throw new PortableWorkstationError("Invalid workstation preview.", 400);
   const now = Date.now();
   const unsigned: Omit<PortableWorkstationEnvelope, "signature"> = { version: 1, workstationId: station.id, generation: station.generation, sequence: Number(station.event_sequence), kind,
     messageId: messageId && UUID.test(messageId) ? messageId : randomUUID(), issuedAt: now, expiresAt: now + (kind === "preview" ? 86_400_000 : 30_000), payload };
   const envelope: PortableWorkstationEnvelope = { ...unsigned, signature: sign(null, Buffer.from(portableWorkstationSigningPayload(unsigned)), signingKey()).toString("base64") };
-  const committed = await command<Station>("commitEvent", actor, { envelope });
+  // A replay reads the fixed outcome. Customer admission never grants ACK writes.
+  const committed = replay ? await command<Station>("current", actor) : await command<Station>("commitEvent", actor, { envelope });
+  if (replay && (committed.id !== station.id || committed.generation !== station.generation || committed.topic !== station.topic || committed.can_interact === false)) {
+    throw new PortableWorkstationError("The customer screen connection changed.", 409);
+  }
   const client = serviceClient();
   const channel = client.channel(committed.topic);
   try { await channel.httpSend("portable-workstation", envelope); }

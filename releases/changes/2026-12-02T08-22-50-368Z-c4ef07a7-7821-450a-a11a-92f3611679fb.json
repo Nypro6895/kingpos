@@ -1,0 +1,51 @@
+{
+  "kind": "change",
+  "changeId": "customer-keyboard-integration-20261202",
+  "status": "ready",
+  "summary": "Restore shipped Customer keyboard footer lifecycle,16pxfields andoptionalNotes while preserving current glass, customeridentitymatching andcanonicalcreate/editactions.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/customers/customer-form-actions.tsx",
+    "app/customers/customer-form.css",
+    "app/customers/customer-form.tsx",
+    "tests/iphone-customer-keyboard-retention.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\customer-keyboard\\frozen-customer-keyboard-r1",
+    "commit": "94913e89b907860895261972c0ea0ac1b1c09f05"
+  },
+  "validation": [
+    {
+      "name": "Actual mobilebrowser component/CSS/viewport/Activity/payload tests7of7",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\customer-keyboard\\browser-tests.log"
+    },
+    {
+      "name": "WholeTypeScript noEmit andscopedESLint",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\customer-keyboard\\semantic-audit.json"
+    },
+    {
+      "name": "Authoritativea25 intent +actualnativece87 preservation",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\customer-keyboard\\semantic-audit.json"
+    }
+  ],
+  "dependencies": [
+    "iphone-qa-approved-fixes-20261115"
+  ],
+  "id": "c4ef07a7-7821-450a-a11a-92f3611679fb",
+  "recordedAt": "2026-12-02T08:22:50.368Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/customers/customer-form-actions.tsx": "95dd55a7009f980c33ccf99334d4d922388510d6d89a9aa7dc1ad06692f9cd59",
+    "app/customers/customer-form.css": "dc99e204ed6dbc73d461752fdcd110687257c9bdf556c9213fe4e2598d7b99b7",
+    "app/customers/customer-form.tsx": "0e17a4b40481f146b47c3a99aee40ba1f8f2c8ec15797ad9c4b18492f02f1650",
+    "tests/iphone-customer-keyboard-retention.test.mjs": "d6ec27f04afeb47ee0dd644d62ca1e50ac9c4f6baa8de99ede84c54162b44da7"
+  }
+}

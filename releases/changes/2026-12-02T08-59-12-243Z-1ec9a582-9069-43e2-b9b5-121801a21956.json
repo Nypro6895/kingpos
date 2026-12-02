@@ -1,0 +1,171 @@
+{
+  "kind": "change",
+  "changeId": "residual-portable-privacy-tax-guards-20261202",
+  "status": "needs-integration",
+  "summary": "Integrate all remaining approved runtime leaves discovered during the complete112-event audit; preserve modern financial, authorization, durable pending operations and current design.",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "app/(legal)/contact-support/contact-form.tsx",
+    "app/(legal)/contact-support/page.tsx",
+    "app/(legal)/market/payment-return/page.tsx",
+    "app/bookings/booking-workspace-client.tsx",
+    "app/bookings/booking-workspace.css",
+    "app/market/tax-payment-return-links.tsx",
+    "app/my-place/actions.ts",
+    "app/pos/owner-local-panels.tsx",
+    "app/pos/owner-pos.css",
+    "components/app-local-payroll-tax.tsx",
+    "components/app-local-portable-report.tsx",
+    "components/experience-page-boundary.tsx",
+    "components/navigation-form.tsx",
+    "components/public-support-landing.tsx",
+    "lib/account-erasure-worker.ts",
+    "lib/app-local-link-navigation.ts",
+    "lib/app-local-owner-page-registry.tsx",
+    "lib/app-local-page-registry.tsx",
+    "lib/app-local-prefetch-plan.ts",
+    "lib/app-local-resource.ts",
+    "lib/app-local-search-navigation.ts",
+    "lib/booking-domain/errors.ts",
+    "lib/legal-policies.ts",
+    "lib/market-target-url.ts",
+    "lib/owner-local-workspace.ts",
+    "lib/owner-staff-read-args.ts",
+    "lib/portable-workstation-retention.ts",
+    "lib/portable-workstation-server.ts",
+    "lib/vietnamese-workspace-copy.json",
+    "supabase/migrations/20261202110000_portable_transient_privacy.sql",
+    "supabase/migrations/20261202120000_tax_delivered_file_guards.sql",
+    "tests/app-local-global-search-navigation.test.mjs",
+    "tests/app-local-readonly-filter-navigation.test.mjs",
+    "tests/approved-retention-copy-boundaries.test.mjs",
+    "tests/booking-new-calendar-date.test.cjs",
+    "tests/booking-time-policy-errors.test.mjs",
+    "tests/experience-page-scroll-target.test.mjs",
+    "tests/fixtures/approved-retention-copy-boundaries-20261128.json",
+    "tests/helpers/isolated-tax-storage-bytes.mjs",
+    "tests/market-website-return-target.test.mjs",
+    "tests/my-place-staff-accept-result.test.mjs",
+    "tests/native-library-services-loading.test.mjs",
+    "tests/owner-book-shared-loading.test.mjs",
+    "tests/owner-staff-shared-loading.test.mjs",
+    "tests/portable-transient-modern.test.mjs",
+    "tests/portable-workstation-retention-worker.test.mjs",
+    "tests/tax-delivered-file-guards.integration.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\residual-runtime-audit\\owned-final-source"
+  },
+  "dependencies": [
+    "portable-id-settings-audit-20261201",
+    "all-pending-privacy-integration-20261202"
+  ],
+  "validation": [
+    {
+      "name": "Booking27 Market8 Portable6",
+      "result": "passed",
+      "passed": 41,
+      "path": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\residual-runtime-audit\\booking-market-portable-r2.log",
+      "sha256": "c05ad308bd7b69cacf7422cdd437b9dc20df4436ccf4db60999ffb93cfdf259c"
+    },
+    {
+      "name": "Staff acceptance with network child writes denied",
+      "result": "passed",
+      "passed": 15,
+      "path": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\residual-runtime-audit\\staff-accept-permission-r2.log",
+      "sha256": "345d15586ede3ab08c710e90e89c9f5dffa61d5c9637288a0a87637acb751f75"
+    },
+    {
+      "name": "Actual component global search and readonly GET submit ACK",
+      "result": "passed",
+      "passed": 25,
+      "path": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\residual-runtime-audit\\installed-read-navigation-r2.log",
+      "sha256": "552d651649e98e28ffc48bd430f3bf8ca8ca197c7ad6a80f51180e234f4f4b4b"
+    },
+    {
+      "name": "Named reads retained drafts and approved copy",
+      "result": "passed",
+      "passed": 22,
+      "path": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\residual-runtime-audit\\remaining-loading-legal-r5.log",
+      "sha256": "51eb282733661616156fcf51c58287cb0dd53893ba4a8a8ea43a8388d0491858"
+    },
+    {
+      "name": "Actual geometry flow and Activity",
+      "result": "passed",
+      "passed": 3,
+      "path": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\residual-runtime-audit\\legal-geometry.log",
+      "sha256": "eafcaa0ddc022447bbfde18ded3fa637d84ad6a108c07db24bf45a73d259940e"
+    },
+    {
+      "name": "Actual Auth Storage bytes custody and delivered key integrity",
+      "result": "passed",
+      "passed": 1,
+      "path": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\residual-runtime-audit\\tax-guards-r1.log",
+      "sha256": "b0de63abeefd4fa6d40b254f40e6a2d4c5cdb990fabf209e47f9471e25aea975"
+    },
+    {
+      "name": "Preserved current Services and public Booking actual Chromium WebKit",
+      "result": "passed",
+      "passed": 4,
+      "path": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\residual-runtime-audit\\services-booking-preservation-r2.log",
+      "sha256": "981aa145fe44311fb62214c8e035ccfb6f734bed43c1e3ba08d55c8ee68260e4"
+    },
+    {
+      "name": "Current complete worktree TypeScript --noEmit --incremental false",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\residual-runtime-audit\\owned-final-tsc.log"
+    },
+    {
+      "name": "All owned TypeScript/TSX ESLint",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\residual-runtime-audit\\owned-final-eslint.log"
+    },
+    {
+      "name": "Exact483-source late upgrade and guarded-preimage rollback plus canonical11 unchanged",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\residual-runtime-audit\\portable-tax-late-r3\\result.json"
+    },
+    {
+      "name": "Rebuild source-bound bundled JS and required native channel acceptance",
+      "result": "pending"
+    }
+  ],
+  "boundaries": {
+    "providerWrites": false,
+    "financialMutation": false,
+    "productionMigrationApplied": false,
+    "webPublicationInferred": false,
+    "nativeBundledAcceptance": false,
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false
+  },
+  "originalEvents": [
+    "05a50ec4-b551-437f-bad5-7e9121703abe",
+    "dc2592c1-093c-4ed7-9da5-a58c2c6c23ce",
+    "ab5a814d-c8a8-487e-8220-75d101894fd5",
+    "08dd92cd-1f2f-437a-beb4-11f027d223a9",
+    "e0d09d9e-2782-4b53-b221-b51b7eb48dbe",
+    "7ae65dea-7d14-4d27-89ac-aa4fa0fb2b82",
+    "e862460e-8154-4e81-afb1-0898e0912a63",
+    "2938f42f-03a9-4b14-a323-d3096589c21a",
+    "002cbf44-fcba-437f-ac01-4cc7b98d1388",
+    "051c52ca-f4c8-4588-aca5-f1c130c44149",
+    "6a2435da-7582-419b-86b8-a76d1292492c",
+    "c48704cb-f160-4fe9-8a64-21c11fabefc0",
+    "6c94cc92-60fd-4aaa-8302-f94f92216e1f",
+    "44974c90-4288-44aa-a930-83a07610536c",
+    "1a72e87b-4be8-4b6c-84e2-0f493bc9dc83",
+    "c15926c5-b843-4866-824b-0ce7f3d1dea6",
+    "25291fe9-1de1-4461-9751-d802baad7e53",
+    "3f7321ef-f943-49c2-a6de-7fbed302ccf5",
+    "952e847a-a0eb-43d1-be94-0665c441865d"
+  ],
+  "evidence": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\residual-runtime-audit\\owned-final-cutoff.json",
+  "id": "1ec9a582-9069-43e2-b9b5-121801a21956",
+  "recordedAt": "2026-12-02T08:59:12.243Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "supersedesEvents": []
+}

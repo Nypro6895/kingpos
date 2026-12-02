@@ -20,11 +20,11 @@ export async function platformAction(_state: ActionState, form: FormData): Promi
   };
   try {
     const op = form.get("operation");
-    const allowed: Record<string, string[]> = { profile: ["name", "email", "website", "description"], client: ["app", "confirm"], register: ["name"], submit: ["app", "manifest", "requestId"], review: ["version", "sha256", "publisher", "decision", "reason"], sandbox: ["version"], "sandbox-connect": ["version"], onboard: [], "seller-refresh": [], refund: ["order", "confirm"], moderate: ["app", "active", "reason"] };
+    const allowed: Record<string, string[]> = { profile: ["organization", "name", "email", "website", "description"], client: ["app", "confirm"], register: ["name"], submit: ["app", "manifest", "requestId"], review: ["version", "sha256", "publisher", "decision", "reason"], sandbox: ["version"], "sandbox-connect": ["version"], onboard: [], "seller-refresh": [], refund: ["order", "confirm"], moderate: ["app", "active", "reason"] };
     if (typeof op !== "string" || !allowed[op]) throw new PlatformError("Unsupported operation.");
     for (const key of form.keys()) if (!key.startsWith("$ACTION_") && (form.getAll(key).length !== 1 || !["operation", ...allowed[op]].includes(key))) throw new PlatformError("Unexpected or duplicate form field. Reload and retry.");
     if (op === "profile") {
-      await mutate("profile_save", { p_name: form.get("name"), p_email: form.get("email"), p_website: form.get("website"), p_description: form.get("description") });
+      await mutate("profile_update", { p_organization: uuid(form.get("organization")), p_name: form.get("name"), p_email: form.get("email"), p_website: form.get("website"), p_description: form.get("description") });
     } else if (op === "client") {
       if (form.get("confirm") !== "yes") throw new PlatformError("Confirm credential rotation and disconnection.");
       const secret = `rmc_${randomBytes(32).toString("base64url")}`;

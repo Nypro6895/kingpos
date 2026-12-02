@@ -17,8 +17,8 @@ test('Owner bulk acknowledgment snapshots every page, excludes Waiting and prote
    create function public.lifecycle_user_is_salon_owner(s uuid,u uuid,b boolean) returns boolean language sql stable as $$select exists(select 1 from fixture_owners where salon_id=s and user_id=u)$$;
    create function public.get_salon_business_date(uuid) returns date language sql stable as $$select date '2026-12-01'$$;
    create function public.get_salon_business_timezone(uuid) returns text language sql stable as $$select 'America/Chicago'::text$$;
-   create table public.customer_visits(id uuid primary key,salon_id uuid,status text,checked_in_at timestamptz,assigned_staff_id uuid,ticket_id uuid);
-   insert into customer_visits values('${visit}','${salon}','waiting','2026-12-01T17:00:00Z',null,null);
+   create table public.customer_visits(id uuid primary key,salon_id uuid,status text,checked_in_at timestamptz,ticket_id uuid,updated_at timestamptz not null default now());
+   insert into customer_visits(id,salon_id,status,checked_in_at,ticket_id) values('${visit}','${salon}','waiting','2026-12-01T17:00:00Z',null);
    create table public.financial_input_events(id uuid primary key,salon_id uuid,actor_name text,note text,event_action text);
    create function public.owner_attention_event_context(uuid) returns jsonb language sql stable as $$select '{}'::jsonb$$;
    create table public.owner_attention_ignored(salon_id uuid,user_id uuid,item_key text,primary key(salon_id,user_id,item_key));
@@ -56,10 +56,18 @@ test('Owner bulk acknowledgment snapshots every page, excludes Waiting and prote
   assert.deepEqual((await db.query('select * from customer_visits')).rows,beforeVisit,'Ignoring Waiting never changes actual queue or payments');
   assert.equal((await rpc('owner_attention_undo',[salon,waitOp.operationId])).restoredCount,1);
   assert.deepEqual((await rpc('owner_waiting_reminders',[salon])).ignored,[]);
-  await db.exec(`update customer_visits set assigned_staff_id='${uid(10)}' where id='${visit}'`);
+  await db.exec(`update customer_visits set updated_at=updated_at+interval '1 second' where id='${visit}'`);
   await assert.rejects(()=>rpc('owner_waiting_ignore_reminder',[salon,visit,waiting.revisions[visit],uid(6)]),/Visit changed/);
   await db.exec('set role authenticated');
   await assert.rejects(()=>db.query('select * from owner_attention_selection_snapshots'),/permission denied/);
   await db.exec('reset role');
  }finally{await db.close();}
+});
+
+test('Waiting RPCs reference only authoritative customer_visits columns, including empty-queue planning',async()=>{
+ const source=await readFile(new URL('../supabase/migrations/202608150004_customer_visits_waiting_list.sql',import.meta.url),'utf8');
+ const ddl=source.match(/create table if not exists public\.customer_visits\s*\(([\s\S]*?)\n\);/i)?.[1];assert.ok(ddl,'canonical visit schema required');
+ const columns=new Set([...ddl.matchAll(/^\s*([a-z_]+)\s+(?:uuid|text|timestamptz|jsonb)\b/gm)].map(x=>x[1]));assert.ok(columns.has('updated_at'));assert.equal(columns.has('assigned_staff_id'),false);
+ const sql=(await readFile(new URL('../supabase/migrations/20261202020000_attention_selection.sql',import.meta.url),'utf8')).split('create function public.owner_waiting_reminders')[1];
+ for(const [,column]of sql.matchAll(/\bv\.([a-z_]+)/g))assert.ok(columns.has(column),'Waiting query invented a visit column: '+column);
 });
