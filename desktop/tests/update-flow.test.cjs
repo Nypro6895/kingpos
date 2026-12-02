@@ -6,7 +6,7 @@ const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const source = readFileSync(join(__dirname, '../main.cjs'), 'utf8').split('function updateState()')[1];
 
-function host({ pending = false, downloadFails = false, checkFails = false, replies = [], channel = 'online', publisher,
+function host({ pending = false, printing = false, downloadFails = false, checkFails = false, replies = [], channel = 'online', publisher,
   ready = true, backupFails = false, launchFails = false, prepareFails = false } = {}) {
   const effects = [], dialogs = [], timers = [];
   const engine = new EventEmitter();
@@ -21,6 +21,7 @@ function host({ pending = false, downloadFails = false, checkFails = false, repl
     updateVersion: '', updatePhase: 'unavailable', updateMessage: '', checkingUpdate: false,
     updateCheckPromise: undefined, updateDownloadPromise: undefined, installRequest: undefined, updateProgress: 0,
     config: { channel, origin: 'https://reylumi.com', updates: channel === 'release', publisher },
+    receiptPrinter: { isBusy: () => printing },
     app: { isPackaged: true, getVersion: () => '0.7.3', quit() { effects.push(['quit']); } },
     async prepareUpdateInstaller() { effects.push(['verify']); if (prepareFails) throw Error('Invalid file'); },
     async launchUpdateInstaller() { effects.push(['install', true, true]); if (launchFails) throw Error('Launch refused'); },
@@ -82,6 +83,17 @@ test('business dialogs, ongoing operation and unsaved draft block install with a
     assert.equal(h.context.updatePhase, 'blocked'); assert.match(h.context.updateMessage, /Retry update/);
     assert.equal(h.count('unfreeze'), 1);
   }
+});
+
+test('native receipt dialog blocks installer handoff while retaining the current app and saved work', async () => {
+  const { context, count } = host({ printing: true });
+  context.setupUpdater();
+  await context.requestUpdateInstall(true);
+  assert.equal(context.updatePhase, 'blocked');
+  assert.match(context.updateMessage, /printer dialog/);
+  assert.equal(count('backup'), 0);
+  assert.equal(count('install'), 0);
+  assert.equal(count('quit'), 0);
 });
 
 test('late upload, failed backup, invalid file or failed launch keeps app running and restores input', async () => {

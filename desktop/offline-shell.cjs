@@ -3,6 +3,10 @@ const { DatabaseSync } = require('node:sqlite');
 const { mkdirSync } = require('node:fs');
 const { join } = require('node:path');
 const ROOT = '/pos/portable';
+function localPrintCommands(html, scope) {
+  const shellTag = html.match(/<main\b[^>]*\bdata-portable-pos-shell\b[^>]*>/i)?.[0] ?? '';
+  return shellTag.includes('data-receipt-local-commands="true"') && shellTag.match(/data-receipt-local-scope="([^"]+)"/)?.[1] === scope;
+}
 // An installed, authorized workspace is not a time-limited browser cache.
 // Publish a complete generation atomically; never cache API responses or POSTs.
 class OfflineShell {
@@ -20,6 +24,11 @@ class OfflineShell {
   lock() { this.epoch++; this.db.exec("DELETE FROM resources; DELETE FROM metadata;"); }
   cached(path) { const row = this.db.prepare('SELECT body FROM resources WHERE url=?').get(path); return row ? this.decode(row.body) : null; }
   response(path) { const value = this.cached(path); return value ? new Response(Buffer.from(value.body, 'base64'), { headers: value.headers }) : null; }
+  printReadiness(scope) {
+    const prepared = this.meta('prepared');
+    const ready = typeof scope === 'string' && this.meta('scope') === scope && prepared?.scope === scope && prepared.localCommands === true && Boolean(this.cached(ROOT));
+    return { ready, scope: ready ? scope : '', localCommands: ready };
+  }
   prepare(scope, assets = [], displayPath) {
     const epoch = this.epoch;
     const task = this.pending.catch(() => {}).then(() => this.capture(scope, assets, displayPath, epoch));
@@ -37,7 +46,8 @@ class OfflineShell {
       try{
         const write=this.db.prepare('INSERT OR REPLACE INTO resources VALUES(?,?)');
         for(const [path,value]of staged.rows)write.run(path,this.encode(value));
-        this.setMeta('prepared',{scope,paths:{[ROOT]:Date.now()},deploymentId});
+        const rootHtml = Buffer.from(staged.rows.find(([path]) => path === ROOT)[1].body, 'base64').toString();
+        this.setMeta('prepared',{scope,localCommands:localPrintCommands(rootHtml,scope),paths:{[ROOT]:Date.now()},deploymentId});
         this.db.exec('COMMIT');
       }catch(error){this.db.exec('ROLLBACK');throw error;}
       return {deploymentId};
@@ -89,7 +99,7 @@ class OfflineShell {
       const write = this.db.prepare('INSERT OR REPLACE INTO resources VALUES(?,?)');
       for (const [url, value] of rows) write.run(url, this.encode(value));
       this.setMeta('scope', scope);
-      if(renew)this.setMeta('prepared',{scope,paths:{...(prepared?.scope===scope?prepared.paths:{}),[path]:Date.now()}});
+      if(renew)this.setMeta('prepared',{scope,localCommands:path===ROOT?localPrintCommands(html,scope):prepared?.scope===scope&&prepared.localCommands===true,paths:{...(prepared?.scope===scope?prepared.paths:{}),[path]:Date.now()}});
       this.db.exec('COMMIT');
     } catch (error) { this.db.exec('ROLLBACK'); throw error; }
   }

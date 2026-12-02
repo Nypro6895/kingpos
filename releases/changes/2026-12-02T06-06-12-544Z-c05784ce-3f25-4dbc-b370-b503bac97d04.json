@@ -1,0 +1,115 @@
+{
+  "kind": "change",
+  "changeId": "all-pending-windows-receipts-20261201",
+  "status": "ready",
+  "summary": "Locally integrate Windows shared receipt printing and salon 58/80mm check-in settings on published0.7.9; package0.7.10 built and source/runtime verified,31 tests pass. No installer/feed publication or physical acceptance claimed.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "desktop/build.cjs",
+    "desktop/checkin-receipt.cjs",
+    "desktop/display-preload.cjs",
+    "desktop/main.cjs",
+    "desktop/offline-shell.cjs",
+    "desktop/preload.cjs",
+    "desktop/receipt-print.cjs",
+    "desktop/package.json",
+    "desktop/package-lock.json",
+    "desktop/README.md",
+    "desktop/ONLINE-RELEASE.md",
+    "desktop/tests/receipt-print.test.cjs",
+    "desktop/tests/receipt-pdf.electron.cjs",
+    "desktop/tests/receipt-settings.test.cjs",
+    "desktop/tests/update-flow.test.cjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\windows-release-20261201\\frozen-source",
+    "baselineCommit": "f26a3e0361fd51113545c1794f0e169a3e57032e",
+    "manifest": "artifacts/windows-release-20261201/frozen-manifest.json",
+    "overlay": "artifacts/windows-release-20261201/native-overlay.patch"
+  },
+  "dependencies": [
+    "android-portable-pos-shared-receipts-20261118",
+    "plugin-management-settings-20261201"
+  ],
+  "selectedOriginalEvents": [
+    "c390da0f-4d9e-4772-aa23-07e165614be5",
+    "fada0254-f795-463e-96f2-a5b3d1aea5bb",
+    "5f5ffa9c-e9e6-464c-99a5-034537ef8d2d"
+  ],
+  "validation": [
+    {
+      "name": "31 Windows unit and source integration regressions including origin/frame IPC, session-lock and update/printing guards, canonical recovery and safe generations",
+      "result": "passed",
+      "evidence": "artifacts/windows-release-20261201/desktop-tests-final.log"
+    },
+    {
+      "name": "Online NSIS x64 package0.7.10 built from isolated frozen source with unchanged distribution/signing policy",
+      "result": "passed",
+      "evidence": "artifacts/windows-release-20261201/windows-build-final.log"
+    },
+    {
+      "name": "13 packaged runtime byte hashes,37 frozen source hashes,dependencies,feed SHA512/size and package metadata verified",
+      "result": "passed",
+      "evidence": "artifacts/windows-release-20261201/packaged-source-verification.json"
+    },
+    {
+      "name": "Actual packaged Electron44.4.5 real Vault/policy/receipt runtime smoke without production network or printing",
+      "result": "passed",
+      "evidence": "artifacts/windows-release-20261201/packaged-runtime-result.json"
+    },
+    {
+      "name": "58/80/A4 shared-document PDF render and physical page dimensions using matching Electron engine; no printer/dialog invoked",
+      "result": "passed",
+      "evidence": "artifacts/windows-release-20261201/pdf-render-result.json"
+    },
+    {
+      "name": "Eight published native authority/recovery/runtime files remain byte-identical and scoped CRLF-aware diff check passes",
+      "result": "passed",
+      "evidence": "artifacts/windows-release-20261201/native-overlay-manifest.json"
+    }
+  ],
+  "deploymentPrerequisites": [
+    "Coordinator validates selected shared web receipt and plugin settings source with complete production baseline",
+    "20261201000001_checkin_receipt_print_settings migration applied through coordinated validated migration process",
+    "Independent native diff/package review",
+    "Root coordinator explicitly proceeds with package publication and coordinated feed update; none performed by this implementation"
+  ],
+  "boundaries": {
+    "published": false,
+    "feedUpdated": false,
+    "installedAppModified": false,
+    "productionTransactionsCreated": false,
+    "physicalPrinterAcceptance": false,
+    "installedProductionUpgradeAcceptance": false,
+    "oldExternalGatesConvertedToPasses": false
+  },
+  "remainingAcceptance": [
+    "Real58/80mm printer and OS print dialog checks",
+    "Installed production-app upgrade preserves user profile/data on a device",
+    "Compatibility smoke against final assembled hosted web candidate"
+  ],
+  "id": "c05784ce-3f25-4dbc-b370-b503bac97d04",
+  "recordedAt": "2026-12-02T06:06:12.544Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "desktop/build.cjs": "73d59dfeb0fd41349b103fb57a59b20cf8d2a89a266a02d307e1b1b65f3ab3f8",
+    "desktop/checkin-receipt.cjs": "81c404400dafe07472560ed7bd0696891d795c1d3a9232a3825ca97f343d92cb",
+    "desktop/display-preload.cjs": "3da883217e42c21411606ed645288f09d886cf76bd7919649a07c63f618a7409",
+    "desktop/main.cjs": "f86323f58dba0feac74ef611d87c2fdb58dba1c6ecb60d1c9266c96895771a6f",
+    "desktop/offline-shell.cjs": "def4639549881ce4177b080ed2d1e242be3f6857a640c82aec1db65245e13e8f",
+    "desktop/preload.cjs": "7fdc596009e394676868945be83721dc96e0621185114dcf860d5f45c454968b",
+    "desktop/receipt-print.cjs": "be0d40187aaaea0b01beded4cfc619ec10f076f90f4d12597e396c8a6fab569a",
+    "desktop/package.json": "a9b9262d879c60328c281881213e0335d2ec268a830e9a55cd5d6b924611ecac",
+    "desktop/package-lock.json": "ecde5cb990bc3341cbd4eb02ed3aafbe8cf3ebc76f8b9e20cec433a56943f012",
+    "desktop/README.md": "6014d01fa408e580ed708e484d3c51a807954434e24a7e2b0fd85f9724210c52",
+    "desktop/ONLINE-RELEASE.md": "466b768aa3d38e4dd0020a5d0ed4e0d583fd39eb106ac4dc9a80de8bf007201d",
+    "desktop/tests/receipt-print.test.cjs": "8d5665c63c181dcaf59b04d1322951a256e684921600d733e2bb8b93cdc2bee8",
+    "desktop/tests/receipt-pdf.electron.cjs": "cdbf3a79d21b1d911a374561b55ba0c8bc93c6401ddef47cbc33c230effa5415",
+    "desktop/tests/receipt-settings.test.cjs": "cb69f8984d13b2e499f3d216bb8ab45355507b8bbbbdc3378e1ccad8161bbf8d",
+    "desktop/tests/update-flow.test.cjs": "c8f14122d172d18b3751de3a107a06fe70fc1e87d8a83f62a056ed845006882e"
+  }
+}

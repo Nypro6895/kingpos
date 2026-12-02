@@ -9,6 +9,7 @@ const { OfflineShell } = require('./offline-shell.cjs');
 const { UpdatePlan } = require('./update-plan.cjs');
 const { prepareUpdateInstaller, launchUpdateInstaller } = require('./update-installer.cjs');
 const { receiptHtml } = require('./checkin-receipt.cjs');
+const { createReceiptPrinter } = require('./receipt-print.cjs');
 const config = validConfig({ ...require('./config.json'), ...(!app.isPackaged && process.env.KINGPOS_DESKTOP_TEST_ORIGIN ? { origin: process.env.KINGPOS_DESKTOP_TEST_ORIGIN, channel: 'test', updates: false } : {}) });
 // Stable across upgrades; never inside the installation directory. Test and
 // production have separate profiles and cannot accidentally share credentials.
@@ -20,6 +21,7 @@ let offlineShell, recoveryTimer, openingPos = false;
 let win, customerWindow, displayToken, vault, updater, updateReady = false, installing = false;
 let updatePlan, updateVersion = '', updatePhase = 'unavailable', updateMessage = '', checkingUpdate = false;
 let updateCheckPromise, updateDownloadPromise, installRequest, updateProgress = 0;
+let receiptPrinter;
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
@@ -29,7 +31,7 @@ else {
   });
 }
 app.on('window-all-closed', () => app.quit());
-app.on('will-quit', () => { clearInterval(recoveryTimer); vault?.close(); offlineShell?.close(); });
+app.on('will-quit', () => { clearInterval(recoveryTimer); receiptPrinter?.cancel(); vault?.close(); offlineShell?.close(); });
 function trusted(event) {
   return win && event.sender === win.webContents && event.senderFrame === win.webContents.mainFrame && allowedPage(event.senderFrame.url, config.origin);
 }
@@ -76,7 +78,7 @@ async function start() {
       await printWindow.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
       const printers = await printWindow.webContents.getPrintersAsync();
       if (!printers.some(printer => printer.isDefault)) throw Error('Set your receipt printer as the Windows default printer, then retry.');
-      await new Promise((resolve, reject) => printWindow.webContents.print({ silent: true, printBackground: true, color: false, margins: { marginType: 'none' }, pageSize: { width: 80000, height: 160000 } }, (ok, reason) => ok ? resolve() : reject(Error(reason || 'Receipt printing failed. Please retry.'))));
+      await new Promise((resolve, reject) => printWindow.webContents.print({ silent: true, printBackground: true, color: false, margins: { marginType: 'none' }, pageSize: { width: receipt.printSettings?.paperWidth === 58 ? 58000 : 80000, height: 160000 } }, (ok, reason) => ok ? resolve() : reject(Error(reason || 'Receipt printing failed. Please retry.'))));
       printedCheckins.add(printKey);
       if (printedCheckins.size > 1000) printedCheckins.delete(printedCheckins.values().next().value);
     } finally { printWindow.destroy(); printingReceipt = false; }
@@ -93,6 +95,16 @@ async function start() {
       if (sameOrigin && !['GET','HEAD'].includes(request.method) && request.initiatorOrigin === config.origin) headers.set('Origin', config.origin);
       return partition.fetch(sameOrigin ? new Request(request, {credentials:'include', headers}) : request, { bypassCustomProtocolHandlers: true });
     });
+  receiptPrinter = createReceiptPrinter({ BrowserWindow, session, offlineShell, vault });
+  ipcMain.handle('kingpos:receipt-print', async (event, request) => {
+    if (!trusted(event)) throw Error('Access denied');
+    if (request?.method === 'readiness') return offlineShell.printReadiness(request.scope);
+    if (request?.method === 'print') {
+      if (installing) throw Error('Finish the Windows update before printing.');
+      return receiptPrinter.print(request.job);
+    }
+    throw Error('Invalid receipt action');
+  });
   // Restore only the app's own session cookies, encrypted under this Windows user.
   // Explicit sign-out removes them through the same cookie change listener.
   const names = ['kingpos-portable-pos-key-id', 'kingpos-portable-pos-session', 'kingpos-workspace-device'];
@@ -120,7 +132,7 @@ async function start() {
   });
   ipcMain.on('kingpos:offline-lock', event => {
     if (!trusted(event)) { event.returnValue = false; return; }
-    offlineShell.lock(); event.returnValue = true;
+    receiptPrinter?.cancel(); offlineShell.lock(); event.returnValue = true;
   });
 
   if (!app.isPackaged && process.env.KINGPOS_DESKTOP_TEST_OFFLINE === '1') {
@@ -358,6 +370,7 @@ async function installUpdate(confirmed = false, scheduled = false) {
     await downloadUpdate();
     if (!updateReady) return;
   }
+  if (receiptPrinter?.isBusy()) { updatePhase = 'blocked'; updateMessage = 'Finish or close the printer dialog, then choose Retry update.'; return; }
   if (vault.pending()) { updatePhase = 'blocked'; updateMessage = 'Saved tickets are still uploading. Keep KingPOS open, then choose Retry update.'; return; }
   if (!confirmed) {
     const { response } = await dialog.showMessageBox(win, { buttons: ['Later', 'Update now'], defaultId: 0, cancelId: 0, message: 'Update and reopen KingPOS?', detail: 'Your saved tickets will be kept.' });

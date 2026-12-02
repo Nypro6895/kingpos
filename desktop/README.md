@@ -147,13 +147,12 @@ app; it checks and downloads in the background. Use the warning icon for Later o
 ask for confirmation or block an unsigned installer under its device policy.
 No protection settings are changed by this code.
 
-For each future test release, bump the desktop package version, build with
-`npm run dist:test`, then `npm run publish:local -- <build-output-directory>`.
-The publisher validates SHA-512 and size before copying installers; latest.yml
-is switched only after the file is ready. Keep old versioned installers while
-clients may still be downloading them. Restart the local Next server after adding
-new public files so its production file inventory sees them. Do not publish local
-unsigned artifacts to the signed release feed.
+The historical `publish:local` helper is no longer included. Build test packages
+with `npm run dist:test`; publication is a separately coordinated action under
+`docs/release-policy.txt`. Verify installer bytes, SHA-512, size and the exact
+source before changing a feed. Keep older versioned installers while clients
+may still be downloading them. Do not publish local test artifacts to the
+production channel.
 
 The updater keeps the existing pending-upload, device-flush and
 backup checks. `autoInstallOnAppQuit` stays off. The integration test downloads
