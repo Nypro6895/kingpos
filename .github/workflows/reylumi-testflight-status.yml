@@ -1,4 +1,4 @@
-name: Reylumi TestFlight Status (read only)
+name: Reylumi isolated Apple release preflight
 on:
   workflow_dispatch:
     inputs:
@@ -6,7 +6,7 @@ on:
         description: Read availability or audit version eligibility
         default: availability
         type: choice
-        options: [availability, version-preflight, apple-native-preflight]
+        options: [availability, version-preflight, apple-native-preflight, provision-notification-profile]
       build:
         description: Exact uploaded CFBundleVersion
         required: true
@@ -52,9 +52,12 @@ jobs:
           APP_STORE_CONNECT_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_APP_ID: ${{ vars.APP_STORE_CONNECT_APP_ID }}
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
-          IOS_PROVISIONING_PROFILE: ${{ inputs.operation == 'apple-native-preflight' && secrets.IOS_PROVISIONING_PROFILE || '' }}
+          IOS_PROVISIONING_PROFILE: ${{ (inputs.operation == 'apple-native-preflight' || inputs.operation == 'provision-notification-profile') && secrets.IOS_PROVISIONING_PROFILE || '' }}
+          APPROVED_PROVISIONING_SCOPE: ${{ inputs.operation == 'provision-notification-profile' && 'reylumi-notifications-same-identity-20261201' || '' }}
         run: |
-          if [ "$READ_OPERATION" = apple-native-preflight ]; then
+          if [ "$READ_OPERATION" = provision-notification-profile ]; then
+            node ios/scripts/apple-notification-provision.mjs
+          elif [ "$READ_OPERATION" = apple-native-preflight ]; then
             node ios/scripts/apple-native-preflight.mjs
           elif [ "$READ_OPERATION" = version-preflight ]; then
             node ios/scripts/release-version-preflight.mjs
@@ -69,6 +72,7 @@ jobs:
             build/testflight-availability.json
             build/release-version-preflight.json
             build/apple-native-preflight.json
+            build/apple-notification-provision.json
           if-no-files-found: error
           retention-days: 7
 

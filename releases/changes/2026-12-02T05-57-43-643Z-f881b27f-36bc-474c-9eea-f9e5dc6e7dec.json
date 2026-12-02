@@ -1,0 +1,21 @@
+{
+  "kind": "change",
+  "changeId": "all-pending-apple-profile-prep-20261201",
+  "status": "working",
+  "summary": "Prepare explicitly authorized same-existing-identity Push/AssociatedDomains and distribution profile tooling; operational only, no app overlay",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    ".github/workflows/reylumi-testflight-status.yml",
+    "ios/scripts/apple-notification-provision.mjs"
+  ],
+  "source": {
+    "commit": "cb5997e430eb66fee044ff86a89f01a0e144f5ba"
+  },
+  "id": "f881b27f-36bc-474c-9eea-f9e5dc6e7dec",
+  "recordedAt": "2026-12-02T05:57:43.643Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-apple-preflight-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

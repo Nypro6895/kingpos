@@ -1,0 +1,32 @@
+{
+  "kind": "change",
+  "changeId": "all-pending-apple-profile-prep-20261201",
+  "status": "ready",
+  "summary": "Validated same-identity Apple provisioning allowlists; operational tooling only, exclude from product overlays. No new key/certificate, no revocation or upload.",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    ".github/workflows/reylumi-testflight-status.yml",
+    "ios/scripts/apple-notification-provision.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-apple-preflight-20261201\\artifacts\\apple-notification-provision-frozen",
+    "commit": "cb5997e430eb66fee044ff86a89f01a0e144f5ba"
+  },
+  "validation": [
+    {
+      "name": "Mutation method/type/bundle/certificate scope fences and no-I/O unapproved scope fixtures",
+      "result": "passed"
+    }
+  ],
+  "id": "c5d007bb-1a0c-4b60-ac0b-e559e06d79b9",
+  "recordedAt": "2026-12-02T05:57:43.943Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-apple-preflight-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    ".github/workflows/reylumi-testflight-status.yml": "8c7fc19ec9b3060e9aad3ab078749f51fac08cd7dc28ece3bfb708aa694e4bce",
+    "ios/scripts/apple-notification-provision.mjs": "a7d3686bbd386c0b7987854637c473295db17fb7c927dd9c431dc3090e193bf6"
+  }
+}
