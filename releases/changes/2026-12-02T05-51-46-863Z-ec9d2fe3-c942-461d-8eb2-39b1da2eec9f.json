@@ -1,0 +1,34 @@
+{
+  "kind": "change",
+  "changeId": "all-pending-apple-preflight-20261201",
+  "status": "ready",
+  "summary": "GET-only Apple preflight tooling revision with documented capability relationship fallback and sanitized error enums; operational audit only, exclude from product overlays.",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    ".github/workflows/reylumi-testflight-status.yml",
+    "ios/scripts/apple-native-preflight.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-apple-preflight-20261201\\artifacts\\apple-native-preflight-frozen-v2",
+    "commit": "ce87b87f8e355f9459799eeaf5cb75cd3403d880"
+  },
+  "supersedesEvents": [
+    "aa7462c4-d190-4ec3-b0e6-25ba51e89600"
+  ],
+  "validation": [
+    {
+      "name": "Failclosed reader and capability-relationship fallback fixtures",
+      "result": "passed"
+    }
+  ],
+  "id": "ec9d2fe3-c942-461d-8eb2-39b1da2eec9f",
+  "recordedAt": "2026-12-02T05:51:46.863Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-apple-preflight-20261201",
+  "deletedFiles": [],
+  "fileHashes": {
+    ".github/workflows/reylumi-testflight-status.yml": "df2f8739fdec3d01c0b5fdeb118d11927397b10d9dd51df3b7d1296d7e203dba",
+    "ios/scripts/apple-native-preflight.mjs": "938edd8da8ff9f6f5a80a2efb56ff3ba43cf4e302a6735f0696415c4614c3866"
+  }
+}

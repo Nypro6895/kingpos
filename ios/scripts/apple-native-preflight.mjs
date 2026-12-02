@@ -6,8 +6,8 @@ import path from 'node:path';
 import { preflight } from './release-version-preflight.mjs';
 
 const origin = 'https://api.appstoreconnect.apple.com';
-const allowed = /^\/v1\/(?:bundleIds(?:\/[^/]+\/(?:bundleIdCapabilities|profiles))?|certificates|profiles\/[^/]+\/certificates)$/;
-const validID = value => typeof value === 'string' && /^[A-Za-z0-9-]{1,150}$/.test(value);
+const allowed = /^\/v1\/(?:bundleIds(?:\/[^/]+\/(?:bundleIdCapabilities|relationships\/bundleIdCapabilities|profiles))?|bundleIdCapabilities\/[^/]+|certificates|profiles\/[^/]+\/certificates)$/;
+const validID = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,150}$/.test(value);
 const expectedBundle = 'com.reylumi.ios';
 export function createReader(env = process.env, fetcher = fetch) {
   return async endpoint => {
@@ -22,10 +22,13 @@ export function createReader(env = process.env, fetcher = fetch) {
       jwt = unsigned + '.' + crypto.sign('sha256', Buffer.from(unsigned), { key: env.APP_STORE_CONNECT_PRIVATE_KEY, dsaEncoding: 'ieee-p1363' }).toString('base64url');
     } catch { throw Error('APPLE_READ_CREDENTIALS_INVALID'); }
     const response = await fetcher(url, { method: 'GET', redirect: 'error', headers: { Authorization: 'Bearer ' + jwt, Accept: 'application/json' }, signal: AbortSignal.timeout(30000) });
-    if (!response.ok) return { status: response.status };
     const bytes = Buffer.from(await response.arrayBuffer());
     if (bytes.length > 8 * 1024 * 1024) throw Error('APPLE_READ_RESPONSE_TOO_LARGE');
-    try { return { status: response.status, result: JSON.parse(bytes.toString('utf8')) }; } catch { throw Error('APPLE_READ_RESPONSE_INVALID'); }
+    try {
+      const result = JSON.parse(bytes.toString('utf8'));
+      if (!response.ok) return { status: response.status, errors: (result.errors ?? []).map(item => ({ code: /^[A-Z0-9._-]{1,150}$/.test(item.code ?? '') ? item.code : 'UNCLASSIFIED', parameter: /^[A-Za-z0-9\[\]_.-]{1,150}$/.test(item.source?.parameter ?? '') ? item.source.parameter : undefined })) };
+      return { status: response.status, result };
+    } catch { throw Error('APPLE_READ_RESPONSE_INVALID'); }
   };
 }
 
@@ -47,10 +50,33 @@ export async function audit(env = process.env, read = createReader(env)) {
   if (exact.length === 1 && validID(exact[0].id)) {
     const bundle = exact[0];
     report.bundle = { id: bundle.id, identifierMatches: true, platform: bundle.attributes.platform, teamMatches: Boolean(env.APPLE_TEAM_ID) && bundle.attributes.seedId === env.APPLE_TEAM_ID };
-    const capabilities = await read('/v1/bundleIds/' + bundle.id + '/bundleIdCapabilities?limit=200');
+    let capabilities = await read('/v1/bundleIds/' + bundle.id + '/bundleIdCapabilities?limit=200');
     report.capabilityReadHTTP = capabilities.status;
+    report.capabilityReadErrors = capabilities.errors;
+    if (capabilities.status !== 200) {
+      capabilities = await read('/v1/bundleIds/' + bundle.id + '/bundleIdCapabilities');
+      report.capabilityNoQueryReadHTTP = capabilities.status;
+      report.capabilityNoQueryReadErrors = capabilities.errors;
+    }
+    if (capabilities.status !== 200) {
+      const links = await read('/v1/bundleIds/' + bundle.id + '/relationships/bundleIdCapabilities');
+      report.capabilityRelationshipReadHTTP = links.status;
+      report.capabilityRelationshipReadErrors = links.errors;
+      if (links.status === 200 && Array.isArray(links.result?.data) && links.result.data.length <= 100) {
+        const rows = [];
+        let complete = !links.result.links?.next;
+        for (const item of links.result.data) {
+          if (!validID(item.id)) { complete = false; continue; }
+          const detail = await read('/v1/bundleIdCapabilities/' + item.id);
+          if (detail.status === 200 && detail.result?.data) rows.push(detail.result.data);
+          else complete = false;
+        }
+        report.capabilityRelationshipComplete = complete;
+        capabilities = { status: complete ? 200 : 0, result: { data: rows } };
+      }
+    }
     report.capabilities = (capabilities.result?.data ?? []).map(item => ({ id: validID(item.id) ? item.id : undefined, type: item.attributes?.capabilityType })).filter(item => typeof item.type === 'string' && /^[A-Z_]+$/.test(item.type));
-    report.pushCapabilityExists = report.capabilities.some(item => item.type === 'PUSH_NOTIFICATIONS');
+    report.pushCapabilityExists = capabilities.status === 200 ? report.capabilities.some(item => item.type === 'PUSH_NOTIFICATIONS') : null;
     const profiles = await read('/v1/bundleIds/' + bundle.id + '/profiles?limit=200');
     report.profileReadHTTP = profiles.status;
     report.profiles = (profiles.result?.data ?? []).map(item => ({ id: validID(item.id) ? item.id : undefined, uuid: item.attributes?.uuid, type: item.attributes?.profileType, state: item.attributes?.profileState, expires: item.attributes?.expirationDate, matchesCIProfile: item.attributes?.uuid === report.ciProfile.profileUUID }));
