@@ -1,0 +1,38 @@
+import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import{readFile}from'node:fs/promises';import{webcrypto}from'node:crypto';
+const source=await readFile('ios/Reylumi/NativeNotifications.js','utf8');
+test('native bridge asks permission only explicitly and binds via authenticated named transport',async()=>{
+ const window=new EventTarget(),document=new EventTarget();window.top=window;document.visibilityState='visible';const calls=[],commands=[];
+ const device={installationId:'10000000-0000-4000-8000-000000000001',token:'a'.repeat(64),environment:'production',authorization:'authorized'};
+ window.__reylumiNotificationHost={version:1,nonce:'fixture-nonce'};window.__reylumiAppLocalContext={nonce:'context-nonce',scopeEpoch:3};
+ window.webkit={messageHandlers:{reylumiNotifications:{postMessage:async value=>{calls.push(value);return{supported:true,authorization:'authorized',registered:true,installationId:device.installationId,device};}}}};
+ window.__reylumiAppLocalTransport={request:async value=>{commands.push(value);return{status:200};}};
+ const original=async()=>{throw Error('No network allowed in fixture');};window.fetch=original;
+ const context={window,document,location:{protocol:'reylumi-app:',href:'reylumi-app://bundle/notifications',origin:'null'},crypto:webcrypto,URL,Headers,Request,Event,CustomEvent,Uint8Array,fetch:(...args)=>window.fetch(...args),setTimeout,clearTimeout};vm.runInNewContext(source,context);
+ assert.equal(calls.length,0,'install must not request permission or contact provider');
+ window.dispatchEvent(new CustomEvent('reylumi:app-local-context',{detail:{context:{authenticated:true,viewerId:'person-a',scope:'scope-a'}}}));await new Promise(r=>setTimeout(r,0));
+ assert.equal(calls.filter(c=>c.action==='requestPermission').length,0);assert.equal(commands.length,1);assert.equal(commands[0].name,'http.notifications.device.register');assert.equal(commands[0].args.input.token,device.token);assert.equal(commands[0].nonce,'context-nonce');assert.equal(commands[0].scopeEpoch,3);
+ window.dispatchEvent(new CustomEvent('kingpos:notifications-count',{detail:{count:2,scope:'person-a:personal',viewerId:'person-a'}}));await new Promise(r=>setTimeout(r,0));assert.equal(calls.filter(c=>c.action==='setBadge').length,1);assert.equal(calls.find(c=>c.action==='setBadge').count,2);
+ for(const detail of [{count:8,viewerId:'person-b'},{count:-1,viewerId:'person-a'},{count:1.5,viewerId:'person-a'},{count:10000,viewerId:'person-a'}])window.dispatchEvent(new CustomEvent('kingpos:notifications-count',{detail}));assert.equal(calls.filter(c=>c.action==='setBadge').length,1,'wrong account and invalid count are ignored');
+ await window.__reylumiNativeNotifications.request('requestPermission');assert.equal(calls.filter(c=>c.action==='requestPermission').length,1);assert.equal(calls.find(c=>c.action==='requestPermission').userInitiated,true);
+ device.token='b'.repeat(64);window.dispatchEvent(new Event('reylumi:native-notifications-changed'));await new Promise(r=>setTimeout(r,0));assert.equal(commands.length,2,'token rotation binds the new token');assert.equal(commands[1].args.input.token,device.token);
+ window.dispatchEvent(new CustomEvent('reylumi:app-local-reset',{detail:{reason:'logout'}}));await assert.rejects(window.__reylumiNativeNotifications.request('status'),/verify your account/);
+ window.dispatchEvent(new CustomEvent('kingpos:notifications-count',{detail:{count:9,viewerId:'person-a'}}));assert.equal(calls.filter(c=>c.action==='setBadge').length,1,'reset fences late counts');
+ let resolveOld;
+ window.webkit.messageHandlers.reylumiNotifications.postMessage=()=>new Promise(resolve=>{resolveOld=resolve;});
+ window.dispatchEvent(new CustomEvent('reylumi:app-local-context',{detail:{context:{authenticated:true,viewerId:'person-b',scope:'scope-b'}}}));
+ window.dispatchEvent(new CustomEvent('reylumi:app-local-reset',{detail:{reason:'logout'}}));resolveOld({supported:true,authorization:'authorized',registered:true,installationId:device.installationId,device});await new Promise(r=>setTimeout(r,0));assert.equal(commands.length,2,'late old-account callback cannot bind after logout');
+});
+test('hosted fallback verifies current person before activation and clears native state after signout acknowledgement',async()=>{
+ const window=new EventTarget(),document=new EventTarget();window.top=window;document.visibilityState='visible';const actions=[],requests=[];
+ const person='10000000-0000-4000-8000-000000000001';let signedIn=true;
+ const device={installationId:'20000000-0000-4000-8000-000000000001',token:'c'.repeat(64),environment:'production',authorization:'authorized'};
+ window.__reylumiNotificationHost={version:1,nonce:'hosted-nonce'};
+ window.webkit={messageHandlers:{reylumiNotifications:{postMessage:async body=>{actions.push(body);return body.action==='status'?{supported:true,authorization:'authorized',registered:true,device,installationId:device.installationId}:{ok:true};}}}};
+ window.fetch=async(input,init)=>{const path=String(input);requests.push({path,init});if(path==='/api/auth/logout'){signedIn=false;return Response.json({ok:true});}if(path==='/api/notifications/devices'&&init?.method==='POST')return Response.json({ok:true,recipientUserId:person});if(path==='/api/notifications/devices')return signedIn?Response.json({recipientUserId:person}):Response.json({}, {status:401});throw Error('No network in fixture');};
+ const context={window,document,location:{protocol:'https:',href:'https://reylumi.com/settings',origin:'https://reylumi.com'},crypto:webcrypto,URL,Headers,Request,Response,Event,CustomEvent,Uint8Array,fetch:(...args)=>window.fetch(...args),setTimeout,clearTimeout};vm.runInNewContext(source,context);
+ window.dispatchEvent(new Event('reylumi:screen-ready'));await new Promise(r=>setTimeout(r,0));
+ assert.equal(actions[0].action,'activate');assert.equal(actions[0].viewerId,person);assert.equal(actions.filter(c=>c.action==='requestPermission').length,0);assert.equal(requests[0].path,'/api/notifications/devices');assert.equal(requests[1].init.method,'POST');
+ const response=await window.fetch('/api/auth/logout',{method:'POST'});assert.equal(response.status,200);assert.equal(actions.at(-1).action,'logout');
+ const signout=requests.find(r=>r.path==='/api/auth/logout');assert.equal(signout.init.headers.get('X-Reylumi-Notification-Installation'),device.installationId);
+ const before=actions.filter(c=>c.action==='setBadge').length;window.dispatchEvent(new CustomEvent('kingpos:notifications-count',{detail:{count:4,viewerId:person}}));assert.equal(actions.filter(c=>c.action==='setBadge').length,before);
+});

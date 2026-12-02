@@ -79,7 +79,7 @@ function isSameDate(left: Date, right: Date) {
 function safeNotificationHref(href: string | null | undefined) {
   const trimmed = href?.trim() ?? "";
 
-  return trimmed.startsWith("/") && !trimmed.startsWith("//")
+  return trimmed.startsWith("/") && !trimmed.startsWith("//") && !/[\\\r\n]|%5c|%00/i.test(trimmed)
     ? trimmed
     : "/notifications";
 }
@@ -127,6 +127,8 @@ export function resolveAppNotificationDestination(
     Boolean(notification.salon_id) &&
     (matchesPath(href, "/campaigns") ||
       matchesPath(href, "/bookings") ||
+      matchesPath(href, "/pos-tickets") ||
+      matchesPath(href, "/reports") ||
       matchesPath(href, "/salon-profile") ||
       matchesPath(href, "/staff") ||
       matchesPath(href, "/salon-settings"));
@@ -139,7 +141,7 @@ export function resolveAppNotificationDestination(
         ? getManageWorkspaceId(notification.salon_id)
         : notification.recipient_kind === "staff" &&
             notification.salon_id &&
-            (matchesPath(href, "/staff/appointments") || matchesPath(href, "/staff/my-work"))
+            (matchesPath(href, "/staff/appointments") || matchesPath(href, "/staff/my-work") || matchesPath(href, "/staff/today"))
           ? getStaffWorkspaceId(notification.salon_id)
           : null,
   };

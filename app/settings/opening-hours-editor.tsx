@@ -11,12 +11,6 @@ import "./opening-hours-editor.css";
 const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 type Hours = SalonOperatingHoursWindow[];
 
-function clock(value: string) {
-  const [hour, minute] = value.split(":").map(Number);
-  if (!Number.isFinite(hour) || !Number.isFinite(minute)) return value;
-  return new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", timeZone: "UTC" })
-    .format(new Date(Date.UTC(2020, 0, 1, hour, minute)));
-}
 
 export function OpeningHoursEditor({ data, onSaved }: {
   data: Extract<DirectData, { kind: "salon-profile" }>;
@@ -26,7 +20,6 @@ export function OpeningHoursEditor({ data, onSaved }: {
   const [windows, setWindows] = useState<Hours>(data.hours.weeklyHours);
   const [changed, setChanged] = useState(false);
   const [loadedHours, setLoadedHours] = useState(data.hours.weeklyHours);
-  const [activeDay, setActiveDay] = useState<number | null>(null);
   const closedDrafts = useRef(new Map<number, Hours>());
   if (loadedHours !== data.hours.weeklyHours && !changed) {
     setLoadedHours(data.hours.weeklyHours);
@@ -43,7 +36,6 @@ export function OpeningHoursEditor({ data, onSaved }: {
     setWindows(data.hours.weeklyHours);
     setChanged(false);
     closedDrafts.current.clear();
-    setActiveDay(null);
   }
   return <InlineForm className="settings-opening-hours" changed={changed} label={__vt("Save opening hours")}
     save={form => saveDirectHours(data.salonId, { timeZone: text(form, "timezone"), weeklyHours: windows })}
@@ -52,23 +44,14 @@ export function OpeningHoursEditor({ data, onSaved }: {
     <label className="opening-hours-zone"><WorkspaceText text="Time zone" />
       <TimeZoneSelect compactLabel name="timezone" defaultValue={data.hours.timeZone} required />
     </label>
-    <div className="opening-hours-week" aria-label={__vt("Weekly opening hours")} onInvalidCapture={event => {
-      const day = (event.target as HTMLElement).closest<HTMLElement>(".opening-hours-day")?.dataset.day;
-      if (day !== undefined) setActiveDay(Number(day));
-    }}>
+    <div className="opening-hours-week" aria-label={__vt("Weekly opening hours")}>
       {days.map((day, dayOfWeek) => {
         const entries = windows.map((value, index) => ({ value, index })).filter(({ value }) => value.dayOfWeek === dayOfWeek);
         const isOpen = entries.length > 0;
-        return <details className="opening-hours-day" key={day} data-day={dayOfWeek} open={activeDay === dayOfWeek}>
-          <summary aria-controls={`${id}-${dayOfWeek}`} onClick={event => { event.preventDefault(); setActiveDay(current => current === dayOfWeek ? null : dayOfWeek); }}>
+        return <div className="opening-hours-day" key={day} data-day={dayOfWeek}>
+          <div className="opening-hours-day-heading">
             <span className="opening-hours-day-name"><WorkspaceText text={day} /></span>
-            <span className={`opening-hours-summary ${isOpen ? "" : "opening-hours-closed"}`}>
-              {isOpen ? entries.map(({ value, index }) => <span key={index}>{clock(value.opensAtLocal)} – {clock(value.closesAtLocal)}</span>) : <WorkspaceText text="Closed" />}
-            </span>
-            <span className="opening-hours-chevron" aria-hidden="true">›</span>
-          </summary>
-          <div className="opening-hours-day-editor" id={`${id}-${dayOfWeek}`}>
-            <label className="opening-hours-open settings-toggle-field"><span className="settings-toggle-label"><WorkspaceText text="Open" /></span>
+            <label className="opening-hours-open settings-toggle-field"><span className="sr-only"><WorkspaceText text="Open" /></span>
               <input type="checkbox" role="switch" aria-label={__vt(`${day}: Open`)} checked={isOpen}
                 onChange={event => {
                   if (event.target.checked) {
@@ -80,18 +63,21 @@ export function OpeningHoursEditor({ data, onSaved }: {
                   }
                 }} /><span className="settings-toggle-track" aria-hidden="true"><span /></span>
             </label>
-            {entries.map(({ value, index }, rangeIndex) => <div className="opening-hours-range settings-hours-window" key={`${day}-${index}`}>
+          </div>
+          <div className="opening-hours-day-values" id={`${id}-${dayOfWeek}`}>
+            {isOpen ? entries.map(({ value, index }, rangeIndex) => <div className="opening-hours-range" key={`${day}-${index}`}>
               {(["opensAtLocal", "closesAtLocal"] as const).map(key => <label className="opening-hours-time" key={key}>
-                <WorkspaceText text={key === "opensAtLocal" ? "Opens" : "Closes"} />
+                <span className="sr-only"><WorkspaceText text={key === "opensAtLocal" ? "Opens" : "Closes"} /></span>
                 <input type="time" required aria-label={__vt(`${day}: ${key === "opensAtLocal" ? "Opens" : "Closes"} ${rangeIndex + 1}`)}
                   value={value[key].slice(0, 5)} onChange={event => update(current => current.map((item, i) => i === index ? { ...item, [key]: event.target.value } : item))} />
               </label>)}
-              <button type="button" className="opening-hours-remove" aria-label={__vt(`Remove ${day} time range ${rangeIndex + 1}`)}
-                onClick={() => update(current => current.filter((_, i) => i !== index))}><span aria-hidden="true">×</span></button>
-            </div>)}
-            {isOpen ? <button type="button" className="opening-hours-add" onClick={() => add(dayOfWeek)}>+ <WorkspaceText text="Add time range" /></button> : null}
+              <details className="opening-hours-range-actions"><summary aria-label={__vt(`${day}: time range ${rangeIndex + 1}`)}>⋯</summary><div>
+                <button type="button" className="opening-hours-remove" aria-label={__vt(`Remove ${day} time range ${rangeIndex + 1}`)} onClick={() => update(current => current.filter((_, i) => i !== index))}><WorkspaceText text="Remove time range" /></button>
+                <button type="button" className="opening-hours-add" onClick={() => add(dayOfWeek)}>+ <WorkspaceText text="Add time range" /></button>
+              </div></details>
+            </div>) : <span className="opening-hours-closed"><WorkspaceText text="Closed" /></span>}
           </div>
-        </details>;
+        </div>;
       })}
     </div>
     <details className="opening-hours-help"><summary><WorkspaceText text="About opening hours" /></summary>

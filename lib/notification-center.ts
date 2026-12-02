@@ -8,6 +8,14 @@ import { getBeautyMediaPublicUrl } from "@/lib/beauty-media";
 import { getSupabaseConfig } from "@/lib/supabase/server";
 import type { AppNotification } from "@/lib/app-notifications";
 export type NotificationCursor = { at: string; id: string };
+export async function loadNotificationDigest(id: string) {
+  const client = await createAuthenticatedSupabaseServerClient();
+  if (!client || !/^[0-9a-f-]{36}$/i.test(id)) throw Error("This summary is no longer available.");
+  const { data, error } = await client.rpc("notification_digest_feed", { p_id: id });
+  if (error || !Array.isArray(data?.items)) throw Error("This summary could not be loaded.");
+  const rows = data.items as AppNotification[];
+  return { items: rows.map(row => appNotificationToFeedItem(row)), unreadCount: rows.filter(row => !row.read_at).length, cursor: null };
+}
 export async function loadNotificationPage(
   context: CurrentBusinessContext,
   input: { cursor?: NotificationCursor; unread?: boolean; limit?: number; strictSalonScope?: boolean } = {},

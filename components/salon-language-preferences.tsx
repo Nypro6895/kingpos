@@ -115,13 +115,13 @@ export function LanguageSetting() {
   const effective = preferences?.effective ?? "en";
   const [info, setInfo] = useState(false);
   const id = useId();
-  return <section aria-label="Language" lang="en" className="min-w-0 rounded-lg border border-zinc-200 p-3">
-    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] items-center gap-2">
-      <label htmlFor={`${id}-choice`} className="text-sm font-semibold">Language</label>
-    <select id={`${id}-choice`} value={effective} disabled={preferences?.busy} onChange={e => void preferences?.choose(e.target.value)} className="min-h-11 min-w-0 w-full rounded-md border bg-white px-2 text-sm">
-      {LANGUAGE_CATALOG.map(language => <option key={language.code} value={language.code} disabled={language.code !== "en" && !state.offers.some(o => o.code === language.code && Date.parse(o.expiresAt) > Date.now())}>{language.name}</option>)}
-    </select>
+  return <section aria-label="Language" lang="en" className="settings-language min-w-0 rounded-lg border border-zinc-200 p-3">
+    <div className="settings-language-heading">
+      <span className="text-sm font-semibold">Language</span>
       <button type="button" aria-label="Language information" aria-expanded={info} aria-controls={`${id}-info`} onClick={() => setInfo(!info)} className="grid h-11 w-11 place-items-center rounded-full border text-sm font-semibold">i</button>
+    </div>
+    <div className="settings-language-choices" role="radiogroup" aria-label="Language">
+      {LANGUAGE_CATALOG.map(language => <label key={language.code} className="settings-choice-row settings-language-choice"><span>{language.name}</span><input type="radio" name={`${id}-choice`} value={language.code} checked={effective===language.code} disabled={preferences?.busy || (language.code !== "en" && !state.offers.some(o => o.code === language.code && Date.parse(o.expiresAt) > Date.now()))} onChange={e=>void preferences?.choose(e.target.value)}/></label>)}
     </div>
     {info && <p id={`${id}-info`} className="mt-2 text-sm text-zinc-600">{LANGUAGE_INFO}</p>}
     {state.salonId && <p className="mt-2 text-xs text-zinc-500">{state.salonName} · Your choice applies to this salon.</p>}

@@ -1,4 +1,5 @@
 "use client";
+import "../settings-personal-compact.css";
 import {SettingsChildPage,useSettingsChildNavigation} from "@/app/settings/settings-child-pages";
 import { SettingsDialogLayer } from "@/app/settings/settings-dialog-layer";
 
@@ -70,7 +71,7 @@ const inputClassName =
 const textareaClassName =
   "min-h-24 rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-950 outline-none transition placeholder:text-zinc-400 focus:border-zinc-950 focus:ring-2 focus:ring-zinc-950/10";
 const primaryButtonClassName =
-  "inline-flex min-h-10 items-center justify-center rounded-md bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-wait disabled:opacity-60";
+  "settings-security-primary inline-flex min-h-10 items-center justify-center rounded-md bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-wait disabled:opacity-60";
 const secondaryButtonClassName =
   "inline-flex min-h-10 items-center justify-center rounded-md border border-zinc-300 bg-white px-3 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-50 disabled:cursor-wait disabled:opacity-60";
 const dangerButtonClassName =
@@ -212,7 +213,7 @@ return (
       <div className="border-t border-zinc-100"><p className="px-4 pt-3 text-xs text-zinc-500">{description}</p>{children}</div>
     </details>
   );}
-  return <SettingsChildPage id={id} title={<WorkspaceText text={label}/>} description={description}>{right?<div className="settings-security-page-status">{right}</div>:null}{children}</SettingsChildPage>;
+  return <SettingsChildPage inline={["sessions","trusted-devices","activity"].includes(id)} id={id} title={<WorkspaceText text={label}/>} heading={<span className="settings-security-summary"><span><WorkspaceText text={label}/></span>{right}</span>}><p className="settings-security-description">{description}</p>{children}</SettingsChildPage>;
 }
 
 function Field({
@@ -223,7 +224,7 @@ function Field({
   label: string;
 }) {
   return (
-    <label className="grid gap-1.5">
+    <label className="settings-security-field grid gap-1.5">
       <span className="text-sm font-semibold text-zinc-950"><WorkspaceText text={label} /></span>
       {children}
     </label>
@@ -252,7 +253,7 @@ function SessionRow({
   const isTrusted = Boolean(session.trustedAt);
 
   return (
-    <li className="border-b border-zinc-100 px-4 py-3 last:border-b-0">
+    <li className="settings-security-list-row border-b border-zinc-100 px-4 py-3 last:border-b-0">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -301,7 +302,7 @@ function TrustedDeviceRow({
   onRemove: (deviceId: string) => void;
 }) {
   return (
-    <li className="border-b border-zinc-100 px-4 py-3 last:border-b-0">
+    <li className="settings-security-list-row border-b border-zinc-100 px-4 py-3 last:border-b-0">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -413,7 +414,7 @@ function MfaFactorRow({
     .join(" - ");
 
   return (
-    <li className="border-b border-zinc-100 px-4 py-3 last:border-b-0">
+    <li className="settings-security-list-row border-b border-zinc-100 px-4 py-3 last:border-b-0">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm font-semibold text-zinc-950">
@@ -638,7 +639,7 @@ export function LoginSecurityPanel({ overview, contactEditor, onSaved }: LoginSe
   }
 
   return (
-    <div className="settings-style"><div className="grid gap-5">
+    <div className="settings-style settings-security-compact"><div className="grid gap-5">
       {error ? (
         <p
           className="content-surface border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800 rounded-none border-y shadow-none"
@@ -650,7 +651,7 @@ export function LoginSecurityPanel({ overview, contactEditor, onSaved }: LoginSe
       {message ? (
         <p
           className="content-surface border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 rounded-none border-y shadow-none"
-          role="status"
+          data-settings-feedback role="status"
         >
           <WorkspaceText text={message} />
         </p>
@@ -801,7 +802,7 @@ export function LoginSecurityPanel({ overview, contactEditor, onSaved }: LoginSe
           <div>
             {!hasVerifiedTotp?<div className="settings-security-row"><div><WorkspaceText text="Authenticator app"/></div><button className={primaryButtonClassName} disabled={isBusy} onClick={beginTotpEnrollment} type="button"><WorkspaceText text={pendingKey==="mfa-begin"?"Starting...":"Set up"}/></button></div>:null}
             {!hasVerifiedPhoneMfa?<div className="settings-security-row"><div><WorkspaceText text="Phone SMS"/>{overview.account.phone?<p className="text-xs text-zinc-500">{maskPhone(overview.account.phone)}</p>:null}</div><button className={primaryButtonClassName} disabled={isBusy} onClick={beginPhoneMfaEnrollment} type="button"><WorkspaceText text={pendingKey==="mfa-phone-begin"?"Sending...":"Send"}/></button></div>:null}
-            {phoneProfileOpen?<SettingsDialogLayer onClose={()=>setPhoneProfileOpen(false)}><div className="settings-security-dialog" style={{position:"absolute"}} role="dialog" aria-modal="true" aria-label={__vt("Add phone")} tabIndex={-1}><section className="min-h-0 overscroll-contain" style={{maxHeight:"min(85dvh,100%)"}}><div className="flex items-center justify-between gap-3"><h3><WorkspaceText text="Add phone"/></h3><button type="button" className={secondaryButtonClassName} onClick={()=>setPhoneProfileOpen(false)}><WorkspaceText text="Close"/></button></div>{contactEditor||<a href="/settings?section=personal-profile"><WorkspaceText text="Open Profile"/></a>}<button className={secondaryButtonClassName} type="button" onClick={()=>{setPhoneProfileOpen(false);void onSaved?.();}}><WorkspaceText text="Done"/></button></section></div></SettingsDialogLayer>:null}
+            {phoneProfileOpen?<SettingsDialogLayer onClose={()=>setPhoneProfileOpen(false)}><div className="settings-security-dialog settings-compact-v2 settings-personal-dialog" style={{position:"absolute"}} role="dialog" aria-modal="true" aria-label={__vt("Add phone")} tabIndex={-1}><section className="min-h-0 overscroll-contain" style={{maxHeight:"min(85dvh,100%)"}}><div className="flex items-center justify-between gap-3"><h3><WorkspaceText text="Add phone"/></h3><button type="button" className={secondaryButtonClassName} onClick={()=>setPhoneProfileOpen(false)}><WorkspaceText text="Close"/></button></div>{contactEditor||<a href="/settings?section=personal-profile"><WorkspaceText text="Open Profile"/></a>}<button className={secondaryButtonClassName} type="button" onClick={()=>{setPhoneProfileOpen(false);void onSaved?.();}}><WorkspaceText text="Done"/></button></section></div></SettingsDialogLayer>:null}
             {totpEnrollment ? (
               <form
                 className="content-surface grid gap-3 border-zinc-200 bg-zinc-50 p-3 lg:col-span-2 rounded-none border-y shadow-none"

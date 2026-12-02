@@ -1,4 +1,5 @@
 "use client";
+import "@/app/settings/settings-salon-compact.css";
 import { StaffBookingGuide } from "@/app/settings/booking-setup-guide";
 
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
@@ -15,6 +16,7 @@ import {
 import { useRouter } from "next/navigation";
 import {
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -553,6 +555,7 @@ export function StaffAvailabilityEditor({
   timezone: string;
 }) {
   const __vt = useWorkspaceTranslation();
+  const availabilityId = useId();
 
   const router = useRouter();
   const firstStaffId = staff[0]?.id ?? "";
@@ -916,7 +919,7 @@ export function StaffAvailabilityEditor({
       onRemove={index => target === "working" && week[dayId].working.length === 1 ? toggleDay(dayId, false) : updateDay(dayId, target, intervals => intervals.filter((_, i) => i !== index))}
       onUpdate={(index, next) => updateDay(dayId, target, intervals => intervals.map((value, i) => i === index ? {...value, ...next} : value))}
     />;
-    return <div className="settings-style"><section className="availability-compact" aria-label={__vt("Staff availability")}>
+    return <div className={settingsMode ? "settings-style settings-availability-inline" : "settings-style"}><section className="availability-compact" aria-label={__vt("Staff availability")}>
       <div className="availability-compact-heading"><span><WorkspaceText text="Choose a professional to edit hours." /></span></div>
       {staff.map(member => {
         const expanded = member.id === expandedStaffId;
@@ -927,11 +930,11 @@ export function StaffAvailabilityEditor({
         // This status describes the existing online-booking switch, not guaranteed slot availability.
         const online = member.is_active && member.online_booking_enabled;
         return <article key={member.id} className="availability-compact-person" data-testid={`availability-staff-row-${member.id}`}>
-          <button type="button" className="availability-person-toggle" aria-expanded={expanded} aria-controls={`compact-staff-${member.id}`} disabled={busy} onClick={() => expandStaff(member.id)}>
+          <button type="button" className="availability-person-toggle" aria-expanded={expanded} aria-controls={`${availabilityId}-compact-staff-${member.id}`} disabled={busy} onClick={() => expandStaff(member.id)}>
             <SetupStaffAvatar staff={member}/><span className="availability-person-name"><strong>{name}</strong>{!expanded ? <><small>{compactWeeklyHours(memberWeek)}</small>{blocks.length ? <small><WorkspaceText text="Time off ·" /> <WorkspaceText text={formatDateRangeText(blocks[0], timezone)} />{blocks.length > 1 ? ` +${blocks.length - 1}` : ""}</small> : null}</> : null}</span><span className={online ? "availability-online" : "availability-offline"}>● <WorkspaceText text={online ? readinessByStaffId[member.id]?.ready ? "Booking configured" : "Setup needed" : "Booking off"} /></span><span aria-hidden="true">{expanded ? "⌃" : "⌄"}</span>
           </button>
           {renderOnlineBooking ? <div hidden={!expanded}>{renderOnlineBooking(member)}</div> : null}
-          {expanded ? <div id={`compact-staff-${member.id}`} className="availability-person-editor">
+          {expanded ? <div id={`${availabilityId}-compact-staff-${member.id}`} className="availability-person-editor">
             <Message result={result}/>
             <div className="availability-compact-title"><h3><WorkspaceText text="Weekly hours" /></h3>{canManage ? <button type="button" disabled={busy} onClick={() => {setShowCopy(!showCopy); if(copySourceDay === null) setCopySourceDay(orderedDays.find(day => week[day.id].working.length)?.id ?? 1);}}><WorkspaceText text="Copy hours" /></button> : null}</div>
             {showCopy && canManage ? <fieldset className="availability-inline-editor" disabled={busy}><legend><WorkspaceText text="Copy hours" /></legend>
@@ -942,8 +945,8 @@ export function StaffAvailabilityEditor({
               <button type="button" className="availability-muted-action" onClick={clearWeek}><WorkspaceText text="Clear week" /></button>
             </fieldset> : null}
             {orderedDays.map(day => <div key={day.id} className="availability-compact-day" data-testid={`availability-day-${day.id}`}>
-              <button type="button" className="availability-day-toggle" aria-expanded={editDay === day.id} aria-controls={`compact-day-${member.id}-${day.id}`} disabled={busy} onClick={() => setEditDay(editDay === day.id ? null : day.id)}><strong><WorkspaceText text={day.label} /></strong><span><WorkspaceText text={week[day.id].working.length ? formatIntervalList(week[day.id].working) : "Off"} />{week[day.id].breaks.length ? <small><WorkspaceText text="Break ·" /> {formatIntervalList(week[day.id].breaks)}</small> : null}</span><span aria-hidden="true">{editDay === day.id ? "⌃" : week[day.id].working.length ? "›" : "+"}</span></button>
-              {editDay === day.id ? <fieldset id={`compact-day-${member.id}-${day.id}`} className="availability-inline-editor" disabled={!canManage || busy}><legend className="sr-only"><WorkspaceText text={day.label} /> <WorkspaceText text="hours" /></legend>
+              <button type="button" className="availability-day-toggle" aria-expanded={editDay === day.id} aria-controls={`${availabilityId}-compact-day-${member.id}-${day.id}`} disabled={busy} onClick={() => setEditDay(editDay === day.id ? null : day.id)}><strong><WorkspaceText text={day.label} /></strong><span><WorkspaceText text={week[day.id].working.length ? formatIntervalList(week[day.id].working) : "Off"} />{week[day.id].breaks.length ? <small><WorkspaceText text="Break ·" /> {formatIntervalList(week[day.id].breaks)}</small> : null}</span><span aria-hidden="true">{editDay === day.id ? "⌃" : week[day.id].working.length ? "›" : "+"}</span></button>
+              {editDay === day.id ? <fieldset id={`${availabilityId}-compact-day-${member.id}-${day.id}`} className="availability-inline-editor" disabled={!canManage || busy}><legend className="sr-only"><WorkspaceText text={day.label} /> <WorkspaceText text="hours" /></legend>
                 {renderIntervals(day.id,"working")}
                 {week[day.id].working.length ? <><span className="availability-editor-label"><WorkspaceText text="Breaks" /></span>{renderIntervals(day.id,"breaks")}<button type="button" className="availability-muted-action" onClick={() => toggleDay(day.id,false)}><WorkspaceText text="Set day off" /></button></> : null}
                 <button type="button" disabled={false} onClick={() => setEditDay(null)}><WorkspaceText text="Done" /></button>

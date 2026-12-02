@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import {randomBytes} from 'node:crypto';
+import { isSameOriginMutation } from '@/lib/request-origin';
 export async function POST(request: Request) {
   const url=new URL(request.url);
-  if(request.headers.get('origin')!==url.origin)return new NextResponse(null,{status:403});
+  if(!isSameOriginMutation(request))return new NextResponse(null,{status:403});
   const response=NextResponse.json({ok:true},{headers:{'Cache-Control':'no-store'}});
   const existing=(await cookies()).get('kingpos-workspace-device')?.value;
   const secret=(await cookies()).get('reylumi-portable-device-secret')?.value;

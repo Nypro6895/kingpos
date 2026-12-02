@@ -230,12 +230,16 @@ export type SalonBackupActionResult =
   | {
       error: null;
       expiresAt: string;
+      downloadExpiresAt: string;
+      linkExpiresAt?: string;
       filename: string;
       signedUrl: string;
     }
   | {
       error: string;
       expiresAt?: never;
+      downloadExpiresAt?: never;
+      linkExpiresAt?: never;
       filename?: never;
       signedUrl?: never;
     };
@@ -447,6 +451,8 @@ export async function generateCurrentSalonBackupAction(): Promise<SalonBackupAct
     return {
       error: null,
       expiresAt: salonExport.expiresAt,
+      downloadExpiresAt: salonExport.downloadExpiresAt,
+      linkExpiresAt: salonExport.linkExpiresAt,
       filename: salonExport.filename,
       signedUrl: salonExport.signedUrl,
     };

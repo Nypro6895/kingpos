@@ -1,3 +1,4 @@
+import { effectiveRequestOrigin, isSameOriginMutation } from "@/lib/request-origin";
 import { runWithReadContext } from "@/lib/read-context-scope";
 import { getCurrentBusinessContext, projectSelectedWorkspaceRead } from "@/lib/current-context";
 import { cookies } from "next/headers";
@@ -31,6 +32,7 @@ import type { AppLocalCommandFailureCode } from "@/lib/app-local-command-trace-p
 import { GET as workstationGET, POST as workstationPOST } from "@/app/api/pos/workstation/route";
 
 export async function POST(request: Request) {
+  if (!isSameOriginMutation(request)) return Response.json({ ok: false, error: "Please open the form again." }, { status: 403, headers: { "Cache-Control": "private, no-store" } });
   const trace = createAppLocalCommandTrace(request.headers);
   return trace.run(async () => {
     try { return trace.finish(await command(request, trace)); }
@@ -46,8 +48,8 @@ async function command(request: Request, trace: AppLocalCommandTrace) {
     if (classified) trace.failure(classified, phase);
     return Response.json({ ok: false, error }, { status, headers: responseHeaders });
   };
-  const origin = new URL(request.url).origin;
-  if (request.headers.get("origin") !== origin || !request.headers.get("content-type")?.startsWith("application/json")) return failure(403, "Please open the form again.");
+  const origin = effectiveRequestOrigin(request);
+  if (!isSameOriginMutation(request) || !request.headers.get("content-type")?.startsWith("application/json")) return failure(403, "Please open the form again.");
   if ((await trace.measure("auth", () => headers())).get("x-reylumi-auth-unavailable") === "1") return failure(503, "Please reconnect and try again.", trace.proxyUnavailable ? "proxy_refresh_unavailable" : "auth_unavailable", trace.proxyUnavailable ? "proxy_refresh" : "auth");
   try {
     if (Number(request.headers.get("content-length") ?? 0) > 262144) return failure(413, "Open the online page to attach a larger file.");
@@ -60,13 +62,41 @@ async function command(request: Request, trace: AppLocalCommandTrace) {
     trace.setCommand(input.name);
     if (input.name === "portable.workstation") {
       await requireAppLocalPortableScope(input.scope);
-      if (Object.keys(input.args).some(key => !["method", "input", "role"].includes(key)) || !["GET", "POST"].includes(input.args.method)) return failure(400, "Invalid counter request.");
+      if (Object.keys(input.args).some(key => !["method", "input", "role", "expectedCustomer", "expectedStaff"].includes(key)) || !["GET", "POST"].includes(input.args.method)) return failure(400, "Invalid counter request.");
+      const snapshot = (value: unknown): value is { workstationId: string; generation: number } => {
+        if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+        const item = value as Record<string, unknown>;
+        return Object.keys(item).every(key => ["workstationId", "generation"].includes(key)) &&
+          typeof item.workstationId === "string" && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(item.workstationId) &&
+          Number.isSafeInteger(item.generation) && Number(item.generation) >= 0;
+      };
+      if (input.args.method === "POST" && (!input.args.input || typeof input.args.input !== "object" || Array.isArray(input.args.input))) return failure(400, "Invalid counter request.");
+      const topSnapshot = input.args.expectedCustomer;
+      const bodySnapshot = input.args.method === "POST" ? input.args.input.expectedCustomer : undefined;
+      if (topSnapshot !== undefined && !snapshot(topSnapshot) || bodySnapshot !== undefined && !snapshot(bodySnapshot)) return failure(400, "Invalid customer session.");
+      if (topSnapshot && bodySnapshot && (topSnapshot.workstationId !== bodySnapshot.workstationId || topSnapshot.generation !== bodySnapshot.generation)) return failure(400, "Customer session does not match.");
+      const expected = topSnapshot ?? bodySnapshot;
+      const staffSnapshot = (value: unknown): value is { keyId: string; generation: string } => {
+        if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+        const item = value as Record<string, unknown>;
+        const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+        return Object.keys(item).every(key => ["keyId", "generation"].includes(key)) &&
+          typeof item.keyId === "string" && uuid.test(item.keyId) &&
+          typeof item.generation === "string" && uuid.test(item.generation);
+      };
+      const topStaff = input.args.expectedStaff;
+      const bodyStaff = input.args.method === "POST" ? input.args.input.expectedStaff : undefined;
+      if (topStaff !== undefined && !staffSnapshot(topStaff) || bodyStaff !== undefined && !staffSnapshot(bodyStaff)) return failure(400, "Invalid POS session.");
+      if (topStaff && bodyStaff && (topStaff.keyId !== bodyStaff.keyId || topStaff.generation !== bodyStaff.generation)) return failure(400, "POS session does not match.");
+      const expectedStaff = topStaff ?? bodyStaff;
       const forwarded = new Headers(request.headers);
       const url = new URL("/api/pos/workstation", origin);
       url.searchParams.set("role", input.args.role === "customer" ? "customer" : "staff");
+      if (expected) { url.searchParams.set("expectedWorkstationId", expected.workstationId); url.searchParams.set("expectedGeneration", String(expected.generation)); }
+      if (expectedStaff) { url.searchParams.set("expectedKeyId", expectedStaff.keyId); url.searchParams.set("expectedStaffGeneration", expectedStaff.generation); }
       const original = input.args.method === "GET"
         ? await workstationGET(new Request(url, {headers:forwarded}))
-        : await workstationPOST(new Request(url, {method:"POST",headers:forwarded,body:JSON.stringify(input.args.input)}));
+        : await workstationPOST(new Request(url, {method:"POST",headers:forwarded,body:JSON.stringify({ ...input.args.input, ...(expected ? { expectedCustomer: expected } : {}), ...(expectedStaff ? { expectedStaff } : {}) })}));
       const result = await original.json();
       return Response.json(original.ok ? {ok:true,data:result} : {ok:false,error:result.error}, {status:original.status,headers:responseHeaders});
     }
@@ -127,7 +157,7 @@ async function command(request: Request, trace: AppLocalCommandTrace) {
       }
       if(input.name==="http.explore.feed-events"&&getExperienceContext(business).scope===input.scope){const events=await trace.measure("handler", () => runAppLocalExploreHttpCommand(input.name,input.args,request,input.scope));if(events.handled)return Response.json({ok:true,data:events.data},{headers:responseHeaders});}
       if(input.name==="http.public-booking.confirm"&&getExperienceContext(business).scope===input.scope){const booking=await trace.measure("handler", () => runAppLocalPublicHttpCommand(input.name,input.args,request,input.scope));if(booking.handled)return Response.json({ok:true,data:booking.data},{headers:responseHeaders});}
-      if(["http.shell.advertising-event","http.shell.campaign-event"].includes(input.name)&&getExperienceContext(business).scope===input.scope){const events=await trace.measure("handler", () => runAppLocalShellCommand(input.name,input.args,request,input.scope));if(events.handled)return Response.json({ok:true,data:events.data},{headers:responseHeaders});}
+      if(["http.shell.advertising-event","http.shell.campaign-event","http.shell.advertising-report"].includes(input.name)&&getExperienceContext(business).scope===input.scope){const events=await trace.measure("handler", () => runAppLocalShellCommand(input.name,input.args,request,input.scope));if(events.handled)return Response.json({ok:true,data:events.data},{headers:responseHeaders});}
       if (!business.user) return failure(401, "Please sign in again.", "access_denied", "auth");
       if (getExperienceContext(business).scope !== input.scope) {
         const staff = await trace.measure("workspace", () => getStaffPortalIdentity());

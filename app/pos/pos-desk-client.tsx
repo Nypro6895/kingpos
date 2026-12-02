@@ -4,6 +4,7 @@ import { serviceAddOnIds as checkInExtraIds } from '@/lib/pos-service-catalog';
 import { isCatalogAddOn as isCheckInAddOn } from '@/lib/service-addons';
 import {DraftRegistrationRecovery} from "@/app/pos/portable/draft-registration-recovery";
 import { SalonName } from "@/components/salon-member-badge";
+import { optionalReceiptPrintSnapshot } from "@/lib/provisional-receipt-print";
 
 import { useTransientOverlay } from "@/components/overlay-dismissal";
 import { useHeldTicketQueue } from "@/lib/use-held-ticket-queue";
@@ -1622,7 +1623,10 @@ export function PosDeskClient({
       },
     };
     const connection = connectLocalReceipt(liveDraftToken, callbacks);
-    const paired = pairedWorkstation ? connectPairedStaffReceipt(callbacks) : null;
+    const expectedStaff = portableWorkspaceState?.scope && portableWorkspaceState.enrollmentGeneration
+      ? {keyId:portableWorkspaceState.scope.split(':')[1],generation:portableWorkspaceState.enrollmentGeneration}
+      : undefined;
+    const paired = pairedWorkstation && expectedStaff ? connectPairedStaffReceipt(callbacks, expectedStaff) : null;
     let pairedCompletionTimer: ReturnType<typeof setTimeout> | null = null;
     const checkInServices = () => ({ ...readCheckInServiceOptions(), addOnIds: [...new Set([...services.filter(isCheckInAddOn).map(service=>service.id), ...services.flatMap(checkInExtraIds)])] });
     const pairedPublish = () => {
@@ -1685,6 +1689,7 @@ export function PosDeskClient({
     pairedWorkstation,
     services,
     portableWorkspaceState?.scope,
+    portableWorkspaceState?.enrollmentGeneration,
   ]);
   // Paired devices receive each committed React edit immediately. The existing
   // Windows BroadcastChannel cadence remains unchanged above.
@@ -3508,6 +3513,11 @@ export function PosDeskClient({
           }
           await savePortableOperation(portableWorkspaceState.scope, "receipt", {
             ...input,
+            printSnapshot: optionalReceiptPrintSnapshot({
+              capturedAt: new Date().toISOString(), customerName: submittedCustomerName,
+              lines: submitLines.map(line => ({ service_name: line.serviceLabel, assigned_staff: staff.find(member => member.id === line.staffId)?.display_name ?? "Unassigned", line_total: line.total })),
+              totals: { subtotal: totals.subtotal, discount: totals.discount_amount, tax: totals.tax_amount, tip: totals.tip_amount, grand_total: totals.total },
+            }),
             staffAttendance,
             staffTurnDeltas: Object.fromEntries(
               Object.entries(staffAttendance).map(([id, value]) => [
@@ -6055,9 +6065,11 @@ export function PosDeskClient({
                         ? `Tip ${draft.tipInput ? `$${draft.tipInput}` : "$0"}`
                         : keypadMode === "discount"
                           ? `Discount ${
-                              draft.discountInput
-                                ? `$${draft.discountInput}`
-                                : "$0"
+                              draft.discountType === "percentage"
+                                ? `${draft.discountInput || "0"}%`
+                                : draft.discountInput
+                                  ? `$${draft.discountInput}`
+                                  : "$0"
                             }`
                           : draft.customerLookup || "$0"
                   }

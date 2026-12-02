@@ -1,0 +1,25 @@
+.panel { color: #27272a; font-size: 14px; min-width: 0; }
+.panel button { cursor: pointer; }
+.panel button:disabled,.panel input:disabled { cursor: default; opacity: .55; }
+.panel input[type="checkbox"] { width: 18px; height: 18px; accent-color: #18181b; flex-shrink: 0; margin: 0; }
+.masters { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 20px; padding: 0 0 8px; }
+.masters label { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; }
+.masters button { color: #1d4ed8; font-weight: 600; min-height: 44px; padding: 0 8px; }
+.masters span { font-size: 12px; color: #71717a; }
+.quiet { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 0 8px; flex-wrap: wrap; }
+.quiet > input { margin-left: 4px; }
+.timeButton { font-variant-numeric: tabular-nums; min-height: 44px; padding: 0 4px; color: #18181b; }
+.times { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.times input { width: 95px; min-height: 36px; font-size: 16px; border: 1px solid #e4e4e7; border-radius: 4px; padding: 2px; }
+.times button { min-height: 44px; color: #1d4ed8; padding: 0 5px; }
+.tabs { display: flex; overflow-x: auto; gap: 4px; border-bottom: 1px solid #e4e4e7; scrollbar-width: thin; }
+.tabs button { flex: 0 0 auto; min-height: 44px; padding: 0 12px; border-bottom: 2px solid transparent; color: #71717a; font-weight: 600; }
+.tabs button[aria-selected="true"] { color: #18181b; border-bottom-color: #18181b; }
+.columns,.row { display: grid; grid-template-columns: minmax(0,1fr) 76px 76px; gap: 4px; align-items: center; }
+.columns { padding: 10px 0 5px; font-size: 10px; color: #71717a; text-align: center; }
+.row { min-height: 49px; border-bottom: 1px solid #f4f4f5; line-height: 1.4; }
+.row > span { padding: 8px 8px 8px 0; overflow-wrap: anywhere; }
+.check { display: grid; place-items: center; min-height: 44px; cursor: pointer; }
+.error { padding: 8px; margin: 0 0 8px; background: #fef2f2; color: #b91c1c; font-size: 13px; }
+.error button { text-decoration: underline; min-height: 36px; }
+@media(max-width: 370px) { .columns,.row { grid-template-columns: minmax(0,1fr) 65px 65px; } .panel { font-size: 13px; } }

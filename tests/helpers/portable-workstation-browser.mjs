@@ -10,6 +10,7 @@ import tailwindcss from '@tailwindcss/postcss';
 import ts from 'typescript';
 import { execFileSync } from 'node:child_process';
 import { fixtureId } from './portable-workstation-fixture.mjs';
+import { portableBenefitsFixture } from './portable-benefits-fixture.mjs';
 
 const require = createRequire(import.meta.url);
 
@@ -20,6 +21,7 @@ function selectedCheckinActions() {
   const selected = source.statements.filter(node => ts.isFunctionDeclaration(node) && names.has(node.name?.text)).map(node => node.getText(source));
   assert.equal(selected.length, names.size);
   return `import {resolveCustomerDisplaySubmission,updateCustomerVisitRequestedServices} from '@/lib/customer-visits';
+    import {withCustomerCatalogAddOns} from '@/lib/pos-service-catalog-server';
     const createSupabaseServerClient=()=>globalThis.__portableWorkstationFixture.client();
     const revalidatePath=()=>{},after=()=>{};
     const broadcastWaitingChangeByLiveDraftToken=()=>{},broadcastPosStaffChange=()=>{},broadcastPosLiveDraftSnapshot=()=>{};
@@ -36,13 +38,25 @@ function selectedCheckinActions() {
 }
 
 /** Actual API route and SQL with only existing Auth/catalog and delivery boundary adapters. */
-export async function workstationBrowserServer(f, { actualUI = false, customerJourney = false } = {}) {
+export async function workstationBrowserServer(f, { actualUI = false, customerJourney = false, benefitsJourney = false, modern = false, staffSession = null } = {}) {
+  customerJourney ||= benefitsJourney;
+  if (modern && (!f.sql || !staffSession?.admission?.signature)) throw Error('Modern acceptance requires a real pairFlowFixture enrollment/session.');
+  if (modern) {
+    const writerSecret = staffSession.writerSecret ?? staffSession.secret;
+    assert.match(writerSecret, /^[a-f0-9]{64}$/, 'modern HTTP writer cookies contain a real strong secret');
+    const actor = { ...staffSession.actor, credentialHash: f.hash(writerSecret), enrollmentGeneration: staffSession.admission.enrollment_generation };
+    const station = await f.command('select', actor, { workstationId: staffSession.station.id });
+    if (station.error) throw Error(station.error);
+    staffSession = { ...staffSession, actor, station, writerSecret };
+  }
+  const activeDraftId = modern ? staffSession.station.draft_id : fixtureId(30);
   const scope = new AsyncLocalStorage(), streams = new Map(), trace = [], frames = [], allStreams = new Set();
   const journey = { holdPhone: false, holdServices: false, waiters: [], serviceWaiters: [], calls: [], catalog: [
     { id: fixtureId(801), name: 'Manicure', basePrice: 30, category: 'Hands', durationMinutes: 30, sortOrder: 1 },
     { id: fixtureId(802), name: 'Pedicure', basePrice: 40, category: 'Feet', durationMinutes: 45, sortOrder: 2 },
   ], releasePhone() { this.holdPhone = false; this.waiters.splice(0).forEach(resolve => resolve()); }, releaseServices() { this.holdServices = false; this.serviceWaiters.splice(0).forEach(resolve => resolve()); } };
   if (customerJourney) await f.db.exec('create table fixture_customer_checkins(id uuid primary key default gen_random_uuid(),customer_id uuid not null default gen_random_uuid(),phone text unique not null,first_name text not null,requested_services jsonb not null default \'[]\',checked_in_at timestamptz not null default clock_timestamp());');
+  const benefits = benefitsJourney ? await portableBenefitsFixture(f, { draftId: activeDraftId }) : null;
   function visit(row) { return { id: row.id, customerId: row.customer_id, firstName: row.first_name, requestedServices: row.requested_services, checkedInAt: new Date(row.checked_in_at).toISOString(), status: 'waiting', source: 'customer_screen', appointmentId: null, ticketId: null }; }
   const baseline = process.env.PORTABLE_CHECKIN_BASELINE;
   if (baseline && !/^[a-f0-9]{7,40}$/.test(baseline)) throw Error('Use a Git commit hash for the check-in baseline.');
@@ -50,17 +64,26 @@ export async function workstationBrowserServer(f, { actualUI = false, customerJo
   function deliver(topic, envelope) { for (const response of streams.get(topic) ?? []) response.write('data: ' + JSON.stringify(envelope) + '\n\n'); }
   const fixture = {
     cookies: () => scope.getStore().cookies,
+    catalogClient() { return { from(table) {
+      assert.ok(['services','service_add_on_links'].includes(table));
+      return { select(){return this;},eq(name,value){assert.equal(name,'is_active');assert.equal(value,true);return this;},in(name,ids){
+        assert.ok(name==='id'||name==='add_on_service_id');
+        return Promise.resolve({data:table==='services'?journey.catalog.filter(service=>ids.includes(service.id)).map(service=>({id:service.id,booking_parent_service_id:null,booking_add_on_group:null})):[],error:null});
+      } };
+    } }; },
     client() {
       return {
         rpc(name, args) {
           const promise = (async () => {
             try {
+              if (benefits) { const result = await benefits.rpc(name, args); if (result !== undefined) return result; }
               if (name === 'portable_workstation_command') return { data: await f.command(args.p_action, args.p_actor, args.p_input), error: null };
-              if (customerJourney && name === 'issue_checkin_receipt') {
+              if (customerJourney && ['issue_checkin_receipt', 'issue_configured_checkin_receipt', 'read_configured_checkin_receipt'].includes(name)) {
                 const draft = await f.db.query('select id from pos_live_drafts where token=$1', [args.p_token]); assert.equal(draft.rows.length, 1);
                 const { rows } = await f.db.query('select * from fixture_customer_checkins where id=$1', [args.p_visit]);
                 journey.calls.push({ name, args: structuredClone(args) });
-                return { data: rows[0] ? { visitId: rows[0].id, salonName: 'Isolated fixture salon', businessDate: '2026-11-25', queueNumber: 17, customerName: rows[0].first_name } : null, error: null };
+                return { data: rows[0] ? { visitId: rows[0].id, salonName: 'Isolated fixture salon', businessDate: '2026-11-25', queueNumber: 17, customerName: rows[0].first_name,
+                  ...(name === 'issue_checkin_receipt' ? {} : { printSettings: { enabled: true, paperWidth: 80, footer: 'Scan at the front desk to create your ticket.', showCustomerName: true } }) } : null, error: null };
               }
               if (customerJourney && ['get_customer_display_service_catalog', 'resolve_customer_display_check_in_identity', 'resolve_customer_display_submission_identity', 'update_customer_visit_requested_services'].includes(name)) {
                 const draft = await f.db.query('select id from pos_live_drafts where token=$1', [args.p_token]);
@@ -82,12 +105,32 @@ export async function workstationBrowserServer(f, { actualUI = false, customerJo
                 if (!rows.length) ({ rows } = await f.db.query('insert into fixture_customer_checkins(phone,first_name) values($1,$2) returning *', [phone, args.p_identity_choice ? 'Maya' : args.p_customer_name ? args.p_customer_name.trim().split(/\s+/)[0] : 'Linh']));
                 return { data: { ok: true, mode: 'check_in', state: 'checked_in', visit: visit(rows[0]) }, error: null };
               }
+              if (modern && name === 'get_portable_device_admission') {
+                const rows = await f.sql('select get_portable_device_admission($1,$2) as r', [args.p_key, args.p_signature], 'anon');
+                return { data: rows[0].r, error: null };
+              }
+              if (modern && name === 'enroll_portable_pair_customer') {
+                const rows = await f.sql('select enroll_portable_pair_customer($1,$2,$3,$4,$5) as r', [args.p_access_id, args.p_passcode, args.p_request, args.p_secret, args.p_network], 'service_role');
+                return { data: rows[0].r, error: null };
+              }
               if (name === 'get_pos_portable_access_context') {
+                if (modern) {
+                  const admission = (await f.sql('select get_portable_device_admission($1,$2) as r', [args.p_key_id, args.p_session_signature], 'anon'))[0].r;
+                  if (!admission) return { data: null, error: null };
+                  const { rows } = await f.db.query('select id as key_id,salon_id,access_id,capabilities from pos_portable_access_keys where id=$1', [args.p_key_id]);
+                  return { data: rows[0] ?? null, error: null };
+                }
                 if (args.p_session_signature !== 'fixture-portable-signature') return { data: null, error: null };
                 const { rows } = await f.db.query('select id as key_id,salon_id from pos_portable_access_keys where id=$1 and is_active', [args.p_key_id]);
                 return { data: rows[0] ? { ...rows[0], capabilities: ['portable.pos.use'] } : null, error: null };
               }
               if (name === 'get_pos_workspace_draft') {
+                if (modern) {
+                  const admission = (await f.sql('select get_portable_device_admission($1,$2) as r', [args.p_key, args.p_signature], 'anon'))[0].r;
+                  if (!admission || admission.deviceId !== args.p_device) return { data: null, error: null };
+                  const { rows } = await f.db.query('select d.token from portable_workstations w join pos_live_drafts d on d.id=w.draft_id where w.key_id=$1 and w.authority_retired_at is null order by w.created_at,w.id limit 1', [args.p_key]);
+                  return { data: rows[0] ?? null, error: null };
+                }
                 if (args.p_signature !== 'fixture-portable-signature') return { data: null, error: null };
                 const { rows } = await f.db.query('select d.token from pos_workspace_drafts w join pos_live_drafts d on d.id=w.draft_id where w.key_id=$1 and w.device_id=$2', [args.p_key, args.p_device]);
                 return { data: rows[0] ?? { token: 'fixture-private-draft' }, error: null };
@@ -99,15 +142,15 @@ export async function workstationBrowserServer(f, { actualUI = false, customerJo
           return promise;
         },
         from(table) {
-          assert.ok(['pos_live_drafts', 'portable_workstations'].includes(table));
+          assert.ok(['pos_live_drafts', 'portable_workstations', ...(benefits ? ['gift_card_sessions'] : [])].includes(table));
           const fields = new Map();
-          let projection = '*';
+          let projection = '*', ordered = '', limited = '';
           async function read(required) {
             const names = [...fields.keys()];
-            const { rows } = await f.db.query(`select ${projection} from ${table} where ${names.map((name, i) => `${name}=$${i + 1}`).join(' and ')}`, [...fields.values()]);
+            const { rows } = await f.db.query(`select ${projection} from ${table} where ${names.map((name, i) => `${name}=$${i + 1}`).join(' and ')}${ordered}${limited}`, [...fields.values()]);
             return { data: rows[0] ?? null, error: required && !rows[0] ? Error('Missing fixture row') : null };
           }
-          return { select(value) { assert.ok(['*', 'id', 'token', 'token,status,reset_at'].includes(value)); projection = value; return this; }, eq(name, value) { assert.ok(['id', 'salon_id', 'key_id', 'draft_id', 'token'].includes(name)); fields.set(name, value); return this; }, async single() {
+          return { select(value) { assert.ok(['*', 'id', 'token', 'token,status,reset_at', ...(benefits ? ['id,customer_id'] : [])].includes(value)); projection = value; return this; }, eq(name, value) { assert.ok(['id', 'salon_id', 'key_id', 'draft_id', 'token', ...(benefits ? ['draft_token'] : [])].includes(name)); fields.set(name, value); return this; }, order(name, options) { assert.equal(name, 'created_at'); ordered = ' order by created_at' + (options?.ascending === false ? ' desc' : ' asc'); return this; }, limit(value) { assert.equal(value, 1); limited = ' limit 1'; return this; }, async single() {
             return read(true);
           }, async maybeSingle() { return read(false);
           } };
@@ -130,18 +173,25 @@ export async function workstationBrowserServer(f, { actualUI = false, customerJo
       const { rows } = await f.db.query('select d.id,d.salon_id,d.token,d.status,d.reset_at,w.latest_envelope from pos_live_drafts d left join portable_workstations w on w.draft_id=d.id where d.token=$1', [token]);
       const row = rows[0];
       if (!row) return { ok: false, data: null };
-      return { ok: true, data: { ...row, customer: null, staff_lines: [], total: 0, version: 0 } };
+      const customer = benefits ? (await f.db.query('select customer from pos_live_drafts where token=$1', [token])).rows[0]?.customer ?? null : null;
+      return { ok: true, data: { ...row, customer, staff_lines: [], total: 0, version: 0 } };
     },
   };
   globalThis.__portableWorkstationFixture = fixture;
-  const serverBundle = await build({ entryPoints: ['app/api/pos/workstation/route.ts'], bundle: true, write: false, format: 'cjs', platform: 'node', plugins: [baselinePlugin, { name: 'isolated-api-boundaries', setup(builder) {
-    builder.onResolve({ filter: /^(server-only|next\/headers|next\/server|@supabase\/supabase-js|@\/lib\/supabase\/server|@\/lib\/pos-settings|@\/app\/pos\/actions|@\/lib\/portable-workstation-customer-actions|@\/app\/service-relay\/actions|@\/lib\/gift-display-appearance)$/ }, args => customerJourney && args.path === '@/lib/portable-workstation-customer-actions' ? undefined : ({ path: args.path, namespace: 'workstation-server-fixture' }));
+  const serverBundle = await build({ ...(benefitsJourney ? { stdin: { resolveDir: process.cwd(), loader: 'ts', contents: `export {GET,POST} from '@/app/api/pos/workstation/route'; export {POST as rewardsPOST} from '@/app/api/rewards/route';` } } : { entryPoints: ['app/api/pos/workstation/route.ts'] }), bundle: true, write: false, format: 'cjs', platform: 'node', plugins: [baselinePlugin, { name: 'isolated-api-boundaries', setup(builder) {
+    builder.onResolve({ filter: /^(server-only|next\/headers|next\/server|@supabase\/supabase-js|@\/lib\/supabase\/server|@\/lib\/market-payments|@\/lib\/pos-settings|@\/app\/pos\/actions|@\/lib\/portable-workstation-customer-actions|@\/app\/service-relay\/actions|@\/lib\/gift-display-appearance|@\/lib\/pos-staff-realtime-server|@\/lib\/current-context|@\/lib\/market-plugins|@\/lib\/platform-admin\/auth|@\/lib\/platform-admin\/permissions)$/ }, args => customerJourney && args.path === '@/lib/portable-workstation-customer-actions' ? undefined : ({ path: args.path, namespace: 'workstation-server-fixture' }));
     builder.onLoad({ filter: /.*/, namespace: 'workstation-server-fixture' }, args => ({ contents: customerJourney && args.path === '@/app/pos/actions' ? selectedCheckinActions() : {
       'server-only': '',
       'next/headers': 'export const cookies=async()=>globalThis.__portableWorkstationFixture.cookies();',
-      'next/server': 'export const NextResponse={json:(body,init)=>Response.json(body,init)};',
+      'next/server': 'export const NextResponse={json:(body,init)=>Response.json(body,init)};export const after=()=>{};',
       '@supabase/supabase-js': 'export const createClient=()=>globalThis.__portableWorkstationFixture.client();',
-      '@/lib/supabase/server': 'export const createSupabaseServerClient=()=>globalThis.__portableWorkstationFixture.client();',
+      '@/lib/supabase/server': 'export const createSupabaseServerClient=()=>globalThis.__portableWorkstationFixture.client();export const createAuthenticatedSupabaseServerClient=async()=>null;',
+      '@/lib/current-context': 'export const getCurrentBusinessContext=async()=>({currentSalon:null});',
+      '@/lib/market-plugins': 'export const marketPluginContext=async()=>{throw Error("Owner branch unavailable in staff acceptance")};',
+      '@/lib/platform-admin/auth': 'export const requirePlatformAdmin=async()=>{throw Error("Admin unavailable in staff acceptance")};',
+      '@/lib/platform-admin/permissions': 'export const PLATFORM_ADMIN_PERMISSIONS={advertisingManage:"unavailable"};',
+      '@/lib/pos-staff-realtime-server': 'export const broadcastPosStaffChange=async()=>{};',
+      '@/lib/market-payments': 'export const marketServiceClient=()=>globalThis.__portableWorkstationFixture.catalogClient();',
       '@/lib/pos-settings': 'export const getPublicPosDisplaySettingsByToken=async()=>({appDownloadUrl:"",customerBackgroundImageUrl:null,customerLeftAdImageUrl:null,customerLeftAdText:"",customerPromoBody:"",customerPromoTitle:"Welcome",customerRightAdImageUrl:null,customerRightAdText:"",customerShowBarcode:false,customerShowCustomerName:true,customerShowReceiptStatus:true,customerShowSalonName:true,customerShowServiceName:true,customerShowStaffName:true,salonLogoUrl:null,salonName:"Isolated fixture salon",tipSuggestions:[10,15,20]});',
       '@/app/pos/actions': 'export const getPosLiveDraft=(token)=>globalThis.__portableWorkstationFixture.snapshot(token);export const getCustomerDisplayServiceCatalog=async()=>[];export const submitCustomerDisplayPhone=async()=>{throw Error("Unapproved legacy phone action")};export const saveCustomerDisplayRequestedServices=async()=>{throw Error("Unapproved service action")};export const confirmCustomerDisplayLiveDraftTip=async()=>{throw Error("Unapproved legacy tip action")};export const getCustomerDisplayLiveDraftTipOptions=async()=>[];export const touchCustomerDisplayLiveDraftActivity=async()=>({ok:true});export const resetCustomerDisplayCompletedDraft=async()=>{throw Error("Unapproved legacy reset")};',
       '@/lib/portable-workstation-customer-actions': 'export const runPairedCustomerExtension=async()=>{throw Error("Unapproved customer extension")};',
@@ -151,7 +201,7 @@ export async function workstationBrowserServer(f, { actualUI = false, customerJo
   } }] });
   const api = { exports: {} };
   new Function('module', 'exports', 'require', serverBundle.outputFiles[0].text)(api, api.exports, require);
-  const browserBundle = await build({ ...(actualUI ? { entryPoints: ['tests/helpers/portable-workstation-ui-entry.tsx'], outdir: 'fixture-ui', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"', 'process.env': '{}' } } : { stdin: { resolveDir: process.cwd(), loader: 'ts', contents: browserEntry } }), bundle: true, write: false, format: 'iife', platform: 'browser', plugins: [baselinePlugin, { name: 'loopback-realtime-adapter', setup(builder) {
+  const browserBundle = await build({ ...(actualUI ? { entryPoints: ['tests/helpers/portable-workstation-ui-entry.tsx'], outdir: 'fixture-ui', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"', 'process.env': '{}' } } : { stdin: { resolveDir: process.cwd(), loader: 'ts', contents: (modern ? 'window.__fixtureModern=true;\n' : '') + browserEntry } }), bundle: true, write: false, format: 'iife', platform: 'browser', loader: { '.svg': 'dataurl' }, plugins: [baselinePlugin, { name: 'loopback-realtime-adapter', setup(builder) {
     builder.onResolve({ filter: /^(?:@\/lib\/supabase\/browser|@\/lib\/app-local-host)$/ }, args => ({ path: args.path, namespace: 'workstation-browser-fixture' }));
     builder.onLoad({ filter: /.*/, namespace: 'workstation-browser-fixture' }, args => ({ contents: args.path.endsWith('app-local-host') ? 'export const getAppLocalHost=()=>({isNative:false});export const appLocalRequestId=()=>crypto.randomUUID();' : browserRealtime }));
   } }, ...(actualUI ? [{ name: 'actual-ui-unrelated-server-boundaries', setup(builder) {
@@ -173,8 +223,9 @@ export async function workstationBrowserServer(f, { actualUI = false, customerJo
   let draftVersion = 0, draftPayload = null;
   const draftReplies = new Map();
   const draftSnapshot = async () => {
-    const { rows } = await f.db.query('select token from pos_live_drafts where id=$1', [fixtureId(30)]);
-    return { ...(await fixture.snapshot(rows[0].token)).data, version: draftVersion, customer_version: 0, receipt_version: draftVersion, last_customer_action_id: null, last_tip_action_id: null, server_now: new Date().toISOString(), updated_at: new Date().toISOString(), staff_lines: draftPayload?.staffLines ?? [], customer: draftPayload?.customer ?? null, selected_staff_id: draftPayload?.selectedStaffId ?? null, subtotal: draftPayload?.subtotal ?? 0, total_before_tip: draftPayload?.totalBeforeTip ?? 0, tax: draftPayload?.tax ?? 0, discount: draftPayload?.discount ?? 0, tip: draftPayload?.tip ?? 0, total: draftPayload?.total ?? 0, completed_at: null, reset_at: null };
+    const { rows } = await f.db.query('select token from pos_live_drafts where id=$1', [activeDraftId]);
+    const snapshot = (await fixture.snapshot(rows[0].token)).data;
+    return { ...snapshot, version: draftVersion, customer_version: 0, receipt_version: draftVersion, last_customer_action_id: null, last_tip_action_id: null, server_now: new Date().toISOString(), updated_at: new Date().toISOString(), staff_lines: draftPayload?.staffLines ?? [], customer: draftPayload?.customer ?? snapshot.customer ?? null, selected_staff_id: draftPayload?.selectedStaffId ?? null, subtotal: draftPayload?.subtotal ?? 0, total_before_tip: draftPayload?.totalBeforeTip ?? 0, tax: draftPayload?.tax ?? 0, discount: draftPayload?.discount ?? 0, tip: draftPayload?.tip ?? 0, total: draftPayload?.total ?? 0, completed_at: null, reset_at: null };
   };
   const envKeys = ['SUPABASE_SERVICE_ROLE_KEY', 'PORTABLE_WORKSTATION_SIGNING_KEY', 'NEXT_PUBLIC_SUPABASE_URL'];
   const priorEnv = Object.fromEntries(envKeys.map(name => [name, process.env[name]]));
@@ -187,7 +238,7 @@ export async function workstationBrowserServer(f, { actualUI = false, customerJo
       if (url.pathname === '/api/pos/portable/draft') {
         let raw = ''; for await (const chunk of request) raw += chunk;
         const operation = JSON.parse(raw); trace.push({ type: 'legacy-draft-adapter', id: operation.id });
-        if (!draftReplies.has(operation.id)) { draftPayload = operation.payload; draftVersion = operation.expectedVersion + 1; draftReplies.set(operation.id, { kind: 'ok', version: draftVersion }); }
+        if (!draftReplies.has(operation.id)) { draftPayload = operation.payload; draftVersion = operation.expectedVersion + 1; if (benefits) await f.db.query('update pos_live_drafts set customer=$1::jsonb where id=$2', [JSON.stringify(draftPayload.customer ?? null), activeDraftId]); draftReplies.set(operation.id, { kind: 'ok', version: draftVersion }); }
         response.setHeader('Content-Type', 'application/json'); response.end(JSON.stringify(draftReplies.get(operation.id))); return;
       }
       if (url.pathname.startsWith('/api/pos/portable/')) { response.setHeader('Content-Type', 'application/json'); response.end(JSON.stringify({ today: new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date()), staff: [], waitingVisits: [], settings: null })); return; }
@@ -200,7 +251,7 @@ export async function workstationBrowserServer(f, { actualUI = false, customerJo
         request.on('close', () => { streams.get(topic)?.delete(response); allStreams.delete(response); });
         return;
       }
-      if (url.pathname === '/api/pos/workstation') {
+      if (url.pathname === '/api/pos/workstation' || benefitsJourney && url.pathname === '/api/rewards') {
         let raw = ''; for await (const chunk of request) raw += chunk;
         let action; try { action = raw ? JSON.parse(raw).action : 'GET'; } catch { action = 'invalid-json'; }
         trace.push({ type: 'request', action, at: performance.now() });
@@ -208,8 +259,8 @@ export async function workstationBrowserServer(f, { actualUI = false, customerJo
         const writes = [];
         const cookies = { get(name) { return values.has(name) ? { name, value: values.get(name) } : undefined; }, getAll() { return [...values].map(([name, value]) => ({ name, value })); }, set(name, value, options) { values.set(name, value); writes.push(`${name}=${encodeURIComponent(value)}; Path=/; SameSite=Lax${options?.httpOnly ? '; HttpOnly' : ''}; Max-Age=${options?.maxAge ?? 31536000}`); }, delete(name) { values.delete(name); writes.push(`${name}=; Path=/; SameSite=Lax; Max-Age=0`); } };
         const headers = new Headers(); for (const [name, value] of Object.entries(request.headers)) if (value !== undefined) headers.set(name, Array.isArray(value) ? value.join(',') : value);
-        const webRequest = new Request(origin + request.url, { method: request.method, headers, ...(raw ? { body: raw } : {}) });
-        const result = await scope.run({ cookies }, () => api.exports[request.method](webRequest));
+        const webRequest = Object.assign(new Request(origin + request.url, { method: request.method, headers, ...(raw ? { body: raw } : {}) }), { nextUrl: new URL(origin + request.url) });
+        const result = await scope.run({ cookies }, () => (url.pathname === '/api/rewards' ? api.exports.rewardsPOST : api.exports[request.method])(webRequest));
         response.statusCode = result.status; result.headers.forEach((value, name) => response.setHeader(name, value));
         if (writes.length) response.setHeader('Set-Cookie', writes);
         response.end(await result.text()); return;
@@ -226,12 +277,18 @@ export async function workstationBrowserServer(f, { actualUI = false, customerJo
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
   const origin = 'http://127.0.0.1:' + server.address().port;
   process.env.NEXT_PUBLIC_SUPABASE_URL = origin;
-  return { origin, trace, frames, streams, deliver, journey, async close() {
+  return { origin, trace, frames, streams, deliver, journey, benefits, staffSession, seedDraft(payload) { draftPayload = payload; }, async close() {
     for (const response of allStreams) response.end();
     await new Promise(resolve => server.close(resolve));
     for (const name of envKeys) if (priorEnv[name] === undefined) delete process.env[name]; else process.env[name] = priorEnv[name];
     delete globalThis.__portableWorkstationFixture;
-  }, staffCookies: (deviceId = fixtureId(100)) => [
+  }, staffCookies: (deviceId = modern ? staffSession.device : fixtureId(100), session = staffSession) => modern ? [
+    { name: 'kingpos-portable-pos-key-id', value: session.admission.key_id, url: origin },
+    { name: 'kingpos-portable-pos-session', value: session.admission.signature, url: origin },
+    { name: 'kingpos-workspace-device', value: deviceId, url: origin },
+    { name: 'reylumi-portable-device-secret', value: session.secret, url: origin },
+    { name: 'reylumi-portable-workstation', value: session.station.id + '.' + (session.writerSecret ?? session.secret), url: origin },
+  ] : [
     { name: 'kingpos-portable-pos-key-id', value: fixtureId(10), url: origin },
     { name: 'kingpos-portable-pos-session', value: 'fixture-portable-signature', url: origin },
     { name: 'kingpos-workspace-device', value: deviceId, url: origin },
@@ -254,7 +311,7 @@ const write=(id,value)=>document.getElementById(id).textContent=JSON.stringify(v
 function stored(){const value=localStorage.getItem('fixture-durable-cart');return value?JSON.parse(value):{cartId:'fixture-cart',revision:'initial',payload:{token:'fixture-private-draft',customer:null,selectedStaffId:null,staffLines:[{staffId:'fixture-staff',staffName:'Fixture staff',serviceName:'Manicure',amount:30}],subtotal:30,totalBeforeTip:30,tax:0,discount:0,tip:0,total:30}}}
 function commit(value){latest=value;localStorage.setItem('fixture-durable-cart',JSON.stringify(value));write('staff',value);staff?.publish(value)}
 window.fixture={events,request:workstationRequest,changed:workstationChanged,preview:()=>received,rejectPersistence:false,
- async startStaff(){await workstationRequest({action:'heartbeat',dirty:true,pending:false,cartId:'fixture-cart',revision:'initial'});staff?.close();staff=connectPairedStaffReceipt({tip(request){events.push({kind:'tip',at:performance.now(),request});if(window.fixture.rejectPersistence||!latest||request.cartId!==latest.cartId||request.revision!==latest.revision)return false;commit({...latest,revision:'tip-'+(++version),payload:{...latest.payload,tip:request.amount,total:latest.payload.totalBeforeTip+request.amount}});return true},customer(request){if(!latest||request.revision!==latest.revision)return false;commit({...latest,revision:'customer-'+(++version),payload:{...latest.payload,customer:request.customer}});return true},dismissCompleted(){}});commit(stored())},
+ async startStaff(){const expectedStaff=window.__fixtureModern?(await workstationRequest(undefined,'staff')).idSession:undefined;window.fixture.staffSnapshot=expectedStaff;await workstationRequest({action:'heartbeat',...(expectedStaff?{expectedStaff}:{}),dirty:true,pending:false,cartId:'fixture-cart',revision:'initial'});staff?.close();staff=connectPairedStaffReceipt({tip(request){events.push({kind:'tip',at:performance.now(),request});if(window.fixture.rejectPersistence||!latest||request.cartId!==latest.cartId||request.revision!==latest.revision)return false;commit({...latest,revision:'tip-'+(++version),payload:{...latest.payload,tip:request.amount,total:latest.payload.totalBeforeTip+request.amount}});return true},customer(request){if(!latest||request.revision!==latest.revision)return false;commit({...latest,revision:'customer-'+(++version),payload:{...latest.payload,customer:request.customer}});return true},dismissCompleted(){}},expectedStaff);commit(stored())},
  startCustomer(id){unsubscribe?.();display=createPairedDisplayTransport(id);unsubscribe=display.subscribe(value=>{received=value;events.push({kind:'preview',at:performance.now(),value});write('customer',value)},status=>write('status',status))},
  publish(amount){const value=latest??stored();const next={...value,revision:'amount-'+(++version)+'-'+crypto.randomUUID(),payload:{...value.payload,staffLines:[{staffId:'fixture-staff',staffName:'Fixture staff',serviceName:'Manicure',amount}],subtotal:amount,totalBeforeTip:amount,total:amount+value.payload.tip}};commit(next);return next},
  empty(){const value=latest??stored();commit({...value,cartId:'empty-'+crypto.randomUUID(),revision:'empty-'+(++version),payload:{...value.payload,staffLines:[],subtotal:0,totalBeforeTip:0,total:0,tip:0,tax:0,discount:0}})},

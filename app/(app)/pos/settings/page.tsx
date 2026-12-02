@@ -1,5 +1,5 @@
+import { PortablePairSettings } from "@/app/pos/settings/portable-pair-settings";
 import { withExperiencePage } from "@/components/experience-page";
-import { OwnerDeviceConnections } from "@/app/pos/settings/owner-device-connections";
 import { getWorkspaceTranslation } from "@/lib/workspace-language-server";
 import { WorkspaceText, WorkspaceElement } from "@/components/workspace-language";
 import { OwnerPosTabs } from "@/app/pos/owner-pos-tabs";
@@ -10,27 +10,12 @@ import { createAuthenticatedSupabaseServerClient } from "@/lib/supabase/server";
 import { DesktopDownloadPanel } from "@/app/pos/settings/desktop-download-panel";
 import { DeviceInputSettings, CustomerDisplayPreferencesEditor } from "@/app/pos/portable/device-input-settings";
 /* eslint-disable @next/next/no-img-element */
-import { CustomerDisplayInstallPanel } from "@/app/pos/settings/customer-display-install-panel";
-import {
-  createPortablePosAccessAction,
-  updatePortablePosAccessCapabilitiesAction,
-  updatePortablePosAccessStatusAction,
-} from "@/app/pos/settings/actions";
 import { SettingsSaveBroadcast } from "@/app/pos/settings/settings-save-broadcast";
-import { SettingsSubmitButton } from "@/app/pos/settings/settings-submit-button";
 import { hasPermission } from "@/lib/permissions";
-import {
-  getCurrentSalonPortablePosAccessState,
-  type PortablePosAccessKey,
-} from "@/lib/pos-portable-access";
 import {
   DEFAULT_CUSTOMER_DISPLAY_PROMO_SLIDE_URL,
   DEFAULT_CUSTOMER_DISPLAY_RECEIPT_BACKGROUND_URL,
 } from "@/lib/pos-display-default-assets";
-import {
-  PORTABLE_POS_CAPABILITY_OPTIONS,
-  type PortablePosCapability,
-} from "@/lib/pos-portable-capabilities";
 import { getCurrentSalonPosSettings, type PosSettingsView } from "@/lib/pos-settings";
 import { POS_TICKET_PERMISSIONS } from "@/lib/pos-tickets";
 import { requireSalonManagePageContext } from "@/lib/route-context-guards";
@@ -124,58 +109,6 @@ function Checkbox({
   );
 }
 
-function CapabilityCheckbox({
-  defaultChecked,
-  option,
-}: {
-  defaultChecked: boolean;
-  option: (typeof PORTABLE_POS_CAPABILITY_OPTIONS)[number];
-}) {
-  return (
-    <label className="settings-toggle">
-      <input
-        className="mt-1 h-4 w-4 rounded border-zinc-300"
-        defaultChecked={defaultChecked}
-        name="capabilities"
-        type="checkbox"
-        value={option.value}
-      />
-      <span>
-        <span className="block font-semibold text-zinc-950">
-          <WorkspaceText text={option.label} />
-        </span>
-        <span className="settings-capability-help">
-          {option.description}
-        </span>
-      </span>
-    </label>
-  );
-}
-
-function CapabilityGrid({
-  capabilities,
-}: {
-  capabilities?: PortablePosCapability[];
-}) {
-  const selected = new Set(capabilities);
-
-  return (
-    <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-      {PORTABLE_POS_CAPABILITY_OPTIONS.map((option) => (
-        <CapabilityCheckbox
-          defaultChecked={
-            capabilities
-              ? selected.has(option.value)
-              : option.defaultEnabled
-          }
-          key={option.value}
-          option={option}
-        />
-      ))}
-    </div>
-  );
-}
-
 function ImageUploadField({
   currentPath,
   currentUrl,
@@ -230,168 +163,7 @@ function ImageUploadField({
   );
 }
 
-function formatAccessDate(value: string | null) {
-  if (!value) {
-    return "Never";
-  }
-
-  return new Intl.DateTimeFormat("en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
-}
-
 function OwnerPosMenu() { return <OwnerPosTabs active="settings"/>; }
-
-function PortableAccessSection({
-  accessKeys,
-  canManageSettings,
-  saved,
-  schemaReady,
-  setupMessage,
-}: {
-  accessKeys: PortablePosAccessKey[];
-  canManageSettings: boolean;
-  saved?: string;
-  schemaReady: boolean;
-  setupMessage: string | null;
-}) {
-  const canCreateAccess = canManageSettings && schemaReady;
-
-  return (
-    <section className="settings-section-body" id="portable-access">
-      <div>
-        <h2 className="text-lg font-semibold text-zinc-950">
-          <WorkspaceText text="POS IDs & devices" />
-        </h2>
-        <p className="mt-1 text-sm leading-6 text-zinc-600">
-          <WorkspaceText text="Each POS ID registers one browser or app. Create another ID for another POS device. Owner access is separate." />
-        </p>
-      </div>
-
-      <form
-        action={createPortablePosAccessAction}
-        className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end"
-      >
-        {setupMessage ? (
-          <p className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 sm:col-span-4">
-            <WorkspaceText text={setupMessage} />
-          </p>
-        ) : null}
-        <Field autoComplete="off" label="POS ID" name="access_id" required />
-        <Field
-          autoComplete="new-password"
-          label="Passcode"
-          name="passcode"
-          required
-          type="password"
-        />
-        <Field autoComplete="off" label="Device / position" name="label" required />
-        <SettingsSubmitButton
-          className="min-h-11 rounded-md bg-zinc-950 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-zinc-300"
-          disabled={!canCreateAccess}
-          saved={saved === "portable-create"}
-        >
-          <WorkspaceText text="Create" />
-        </SettingsSubmitButton>
-        <details className="settings-permissions sm:col-span-4"><summary><WorkspaceText text="Allowed actions" /></summary><CapabilityGrid /></details>
-      </form>
-
-      <div className="mt-4 grid gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-sm font-semibold text-zinc-950">
-              <WorkspaceText text="Your POS IDs" />
-            </p>
-            <p className="mt-1 text-sm leading-6 text-zinc-600">
-              <WorkspaceText text="Registration stays after closing the app. Release a registration to move this ID; disable the ID to stop access." />
-            </p>
-          </div>
-
-        </div>
-
-        {accessKeys.length === 0 ? (
-          <p className="rounded-md border border-dashed border-zinc-300 bg-zinc-50 px-4 py-5 text-sm text-zinc-600">
-            <WorkspaceText text="No POS IDs yet." />
-          </p>
-        ) : (
-          <div className="grid gap-2">
-            {accessKeys.map((key) => {
-              return (
-                <article
-                  className="grid gap-3 rounded-md border border-zinc-200 p-3 lg:grid-cols-[minmax(0,1fr)_minmax(220px,auto)_auto] lg:items-center"
-                  key={key.id}
-                >
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="truncate text-sm font-semibold text-zinc-950">
-                        {key.access_id}
-                      </p>
-                      <span
-                        className={[
-                          "rounded-md border px-2 py-0.5 text-xs font-semibold",
-                          key.is_active
-                            ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                            : "border-zinc-200 bg-zinc-50 text-zinc-600",
-                        ].join(" ")}
-                      >
-                        {key.is_active ? <WorkspaceText text="ID enabled" /> : <WorkspaceText text="ID disabled" />}
-                      </span>
-                    </div>
-                    <p className="mt-1 truncate text-sm text-zinc-600">
-                      <WorkspaceText text={key.label || "Unnamed device"} />
-                    </p>
-                  </div>
-                  <div className="grid gap-1 text-xs text-zinc-500">
-                    <span><WorkspaceText text="Last sign-in:" /> <WorkspaceText text={formatAccessDate(key.last_login_at)} /></span>
-                    <span><WorkspaceText text="Last sign-out:" /> <WorkspaceText text={formatAccessDate(key.last_logout_at)} /></span>
-                  </div>
-                  <form action={updatePortablePosAccessStatusAction}>
-                    <input name="key_id" type="hidden" value={key.id} />
-                    <input
-                      name="next_active"
-                      type="hidden"
-                      value={key.is_active ? "false" : "true"}
-                    />
-                    <SettingsSubmitButton
-                      className="rounded-md border border-zinc-300 px-3 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
-                      disabled={!canCreateAccess}
-                      saved={saved === `portable-status-${key.id}`}
-                    >
-                      <WorkspaceText text={key.is_active ? "Disable" : "Enable"} />
-                    </SettingsSubmitButton>
-                  </form>
-                  <OwnerDeviceConnections keyId={key.id} />
-                  <details className="settings-permissions lg:col-span-3"><summary><WorkspaceText text="Edit permissions" /></summary>
-                  <form
-                    action={updatePortablePosAccessCapabilitiesAction}
-                    className="grid gap-3 pt-3"
-                  >
-                    <input name="key_id" type="hidden" value={key.id} />
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-sm font-semibold text-zinc-950">
-                        <WorkspaceText text="Permissions" />
-                      </p>
-                      <SettingsSubmitButton
-                        className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
-                        disabled={!canCreateAccess}
-                        saved={saved === `portable-capabilities-${key.id}`}
-                      >
-                        <WorkspaceText text="Save permissions" />
-                      </SettingsSubmitButton>
-                    </div>
-                    <CapabilityGrid capabilities={key.capabilities} />
-                  </form>
-                  </details>
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </div>
-    </section>
-  );
-}
 
 function CustomerDisplaySettingsSection({
   settings, snapshot,
@@ -523,10 +295,7 @@ async function PosSettingsPage({
     );
   }
 
-  const [portableAccessState, settings] = await Promise.all([
-    getCurrentSalonPortablePosAccessState(context),
-    getCurrentSalonPosSettings(context),
-  ]);
+  const settings = await getCurrentSalonPosSettings(context);
 
   const supabase=await createAuthenticatedSupabaseServerClient();
   const {data:raw}=await supabase!.from('pos_settings').select('*').eq('salon_id',context.currentSalon!.id).maybeSingle();
@@ -548,7 +317,7 @@ async function PosSettingsPage({
 
 <div className="settings-sections">
         <details open><summary><WorkspaceText text="Windows app &amp; devices" /></summary><DesktopDownloadPanel/><DeviceInputSettings/></details>
-        <details id="access"><summary><WorkspaceText text="POS login &amp; permissions" /></summary><PortableAccessSection accessKeys={portableAccessState.keys} canManageSettings={canManageSettings} saved={saved} schemaReady={portableAccessState.schemaReady} setupMessage={portableAccessState.setupMessage}/></details>
+        <details id="access"><summary><WorkspaceText text="Device pairs" /></summary><div className="mt-3"><PortablePairSettings salonId={context.currentSalon!.id} canManage={canManageSettings}/></div></details>
         <details><summary><WorkspaceText text="Staff &amp; turns" /></summary><SettingsGroupForm group="staff" snapshot={snapshot}>
           <Checkbox defaultChecked={settings.staffCheckInEnabled} label={__vt("Require staff check-in")} name="staff_check_in_enabled"/>
           <Field defaultValue={settings.largeTurnThreshold} label={__vt("Large turn amount")} min={1} step="0.01" type="number" name="large_turn_threshold"/>
@@ -564,8 +333,8 @@ async function PosSettingsPage({
           <div className="grid gap-3 sm:grid-cols-2"><Field name="idleMinutes" label={__vt("Idle reminder (minutes)")} defaultValue={preferences.idleMinutes} min={1} type="number"/><Field name="idleWarningSeconds" label={__vt("Response time (seconds)")} defaultValue={preferences.idleWarningSeconds} min={15} type="number"/></div>
           <p className="text-sm text-zinc-500"><WorkspaceText text="Unfinished entries clear after the countdown. Saved and submitted tickets stay." /></p>
         </SettingsGroupForm></details>
-        <details><summary><WorkspaceText text="Customer Display" /></summary><CustomerDisplayPreferencesEditor/><CustomerDisplayInstallPanel activeAccessKeyCount={portableAccessState.keys.filter(key=>key.is_active).length} displayPath="/pos/customer-display" schemaReady={portableAccessState.schemaReady} setupPath="/pos/customer-display/setup"/><CustomerDisplaySettingsSection settings={settings} snapshot={snapshot}/></details>
-        <details><summary><WorkspaceText text="Data &amp; sync" /></summary><div className="mt-3 space-y-3 text-sm leading-6 text-zinc-600"><p><WorkspaceText text="Tickets save on the device and upload when connected. Check the sync icon for progress." /></p><p><WorkspaceText text="Reports update after each device reconnects." /></p><p><WorkspaceText text="Closing the app keeps saved tickets. Do not clear app or browser data before upload finishes." /></p>{portableAccessState.keys.map(key=><div key={key.id} className="flex justify-between gap-4 border-t py-3"><strong><WorkspaceText text={key.label||key.access_id} /></strong><span><WorkspaceText text="Last contact:" /> <WorkspaceText text={formatAccessDate(key.last_used_at)} /></span></div>)}</div></details>
+        <details><summary><WorkspaceText text="Customer Display" /></summary><CustomerDisplayPreferencesEditor/><p className="my-3 text-sm text-zinc-600"><WorkspaceText text="Manage the POS and customer screen together in Device pairs above."/></p><CustomerDisplaySettingsSection settings={settings} snapshot={snapshot}/></details>
+        <details><summary><WorkspaceText text="Data &amp; sync" /></summary><div className="mt-3 space-y-3 text-sm leading-6 text-zinc-600"><p><WorkspaceText text="Tickets save on the device and upload when connected. Check the sync icon for progress." /></p><p><WorkspaceText text="Reports update after each device reconnects." /></p><p><WorkspaceText text="Closing the app keeps saved tickets. Do not clear app or browser data before upload finishes." /></p></div></details>
       </div>
     </main></div>
   );

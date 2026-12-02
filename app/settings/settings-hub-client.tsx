@@ -553,7 +553,7 @@ export function SettingsHubClient({
           window.dispatchEvent(new HashChangeEvent("hashchange")),
         );
       }}
-      className="settings-hub compact-settings"
+      className="settings-hub compact-settings settings-compact-v2"
       data-detail={detail}
       data-mobile-step={search ? "home" : location.step}
     >

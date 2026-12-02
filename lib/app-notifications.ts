@@ -68,11 +68,7 @@ export async function getCurrentAppNotification(notificationId: string) {
     return null;
   }
 
-  const { data, error } = await supabase
-    .from("app_notifications")
-    .select(APP_NOTIFICATION_SELECT)
-    .eq("id", id)
-    .maybeSingle<AppNotification>();
+  const { data, error } = await supabase.rpc("notification_open_target", { p_id: id });
 
   if (error) {
     console.error("Supabase load app notification failed", {
@@ -85,7 +81,7 @@ export async function getCurrentAppNotification(notificationId: string) {
     return null;
   }
 
-  return data ?? null;
+  return data as AppNotification | null;
 }
 
 export async function getCurrentAppNotifications(
@@ -185,11 +181,7 @@ export async function markAppNotificationRead(notificationId: string) {
     return false;
   }
 
-  const { error } = await supabase
-    .from("app_notifications")
-    .update({ read_at: new Date().toISOString() })
-    .eq("id", notificationId)
-    .is("read_at", null);
+  const { data, error } = await supabase.rpc("mark_visible_notifications", { p_ids: [notificationId] });
 
   if (error) {
     console.error("Supabase mark app notification read failed", {
@@ -202,7 +194,7 @@ export async function markAppNotificationRead(notificationId: string) {
     return false;
   }
 
-  return true;
+  return Array.isArray(data) && data.includes(notificationId);
 }
 
 export async function markAppNotificationsRead(

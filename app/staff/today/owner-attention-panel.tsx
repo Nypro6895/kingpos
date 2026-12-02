@@ -1,14 +1,13 @@
 "use client";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { WorkspaceText as T } from "@/components/workspace-language";
-import type { OwnerAttentionData, OwnerAttentionItem } from "@/types/owner-financial-attention";
+import type { OwnerAttentionData, OwnerAttentionItem, OwnerAttentionOperation, OwnerAttentionSelection } from "@/types/owner-financial-attention";
+import { attentionMoney, attentionPresentation, attentionTargetHref, attentionTime } from "@/lib/owner-attention-presentation";
 import s from "./owner-attention.module.css";
-import { attentionMoney, attentionPresentation, attentionTime } from "@/lib/owner-attention-presentation";
 
 export const attentionHref = (key: string) => `/staff/today/attention?item=${encodeURIComponent(key)}`;
-async function call(salonId: string, args: Record<string, unknown>, signal?: AbortSignal) {
+export async function callOwnerAttention(salonId: string, args: Record<string, unknown>, signal?: AbortSignal) {
   const transport = new AbortController(), abort = () => transport.abort();
   signal?.addEventListener("abort", abort, { once: true });
   if (signal?.aborted) abort();
@@ -16,9 +15,10 @@ async function call(salonId: string, args: Record<string, unknown>, signal?: Abo
   try {
     const read = args.op === "read";
     const query = new URLSearchParams({ salonId });
-    if (args.item !== undefined) query.set("item", String(args.item));
-    if (args.page !== undefined) query.set("page", String(args.page));
-    const response = await fetch(read ? `/api/owner-attention?${query}` : "/api/owner-attention", { method: read ? "GET" : "POST", ...(read ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ salonId, ...args }) }), cache: "no-store", signal: transport.signal });
+    for (const key of ["item", "page", "mode"]) if (args[key] !== undefined) query.set(key, String(args[key]));
+    const response = await fetch(read ? `/api/owner-attention?${query}` : "/api/owner-attention", {
+      method: read ? "GET" : "POST", ...(read ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ salonId, ...args }) }), cache: "no-store", signal: transport.signal,
+    });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error ?? "Unable to load financial checks");
     return data;
@@ -28,111 +28,120 @@ async function call(salonId: string, args: Record<string, unknown>, signal?: Abo
   } finally { clearTimeout(timer); signal?.removeEventListener("abort", abort); }
 }
 
-export function AttentionActions({ salonId, viewerId, item, onSaved, closing = false, compact = false, ignoreOnly = false }: { salonId: string; viewerId: string; item: OwnerAttentionItem; onSaved?: () => void; closing?: boolean; compact?: boolean; ignoreOnly?: boolean }) {
-  const router = useRouter();
-  const facts = item.facts;
-  const report = facts?.report as { entered?: boolean } | undefined;
-  const tickets = facts?.tickets as Array<{ facts?: { status?: string } }> | undefined;
-  const canConfirm = Boolean(facts?.collection || report?.entered) && !tickets?.some(ticket => ticket.facts?.status === "open");
-  const [busy, setBusy] = useState(false), [error, setError] = useState("");
-  async function save(op: string) {
-    setBusy(true); setError("");
-    try {
-      await call(salonId, { op, item: item.item_key, viewerId });
-      window.dispatchEvent(new CustomEvent("owner-attention-updated", { detail: { salonId, item: item.item_key } }));
-      onSaved?.();
-      router.refresh();
-    } catch (e) { setError(e instanceof Error ? e.message : "Unable to save"); }
-    finally { setBusy(false); }
-  }
-  return <><div className={`${s.actions} ${compact ? s.compactActions : ""}`}>
-    {!closing && !ignoreOnly && <Link href={attentionHref(item.item_key)}><span><T text="View details" /></span></Link>}
-    {closing && item.kind === "closing" && <button className={s.primary} disabled={busy || !canConfirm} onClick={() => void save("review_closing")}><T text="Confirm day reviewed" /></button>}
-    {!item.ignored && <button disabled={busy} onClick={() => void save("ignore")}><span><T text={busy ? "Saving…" : item.kind === "discount" || item.kind === "ticket_change" ? "Mark reviewed" : "Ignore"} /></span></button>}
-    {item.ignored && <span className={s.meta}><T text={item.kind === "discount" || item.kind === "ticket_change" ? "Reviewed · hidden from Attention" : "Ignored · hidden from Attention"} /></span>}
-  </div>{closing && item.kind === "closing" && !canConfirm && <p className={s.detail}><T text="Enter actual collections and finish open receipts in Reports before confirming." /></p>}{error && <p role="alert" className={s.error}>{error}</p>}</>;
-}
-
-export function ClosingNotification({ data, item, onSaved }: { data: Pick<OwnerAttentionData, "salonId" | "viewerId" | "today">; item: OwnerAttentionItem; onSaved?: () => void }) {
-  const [open, setOpen] = useState(false);
-  const breakdownId = useId();
-  const difference = item.difference ?? Number(item.facts?.serviceDifference);
-  const previous = new Date(`${data.today}T12:00:00Z`);
-  previous.setUTCDate(previous.getUTCDate() - 1);
-  const yesterday = previous.toISOString().slice(0, 10) === item.business_date;
-  return <article className={`${s.item} ${s.inlineClosing}`}>
-    <div className={s.inlineClosingHeading}>
-      <h3><button className={s.closingToggle} type="button" aria-expanded={open} aria-controls={breakdownId} onClick={() => setOpen(value => !value)}>
-        <span><T text={yesterday ? "Yesterday's closing" : "Closing"} />{!yesterday && <> {item.business_date}</>} · {Number.isFinite(difference) ? <><T text={difference < 0 ? "Short" : "Over"} /> <strong>{attentionMoney(Math.abs(difference))}</strong></> : item.label}</span>
-        <span aria-hidden="true" className={s.closingCaret}>{open ? "⌃" : "⌄"}</span>
-      </button></h3>
-      <AttentionActions salonId={data.salonId} viewerId={data.viewerId} item={item} onSaved={onSaved} ignoreOnly />
-    </div>
-    <div id={breakdownId} hidden={!open}>
-      <dl className={s.closingBreakdown}>
-        <div><dt><T text="Collected" /></dt><dd>{attentionMoney(item.collected ?? item.facts?.actualService)}</dd></div>
-        <div><dt><T text="Expected" /></dt><dd>{attentionMoney(item.expected ?? item.facts?.expectedService)}</dd></div>
-      </dl>
-      <div className={`${s.actions} ${s.inlineClosingActions}`}>
-        <Link href={`/reports?date=${item.business_date}#daily-closing`}><T text="Daily Report" /></Link>
-        <Link href={`/pos-tickets?date=${item.business_date}`}><T text="Tickets" /></Link>
-      </div>
-    </div>
+type RowSelection = { selected: boolean; disabled: boolean; selecting: boolean; toggle: () => void };
+export function AttentionNotification({ data, item, selection }: { data: OwnerAttentionData; item: OwnerAttentionItem; selection?: RowSelection; onSaved?: () => void }) {
+  const view = attentionPresentation(item);
+  const title = item.kind === "closing" ? `${item.label}` : view.compactTitle;
+  const body = item.kind === "closing" ? `Collected ${attentionMoney(item.collected ?? item.facts?.actualService)} · Expected ${attentionMoney(item.expected ?? item.facts?.expectedService)}` : view.primary;
+  const content = <><span className={s.selectionTitle}>{title}</span>{!view.compactAmount && <span className={s.selectionChange}>{body}</span>}
+    <span className={s.selectionMeta}>{attentionTime(item, data.timezone, data.today)}{view.ticket && <> · <T text="Edited by" /> {view.actor}</>}{view.reason && <> · {view.reason}</>}</span>
+    {data.mode === "history" && <span className={s.selectionMeta}><T text={item.restored_at ? "Restored" : "Ignored"} />{item.acknowledged_at && <> · {new Intl.DateTimeFormat("en-US", { dateStyle: "short", timeStyle: "short", timeZone: data.timezone }).format(new Date(item.acknowledged_at))}</>}</span>}
+  </>;
+  return <article className={s.selectionRow} data-owner-attention-item={item.item_key} data-selected={selection?.selected || undefined}>
+    {selection?.selecting ? <button type="button" className={s.selectionOpen} disabled={selection.disabled} onClick={selection.toggle}>{content}</button>
+      : <Link className={s.selectionOpen} href={attentionTargetHref(item)}>{content}</Link>}
+    {selection && <label className={s.selectionCheckbox}><input type="checkbox" aria-label={`Select ${title}`} checked={selection.selected} disabled={selection.disabled} onChange={selection.toggle} /></label>}
   </article>;
 }
 
-export function OwnerAttentionPanel({ salonId }: { salonId: string }) {
-  const [data, setData] = useState<OwnerAttentionData | null>(null), [error, setError] = useState("");
-  const controller = useRef<AbortController | null>(null);
-  const load = useCallback(async () => {
+export function OwnerAttentionPanel({ salonId, initialData, initialPage = 0, fullPage = false }: { salonId: string; initialData?: OwnerAttentionData; initialPage?: number; fullPage?: boolean }) {
+  const [data, setData] = useState<OwnerAttentionData | null>(initialData ?? null), [error, setError] = useState("");
+  const [page, setPage] = useState(initialPage), [history, setHistory] = useState(false);
+  const [selecting, setSelecting] = useState(false), [snapshot, setSnapshot] = useState<OwnerAttentionSelection | null>(null);
+  const [selected, setSelected] = useState<Record<string, string>>({}), [all, setAll] = useState(false);
+  const [busy, setBusy] = useState(false), [operation, setOperation] = useState<string | null>(null), [message, setMessage] = useState("");
+  const [pending, setPending] = useState<OwnerAttentionData | null>(null);
+  const controller = useRef<AbortController | null>(null), mutation = useRef<{ signature: string; id: string } | null>(null);
+  const live = useRef(true), locked = useRef(false), dataRef = useRef(data), selectingRef = useRef(selecting);
+  dataRef.current = data; selectingRef.current = selecting;
+  const load = useCallback(async (replace = false, nextPage = page, nextHistory = history) => {
     controller.current?.abort(); const current = new AbortController(); controller.current = current;
     try {
-      const next = await call(salonId, { op: "read" }, current.signal) as OwnerAttentionData;
-      if (!current.signal.aborted) { setData(next); setError(""); }
-    } catch (e) { if (!current.signal.aborted) setError(e instanceof Error ? e.message : "Checks unavailable"); }
-  }, [salonId]);
+      const next = await callOwnerAttention(salonId, { op: "read", page: nextPage, mode: nextHistory ? "history" : "active" }, current.signal) as OwnerAttentionData;
+      if (!live.current || current.signal.aborted) return;
+      const old = dataRef.current;
+      if (!replace && old && !nextHistory && (selectingRef.current || next.items.some(item => !old.items.some(previous => previous.item_key === item.item_key && previous.revision === item.revision)))) setPending(next);
+      else { setData(next); setPending(null); }
+      setError("");
+    } catch (e) { if (live.current && !current.signal.aborted) setError(e instanceof Error ? e.message : "Checks unavailable"); }
+  }, [salonId, page, history]);
   useEffect(() => {
-    const initial = window.setTimeout(() => void load(), 0);
+    live.current = true;
+    const initial = setTimeout(() => void load(true), 0);
     const refresh = () => { if (document.visibilityState === "visible") void load(); };
-    const update = (event: Event) => {
-      const detail = (event as CustomEvent).detail;
-      if (detail?.salonId === salonId) {
-        setData(previous => previous ? { ...previous, total: Math.max(0, previous.total - Number(previous.items.some(item => item.item_key === detail.item))), items: previous.items.filter(item => item.item_key !== detail.item) } : previous);
-        void load();
-      }
-    };
-    const timer = window.setInterval(refresh, 30000);
-    document.addEventListener("visibilitychange", refresh);
-    window.addEventListener("owner-attention-updated", update);
-    window.addEventListener("shop-money-updated", refresh);
-    return () => { clearTimeout(initial); controller.current?.abort(); clearInterval(timer); document.removeEventListener("visibilitychange", refresh); window.removeEventListener("owner-attention-updated", update); window.removeEventListener("shop-money-updated", refresh); };
+    const reset = () => { live.current = false; controller.current?.abort(); setData(null); setSnapshot(null); setSelected({}); setAll(false); setSelecting(false); setPending(null); setOperation(null); };
+    const update = (event: Event) => { if ((event as CustomEvent).detail?.salonId === salonId) void load(); };
+    const timer = setInterval(refresh, 30000);
+    document.addEventListener("visibilitychange", refresh); window.addEventListener("owner-attention-updated", update); window.addEventListener("shop-money-updated", refresh); window.addEventListener("reylumi:experience-reset", reset);
+    return () => { live.current = false; clearTimeout(initial); controller.current?.abort(); clearInterval(timer); document.removeEventListener("visibilitychange", refresh); window.removeEventListener("owner-attention-updated", update); window.removeEventListener("shop-money-updated", refresh); window.removeEventListener("reylumi:experience-reset", reset); };
   }, [load, salonId]);
-  return <section className={s.panel} aria-busy={!data && !error}>
-    <div className={s.heading}><h2><T text="Needs Attention" /></h2><span className={s.badge}><T text={error ? "Check unavailable" : data ? `${data.total} to review` : "Checking…"} /></span></div>
-    {error && <div role="status"><p className={s.error}>{error}</p><button onClick={() => void load()}><T text="Try again" /></button></div>}
-    {data && data.salonId === salonId && data.items.slice(0, 5).map(item => <AttentionNotification key={item.item_key} data={data} item={item} />)}
-    {data && !error && data.total === 0 && <p className={s.detail}><T text="No financial items awaiting review." /></p>}
-    {data && data.total > 5 && <div className={s.actions}><Link href="/staff/today/attention"><T text={`View all ${data.total} items`} /></Link></div>}
+  const cancel = () => { setSelecting(false); setSnapshot(null); setSelected({}); setAll(false); mutation.current = null; };
+  async function begin(item?: OwnerAttentionItem) {
+    if (locked.current || history) return;
+    if (selecting && snapshot) { toggle(item); return; }
+    locked.current = true; setBusy(true); setError(""); setSelecting(true);
+    setSelected(item?.revision ? { [item.item_key]: item.revision } : {});
+    try {
+      const result = await callOwnerAttention(salonId, { op: "selection", requestId: crypto.randomUUID(), viewerId: data?.viewerId }) as OwnerAttentionSelection;
+      if (!live.current) return;
+      setSnapshot(result); setAll(false); setSelected(item?.revision ? { [item.item_key]: item.revision } : {});
+    } catch (e) { if (live.current) { setError(e instanceof Error ? e.message : "Unable to select"); setSelecting(false); setSelected({}); } }
+    finally { locked.current = false; if (live.current) setBusy(false); }
+  }
+  function toggle(item?: OwnerAttentionItem) {
+    if (!item?.revision || locked.current) return;
+    mutation.current = null;
+    setSelected(previous => { const next = { ...previous }; if (next[item.item_key]) delete next[item.item_key]; else next[item.item_key] = item.revision!; return next; });
+  }
+  const selectedCount = all ? Math.max(0, (snapshot?.count ?? 0) - Object.keys(selected).length) : Object.keys(selected).length;
+  async function ignore() {
+    if (!snapshot || !selectedCount || locked.current) return;
+    const items = Object.entries(selected).map(([key, revision]) => ({ key, revision }));
+    const signature = JSON.stringify({ snapshotId: snapshot.snapshotId, all, items });
+    if (mutation.current?.signature !== signature) mutation.current = { signature, id: crypto.randomUUID() };
+    locked.current = true; setBusy(true); setError("");
+    try {
+      const result = await callOwnerAttention(salonId, { op: "ignore-selection", snapshotId: snapshot.snapshotId, requestId: mutation.current.id, all, items, viewerId: data?.viewerId }) as OwnerAttentionOperation;
+      if (!live.current) return;
+      setOperation(result.operationId); setMessage("Ignored"); cancel(); await load(true);
+    } catch (e) { if (live.current) setError(e instanceof Error ? e.message : "Unable to save"); }
+    finally { locked.current = false; if (live.current) setBusy(false); }
+  }
+  async function undo() {
+    if (!operation || locked.current) return; locked.current = true; setBusy(true);
+    try { await callOwnerAttention(salonId, { op: "undo", operationId: operation, viewerId: data?.viewerId }); if (live.current) { setOperation(null); setMessage("Restored"); await load(true); } }
+    catch (e) { if (live.current) setError(e instanceof Error ? e.message : "Unable to restore"); }
+    finally { locked.current = false; if (live.current) setBusy(false); }
+  }
+  async function changeMode(nextHistory: boolean) { if (busy) return; cancel(); setHistory(nextHistory); setPage(0); await load(true, 0, nextHistory); }
+  const visible = data?.salonId === salonId ? (fullPage ? data.items : data.items.slice(0, 5)) : [];
+  return <section className={s.panel} aria-busy={busy || !data && !error}>
+    <div className={s.selectionHeading}><h2><T text={history ? "Attention history" : "Needs Attention"} /> <span className={s.selectionCount}>{data?.total ?? "…"}</span></h2>
+      {!history && !selecting && !!data?.total && <button type="button" disabled={busy} onClick={() => void begin()}><T text="Select" /></button>}
+      {selecting && <div className={s.selectionToolbar} role="group" aria-label="Attention selection">
+        <button type="button" disabled={busy || !snapshot} onClick={() => { setAll(true); setSelected({}); mutation.current = null; }}><T text="Select all" /> ({snapshot?.count ?? data?.total ?? 0})</button>
+        <button type="button" disabled={busy || !selectedCount} onClick={() => void ignore()}><T text="Mark ignored" /> ({selectedCount})</button>
+        <button type="button" disabled={busy} onClick={cancel}><T text="Cancel" /></button>
+      </div>}
+    </div>
+    {error && <div role="alert" className={s.error}>{error} <button type="button" onClick={() => void load(true)}><T text="Try again" /></button></div>}
+    {pending && !selecting && <button className={s.newItems} type="button" onClick={() => { setData(pending); setPending(null); }}><T text="New or changed items" /> · <T text="Show updates" /></button>}
+    {visible.map(item => <AttentionNotification key={`${item.item_key}:${item.operation_id ?? item.revision ?? ""}`} data={data!} item={item} selection={!history ? { selected: all ? !Object.hasOwn(selected, item.item_key) : Object.hasOwn(selected, item.item_key), disabled: busy || !item.revision, selecting, toggle: () => selecting && snapshot ? toggle(item) : void begin(item) } : undefined} />)}
+    {data && !error && !data.total && <p className={s.detail}><T text={history ? "No acknowledgment history." : "No financial items awaiting review."} /></p>}
+    <div className={s.selectionFooter}>
+      <button type="button" disabled={busy || selecting} onClick={() => void changeMode(!history)}><T text={history ? "Back to active items" : "History"} /></button>
+      {!fullPage && !history && data && data.total > 5 && <Link href="/staff/today/attention"><T text={`View all ${data.total} items`} /></Link>}
+      {fullPage && <>{page > 0 && <button type="button" disabled={busy || selecting} onClick={() => { setPage(page - 1); void load(true, page - 1); }}><T text="Previous" /></button>}{data && (page + 1) * 50 < data.total && <button type="button" disabled={busy || selecting} onClick={() => { setPage(page + 1); void load(true, page + 1); }}><T text="Next" /></button>}</>}
+    </div>
+    <div className={s.selectionStatus} role="status"><T text={message} />{operation && <button type="button" disabled={busy} onClick={() => void undo()}><T text="Undo" /></button>}</div>
   </section>;
 }
 
-export function AttentionNotification({ data, item, onSaved }: { data: OwnerAttentionData; item: OwnerAttentionItem; onSaved?: () => void }) {
-  if (item.kind === "closing") return <ClosingNotification data={data} item={item} onSaved={onSaved} />;
-  const view = attentionPresentation(item);
-  if (["gift_sale","gift_use","reward"].includes(item.kind)) return <article className={`${s.item} ${s.notification}`}>
-    <Link className={s.alertLink} href={item.target_href}><div className={s.row}><h3>{item.label}</h3><span aria-hidden="true">›</span></div><p className={s.meta}>{attentionTime(item,data.timezone,data.today)}</p><p className={s.primaryChange}>{item.detail}</p></Link>
-    <div className={s.notificationActions}><AttentionActions salonId={data.salonId} viewerId={data.viewerId} item={item} onSaved={onSaved} compact /></div>
-  </article>;
-  if (!view.ticket) return <article className={`${s.item} ${s.notification}`}>
-    <div className={s.message}><h3>{item.label}</h3><p className={s.meta}>{attentionTime(item, data.timezone, data.today)}</p><p className={s.detail}>{item.detail}</p></div>
-    <div className={s.notificationActions}><AttentionActions salonId={data.salonId} viewerId={data.viewerId} item={item} onSaved={onSaved} compact /></div>
-  </article>;
-  return <article className={s.item + " " + s.notification}>
-    <Link className={s.alertLink} href={attentionHref(item.item_key)}>
-      <div className={s.row}><h3>{view.title}</h3><span aria-hidden="true">›</span></div>
-      <p className={s.meta}>{attentionTime(item, data.timezone, data.today)}{view.ticket && <> · @{view.customer}</>}</p>
-      <p className={s.primaryChange}>{view.primary}</p>
-      {view.ticket && <><p className={s.detail}>{view.service}</p><p className={s.meta}>{view.edited ? "Edited by" : view.created ? "Created by" : "Discount recorded by"} {view.actor} · {view.source}</p></>}
-    </Link>
-  </article>;
+/** Existing saved detail URLs remain readable; normal rows now open the actual ticket. */
+export function AttentionActions({ salonId, viewerId, item, onSaved }: { salonId: string; viewerId: string; item: OwnerAttentionItem; onSaved?: () => void; closing?: boolean; compact?: boolean; ignoreOnly?: boolean }) {
+  const [error, setError] = useState("");
+  return <div className={s.selectionFooter}><Link href={attentionTargetHref(item)}><T text={item.kind === "closing" ? "Daily Report" : "Open ticket"} /></Link>{!item.ignored && <button type="button" onClick={() => void callOwnerAttention(salonId, { op: "ignore", item: item.item_key, viewerId }).then(() => onSaved?.()).catch(e => setError(e.message))}><T text="Mark ignored" /></button>}{error && <p role="alert">{error}</p>}</div>;
+}
+export function ClosingNotification({ data, item }: { data: Pick<OwnerAttentionData, "salonId" | "viewerId" | "today">; item: OwnerAttentionItem; onSaved?: () => void }) {
+  return <article className={s.item}><Link href={attentionTargetHref(item)}>{item.label}</Link><p className={s.detail}>Collected {attentionMoney(item.collected ?? item.facts?.actualService)} · Expected {attentionMoney(item.expected ?? item.facts?.expectedService)}</p><AttentionActions salonId={data.salonId} viewerId={data.viewerId} item={item} /></article>;
 }

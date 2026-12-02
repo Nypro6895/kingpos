@@ -3,7 +3,7 @@ import { BookingSetupGuide } from "./booking-setup-guide";
 import { discoverySetupAction } from "@/lib/salon-setup-navigation";
 import { getSalonOnlineBookingStatus, onlineBookingAccessForSave } from "@/lib/booking-status";
 import { useSearchParams } from "next/navigation";
-import {SettingsChildPage} from "@/app/settings/settings-child-pages";
+import "./settings-salon-compact.css";
 
 import {SettingsDetails} from "@/app/settings/settings-child-pages";
 
@@ -12,6 +12,8 @@ import { AddressAutocomplete } from "@/components/address-autocomplete";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import { BookingDepositSettings } from "./booking-deposit-settings";
 import { BookingRulesSettings, BookSmsSettings } from "./booking-plugin-settings";
+import { VietnamesePluginSettings } from "./vietnamese-plugin-settings";
+import { PluginMarketSettings } from "./plugin-market-settings";
 import { TimeZoneSelect } from "@/components/time-zone-select";
 import { SalonPublicationStatus } from "@/components/salon-publication-status";
 import { useState } from "react";
@@ -66,7 +68,7 @@ function PublicIdentity({data,onSaved}:{data:Extract<DirectData,{kind:"public-pr
    <img src={data.coverUrl} alt={__vt("Cover image")}/>:null}</div>
   <SettingsIdentity name={data.setting.business_name||__vt("Salon")} imageUrl={data.logoUrl}/>
   <InlineForm changed={!!paths.logo || !!paths.cover || removed.logo || removed.cover} disabled={uploading.logo||uploading.cover} save={form=>saveSettingsProfileIdentity(data.salonId,form)} onSaved={async()=>{await onSaved();setReset(v=>v+1);setPaths({logo:null,cover:null});setRemoved({logo:false,cover:false});}} onCancel={()=>{setReset(v=>v+1);setPaths({logo:null,cover:null});setRemoved({logo:false,cover:false});}}>
-   <div className="settings-salon-media-row">{(['cover','logo'] as const).map(kind=><SettingsDetails className="settings-media-picker" key={kind}><summary><WorkspaceText text={kind==='logo'?'Change logo':'Change cover'}/></summary><div className="settings-media-picker-content"><input type="hidden" name={kind+'_path'} value={paths[kind]||''}/><input type="hidden" name={'remove_'+kind} value={String(removed[kind])}/><SalonMediaUploader key={kind+'-'+reset} onUploadStateChange={busy=>setUploading(v=>v[kind]===busy?v:{...v,[kind]:busy})} expectedSalonId={data.salonId} currentPath={kind==='logo'?data.profileIdentity?.public_profile_logo_path||null:data.profileIdentity?.public_profile_cover_path||null} currentUrl={kind==='logo'?data.logoUrl:data.coverUrl} intent="identity" kind={kind} label={__vt(kind==='logo'?'Salon logo':'Cover image')} onRemoveExisting={()=>setRemoved(v=>({...v,[kind]:true}))} onUploaded={path=>{setPaths(v=>({...v,[kind]:path}));if(path)setRemoved(v=>({...v,[kind]:false}));}}/></div></SettingsDetails>)}</div>
+   <div className="settings-salon-media-row">{(['cover','logo'] as const).map(kind=><SettingsDetails inline className="settings-media-picker" key={kind}><summary><WorkspaceText text={kind==='logo'?'Change logo':'Change cover'}/></summary><div className="settings-media-picker-content"><input type="hidden" name={kind+'_path'} value={paths[kind]||''}/><input type="hidden" name={'remove_'+kind} value={String(removed[kind])}/><SalonMediaUploader key={kind+'-'+reset} onUploadStateChange={busy=>setUploading(v=>v[kind]===busy?v:{...v,[kind]:busy})} expectedSalonId={data.salonId} currentPath={kind==='logo'?data.profileIdentity?.public_profile_logo_path||null:data.profileIdentity?.public_profile_cover_path||null} currentUrl={kind==='logo'?data.logoUrl:data.coverUrl} intent="identity" kind={kind} label={__vt(kind==='logo'?'Salon logo':'Cover image')} onRemoveExisting={()=>setRemoved(v=>({...v,[kind]:true}))} onUploaded={path=>{setPaths(v=>({...v,[kind]:path}));if(path)setRemoved(v=>({...v,[kind]:false}));}}/></div></SettingsDetails>)}</div>
    <Field name="tagline" label={__vt("Tagline")} value={data.profileIdentity?.public_profile_tagline}/><label className="settings-field"><WorkspaceText text="Salon story"/><textarea className={inputClass} name="story" rows={4} defaultValue={data.profileIdentity?.public_profile_story||''}/></label>
   </InlineForm>
  </section>;
@@ -89,13 +91,12 @@ export function SalonDetailsPanel({
     );
   if (data.kind === "public-profile")
     return (
-      <div className="grid gap-4">
-        <PublicIdentity data={data} onSaved={onSaved}/>
+      <div className="settings-salon-compact grid gap-4">
         {data.publicProfileAvailable === null ? <p role="status" className="text-sm text-zinc-600"><WorkspaceText text="Public visibility could not be checked. Reload this section before sharing a link." /></p>
           : data.publicProfileAvailable || !s.public_discovery_enabled ? <SalonPublicationStatus publicHref={data.publicProfileAvailable ? `/explore/salons/${encodeURIComponent(data.salonId)}` : null} />
           : <p role="status" className="text-sm text-amber-800"><WorkspaceText text="Public visibility is enabled, but the profile is unavailable. Check the salon status before sharing a link." /></p>}
 
-        {data.canManageSalon?<SettingsEditSection id="salon-visibility" title={__vt("Visibility")} preview={<><SettingsReadRow label="Public discovery" value={__vt(s.public_discovery_enabled?"On":"Off")}/><SettingsReadRow label="Staff applications" value={__vt(s.allow_staff_applications?"On":"Off")}/></>}><InlineForm
+        {data.canManageSalon?<SettingsEditSection inline id="salon-visibility" title={__vt("Visibility")} preview={<><SettingsReadRow label="Public discovery" value={__vt(s.public_discovery_enabled?"On":"Off")}/><SettingsReadRow label="Staff applications" value={__vt(s.allow_staff_applications?"On":"Off")}/></>}><InlineForm
           save={(form) =>
             saveDirectSalonProfile(data.salonId, {
               business_name: s.business_name,
@@ -126,13 +127,14 @@ export function SalonDetailsPanel({
             <ul className="mt-2 grid gap-2 text-sm">{data.readiness.items.map(item => <li key={item.id} className="flex flex-wrap justify-between gap-2">{item.complete?<WorkspaceText text={item.label}/>:<a href={discoverySetupAction(item.id,data.salonId).href}><WorkspaceText text={discoverySetupAction(item.id,data.salonId).label}/> →</a>}<span className={item.complete ? "text-emerald-800" : "text-amber-800"}><WorkspaceText text={item.complete ? "Done" : "Missing"} /></span></li>)}</ul>
           </div>
         </InlineForm></SettingsEditSection>:null}
-        <SettingsEditSection title={__vt("Website appearance & verification")} action="Manage" closeOnSave={false}><SalonProfilePreferencesPanel expectedSalonId={data.salonId}/></SettingsEditSection>
+        <SettingsDetails inline className="settings-salon-media"><summary><WorkspaceText text="Logo & cover" /></summary><PublicIdentity data={data} onSaved={onSaved}/></SettingsDetails>
+        <SettingsEditSection inline title={__vt("Website appearance & verification")} action="Manage" closeOnSave={false}><SalonProfilePreferencesPanel expectedSalonId={data.salonId}/></SettingsEditSection>
       </div>
     );
   return (
-    <div className="grid gap-4">
+    <div className="settings-salon-compact grid gap-4">
 
-      <SettingsEditSection id="salon-information" title={s.business_name||__vt("Salon information")} heading={<SettingsIdentity name={s.business_name||__vt("Salon")} subtitle={[s.city,s.state].filter(Boolean).join(", ")}/>} preview={<div><SettingsReadRow label="Phone" value={s.phone}/><SettingsReadRow label="Email" value={s.email}/><SettingsReadRow label="Website" value={s.website}/><SettingsReadRow label="Address" value={[s.address_line1,s.address_line2,s.city,s.state,s.postal_code,s.country].filter(Boolean).join(", ")}/><SettingsReadRow label="Time zone" value={data.hours.timeZone}/></div>}>
+      <SettingsEditSection inline id="salon-information" title={s.business_name||__vt("Salon information")} heading={<SettingsIdentity name={s.business_name||__vt("Salon")} subtitle={[s.city,s.state].filter(Boolean).join(", ")}/>} preview={<div><SettingsReadRow label="Phone" value={s.phone}/><SettingsReadRow label="Email" value={s.email}/><SettingsReadRow label="Website" value={s.website}/><SettingsReadRow label="Address" value={[s.address_line1,s.address_line2,s.city,s.state,s.postal_code,s.country].filter(Boolean).join(", ")}/><SettingsReadRow label="Time zone" value={data.hours.timeZone}/></div>}>
       <InlineForm
         save={(form) =>
           saveDirectSalonProfile(data.salonId, {
@@ -163,7 +165,7 @@ export function SalonDetailsPanel({
           <Field name="email" label={__vt("Email")} type="email" value={s.email} />
         </div>
         <Field name="website" label={__vt("Website")} type="url" value={s.website} />
-        <SettingsChildPage id="salon-description" title={<WorkspaceText text="Description"/>} ><label className="grid gap-1 text-sm">
+        <SettingsDetails inline id="salon-description"><summary><WorkspaceText text="Description" /></summary><label className="grid gap-1 text-sm">
           <WorkspaceText text="Description" />
           <textarea
             name="business_description"
@@ -171,9 +173,9 @@ export function SalonDetailsPanel({
             defaultValue={s.business_description ?? ""}
             rows={3}
           />
-        </label></SettingsChildPage>
+        </label></SettingsDetails>
         </SettingsFieldGroup>
-        <SettingsChildPage id="salon-address" title={<WorkspaceText text="Address"/>} ><SettingsFieldGroup title="Salon address">
+        <SettingsDetails inline id="salon-address"><summary><WorkspaceText text="Address" /></summary><SettingsFieldGroup title="Salon address">
         <AddressAutocomplete defaultValue={s.address_line1} label={__vt("Address")} />
         <Field
           name="address_line2"
@@ -186,10 +188,10 @@ export function SalonDetailsPanel({
           <Field name="postal_code" label={__vt("ZIP code")} value={s.postal_code} />
           <Field name="country" label={__vt("Country code")} value={s.country} />
         </div>
-        </SettingsFieldGroup></SettingsChildPage>
+        </SettingsFieldGroup></SettingsDetails>
       </InlineForm>
       </SettingsEditSection>
-      {!data.mapLocation.providerConfigured || !process.env.NEXT_PUBLIC_MAPTILER_KEY?.trim() ? null : <SettingsDetails><summary className="cursor-pointer text-sm font-semibold"><WorkspaceText text="Map location" /></summary><div className="mt-3">
+      {!data.mapLocation.providerConfigured || !process.env.NEXT_PUBLIC_MAPTILER_KEY?.trim() ? null : <SettingsDetails inline><summary className="cursor-pointer text-sm font-semibold"><WorkspaceText text="Map location" /></summary><div className="mt-3">
 
         <InlineForm disabled={!data.mapLocation.refreshEnabled} save={()=>refreshSettingsMap(data.salonId)} onSaved={onSaved} label={__vt("Update map from saved address")}>
           <p className="text-sm"><SalonAddressLink address={[s.address_line1,s.city,s.state,s.postal_code].filter(Boolean).join(", ")} /></p>
@@ -198,7 +200,8 @@ export function SalonDetailsPanel({
           <p className="text-sm text-zinc-600"><WorkspaceText text="Save your address above before updating the map." /></p>
         </InlineForm>
       </div></SettingsDetails>}
-
+      {data.canManagePlugins && <VietnamesePluginSettings key={data.salonId} salonId={data.salonId} />}
+      {data.canManagePlugins && <PluginMarketSettings key={`plugins-${data.salonId}`} salonId={data.salonId} group="salon" />}
     </div>
   );
 }
@@ -226,12 +229,12 @@ export function BookingSettingsPanel({
   const s = data.settings;
   const selectedStaffId = useSearchParams().get("staffId");
   return (
-    <div className="grid gap-4">
-      <BookingSetupGuide salonId={data.salonId} setup={data.setup} settings={s}/>
+    <div className="settings-salon-compact grid gap-4">
+      <SettingsDetails inline className="settings-setup-disclosure"><summary><WorkspaceText text="Setup status" /></summary><BookingSetupGuide salonId={data.salonId} setup={data.setup} settings={s}/></SettingsDetails>
 
 
       {data.canManage ? (
-        <SettingsChildPage id="booking-access" title={<WorkspaceText text="Online booking"/>}>
+        <SettingsDetails inline id="booking-access"><summary><WorkspaceText text="Online booking" /></summary>
         <InlineForm
           className="settings-booking-form"
           label={__vt("Save booking rules")}
@@ -278,12 +281,12 @@ export function BookingSettingsPanel({
           }
           onSaved={onSaved}
         >
-          <div className="settings-booking-columns"><div className="settings-booking-access"><h3><WorkspaceText text="Booking access" /></h3>
+          <div className="settings-booking-columns"><div className="settings-booking-access">
           <Check name="accept_online_bookings" label={__vt("Accept online appointments")} checked={getSalonOnlineBookingStatus(s).onlineBookingOpen}/>
           <p className="text-sm text-zinc-600"><WorkspaceText text="Customers can choose a service, a staff member and an available time, then book without an app account. Turn this on and save when you are ready."/></p>
           <Check name="same_day_booking_enabled" label={__vt("Allow same-day booking")} checked={s.same_day_booking_enabled}/>
-          <SettingsDetails><summary><WorkspaceText text="Staff assignment" /></summary>{bookingChecks.slice(4,7).map(([name,label])=><Check key={name} name={name} label={__vt(label)} checked={Boolean(s[name])}/>)}</SettingsDetails>
-          <SettingsDetails><summary><WorkspaceText text="Confirmations & reminders" /></summary>{bookingChecks.slice(7).map(([name,label])=><Check key={name} name={name} label={__vt(label)} checked={Boolean(s[name])}/>)}
+          <SettingsDetails inline><summary><WorkspaceText text="Staff assignment" /></summary>{bookingChecks.slice(4,7).map(([name,label])=><Check key={name} name={name} label={__vt(label)} checked={Boolean(s[name])}/>)}</SettingsDetails>
+          <SettingsDetails inline><summary><WorkspaceText text="Confirmations & reminders" /></summary>{bookingChecks.slice(7).map(([name,label])=><Check key={name} name={name} label={__vt(label)} checked={Boolean(s[name])}/>)}
           <Select name="confirmation_mode" label={__vt("Confirmation")} value={s.confirmation_mode} options={[["request_confirmation","Salon approval required"],["instant_booking","Instant booking"]]}/></SettingsDetails>
           </div><div className="settings-booking-timing"><h3><WorkspaceText text="Timing & scheduling" /></h3><p className="mb-3 text-xs text-zinc-500"><WorkspaceText text="Times use this salon’s booking timezone." /></p><div className="settings-booking-fields">
             <Field name="minimum_lead_time_minutes" label={__vt("Minimum lead time (minutes)")} value={s.minimum_lead_time_minutes} type="number" min={0} max={10080} required/>
@@ -295,7 +298,7 @@ export function BookingSettingsPanel({
             <Select name="ticket_creation_mode" label={__vt("Create POS ticket")} value={s.ticket_creation_mode} options={[["manual","Manually"],["on_check_in","On check-in"],["on_service_start","On service start"]]}/>
           </div></div></div>
         </InlineForm>
-        </SettingsChildPage>
+        </SettingsDetails>
       ) : (
         <p className="text-sm text-zinc-500">
           <WorkspaceText text="Booking rules are read-only for your role." />
@@ -304,7 +307,7 @@ export function BookingSettingsPanel({
       {data.canManage && data.canManagePlugins ? <BookingDepositSettings key={data.salonId} salonId={data.salonId} /> : null}
       {data.canManage && data.canManagePlugins ? <BookingRulesSettings key={`rules-${data.salonId}`} salonId={data.salonId} /> : null}
       {data.canManage && data.canManagePlugins ? <BookSmsSettings key={`sms-${data.salonId}`} salonId={data.salonId} /> : null}
-      <SettingsDetails id="booking-hours">
+      <SettingsDetails inline id="booking-hours">
         <summary className="cursor-pointer text-sm font-semibold">
           <WorkspaceText text="Staff availability & time off" />
         </summary>
@@ -331,9 +334,10 @@ export function BookingSettingsPanel({
 
 export function SalonHoursPanel({data,onSaved}:{data:Extract<DirectData,{kind:"salon-profile"}>;onSaved:()=>Promise<void>}) {
  const __vt=useWorkspaceTranslation();
- return <div className="grid gap-4">      <SettingsEditSection title={__vt("Opening hours")} preview={<div className="settings-hours-preview">{days.map((day,dayOfWeek)=>{const windows=data.hours.weeklyHours.filter(w=>w.dayOfWeek===dayOfWeek);return <SettingsReadRow key={day} label={day} value={windows.length?windows.map(w=>w.opensAtLocal.slice(0,5)+" – "+w.closesAtLocal.slice(0,5)).join(" · "):__vt("Closed")}/>;})}</div>}><OperatingHours data={data} onSaved={onSaved}/></SettingsEditSection>
+ const [specialSchedule,setSpecialSchedule]=useState("closed");
+ return <div className="settings-salon-compact grid gap-4">      <SettingsEditSection inline title={__vt("Opening hours")} preview={<div className="settings-hours-preview">{days.map((day,dayOfWeek)=>{const windows=data.hours.weeklyHours.filter(w=>w.dayOfWeek===dayOfWeek);return <SettingsReadRow key={day} label={day} value={windows.length?windows.map(w=>w.opensAtLocal.slice(0,5)+" – "+w.closesAtLocal.slice(0,5)).join(" · "):__vt("Closed")}/>;})}</div>}><OperatingHours data={data} onSaved={onSaved}/></SettingsEditSection>
 
-      <SettingsDetails>
+      <SettingsDetails inline>
         <summary className="cursor-pointer text-sm font-semibold">
           <WorkspaceText text="Holiday & special hours" />
         </summary>
@@ -358,6 +362,7 @@ export function SalonHoursPanel({data,onSaved}:{data:Extract<DirectData,{kind:"s
           ))}
           <InlineForm
             label={__vt("Add special hours")}
+            onCancel={()=>setSpecialSchedule("closed")}
             save={(form) =>
               saveDirectSpecialHours(data.salonId, {
                 localDate: text(form, "date"),
@@ -373,16 +378,8 @@ export function SalonHoursPanel({data,onSaved}:{data:Extract<DirectData,{kind:"s
             onSaved={onSaved}
           >
             <Field name="date" label={__vt("Date")} type="date" required />
-            <Select
-              name="status"
-              label={__vt("Schedule")}
-              value="closed"
-              options={[
-                ["closed", "Closed"],
-                ["custom_hours", "Custom hours"],
-              ]}
-            />
-            <div className="grid grid-cols-2 gap-3">
+            <label className="settings-field"><span><WorkspaceText text="Schedule" /></span><select aria-label={__vt("Schedule")} className={inputClass} name="status" value={specialSchedule} onChange={event=>setSpecialSchedule(event.target.value)}><option value="closed"><WorkspaceText text="Closed" /></option><option value="custom_hours"><WorkspaceText text="Custom hours" /></option></select></label>
+            <div className="settings-special-time-fields" hidden={specialSchedule!=="custom_hours"}>
               <Field name="opens" label={__vt("Opens (custom hours)")} type="time" />
               <Field name="closes" label={__vt("Closes (custom hours)")} type="time" />
             </div>

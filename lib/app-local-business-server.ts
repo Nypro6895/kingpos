@@ -85,7 +85,7 @@ export async function readAppLocalBusinessResource(name: string, args: Record<st
     if (raw.error) throw new AppLocalBusinessReadError(503, "POS settings could not be loaded.");
     const row = raw.data as Record<string, unknown> | null;
     const snapshot = Object.fromEntries(APP_LOCAL_POS_SETTINGS_SNAPSHOT_KEYS.filter(key => row && Object.hasOwn(row, key)).map(key => [key, row![key]]));
-    data = { portableAccessState, settings, desktopRelease, snapshot, canManageSettings: true } satisfies AppLocalPosSettingsData;
+    data = { salonId: context.currentSalon!.id, portableAccessState, settings, desktopRelease, snapshot, canManageSettings: true } satisfies AppLocalPosSettingsData;
   }
   check(options.signal);
   return response(name, options.scope, data, options.etag);

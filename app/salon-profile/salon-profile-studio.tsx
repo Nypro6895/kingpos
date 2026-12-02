@@ -735,12 +735,10 @@ export function SalonMediaUploader({
                 className="mt-2 w-full"
                 max="2"
                 min="1"
-                onChange={(event) =>
-                  setAdjustment((current) => ({
-                    ...current,
-                    zoom: Number(event.currentTarget.value),
-                  }))
-                }
+                onChange={(event) => {
+                    const value = Number(event.currentTarget.value);
+                    setAdjustment((current) => ({ ...current, zoom: value }));
+                  }}
                 step="0.05"
                 type="range"
                 value={adjustment.zoom}
@@ -752,12 +750,10 @@ export function SalonMediaUploader({
                 className="mt-2 w-full"
                 max="1"
                 min="-1"
-                onChange={(event) =>
-                  setAdjustment((current) => ({
-                    ...current,
-                    offsetX: Number(event.currentTarget.value),
-                  }))
-                }
+                onChange={(event) => {
+                    const value = Number(event.currentTarget.value);
+                    setAdjustment((current) => ({ ...current, offsetX: value }));
+                  }}
                 step="0.05"
                 type="range"
                 value={adjustment.offsetX}
@@ -769,12 +765,10 @@ export function SalonMediaUploader({
                 className="mt-2 w-full"
                 max="1"
                 min="-1"
-                onChange={(event) =>
-                  setAdjustment((current) => ({
-                    ...current,
-                    offsetY: Number(event.currentTarget.value),
-                  }))
-                }
+                onChange={(event) => {
+                    const value = Number(event.currentTarget.value);
+                    setAdjustment((current) => ({ ...current, offsetY: value }));
+                  }}
                 step="0.05"
                 type="range"
                 value={adjustment.offsetY}

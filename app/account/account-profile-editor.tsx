@@ -1,4 +1,5 @@
 "use client";
+import "../settings/settings-personal-compact.css";
 import { useOverlayPortalHost, useTransientOverlay } from "@/components/overlay-dismissal";
 import { useDialogViewport } from "@/components/use-dialog-viewport";
 import { useSettingsDialogActions } from "@/app/settings/settings-dialog-layer";
@@ -480,7 +481,7 @@ function PhoneVerificationDialog({
       <div
         aria-labelledby="phone-verification-title"
         aria-modal="true"
-        className="relative min-h-0 max-h-full w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-surface p-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] shadow-[0_24px_80px_rgba(23,19,22,0.22)] outline-none sm:p-6"
+        className="settings-compact-v2 settings-personal-dialog relative min-h-0 max-h-full w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-surface p-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] shadow-[0_24px_80px_rgba(23,19,22,0.22)] outline-none sm:p-6"
         role="dialog"
         tabIndex={-1}
       >
@@ -533,7 +534,7 @@ function PhoneVerificationDialog({
               </button>
             ) : (
               <>
-                <div className="grid gap-1.5">
+                <div className="settings-otp-code-field grid gap-1.5">
                   <label
                     className="text-xs font-bold uppercase tracking-[0.12em] text-text-secondary"
                     htmlFor="phone-verification-code"
@@ -1092,7 +1093,7 @@ export function AccountProfileEditor({
   return (
     <div
       className={
-        compact ? "settings-style bg-white px-4 py-3" : "settings-style"
+        compact ? "settings-style settings-personal-profile bg-white px-4 py-3" : "settings-style settings-personal-profile"
       }
     >
       <section
@@ -1304,11 +1305,11 @@ export function AccountProfileEditor({
                   />
                   {!phoneOnly ? (
                     <>
-                      <div className="grid gap-2 border-b border-zinc-100 px-4 py-3">
+                      <div className="settings-profile-legal grid gap-2 border-b border-zinc-100 px-4 py-3">
                         <span className="text-sm font-semibold">
                           <WorkspaceText text="Legal name" />
                         </span>
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="settings-profile-legal-fields grid grid-cols-2 gap-2">
                           <label className="grid gap-1 text-xs">
                             <WorkspaceText text="Legal first name" />
                             <input
@@ -1351,7 +1352,7 @@ export function AccountProfileEditor({
                 </div>
               ) : null}
               <div
-                className={`${avatarOnly || dialogActions ? "static" : `${styles.actions} sticky bottom-0 z-20`} border-t border-zinc-200 bg-white/95 px-4 py-3 shadow-[0_-10px_30px_rgba(24,24,27,.08)] backdrop-blur`}
+                className={`settings-personal-profile-actions ${avatarOnly || dialogActions ? "static" : `${styles.actions} sticky bottom-0 z-20`} border-t border-zinc-200 bg-white/95 px-4 py-3 shadow-[0_-10px_30px_rgba(24,24,27,.08)] backdrop-blur`}
               >
                 <div className="flex items-center justify-end gap-2">
                   <button
@@ -1429,7 +1430,7 @@ export function AccountProfileEditor({
         {emailVerificationOpen ? (
           <VerificationDialogLayer onClose={() => setEmailVerificationOpen(false)} returnFocusRef={verificationTriggerRef} canDismiss={!emailBusy}>
           <div
-            className="settings-security-dialog"
+            className="settings-security-dialog settings-compact-v2 settings-personal-dialog"
             style={{ position: "absolute" }}
             role="dialog"
             aria-modal="true"
@@ -1461,7 +1462,7 @@ export function AccountProfileEditor({
                 <button
                   type="button"
                   disabled={emailBusy}
-                  className="min-h-11 rounded-md border px-4"
+                  className="settings-button settings-personal-text-action min-h-11 rounded-md border px-4"
                   onClick={() => {
                     setEmailVerificationOpen(false);
                     setEmailSent(false);
@@ -1473,7 +1474,7 @@ export function AccountProfileEditor({
                 <button
                   type="button"
                   disabled={emailBusy || (emailSent && !emailCode.trim())}
-                  className="min-h-11 rounded-md border px-4"
+                  className="settings-button settings-primary-button min-h-11 rounded-md border px-4"
                   onClick={() => void authorizeEmail()}
                 >
                   <WorkspaceText

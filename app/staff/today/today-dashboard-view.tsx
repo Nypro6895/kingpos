@@ -2,6 +2,7 @@ import { SalonName } from "@/components/salon-member-badge";
 import { TodayForumPreview } from "./today-forum-preview";
 import { TodayStatistics } from "./today-statistics";
 import { OwnerAttentionPanel } from "./owner-attention-panel";
+import { OwnerWaitingReminder, OwnerWaitingReminders } from "./owner-waiting-reminders";
 import { QuickExpense } from "@/app/reports/quick-expense";
 import styles from "./today-layout.module.css";
 import {
@@ -843,17 +844,17 @@ function WaitingClientRow({
   );
 
   if (client.href) {
-    return (
+    return <OwnerWaitingReminder visitId={client.id}>
       <Link
         className="block rounded-lg px-2 hover:bg-zinc-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
         href={client.href}
       >
         {content}
       </Link>
-    );
+    </OwnerWaitingReminder>;
   }
 
-  return <div className="px-2">{content}</div>;
+  return <OwnerWaitingReminder visitId={client.id}><div className="px-2">{content}</div></OwnerWaitingReminder>;
 }
 
 function UpcomingBookingRow({
@@ -1547,7 +1548,7 @@ export function TodayDashboardView({
         ) : null}
 
         <section className="grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.65fr)]">
-          <RightNowPanel dashboard={dashboard} />
+          {isOwner ? <OwnerWaitingReminders key={dashboard.salonId} salonId={dashboard.salonId}><RightNowPanel dashboard={dashboard} /></OwnerWaitingReminders> : <RightNowPanel dashboard={dashboard} />}
           {isOwner && dashboard.salonId && (
             <OwnerAttentionPanel
               key={dashboard.salonId}

@@ -8,6 +8,8 @@ import { useEffect, useRef, useState } from "react";
 import { WorkspaceText } from "@/components/workspace-language";
 import type { BookingSetupData } from "@/lib/booking-setup";
 import { saveStaffHoursBooking } from "./staff-hours-booking-actions";
+import { StaffBookingLink } from "@/components/booking-ui/staff-booking-link";
+import { staffBookingLinkStatus } from "@/lib/staff-booking-link";
 
 export function StaffHoursBooking({salonId, member, setup, canManageOnline, onSaved}: {
   salonId:string; member:BookingSetupData["staff"][number]; setup:BookingSetupData;
@@ -47,11 +49,12 @@ export function StaffHoursBooking({salonId, member, setup, canManageOnline, onSa
     } catch {setError(true);setMessage("Could not save online booking. Please try again.");}
     finally {lock.current=false;setBusy(false);}
   }
-  return <section data-settings-dirty={dirty} className="staff-hours-booking" aria-label="Online booking">
-    <div className="staff-hours-booking-row"><div><strong><WorkspaceText text="Online booking" /></strong><small><WorkspaceText text={!member.is_active?"Inactive staff":!enabled?"Off · Not accepting online bookings":!baseline.some(id=>services.some(s=>s.id===id))?"On · Select online services":"On · Online services assigned"}/></small></div>
+  return <section data-settings-dirty={dirty} className="staff-hours-booking settings-team-booking" aria-label="Online booking">
+    <div className="staff-hours-booking-row"><div><strong><WorkspaceText text="Online booking" /></strong><small><WorkspaceText text={staffBookingLinkStatus({ active: member.is_active, enabled, readiness: setup.readinessByStaffId[member.id] })}/></small></div>
       <label className="staff-hours-switch"><input type="checkbox" role="switch" aria-label="Allow online booking" checked={enabled} disabled={busy||!canManageOnline||!member.is_active} onChange={e=>void save("toggle",e.target.checked)}/><span aria-hidden="true"/></label>
     </div>
-    <SettingsDetails id={`staff-services-${member.id}`}><summary><WorkspaceText text="Online services"/></summary>
+    <StaffBookingLink key={`${salonId}:${member.id}`} salonId={salonId} staffId={member.id} staffName={member.staff_profile_display_name || member.display_name} />
+    <SettingsDetails inline id={`staff-services-${member.id}`}><summary><WorkspaceText text="Online services"/><small>{selected.length} <WorkspaceText text="selected"/></small></summary>
       {!services.length?<p><WorkspaceText text="No active online services in this salon."/> <a href={salonSetupHref(salonId,"services")}><WorkspaceText text="Add a service customers can book online"/> →</a></p>:<fieldset disabled={busy||!setup.permissions.canManageAssignments}>
         <legend className="sr-only"><WorkspaceText text="Online services"/></legend>
         {services.map(service=><label className="staff-hours-service" key={service.id}><input type="checkbox" checked={selected.includes(service.id)} onChange={e=>setSelected(e.target.checked?[...selected,service.id]:selected.filter(id=>id!==service.id))}/><span>{service.name}</span></label>)}

@@ -11,17 +11,21 @@ import { redirect } from "next/navigation";
 async function NotificationsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ filter?: string }>;
+  searchParams: Promise<{ filter?: string; digest?: string; error?: string }>;
 }) {
-  const filter = (await searchParams).filter === "unread" ? "unread" : "all";
+  const params = await searchParams;
+  const filter = params.filter === "unread" ? "unread" : "all";
+  const digestId = params.digest && /^[0-9a-f-]{36}$/i.test(params.digest) ? params.digest : undefined;
   const context = await getCurrentBusinessContext();
   if (!context.user) redirect("/login?next=/notifications");
   return (
     <NotificationCenterClient
       initialFilter={filter}
+      digestId={digestId}
+      initialError={params.error ? "This item is no longer available." : undefined}
       initialPending
       initialScope={getExperienceContext(context).scope}
-      actionContent={<Suspense fallback={<p role="status" className="p-3 text-sm text-zinc-500"><WorkspaceText text="Loading action items…" /></p>}><NotificationActions context={context} /></Suspense>}
+      actionContent={!digestId && <Suspense fallback={<p role="status" className="p-3 text-sm text-zinc-500"><WorkspaceText text="Loading action items…" /></p>}><NotificationActions context={context} /></Suspense>}
     />
   );
 }

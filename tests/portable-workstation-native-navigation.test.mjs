@@ -30,8 +30,8 @@ async function withDevices(work, current = false) {
     await page.addInitScript(current => { window.fixture = { trace: [], blocked: false, failNavigation: false, session: { role: "staff", current: current ? { id: "station", label: "Counter 1", generation: 1, customerPaired: false, staffOnline: true, canHandover: true, role: "staff" } : null, workstations: [] } }; }, current);
     const errors = []; page.on("pageerror", error => errors.push(error.message));
     await page.goto(`http://127.0.0.1:${server.address().port}/pos/portable`);
-    await page.getByRole("button", { name: "Devices for this counter", exact: true }).click();
-    await page.getByRole("heading", { name: "Customer screens", exact: true }).waitFor();
+    await page.getByRole("button", { name: "Device pair", exact: true }).click();
+    await page.getByRole("heading", { name: "Device pair", exact: true }).waitFor();
     await work(page);
     assert.deepEqual(errors, []);
   } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); }
@@ -39,7 +39,7 @@ async function withDevices(work, current = false) {
 
 test("device management never creates or transfers a counter from a staff session", {timeout:30000}, async()=>{
  await withDevices(async page=>{
-  await page.getByText("Sign in again to finish registering this device.",{exact:false}).waitFor();
+  await page.getByText("Manage this ID in the Owner app.",{exact:false}).waitFor();
   assert.equal(await page.getByRole('button',{name:'Create counter',exact:true}).count(),0);
   assert.equal(await page.getByRole('button',{name:'Use this counter',exact:true}).count(),0);
   const trace=await page.evaluate(()=>window.fixture.trace);
@@ -48,12 +48,13 @@ test("device management never creates or transfers a counter from a staff sessio
  });
 });
 
-test("creating a pairing code retains the current ticket without navigating the employee POS", { timeout: 30000 }, async () => {
+test("the pair status view cannot mutate pairing and retains the current ticket", { timeout: 30000 }, async () => {
   await withDevices(async page => {
-    await page.getByRole("button", { name: "Add customer screen", exact: true }).click();
-    await page.getByText("12345678", { exact: true }).waitFor();
+    assert.equal(await page.getByRole("button", { name: "Add customer screen", exact: true }).count(),0);
+    await page.getByRole("button", { name: "Refresh status", exact: true }).click();
     const trace = await page.evaluate(() => window.fixture.trace);
-    assert.equal(trace.filter(item => item.kind === "changed").length, 1);
+    assert.equal(trace.filter(item => item.kind === "changed").length, 0);
+    assert.equal(trace.some(item=>item.input),false);
     assert.equal(trace.some(item => item.kind === "openOnline" || item.kind === "router-refresh"), false);
     assert.equal(await page.getByLabel("Ticket", { exact: true }).inputValue(), "Unsubmitted draft");
   }, true);

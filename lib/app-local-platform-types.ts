@@ -54,7 +54,7 @@ export const APP_LOCAL_PLATFORM_READS = {
 export const ROLE_READS = {
   "http.owner.reward-discovery": { method: "GET", path: "/api/rewards/owner-discovery", argumentKeys: [], access: "scoped", cacheable: false },
   "http.owner.shop-money": { method: "GET", path: "/api/shop-money", argumentKeys: ["op", "salonId", "start", "end"], access: "scoped", cacheable: false },
-  "http.owner.attention": { method: "GET", path: "/api/owner-attention", argumentKeys: ["salonId", "item", "page"], access: "scoped", cacheable: false },
+  "http.owner.attention": { method: "GET", path: "/api/owner-attention", argumentKeys: ["salonId", "item", "page", "mode"], access: "scoped", cacheable: false },
   "http.financial-input-history": { method: "GET", path: "/api/financial-input-history", argumentKeys: ["salonId", "surface", "start", "end", "date", "inputEvent"], access: "scoped", cacheable: false },
   "http.owner.reconciliation-cases": { method: "GET", path: "/api/reports/reconciliation-cases", argumentKeys: ["salonId", "start", "end"], access: "scoped", cacheable: false },
   "http.staff.creation": { method: "GET", path: "/api/staff/create-appointment", argumentKeys: ["salonId", "catalog"], access: "scoped", cacheable: false },

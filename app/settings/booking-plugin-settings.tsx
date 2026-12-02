@@ -1,5 +1,6 @@
 "use client";
 import { SettingsDetails } from "@/app/settings/settings-child-pages";
+import "./settings-salon-compact.css";
 import { marketTargetHref } from "@/lib/market-target-url";
 
 import { useEffect, useState, useTransition } from "react";
@@ -84,7 +85,7 @@ export function BookingRulesSettings({ salonId }: { salonId: string }) {
         });
       }}
     >
-      <SettingsDetails className={styles.editor}>
+      <SettingsDetails inline className={styles.editor}>
         <summary>{t("Edit booking rules")}</summary>
         <label>
           {t("Booking rules")}
@@ -152,7 +153,7 @@ export function BookSmsSettings({ salonId }: { salonId: string }) {
         });
       }}
     >
-      <div className={styles.options}>
+      <SettingsDetails inline><summary>{t("SMS options")}</summary><div className={`${styles.options} settings-sms-options`}>
         {state?.membershipActive && <p>{t("Membership SMS segments remaining")}: {state.membershipBalance ?? 0}</p>}
         <label>
           <input
@@ -172,7 +173,7 @@ export function BookSmsSettings({ salonId }: { salonId: string }) {
           />
           {t("Reminders")}
         </label>
-      </div>
+      </div></SettingsDetails>
     </PluginSettingsRow>
   );
 }

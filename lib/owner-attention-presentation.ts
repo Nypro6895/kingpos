@@ -40,9 +40,19 @@ export function attentionPresentation(item: OwnerAttentionItem) {
   }
   changes.sort((a,b)=>priority(a.label)-priority(b.label));
   const rawNumber = String(after.ticket_number ?? before.ticket_number ?? item.label.match(/\bT\d+\b/)?.[0] ?? "Unknown");
+  let compactAmount = "";
+  if (ticket && [before, after].every(values => ["service_total", "discount_amount", "tax_rate", "tip_amount"].every(key => values[key] !== null && values[key] !== undefined))) {
+    const oldTotal = attentionTicketAmounts(before).total, newTotal = attentionTicketAmounts(after).total;
+    const delta = Math.round((newTotal - oldTotal) * 100) / 100;
+    if (delta !== 0) compactAmount = `${attentionMoney(oldTotal).replace(/\.00$/, "")} → ${attentionMoney(newTotal).replace(/\.00$/, "")} (${delta > 0 ? "+" : "−"}${attentionMoney(Math.abs(delta)).replace(/\.00$/, "")})`;
+  }
   const title = ticket ? `${edited ? changes.some(row=>/discount/i.test(row.label)) ? "Discount edited" : "Ticket edited" : "Discount"} · Ticket ${rawNumber.replace(/^T0+(?=\d)/,"T")}` : item.label;
   const lines = asRows(after.lines);
+  const staffNames = [...new Set(lines.map(line => String(line.staff_name ?? "")).filter(Boolean))];
   return { ticket, edited, title, changes, after, created: facts.eventAction === "created",
+    compactAmount,
+    compactTitle: ticket ? `Ticket #${rawNumber.replace(/^#/, "").replace(/^T0+(?=\d)/,"T")}${staffNames.length ? ` · ${staffNames.join(", ")}` : ""}${compactAmount ? `  ${compactAmount}` : ""}` : item.label,
+    reason: typeof facts.note === "string" && facts.note.trim() && facts.note !== "Ticket created" ? facts.note : edited ? "Reason not recorded" : "",
     actor: String(facts.actor || "Unknown operator"), source: String(facts.source || "Unknown"), customer: String(facts.customerName || after.customer_name || "Not recorded"),
     primary: !ticket ? item.detail : edited ? changes[0] ? changeText(changes[0]) + (changes.length>1 ? ` · +${changes.length-1} changes` : "") : "Earlier values not recorded" : `Discount: −${attentionMoney(after.discount_amount)}`,
     service: lines[0] ? `${String(lines[0].service_name ?? "Service")} · ${attentionMoney(lines[0].service_total)} · Staff: ${String(lines[0].staff_name ?? "Unassigned")}${lines.length>1 ? ` · +${lines.length-1} services` : ""}` : "Services not recorded",
@@ -57,4 +67,14 @@ export function attentionTime(item: OwnerAttentionItem, timezone: string, today:
   const parts = new Intl.DateTimeFormat("en-US", {year:"numeric",month:"2-digit",day:"2-digit",timeZone:timezone}).formatToParts(date);
   const localDate = ["year","month","day"].map(key=>parts.find(part=>part.type===key)?.value).join("-");
   return `${localDate === today ? "Today" : new Intl.DateTimeFormat("en-US", {month:"short",day:"numeric",year:"numeric",timeZone:timezone}).format(date)}, ${new Intl.DateTimeFormat("en-US", {hour:"numeric",minute:"2-digit",timeZone:timezone}).format(date)}`;
+}
+
+/** Owner Attention is already scoped to the authenticated owner's current salon. */
+export function attentionTargetHref(item: OwnerAttentionItem) {
+  const validId = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+  const ticketId = validId(item.facts?.ticketId) ? item.facts.ticketId : item.target_href.match(/^\/pos-tickets\/([0-9a-f-]{36})(?:[?#]|$)/i)?.[1];
+  const eventId = validId(item.facts?.eventId) ? item.facts.eventId : item.item_key.match(/^(?:event|discount):([0-9a-f-]{36})$/i)?.[1];
+  if (ticketId && validId(ticketId)) return `/pos-tickets/${ticketId}${eventId && validId(eventId) ? `?inputEvent=${eventId}` : ""}`;
+  if (item.kind === "closing" && /^\d{4}-\d{2}-\d{2}$/.test(item.business_date)) return `/reports?date=${item.business_date}#daily-closing`;
+  return "/staff/today";
 }

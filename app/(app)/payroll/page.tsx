@@ -1,3 +1,4 @@
+import { CHECK_WRITER_PRINTING_AVAILABLE } from "@/lib/check-writer-availability";
 import type { PayrollIssuedChecks } from "@/types/payroll-issued-checks";
 import { payrollPageLoadPlan } from "@/lib/payroll-page-load-plan";
 import payrollTheme from "@/app/payroll/payroll-theme.module.css";
@@ -30,7 +31,7 @@ import { PayrollEditBoundary } from "@/app/payroll/payroll-edit-boundary";
 import styles from "@/app/payroll/payroll-mobile.module.css";
 import { WorkspaceText, WorkspaceElement } from "@/components/workspace-language";
 import { DataDownloadPanel } from "@/app/payroll/data-download-panel";
-import { PluginActivationPrompt, PluginActivationButton } from "@/app/settings/plugin-settings-row";
+import { PluginActivationButton } from "@/app/settings/plugin-settings-row";
 import { payrollDataPluginInstalled } from "@/lib/market-plugins";
 import { saveSalonPayrollScheduleAction } from "@/app/payroll/actions";
 import { PayrollScheduleForm } from "@/app/payroll/payroll-schedule-form";
@@ -454,8 +455,8 @@ function ShopIncomeTab({
   );
 }
 
-function TaxTab({period,taxCompany,plugin,canManageConnection}:{period:PayrollPeriod;taxCompany:Awaited<ReturnType<typeof getPayrollPageData>>["taxCompany"];plugin:Awaited<ReturnType<typeof taxCompanySettings>>|null;canManageConnection:boolean;hasChanges:boolean}) {
-  if(canManageConnection&&plugin&&!plugin.active)return <PluginActivationPrompt pluginName="Tax Company" label="Connect your tax company"/>;
+function TaxTab({period,taxCompany,canManageConnection}:{period:PayrollPeriod;taxCompany:Awaited<ReturnType<typeof getPayrollPageData>>["taxCompany"];plugin:Awaited<ReturnType<typeof taxCompanySettings>>|null;canManageConnection:boolean;hasChanges:boolean}) {
+  if(canManageConnection)return <section className={styles.panel}><p>{period.label}</p><p><WorkspaceText text="Read-only figures shown in your tax company's view. Available without an active Tax Company plugin."/></p><Link className={`${styles.action} ${styles.primary}`} href={getTaxCompanyHref(period)}><WorkspaceText text="View tax reporting figures"/></Link><Link className={styles.action} href="/payroll/tax-company/settings"><WorkspaceText text="Connection and access"/></Link></section>;
   return <section className={styles.panel}><p>{period.label}</p><p><WorkspaceText text="Current amounts update immediately after edits."/></p><p>{taxCompany.lines.length} <WorkspaceText text="Reportable lines"/></p><Link className={`${styles.action} ${styles.primary}`} href={getTaxCompanyHref(period)}><WorkspaceText text="View current report"/></Link>{canManageConnection&&<Link className={styles.action} href="/payroll/tax-company/settings"><WorkspaceText text="Connection and access"/></Link>}</section>;
 }
 function ToolsTab({ period, downloadEnabled, canActivate }: { period: PayrollPeriod; downloadEnabled: boolean | null; canActivate: boolean }) {
@@ -499,7 +500,7 @@ function SettingsHistory({ history }: { history: StaffPayrollSetting[] }) {
 
             return (
               <div
-                className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded bg-zinc-50 px-3 py-2 text-xs text-zinc-700"
+                className="flex flex-wrap items-center gap-x-3 gap-y-2 bg-zinc-50 px-3 py-2 text-xs text-zinc-700"
                 key={version.id || version.effective_from}
               >
                 <span className="font-medium text-zinc-900">
@@ -770,7 +771,7 @@ function SettingsStaffCard({
 
 function SettingsExplanationNote() {
   return (
-    <section className="rounded-lg border border-zinc-200 bg-zinc-50 p-4 text-sm text-zinc-600">
+    <section className="min-w-0 border-t border-zinc-200 bg-zinc-50 p-4 text-sm text-zinc-600">
       <h3 className="text-sm font-semibold text-zinc-950"><WorkspaceText text="Setting notes" /></h3>
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         <div>
@@ -917,7 +918,7 @@ async function PayrollPage({ searchParams }: PayrollPageProps) {
   return (
     <PayrollEditBoundary><main data-payroll-page="true" className={`${payrollTheme.surface} ${styles.page} mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 lg:px-8`}>
       <h1 className="sr-only"><WorkspaceText text="Payroll" /></h1>
-      {canManageConnection && activeTab === "tools" && <Link className={styles.checkShortcut} href={`/check-writer?start=${data.period.startDate}&end=${data.period.endDate}`}><WorkspaceText text="Print checks" /></Link>}
+      {CHECK_WRITER_PRINTING_AVAILABLE && canManageConnection && activeTab === "tools" && <Link className={styles.checkShortcut} href={`/check-writer?start=${data.period.startDate}&end=${data.period.endDate}`}><WorkspaceText text="Print checks" /></Link>}
       <PayrollLiveRefresh salonId={pageContext.currentSalon.id} />
       <PayrollTabs
         canReconcile={canManageConnection}
@@ -933,7 +934,7 @@ async function PayrollPage({ searchParams }: PayrollPageProps) {
         <StaffIncomeTab
           salonId={pageContext.currentSalon.id}
           today={data.today}
-          canPrintChecks={canManageConnection}
+          canPrintChecks={CHECK_WRITER_PRINTING_AVAILABLE && canManageConnection}
           canManage={data.access.canManagePayroll}
           issuedChecks={data.issuedChecks} lines={data.live.lines}
           history={data.history}

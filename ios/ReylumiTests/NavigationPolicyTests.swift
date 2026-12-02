@@ -30,6 +30,51 @@ final class NavigationPolicyTests: XCTestCase {
             XCTAssertNil(NavigationPolicy.personalCheckinPath(URL(string: value)!), value)
         }
     }
+    func testGiftCardDeliveryLinksPreserveOnlyTheExactCardFragment() {
+        let token = String(repeating: "0123456789abcdef", count: 4)
+        for value in ["https://reylumi.com/gift-cards#card=\(token)", "reylumi://gift-cards#card=\(token)"] {
+            XCTAssertEqual(NavigationPolicy.giftCardPath(URL(string: value)!), "/gift-cards#card=\(token)")
+        }
+        for value in [
+            "http://reylumi.com/gift-cards#card=\(token)",
+            "https://www.reylumi.com/gift-cards#card=\(token)",
+            "https://reylumi.com.evil.test/gift-cards#card=\(token)",
+            "https://user@reylumi.com/gift-cards#card=\(token)",
+            "https://reylumi.com:443/gift-cards#card=\(token)",
+            "https://reylumi.com/gift-cards/#card=\(token)",
+            "https://reylumi.com/%67ift-cards#card=\(token)",
+            "https://reylumi.com/gift-cards/claim#card=\(token)",
+            "https://reylumi.com/gift-cards?order=\(token)#card=\(token)",
+            "https://reylumi.com/gift-cards?#card=\(token)",
+            "https://reylumi.com/gift-cards#mobile=\(token)",
+            "https://reylumi.com/gift-cards#card=\(token)&mobile=\(token)",
+            "https://reylumi.com/gift-cards#card=\(token)#next",
+            "https://reylumi.com/gift-cards#card=\(token)&card=\(token)",
+            "https://reylumi.com/gift-cards#%63ard=\(token)",
+            "https://reylumi.com/gift-cards#card=%30\(token.dropFirst())",
+            "https://reylumi.com/gift-cards#card=\(token.uppercased())",
+            "https://reylumi.com/gift-cards#card=\(token.dropLast())",
+            "https://reylumi.com/gift-cards#card=\(token)0",
+            "https://reylumi.com/gift-cards#card=",
+            "https://reylumi.com/gift-cards",
+            "reylumi://gift-cards/#card=\(token)",
+            "reylumi://gift-cards?order=\(token)#card=\(token)",
+            "reylumi://gift-cards#mobile=\(token)",
+            "reylumi://user@gift-cards#card=\(token)",
+            "reylumi://gift-cards:443#card=\(token)",
+            "reylumi://market#card=\(token)",
+        ] {
+            XCTAssertNil(NavigationPolicy.giftCardPath(URL(string: value)!), value)
+        }
+    }
+
+    func testGiftCardHostedTaskKeepsAnExitWithoutAdmittingMobileOrPaymentLinks() {
+        let token = String(repeating: "a", count: 64)
+        XCTAssertTrue(policy.needsHostedTaskControls(URL(string: "https://reylumi.com/gift-cards#card=\(token)")!))
+        for suffix in ["", "#mobile=\(token)", "?order=\(token)", "#card=invalid", "?next=/admin#card=\(token)"] {
+            XCTAssertFalse(policy.needsHostedTaskControls(URL(string: "https://reylumi.com/gift-cards" + suffix)!))
+        }
+    }
     func testHostedControlsAreForExplicitTasksAcrossEveryRole() {
         XCTAssertTrue(policy.needsHostedTaskControls(URL(string: "https://reylumi.com/qr?entry=00000000-0000-4000-8000-000000000001")!))
         XCTAssertFalse(policy.needsHostedTaskControls(URL(string: "https://reylumi.com/qr?entry=invalid")!))
@@ -82,6 +127,36 @@ final class NavigationPolicyTests: XCTestCase {
         XCTAssertTrue(NavigationPolicy.isMarketReturn(URL(string: "reylumi://market")!))
         for value in ["reylumi://market?paid=true", "reylumi://market/admin", "reylumi://admin", "reylumi://user@market", "reylumi://market#token", "https://market"] {
             XCTAssertFalse(NavigationPolicy.isMarketReturn(URL(string: value)!))
+        }
+    }
+
+    func testMarketReturnRetainsOnlyValidatedSalonAndCancellationIntent() throws {
+        let id = "a0000000-b000-4000-8000-000000000200"
+        let scoped = try XCTUnwrap(NavigationPolicy.marketReturn(URL(string: "reylumi://market?salon=\(id)")!))
+        XCTAssertEqual(scoped.salonID, id)
+        XCTAssertFalse(scoped.cancelled)
+        XCTAssertEqual(scoped.path, "/market?payment=received&salon=\(id)")
+        let cancelled = try XCTUnwrap(NavigationPolicy.marketReturn(URL(string: "reylumi://market?cancelled=1&salon=\(id.uppercased())")!))
+        XCTAssertEqual(cancelled.path, "/market?payment=cancelled&salon=\(id)")
+        XCTAssertEqual(NavigationPolicy.marketReturn(URL(string: "reylumi://market?cancelled=1")!)?.path, "/market?payment=cancelled")
+        XCTAssertEqual(NavigationPolicy.marketReturn(URL(string: "reylumi://market")!)?.path, "/market?payment=received")
+    }
+
+    func testMarketReturnRejectsUntrustedQueryValuesAndAmbiguousScopes() {
+        let id = "00000000-0000-4000-8000-000000000200"
+        for value in [
+            "reylumi://market?salon=", "reylumi://market?salon=not-a-uuid",
+            "reylumi://market?salon=\(id)&salon=\(id)",
+            "reylumi://market?salon=\(id)&%73alon=\(id)",
+            "reylumi://market?salon=\(id)&next=/admin",
+            "reylumi://market?salon=\(id)&paid=true",
+            "reylumi://market?payment=received", "reylumi://market?cancelled=0",
+            "reylumi://market?cancelled", "reylumi://market?cancelled=1&cancelled=1",
+            "reylumi://market?salon=\(id)#token", "reylumi://market:443?salon=\(id)",
+            "reylumi://user@market?salon=\(id)", "https://market?salon=\(id)",
+            "reylumi://market/?salon=\(id)", "reylumi://market?",
+        ] {
+            XCTAssertNil(NavigationPolicy.marketReturn(URL(string: value)!), value)
         }
     }
 

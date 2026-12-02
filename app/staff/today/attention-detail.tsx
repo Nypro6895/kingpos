@@ -2,7 +2,7 @@ import Link from "next/link";
 import { WorkspaceText as T } from "@/components/workspace-language";
 import type { OwnerAttentionData, OwnerAttentionItem } from "@/types/owner-financial-attention";
 import { asObject, asRows, attentionMoney as money, attentionTicketAmounts, attentionPresentation, attentionTime } from "@/lib/owner-attention-presentation";
-import { AttentionActions, AttentionNotification, ClosingNotification } from "./owner-attention-panel";
+import { AttentionActions, ClosingNotification, OwnerAttentionPanel } from "./owner-attention-panel";
 import s from "./owner-attention.module.css";
 
 function TicketFacts({ value }: { value: unknown }) {
@@ -51,9 +51,6 @@ export function AttentionDetail({ data, item, onSaved }: { data: OwnerAttentionD
 }
 
 export function AttentionList({ data, page = 0, onSaved }: { data: OwnerAttentionData; page?: number; onSaved?: () => void }) {
-  return <><h1><T text="Financial attention" /> · {data.total}</h1>
-    {data.items.map(item => <AttentionNotification data={data} item={item} key={item.item_key} onSaved={onSaved} />)}
-    {!data.items.length && <p><T text="No financial items awaiting review." /></p>}
-    <nav className={s.actions}>{page > 0 && <Link href={`/staff/today/attention?page=${page - 1}`}><T text="Previous" /></Link>}{(page + 1) * 50 < data.total && <Link href={`/staff/today/attention?page=${page + 1}`}><T text="Next" /></Link>}</nav>
-  </>;
+  void onSaved;
+  return <OwnerAttentionPanel salonId={data.salonId} initialData={data} initialPage={page} fullPage />;
 }

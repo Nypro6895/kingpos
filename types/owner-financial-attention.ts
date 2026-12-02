@@ -11,6 +11,10 @@ export type OwnerAttentionItem = {
   collected?: number;
   expected?: number;
   facts?: Record<string, unknown>;
+  revision?: string;
+  acknowledged_at?: string;
+  restored_at?: string | null;
+  operation_id?: string;
 };
 export type OwnerAttentionData = {
   salonId: string;
@@ -19,4 +23,7 @@ export type OwnerAttentionData = {
   timezone: string;
   total: number;
   items: OwnerAttentionItem[];
+  mode?: "active" | "history";
 };
+export type OwnerAttentionSelection = { snapshotId: string; count: number; cutoff: string };
+export type OwnerAttentionOperation = { operationId: string; ignoredCount: number; undone?: boolean };

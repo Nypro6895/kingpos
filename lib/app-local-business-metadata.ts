@@ -33,6 +33,7 @@ export type AppLocalSalonSettingsData = {
   salonId: string; workspaceLabel: string;
 };
 export type AppLocalPosSettingsData = {
+  salonId: string;
   canManageSettings: boolean;
   portableAccessState: Awaited<ReturnType<typeof getCurrentSalonPortablePosAccessState>>;
   settings: Awaited<ReturnType<typeof getCurrentSalonPosSettings>>;

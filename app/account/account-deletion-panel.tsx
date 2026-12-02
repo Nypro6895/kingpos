@@ -1,4 +1,5 @@
 "use client";
+import "../settings/settings-personal-compact.css";
 import { SalonName } from "@/components/salon-member-badge";
 
 import {SettingsChildPage} from "@/app/settings/settings-child-pages";
@@ -129,7 +130,7 @@ export function AccountDeletionPanel({
 
   if (!impact) {
     return (
-      <section className="scroll-mt-6" id="delete-account">
+      <section className="settings-deletion-compact scroll-mt-6" id="delete-account">
         <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
           <WorkspaceText text={loadError ?? "Account deletion status could not be loaded."} />
         </div>
@@ -159,7 +160,9 @@ export function AccountDeletionPanel({
         url: result.signedUrl,
       });
       setBackupNotice(
-        `Private export prepared. This link expires ${formatDateTime(result.expiresAt)}.`,
+        result.linkExpiresAt || result.downloadExpiresAt
+          ? `Private export prepared. This link expires ${formatDateTime(result.linkExpiresAt ?? result.downloadExpiresAt)}.`
+          : "Private export prepared. This download link is temporary. Prepare a new export if it no longer works.",
       );
     });
   }
@@ -243,7 +246,7 @@ export function AccountDeletionPanel({
   }
 
   return (
-    <section className="scroll-mt-6" id="delete-account">
+    <section className="settings-deletion-compact scroll-mt-6" id="delete-account">
       <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-base font-semibold text-zinc-950">
@@ -296,7 +299,7 @@ export function AccountDeletionPanel({
           </div>
         ) : (
           <>
-            <SettingsChildPage title={<WorkspaceText text="Ownership review"/>} ><div className="border-b border-zinc-100 px-4 py-4">
+            <SettingsChildPage inline title={<WorkspaceText text="Ownership review"/>} ><div className="border-b border-zinc-100 px-4 py-4">
               <h3 className="text-sm font-semibold text-zinc-950">
                 <WorkspaceText text="Ownership transfer review" />
               </h3>
@@ -376,7 +379,7 @@ export function AccountDeletionPanel({
             ) : null}
 
             <div className="border-b border-zinc-100 px-4 py-4">
-              <SettingsChildPage title={<WorkspaceText text="Download account backup"/>} ><div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <SettingsChildPage inline title={<WorkspaceText text="Download account backup"/>} ><div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h3 className="text-sm font-semibold text-zinc-950">
                     <WorkspaceText text="Backup export" />
@@ -480,12 +483,12 @@ export function AccountDeletionPanel({
       </div>
 
       {error ? (
-        <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
+        <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
           <WorkspaceText text={error} />
         </p>
       ) : null}
       {message ? (
-        <p className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
+        <p data-settings-feedback role="status" className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
           <WorkspaceText text={message} />
         </p>
       ) : null}

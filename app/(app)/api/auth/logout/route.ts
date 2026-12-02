@@ -1,12 +1,26 @@
+import { isSameOriginMutation } from "@/lib/request-origin";
 import { ACCOUNT_LOGIN_SESSION_COOKIE } from "@/lib/account-security-shared";
 import { recordCurrentAccountSessionLogout } from "@/lib/account-security";
-import { clearSupabaseSessionCookieWriter, createSupabaseServerClient, REFRESH_TOKEN_COOKIE } from "@/lib/supabase/server";
+import { clearSupabaseSessionCookieWriter, createAuthenticatedSupabaseServerClient, createSupabaseServerClient, REFRESH_TOKEN_COOKIE } from "@/lib/supabase/server";
 import { clearWorkspaceContextCookies } from "@/lib/current-context";
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
-export async function POST() {
+export async function POST(request: Request) {
+  if (!isSameOriginMutation(request)) return Response.json({ error: "Invalid request origin. Reload the page and try again." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const cookieStore = await cookies();
+  const installation = (await headers()).get("x-reylumi-notification-installation");
+  if (installation && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(installation)) {
+    try {
+      const client = await createAuthenticatedSupabaseServerClient({ throwOnUnavailable: true });
+      if (client) {
+        const { error } = await client.rpc("notification_remove_device", { p_installation: installation });
+        if (error) throw error;
+      }
+    } catch {
+      return NextResponse.json({ error: "Could not finish signing out. Please try again." }, { status: 503 });
+    }
+  }
   await recordCurrentAccountSessionLogout().catch(() => undefined);
   // Revoke this Supabase session as well as clearing browser cookies.
   try {

@@ -107,12 +107,16 @@ export type AccountDeletionBackupActionResult =
   | {
       error: null;
       expiresAt: string;
+      downloadExpiresAt: string;
+  linkExpiresAt?: string;
       filename: string;
       signedUrl: string;
     }
   | {
       error: string;
       expiresAt?: never;
+      downloadExpiresAt?: never;
+  linkExpiresAt?: never;
       filename?: never;
       signedUrl?: never;
     };
@@ -847,6 +851,8 @@ export async function generateAccountDeletionBackupAction(): Promise<AccountDele
     return {
       error: null,
       expiresAt: accountExport.expiresAt,
+      downloadExpiresAt: accountExport.downloadExpiresAt,
+      linkExpiresAt: accountExport.linkExpiresAt,
       filename: accountExport.filename,
       signedUrl: accountExport.signedUrl,
     };

@@ -1,4 +1,4 @@
-.shell { --teal:#176f6d; --orange:#f58a38; --line:#e4e7e7; max-width:56rem; margin:0 auto; padding:1.25rem 1rem 6rem; color:#24292b; overflow-wrap:break-word; }
+.shell { --teal:#176f6d; --orange:#f58a38; --line:#e4e7e7; max-width:56rem; margin:0 auto; padding:1.25rem max(1rem,env(safe-area-inset-right)) 6rem max(1rem,env(safe-area-inset-left)); color:#24292b; overflow-wrap:break-word; }
 .shell *, .shell *::before, .shell *::after { box-sizing:border-box; }
 .shell a { text-underline-offset:.2em; }
 .shell a:focus-visible,.shell summary:focus-visible,.shell button:focus-visible,.shell input:focus-visible { outline:3px solid var(--teal); outline-offset:3px; }

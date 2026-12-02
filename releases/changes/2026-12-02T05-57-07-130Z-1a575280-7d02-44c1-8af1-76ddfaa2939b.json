@@ -1,0 +1,25 @@
+{
+  "kind": "change",
+  "changeId": "coordinated-all-pending-release-20261201",
+  "status": "working",
+  "summary": "Audit and integrate all completed undeployed Reylumi work against exact live web and uploaded native/Windows baselines; deploy authorized channels after validation",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [],
+  "source": {
+    "commit": "440635938cb8eea3d2227bd110f140e05251e724"
+  },
+  "validation": [
+    {
+      "name": "Whole pending scope integration and cross-platform release",
+      "result": "pending"
+    }
+  ],
+  "id": "1a575280-7d02-44c1-8af1-76ddfaa2939b",
+  "recordedAt": "2026-12-02T05:57:07.130Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

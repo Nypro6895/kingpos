@@ -21,3 +21,4 @@ supabase/.temp/
 public/desktop-updates/*.exe
 public/desktop-updates/*.blockmap
 public/experience-build-assets.json
+assets/check-writer/

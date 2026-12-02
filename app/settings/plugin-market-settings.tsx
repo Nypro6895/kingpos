@@ -5,6 +5,9 @@ import { useEffect, useState } from "react";
 import { useWorkspaceTranslation } from "@/components/workspace-language";
 import { loadPluginMarketStatusAction } from "./plugin-market-status-actions";
 import { PluginMarketStatus } from "./plugin-settings-row";
+import { SettingsDetails } from "./settings-child-pages";
+import { CheckinReceiptSettings } from "./checkin-receipt-settings";
+import { PhoneCheckinSettings } from "./phone-checkin-settings";
 
 export function PluginMarketSettings({
   salonId,
@@ -50,6 +53,13 @@ export function PluginMarketSettings({
           <p role="status" key={row.name} className="text-sm">
             {t(row.label)}: {t(row.error)}
           </p>
+        ) : row.name === "Phone Checkin" ? (
+          <PhoneCheckinSettings key={`${salonId}-phone-checkin`} salonId={salonId} initialInstalled={row.active} />
+        ) : row.name === "Check-in Receipt" ? (
+          <SettingsDetails key={`${salonId}-checkin-receipt`} id="checkin-receipt-settings">
+            <summary>{t(row.label)}</summary>
+            <CheckinReceiptSettings salonId={salonId} />
+          </SettingsDetails>
         ) : row.name === "Tax Company" && !row.active ? (
           <section
             key={row.name}

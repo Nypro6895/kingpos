@@ -46,9 +46,6 @@ export function PortablePosLoginForm({
         action={formAction}
         className="grid gap-4 rounded-lg border border-zinc-200 bg-white p-5 shadow-sm"
       >
-        <label className="block"><span className="text-sm font-semibold text-zinc-700"><WorkspaceText text="Device name" /></span>
-          <input className="mt-2 min-h-11 w-full rounded-md border border-zinc-300 px-3 text-base" name="device_label" required maxLength={64} autoComplete="off" placeholder="iPad — Front counter" />
-        </label>
         {state.error ? (
           <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-800">
             <WorkspaceText text={state.error} />
@@ -58,7 +55,7 @@ export function PortablePosLoginForm({
         {hasRememberedId ? (
           <div className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2">
             <p className="text-xs font-semibold uppercase text-zinc-500">
-              <WorkspaceText text="Saved POS ID" />
+              <WorkspaceText text="Pair ID" />
             </p>
             <p className="mt-1 truncate text-sm font-semibold text-zinc-950">
               {rememberedAccessId}
@@ -67,7 +64,7 @@ export function PortablePosLoginForm({
           </div>
         ) : (
           <label className="block">
-            <span className="text-sm font-semibold text-zinc-700"><WorkspaceText text="POS ID" /></span>
+            <span className="text-sm font-semibold text-zinc-700"><WorkspaceText text="Pair ID" /></span>
             <input
               autoComplete="username"
               className="mt-2 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-950 outline-none focus:border-zinc-950"
@@ -78,9 +75,10 @@ export function PortablePosLoginForm({
         )}
 
         <label className="block">
-          <span className="text-sm font-semibold text-zinc-700"><WorkspaceText text="Passcode" /></span>
+          <span className="text-sm font-semibold text-zinc-700"><WorkspaceText text="4-digit passcode" /></span>
           <input
             autoComplete="current-password"
+            inputMode="numeric" pattern="[0-9]{4}" minLength={4} maxLength={4}
             className="mt-2 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-950 outline-none focus:border-zinc-950"
             name="passcode"
             required

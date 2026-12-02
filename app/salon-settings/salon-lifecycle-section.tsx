@@ -141,7 +141,9 @@ export function SalonLifecycleSection({
         url: result.signedUrl,
       });
       setBackupNotice(
-        `Private export prepared. This link expires ${formatDateTime(result.expiresAt) ?? "soon"}.`,
+        result.linkExpiresAt || result.downloadExpiresAt
+          ? `Private export prepared. This link expires ${formatDateTime(result.linkExpiresAt ?? result.downloadExpiresAt)}.`
+          : "Private export prepared. This download link is temporary. Prepare a new export if it no longer works.",
       );
     });
   }

@@ -1,6 +1,8 @@
+import { readBoundedRequestText, RequestBodyError } from "@/lib/request-body";
+import { isSameOriginMutation } from "@/lib/request-origin";
 import { getCurrentBusinessContext } from "@/lib/current-context";
 import { getAppNotificationScopeForContext } from "@/lib/workspace-pending";
-import { loadNotificationPage } from "@/lib/notification-center";
+import { loadNotificationPage, loadNotificationDigest } from "@/lib/notification-center";
 import { createAuthenticatedSupabaseServerClient } from "@/lib/supabase/server";
 import { headers as requestHeaders } from "next/headers";
 const headers = { "Cache-Control": "private, no-store" };
@@ -35,6 +37,9 @@ export async function GET(request: Request) {
         { error: "Please sign in again." },
         { status: 401, headers },
       );
+    const digest = url.searchParams.get("digest");
+    if (digest && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(digest)) return Response.json({ error: "Invalid summary." }, { status: 400, headers });
+    if (digest) return Response.json(await loadNotificationDigest(digest), { headers });
     return Response.json(
       await loadNotificationPage(context, {
         unread: url.searchParams.get("filter") === "unread",
@@ -43,7 +48,8 @@ export async function GET(request: Request) {
       }),
       { headers },
     );
-  } catch {
+  } catch (error) {
+    if (error instanceof RequestBodyError) return Response.json({ error: error.message }, { status: error.status, headers });
     return Response.json(
       { error: "Could not load notifications. Please try again." },
       { status: 503, headers },
@@ -51,13 +57,19 @@ export async function GET(request: Request) {
   }
 }
 export async function POST(request: Request) {
-  if (request.headers.get("origin") !== new URL(request.url).origin)
+  if (!isSameOriginMutation(request))
     return Response.json(
       { error: "Invalid origin." },
       { status: 403, headers },
     );
+  if ((await requestHeaders()).get("x-reylumi-auth-unavailable") === "1") return Response.json({ error: "Please reconnect and try again." }, { status: 503, headers });
   try {
-    const input = await request.json();
+    const raw = await readBoundedRequestText(request, 64000);
+    let value: unknown;
+    try { value = JSON.parse(raw); }
+    catch { return Response.json({ error: "Invalid notifications." }, { status: 400, headers }); }
+    if (!value || typeof value !== "object" || Array.isArray(value)) return Response.json({ error: "Invalid notifications." }, { status: 400, headers });
+    const input = value as Record<string, unknown>;
     if (input.all === true) {
       const context = await getCurrentBusinessContext();
       if (!context.user)
@@ -113,7 +125,8 @@ export async function POST(request: Request) {
       },
       { headers },
     );
-  } catch {
+  } catch (error) {
+    if (error instanceof RequestBodyError) return Response.json({ error: error.message }, { status: error.status, headers });
     return Response.json(
       { error: "Could not save viewed notifications." },
       { status: 503, headers },

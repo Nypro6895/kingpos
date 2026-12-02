@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import compact from "./compact-ticket-editor.module.css";
 import { visibleTicketAdjustments, type TicketAdjustmentEventAction } from "@/lib/pos-ticket-adjustment-history";
 import { useTransientOverlay } from "@/components/overlay-dismissal";
 import { WorkspaceText } from "@/components/workspace-language";
@@ -13,6 +15,7 @@ import { useFormStatus } from "react-dom";
 import {
   correctClosedPosTicketInline as ownerCorrectClosedPosTicketInline,
   submitLockedStaffFinancialCorrection as ownerSubmitLockedStaffFinancialCorrection,
+  deleteClosedTicketFromEditor,
 } from "@/app/pos-tickets/actions";
 import { calculateTicketTotals } from "@/lib/pos-ticket-calculations";
 import { ticketFinancialView } from "@/lib/pos-ticket-financial-view";
@@ -66,6 +69,7 @@ export type TicketCorrectionStaffOption = {
 };
 
 export type EditablePosTicket = {
+  created_at?: string;
   financial_sources?: PosTicketWithRelations["financial_sources"];
   payments?: PosPayment[];
   salon_id?: string;
@@ -146,6 +150,10 @@ export type EditablePosTicket = {
 };
 
 type DailyPosTicketCardProps = {
+  initiallyEditing?: boolean;
+  detailEditor?: boolean;
+  cancelHref?: string;
+  canDelete?: boolean;
   actions?: TicketCorrectionFormActions;
   businessDateCompactLabel: string;
   canApplyFinancialCorrection: boolean;
@@ -231,6 +239,7 @@ function safeCents(value: number | string) {
 }
 
 function normalizeMoneyInput(value: string) {
+  if(!/^\d+(?:\.\d{0,2})?$/.test(value))return value;
   return formatNumber(Math.max(0, fromCents(safeCents(value))));
 }
 
@@ -490,6 +499,7 @@ function PickerPopover({
 }
 
 function InlineMoney({
+  ariaLabel,
   className = "",
   disabled,
   isEditing,
@@ -499,6 +509,7 @@ function InlineMoney({
   prefix = "",
   value,
 }: {
+  ariaLabel?: string;
   className?: string;
   disabled?: boolean;
   isEditing: boolean;
@@ -508,38 +519,14 @@ function InlineMoney({
   prefix?: string;
   value: string;
 }) {
-  if (isEditing) {
-    return (
-      <input
-        autoFocus
-        className={`h-11 w-20 max-w-full rounded border border-zinc-300 px-1 text-base font-medium text-zinc-950 ${className}`}
-        min="0"
-        onBlur={onDone}
-        onChange={(event) => onChange(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") {
-            event.preventDefault();
-            event.currentTarget.blur();
-          }
-        }}
-        step="0.01"
-        type="number"
-        value={value}
-      />
-    );
-  }
-
-  return (
-    <button
-      className={`rounded px-1 py-0.5 text-left font-medium text-zinc-950 hover:bg-zinc-100 disabled:hover:bg-transparent ${className}`}
-      disabled={disabled}
-      onClick={onStart}
-      type="button"
-    >
-      {prefix}
-      {formatMoney(toMoneyNumber(value))}
-    </button>
-  );
+  return <label className={`${compact.money} ${className}`}>
+    <span aria-hidden="true">{prefix}$</span>
+    <input style={{width:`${Math.max(value.length,1)+0.5}ch`}} aria-label={ariaLabel??(prefix ? `${prefix.trim()} amount` : "Amount")} disabled={disabled}
+      inputMode="decimal" value={value} onFocus={event=>{onStart();event.currentTarget.select();}}
+      onPointerUp={event=>{if(!isEditing)event.currentTarget.select();}}
+      onChange={event=>onChange(event.target.value)} onBlur={onDone}
+      onKeyDown={event=>{if(event.key==="Enter"){event.preventDefault();event.currentTarget.blur();}}}/>
+  </label>;
 }
 
 type SnapshotRecord = Record<string, unknown>;
@@ -1062,11 +1049,16 @@ export function TicketDetailInlineHistory({ticket,salonId,businessDate,timeZone,
 }
 
 export function DailyPosTicketCard({
+  initiallyEditing = false,
+  detailEditor = false,
+  cancelHref,
+  canDelete,
   actions,
   businessDateCompactLabel,
   canApplyFinancialCorrection,
   canEdit,
   dailyNumber,
+  isBusinessDateLocked,
   requireServiceForActiveLines = true,
   returnTo,
   services,
@@ -1074,7 +1066,8 @@ export function DailyPosTicketCard({
   ticket: serverTicket,
   timeZone,
 }: DailyPosTicketCardProps) {
-  const [editSnapshot,setEditSnapshot]=useState<EditablePosTicket|null>(null);
+  const openDetailEditor = detailEditor && canEdit && serverTicket.status === "closed";
+  const [editSnapshot,setEditSnapshot]=useState<EditablePosTicket|null>(initiallyEditing || openDetailEditor ? serverTicket : null);
   const ticket=editSnapshot??serverTicket;
   const correctionActions = actions ?? OWNER_TICKET_CORRECTION_ACTIONS;
   const lockedCorrectionAction =
@@ -1115,9 +1108,9 @@ export function DailyPosTicketCard({
     () => getInitialManualStaffTips(ticket),
     [ticket],
   );
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(initiallyEditing || openDetailEditor && !isBusinessDateLocked);
   const [isCorrectionMode, setIsCorrectionMode] = useState(false);
-  const [showLockedConfirmation, setShowLockedConfirmation] = useState(false);
+  const [showLockedConfirmation, setShowLockedConfirmation] = useState(openDetailEditor && isBusinessDateLocked);
   useTransientOverlay(() => setShowLockedConfirmation(false), showLockedConfirmation);
   const [selectorTarget, setSelectorTarget] = useState<SelectorTarget>(null);
   const [moneyTarget, setMoneyTarget] = useState<MoneyTarget>(null);
@@ -1125,9 +1118,16 @@ export function DailyPosTicketCard({
   const [tipTotal, setTipTotal] = useState(formatNumber(initialTotals.tip_amount));
   const [discountType,setDiscountType]=useState(ticket.discount_type);
   const [discountValue,setDiscountValue]=useState(formatNumber(ticket.discount_value));
-  const [requestId,setRequestId]=useState("");
+  const [requestId,setRequestId]=useState(()=>openDetailEditor ? crypto.randomUUID() : "");
   const [staffTipDrafts, setStaffTipDrafts] = useState<Record<string, string>>({});
   const [reason, setReason] = useState("");
+  const [showDiscount,setShowDiscount]=useState(false);
+  const [showTip,setShowTip]=useState(false);
+  const [showAdd,setShowAdd]=useState(false);
+  const [showDelete,setShowDelete]=useState(false);
+  const [deleteRequest,setDeleteRequest]=useState("");
+  const [tipSplitMode,setTipSplitMode]=useState<"percentage"|"manual">(initialManualStaffTipById.size>0?"manual":"percentage");
+  const [resetManualTips,setResetManualTips]=useState(false);
   const nextKeyRef = useRef(0);
   const correctionIntentRef = useRef<HTMLInputElement>(null);
   const canCorrectClosedTicket = canEdit && ticket.status === "closed" && !financial.giftOnly;
@@ -1165,7 +1165,7 @@ export function DailyPosTicketCard({
       .map(([staffId, value]) => [staffId, Math.max(0, safeCents(value))]),
   );
   const effectiveManualStaffTipCentsById = new Map(
-    hasTipChange ? [] : existingManualStaffTipCentsById,
+    hasTipChange || resetManualTips ? [] : existingManualStaffTipCentsById,
   );
 
   for (const [staffId, tipCents] of submittedManualStaffTipCentsById) {
@@ -1247,7 +1247,7 @@ export function DailyPosTicketCard({
         };
       }
 
-      if (hasTipChange) {
+      if (hasTipChange || resetManualTips) {
         return {
           is_manual: false,
           staff_id: staffId,
@@ -1258,14 +1258,15 @@ export function DailyPosTicketCard({
       return null;
     })
     .filter((override): override is NonNullable<typeof override> => Boolean(override));
-  const hasManualTipChange = Object.entries(staffTipDrafts).some(([staffId, value]) => {
+  const hasManualTipChange = (resetManualTips&&initialManualStaffTipById.size>0) || Object.entries(staffTipDrafts).some(([staffId, value]) => {
     if (!staffIdSet.has(staffId)) {
       return false;
     }
 
-    return safeCents(value) !== safeCents(initialStaffTipById.get(staffId) ?? 0);
+    return !initialManualStaffTipById.has(staffId) || safeCents(value) !== safeCents(initialStaffTipById.get(staffId) ?? 0);
   });
   const invalidTipTotal = !Number.isFinite(totalTipAmount) || safeTotalTipCents < 0;
+  const invalidMoneyDraft = [tipTotal,discountValue,...Object.entries(staffTipDrafts).filter(([id])=>staffIdSet.has(id)).map(([,value])=>value),...activeLines.flatMap(line=>line.parts.map(part=>part.amount))].some(value=>!/^\d+(?:\.\d{0,2})?$/.test(value));
   const invalidAddedLine = addedItems.some(
     (line) =>
       (requireServiceForActiveLines && !line.service_id) ||
@@ -1298,7 +1299,7 @@ export function DailyPosTicketCard({
   const canSave =
     reason.trim().length > 0 &&
     hasChange &&
-    !invalidTipTotal && !invalidDiscount && Boolean(requestId) &&
+    !invalidTipTotal && !invalidDiscount && !invalidMoneyDraft && Boolean(requestId) &&
     !invalidAddedLine &&
     !invalidExistingLine &&
     !manualTipsTooHigh &&
@@ -1379,6 +1380,9 @@ export function DailyPosTicketCard({
   }
 
   function resetEdit() {
+    setResetManualTips(false);
+    setTipSplitMode(initialManualStaffTipById.size>0?"manual":"percentage");
+    setShowDiscount(false);setShowTip(false);setShowAdd(false);setShowDelete(false);
     setEditSnapshot(null);
     setLines(initialLines);
     setTipTotal(formatNumber(initialTotals.tip_amount));
@@ -1395,6 +1399,7 @@ export function DailyPosTicketCard({
   }
 
   function startEdit() {
+    setResetManualTips(false);setShowDiscount(false);setShowTip(false);setShowAdd(false);setShowDelete(false);
     setLines(getInitialLines(serverTicket));
     setTipTotal(formatNumber(initialTotals.tip_amount));
     setDiscountType(serverTicket.discount_type);
@@ -1495,6 +1500,8 @@ export function DailyPosTicketCard({
   }
 
   function updateTotalTip(value: string) {
+    setTipSplitMode("percentage");
+    setResetManualTips(true);
     setTipTotal(value);
     setStaffTipDrafts({});
   }
@@ -1609,6 +1616,7 @@ export function DailyPosTicketCard({
             <span className="inline-flex items-center gap-1" key={part.key}>
               {index > 0 ? <span className="text-zinc-400">/</span> : null}
               <InlineMoney
+                ariaLabel={`Service amount ${staffDisplayName(line)} ${index+1}`}
                 disabled={!isEditing || line.remove}
                 isEditing={isPartEditing}
                 onChange={(value) => updatePart(line.key, part.key, value)}
@@ -1682,8 +1690,70 @@ export function DailyPosTicketCard({
 
   const isTotalTipEditing = moneyTarget?.kind === "totalTip";
 
+  if(isEditing){
+    const hasDiscount=toMoneyNumber(discountValue)>0 || showDiscount;
+    const hasTip=totalTipAmount>0 || showTip || moneyTarget?.kind==="totalTip" || moneyTarget?.kind==="staffTip";
+    const redeemed=financial.giftRedeemed;
+    const payable=editedTotals.total+financial.giftSold-redeemed;
+    const totalServices=[...staffServiceTotalCents.values()].reduce((sum,value)=>sum+value,0);
+    const splitIsManual=tipSplitMode==="manual" || effectiveManualStaffTipCentsById.size>0;
+    const changeSplitMode=(mode:"percentage"|"manual")=>{
+      setTipSplitMode(mode);
+      if(mode==="manual")setStaffTipDrafts(Object.fromEntries(staffSummaries.map(id=>[id,formatNumber(fromCents(staffTipCentsById.get(id)??0))])));
+      else {setStaffTipDrafts({});setResetManualTips(true);}
+    };
+    const beginManualTip=(staffId:string)=>{
+      if(!splitIsManual){setTipSplitMode("manual");setStaffTipDrafts(Object.fromEntries(staffSummaries.map(id=>[id,formatNumber(fromCents(staffTipCentsById.get(id)??0))])));}
+      startStaffTipEdit(staffId);
+    };
+    return <article className={compact.editor} data-compact-ticket-editor data-business-date-label={businessDateCompactLabel}>
+      <form action={correctionActions.correctClosedTicket} onFocusCapture={()=>{if(!requestId)setRequestId(crypto.randomUUID());}}>
+        <input name="ticket_id" type="hidden" value={ticket.id}/><input name="return_to" type="hidden" value={returnTo}/>
+        <input name="expected_revision" type="hidden" value={ticket.workspace_revision??0}/><input name="request_id" type="hidden" value={requestId}/>
+        <input name="discount_type" type="hidden" value={discountType}/><input name="discount_value" type="hidden" value={normalizeMoneyInput(discountValue)}/>
+        <input name="tip_total" type="hidden" value={normalizeMoneyInput(tipTotal)}/><input name="item_updates" type="hidden" value={JSON.stringify(editedItems)}/>
+        <input name="item_parts" type="hidden" value={JSON.stringify(itemPartsPayload)}/><input name="added_items" type="hidden" value={JSON.stringify(addedItems)}/>
+        <input name="staff_tip_overrides" type="hidden" value={JSON.stringify(staffTipOverrides)}/>
+        {isCorrectionMode&&<input name="correction_intent" ref={correctionIntentRef} type="hidden" defaultValue={canApplyFinancialCorrection?"apply":"request"}/>}
+        {!detailEditor ? <div className={compact.header}>
+          <div className={compact.identity}><strong>{ticket.ticket_number??`#${dailyNumber}`}</strong><span className={compact.muted}><WorkspaceText text={formatTime(ticket.created_at??ticket.opened_at,timeZone).replace(/\s/g,"").toLowerCase()}/></span></div>
+          {(canDelete??canEdit)&&ticket.status==="closed"&&<button className={compact.danger} type="button" onClick={()=>{setDeleteRequest(crypto.randomUUID());setShowDelete(true);}}><WorkspaceText text="Delete ticket"/></button>}
+        </div> : null}
+        {!detailEditor ? <div className={compact.customer}><CustomerName name={ticket.customer?.name}/>{ticket.customer?.phone&&<> · {ticket.customer.phone}</>}</div> : null}
+        <div className={compact.columns}>
+          <div>
+            <div className={compact.row}><span className={compact.muted}><WorkspaceText text="Services"/></span><div className={compact.add}>
+              <button className={compact.textAction} type="button" aria-expanded={showAdd} onClick={()=>setShowAdd(!showAdd)}><WorkspaceText text="+ Add"/></button>
+              {showAdd&&<div className={compact.addMenu}><button type="button" onClick={()=>{addLine();setShowAdd(false);}}><WorkspaceText text="Service"/></button>{!hasDiscount&&<button type="button" onClick={()=>{setShowDiscount(true);setShowAdd(false);}}><WorkspaceText text="Discount"/></button>}{!hasTip&&<button type="button" onClick={()=>{setShowTip(true);setShowAdd(false);}}><WorkspaceText text="Tip"/></button>}</div>}
+            </div></div>
+            {displayedLines.map(line=><div className={`${compact.line} ${line.remove?compact.removed:""}`} key={line.key} data-receipt-line>
+              <select aria-label="Staff" disabled={line.remove} value={line.staffId} onChange={event=>updateLine(line.key,{staffId:event.target.value})}><option value=""><WorkspaceText text="Select staff"/></option>{line.staffId&&!staffById.has(line.staffId)&&<option value={line.staffId}>{staffDisplayName(line)}</option>}{staff.map(member=><option key={member.id} value={member.id}>{member.display_name}</option>)}</select>
+              <select aria-label="Service" disabled={line.remove} value={line.serviceId} onChange={event=>updateLine(line.key,{serviceId:event.target.value})}><option value="">{serviceName(line)}</option>{line.serviceId&&!servicesById.has(line.serviceId)&&<option value={line.serviceId}>{serviceName(line)}</option>}{services.map(service=><option key={service.id} value={service.id}>{service.name}</option>)}</select>
+              <div className={compact.parts}>{renderParts(line)}</div><button type="button" className={compact.danger} aria-label={line.remove?"Undo":"Remove service"} onClick={()=>removeLine(line)}>{line.remove?"↶":"×"}</button>
+            </div>)}
+            {financial.giftSales.map(sale=><div className={compact.gift} key={sale.id} data-ticket-gift-item><span className={compact.giftLabel}><WorkspaceText text="Gift card"/><small className={`block ${compact.muted}`}>•••• {sale.last4}{sale.status==="voided"?" · Voided":""}</small></span><span>{formatMoney(sale.amountCents/100)}</span>{canEdit&&sale.status==="completed"&&<div className="col-span-4"><TicketGiftDelivery ticketId={ticket.id} saleId={sale.id} last4={sale.last4}/></div>}</div>)}
+          </div>
+          <div className={compact.summary}>
+            {hasDiscount&&<div className={compact.row} data-ticket-discount><label><WorkspaceText text="Discount"/> <select aria-label="Discount type" value={discountType} onChange={event=>setDiscountType(event.target.value as PosTicketDiscountType)}><option value="fixed_amount">$</option><option value="percentage">%</option></select></label><span className={compact.money}><input aria-label="Discount value" inputMode="decimal" value={discountValue} onFocus={event=>event.currentTarget.select()} onChange={event=>setDiscountValue(event.target.value)} onBlur={()=>setDiscountValue(normalizeMoneyInput(discountValue))}/>{discountType==="percentage"?"%":"$"}</span></div>}
+            {redeemed>0&&<div className={compact.row} data-ticket-gift-redeemed><WorkspaceText text="Gift card"/><span>−{formatMoney(redeemed)}</span></div>}
+            {hasTip&&<><div className={compact.row}><label><WorkspaceText text="Tip"/> <select aria-label="Tip split" value={splitIsManual?"manual":"percentage"} onChange={event=>changeSplitMode(event.target.value as "manual"|"percentage")}><option value="percentage">%</option><option value="manual">$</option></select></label><InlineMoney ariaLabel="Total tip" isEditing={isTotalTipEditing} onChange={updateTotalTip} onDone={finishMoneyEdit} onStart={startTotalTipEdit} value={tipTotal}/></div>
+              {staffSummaries.map(id=><div className={compact.tipStaff} key={id} data-tip-staff={id}><span>{staffById.get(id)?.display_name??staffDisplayName(activeLines.find(line=>line.staffId===id)!)}</span><span>{!splitIsManual&&`${totalServices>0?Math.round((staffServiceTotalCents.get(id)??0)/totalServices*1000)/10:0}%`}</span><InlineMoney ariaLabel={`Tip ${staffById.get(id)?.display_name??id}`} isEditing={moneyTarget?.kind==="staffTip"&&moneyTarget.staffId===id} onChange={value=>setStaffTip(id,value)} onDone={finishMoneyEdit} onStart={()=>beginManualTip(id)} value={staffTipDrafts[id]??formatNumber(fromCents(staffTipCentsById.get(id)??0))}/></div>)}
+            </>}
+            {editedTotals.tax_amount>0&&<div className={compact.row}><WorkspaceText text="Tax"/><span>{formatMoney(editedTotals.tax_amount)}</span></div>}
+            <div className={compact.total}><span><WorkspaceText text="Total"/>{redeemed>0&&<small className={`block ${compact.muted}`}><WorkspaceText text="After gift card"/></small>}</span><strong>{formatMoney(payable)}</strong></div>
+            <input className={compact.reason} aria-label="Reason for correction" name="correction_reason" placeholder="Reason for correction…" required value={reason} onChange={event=>setReason(event.target.value)}/>
+            {(manualTipsTooHigh||manualTipsMismatch||invalidTipTotal||invalidDiscount||invalidAddedLine||invalidExistingLine||invalidMoneyDraft)&&<p className={compact.error} role="alert"><WorkspaceText text={manualTipsTooHigh?"Manual staff tips cannot exceed total tip.":manualTipsMismatch?"Manual staff tips must equal total tip when every staff tip is manual.":invalidDiscount?"Discount must be within the service total, or 0–100%.":invalidTipTotal?"Total tip must be zero or greater.":invalidMoneyDraft?"Enter a valid amount.":"Active lines require staff and positive parts."}/></p>}
+            <div className={compact.footer}>{cancelHref ? <Link className="min-h-11" href={cancelHref} onClick={resetEdit}><WorkspaceText text="Cancel"/></Link> : <button className="min-h-11" type="button" onClick={resetEdit}><WorkspaceText text="Cancel"/></button>}<SaveButton canApplyFinancialCorrection={canApplyFinancialCorrection} canSave={canSave} correctClosedTicketAction={correctionActions.correctClosedTicket} isCorrectionMode={isCorrectionMode} onCorrectionIntentChange={setCorrectionIntent} submitLockedStaffFinancialCorrectionAction={lockedCorrectionAction}/></div>
+          </div>
+        </div>
+      </form>
+      <TicketHistoryDisclosure ticketId={ticket.id} legacyEntries={historyEntries} timeZone={timeZone} footerOnly/>
+      {showDelete&&<div className={compact.deletePanel} role="region" aria-label="Delete ticket confirmation">{financial.giftSales.length>0||redeemed>0?<><p><WorkspaceText text="Resolve Gift Card transactions before deleting this ticket."/></p><button type="button" className="min-h-11" onClick={()=>setShowDelete(false)}><WorkspaceText text="Cancel"/></button></>:<form action={deleteClosedTicketFromEditor}><input name="ticket_id" type="hidden" value={ticket.id}/><input name="expected_revision" type="hidden" value={ticket.workspace_revision??0}/><input name="request_id" type="hidden" value={deleteRequest}/><input name="return_to" type="hidden" value={returnTo}/><p><WorkspaceText text="Delete ticket"/> {ticket.ticket_number??`#${dailyNumber}`}?</p><p className={compact.muted}><WorkspaceText text="Owner only. The ticket is voided and its history is retained."/></p><input name="correction_reason" aria-label="Reason for deleting ticket" placeholder="Reason…" required/><div className={compact.row}><button type="button" onClick={()=>setShowDelete(false)}><WorkspaceText text="Cancel"/></button><button className={compact.danger} type="submit"><WorkspaceText text="Confirm delete"/></button></div></form>}</div>}
+    </article>;
+  }
+
   return (
-    <article className="border-b border-zinc-200" data-business-date-label={businessDateCompactLabel}>
+    <article className={detailEditor ? undefined : "border-b border-zinc-200"} data-business-date-label={businessDateCompactLabel}>
       <form action={correctionActions.correctClosedTicket}>
         {isEditing ? (
           <>
@@ -1714,7 +1784,7 @@ export function DailyPosTicketCard({
             ) : null}
           </>
         ) : null}
-        {!isEditing ? (
+        {!isEditing ? (detailEditor ? null : (
           <TicketHistoryDisclosure ticketId={ticket.id} legacyEntries={historyEntries} timeZone={timeZone}>
           <div className="px-4 py-3 text-sm text-zinc-950 sm:px-3" data-compact-ticket>
             <div className="flex min-w-0 items-center gap-2">
@@ -1745,7 +1815,7 @@ export function DailyPosTicketCard({
               </div>)}
             </div>
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-zinc-100 pt-2 text-xs tabular-nums text-zinc-600">
-              <span><WorkspaceText text="Tip" /> {formatMoney(initialTotals.tip_amount)}</span>
+              {initialTotals.tip_amount>0&&<span><WorkspaceText text="Tip" /> {formatMoney(initialTotals.tip_amount)}</span>}
               {financial.ordinaryDiscount>0 && <span><WorkspaceText text="Discount" /> −{formatMoney(financial.ordinaryDiscount)}</span>}
               {financial.reward>0 && <span className="text-teal-800"><WorkspaceText text="Reward" /> −{formatMoney(financial.reward)}</span>}
               <span className="ml-auto font-semibold text-zinc-950"><WorkspaceText text="Total" /> {formatMoney(financial.totals.total)}</span>
@@ -1753,7 +1823,7 @@ export function DailyPosTicketCard({
             {(financial.giftSales.length>0 || financial.giftRedeemed>0 || financial.reward>0) && <div className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-zinc-500" data-ticket-payment-sources><span>{financial.payments.map(payment=>`${payment.method} ${formatMoney(payment.amount)}`).join(" · ")}</span>{financial.giftOnly && <span><WorkspaceText text={ticket.customer ? "Gift only" : "Gift only · Walk-in sale"} /></span>}</div>}
           </div>
           </TicketHistoryDisclosure>
-        ) : (<>
+        )) : (<>
         <div data-receipt-header className="flex min-w-0 items-center gap-3 border-b border-zinc-200 px-4 py-4 text-sm sm:px-3">
           <span className="shrink-0 font-semibold text-zinc-950">#{dailyNumber}</span>
           <span className="shrink-0 text-zinc-600"><WorkspaceText text={formatTime(ticket.opened_at, timeZone)} /></span>
@@ -1799,11 +1869,11 @@ export function DailyPosTicketCard({
               </div>
               {toMoneyNumber(tipTotal) > 0 || isTotalTipEditing ? (
                 <div className="flex items-center justify-between gap-3"><WorkspaceText text="Tip" />
-                  <InlineMoney isEditing={isTotalTipEditing} onChange={updateTotalTip} onDone={finishMoneyEdit} onStart={startTotalTipEdit} value={tipTotal} />
+                  <InlineMoney ariaLabel="Total tip" isEditing={isTotalTipEditing} onChange={updateTotalTip} onDone={finishMoneyEdit} onStart={startTotalTipEdit} value={tipTotal} />
                 </div>
               ) : (
                 <details className="text-xs"><summary className="w-fit cursor-pointer"><WorkspaceText text="Tip" /></summary>
-                  <div className="flex justify-end"><InlineMoney isEditing={isTotalTipEditing} onChange={updateTotalTip} onDone={finishMoneyEdit} onStart={startTotalTipEdit} value={tipTotal} /></div>
+                  <div className="flex justify-end"><InlineMoney ariaLabel="Total tip" isEditing={isTotalTipEditing} onChange={updateTotalTip} onDone={finishMoneyEdit} onStart={startTotalTipEdit} value={tipTotal} /></div>
                 </details>
               )}
               {editedTotals.tax_amount > 0 ? <div className="flex justify-between gap-3"><WorkspaceText text="Tax" /><span>{formatMoney(editedTotals.tax_amount)}</span></div> : null}
@@ -1879,13 +1949,17 @@ export function DailyPosTicketCard({
               <WorkspaceText text="This business date is locked. Your changes will be recorded as a financial correction request instead of directly changing the original ticket." />
             </p>
             <div className="mt-5 flex justify-end gap-2">
-              <button
+              {detailEditor && cancelHref ? <Link
+                className="rounded border border-zinc-300 px-3 py-2 text-sm font-medium text-zinc-950"
+                href={cancelHref}
+                onClick={resetEdit}
+              ><WorkspaceText text="Cancel" /></Link> : <button
                 className="rounded border border-zinc-300 px-3 py-2 text-sm font-medium text-zinc-950"
                 onClick={() => setShowLockedConfirmation(false)}
                 type="button"
               >
                 <WorkspaceText text="Cancel" />
-              </button>
+              </button>}
               <button
                 className="rounded bg-zinc-950 px-3 py-2 text-sm font-medium text-white"
                 onClick={continueLockedCorrection}
@@ -1899,4 +1973,22 @@ export function DailyPosTicketCard({
       ) : null}
     </article>
   );
+}
+
+type ClosedTicketDetailEditorProps = Pick<DailyPosTicketCardProps,
+  "ticket" | "services" | "staff" | "returnTo" | "canEdit" |
+  "isBusinessDateLocked" | "canApplyFinancialCorrection" | "timeZone"
+> & { cancelHref: string; businessDateCompactLabel?: string };
+
+export function ClosedTicketDetailEditor({
+  businessDateCompactLabel,
+  ...props
+}: ClosedTicketDetailEditorProps) {
+  if (!props.canEdit || props.ticket.status !== "closed") return null;
+  return <DailyPosTicketCard
+    {...props}
+    businessDateCompactLabel={businessDateCompactLabel ?? formatDate(props.ticket.opened_at, props.timeZone)}
+    dailyNumber={0}
+    detailEditor
+  />;
 }

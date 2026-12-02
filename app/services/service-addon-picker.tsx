@@ -53,28 +53,28 @@ function AddOnGroup({ group, ...props }: Props & { group: "one" | "many" }) {
         return <label className="booking-option-row" key={service.id}>
           <input type="checkbox" disabled={disabled || (!selected && (circular || !service.is_active))} checked={selected}
             onChange={event => onChange(event.target.checked ? [...selectedIds, service.id] : selectedIds.filter(id => id !== service.id), newAddOns)} />
-          <span className="booking-option-row__body"><strong>{service.name}</strong><span>${Number(service.base_price).toFixed(2)} · {service.duration_minutes} min · {service.category || "Services"}{circular ? " · Circular link not allowed" : ""}{!service.is_active ? " · Inactive" : ""}</span></span>
+          <span className="booking-option-row__body"><strong>{service.name}</strong><span>${Number(service.base_price).toFixed(2)} · {service.duration_minutes} <WorkspaceText text="min" /> · {service.category || <WorkspaceText text="Services" />}{circular ? <> · <WorkspaceText text="Circular link not allowed" /></> : null}{!service.is_active ? <> · <WorkspaceText text="Inactive" /></> : null}</span></span>
         </label>;
       })}
       {!options.length ? <p><WorkspaceText text="No matching add-ons in this group." /></p> : null}
     </div>
     {draftExtras.map(({ extra, index }) => <div className="service-addon-group__draft" key={index}>
-      <span><strong>{extra.name}</strong><small>${extra.basePrice.toFixed(2)} · {extra.durationMinutes} min · <WorkspaceText text="New" /></small></span>
+      <span><strong>{extra.name}</strong><small>${extra.basePrice.toFixed(2)} · {extra.durationMinutes} <WorkspaceText text="min" /> · <WorkspaceText text="New" /></small></span>
       <button type="button" disabled={disabled} aria-label={t(`Remove new add-on ${extra.name}`)} onClick={() => onChange(selectedIds, newAddOns.filter((_, position) => position !== index))}><WorkspaceText text="Remove" /></button>
     </div>)}
     {creating ? <div className="service-addon-group__create">
       <label className="services-field"><span><WorkspaceText text="New add-on name" /></span><input value={name} maxLength={120} onChange={event => setName(event.target.value)} /></label>
-      <div className="service-drawer__two-columns">
+      <div className="service-addon-group__fields">
         <label className="services-field"><span><WorkspaceText text="Additional price" /></span><input type="number" min="0" step="0.01" value={price} onChange={event => setPrice(event.target.value)} /></label>
         <label className="services-field"><span><WorkspaceText text="Extra minutes" /></span><input type="number" min="1" max="1440" step="1" value={minutes} onChange={event => setMinutes(event.target.value)} /></label>
       </div>
       {error ? <p role="alert"><WorkspaceText text={error} /></p> : null}
       <p><WorkspaceText text="New add-ons are created when you save the service." /></p>
       <div className="services-category-actions">
-        <button type="button" className="services-button services-button--secondary" onClick={() => { setCreating(false); setError(""); }}><WorkspaceText text="Cancel new add-on" /></button>
+        <button type="button" className="services-text-action service-child-cancel" onClick={() => { setCreating(false); setError(""); }}><WorkspaceText text="Cancel new add-on" /></button>
         <button type="button" className="services-button services-button--primary" onClick={addDraft}><WorkspaceText text="Add to service" /></button>
       </div>
-    </div> : <button type="button" className="services-button services-button--secondary" disabled={disabled || newAddOns.length >= 40} onClick={() => { setName(query.trim()); setPrice("0"); setMinutes("15"); setError(""); setCreating(true); }}><WorkspaceText text="+ Create new add-on" /></button>}
+    </div> : <button type="button" className="services-text-action service-child-add" disabled={disabled || newAddOns.length >= 40} onClick={() => { setName(query.trim()); setPrice("0"); setMinutes("15"); setError(""); setCreating(true); }}><WorkspaceText text="+ Create new add-on" /></button>}
   </fieldset>;
 }
 

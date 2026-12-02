@@ -1505,7 +1505,7 @@ export function CustomerDisplayClient({
 }) {
   const seededSnapshot = initialSnapshot?.token === token ? initialSnapshot : null;
   const issuePairedCheckinReceipt = useMemo<CheckinReceiptIssuer | undefined>(() => transport
-    ? (visitId) => transport.command("checkin.receipt.issue", { visitId })
+    ? (visitId, reprint) => transport.command("checkin.receipt.issue", { visitId, ...(reprint ? { reprint: true } : {}) })
     : undefined, [transport]);
   const [liveDraft, setLiveDraft] = useState<PosLiveDraftView | null>(seededSnapshot);
   const [settings,setSettings]=useState(initialSettings);
@@ -2661,17 +2661,18 @@ export function CustomerDisplayClient({
 
   const benefitVisitId = (checkInState ?? serviceSelectionState)?.visit.id;
   const checkInPoints = benefitVisitId && checkInReward?.visitId === benefitVisitId ? checkInReward.view?.available : undefined;
-  const checkInBenefits = glass && benefitVisitId ? <div className="customer-checkin-benefits"><VisitRewards key={benefitVisitId} scope="display" presentation="checkout" token={token} visitId={benefitVisitId} onChange={view => setCheckInReward({visitId: benefitVisitId, view})} /></div> : undefined;
   return (
     <SalonIdentityContext reference={{kind:"display",value:token}}><PortableGlassTheme scope="customer" /><CustomerAppearanceButton /><div className={rootClass} ref={rootRef}>
-      {(glass || displayMode !== "tip" && displayMode !== "attract" && !(displayMode === "phone" && !hasCheckoutHandoff)) && <div className="customer-gift-toolbar"><GiftCustomerControl key={glass ? `${token}:${benefitVisitId ?? checkoutIdentity}` : token} token={token} onSession={receiveCheckoutGift} /></div>}
+      {!isChangingCustomer && (glass || displayMode !== "tip" && displayMode !== "attract" && !(displayMode === "phone" && !hasCheckoutHandoff)) && <div className="customer-gift-toolbar"><GiftCustomerControl key={glass ? `${token}:${benefitVisitId ?? checkoutIdentity}` : `gift:${checkoutIdentity}`} token={token} onSession={receiveCheckoutGift} /></div>}
       {displayMode === "tip" ? (
         <FullscreenButton hidden={isFullscreen} onClick={enterFullscreen} />
       ) : null}
       <div className="customer-display-auto-scale h-full w-full">
-        {!glass && (liveDraftCustomer?.id || checkInState?.visit.id) && displayMode !== "tip" && displayMode !== "completed" && displayMode !== "attract" && <VisitRewards key={liveDraftCustomer?.id ?? checkInState?.visit.id} scope="display" token={token} visitId={checkInState?.visit.id} />}
         {displayMode === "attract" || (displayMode === "phone" && !hasCheckoutHandoff) ? (
-          <CustomerIdleScreen showSalonName={settings.customerShowSalonName} salonLogoUrl={settings.salonLogoUrl} activeEntry={displayMode === "phone"} giftControl={glass ? undefined : <GiftCustomerControl key={token} token={token} />} token={token} images={attractImages} salonName={settings.salonName ?? "Welcome"} backgroundImageUrl={settings.customerBackgroundImageUrl ?? undefined}
+          <CustomerIdleScreen showSalonName={settings.customerShowSalonName} salonLogoUrl={settings.salonLogoUrl} activeEntry={displayMode === "phone"}
+            customerLabel={liveDraftCustomer && !isChangingCustomer && settings.customerShowCustomerName ? identityLabel : undefined}
+            rewardControl={liveDraftCustomer?.id && !isChangingCustomer ? <VisitRewards key={`reward:${checkoutIdentity}`} scope="display" presentation="checkout" token={token} onChange={receiveCheckoutReward} onAvailabilityChange={setRewardsAvailable} /> : undefined}
+            giftControl={glass || isChangingCustomer && liveDraftCustomer ? undefined : <GiftCustomerControl key={`gift:${checkoutIdentity}`} token={token} onSession={receiveCheckoutGift} />} token={token} images={attractImages} salonName={settings.salonName ?? "Welcome"} backgroundImageUrl={settings.customerBackgroundImageUrl ?? undefined}
             title={settings.customerLeftAdText} body={settings.customerRightAdText} onBegin={beginFromAttract} fullscreenControl={<FullscreenButton hidden={isFullscreen} onClick={enterFullscreen} />}>
             <PhoneEntryPanel customerResults={customerResults} customerStatus={customerStatus}
               disabled={!token || liveDraftStatus !== "draft"} isCustomerPending={isCustomerPending} isSearching={isSearching}
@@ -2721,8 +2722,8 @@ export function CustomerDisplayClient({
                 onSetCustomTipMode={setCustomTipMode}
                 tipOptions={tipOptions}
                 Keypad={MoneyKeypad}
-                benefits={liveDraftCustomer?.id ? <VisitRewards key={checkoutIdentity} scope="display" presentation="checkout" token={token} onChange={receiveCheckoutReward} onAvailabilityChange={setRewardsAvailable} /> : undefined}
-                giftControl={glass ? undefined : <GiftCustomerControl key={checkoutIdentity} checkout token={token} onSession={receiveCheckoutGift} />}
+                benefits={liveDraftCustomer?.id ? <VisitRewards key={`reward:${checkoutIdentity}`} scope="display" presentation="checkout" token={token} onChange={receiveCheckoutReward} onAvailabilityChange={setRewardsAvailable} /> : undefined}
+                giftControl={glass ? undefined : <GiftCustomerControl key={`gift:${checkoutIdentity}`} checkout token={token} onSession={receiveCheckoutGift} />}
               />
             ) : displayMode === "profile" ? (
               <><CustomerIdentityChoices candidates={identityCandidates} onBack={returnToPhoneEntry} disabled={isCustomerPending} onChoose={id => void createCustomerProfile(id)} /><ProfileCreationPanel hidden={identityCandidates.length > 0}
@@ -2765,13 +2766,14 @@ export function CustomerDisplayClient({
             settings={settings}
           >
             {displayMode === "checkin" && checkInState ? (
-              <div className="customer-checkin-success grid h-full min-h-0" style={{ gridTemplateRows: "minmax(0,1fr) auto" }}><CheckInConfirmationPanel checkIn={checkInState} points={checkInPoints} benefits={checkInBenefits} /><CheckinReceiptPanel compact key={checkInState.visit.id} token={token} visitId={checkInState.visit.id} onPrintingChange={setReceiptPrinting} issueReceipt={issuePairedCheckinReceipt} /></div>
+              <div className="customer-checkin-success grid h-full min-h-0" style={{ gridTemplateRows: "minmax(0,1fr) auto" }}><CheckInConfirmationPanel checkIn={checkInState} points={checkInPoints} /><CheckinReceiptPanel compact key={checkInState.visit.id} token={token} visitId={checkInState.visit.id} onPrintingChange={setReceiptPrinting} issueReceipt={issuePairedCheckinReceipt} /></div>
             ) : displayMode === "service_select" && serviceSelectionState ? (
               <ServiceSelectionPanel
                 points={checkInPoints}
-                benefits={checkInBenefits}
                 checkIn={serviceSelectionState}
                 disabled={isServicePending}
+                isNewCustomer={newCustomerKey === serviceSelectionState.visit.customerId}
+                rewardSummary={<VisitRewards key={serviceSelectionState.visit.id} scope="display" presentation="balance" token={token} visitId={serviceSelectionState.visit.id} onChange={view => setCheckInReward({visitId: serviceSelectionState.visit.id, view})} />}
                 onBack={returnToPhoneEntry}
                 onSubmit={() => void submitRequestedServices()}
                 selectedServiceIds={selectedServiceIds}

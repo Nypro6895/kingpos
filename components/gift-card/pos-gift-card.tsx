@@ -1,5 +1,5 @@
 "use client";
-import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from "react";
+import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState,useSyncExternalStore} from "react";
 import {CustomerGiftDialog} from "./customer-gift-dialog";
 import {GiftArtwork} from "./gift-artwork";
 import type {GiftDesign,GiftReply,GiftSession,GiftTransport} from "@/types/gift-card";
@@ -9,6 +9,8 @@ import {giftPublicLink} from "@/lib/gift-public-link";
 import {giftDismissArgs,giftScreenClosed,giftScreenPrompted,rememberGiftScreen} from "./gift-screen-lifecycle";
 import "./gift-card.css";
 import {usePairedCustomerActions} from "@/app/pos/customer-display/paired-customer-actions-context";
+import {notifyPortableBenefitsChanged,subscribePortableBenefitsChanged} from "@/lib/portable-benefits-events";
+const emptySubscribe=()=>()=>{};const emptyScope=()=>"";
 
 export type GiftCheckout=()=>Promise<GiftReply|null>;
 export function giftLink(kind:"card"|"mobile",token:string){return giftPublicLink(kind,token,typeof location==="undefined"?undefined:location);}
@@ -30,10 +32,16 @@ function GiftPosState({token,receipt,onCheckout,onDelivery,onSession,transport}:
     if(!next||current.current?.id===next.id&&current.current.revision>next.revision)return;
     if(expectedSession&&current.current&&current.current.id!==expectedSession&&next.id!==current.current.id)return;
     const previous=current.current;current.current=next;setSession(next);onSession?.(next);
+    if(previous?.id!==next.id||previous?.revision!==next.revision)notifyPortableBenefitsChanged({domain:"gift"},token);
     if(next.status==="completed"&&next.purchase&&next.delivery&&!next.collected){setLastDelivery(next);try{sessionStorage.setItem("kingpos:last-gift-sale",next.id);}catch{/* Optional recovery shortcut. */}}
     if(giftScreenClosed(next)||previous&&previous.id!==next.id||next.status==="completed"&&onDelivery||previous?.qrVisible&&!next.qrVisible&&next.entry==="scan")setOpen(false);
     if(giftScreenPrompted(next,previous)&&!(next.status==="completed"&&onDelivery))setOpen(true);
-  },[onSession,onDelivery]);
+  },[onSession,onDelivery,token]);
+  useEffect(()=>subscribePortableBenefitsChanged(change=>{
+    if(change.domain!=="gift")return;
+    const bound=latestReceipt.current;if(!bound.token)return;
+    void api("sync",{token:bound.token,receipt:JSON.parse(bound.key)}).then(reply=>{if(latestReceipt.current===bound){setAvailable(true);setInstalled(reply.installed===true);setSnapshot(reply.session);}}).catch(()=>{});
+  },token),[api,setSnapshot,token]);
   useEffect(()=>{
     let active=true;
     try{const id=sessionStorage.getItem("kingpos:last-gift-sale");if(id)void api("read",{sessionId:id}).then(reply=>{if(active&&reply.session?.delivery&&!reply.session.collected)setLastDelivery(reply.session);}).catch(()=>{});}catch{/* Kiosk storage can be disabled. */}
@@ -128,12 +136,14 @@ export function GiftDeliveryReceipt({session,onClose,review=false}:{session:Gift
 
 export function GiftCustomerControl({token,transport,checkout=false,onSession}:{token:string;transport?:GiftTransport;checkout?:boolean;onSession?:(session:GiftSession|null)=>void}) {
   const paired=usePairedCustomerActions();
+  const pairedScope=useSyncExternalStore(paired?.subscribe??emptySubscribe,paired?.getScopeKey??emptyScope,emptyScope);
   const api=useMemo<GiftTransport>(()=>transport??(paired?((op,args={})=>paired.command<GiftReply>("gift",{op,args})):giftApi("display",token)),[transport,token,paired]);
   const [session,setSession]=useState<GiftSession>();const [installed,setInstalled]=useState(false);const [open,setOpen]=useState(false);const [error,setError]=useState("");const [busy,setBusy]=useState(false);
   const current=useRef<GiftSession|undefined>(undefined);const actionLock=useRef(false);
   const changed=useRef(onSession);useLayoutEffect(()=>{changed.current=onSession;},[onSession]);
   const [appearance,setAppearance]=useState<GiftReply>();
   const [reviewCard,setReviewCard]=useState(false);
+  const scopeKey=useRef(pairedScope);useLayoutEffect(()=>{scopeKey.current=pairedScope;},[pairedScope]);
   useEffect(()=>()=>{changed.current?.(null);},[]);
   const receive=useCallback((reply:GiftReply,expectedSession?:string)=>{
     if(typeof reply.installed==="boolean")setInstalled(reply.installed);
@@ -146,14 +156,19 @@ export function GiftCustomerControl({token,transport,checkout=false,onSession}:{
     if(giftScreenPrompted(next,previous))setOpen(true);
   },[]);
   useEffect(()=>{
-    let active=true;let pending=false;
-    const refresh=async()=>{if(pending)return;pending=true;try{const expected=current.current?.id;const reply=await api("read");if(active)receive(reply,expected);}catch{/* Gift cards must not block check-in during a network outage. */}finally{pending=false;}};
-    void refresh();const timer=setInterval(()=>{if(!document.hidden)void refresh();},1200);return()=>{active=false;clearInterval(timer);};
-  },[api,receive]);
+    let active=true;let pending=false;let queued=false;
+    current.current=undefined;
+    const refresh=async()=>{if(pending){queued=true;return;}pending=true;queued=false;try{const expected=current.current?.id;const reply=await api("read");if(active)receive(reply,expected);}catch{/* Gift cards must not block check-in during a network outage. */}finally{pending=false;if(active&&queued)queueMicrotask(()=>void refresh());}};
+    const unsubscribe=paired?.subscribe?.(()=>void refresh());
+    const unsubscribeLocal=subscribePortableBenefitsChanged(change=>{if(change.domain==="gift")void refresh();},token);
+    queueMicrotask(()=>{if(!active)return;setSession(undefined);setInstalled(false);setOpen(false);setReviewCard(false);setError("");changed.current?.(null);void refresh();});
+    const timer=setInterval(()=>{if(!document.hidden)void refresh();},1200);return()=>{active=false;unsubscribe?.();unsubscribeLocal();clearInterval(timer);};
+  },[api,receive,pairedScope,paired,token]);
   async function action(op:string,args:Record<string,unknown>={}){
     if(actionLock.current||!current.current)return;actionLock.current=true;setBusy(true);setError("");
-    try{const s=current.current;const reply=await api(op,{sessionId:s.id,revision:s.revision,...args});receive(reply,s.id);if(op==="cancel")setReviewCard(false);if(reply.message)setError(reply.message);}
-    catch(e){setError(e instanceof Error?e.message:"Gift card action failed");}finally{actionLock.current=false;setBusy(false);}
+    const bound=scopeKey.current;
+    try{const s=current.current;const reply=await api(op,{sessionId:s.id,revision:s.revision,...args});if(bound!==scopeKey.current)return;receive(reply,s.id);notifyPortableBenefitsChanged({domain:"gift"},token);if(op==="cancel")setReviewCard(false);if(reply.message)setError(reply.message);}
+    catch(e){if(bound===scopeKey.current)setError(e instanceof Error?e.message:"Gift card action failed");}finally{actionLock.current=false;setBusy(false);}
   }
   function dismiss(){const s=current.current;setOpen(false);if(!s)return;rememberGiftScreen(s);void api("dismiss",giftDismissArgs(s)).then(reply=>receive(reply,s.id)).catch(()=>{});}
   const loadAppearance=useCallback(async()=>{const result=await api("appearance");setAppearance(result);return result;},[api]);

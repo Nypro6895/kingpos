@@ -10,6 +10,10 @@
   "buildCommand": "npm run build",
   "crons": [
     {
+      "path": "/api/internal/notification-delivery",
+      "schedule": "* * * * *"
+    },
+    {
       "path": "/api/security/cleanup",
       "schedule": "17 9 * * *"
     },

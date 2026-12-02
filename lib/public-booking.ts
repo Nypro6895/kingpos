@@ -195,6 +195,7 @@ export type PublicBookingReadinessItem = {
 };
 
 export type PublicBookingPageData = {
+  staffLink?: { staffId: string; available: boolean };
   availabilityResolved?: boolean;
   bookingPolicy?: string | null;
   bookingDeposit?: BookingDepositSettings | null;
@@ -1716,7 +1717,7 @@ function normalizeInitialSelection(
   const requestedServiceId = hasInspiration ? null : cleanUuid(singleParam(params.serviceId));
   const requestedStaffId = hasInspiration ? null : cleanUuid(singleParam(params.staffId));
   const inspirationServiceEligible = lookServiceEligible(context, look);
-  const serviceId = hasInspiration
+  let serviceId = hasInspiration
     ? inspirationServiceEligible
       ? look?.serviceId ?? null
       : null
@@ -1726,11 +1727,14 @@ function normalizeInitialSelection(
         ? requestedServiceId
         : null);
   const serviceStaff = serviceId ? eligibleStaffIds(context, serviceId) : [];
+  // A personal link keeps its professional even if an old service link is no longer eligible.
+  const requestedStaffAvailable = Boolean(requestedStaffId && context.staff.some(staff => staff.id === requestedStaffId));
+  if (requestedStaffAvailable && serviceId && !serviceStaff.includes(requestedStaffId!)) serviceId = null;
   const inspirationStaffEligible = Boolean(
     look?.recommendedStaffId && serviceStaff.includes(look.recommendedStaffId),
   );
   const staffId =
-    requestedStaffId && (serviceStaff.includes(requestedStaffId) || (!serviceId && context.staff.some(staff => staff.id === requestedStaffId)))
+    requestedStaffId && requestedStaffAvailable
       ? requestedStaffId
       : look?.recommendedStaffId && inspirationStaffEligible
         ? look.recommendedStaffId
@@ -1803,7 +1807,14 @@ export async function getPublicBookingPageData(
   if (requestedStart && context.settings) initialSelection.date = formatDateInTimeZone(new Date(requestedStart), context.settings.timezoneIana);
   const readiness = readinessForContext(context);
   const byService = staffByService(context);
+  const directStaffId = !inspirationParam(params) ? singleParam(params.staffId) : null;
+  const staffLink = directStaffId ? {
+    staffId: cleanUuid(directStaffId) ?? "",
+    available: context.staff.some(staff => staff.id === cleanUuid(directStaffId)) &&
+      context.services.some(service => !service.isAddOnOnly && (byService[service.id] ?? []).includes(cleanUuid(directStaffId) ?? "")),
+  } : undefined;
   const base = {
+    staffLink,
     currentUser: currentUser
       ? {
           avatarUrl: currentUser.avatar_url,

@@ -3,77 +3,40 @@ import { useEffect, useMemo, useSyncExternalStore } from "react";
 import type { CustomerNotificationSummary } from "@/app/customer-shell-context";
 import type { NotificationFeedItem } from "@/types/notifications";
 import { experienceResourceCache } from "@/lib/experience-resource-cache";
+import { createNotificationViewedQueue } from "@/lib/notification-viewed-queue";
 export const NOTIFICATIONS_SEED = "kingpos:notifications-seed";
 export const NOTIFICATIONS_REFRESH = "kingpos:notifications-refresh";
 export const NOTIFICATIONS_VIEWED = "kingpos:notifications-viewed";
 const NOTIFICATIONS_COUNT = "kingpos:notifications-count";
-const pending = new Set<string>();
-const inFlightIds = new Set<string>();
-let timer: ReturnType<typeof setTimeout> | undefined;
 let generation = 0;
 let listeningForReset = false;
-const viewedRequests = new Set<AbortController>();
+const viewedQueue = createNotificationViewedQueue({
+  available: () => typeof window !== "undefined" && !experienceResourceCache.stats().suspended,
+  send: async (ids, signal) => {
+    const response = await fetch("/api/notifications", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids }), signal,
+    });
+    if (!response.ok) throw Error("Could not save read notifications.");
+    return response.json();
+  },
+  acknowledge: data => {
+    if (data.ids.length) window.dispatchEvent(new CustomEvent(NOTIFICATIONS_VIEWED, { detail: data.ids }));
+    if (typeof data.unreadCount === "number") window.dispatchEvent(new CustomEvent(NOTIFICATIONS_COUNT, {
+      detail: { count: data.unreadCount, scope: data.scopeKey, viewerId: data.scopeKey?.split(":")[0] },
+    }));
+  },
+});
 function listenForReset() {
   if (listeningForReset || typeof window === "undefined") return;
   listeningForReset = true;
-  window.addEventListener("reylumi:experience-reset", () => {
-    generation++;
-    if (timer) clearTimeout(timer);
-    timer = undefined; pending.clear(); inFlightIds.clear();
-    viewedRequests.forEach(controller => controller.abort()); viewedRequests.clear();
-  });
+  window.addEventListener("reylumi:experience-reset", () => { generation++; viewedQueue.reset(); });
+  window.addEventListener("online", () => viewedQueue.retry());
+  window.addEventListener("focus", () => viewedQueue.retry());
 }
 export function queueViewedNotification(id: string) {
   listenForReset();
-  if (experienceResourceCache.stats().suspended) return;
-  if (inFlightIds.has(id)) return;
-  pending.add(id);
-  if (timer) return;
-  timer = setTimeout(async () => {
-    const requestGeneration = generation;
-    const controller = new AbortController();
-    viewedRequests.add(controller);
-    timer = undefined;
-    const ids = Array.from(pending).slice(0, 50);
-    ids.forEach((id) => {
-      pending.delete(id);
-      inFlightIds.add(id);
-    });
-    try {
-      const response = await fetch("/api/notifications", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ids }),
-        signal: controller.signal,
-      });
-      if (!response.ok) throw Error("Could not save viewed notifications.");
-      if (requestGeneration !== generation || controller.signal.aborted) return;
-      window.dispatchEvent(
-        new CustomEvent(NOTIFICATIONS_VIEWED, { detail: ids }),
-      );
-      const data = await response.json();
-      if (requestGeneration !== generation || controller.signal.aborted) return;
-      if (typeof data.unreadCount === "number")
-        window.dispatchEvent(
-          new CustomEvent(NOTIFICATIONS_COUNT, {
-            detail: { count: data.unreadCount, scope: data.scopeKey },
-          }),
-        );
-    } catch {
-      if (requestGeneration !== generation || controller.signal.aborted) return;
-      window.dispatchEvent(
-        new CustomEvent("kingpos:notifications-error", {
-          detail:
-            "Could not save viewed notifications. Retry by reopening notifications.",
-        }),
-      );
-    } finally {
-      viewedRequests.delete(controller);
-      if (requestGeneration !== generation) return;
-      ids.forEach((id) => inFlightIds.delete(id));
-      if (pending.size) queueViewedNotification(Array.from(pending)[0]);
-    }
-  }, 150);
+  if (!experienceResourceCache.stats().suspended) viewedQueue.enqueue(id);
 }
 export function readFeedItems(items: NotificationFeedItem[], ids: string[]) {
   const set = new Set(ids.map((id) => `app:${id}`));
@@ -153,6 +116,7 @@ function createNotificationStore(
             total: data.unreadCount,
           };
           refreshedAt = Date.now();
+          window.dispatchEvent(new CustomEvent(NOTIFICATIONS_COUNT, { detail: { count: data.unreadCount, scope, viewerId: scope.split(":")[0] } }));
           notify();
         } catch {
           // Background refresh leaves the current summary readable without a banner.
@@ -190,6 +154,7 @@ export function useNotificationSummary(
     if (!enabled) return;
     listenForReset();
     store.activate();
+    window.dispatchEvent(new CustomEvent(NOTIFICATIONS_COUNT, { detail: { count: store.snapshot().total, scope, viewerId: scope.split(":")[0] } }));
     const refresh = (event?: Event) => {
       if (document.visibilityState === "visible")
         void store.refresh(
@@ -224,7 +189,7 @@ export function useNotificationSummary(
       window.clearInterval(poll);
       store.dispose();
     };
-  }, [store, enabled]);
+  }, [store, enabled, scope]);
   return snapshot;
 }
 

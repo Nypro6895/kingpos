@@ -64,3 +64,31 @@
 .closingBreakdown>div { display:flex; align-items:baseline; gap:6px; font-size:13px; }
 .closingBreakdown dt { color:#71717a; }
 .closingBreakdown dd { margin:0; font-weight:600; font-variant-numeric:tabular-nums; }
+
+.selectionHeading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 14px; }
+.selectionHeading h2 { font-size:17px; font-weight:650; margin:0; }
+.selectionCount { color:#71717a; font-size:12px; font-weight:400; }
+.selectionHeading button,.selectionFooter button,.selectionFooter a,.selectionStatus button,.newItems { display:inline-flex; align-items:center; min-height:44px; border:0; background:transparent; padding:0 4px; color:#9a3412; font-size:12px; text-decoration:none; }
+.selectionHeading button:disabled,.selectionStatus button:disabled,.selectionFooter button:disabled { opacity:.45; }
+.selectionToolbar { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; }
+.selectionHint { color:#71717a; font-size:12px; margin:2px 0 8px; }
+.selectionRow { display:grid; grid-template-columns:minmax(0,1fr) 44px; column-gap:8px; border-bottom:1px solid #f0f0f1; }
+.selectionRow[data-selected] { background:#fff7ed; }
+.selectionRow:not(:has(input)) { grid-template-columns:minmax(0,1fr); }
+.selectionOpen { display:block; width:100%; min-width:0; border:0; background:transparent; color:inherit; text-decoration:none; padding:12px 0; text-align:left; }
+.selectionOpen:focus-visible { outline:2px solid #d97706; outline-offset:2px; }
+.selectionTitle,.selectionChange,.selectionMeta { display:block; overflow-wrap:anywhere; }
+.selectionTitle { font-size:14px; font-weight:650; }
+.selectionChange { font-size:14px; margin-top:3px; font-variant-numeric:tabular-nums; }
+.selectionMeta { color:#71717a; font-size:12px; margin-top:3px; }
+.selectionCheckbox { display:flex; align-items:flex-start; justify-content:center; min-width:44px; min-height:44px; padding-top:15px; }
+.selectionCheckbox input { width:18px; height:18px; margin:0; accent-color:#9a3412; }
+.selectionFooter { display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; padding-top:8px; }
+.selectionStatus { min-height:24px; color:#71717a; font-size:12px; }
+.selectionStatus button { margin-left:12px; }
+.newItems { width:100%; justify-content:center; }
+.waitingReminder { display:flex; align-items:flex-start; gap:8px; }
+.waitingReminderContent { min-width:0; flex:1; }
+.waitingReminderAction { border:0; background:transparent; color:#71717a; font-size:12px; min-width:44px; min-height:44px; padding:4px; }
+.waitingReminderNote { font-size:12px; color:#71717a; padding:8px 0; }
+@media(max-width:450px) { .selectionToolbar { width:100%; } }

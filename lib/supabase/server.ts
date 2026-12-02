@@ -20,6 +20,7 @@ export const REFRESH_TOKEN_COOKIE = "sb-refresh-token";
 export const PENDING_MFA_ACCESS_TOKEN_COOKIE = "sb-pending-mfa-access-token";
 export const PENDING_MFA_REFRESH_TOKEN_COOKIE = "sb-pending-mfa-refresh-token";
 export const PENDING_MFA_REMEMBER_COOKIE = "sb-pending-mfa-remember";
+export const PENDING_MFA_CHALLENGE_COOKIE = "sb-pending-mfa-challenge";
 
 const PENDING_MFA_MAX_AGE_SECONDS = 60 * 10;
 
@@ -42,9 +43,7 @@ type SupabaseConfig = {
   supabaseUrl: string;
 };
 
-type AccountLoginSessionStatusRow = {
-  revoked_at: string | null;
-};
+type VerifiedAccountSession = { allowed: boolean; session_id?: string; registered?: boolean };
 
 const authUserReadKey = Symbol("read-auth-user");
 const accountStatusReadKey = Symbol("read-account-status");
@@ -143,6 +142,7 @@ export function clearPendingMfaSessionCookieWriter(
   cookieStore.delete(PENDING_MFA_ACCESS_TOKEN_COOKIE);
   cookieStore.delete(PENDING_MFA_REFRESH_TOKEN_COOKIE);
   cookieStore.delete(PENDING_MFA_REMEMBER_COOKIE);
+  cookieStore.delete(PENDING_MFA_CHALLENGE_COOKIE);
 }
 
 export function setPendingMfaSessionCookieWriter(
@@ -309,11 +309,12 @@ export async function createAuthenticatedSupabaseAuthSessionServerClient() {
   return supabase;
 }
 
-export async function createPendingMfaSupabaseAuthSessionServerClient() {
+export async function createPendingMfaSupabaseAuthSessionServerClient(options: { throwOnUnavailable?: boolean } = {}) {
   const config = getSupabaseConfig();
   const sessionTokens = await getPendingMfaSessionTokensFromRequest();
 
   if (!config || !sessionTokens) {
+    if (!config && options.throwOnUnavailable) throw new AuthAvailabilityError("Authentication");
     return null;
   }
 
@@ -332,13 +333,31 @@ export async function createPendingMfaSupabaseAuthSessionServerClient() {
   });
 
   if (error || !data.session || !data.user) {
+    if (options.throwOnUnavailable) {
+      if (!error) throw new AuthAvailabilityError("Authentication");
+      assertAuthAvailable(error, error?.status, "Authentication");
+    }
     return null;
   }
 
   return {
     rememberLogin: sessionTokens.rememberLogin,
+    continuationId: pendingMfaContinuationId(sessionTokens),
+    accessToken: data.session.access_token,
+    challengeReceipt: (await cookies()).get(PENDING_MFA_CHALLENGE_COOKIE)?.value,
     supabase,
   };
+}
+
+export function pendingMfaContinuationId(tokens: SupabaseSessionTokens) {
+  return createHash("sha256").update(JSON.stringify([tokens.accessToken, tokens.refreshToken])).digest("hex");
+}
+
+/** Validate the freshly verified token, never a different request cookie. */
+export async function validateSupabaseAppSession(accessToken: string) {
+  const config = getSupabaseConfig();
+  if (!config) throw new AuthAvailabilityError("Authentication");
+  return isAccessTokenAllowedForAppSession(config, accessToken, true, true);
 }
 
 async function isAccessTokenAllowedForAppSession(
@@ -365,6 +384,7 @@ async function isAccessTokenAllowedForAppSession(
 
   if (authError || !authData.user) {
     if (throwOnRejected && authError && isConfirmedAuthRejection(authError, authError.status)) throw new AuthRejectionError(401);
+    if (!authError && throwOnUnavailable) throw new AuthAvailabilityError("Authentication");
     if (throwOnUnavailable) assertAuthAvailable(authError, authError?.status, "Authentication");
     return false;
   }
@@ -446,35 +466,11 @@ async function isAccessTokenAllowedForAppSession(
   return sessionAllowed;
 }
 
-function isAccountLoginSecuritySchemaMissing(error: {
-  code?: string | null;
-  message?: string | null;
-} | null | undefined) {
-  const message = error?.message ?? "";
-
-  return (
-    error?.code === "42P01" ||
-    error?.code === "42703" ||
-    error?.code === "PGRST202" ||
-    (error?.code === "PGRST205" && /account_login_sessions/i.test(message))
-  );
-}
-
-async function isAppLoginSessionCookieAllowed(
+async function readVerifiedAccountSession(
   config: SupabaseConfig,
   accessToken: string,
   authUserId: string,
-  throwOnUnavailable = false,
-  throwOnRejected = false,
 ) {
-  const loginSessionId = (await cookies()).get(
-    ACCOUNT_LOGIN_SESSION_COOKIE,
-  )?.value;
-
-  if (!isAccountLoginSessionId(loginSessionId)) {
-    return true;
-  }
-
   const supabase = createClient(config.supabaseUrl, config.supabaseAnonKey, {
     auth: {
       persistSession: false,
@@ -488,42 +484,77 @@ async function isAppLoginSessionCookieAllowed(
       },
     },
   });
-  const { data, error } = await memoizeReadValidation(
+  return memoizeReadValidation(
     loginSessionReadKey,
-    authReadAuthority(config, accessToken, authUserId, loginSessionId),
-    () => measureAuthRead("auth_session", async () => await supabase
-      .from("account_login_sessions")
-      .select("revoked_at")
-      .eq("id", loginSessionId)
-      .eq("auth_user_id", authUserId)
-      .maybeSingle<AccountLoginSessionStatusRow>()),
+    authReadAuthority(config, accessToken, authUserId),
+    () => measureAuthRead("auth_session", async () => await supabase.rpc("reylumi_account_session_state", {}, { get: true })),
   );
+}
 
+async function isAppLoginSessionCookieAllowed(
+  config: SupabaseConfig,
+  accessToken: string,
+  authUserId: string,
+  throwOnUnavailable = false,
+  throwOnRejected = false,
+) {
+  // Identity comes from the JWT verified by Supabase/PostgREST, never from the
+  // optional device cookie. Removing or swapping that cookie grants nothing.
+  const { data, error } = await readVerifiedAccountSession(config, accessToken, authUserId);
   if (error) {
-    if (isAccountLoginSecuritySchemaMissing(error)) {
-      return true;
+    if (error.code === "PT401" || isConfirmedAuthRejection(error)) {
+      if (throwOnRejected) throw new AuthRejectionError(401);
+      return false;
     }
+    // Missing migration/schema is unavailable, never permissive legacy access.
     if (throwOnUnavailable) throw new AuthAvailabilityError("Session status");
-
     console.error("Unable to verify app login session", {
       code: error.code,
-      details: error.details,
-      hint: error.hint,
-      message: error.message,
     });
     return false;
   }
+  const state = data as VerifiedAccountSession | null;
+  const allowed = state?.allowed === true && isAccountLoginSessionId(state.session_id);
+  if (!allowed && throwOnRejected) throw new AuthRejectionError(401);
+  return allowed;
+}
 
-  if (data?.revoked_at && throwOnRejected) throw new AuthRejectionError(401);
-  return data?.revoked_at ? false : true;
+export async function getCurrentAppLoginSessionId() {
+  const config = getSupabaseConfig();
+  const accessToken = await getAccessTokenFromRequest();
+  if (!config || !accessToken) return null;
+  const client = createSupabaseServerClient();
+  if (!client) return null;
+  const { data: identity, error: identityError } = await readAuthUser(client, accessToken, config);
+  if (identityError || !identity.user) {
+    assertAuthAvailable(identityError, identityError?.status, "Authentication");
+    return null;
+  }
+  const { data, error } = await readVerifiedAccountSession(config, accessToken, identity.user.id);
+  if (error) {
+    if (error.code === "PT401" || isConfirmedAuthRejection(error)) return null;
+    throw new AuthAvailabilityError("Session status");
+  }
+  const state = data as VerifiedAccountSession | null;
+  if (state?.allowed !== true || !isAccountLoginSessionId(state.session_id)) return null;
+  if (state.registered === true) return state.session_id;
+  // New callback/native sessions may not yet have display metadata. Enrollment
+  // is an explicit, idempotent write; it is never retried as a safe page read.
+  const scoped = createUserScopedSupabaseServerClient(accessToken);
+  if (!scoped) return null;
+  const enrolled = await scoped.rpc("check_account_login_session").abortSignal(AbortSignal.timeout(10_000));
+  if (enrolled.error) {
+    if (enrolled.error.code === "PT401" || isConfirmedAuthRejection(enrolled.error)) return null;
+    throw new AuthAvailabilityError("Session status");
+  }
+  const registered = enrolled.data as VerifiedAccountSession | null;
+  return registered?.allowed === true && isAccountLoginSessionId(registered.session_id) ? registered.session_id : null;
 }
 
 export async function getAccessTokenFromRequest() {
   const authorization = (await headers()).get("authorization");
-  const bearerPrefix = "Bearer ";
-
-  if (authorization?.startsWith(bearerPrefix)) {
-    return authorization.slice(bearerPrefix.length);
+  if (authorization !== null) {
+    return authorization.match(/^Bearer\s+(\S+)$/i)?.[1] ?? null;
   }
 
   const cookieStore = await cookies();
@@ -534,13 +565,13 @@ export async function getAccessTokenFromRequest() {
 
 export async function getSupabaseSessionTokensFromRequest(): Promise<SupabaseSessionTokens | null> {
   const authorization = (await headers()).get("authorization");
-  const bearerPrefix = "Bearer ";
-  const bearerToken = authorization?.startsWith(bearerPrefix)
-    ? authorization.slice(bearerPrefix.length)
-    : null;
+  const bearerToken = authorization?.match(/^Bearer\s+(\S+)$/i)?.[1] ?? null;
   const cookieStore = await cookies();
   const directAccessToken = cookieStore.get(ACCESS_TOKEN_COOKIE)?.value;
   const directRefreshToken = cookieStore.get(REFRESH_TOKEN_COOKIE)?.value;
+  // A caller asserting a Bearer identity cannot borrow another browser
+  // identity's refresh token for password/MFA/session-management operations.
+  if (authorization !== null && (!bearerToken || bearerToken !== directAccessToken)) return null;
   const accessToken = bearerToken || directAccessToken;
 
   if (accessToken && directRefreshToken) {
@@ -557,6 +588,9 @@ export async function getPendingMfaSessionTokensFromRequest(): Promise<PendingMf
   const cookieStore = await cookies();
   const accessToken = cookieStore.get(PENDING_MFA_ACCESS_TOKEN_COOKIE)?.value;
   const refreshToken = cookieStore.get(PENDING_MFA_REFRESH_TOKEN_COOKIE)?.value;
+  const authorization = (await headers()).get("authorization");
+  const bearer = authorization?.match(/^Bearer\s+(\S+)$/i)?.[1] ?? null;
+  if (authorization !== null && (!bearer || bearer !== accessToken)) return null;
 
   if (!accessToken || !refreshToken) {
     return null;
@@ -605,10 +639,15 @@ export async function getSupabaseAuthUser(options: { throwOnUnavailable?: boolea
   const { data, error } = await readAuthUser(supabase, accessToken, getSupabaseConfig());
 
   if (error || !data.user) {
+    if (!error && options.throwOnUnavailable !== false) throw new AuthAvailabilityError("Authentication");
     if (options.throwOnUnavailable !== false) assertAuthAvailable(error, error?.status, "Authentication");
     return null;
   }
 
+  const config = getSupabaseConfig();
+  if (!config || !await isAppLoginSessionCookieAllowed(config, accessToken, data.user.id, options.throwOnUnavailable !== false)) {
+    return null;
+  }
   return data.user;
 }
 

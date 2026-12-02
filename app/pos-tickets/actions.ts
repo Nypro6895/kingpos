@@ -10,7 +10,7 @@ const number = (form:FormData,key:string) => Number(value(form,key));
 const uuid = (input:string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input) ? input : null;
 function returnPath(form:FormData) {
  const path=value(form,"return_to");
- return /^\/pos-tickets(?:\/|\?|$)/.test(path) ? path : "/pos-tickets";
+ return !/[\\\r\n]/.test(path) && (/^\/pos-tickets(?:\/|\?|$)/.test(path) || /^\/pos\/portable\/ticket(?:\?|$)/.test(path)) ? path : "/pos-tickets";
 }
 function fail(form:FormData,message:string):never {
  const path=returnPath(form);redirect(path+(path.includes("?")?"&":"?")+"error="+encodeURIComponent(message));
@@ -62,6 +62,8 @@ export async function updatePosTicketTip(form:FormData) { return mutate(form,"ti
 export async function closePosTicket(form:FormData) { return mutate(form,"checkout",{}); }
 export async function cancelPosTicket(form:FormData) { return mutate(form,"cancel",{}); }
 export async function voidPosTicket(form:FormData) { return mutate(form,"void",{}); }
+/** Delete in the editor retains the audited void workflow and Owner authorization. */
+export async function deleteClosedTicketFromEditor(form:FormData) { return mutate(form,"void",{}); }
 export async function reopenPosTicket(form:FormData) { return mutate(form,"reopen",{}); }
 export async function addPosTicketItem(form:FormData) { return mutate(form,"item_add",{service_id:uuid(value(form,"service_id"))}); }
 export async function updatePosTicketItem(form:FormData) { return mutate(form,"item_update",{item_id:uuid(value(form,"item_id")),quantity:number(form,"quantity"),unit_price:number(form,"unit_price"),...(form.has("notes")?{notes:value(form,"notes")}:{})},"item"); }

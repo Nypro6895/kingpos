@@ -8,6 +8,8 @@ import { bookingStatusLabel } from "@/lib/booking-no-show";
 import { StaffNoShowButton } from "@/app/staff/appointments/staff-no-show-button";
 import { StaffCreateAppointment } from "@/app/staff/appointments/staff-create-appointment";
 import { StaffBookingSettings } from "@/app/staff/appointments/staff-booking-settings-client";
+import { StaffBookingLink } from "@/components/booking-ui/staff-booking-link";
+import { staffBookingLinkStatus } from "@/lib/staff-booking-link";
 import type { StaffAppointmentLine, StaffAppointmentsSearchParams } from "@/lib/staff-appointments";
 import type { StaffScheduleReadData } from "@/lib/staff-read-view";
 import Link from "next/link";
@@ -217,6 +219,7 @@ function Header({
       {data.staff && salonId ? <StaffBookingSettings salonId={salonId} assignedServices={data.assignedServices} availabilityRules={data.availabilityRules} salonBookingStatus={data.salonBookingStatus} staff={data.staff} timeBlocks={data.timeBlocks} timezone={data.timezone} variant="toolbar" /> : null}
     </WorkspaceElement>
     <div className="staff-schedule-date-line"><h1>{prefix}<WorkspaceText text={label} /></h1><div className="staff-schedule-heading-actions"><WorkspaceElement as="span" title="Your future bookings across all dates">{data.upcomingCount} <WorkspaceText text="upcoming" /></WorkspaceElement>{data.staff && salonId ? <StaffCreateAppointment salonId={salonId} date={selectedDate} /> : null}</div></div>
+    {data.staff && salonId ? <StaffBookingLink key={`${salonId}:${data.staff.id}`} salonId={salonId} staffId={data.staff.id} staffName={data.staff.displayName} personal status={staffBookingLinkStatus({ enabled: data.staff.onlineBookingEnabled, readiness: data.bookingReadiness, salonOpen: data.salonBookingStatus.onlineBookingOpen })} /> : null}
   </div></header>;
 }
 

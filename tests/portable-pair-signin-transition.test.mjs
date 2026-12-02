@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import ts from 'typescript';
+const source=ts.createSourceFile('actions.ts',fs.readFileSync('app/pos/portable/actions.ts','utf8'),ts.ScriptTarget.Latest,true);
+const fn=source.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text==='signInPortablePosAction').getText(source).replace('export async','async');
+function fixture({oldKey='old-key',oldSignature='old-session',fail=false,message='Wrong PIN'}={}){
+ const jar=new Map([['kingpos-portable-pos-key-id',oldKey],['kingpos-portable-pos-session',oldSignature],['reylumi-portable-workstation','old-counter.old-secret'],['kingpos-workspace-device','device'],['reylumi-portable-device-secret','device-secret'],['reylumi-customer-workstation','independent-customer']]);
+ const calls=[],store={get:key=>jar.has(key)?{value:jar.get(key)}:undefined,set:(k,v)=>jar.set(k,v),delete:k=>jar.delete(k)};
+ const workstation={async getPortableWorkstationSession(){calls.push({selection:jar.get('reylumi-portable-workstation'),key:jar.get('kingpos-portable-pos-key-id')});return{current:null,workstations:[]};},async handlePortableWorkstationRequest(req,input){calls.push(input);}};
+ const context={exports:{},Request,process:{env:{}},readString:(form,key)=>form.get(key)??'',readPortableReturnTo:()=>'/pos/portable',createSupabaseServerClient:()=>({rpc:async()=>fail?{data:{error:message}}:{data:{key_id:'new-key',signature:'new-session',access_id:'new-id'}}}),headers:async()=>new Headers(),cookies:async()=>store,cookieOptions:()=>({}),PORTABLE_POS_KEY_ID_COOKIE:'kingpos-portable-pos-key-id',PORTABLE_POS_SIGNATURE_COOKIE:'kingpos-portable-pos-session',PORTABLE_POS_REMEMBERED_ID_COOKIE:'remembered',redirect:()=>{throw Error('REDIRECT');},require:name=>{assert.equal(name,'@/lib/portable-workstation-server');return workstation;}};
+ vm.runInNewContext(ts.transpileModule(fn+';exports.run=signInPortablePosAction;',{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,context);
+ return{jar,calls,run:form=>context.exports.run({},form)};
+}
+async function signIn(f){const form=new FormData();form.set('access_id','new-id');form.set('passcode','0012');return f.run(form);}
+
+test('a successful different ID drops only the stale staff-counter cookie before binding its own counter',async()=>{
+ const f=fixture();await assert.rejects(()=>signIn(f),/REDIRECT/);assert.equal(f.calls[0].selection,undefined);assert.equal(f.calls[0].key,'new-key');assert.equal(f.calls[1].action,'create');assert.equal(f.jar.get('kingpos-workspace-device'),'device');assert.equal(f.jar.get('reylumi-portable-device-secret'),'device-secret');assert.equal(f.jar.get('reylumi-customer-workstation'),'independent-customer');
+});
+test('failed PIN leaves the existing session untouched; retry of the same authority keeps its writer credential',async()=>{
+ const failed=fixture({fail:true});assert.equal((await signIn(failed)).error,'Wrong PIN');assert.equal(failed.calls.length,0);assert.equal(failed.jar.get('kingpos-portable-pos-key-id'),'old-key');assert.equal(failed.jar.get('reylumi-portable-workstation'),'old-counter.old-secret');
+ const same=fixture({oldKey:'new-key',oldSignature:'new-session'});await assert.rejects(()=>signIn(same),/REDIRECT/);assert.equal(same.calls[0].selection,'old-counter.old-secret');
+});
+
+test('same ID after Owner revocation drops the old writer before binding the new authority',async()=>{
+ const f=fixture({oldKey:'new-key'});await assert.rejects(()=>signIn(f),/REDIRECT/);
+ assert.equal(f.calls[0].selection,undefined);assert.equal(f.calls[0].key,'new-key');assert.equal(f.jar.get('kingpos-portable-pos-session'),'new-session');assert.equal(f.calls[1].action,'create');
+ assert.equal(f.jar.get('reylumi-customer-workstation'),'independent-customer');
+});
+test('an occupied ID points to Owner session control without changing the current cookies',async()=>{
+ const f=fixture({fail:true,message:'This POS ID is registered to POS. Ask the owner to release it before registering another device.'});
+ assert.equal((await signIn(f)).error,'This ID is already in use. Open the Owner app to sign out this ID or create another ID.');
+ assert.equal(f.calls.length,0);assert.equal(f.jar.get('kingpos-portable-pos-session'),'old-session');
+});

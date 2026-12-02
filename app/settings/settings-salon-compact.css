@@ -1,0 +1,125 @@
+/* Only Settings v2 adopts this compact rhythm; operational POS/Booking keep their own UI. */
+.settings-compact-v2 .settings-salon-compact,
+.settings-compact-v2 .settings-pos-compact { display:grid; gap:4px; min-width:0; }
+.settings-compact-v2 .settings-salon-compact .settings-booking-columns {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;}
+.settings-compact-v2 .settings-salon-compact .settings-booking-fields {display:grid;grid-template-columns:minmax(0,1fr);gap:0;}
+.settings-compact-v2 .settings-salon-compact .settings-booking-timing {padding:0;border:0;}
+.settings-compact-v2 .settings-salon-compact .settings-booking-timing h3 {margin:4px 0;font-size:13px;}
+.settings-compact-v2 .settings-salon-compact .settings-booking-timing > p {margin:0;font-size:12px;}
+.settings-compact-v2 .settings-special-time-fields {display:grid;grid-template-columns:minmax(0,1fr);gap:0;}
+.settings-compact-v2 .settings-special-time-fields[hidden] {display:none!important;}
+.settings-compact-v2 .settings-salon-public {padding:0!important;border:0!important;background:transparent;}
+.settings-compact-v2 .settings-salon-public .settings-public-cover {max-height:68px;overflow:hidden;border-radius:6px;}
+.settings-compact-v2 .settings-salon-public .settings-public-cover img {display:block;max-height:68px;width:100%;object-fit:cover;}
+.settings-compact-v2 .settings-salon-public .settings-identity {padding-block:6px;}
+.settings-compact-v2 .settings-salon-media-row {display:grid;grid-template-columns:minmax(0,1fr);gap:0;}
+.settings-compact-v2 .settings-media-picker-content {padding:4px 0;min-width:0;}
+.settings-compact-v2 .settings-media-picker-content :is(input[type=file],button) {max-width:100%;}
+.settings-compact-v2 .settings-media-picker-content img {max-height:128px;max-width:100%;object-fit:contain;}
+.settings-compact-v2 .settings-website-preferences {gap:6px;}
+.settings-compact-v2 .settings-layout-picker fieldset {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0;border:0;min-width:0;}
+.settings-compact-v2 .settings-layout-picker fieldset > p {grid-column:1/-1;margin:2px 0;font-size:11px;line-height:1.4;}
+.settings-compact-v2 .settings-layout-option {display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;position:relative;min-width:0;padding:7px 4px;border:1px solid #d8e3df;border-radius:6px;background:#fff;}
+.settings-compact-v2 .settings-layout-option:has(input:checked) {border-color:#0f766e;background:#eff7f5;}
+.settings-compact-v2 .settings-layout-option > input {position:absolute;top:5px;right:5px;width:16px;height:16px;accent-color:#0f766e;}
+.settings-compact-v2 .settings-layout-option > :nth-child(2) {width:100%;max-width:96px;min-width:0;}
+.settings-compact-v2 .settings-layout-option strong {font-size:11px;line-height:1.35;text-align:center;}
+.settings-compact-v2 .settings-layout-option strong + span {display:none;}
+.settings-compact-v2 .settings-layout-option > span:last-child {display:block;min-width:0;}
+.settings-compact-v2 .settings-website-preferences .settings-field-group {padding-bottom:4px;}
+.settings-compact-v2 .settings-row-meta {font-weight:400;font-size:12px;color:#64736d;margin-left:8px;}
+.settings-compact-v2 .settings-scope-caption {margin:0;padding:4px 0;color:#64736d;font-size:12px;line-height:1.4;}
+.settings-compact-v2 .settings-pos-compact .settings-pos-local {padding:0;}
+.settings-compact-v2 .settings-pos-compact .settings-pos-local .device-list-row {display:grid;grid-template-columns:minmax(88px,34%) minmax(0,1fr);gap:8px;min-height:44px;padding:4px 0;border-bottom:1px solid #e4e8e7;}
+.settings-compact-v2 .settings-pos-local .device-list-row > span:first-child {font-size:13px;}
+.settings-compact-v2 .settings-pos-local .device-list-row > button {justify-self:start;min-height:36px;border:0;background:transparent;color:#0f766e;padding:4px 0;}
+.settings-compact-v2 .settings-pos-local .device-layout-options {gap:6px;}
+.settings-compact-v2 .settings-pos-local .device-layout-options > button {min-width:0;width:78px;padding:4px;border-radius:6px;}
+.settings-compact-v2 .settings-pos-local .device-layout-thumbnail {width:68px;height:40px;}
+.settings-compact-v2 .settings-pos-local .device-image-previews img {width:42px;height:42px;object-fit:cover;border-radius:5px;}
+.settings-compact-v2 .settings-pos-local .device-image-controls {gap:6px;min-width:0;flex-wrap:wrap;}
+.settings-compact-v2 .settings-pos-compact .settings-group-form > fieldset {gap:0;}
+.settings-compact-v2 .settings-pos-compact :is(dl,.settings-pos-create) {font-size:12px;}
+.settings-compact-v2 .settings-pos-compact input[type=file] {width:100%;min-width:0;font-size:12px;}
+.settings-compact-v2 .settings-deposit-header {gap:6px;flex-wrap:wrap;}
+.settings-compact-v2 .settings-plugin-status {font-size:11px;color:#64736d;}
+.settings-compact-v2 .settings-deposit-fields {display:grid;grid-template-columns:minmax(0,1fr)!important;gap:0;}
+.settings-compact-v2 .settings-deposit-fields label {display:grid;grid-template-columns:minmax(90px,34%) minmax(0,1fr);align-items:center;gap:8px;min-height:44px;margin:0;padding:3px 0;}
+.settings-compact-v2 .settings-deposit-fields label :is(input,select) {min-width:0;width:100%;min-height:36px;padding:6px 8px;font-size:16px;border-radius:6px;}
+.settings-compact-v2 .settings-sms-options {display:grid;grid-template-columns:minmax(0,1fr);gap:0;}
+.settings-compact-v2 .settings-sms-options label {display:flex;align-items:center;gap:8px;min-height:44px;padding:3px 0;border-bottom:1px solid #e4e8e7;}
+/* Weekly salon hours are directly editable; secondary range operations live in the row menu. */
+.settings-compact-v2 .settings-opening-hours.settings-opening-hours {padding:0;margin:0;min-width:0;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-zone {display:grid;grid-template-columns:minmax(80px,34%) minmax(0,1fr);gap:8px;align-items:center;min-height:44px;padding:3px 0;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-zone > select {min-width:0;max-width:100%;min-height:36px;padding:6px 8px;font-size:16px;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-week {display:block;min-width:0;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-day {display:grid;grid-template-columns:82px minmax(0,1fr);gap:8px;align-items:center;padding:4px 0;border:0;border-bottom:1px solid #e4e8e7;border-radius:0;min-width:0;background:transparent;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-day-heading {display:flex;align-items:flex-start;justify-content:center;flex-direction:column;gap:3px;min-height:48px;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-day-name {font-size:12px;font-weight:500;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-open {display:flex;position:relative;align-items:center;min-height:24px;margin:0;padding:0;border:0;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-open input {width:32px;height:20px;position:absolute;inset:0;opacity:0;z-index:2;cursor:pointer;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-open .settings-toggle-track {display:block;width:32px;height:20px;padding:2px;border-radius:20px;background:#b7bfbc;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-open .settings-toggle-track span {display:block;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .12s;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-open input:checked + .settings-toggle-track {background:#0f766e;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-open input:checked + .settings-toggle-track span {transform:translateX(12px);}
+.settings-compact-v2 .settings-opening-hours .opening-hours-open input:focus-visible + .settings-toggle-track {outline:2px solid #0f766e;outline-offset:2px;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-day-values {min-width:0;display:grid;gap:4px;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-range {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 28px;gap:4px;align-items:center;padding:0;min-width:0;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-time {display:block;min-height:0;margin:0;padding:0;border:0;min-width:0;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-time input {display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:38px;padding:4px 3px;border:1px solid #d4ded9;border-radius:6px;background:#fff;font-size:14px;text-align:center;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-time input::-webkit-calendar-picker-indicator {display:none;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-closed {font-size:13px;color:#64736d;justify-self:end;padding-right:28px;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-range-actions {position:relative;margin:0;padding:0;border:0;border-radius:0;background:transparent;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-range-actions > summary {display:flex;align-items:center;justify-content:center;width:28px;min-height:44px;margin:0;padding:0;font-size:20px;list-style:none;cursor:pointer;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-range-actions > summary::after {content:none;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-range-actions > div {position:absolute;right:0;top:40px;width:190px;max-width:calc(100vw - 40px);z-index:20;padding:4px 8px;background:#fff;border:1px solid #d4ded9;border-radius:7px;box-shadow:0 6px 20px #0001;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-range-actions button {display:block;width:100%;height:auto;min-height:44px;padding:6px 0;border:0;background:transparent;color:#0f766e;font-size:13px;text-align:left;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-help {margin:0;padding:0;border:0;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-help > summary {min-height:44px;padding:6px 0;font-size:12px;color:#64736d;}
+/* The availability editor already owns draft/concurrency guards; only its Settings-mode presentation changes. */
+.settings-compact-v2 .settings-availability-inline .availability-compact {padding:0;border:0;}
+.settings-compact-v2 .settings-availability-inline .availability-compact-heading {padding:4px 0;font-size:12px;}
+.settings-compact-v2 .settings-availability-inline .availability-person-toggle {padding:8px 0;gap:8px;min-height:52px;}
+.settings-compact-v2 .settings-availability-inline .availability-person-toggle .booking-staff-avatar {width:28px;height:28px;}
+.settings-compact-v2 .settings-availability-inline .availability-person-name strong {font-size:14px;}
+.settings-compact-v2 .settings-availability-inline .availability-person-name small {font-size:11px;}
+.settings-compact-v2 .settings-availability-inline :is(.availability-online,.availability-offline) {font-size:11px;max-width:95px;}
+.settings-compact-v2 .settings-availability-inline .availability-person-editor {padding:0 0 8px;}
+.settings-compact-v2 .settings-availability-inline .availability-compact-title {min-height:40px;margin:0;padding:4px 0;}
+.settings-compact-v2 .settings-availability-inline .availability-compact-title h3 {font-size:13px;}
+.settings-compact-v2 .settings-availability-inline .availability-day-toggle {min-height:44px;padding:6px 0;font-size:13px;gap:8px;}
+.settings-compact-v2 .settings-availability-inline .availability-inline-editor {padding:6px 0;border:0;min-width:0;}
+.settings-compact-v2 .settings-availability-inline .availability-inline-editor > label,
+.settings-compact-v2 .settings-availability-inline .availability-date-range > label {display:grid;grid-template-columns:minmax(85px,34%) minmax(0,1fr);align-items:center;gap:8px;min-height:44px;}
+.settings-compact-v2 .settings-availability-inline .availability-date-range {display:grid;grid-template-columns:minmax(0,1fr);gap:0;}
+.settings-compact-v2 .settings-availability-inline .availability-inline-editor input:not([type=checkbox]),
+.settings-compact-v2 .settings-availability-inline .availability-inline-editor select {box-sizing:border-box;min-width:0;width:100%;min-height:36px;padding:6px 8px;border:1px solid #d4ded9;border-radius:6px;font-size:16px;}
+.settings-compact-v2 .settings-availability-inline .availability-inline-editor button {min-height:44px;border:0;background:transparent;color:#0f766e;padding:6px 4px;font-size:12px;}
+.settings-compact-v2 .settings-availability-inline .availability-compact-save {position:sticky;bottom:var(--settings-menu-clearance,var(--app-bottom-nav-height,70px));display:flex;align-items:center;gap:8px;padding:6px 0;background:#eff7f5;border-top:1px solid #c9e1dc;min-height:52px;}
+.settings-compact-v2 .settings-availability-inline .availability-compact-save button:first-child {order:3;border:0;border-radius:6px;background:#0f766e;color:#fff;min-height:38px;padding:6px 12px;}
+.settings-compact-v2 .settings-availability-inline .availability-compact-save span {order:1;flex:1;font-size:12px;}
+.settings-compact-v2 .settings-availability-inline .availability-discard {order:2;border:0;background:transparent;color:#0f766e;font-size:12px;}
+.settings-compact-v2 .settings-availability-inline .availability-timeoff-item {padding:0;border:0;border-bottom:1px solid #e4e8e7;}
+.settings-compact-v2 .settings-availability-inline .availability-timeoff-item summary {min-height:44px;padding:6px 0;}
+.settings-compact-v2 .settings-availability-inline .availability-timeoff-detail {padding:4px 0;font-size:12px;}
+@media(max-width:360px) {
+ .settings-compact-v2 .settings-opening-hours .opening-hours-day {grid-template-columns:68px minmax(0,1fr);gap:4px;}
+ .settings-compact-v2 .settings-opening-hours .opening-hours-day-name {font-size:11px;}
+ .settings-compact-v2 .settings-opening-hours .opening-hours-range {grid-template-columns:minmax(0,1fr) minmax(0,1fr) 22px;gap:3px;}
+ .settings-compact-v2 .settings-opening-hours .opening-hours-time input {font-size:12px;padding-inline:1px;}
+}
+@media(prefers-reduced-motion:reduce) {.settings-compact-v2 .settings-opening-hours * {transition:none!important;}}
+/* Nested image, crop and upload controls retain the same input alignment. */
+.settings-compact-v2 .settings-media-picker-content > div > div[class*="min-h-48"] {min-height:80px;padding:8px;border-radius:6px;}
+.settings-compact-v2 .settings-media-picker-content label:has(>input[type=range]) {display:grid;grid-template-columns:minmax(88px,34%) minmax(0,1fr);align-items:center;gap:8px;min-height:44px;font-size:13px;}
+.settings-compact-v2 .settings-media-picker-content input[type=range] {width:100%;margin:0;accent-color:#0f766e;}
+.settings-compact-v2 .settings-media-picker-content button {min-height:40px;border:0;background:transparent;color:#0f766e;border-radius:6px;font-size:13px;padding:6px 8px;}
+.settings-compact-v2 .settings-media-picker-content button[class~="bg-zinc-950"] {background:#0f766e;color:#fff;}
+.settings-compact-v2 .settings-website-preferences .settings-inline-disclosure .settings-field-group>legend {position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip:rect(0,0,0,0);overflow:hidden;border:0;white-space:nowrap;}
+.settings-compact-v2 .settings-pos-image-row .settings-pos-image-field {display:grid;grid-template-columns:minmax(88px,34%) minmax(0,1fr);align-items:center;gap:8px;min-height:44px;margin:0;font-size:13px;}
+.settings-compact-v2 .settings-pos-image-field input[type=file] {width:100%;min-width:0;min-height:38px;padding:0;border:0;border-radius:0;background:transparent;font-size:11px;}
+.settings-compact-v2 .settings-pos-image-field input[type=file]::file-selector-button {min-height:38px;padding:4px 6px 4px 0;border:0;background:transparent;color:#0f766e;font-size:12px;cursor:pointer;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-open input:focus-visible {outline:0;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-day .opening-hours-open {min-height:24px;padding:0;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-day .opening-hours-open .settings-toggle-track {width:32px;height:20px;}
+.settings-compact-v2 .settings-opening-hours .opening-hours-day .opening-hours-open .settings-toggle-track span {width:16px;height:16px;}

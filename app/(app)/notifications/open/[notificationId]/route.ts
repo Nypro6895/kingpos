@@ -1,0 +1,27 @@
+import { getCurrentAppNotification, markAppNotificationRead } from "@/lib/app-notifications";
+import { resolveAppNotificationDestination } from "@/lib/notification-feed-items";
+import { headers } from "next/headers";
+import { NextResponse } from "next/server";
+
+/** Click payloads contain an ID only. Authority and destination are read anew. */
+export async function GET(request: Request, { params }: { params: Promise<{ notificationId: string }> }) {
+  const origin = new URL(request.url).origin;
+  if ((await headers()).get("x-reylumi-auth-unavailable") === "1")
+    return NextResponse.redirect(new URL("/notifications?error=unavailable", origin));
+  const { notificationId } = await params;
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(notificationId))
+    return NextResponse.redirect(new URL("/notifications?error=unavailable", origin));
+  const notification = await getCurrentAppNotification(notificationId);
+  if (!notification) return NextResponse.redirect(new URL("/notifications?error=unavailable", origin));
+  const target = resolveAppNotificationDestination(notification);
+  if (!target.href.startsWith("/") || target.href.startsWith("//") || /[\\\r\n]|%5c|%00/i.test(target.href))
+    return NextResponse.redirect(new URL("/notifications?error=unavailable", origin));
+  // A user's explicit tap acknowledges this exact, freshly authorized notice.
+  // Preloading a shortcut and provider delivery never acknowledge anything.
+  if (!/prefetch/i.test(request.headers.get("purpose") ?? request.headers.get("sec-purpose") ?? "") && request.headers.get("next-router-prefetch") !== "1") await markAppNotificationRead(notificationId);
+  if (target.workspaceId) {
+    const query = new URLSearchParams({ workspace_id: target.workspaceId, destination: target.href });
+    return NextResponse.redirect(new URL(`/workspace/open?${query}`, origin));
+  }
+  return NextResponse.redirect(new URL(target.href, origin));
+}

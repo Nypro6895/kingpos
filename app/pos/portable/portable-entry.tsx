@@ -26,8 +26,8 @@ export function PortableEntry({ rememberedAccessId = "", initialRole = "staff" }
   const storedRole = useSyncExternalStore(subscribe, savedRole, () => null);
   const role = choice ?? (initialRole === "customer" ? initialRole : storedRole ?? initialRole);
   const desktop = useSyncExternalStore(subscribe, desktopSnapshot, () => true);
-  const [code, setCode] = useState("");
-  const [label, setLabel] = useState("");
+  const [pairId, setPairId] = useState(rememberedAccessId);
+  const [passcode, setPasscode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -48,9 +48,9 @@ export function PortableEntry({ rememberedAccessId = "", initialRole = "staff" }
     event.preventDefault(); if (busy) return;
     setBusy(true); setError("");
     try {
-      const attempt=await pendingCustomerPair(code.replace(/\s/g,""));
-      const result = await workstationRequest<PortableWorkstationSession>({ action: "pair", ...attempt, label: label.trim() });
-      if (result.role !== "customer" || !result.current) throw new Error("The display could not be connected. Try a new code.");
+      const attempt=await pendingCustomerPair(pairId.trim().toLowerCase());
+      const result = await workstationRequest<PortableWorkstationSession>({ action: "pairCredentials", ...attempt, accessId:pairId.trim(),passcode });
+      if (result.role !== "customer" || !result.current) throw new Error("The customer screen could not be connected. Check this pair ID and passcode.");
       completeCustomerPair();
       try { localStorage.setItem(ROLE_KEY, "customer"); } catch { /* Cookie stores enrollment. */ }
       const host = getAppLocalHost();
@@ -61,18 +61,18 @@ export function PortableEntry({ rememberedAccessId = "", initialRole = "staff" }
   }
   return <section className={styles.entry} aria-label={t("Reylumi POS")}>
     {!desktop && <div className={styles.roles} role="group" aria-label={t("Use this device as")}>
-      <button type="button" aria-pressed={role === "staff"} onClick={() => choose("staff")}><WorkspaceText text="Employee" /></button>
+      <button type="button" aria-pressed={role === "staff"} onClick={() => choose("staff")}><WorkspaceText text="POS" /></button>
       <button type="button" aria-pressed={role === "customer"} onClick={() => choose("customer")}><WorkspaceText text="Customer screen" /></button>
     </div>}
     {desktop || role === "staff" ? <PortablePosLoginForm rememberedAccessId={rememberedAccessId} /> : <>
       <form className={styles.pairForm} onSubmit={pair}>
-        <label><WorkspaceText text="Device name" /><input required maxLength={64} value={label} onChange={event => setLabel(event.target.value)} /></label>
         <h1><WorkspaceText text="Connect customer screen" /></h1>
-        <p><WorkspaceText text="On the employee POS, open Devices for this counter and create a connection code. Enter it here once." /></p>
-        <label><WorkspaceText text="Connection code" /><input name="pairing_code" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9 ]{6,12}" maxLength={12} required value={code} onChange={event => setCode(event.target.value.replace(/[^0-9 ]/g, ""))} /></label>
+        <p><WorkspaceText text="Enter the same pair ID and 4-digit passcode as the POS. One pair connects one POS and one customer screen." /></p>
+        <label><WorkspaceText text="Pair ID" /><input name="access_id" autoComplete="username" required minLength={3} maxLength={48} value={pairId} onChange={event=>setPairId(event.target.value)} /></label>
+        <label><WorkspaceText text="4-digit passcode" /><input name="passcode" type="password" autoComplete="current-password" inputMode="numeric" pattern="[0-9]{4}" minLength={4} maxLength={4} required value={passcode} onChange={event=>setPasscode(event.target.value.replace(/[^0-9]/g,''))} /></label>
         {error && <p role="alert">{t(error)}</p>}
         <button className={styles.primary} type="submit" disabled={busy}><WorkspaceText text={busy ? "Connecting…" : "Connect this screen"} /></button>
-        <p><WorkspaceText text="No camera needed. This screen stays connected until it is replaced or removed from the counter." /></p>
+        <p><WorkspaceText text="Create IDs and manage sessions in the Owner app. Signing out an ID, changing its passcode or deleting it disconnects its POS and customer screen on every device." /></p>
       </form>
       <PortableInstallHelp />
     </>}

@@ -15,6 +15,12 @@
 .customer-idle-default{height:100%;min-height:0;display:flex;flex-direction:column;background:#fcf5eb}
 .customer-idle-default .customer-idle-portrait{position:static;display:block;flex:1;min-height:0;object-fit:contain;object-position:center;z-index:auto}
 .customer-idle-default .customer-idle-custom-copy{flex:none}
+.customer-idle-benefits{display:grid;gap:14px;min-width:0;align-content:center}
+.customer-idle-benefits:empty{display:none}
+.customer-idle-customer{margin:0;font-size:clamp(20px,1.5vw,28px);font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.customer-idle-benefits [data-reward-checkout]{margin:0;min-width:0}
+.customer-idle-benefits:has([data-reward-checkout]) .customer-gift-card{height:auto;min-height:156px}
+@media(max-width:899px){.customer-idle-screen[data-customer-assigned=true] .customer-idle-story{grid-row:1}.customer-idle-screen[data-customer-assigned=true] .customer-idle-phone{grid-row:2}.customer-idle-screen[data-customer-assigned=true] .customer-idle-qr{order:2}}
 .customer-idle-hero:has(.customer-idle-begin){display:grid;grid-template-rows:minmax(0,1fr) auto}
 .customer-idle-hero .customer-idle-begin{position:static;justify-self:start;margin:16px 24px 24px}
 .customer-gift-toolbar{left:auto;right:76px;max-width:calc(100% - 96px)}

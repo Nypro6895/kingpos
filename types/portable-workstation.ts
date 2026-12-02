@@ -1,6 +1,7 @@
 import type { PosLiveDraftView } from "@/types/pos-desk";
 
 export type PortableWorkstationRole = "staff" | "customer";
+export type PortableStaffSessionSnapshot = {keyId:string;generation:string};
 export type PortableWorkstationEventKind = "preview" | "intent" | "ack" | "presence" | "revoked";
 export type PortableWorkstationEnvelope = {
   version: 1;
@@ -32,6 +33,8 @@ export type PortableWorkstationDescriptor = PortableWorkstationSummary & {
   latestEnvelope?: PortableWorkstationEnvelope | null;
 };
 export type PortableWorkstationSession = {
+  idSession?:PortableStaffSessionSnapshot;
+  pairId?:string;
   serverNow?: number;
   protocolVersion?: number;
   role: PortableWorkstationRole | null;

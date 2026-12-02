@@ -1,0 +1,59 @@
+/* The pointer ghost lives outside any clipped Settings panel. */
+.services-drag-ghost.services-page.services-compact {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  box-sizing: border-box;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #b7d9d5;
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  box-shadow: 0 14px 36px #122c2b30, 0 2px 8px #122c2b18;
+  overflow: hidden;
+  will-change: transform;
+  opacity: .98;
+}
+.services-drag-ghost.services-page.services-compact > .service-row {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--surface, #fff);
+}
+.services-drag-ghost.services-page.services-compact > .services-category__header { margin: 0; border: 0; border-radius: 0; }
+.services-drag-ghost .service-row__summary { min-width: 0; }
+.services-drag-source {
+  opacity: .22;
+  outline: 1px dashed #5b9c96;
+  outline-offset: -2px;
+  background: #edf8f6 !important;
+}
+.services-drag-insertion {
+  position: fixed;
+  z-index: 2147482999;
+  height: 3px;
+  pointer-events: none;
+  background: #0f8a80;
+  border-radius: 3px;
+  transform: translateY(-50%);
+}
+.services-drag-insertion::before,
+.services-drag-insertion::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #0f8a80;
+}
+.services-drag-insertion::before { left: 0; }
+.services-drag-insertion::after { right: 0; }
+.services-is-dragging,
+.services-is-dragging * { cursor: grabbing !important; user-select: none !important; }
+.services-is-dragging .services-drag-source { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .services-drag-ghost, .services-drag-source, .services-drag-insertion { transition: none !important; animation: none !important; }
+}

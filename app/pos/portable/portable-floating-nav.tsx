@@ -4,11 +4,9 @@ import { WorkspaceNavigationIcon } from "@/components/workspace-navigation-icon"
 import { useTransientOverlay } from "@/components/overlay-dismissal";
 
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
-import { SubmitButton } from "@/components/submit-button";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { logoutPortablePosAction } from "@/app/pos/portable/actions";
 import {
   type PointerEvent as ReactPointerEvent,
   useCallback,
@@ -75,15 +73,7 @@ type PointerSnapshot = {
   startY: number;
 };
 
-type OrbitAction =
-  | (PortablePosRouteLink & { kind: "route" })
-  | {
-      href?: never;
-      icon: "logout";
-      id: "lock";
-      kind: "lock";
-      label: string;
-    };
+type OrbitAction = PortablePosRouteLink & { kind: "route" };
 
 type OrbitLayoutItem = {
   action: OrbitAction;
@@ -791,7 +781,7 @@ function usePrefersReducedMotion() {
 }
 
 function Icon({ icon }: { icon: OrbitAction["icon"] | "menu" }) {
-  const icons = { book: "calendar", calendar: "calendar", check: "check", logout: "log-out", menu: "more", report: "list", ticket: "receipt", store: "store" } as const;
+  const icons = { book: "calendar", calendar: "calendar", check: "check", menu: "more", report: "list", ticket: "receipt", store: "store" } as const;
   return <WorkspaceNavigationIcon name={icons[icon]} className="h-6 w-6" />;
 }
 
@@ -831,15 +821,7 @@ export function PortableFloatingNav({
     [position],
   );
   const actions = useMemo<OrbitAction[]>(
-    () => [
-      ...items.map((item) => ({ ...item, kind: "route" as const })),
-      {
-        icon: "logout" as const,
-        id: "lock" as const,
-        kind: "lock" as const,
-        label: "Lock Portable POS",
-      },
-    ],
+    () => items.map((item) => ({ ...item, kind: "route" as const })),
     [items],
   );
   const orbitItems = useMemo(
@@ -1156,7 +1138,6 @@ export function PortableFloatingNav({
         >
           {orbitItems.map((item, index) => {
             const isActive =
-              item.action.kind === "route" &&
               isPortablePosRoute(pathname, item.action.href);
             const itemCenter = {
               x: item.x + CHILD_BUTTON_SIZE / 2,
@@ -1176,9 +1157,6 @@ export function PortableFloatingNav({
               "absolute grid place-items-center rounded-full bg-white/[0.72] text-zinc-950 shadow-[0_16px_42px_rgba(15,23,42,0.24)] outline-none ring-1 ring-zinc-950/32 backdrop-blur-md transition hover:bg-white/[0.86] hover:text-zinc-950 hover:ring-orange-500/45 focus-visible:ring-4 focus-visible:ring-orange-500/25",
               "before:pointer-events-none before:absolute before:inset-[1px] before:rounded-full before:ring-1 before:ring-white/72",
               isActive ? "ring-2 ring-teal-700/75 bg-teal-50/[0.78]" : "",
-              item.action.kind === "lock"
-                ? "hover:bg-orange-50/[0.88] hover:ring-orange-500/55"
-                : "",
             ]
               .filter(Boolean)
               .join(" ");
@@ -1193,8 +1171,7 @@ export function PortableFloatingNav({
               width: CHILD_BUTTON_SIZE,
             };
 
-            if (item.action.kind === "route") {
-              const action = item.action;
+            const action = item.action;
 
               return (
                 <Link
@@ -1217,43 +1194,6 @@ export function PortableFloatingNav({
                   <span className="sr-only"><WorkspaceText text={action.label} /></span>
                 </Link>
               );
-            }
-
-            return (
-              <form
-                action={logoutPortablePosAction}
-                className={[
-                  isOpen ? "pointer-events-auto" : "pointer-events-none",
-                  "absolute",
-                ].join(" ")}
-                key={item.action.id}
-                style={commonStyle}
-              >
-                <SubmitButton
-                  aria-label={__vt(item.action.label)}
-                  className={commonClass.replace("absolute ", "")}
-                  data-orbit-angle={item.angle.toFixed(2)}
-                  data-orbit-radius={item.radius.toFixed(2)}
-                  data-orbit-ring={item.ring}
-                  data-portable-floating-nav-lock
-                  role="menuitem"
-                  style={{
-                    height: "100%",
-                    opacity: commonStyle.opacity,
-                    transform: commonStyle.transform,
-                    transitionDelay: commonStyle.transitionDelay,
-                    transitionDuration: commonStyle.transitionDuration,
-                    width: "100%",
-                  }}
-                  title={__vt(item.action.label)}
-                  pendingLabel=""
-                  type="submit"
-                >
-                  <Icon icon={item.action.icon} />
-                  <span className="sr-only"><WorkspaceText text={item.action.label} /></span>
-                </SubmitButton>
-              </form>
-            );
           })}
         </div>
       ) : null}

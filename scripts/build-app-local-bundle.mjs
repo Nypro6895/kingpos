@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { build } from 'esbuild';
 import ts from 'typescript';
+import {copyAppLocalNotices,assertAppLocalNoticeManifest} from './app-local-notices.mjs';
 const require = createRequire(import.meta.url), root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const servicesCatalogQA = process.argv.includes('--services-catalog-pilot-qa');
 if (servicesCatalogQA && (process.argv.includes('--activate') || process.env.VERCEL_ENV === 'production')) throw Error('Services catalog pilot is available only in a non-activated QA bundle');
@@ -66,6 +67,8 @@ const nextPlugin = {
         // consumes that bookkeeping; treating it as a business write refreshes
         // every mounted Owner resource even when no suggestion was returned.
         const invalidates = originalModule === 'app/campaigns/actions.ts' && name === 'ownerCampaignPromptAction' ? 'false'
+          // Pair list reads must not refresh their own retained Settings page.
+          : originalModule === 'app/pos/portable-pairs-actions.ts' && name === 'managePortablePairAction' ? 'values[1]?.action!=="list"'
           : originalModule === 'app/settings/language-actions.ts' && name === 'languageAction' ? 'values[1]==="choose"'
           : originalModule === 'app/market/trial-actions.ts' && name === 'marketTrialAction' ? 'values[1]===true' : String(!/^(load|get|read|search|referenceLoveStates)/.test(name));
         if (id) return `export const ${name}=(...values)=>invokeAppLocalCommand(${JSON.stringify(id)},values,${invalidates},${JSON.stringify(originalModule)},${originalModule === 'app/notifications/actions.ts' && name === 'runNotificationBookingAction'});`;
@@ -99,10 +102,21 @@ for (const asset of ref.APP_LOCAL_REFERENCE_ASSETS) {
 }
 async function copyPublicAssets(directory){for(const entry of await fs.readdir(directory,{withFileTypes:true})){const absolute=path.join(directory,entry.name);if(entry.isDirectory())await copyPublicAssets(absolute);else if(/\.(?:png|jpg|jpeg|svg|webp|avif|woff2?)$/i.test(entry.name)){const relative=path.relative(path.join(root,'public'),absolute);const destination=path.join(output,relative);await fs.mkdir(path.dirname(destination),{recursive:true});await fs.copyFile(absolute,destination);}}}
 await copyPublicAssets(path.join(root,'public'));
-// The existing map view loads this same-origin script lazily. Install the exact
-// pinned dependency so its first use never downloads executable code.
-await fs.mkdir(path.join(output,'api/vendor'),{recursive:true});
-await fs.copyFile(require.resolve('maplibre-gl/dist/maplibre-gl.js'),path.join(output,'api/vendor/maplibre-gl'));
+const noticeHashes=await copyAppLocalNotices(root,output);
+// Use the exact URL exported to the client, including its normal .js MIME
+// suffix. A signed bundle must never download a missing executable resource.
+const mapAssetMetadata = await build({ absWorkingDir: root, entryPoints: ['lib/maplibre-assets.ts'], bundle: true, write: false, format: 'cjs', platform: 'node' });
+const mapAssetModule = { exports: {} }; new Function('module','exports',mapAssetMetadata.outputFiles[0].text)(mapAssetModule,mapAssetModule.exports);
+const mapAsset = mapAssetModule.exports;
+const mapVersion = require('maplibre-gl/package.json').version;
+if(mapAsset.MAPLIBRE_ASSET_VERSION !== mapVersion || mapAsset.MAPLIBRE_SCRIPT_URL !== `/api/vendor/maplibre-gl/${mapVersion}.js`) throw Error('Installed map asset version does not match the client loader');
+const legacyMapAsset = path.join(output,'api/vendor/maplibre-gl');
+const legacyMapInfo = await fs.lstat(legacyMapAsset).catch(error=>{if(error.code!=='ENOENT')throw error;return null;});
+// This known generated extensionless file predates the versioned directory.
+// Remove only that file, never a caller-selected or recursive directory.
+if(legacyMapInfo?.isFile()) await fs.unlink(legacyMapAsset);
+await fs.mkdir(legacyMapAsset,{recursive:true});
+await fs.copyFile(require.resolve('maplibre-gl/dist/maplibre-gl.js'),path.join(output,mapAsset.MAPLIBRE_SCRIPT_URL.slice(1)));
 await fs.mkdir(path.join(output,'brand'),{recursive:true}); await fs.copyFile(path.join(root,'public/brand/reylumi-favicon.png'),path.join(output,'brand/reylumi-favicon.png'));
 await fs.mkdir(path.join(output,'fonts'),{recursive:true}); for(const font of ['Geist','Manrope']) await fs.copyFile(path.join(root,`app/fonts/${font}.woff2`),path.join(output,`fonts/${font}.woff2`));
 const routes = ['/help','/help/:slug','/legal','/terms','/privacy','/community','/business-terms', '/pos','/pos/check-in','/pos/book','/pos/ticket','/pos/report'];
@@ -135,6 +149,7 @@ if(new Set(reads.map(rule=>rule.name)).size!==reads.length||new Set(commands.map
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.avif':'image/avif','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff','.json':'application/json'};
 async function filesIn(dir){const values=[];for(const entry of await fs.readdir(dir,{withFileTypes:true})){const absolute=path.join(dir,entry.name);if(entry.isDirectory())values.push(...await filesIn(absolute));else if(entry.name!=='manifest.json'){const bytes=await fs.readFile(absolute),relative=path.relative(output,absolute).replaceAll('\\','/');values.push({path:relative,bytes:bytes.length,sha256:digest(bytes),mime:relative==='api/vendor/maplibre-gl'?'text/javascript':mime[path.extname(relative)]??''});}}return values.sort((a,b)=>a.path.localeCompare(b.path));}
 const files=await filesIn(output);if(files.some(file=>!file.mime))throw Error('Unsupported bundle asset');
+assertAppLocalNoticeManifest(files,noticeHashes);
 const inventory=JSON.parse(await fs.readFile(path.join(root,'lib/app-local-route-inventory.generated.json'),'utf8'));
 const routeReview=JSON.parse(await fs.readFile(path.join(root,'lib/app-local-online-routes.json'),'utf8'));
 const online=new Map(routeReview.groups.flatMap(group=>group.routes.map(route=>[route,group.reason])));

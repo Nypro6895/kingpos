@@ -1,5 +1,6 @@
 "use client";
-import {TicketDetailInlineHistory} from "@/app/pos-tickets/closed-ticket-correction-form";
+import {DailyPosTicketCard,TicketDetailInlineHistory} from "@/app/pos-tickets/closed-ticket-correction-form";
+import {FinancialHistoryProvider} from "@/app/payroll/inline-financial-history";
 // The complete original ticket presentation and forms; mutations remain the existing server actions.
 import {WorkspaceText,useWorkspaceTranslation} from "@/components/workspace-language";
 import {ContextualSupport} from "@/components/contextual-support";
@@ -10,6 +11,7 @@ import {ticketFinancialView} from "@/lib/pos-ticket-financial-view";
 import {TicketPaymentSummary} from "@/components/ticket-payment-summary";
 import {getTicketTimeline} from "@/lib/pos-ticket-timeline";
 import {buildTicketReceipt} from "@/lib/pos-ticket-receipt";
+import {ReceiptPrintActions} from "@/components/receipt-print-actions";
 import type {PosTicketStaffOption} from "@/lib/pos-tickets";
 import type {PosTicketDiscountType,PosTicketStatus,PosTicketTipType} from "@/types/pos-ticket";
 import type {PosPaymentMethod} from "@/types/pos-payment";
@@ -482,6 +484,19 @@ export function AppLocalTicketDetail({data,error,returnTo}:{data:AppLocalTicketD
   const timeline = getTicketTimeline(ticket);
   const businessTimezone=data.businessTimezone??"America/Chicago";
   const businessDate=new Intl.DateTimeFormat("en-CA",{timeZone:businessTimezone,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(ticket.opened_at));
+
+  if(isClosed){
+    const back=returnTo&&/^\/pos-tickets(?:\?|$)(?!.*[\\\r\n])/.test(returnTo)?returnTo:`/pos-tickets?date=${businessDate}`;
+    return <main className="mx-auto w-full min-w-0 max-w-5xl px-4 py-4 sm:px-6" data-compact-ticket-detail>
+      <Link className="inline-flex min-h-11 items-center text-sm text-orange-700" href={back}><WorkspaceText text="‹ Tickets"/></Link>
+      {error&&<p role="alert" className="text-sm text-red-700"><WorkspaceText text={error}/></p>}
+      <FinancialHistoryProvider salonId={data.salon.id} surface="today" start={businessDate} end={businessDate}>
+        <DailyPosTicketCard key={ticket.id} initiallyEditing={canManageTickets&&!financial.giftOnly} businessDateCompactLabel={businessDate}
+          canApplyFinancialCorrection={canManageTickets} canEdit={canManageTickets} canDelete={canVoidTickets} dailyNumber={ticket.ticket_sequence} isBusinessDateLocked={false}
+          returnTo={back} services={options.services} staff={options.staff} ticket={ticket} timeZone={businessTimezone}/>
+      </FinancialHistoryProvider>
+    </main>;
+  }
 
   return (
     <main className="min-w-0 w-full px-4 py-6 sm:px-6">
@@ -970,6 +985,7 @@ export function AppLocalTicketDetail({data,error,returnTo}:{data:AppLocalTicketD
       <section className="mt-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold text-zinc-950"><WorkspaceText text="Receipt Preview" /></h2>
+          <ReceiptPrintActions receipt={receipt} receiptId={ticket.id} context={{ scope: `salon:${data.salon.id}`, timezone: businessTimezone, brand: { salonName: data.salon.name, phone: data.salon.phone, address: [data.salon.address_line1, data.salon.address_line2, data.salon.city, data.salon.state, data.salon.postal_code].filter(Boolean).join(", ") } }} />
           <span className="rounded-md border border-zinc-300 px-2 py-1 text-xs font-medium text-zinc-700">
             {receipt.header.receipt_status}
           </span>

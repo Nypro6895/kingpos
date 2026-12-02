@@ -6,8 +6,8 @@ import {build} from 'esbuild';
 
 const require=createRequire(import.meta.url);
 const compiled=await build({entryPoints:['lib/portable-workstation-customer-actions.ts'],bundle:true,write:false,format:'cjs',platform:'node',plugins:[{name:'extension-authority-boundary',setup(b){
- b.onResolve({filter:/^(?:server-only|@\/lib\/supabase\/server|@\/lib\/gift-display-appearance|@\/app\/service-relay\/actions)$/},({path})=>({path,namespace:'fixture'}));
- b.onLoad({filter:/.*/,namespace:'fixture'},({path})=>({contents:path==='server-only'?'':path.endsWith('supabase/server')?'export function createSupabaseServerClient(){return globalThis.fixture.client}':path.endsWith('gift-display-appearance')?'export async function getGiftDisplayAppearance(client,token){return {salonName:"Sample Salon",token}}':'export async function issueServiceRelayPass(token,visitId){return {data:{token,visitId}}}'}));
+ b.onResolve({filter:/^(?:server-only|@\/lib\/supabase\/server|@\/lib\/gift-display-appearance|@\/lib\/checkin-receipt-issue|@\/app\/service-relay\/actions)$/},({path})=>({path,namespace:'fixture'}));
+ b.onLoad({filter:/.*/,namespace:'fixture'},({path})=>({contents:path==='server-only'?'':path.endsWith('checkin-receipt-issue')?'export async function issueCheckinReceiptWithSettings(client,token,visitId,reprint){return (await client.rpc(reprint?"read_configured_checkin_receipt":"issue_checkin_receipt",{p_token:token,p_visit:visitId})).data}':path.endsWith('supabase/server')?'export function createSupabaseServerClient(){return globalThis.fixture.client}':path.endsWith('gift-display-appearance')?'export async function getGiftDisplayAppearance(client,token){return {salonName:"Sample Salon",token}}':'export async function issueServiceRelayPass(token,visitId){return {data:{token,visitId}}}'}));
 }}]});
 function fixture(){const state={calls:[],client:{async rpc(name,args){state.calls.push({name,args});return {data:{ok:true},error:null}}}},module={exports:{}};const context=vm.createContext({module,exports:module.exports,require,Request,URL,fixture:state});vm.runInContext(compiled.outputFiles[0].text,context);return {...module.exports,state};}
 
@@ -37,4 +37,7 @@ test('paired check-in receipt uses the server-resolved bearer and exact confirme
  const count=f.state.calls.length;
  await assert.rejects(f.runPairedCustomerExtension('checkin.receipt.issue',{visitId:'wrong'},'server-display'),/current visit/);
  assert.equal(f.state.calls.length,count);
+ await f.runPairedCustomerExtension('checkin.receipt.issue',{visitId,reprint:true},'server-display');
+ assert.equal(f.state.calls.at(-1).name,'read_configured_checkin_receipt');
+ await assert.rejects(f.runPairedCustomerExtension('checkin.receipt.issue',{visitId,reprint:'true'},'server-display'),/Invalid receipt request/);
 });

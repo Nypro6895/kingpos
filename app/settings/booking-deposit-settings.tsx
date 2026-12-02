@@ -7,7 +7,10 @@ import { useWorkspaceTranslation } from "@/components/workspace-language";
 import { loadBookingDepositAction, saveBookingDepositAction } from "@/app/market/booking-deposit-actions";
 import type { BookingDepositState } from "@/types/booking-deposit";
 import styles from "./booking-deposit-settings.module.css";
+import { SettingsDetails } from "./settings-child-pages";
+import "./settings-salon-compact.css";
 import { PluginActivationDialog } from "./plugin-activation-dialog";
+import { PluginManageLink } from "./plugin-settings-row";
 
 export function BookingDepositSettings({ salonId }: { salonId: string }) {
   const t = useWorkspaceTranslation();
@@ -61,17 +64,17 @@ export function BookingDepositSettings({ salonId }: { salonId: string }) {
 
   return (
     <section className={styles.panel} aria-label={t("Booking deposit settings")} aria-busy={loading || busy}>
-      <div className={styles.header}>
-        <span className={styles.title}>{t("Require deposit when booking")}</span>
+      <div className={`${styles.header} settings-deposit-header`}>
+        <span className={styles.title}>{t("Require deposit when booking")}</span><small className="settings-plugin-status">{t(state?.installed ? "Installed" : loading ? "Loading…" : "Not installed")}</small>
         <button type="button" role="switch" aria-label={t("Require deposit when booking")} aria-checked={Boolean(state?.enabled)} className={styles.toggle} disabled={loading || busy || !state} onClick={toggle}>
           <span className={styles.track} aria-hidden="true"><span className={styles.thumb} /></span>
           <span aria-hidden="true">{t(state?.enabled ? "On" : "Off")}</span>
         </button>
-        {state?.installed && <button type="button" className={styles.save} disabled={busy || loading} onClick={save}>{t(busy ? "Saving…" : "Save")}</button>}
+        {state?.installed && <button type="button" className={`${styles.save} settings-plugin-save`} disabled={busy || loading} onClick={save}>{t(busy ? "Saving…" : "Save")}</button>}
       </div>
       <PluginActivationDialog open={showActivation} onClose={() => setShowActivation(false)} pluginName="Booking Deposit" marketHref={marketTargetHref("/market/booking-deposit", salonId)} />
       {state?.installed && (
-        <div className={`${styles.fields} ${state.mode === "full" ? styles.fullPrice : ""}`}>
+        <SettingsDetails inline><summary>{t("Deposit settings")}</summary><div className={`settings-deposit-fields ${styles.fields} ${state.mode === "full" ? styles.fullPrice : ""}`}>
           <label>{t("Deposit type")}
             <select value={state.mode} disabled={busy} onChange={event => update({ mode: event.target.value as BookingDepositState["mode"], value: event.target.value === "percent" ? Math.min(state.value, 100) : state.value })}>
               <option value="fixed">{t("Fixed")}</option>
@@ -89,9 +92,10 @@ export function BookingDepositSettings({ salonId }: { salonId: string }) {
               <option value="hosted">{t("Stripe checkout")}</option>
             </select>
           </label>
-        </div>
+        </div></SettingsDetails>
       )}
       {(loading || message) && <p className={styles.message} role="status">{t(loading ? "Loading…" : message)}</p>}
+      {state?.installed && <PluginManageLink pluginName="Booking Deposit" salonId={salonId} href={marketTargetHref("/market/booking-deposit", salonId)} />}
     </section>
   );
 }

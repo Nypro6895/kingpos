@@ -5,10 +5,11 @@ import type { PortableWorkstationEnvelope } from "@/types/portable-workstation";
 export type WorkstationPreview = Omit<LocalReceiptPreview, "payload"> & {
   payload: Omit<LocalReceiptPreview["payload"], "token">;
   busy?: boolean;
+  benefitsRevision?: number;
 };
 export type WorkstationIntent = {
   id: string; cartId: string; revision: string;
-} & ({ kind: "tip"; amount: number } | { kind: "customer"; customer: NonNullable<LocalReceiptPreview["payload"]["customer"]> } | { kind: "dismiss" });
+} & ({ kind: "tip"; amount: number } | { kind: "customer"; customer: NonNullable<LocalReceiptPreview["payload"]["customer"]> } | { kind: "dismiss" } | { kind: "benefitsChanged"; domain: "rewards" | "gift"; customerId: string | null; visitId?: string });
 export type WorkstationAck = { id: string; cartId: string; revision: string; accepted: boolean };
 
 /** Shared browser/server signing encoding; sorting includes every nested key. */

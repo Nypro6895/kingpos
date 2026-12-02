@@ -3,7 +3,12 @@ import { readdir, readFile, mkdir, writeFile, rename } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-/** The build owns this list: source HTML cannot discover unloaded lazy chunks. */
+// Admin entry points are never admitted by getExperienceOfflinePath. Shared and
+// lazy chunks remain complete; do not infer dependencies from the visible HTML.
+export function isOfflineBuildAsset(name) {
+  return !(name.startsWith("chunks/app/(app)/admin/") && name.endsWith(".js"));
+}
+/** The build owns every shared/lazy asset and every offline-capable page entry. */
 export async function buildOfflineAssets(root = process.cwd(), outputDirectory = process.env.KINGPOS_BUILD_OUTPUT || ".next", sourceDeploymentId = process.env.VERCEL_DEPLOYMENT_ID || process.env.NEXT_DEPLOYMENT_ID) {
   const rawId = sourceDeploymentId?.trim();
   const deploymentId = rawId && (rawId.length <= 32 ? rawId : /^[a-f0-9]{40}$/i.test(rawId) ? rawId.slice(0, 12) : rawId.slice(0, 32));
@@ -14,7 +19,7 @@ export async function buildOfflineAssets(root = process.cwd(), outputDirectory =
     for (const item of await readdir(directory, { withFileTypes: true })) {
       const name = prefix + item.name;
       if (item.isDirectory()) await walk(path.join(directory, item.name), name + "/");
-      else if (item.isFile() && !name.endsWith(".map")) {
+      else if (item.isFile() && !name.endsWith(".map") && isOfflineBuildAsset(name)) {
         const bytes = await readFile(path.join(directory, item.name));
         records.push({ path: "/_next/static/" + name, bytes: bytes.length,
           sha256: createHash("sha256").update(bytes).digest("hex") });

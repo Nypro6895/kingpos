@@ -232,7 +232,7 @@ import {
 } from "@/lib/pos-settings";
 import { getStaffProfileAvatarUrl } from "@/lib/staff-profile";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { assertPortableWorkstationWriter, resolvePortableWorkstationDraft, logoutPortableWorkstationWriter, portableWorkstationRpcClient } from "@/lib/portable-workstation-server";
+import { assertPortableWorkstationWriter, resolvePortableWorkstationDraft, portableWorkstationRpcClient } from "@/lib/portable-workstation-server";
 import { getTodayDate } from "@/lib/staff-workdays";
 import type { BookingTimePolicy } from "@/lib/booking-time-policy";
 import type {
@@ -1565,32 +1565,6 @@ async function readPortablePosCookieSession() {
   return { keyId, signature };
 }
 
-async function clearPortableSessionCookies() {
-  const cookieStore = await cookies();
-  cookieStore.delete(PORTABLE_POS_KEY_ID_COOKIE);
-  cookieStore.delete(PORTABLE_POS_SIGNATURE_COOKIE);
-  cookieStore.delete("kingpos-portable-local-lock");
-}
-
-async function recordPortableLogout() {
-  const session = await readPortablePosCookieSession();
-
-  if (!session) {
-    return;
-  }
-
-  const supabase = createSupabaseServerClient();
-
-  if (!supabase) {
-    return;
-  }
-
-  await supabase.rpc("log_out_pos_portable_access", {
-    p_key_id: session.keyId,
-    p_session_signature: session.signature,
-  });
-}
-
 export async function getRememberedPortablePosAccessId() {
   const cookieStore = await cookies();
   return cookieStore.get(PORTABLE_POS_REMEMBERED_ID_COOKIE)?.value ?? "";
@@ -1605,8 +1579,8 @@ export async function signInPortablePosAction(
   const rememberId = formData.get("remember_id") === "on";
   const returnTo = readPortableReturnTo(formData);
 
-  if (!accessId || !passcode) {
-    return { error: "POS ID and passcode are required." };
+  if (!accessId || !/^\d{4}$/.test(passcode)) {
+    return { error: "Enter the pair ID and 4-digit passcode." };
   }
 
   const supabase = createSupabaseServerClient();
@@ -1621,8 +1595,8 @@ export async function signInPortablePosAction(
   const deviceCookies = await cookies();
   const deviceId = deviceCookies.get("kingpos-workspace-device")?.value;
   const deviceSecret = deviceCookies.get("reylumi-portable-device-secret")?.value;
-  if(!deviceId||!deviceSecret)return{error:'Connect once to prepare this device, then sign in again. No device was registered.'};
-  const deviceLabel = readString(formData, "device_label").trim();
+  if(!deviceId||!deviceSecret)return{error:'Reconnect and try signing in again.'};
+  const deviceLabel = readString(formData, "device_label").trim() || accessId;
   if (!deviceLabel || deviceLabel.length > 64) return { error: "Enter a device name (1–64 characters)." };
   const { data, error } = await supabase.rpc("enroll_pos_portable_device", {
     p_access_id: accessId,
@@ -1639,10 +1613,19 @@ export async function signInPortablePosAction(
     return { error: "POS ID or passcode is incorrect." };
   }
 
-  if (data.error) return { error: String(data.error) };
+  if (data.error) {
+    const message = String(data.error);
+    return { error: message.startsWith("This POS ID is registered to ")
+      ? "This ID is already in use. Open the Owner app to sign out this ID or create another ID."
+      : message };
+  }
 
   const result = data as PortablePosSignInResult;
   const cookieStore = await cookies();
+  // A new ID or authority generation cannot reuse the revoked writer cookie.
+  // A retry of the same valid session keeps its selected counter unchanged.
+  if(cookieStore.get(PORTABLE_POS_KEY_ID_COOKIE)?.value!==result.key_id ||
+    cookieStore.get(PORTABLE_POS_SIGNATURE_COOKIE)?.value!==result.signature)cookieStore.delete("reylumi-portable-workstation");
   cookieStore.set("kingpos-workspace-device", deviceId, cookieOptions(31536000));
   cookieStore.set("reylumi-portable-device-secret", deviceSecret, cookieOptions(31536000));
   cookieStore.delete("kingpos-portable-local-lock");
@@ -1681,18 +1664,14 @@ export async function signInPortablePosAction(
 }
 
 export async function logoutPortablePosAction() {
-  await logoutPortableWorkstationWriter().catch(() => {});
-  await recordPortableLogout();
-  await clearPortableSessionCookies();
-  redirect("/pos/portable");
+  // Cached clients cannot release ID authority with a Portable credential.
+  throw new Error("Open the Owner app to sign out this ID, change its passcode or delete it.");
 }
 
 export async function forgetPortablePosAccessIdAction() {
   const cookieStore = await cookies();
-  await logoutPortableWorkstationWriter().catch(() => {});
-  await recordPortableLogout();
   cookieStore.delete(PORTABLE_POS_REMEMBERED_ID_COOKIE);
-  await clearPortableSessionCookies();
+  // Forgetting an input preference never revokes or releases ID authority.
   redirect("/pos/portable");
 }
 

@@ -56,15 +56,17 @@ function mountReceipt({ paired = true } = {}) {
   const unexpectedMutation = () => { throw Error("Expiration must not mutate the durable receipt/outbox or employee input."); };
   vm.runInNewContext(compiled, {
     exports, Date: ClockDate, crypto: { randomUUID: () => "generated-cart" },
+    window:{addEventListener(){},removeEventListener(){}},CHECKIN_SERVICES_CHANGED:'fixture-checkin-services',
+    readCheckInServiceOptions:()=>({}),services:[],isCheckInAddOn:()=>false,checkInExtraIds:()=>[],
     setTimeout: clock.setTimeout, clearTimeout: clock.clear, setInterval: clock.setInterval, clearInterval: clock.clear,
     localFirstDraft: true, portableDraftReady: true, liveDraftToken: payload.token, pairedWorkstation: paired,
     localCartId, completedLocalReceipt, currentPortablePayload, pairedReceiptPublisher,
     submitLockedRef: { current: false }, resetInFlightRef: { current: false }, localDisplaySeenAt: { current: 0 },
-    portableWorkspaceState: { scope: "synthetic-salon:synthetic-key" }, portableDraftStates: new Map(),
+    portableWorkspaceState: { scope: "synthetic-salon:synthetic-key", enrollmentGeneration:"00000000-0000-4000-8000-000000000011" }, portableDraftStates: new Map(),
     workstationDirty: { current: false }, workstationPending: { current: false },
     localRecovery: { current: { draft: {} } }, persistLocalPortableDraft: unexpectedMutation, setLiveCustomer: unexpectedMutation, setDraft: unexpectedMutation,
     connectLocalReceipt: () => ({ publish(value) { frames.local.push({ at: clock.now(), value: structuredClone(value) }); }, close() { closed.local++; } }),
-    connectPairedStaffReceipt: () => { assert.equal(paired, true); return { publish(value) { frames.paired.push({ at: clock.now(), value: structuredClone(value) }); }, close() { closed.paired++; } }; },
+    connectPairedStaffReceipt: (_callbacks,expected) => { assert.equal(paired, true);assert.equal(expected.keyId,'synthetic-key');assert.equal(expected.generation,'00000000-0000-4000-8000-000000000011');return { publish(value) { frames.paired.push({ at: clock.now(), value: structuredClone(value) }); }, close() { closed.paired++; } }; },
   });
   const cleanup = exports.mount();
   return { clock, frames, closed, cleanup, completedLocalReceipt, currentPortablePayload, pairedReceiptPublisher, payload };

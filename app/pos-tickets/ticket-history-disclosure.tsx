@@ -68,7 +68,7 @@ function TicketHistoryContents({history,timeZone}:{history:ReturnType<typeof use
 }
 
 /** One disclosure belongs to the ticket itself; its editor remains independent. */
-export function TicketHistoryDisclosure({ticketId,legacyEntries,children,timeZone,inlineOnly=false,additionalDetails}:{ticketId:string;legacyEntries?:TicketLegacyHistoryEntry[];children?:ReactNode;timeZone?:string;inlineOnly?:boolean;additionalDetails?:ReactNode}){
+export function TicketHistoryDisclosure({ticketId,legacyEntries,children,timeZone,inlineOnly=false,additionalDetails,footerOnly=false}:{ticketId:string;legacyEntries?:TicketLegacyHistoryEntry[];children?:ReactNode;timeZone?:string;inlineOnly?:boolean;additionalDetails?:ReactNode;footerOnly?:boolean}){
  const history=useTicketInlineHistory(ticketId,legacyEntries),ref=useRef<HTMLDetailsElement>(null),plain=useRef<HTMLDivElement>(null);
  useEffect(()=>{
   if(history.focusedEventId&&(history.changes.some(change=>change.id===history.focusedEventId)||[...history.legacy,...history.earlier].some(entry=>(entry.eventId??entry.id)===history.focusedEventId))){
@@ -77,6 +77,10 @@ export function TicketHistoryDisclosure({ticketId,legacyEntries,children,timeZon
   if(history.record)plain.current?.scrollIntoView({block:"nearest"});
  },[history.focusedEventId,history.changes,history.legacy,history.earlier,history.record]);
  if(inlineOnly)return history.hasChanges?<TicketHistoryContents history={history} timeZone={timeZone}/>:null;
+ if(footerOnly){
+  if(!history.hasChanges)return history.error?<p className={styles.neutral} role="status"><Text text="Ticket edit history could not load."/> <button type="button" onClick={history.retry}><Text text="Retry"/></button></p>:null;
+  return <details ref={ref} data-ticket-edit-history><summary className={styles.more}><Text text="Edit history"/>{history.countKnown&&<> · {history.count}</>}</summary><TicketHistoryContents history={history} timeZone={timeZone}/></details>;
+ }
  if(!history.hasChanges&&!additionalDetails)return <div ref={plain}>{children}{history.record&&<InlineFinancialRecord record={history.record}/>} {history.error&&<p className={styles.neutral} role="status"><Text text="Ticket edit history could not load."/> <button type="button" onClick={history.retry}><Text text="Retry"/></button></p>}</div>;
  return <details ref={ref} className={history.hasChanges?styles.edited:undefined} data-edited-ticket={history.hasChanges?ticketId:undefined}>
   <summary className={styles.summary}>{children}<span className={`${styles.label} ${!history.hasChanges?styles.plainLabel:""}`}><span>{history.hasChanges?<><Text text="Edited"/>{history.countKnown&&<> · {history.count}</>}</>:<Text text="Details"/>}</span><svg className={styles.chevron} viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg></span></summary>

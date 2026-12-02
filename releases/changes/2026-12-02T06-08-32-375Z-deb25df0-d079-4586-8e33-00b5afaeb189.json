@@ -1,0 +1,32 @@
+{
+  "kind": "change",
+  "changeId": "all-pending-native-integration-20261201",
+  "status": "working",
+  "summary": "Integrate actual uploaded iOS111 baseline with notification native source, verified Portable native mirror chain, deferred CheckWriter guard and sameidentity secureprofile selection; no archive/upload yet",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "ios/Reylumi/Info-Debug.plist",
+    "ios/Reylumi/Info.plist",
+    "ios/Reylumi/NativeNotifications.js",
+    "ios/Reylumi/Reylumi.entitlements",
+    "ios/Reylumi/ReylumiAppDelegate.swift",
+    "ios/Reylumi/ReylumiLocalAppTransport.swift",
+    "ios/Reylumi/ReylumiLocalAppViewController.swift",
+    "ios/Reylumi/ReylumiNotifications.swift",
+    "ios/Reylumi/ReylumiViewController.swift",
+    "ios/ReylumiTests/NotificationRoutingTests.swift",
+    "ios/project.yml",
+    "ios/scripts/testflight.sh"
+  ],
+  "source": {
+    "nativeBase": "ce87b87f8e355f9459799eeaf5cb75cd3403d880",
+    "notificationCommit": "c75370a46222aae4bdd525ec22ae29ac7cca6282"
+  },
+  "id": "deb25df0-d079-4586-8e33-00b5afaeb189",
+  "recordedAt": "2026-12-02T06:08:32.375Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

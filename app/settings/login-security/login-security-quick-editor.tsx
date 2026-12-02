@@ -1,4 +1,5 @@
 "use client";
+import "../settings-personal-compact.css";
 import { useTransientOverlay } from "@/components/overlay-dismissal";
 import { SettingsDialogLayer } from "@/app/settings/settings-dialog-layer";
 
@@ -178,7 +179,7 @@ function Field({
   label: string;
 }) {
   return (
-    <label className="grid gap-1.5">
+    <label className="settings-security-field grid gap-1.5">
       <span className="text-sm font-semibold text-zinc-950"><WorkspaceText text={label} /></span>
       {children}
     </label>
@@ -209,7 +210,7 @@ function QuickDialogShell({
       <section
         aria-label={__vt(title)}
         aria-modal="true"
-        className="min-h-0 max-h-[min(92dvh,100%)] w-full overflow-y-auto overscroll-contain rounded-t-2xl bg-white p-4 shadow-2xl outline-none sm:max-w-lg sm:rounded-xl sm:p-5"
+        className="settings-compact-v2 settings-personal-dialog min-h-0 max-h-[min(92dvh,100%)] w-full overflow-y-auto overscroll-contain rounded-t-2xl bg-white p-4 shadow-2xl outline-none sm:max-w-lg sm:rounded-xl sm:p-5"
         role="dialog"
         tabIndex={-1}
       >

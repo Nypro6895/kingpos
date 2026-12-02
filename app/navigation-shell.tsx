@@ -64,7 +64,6 @@ import {
 import { routes } from "@/lib/routes";
 import { installMobileViewport } from "@/lib/mobile-viewport";
 import {
-  markAllCenterViewed,
   NOTIFICATIONS_REFRESH,
   useNotificationSummary,
 } from "@/lib/notification-client";
@@ -1923,7 +1922,6 @@ function NotificationDropdown({
   const __vt = useWorkspaceTranslation();
 
   const [error, setError] = useState("");
-  const [marking, setMarking] = useState(false);
   useEffect(() => {
     const show = (event: Event) =>
       setError((event as CustomEvent<string>).detail);
@@ -1934,7 +1932,6 @@ function NotificationDropdown({
   const detailsRef = useDismissibleDetails();
   const displaySummary = notificationSummary;
   const previewItems = displaySummary.previewItems;
-  const hasUnreadAppNotifications = displaySummary.bookingNotifications > 0;
 
   return (
     <details
@@ -1993,21 +1990,7 @@ function NotificationDropdown({
               >
                 <Icon name="gear" />
               </Link>
-              {hasUnreadAppNotifications ? (
-                <button
-                  disabled={marking}
-                  onClick={() => {
-                    setMarking(true);
-                    void markAllCenterViewed()
-                      .catch((e) => setError(e.message))
-                      .finally(() => setMarking(false));
-                  }}
-                  className="inline-flex min-h-8 items-center justify-center rounded-full px-2.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
-                  type="button"
-                >
-                  <WorkspaceText text="Mark all viewed" />
-                </button>
-              ) : null}
+
             </div>
           </header>
           {error && (

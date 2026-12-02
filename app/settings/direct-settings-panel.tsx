@@ -17,6 +17,7 @@ import {
   InlineForm,
   Check,
   SettingsFieldGroup,
+  SettingsReadRow,
   type DirectData,
 } from "./direct-settings-ui";
 import {
@@ -123,7 +124,7 @@ function Content({
     case "salon-profile":
       return view === "hours" ? <SalonHoursPanel data={data} onSaved={reload}/> : <SalonDetailsPanel data={data} onSaved={reload}/>;
     case "public-profile":
-      return <>{data.canViewBooking?<DirectSettingsPanel kind="booking" salonId={data.salonId} view="overview" publication={data.canManageSalon?{readiness:data.readiness,enabled:data.setting.public_discovery_enabled,available:data.publicProfileAvailable,canManageStatus:canManageSalonStatus}:undefined}/>:null}<SalonDetailsPanel data={data} onSaved={reload}/></>;
+      return <>{data.canViewBooking?<SettingsChildPage inline defer title={<WorkspaceText text="Setup status"/>}><DirectSettingsPanel kind="booking" salonId={data.salonId} view="overview" publication={data.canManageSalon?{readiness:data.readiness,enabled:data.setting.public_discovery_enabled,available:data.publicProfileAvailable,canManageStatus:canManageSalonStatus}:undefined}/></SettingsChildPage>:null}<SalonDetailsPanel data={data} onSaved={reload}/></>;
     case "shortcuts":
       return <ShortcutsSettingsPanel salonId={data.salonId} configuration={data.configuration} onSaved={reload}/>;
     case "services":
@@ -151,12 +152,9 @@ function Content({
     case "staff-workspace":
       return (
         <div className="grid gap-4">
-          <section>
-            <h3 className="text-sm font-semibold"><WorkspaceText text="Legal name" /></h3>
-            <p className="mt-1 text-sm">{getStaffLegalName(data.staff) || <WorkspaceText text="Not set" />}</p>
-            <Link className="inline-flex min-h-11 items-center text-sm text-teal-700 underline" href="/account"><WorkspaceText text="Edit legal name in Personal" /></Link>
-          </section>
-          <SettingsChildPage title={<WorkspaceText text="Public staff profile"/>}>
+          <SettingsReadRow label="Legal name" value={<><span>{getStaffLegalName(data.staff) || <WorkspaceText text="Not set" />}</span><Link className="inline-flex min-h-11 items-center text-sm text-teal-700" href="/account"><WorkspaceText text="Edit legal name in Personal" /></Link></>}/>
+          <SettingsChildPage inline title={<WorkspaceText text="Public staff profile"/>}>
+          <div className="settings-team-public-profile">
           <StaffPublicProfileEditor
             expectedSalonId={data.salonId}
             onSaved={reload}
@@ -167,6 +165,7 @@ function Content({
             jobTitle={data.staff.job_title}
             specialties={data.staff.specialties}
           />
+          </div>
           </SettingsChildPage>
           <SettingsFieldGroup title="Booking preferences">
           <OwnPreferences salonId={data.salonId} />
@@ -228,7 +227,7 @@ function NativeDirectSettingsPanel({kind,salonId,onChanged,view,publication,canM
   const reload = useCallback(async () => { try { await refresh(); } finally { await onChanged?.(); } }, [refresh,onChanged]);
   const error = !scope || !state.available || state.accessDenied ? "Your account has changed. Please open the page again." : state.error;
   const data = scope && state.available && !state.accessDenied ? state.data : undefined;
-  return <div className="settings-style"><div className="settings-direct-panel grid gap-4">
+  return <div className="settings-style settings-compact-v2"><div className="settings-direct-panel grid gap-4">
     {error && <div role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-800"><p><WorkspaceText text={error}/></p><button type="button" className={`${buttonClass} mt-2`} onClick={() => void state.refresh()}><WorkspaceText text="Retry"/></button></div>}
     {data && data.kind === kind && "salonId" in data && data.salonId === salonId ? <Content data={data} reload={reload} view={view} publication={publication} canManageSalonStatus={canManageSalonStatus}/> : !error && <SettingsLoading/>}
   </div></div>;
@@ -279,7 +278,7 @@ function LegacyDirectSettingsPanel({ kind, salonId, onChanged, view, publication
     };
   }, [read, retry]);
   return (
-    <div className="settings-style"><div className="settings-direct-panel grid gap-4">
+    <div className="settings-style settings-compact-v2"><div className="settings-direct-panel grid gap-4">
       {error && (
         <div
           role="alert"

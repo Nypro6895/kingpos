@@ -6,7 +6,6 @@ import { NotificationCenterFrame } from "./notification-center-frame";
 export { NotificationCenterLoading } from "./notification-center-frame";
 import { NotificationFeedList } from "@/app/notifications/notification-list";
 import {
-  markAllCenterViewed,
   NOTIFICATIONS_VIEWED,
   NOTIFICATIONS_REFRESH,
   readFeedItems,
@@ -25,6 +24,7 @@ export function NotificationCenterClient({
   initialError,
   actionItems = EMPTY_ITEMS,
   initialFilter = "all",
+  digestId,
   initialPending = false,
   initialScope,
   actionContent,
@@ -34,6 +34,7 @@ export function NotificationCenterClient({
   initialError?: string;
   actionItems?: NotificationFeedItem[];
   initialFilter?: "all" | "unread";
+  digestId?: string;
   /** No authoritative feed seed exists yet; use the original authorized GET. */
   initialPending?: boolean;
   initialScope?: string;
@@ -45,10 +46,9 @@ export function NotificationCenterClient({
   const [loading, setLoading] = useState(initialPending);
   const [hasFeed, setHasFeed] = useState(!initialPending && !initialError);
   const [withdrawn, setWithdrawn] = useState(false);
-  const [marking, setMarking] = useState(false);
+  const [pendingItems, setPendingItems] = useState<NotificationFeedItem[]>([]);
   const [filter, setFilter] = useState<"all" | "unread">(initialFilter);
   const version = useRef(0);
-  const markVersion = useRef(0);
   const controller = useRef<AbortController | null>(null);
   const busy = useRef(false);
   const sentinel = useRef<HTMLDivElement>(null);
@@ -61,7 +61,7 @@ export function NotificationCenterClient({
   const scope = experience?.context.scope;
   const validate = experience?.validate;
   const admitted = Boolean(scope && experience?.context.authenticated);
-  const contextFor = useCallback((next: "all" | "unread") => ({ scope: scope ?? "unscoped-notifications", key: `notifications?filter=${next}` }), [scope]);
+  const contextFor = useCallback((next: "all" | "unread") => ({ scope: scope ?? "unscoped-notifications", key: `notifications?filter=${next}${digestId ? `&digest=${digestId}` : ""}` }), [scope, digestId]);
   const initial = useMemo(() => ({ items: initialItems, cursor: initialCursor }), [initialItems, initialCursor]);
   const actionSeed = useMemo(() => ({ actionItems, actionContent, initialScope }), [actionItems, actionContent, initialScope]);
   const latestActionSeed = useRef(actionSeed);
@@ -83,10 +83,10 @@ export function NotificationCenterClient({
   useLayoutEffect(() => {
     if (renderedScope.current === scope) return;
     renderedScope.current = scope;
-    ++version.current; ++markVersion.current; controller.current?.abort(); busy.current = false;
+    ++version.current; controller.current?.abort(); busy.current = false;
     rejectedInitial.current = initial;
     setRejectedActions(latestActionSeed.current);
-    apply({ items: [], cursor: null }, false, false); setHasFeed(false); setWithdrawn(true); setLoading(true); setMarking(false);
+    apply({ items: [], cursor: null }, false, false); setHasFeed(false); setWithdrawn(true); setLoading(true); setPendingItems([]);
   }, [scope, apply, initial]);
   useLayoutEffect(() => {
     const saved = anchor.current;
@@ -118,6 +118,7 @@ export function NotificationCenterClient({
           try {
             if (signal.aborted || requestController.signal.aborted) throw new DOMException("Aborted", "AbortError");
             const params = new URLSearchParams({ filter: next, limit: String(background ? Math.max(10, Math.min(previous.items.length, 50)) : 10) });
+            if (digestId) params.set("digest", digestId);
             if (append && previous.cursor) { params.set("before", previous.cursor.at); params.set("id", previous.cursor.id); }
             const response = await fetch(`/api/notifications?${params}`, { cache: "no-store", signal: requestController.signal });
             if ([401, 403, 409].includes(response.status)) throw new ExperienceResourceAccessError(response.status);
@@ -130,7 +131,15 @@ export function NotificationCenterClient({
         const data = scope ? await experienceResourceCache.load(context, fetcher, { ...CACHE_POLICY, force: true })
           : (await fetcher({ signal: requestController.signal })).data;
         if (!active.current || requestController.signal.aborted || requestVersion !== version.current) return;
-        apply(data, background);
+        if (background && current.current.ready) {
+          const previous = current.current.items;
+          const known = new Set(previous.map(item => item.id));
+          const incoming = data.items.filter(item => !known.has(item.id));
+          setPendingItems(incoming);
+          const updated = new Map(data.items.map(item => [item.id, item]));
+          // Keep acknowledged rows in place until the reader changes the view.
+          apply({ items: previous.flatMap(item => updated.has(item.id) ? [updated.get(item.id)!] : !item.unread ? [item] : []), cursor: data.cursor }, true);
+        } else apply(data, false);
         setHasFeed(true);
       } catch (e) {
         if (e instanceof ExperienceResourceAccessError && active.current && requestVersion === version.current) {
@@ -148,7 +157,7 @@ export function NotificationCenterClient({
         }
       }
     },
-    [scope, contextFor, validate, apply, admitted],
+    [scope, contextFor, validate, apply, admitted, digestId],
   );
   useEffect(() => {
     active.current = admitted;
@@ -158,7 +167,7 @@ export function NotificationCenterClient({
       const latest = current.current;
       if (!active.current || !latest.ready) return;
       const rows = readFeedItems(latest.items, (event as CustomEvent<string[]>).detail);
-      const snapshot = { items: latest.filter === "unread" ? rows.filter(item => item.unread) : rows, cursor: latest.cursor };
+      const snapshot = { items: rows, cursor: latest.cursor };
       apply(snapshot, true);
       if (scope) experienceResourceCache.seed(contextFor(latest.filter), snapshot, CACHE_POLICY);
     };
@@ -168,12 +177,12 @@ export function NotificationCenterClient({
     };
     const reset = () => {
       if (!active.current) return;
-      active.current = false; ++version.current; ++markVersion.current; controller.current?.abort(); busy.current = false;
+      active.current = false; ++version.current; controller.current?.abort(); busy.current = false;
       rejectedInitial.current = initial;
       setRejectedActions(latestActionSeed.current);
       if (scope) for (const value of ["all", "unread"] as const) experienceResourceCache.forget(contextFor(value));
       apply({ items: [], cursor: null }, false, false); setHasFeed(false); setWithdrawn(true); setLoading(false); setError("");
-      setMarking(false);
+      setPendingItems([]);
     };
     window.addEventListener(NOTIFICATIONS_VIEWED, update);
     const subscriptions = (["all", "unread"] as const).map(value => {
@@ -198,10 +207,10 @@ export function NotificationCenterClient({
         const initialUpdatedAt = initialStamp.current.at;
         const seeded = cached && cached.updatedAt >= initialUpdatedAt ? cached.data : cached ? reconcileNotificationWindow(cached.data, initial) : initial;
         if (current.current.filter === initialFilter) {
-          apply(seeded, true); setHasFeed(true); setLoading(false);
+          apply(current.current.filter === "unread" ? { ...seeded, items: seeded.items.filter(item => item.unread) } : seeded, true); setHasFeed(true); setLoading(false);
           if (scope) experienceResourceCache.seed(context, seeded, CACHE_POLICY, initialUpdatedAt);
         }
-      } else if (cached) { apply(cached.data, true); setHasFeed(true); setLoading(false); }
+      } else if (cached) { apply(current.current.filter === "unread" ? { ...cached.data, items: cached.data.items.filter(item => item.unread) } : cached.data, true); setHasFeed(true); setLoading(false); }
       if (!acceptedSeed && !cached) void load(current.current.filter);
       else refresh();
     });
@@ -209,8 +218,8 @@ export function NotificationCenterClient({
       alive = false;
       // These are request generations, not DOM refs; invalidate the live values.
       // eslint-disable-next-line react-hooks/exhaustive-deps
-      active.current = false; ++version.current; ++markVersion.current; controller.current?.abort(); busy.current = false;
-      setMarking(false);
+      active.current = false; ++version.current; controller.current?.abort(); busy.current = false;
+      setPendingItems([]);
       window.clearInterval(poll);
       subscriptions.forEach(unsubscribe => unsubscribe());
       window.removeEventListener(NOTIFICATIONS_VIEWED, update);
@@ -237,8 +246,8 @@ export function NotificationCenterClient({
   const changeFilter = (value: "all" | "unread") => {
     if (!active.current || withdrawn || value === current.current.filter) return;
     const cached = scope ? experienceResourceCache.get<NotificationExperienceSnapshot>(contextFor(value)) : undefined;
-    current.current = { items: cached?.data.items ?? [], cursor: cached?.data.cursor ?? null, filter: value, ready: Boolean(cached) };
-    setFilter(value); apply(current.current, false, Boolean(cached)); setHasFeed(Boolean(cached)); setError("");
+    current.current = { items: (cached?.data.items ?? []).filter(item => value !== "unread" || item.unread), cursor: cached?.data.cursor ?? null, filter: value, ready: Boolean(cached) };
+    setPendingItems([]); setFilter(value); apply(current.current, false, Boolean(cached)); setHasFeed(Boolean(cached)); setError("");
     if (cached?.fresh) {
       ++version.current; controller.current?.abort(); busy.current = false; setLoading(false);
     } else void load(value);
@@ -248,22 +257,19 @@ export function NotificationCenterClient({
     <h2 className="mb-2 text-sm font-bold"><WorkspaceText text="Needs action" /> <span className="text-zinc-500">({actionItems.length})</span></h2>
     <NotificationFeedList compact items={actionItems} />
   </section> : null) : null;
-  return <NotificationCenterFrame filter={filter} onFilterChange={withdrawn || !admitted ? undefined : changeFilter}
+  return <NotificationCenterFrame filter={filter} title={digestId ? "Morning summary" : undefined} onFilterChange={withdrawn || !admitted || digestId ? undefined : changeFilter}
     language={withdrawn || !admitted ? undefined : <LanguageNotifications unreadOnly={filter === "unread"} />} actions={actions}
-    markDisabled={loading || withdrawn || !hasFeed || !admitted} marking={marking} onMarkViewed={() => {
-      if (!active.current || withdrawn) return;
-      const generation = ++markVersion.current;
-      setMarking(true);
-      // The original helper dispatches NOTIFICATIONS_REFRESH after success.
-      // Its listener owns the read; starting a second one here would cancel it.
-      void markAllCenterViewed()
-        .catch(e => { if (active.current && generation === markVersion.current) setError(e.message); })
-        .finally(() => { if (active.current && generation === markVersion.current) setMarking(false); });
-    }}>
+    >
+    {pendingItems.length > 0 && <button type="button" className="min-h-11 w-full border-b border-blue-100 bg-blue-50 text-sm font-semibold text-blue-700" onClick={() => {
+      const merged = [...new Map([...pendingItems, ...current.current.items].map(item => [item.id, item])).values()]
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id));
+      apply({ items: merged, cursor: current.current.cursor }, true);
+      setPendingItems([]);
+    }}><WorkspaceText text="New notifications" /> ({pendingItems.length})</button>}
     {error && <div role="alert" className="m-3 rounded-md bg-red-50 p-3 text-sm text-red-700">
       <WorkspaceText text={error} /> <button type="button" className="font-semibold underline" onClick={() => void load(filter)}><WorkspaceText text="Retry" /></button>
     </div>}
-    <div ref={list}>{admitted && hasFeed && !withdrawn && <NotificationFeedList items={items} />}</div>
+    <div ref={list}>{admitted && hasFeed && !withdrawn && <NotificationFeedList items={items} emptyLabel={digestId ? "You are all caught up." : undefined} />}</div>
     {(loading || !admitted) && !withdrawn && <p role="status" className="p-4 text-sm text-zinc-500"><WorkspaceText text="Loading notifications…" /></p>}
     <div ref={sentinel} aria-hidden="true" />
     {admitted && cursor && !withdrawn && <button type="button" disabled={loading} className="min-h-10 w-full border-t border-zinc-100 p-3 text-sm font-semibold text-blue-700 disabled:opacity-50" onClick={() => void load(filter, true)}><WorkspaceText text="Load older notifications" /></button>}

@@ -75,6 +75,7 @@
       "cancelPosTicket",
       "closePosTicket",
       "correctClosedPosTicketInline",
+      "deleteClosedTicketFromEditor",
       "deletePosPayment",
       "deletePosTicketItem",
       "reopenPosTicket",
@@ -588,6 +589,17 @@
     ],
     "app/settings/language-actions.ts": [
       "languageAction"
+    ],
+    "app/pos/portable-pairs-actions.ts": [
+      "managePortablePairAction"
+    ],
+    "app/settings/plugin-management-actions.ts": [
+      "setPhoneCheckinSettings",
+      "loadVietnamesePluginSettings"
+    ],
+    "app/settings/checkin-receipt-settings-actions.ts": [
+      "loadCheckinReceiptSettingsAction",
+      "saveCheckinReceiptSettingsAction"
     ]
   }
 }

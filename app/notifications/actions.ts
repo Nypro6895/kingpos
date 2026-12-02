@@ -23,12 +23,6 @@ function revalidateAppNotificationSurfaces() {
   revalidatePath("/notifications");
 }
 
-function safeNotificationHref(href: string) {
-  return href.startsWith("/") && !href.startsWith("//")
-    ? href
-    : "/notifications";
-}
-
 function redirectOpenNotificationError(message: string): never {
   redirect(`/my-place?error=${encodeURIComponent(message)}`);
 }
@@ -83,19 +77,9 @@ async function applyNotificationWorkspaceContext(input: {
 
 export async function openAppNotificationAction(formData: FormData) {
   const notificationId = readString(formData, "notification_id");
-  const submittedHref = safeNotificationHref(
-    readString(formData, "href") || "/notifications",
-  );
-  const notification = notificationId
-    ? await getCurrentAppNotification(notificationId)
-    : null;
-  const destination = notification
-    ? resolveAppNotificationDestination(notification)
-    : {
-        href: submittedHref,
-        label: "Open",
-        workspaceId: null,
-      };
+  const notification = /^[0-9a-f-]{36}$/i.test(notificationId) ? await getCurrentAppNotification(notificationId) : null;
+  if (!notification) redirect("/notifications?error=unavailable");
+  const destination = resolveAppNotificationDestination(notification);
 
   if (notificationId) {
     const didMarkRead = await markAppNotificationRead(notificationId);

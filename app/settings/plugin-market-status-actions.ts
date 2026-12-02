@@ -5,6 +5,7 @@ import { checkinReceiptSubscription } from "@/lib/checkin-receipt-subscription";
 import { taxCompanySubscription } from "@/lib/tax-company-subscription";
 import { serviceRelayInstalled } from "@/app/service-relay/actions";
 import { campaignWalletAction } from "@/app/campaigns/credit-actions";
+import { checkWriterMarketState } from "@/lib/check-writer-market";
 import { withSettingsTarget } from "@/lib/settings-target-context";
 
 type PluginStatus = { name: string; label: string; active: boolean; settingsHref?: string; error?: string };
@@ -21,6 +22,7 @@ export async function loadPluginMarketStatusAction(salonId: string, group: "salo
       { name: "Check-in Receipt", label: "Print check-in receipts", read: async () => ({ active: (await checkinReceiptSubscription(salonId)).active }) },
       { name: "Phone Checkin", label: "Check in customers by phone", read: async () => ({ active: await serviceRelayInstalled(salonId) }) },
     ] : group === "payroll" ? [
+      { name: "Check Writer", label: "Print checks", read: async () => ({ active: (await checkWriterMarketState()).active }) },
       { name: "Payroll Data Download", label: "Download payroll data", read: async () => ({ active: await payrollDataPluginInstalled(), settingsHref: "/market/payroll-data" }) },
       { name: "Tax Company", label: "Connect your tax company", read: async () => ({ active: (await taxCompanySubscription(salonId)).active, settingsHref: "/payroll/tax-company/settings" }) },
     ] : group === "salon" ? [

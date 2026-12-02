@@ -6,7 +6,7 @@ import {chromium} from 'playwright-core';
 const bundle=await build({stdin:{resolveDir:process.cwd(),loader:'tsx',contents:`
  import React,{useEffect,useState,Activity} from 'react';import{createRoot}from'react-dom/client';import{SingleWorkspaceWindow}from'./app/pos/single-workspace-window';
  function Desk(){useEffect(()=>{window.deskMounted=true;const flush=e=>{e.detail.busy=!!window.testBusy;e.detail.saved=!window.testStorageFailure;localStorage.setItem('saved-ticket','unchanged-ticket');};window.addEventListener('kingpos:desktop-flush',flush);return()=>{window.deskMounted=false;window.removeEventListener('kingpos:desktop-flush',flush)}},[]);return <p>Employee desk active</p>}
- function App(){const[active,setActive]=useState(true);const owner=new URL(location.href).searchParams.has('owner');const checkpoint=()=>{if(window.testBusy)return{saved:false,busy:true};if(window.testStorageFailure)return{saved:false,busy:false};localStorage.setItem('saved-ticket','unchanged-ticket');return{saved:true,busy:false};};return <><button onClick={()=>setActive(false)}>Hide desk</button><button onClick={()=>setActive(true)}>Show desk</button><SingleWorkspaceWindow id={owner?'owner-workspace':'portable-pos'} active={active} checkpoint={owner?checkpoint:undefined}><Activity mode={active?'visible':'hidden'}><Desk/></Activity></SingleWorkspaceWindow></>;}
+ function App(){const[active,setActive]=useState(true);const owner=new URL(location.href).searchParams.has('owner');const checkpoint=()=>{if(window.testBusy)return{saved:false,busy:true};if(window.testStorageFailure)return{saved:false,busy:false};localStorage.setItem('saved-ticket','unchanged-ticket');return{saved:true,busy:false};};return <><button onClick={()=>setActive(false)}>Hide desk</button><button onClick={()=>setActive(true)}>Show desk</button><SingleWorkspaceWindow id={owner?'owner-workspace':'portable-pos'} active={active} ownershipScope={new URL(location.href).searchParams.get('pair')??undefined} checkpoint={owner?checkpoint:undefined}><Activity mode={active?'visible':'hidden'}><Desk/></Activity></SingleWorkspaceWindow></>;}
  createRoot(document.getElementById('root')).render(<App/>);
 `},bundle:true,write:false,format:'iife',platform:'browser',jsx:'automatic',plugins:[{name:'language',setup(b){b.onResolve({filter:/^@\/components\/workspace-language$/},()=>({path:'language',namespace:'test'}));b.onLoad({filter:/.*/,namespace:'test'},()=>({contents:'export const WorkspaceText=({text})=>text;'}));}}]});
 test('browser ownership stays local; handoff checkpoints before releasing and refuses busy or unsaved work',{timeout:60000},async()=>{
@@ -19,6 +19,17 @@ test('browser ownership stays local; handoff checkpoints before releasing and re
   await a.goto(url);await a.getByText('Employee desk active').waitFor();
   await b.goto(url);await b.getByRole('button',{name:'Use POS here'}).waitFor();
   // A different browser environment represents another iPad. No shared lock.
+  // A frozen old global lock cannot block a fresh pair/enrollment scope.
+  const pairA=await ctx.newPage(),pairB=await ctx.newPage(),pairNext=await ctx.newPage();
+  await pairA.goto(url+'?pair=salon:key:g1');await pairA.getByText('Employee desk active').waitFor();
+  await pairB.goto(url+'?pair=salon:key:g1');await pairB.getByRole('button',{name:'Use POS here'}).waitFor();
+  await pairNext.goto(url+'?pair=salon:key:g2');await pairNext.getByText('Employee desk active').waitFor();
+  await pairA.evaluate(()=>window.dispatchEvent(new CustomEvent('kingpos:pair-writer-retired',{detail:{ownershipScope:'other:key:g1'}})));
+  await pairB.getByRole('button',{name:'Check again'}).click();await pairB.getByRole('button',{name:'Use POS here'}).waitFor();
+  await pairA.evaluate(()=>window.dispatchEvent(new CustomEvent('kingpos:pair-writer-retired',{detail:{ownershipScope:'salon:key:g1'}})));
+  await pairB.getByRole('button',{name:'Check again'}).click();await pairB.getByText('Employee desk active').waitFor();
+  await pairA.evaluate(()=>window.dispatchEvent(new Event('focus')));assert.equal(await pairA.evaluate(()=>navigator.locks.query().then(q=>q.held.filter(x=>x.name==='kingpos:workspace-window:portable-pos:salon:key:g1').length)),1);
+  await pairA.close();await pairB.close();await pairNext.close();
   const independent=await browser.newContext();const c=await independent.newPage();await c.goto(url);await c.getByText('Employee desk active').waitFor();
   await a.evaluate(()=>window.testBusy=true);await b.getByRole('button',{name:'Use POS here'}).click();
   await b.getByRole('button',{name:'Use POS here'}).waitFor();assert.equal(await a.evaluate(()=>window.deskMounted),true);

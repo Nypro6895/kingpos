@@ -61,6 +61,9 @@ jobs:
             ios/build/archive.log
             ios/build/build-receipt.json
             ios/build/local-bundle-provenance.json
+            ios/build/archive-privacy-inventory.json
+            ios/build/archive-privacy-receipt.json
+            ios/build/notification-profile-selection.json
             ios/build/testflight-*.log
             ios/build/testflight-receipt.json
             ios/build/testflight-processing.json

@@ -1,13 +1,13 @@
 "use server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { CheckinReceipt } from "@/types/checkin-receipt";
+import { issueCheckinReceiptWithSettings } from "@/lib/checkin-receipt-issue";
 
-export async function issueCheckinReceipt(token: string, visitId: string): Promise<{ receipt?: CheckinReceipt | null; error?: string }> {
+export async function issueCheckinReceipt(token: string, visitId: string, reprint = false): Promise<{ receipt?: CheckinReceipt | null; error?: string }> {
   try {
     const client = createSupabaseServerClient();
     if (!client) throw new Error("Receipt service is unavailable.");
-    const { data, error } = await client.rpc("issue_checkin_receipt", { p_token: token, p_visit: visitId });
-    if (error) throw new Error("Receipt could not be prepared. Ask the front desk to retry.");
-    return { receipt: data };
+    if (typeof reprint !== "boolean") throw new Error("Invalid receipt request.");
+    return { receipt: await issueCheckinReceiptWithSettings(client, token, visitId, reprint) };
   } catch (error) { return { error: error instanceof Error ? error.message : "Receipt could not be prepared." }; }
 }

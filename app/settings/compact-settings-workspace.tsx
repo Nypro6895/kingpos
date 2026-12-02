@@ -32,7 +32,7 @@ export function CompactSettingsWorkspace({ items, children, name, initialPage = 
     if (selected) root.current?.querySelector<HTMLElement>(".compact-page-heading")?.focus({ preventScroll: true });
   }, [selected]);
   const item = items.find(item => item.id === selected);
-  return <PageContext.Provider value={{ selected, open }}><div ref={root} className="compact-settings salon-compact-workspace" data-page={selected || "home"}
+  return <PageContext.Provider value={{ selected, open }}><div ref={root} className="compact-settings salon-compact-workspace settings-compact-v2" data-page={selected || "home"}
     onClick={event => {
       const anchor = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
       const id = anchor?.getAttribute("href")?.slice(1);

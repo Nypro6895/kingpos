@@ -9,8 +9,9 @@ import { PortableBookWorkspace } from "@/app/pos/portable/book/portable-book-wor
 import { PortableTicketClient } from "@/app/pos/portable/ticket/portable-ticket-client";
 import { PosDeskClient } from "@/app/pos/pos-desk-client";
 import { PosRapidMobileBridge } from "@/app/pos/pos-rapid-mobile-bridge";
-import { SingleWorkspaceWindow } from "@/app/pos/single-workspace-window";
+import { PortableWorkspaceWindow } from "@/app/pos/portable/portable-workspace-window";
 import { PrepareWorkspaceDevice } from "@/app/pos/portable/prepare-workspace-device";
+import { ReceiptContextProvider } from "@/components/receipt-print-context";
 import { PortableNativeStorageBoundary } from "@/app/pos/portable/portable-native-storage-boundary";
 import { PortableNativePreparation } from "@/app/pos/portable/portable-native-preparation";
 import { DeskRelay } from "@/app/service-relay/desk-relay";
@@ -25,7 +26,7 @@ import type { AppLocalPageProps } from "@/lib/app-local-page-registry";
 import type { AppLocalPortableContext, AppLocalPortableWorkspaceData, AppLocalPortableCheckInData, AppLocalPortableBookData, AppLocalPortableTicketData, AppLocalPortableReportData } from "@/lib/app-local-portable-metadata";
 import {
   portableLoadServiceRelay, portableSubmitServiceRelay, portableSubmitAttendanceEvent,
-  portableHoldPosDraft, portablePosHeldTicketState, portableUpdatePosHeldTicket,
+  portableHoldPosDraft, portablePosHeldTicketState, portableUpdatePosHeldTicket, portableCancelPosHeldTicket,
   portableCreateAppointment, portableBookingSlots, portableBookingHours, portableBookingAppointments, portableBookingStaffOptions, portableManageBooking, portableSearchBookingCustomers,
   portableCreatePosDeskCustomer, portableGetPosLiveDraft, portableSearchPosDeskCustomers, portableAdjustStaffTurn, portableCancelWaitingVisitForPos, portableSubmitPosDeskReceipt, portableSelectWaitingVisitForPos, portableResolveScannedCheckinReceipt, portableUpdatePosActiveDraft, portableUpdatePosLiveDraftCustomer,
 } from "@/app/pos/portable/actions";
@@ -44,7 +45,7 @@ function AreaView({ area, path, context }: { area: Area; path: string; context: 
   if (area === "ticket") { const ticket = data as AppLocalPortableTicketData; return <PortableTicketClient key={ticket.date + ":" + (url.searchParams.get("q") ?? "")} initialData={ticket} followToday={!args.date} error={url.searchParams.get("error") ?? undefined} searchQuery={url.searchParams.get("q")?.trim() ?? ""} />; }
   if (area === "report") return <AppLocalPortableReport data={data as AppLocalPortableReportData} />;
   const desk = data as AppLocalPortableWorkspaceData;
-  return <SingleWorkspaceWindow id="portable-pos"><DeskRelay salonId={desk.salonId} load={portableLoadServiceRelay} submit={portableSubmitServiceRelay} /><section className="h-full min-h-0 overflow-hidden p-2 max-md:p-0" data-portable-pos-page="pos"><div className={styles.rapidHost} data-pos-rapid-host><PosRapidMobileBridge staffCheckInEnabled={desk.defaults.staffCheckInEnabled} services={desk.services} staff={desk.staff} /><div className={styles.engine} data-pos-rapid-engine><PosDeskClient key={`${desk.liveDraft?.id ?? "none"}:${desk.pairedWorkstation ? "paired" : "legacy"}`} holdSharedDraft={portableHoldPosDraft} heldTicketLoad={portableLoadServiceRelay} heldTicketState={portablePosHeldTicketState} heldTicketUpdate={portableUpdatePosHeldTicket} actions={{ adjustStaffTurn: portableAdjustStaffTurn, cancelWaitingVisitForPos: portableCancelWaitingVisitForPos, createPosDeskCustomer: portableCreatePosDeskCustomer, getPosLiveDraft: portableGetPosLiveDraft, searchPosDeskCustomers: portableSearchPosDeskCustomers, selectWaitingVisitForPos: portableSelectWaitingVisitForPos, resolveScannedCheckinReceipt: portableResolveScannedCheckinReceipt, submitPosDeskReceipt: portableSubmitPosDeskReceipt, updatePosActiveDraft: portableUpdatePosActiveDraft, updatePosLiveDraftCustomer: portableUpdatePosLiveDraftCustomer }} activeSession={null} defaults={desk.defaults} pairedWorkstation={desk.pairedWorkstation} offlineDraftSyncEnabled={context.portable.offlineEnabled} liveDraft={desk.liveDraft} salonLogoUrl={desk.salonLogoUrl} salonName={desk.salonName} services={desk.services} staff={desk.staff} surface="portable" today={desk.today} waitingVisits={desk.waitingVisits} /></div></div></section></SingleWorkspaceWindow>;
+  return <PortableWorkspaceWindow><DeskRelay salonId={desk.salonId} load={portableLoadServiceRelay} submit={portableSubmitServiceRelay} cancel={portableCancelPosHeldTicket} /><section className="h-full min-h-0 overflow-hidden p-2 max-md:p-0" data-portable-pos-page="pos"><div className={styles.rapidHost} data-pos-rapid-host><PosRapidMobileBridge staffCheckInEnabled={desk.defaults.staffCheckInEnabled} services={desk.services} staff={desk.staff} /><div className={styles.engine} data-pos-rapid-engine><PosDeskClient key={`${desk.liveDraft?.id ?? "none"}:${desk.pairedWorkstation ? "paired" : "legacy"}`} holdSharedDraft={portableHoldPosDraft} heldTicketLoad={portableLoadServiceRelay} heldTicketState={portablePosHeldTicketState} heldTicketUpdate={portableUpdatePosHeldTicket} heldTicketCancel={portableCancelPosHeldTicket} actions={{ adjustStaffTurn: portableAdjustStaffTurn, cancelWaitingVisitForPos: portableCancelWaitingVisitForPos, createPosDeskCustomer: portableCreatePosDeskCustomer, getPosLiveDraft: portableGetPosLiveDraft, searchPosDeskCustomers: portableSearchPosDeskCustomers, selectWaitingVisitForPos: portableSelectWaitingVisitForPos, resolveScannedCheckinReceipt: portableResolveScannedCheckinReceipt, submitPosDeskReceipt: portableSubmitPosDeskReceipt, updatePosActiveDraft: portableUpdatePosActiveDraft, updatePosLiveDraftCustomer: portableUpdatePosLiveDraftCustomer }} activeSession={null} defaults={desk.defaults} pairedWorkstation={desk.pairedWorkstation} offlineDraftSyncEnabled={context.portable.offlineEnabled} liveDraft={desk.liveDraft} salonLogoUrl={desk.salonLogoUrl} salonName={desk.salonName} services={desk.services} staff={desk.staff} surface="portable" today={desk.today} waitingVisits={desk.waitingVisits} /></div></div></section></PortableWorkspaceWindow>;
 }
 
 /** One original device provider owns all retained daily panels and their existing outbox. */
@@ -57,11 +58,12 @@ export function AppLocalPortableWorkspace(props: AppLocalPageProps) {
   // Cached legacy admission may be valid during prepare. Do not mount providers
   // or writable panels until a fresh, explicit registration supplies authority.
   // This branch does not clear cookies, checkpoints, vaults or queued operations.
-  if (!descriptor.enrollmentGeneration || !descriptor.deviceId) return <main className="grid h-full place-items-center p-6"><div className="max-w-md"><h1 className="text-2xl font-semibold">Complete device registration</h1><p className="mt-3">Connect and sign in again with the same POS ID to register this app. Existing saved tickets stay on this device and can be reviewed after registration.</p><button className="mt-5 min-h-12 rounded-xl border px-5 py-3 font-semibold" onClick={() => void (props.host ?? getAppLocalHost()).openOnline("/pos/portable")}>Complete registration</button></div></main>;
+  if (!descriptor.enrollmentGeneration || !descriptor.deviceId) return <main className="grid h-full place-items-center p-6"><div className="max-w-md"><h1 className="text-2xl font-semibold">Sign in to this ID</h1><p className="mt-3">Connect and sign in again with the same ID and its current passcode. Saved tickets stay on this device and can be reviewed after sign-in.</p><button className="mt-5 min-h-12 rounded-xl border px-5 py-3 font-semibold" onClick={() => void (props.host ?? getAppLocalHost()).openOnline("/pos/portable")}>Sign in</button></div></main>;
   const allowed = (Object.keys(capability) as Area[]).filter(area => descriptor.capabilities.includes(capability[area]));
   const links = PORTABLE_POS_ROUTE_LINKS.filter(link => allowed.some(area => areaPath(area) === link.href));
   return <main className="portable-kiosk-surface relative flex h-dvh w-full flex-col overflow-hidden bg-zinc-100 text-zinc-950" data-portable-pos-shell data-portable-shell data-pos-persistent-workspace>
     <PortableNativeStorageBoundary scope={descriptor.scope}><PortableWorkspaceStateProvider enrollmentGeneration={descriptor.enrollmentGeneration} deviceId={descriptor.deviceId} legacyDraftTokens={descriptor.legacyDraftTokens} key={descriptor.scope} scope={descriptor.scope} offlineEnabled={descriptor.offlineEnabled} preparedAt={descriptor.preparedAt} timezone={descriptor.timeZone}>
+      <ReceiptContextProvider scope={descriptor.scope} brand={descriptor.receiptBrand ?? { salonName: descriptor.salonName, logoUrl: descriptor.salonLogoUrl }} timezone={descriptor.timeZone}>
       {descriptor.offlineEnabled && <PortableNativePreparation scope={descriptor.scope} capabilities={descriptor.capabilities} />}
       <PortableWorkspaceTabs localPanels items={links} salonId={descriptor.salonId} salonLogoUrl={descriptor.salonLogoUrl} salonName={descriptor.salonName} salonTimezone={descriptor.timeZone} canConfirmBookings={descriptor.capabilities.includes(PORTABLE_POS_CAPABILITIES.bookCreate)} />
       <div className="relative min-h-0 flex-1 overflow-hidden">{!allowed.includes(active) ? <section role="alert" className="p-6">This POS device does not have access to this view.</section> : null}{allowed.map(area => {
@@ -73,6 +75,7 @@ export function AppLocalPortableWorkspace(props: AppLocalPageProps) {
           : <Activity key={descriptor.scope + ":" + area} mode={area === active ? "visible" : "hidden"}><div className="h-full min-h-0" data-local-portable-panel={area}>{panel}</div></Activity>;
       })}</div>
       <PortableTouchKeyboard enabled={descriptor.touchKeyboardEnabled} />
+      </ReceiptContextProvider>
     </PortableWorkspaceStateProvider></PortableNativeStorageBoundary>
   </main>;
 }

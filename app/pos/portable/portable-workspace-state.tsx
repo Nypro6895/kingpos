@@ -1,4 +1,5 @@
 "use client";
+import {PortablePairSessionGuard} from './portable-pair-session-guard';
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import { mergeStaffRoster } from "@/lib/portable-staff-roster";
 
@@ -193,7 +194,7 @@ export function PortableWorkspaceStateProvider({
 
   return (
     <PortableWorkspaceStateContext.Provider value={value}>
-      {children}
+      <PortablePairSessionGuard scope={scope} generation={enrollmentGeneration}>{children}</PortablePairSessionGuard>
     </PortableWorkspaceStateContext.Provider>
   );
 }

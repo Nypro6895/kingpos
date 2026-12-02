@@ -237,6 +237,7 @@ final class ReylumiLocalAppTransport {
         session = cached
     }
     func reset(rotateGeneration: Bool = true, reason: ReylumiLocalDiagnostics.Reason = .explicitReset) async {
+        if reason == .signOut || reason == .unauthenticated { ReylumiNotifications.shared.logout() }
         workspacePreference?.clear()
         diagnostics.record(.scopeReset, category: .cache, outcome: .invalidated, reason: reason)
         cookieAuthorityRevision += 1; lastCommittedCookieIdentity = nil
@@ -319,7 +320,7 @@ final class ReylumiLocalAppTransport {
         let names = actions.map { module, name in
             "action." + String(SHA256.hash(data: Data((module + "#" + name).utf8)).map { String(format: "%02x", $0) }.joined().prefix(24))
         }
-        return Set(names + ["http.staff.create-appointment", "http.staff.report-no-show", "http.staff.confirm-booking", "http.staff.booking-preferences"])
+        return Set(names + ["http.staff.create-appointment", "http.staff.report-no-show", "http.staff.confirm-booking", "http.staff.booking-preferences", "http.notifications.device.register", "http.notifications.device.remove", "http.notifications.preferences.save"])
     }()
     // This proof is fresh HTTPS identity authority only. It cannot be decoded
     // as an offline grant, persisted, or used by another page/command family.
@@ -416,6 +417,7 @@ final class ReylumiLocalAppTransport {
         let originalCookies = snapshot.values
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 12)
         request.httpMethod = body == nil ? "GET" : "POST"
+        if !ReylumiExecutionEnvironment.isXCTestHost { request.setValue(ReylumiNotifications.shared.installationID, forHTTPHeaderField: "X-Reylumi-Notification-Installation") }
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         // Protocol negotiation only; the server still proves the current
         // Staff identity. Older binaries keep the explicit unconfirmed result.
@@ -582,6 +584,7 @@ final class ReylumiLocalAppTransport {
             // workspace preflight merely because Staff has no offline grant.
             let reference = (self.onlineContext?["context"] as? [String: Any]) ?? (previous?.object["context"] as? [String: Any])
             let viewer = context["viewerId"] as? String
+            if context["authenticated"] as? Bool == true { ReylumiNotifications.shared.acceptViewer(viewer) }
             let viewerChanged = reference != nil && reference?["viewerId"] as? String != viewer
             let unchanged = reference != nil && !viewerChanged && reference?["scope"] as? String == scope
                 && reference?["permissionRevision"] as? String == context["permissionRevision"] as? String

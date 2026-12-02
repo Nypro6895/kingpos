@@ -19,6 +19,7 @@ import {
   queueViewedNotification,
   readFeedItems,
 } from "@/lib/notification-client";
+import { observeNotificationViews } from "@/lib/notification-visibility";
 import type {
   NotificationFeedItem,
   NotificationFeedAction,
@@ -302,58 +303,8 @@ export function NotificationFeedList({
     return () => window.removeEventListener(NOTIFICATIONS_VIEWED, update);
   }, []);
   useEffect(() => {
-    const timers = new Map<Element, ReturnType<typeof setTimeout>>();
-    const observed = new Set<Element>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const existing = timers.get(entry.target);
-          if (
-            !entry.isIntersecting ||
-            entry.intersectionRatio < 0.75 ||
-            document.visibilityState !== "visible"
-          ) {
-            if (existing) clearTimeout(existing);
-            timers.delete(entry.target);
-            continue;
-          }
-          if (existing || observed.has(entry.target)) continue;
-          timers.set(
-            entry.target,
-            setTimeout(() => {
-              timers.delete(entry.target);
-              if (document.visibilityState !== "visible") return;
-              const id = (entry.target as HTMLElement).dataset.notificationId;
-              if (id) {
-                observed.add(entry.target);
-                queueViewedNotification(id);
-              }
-            }, 500),
-          );
-        }
-      },
-      { threshold: [0, 0.75, 1] },
-    );
-    const observe = () =>
-      root.current
-        ?.querySelectorAll('[data-notification-id][data-unread="true"]')
-        .forEach((row) => observer.observe(row));
-    observe();
-    const hide = () => {
-      timers.forEach(clearTimeout);
-      timers.clear();
-      if (document.visibilityState === "visible") {
-        observed.clear();
-        observer.disconnect();
-        observe();
-      }
-    };
-    document.addEventListener("visibilitychange", hide);
-    return () => {
-      observer.disconnect();
-      timers.forEach(clearTimeout);
-      document.removeEventListener("visibilitychange", hide);
-    };
+    if (!root.current) return;
+    return observeNotificationViews(root.current, queueViewedNotification);
   }, [items]);
   if (!items.length)
     return <p className="px-3 py-5 text-sm text-zinc-500"><WorkspaceText text={emptyLabel} /></p>;

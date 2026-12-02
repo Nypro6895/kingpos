@@ -33,9 +33,9 @@ export function DataDownloadPanel({ salonId, startDate, endDate }: { salonId: st
     {files.length > 0 && <div className="mt-2 flex flex-wrap gap-3">{files.map(file => <button disabled={busy} key={file.name} className="min-h-11 rounded-md border px-3 text-sm" onClick={async () => {
       setBusy(true);setMessage("");
       try {
-        const result=await downloadPayrollData({salonId,start,end,categories:[file.name.split("-")[1]]});
+        const result=await downloadPayrollData({salonId,start,end,categories});
         if(result.error)throw new Error(result.error);
-        const current=result.files?.[0];if(!current)throw new Error("Current data could not be downloaded.");
+        const current=result.files?.find(current=>current.name===file.name);if(!current)throw new Error("Current data could not be downloaded.");
         const url = URL.createObjectURL(new Blob([current.csv], { type: "text/csv;charset=utf-8" }));
         const anchor = document.createElement("a"); anchor.href = url; anchor.download = current.name; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
       }catch(error){setMessage(error instanceof Error?error.message:"Download failed. Please retry.");}

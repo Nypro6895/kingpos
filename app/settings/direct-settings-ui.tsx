@@ -109,6 +109,7 @@ export function InlineForm({
   changed = false,
   className = "",
   actionOnly = false,
+  draftOnly = false,
 }: {
   children: ReactNode;
   save: (form: FormData) => Promise<ActionResult>;
@@ -120,6 +121,7 @@ export function InlineForm({
   changed?: boolean;
   className?: string;
   actionOnly?: boolean;
+  draftOnly?: boolean;
 }) {
   const finishEditing=useContext(SettingsEditingContext);
   const [dirty, setDirty] = useState(false);
@@ -220,7 +222,7 @@ export function InlineForm({
           />
         </label>
       )}
-      <div className="settings-form-actions flex gap-2" hidden={!dirty && !changed && !busy && !actionOnly && !detectedActionOnly}>
+      <div className="settings-form-actions flex gap-2" hidden={!dirty && !changed && !busy && !actionOnly && (draftOnly || !detectedActionOnly)}>
         {!actionOnly&&(dirty||changed)?<p role="status"><WorkspaceText text="Unsaved changes" /></p>:null}
         <button
           disabled={busy || disabled}
@@ -263,13 +265,19 @@ export function SettingsSwitch({label,description,checked,disabled,onChange}:{la
 }
 
 const SettingsEditingContext=createContext<((saved?:boolean)=>void)|null>(null);
-export function SettingsEditSection({title,summary,preview,children,action="Edit",danger=false,heading,closeOnSave=true,id:providedId}:{id?:string;closeOnSave?:boolean;heading?:ReactNode;title:string;summary?:string;preview?:ReactNode;children:ReactNode;action?:string;danger?:boolean}){
+export function SettingsEditSection({title,summary,preview,children,action="Edit",danger=false,heading,closeOnSave=true,id:providedId,inline=false}:{id?:string;closeOnSave?:boolean;heading?:ReactNode;title:string;summary?:string;preview?:ReactNode;children:ReactNode;action?:string;danger?:boolean;inline?:boolean}){
  const [open,setOpen]=useState(false),[mounted,setMounted]=useState(false),[saved,setSaved]=useState(false);const generatedId=useId();const id=providedId||generatedId;
  const pages=useSettingsChildNavigation(),[resetKey,setResetKey]=useState(0);
  const finish=(success=false)=>{setSaved(success);setOpen(false);setMounted(false);};
- if(pages)return <SettingsChildPage id={id} title={<WorkspaceText text={title}/>} heading={heading} description={summary} danger={danger} defer resetKey={resetKey}>
+ if(pages)return <SettingsChildPage inline={inline} id={id} title={<WorkspaceText text={title}/>} heading={heading} description={summary} preview={inline?preview:undefined} danger={danger} defer resetKey={resetKey}>
   <SettingsEditingContext.Provider value={closeOnSave?(success=false)=>{setSaved(success);pages.close(id);setResetKey(value=>value+1);}:null}>{children}</SettingsEditingContext.Provider>
  </SettingsChildPage>;
+ if(inline)return <section className={"settings-inline-disclosure"+(danger?" settings-edit-danger":"")} aria-label={title}>
+  <button type="button" className="settings-child-launch" aria-expanded={open} aria-controls={id} onClick={()=>{setSaved(false);setMounted(true);setOpen(value=>!value);}}><span>{heading||<WorkspaceText text={title}/>} {summary?<small>{summary}</small>:null}</span><span aria-hidden="true">{open?"⌃":"›"}</span></button>
+  {!open&&preview?<div className="settings-inline-preview">{preview}</div>:null}
+  {saved?<p className="settings-section-saved" role="status"><WorkspaceText text="Saved."/></p>:null}
+  <div id={id} className="settings-child-body" hidden={!open}>{mounted?<SettingsEditingContext.Provider value={closeOnSave?finish:null}>{children}</SettingsEditingContext.Provider>:null}</div>
+ </section>;
  return <section className={"settings-edit-section"+(danger?" settings-edit-danger":"")} aria-label={title}>
   <header className="settings-section-heading"><div>{heading||<h3><WorkspaceText text={title}/></h3>}{summary?<p><WorkspaceText text={summary}/></p>:null}</div><button type="button" className="settings-button" aria-expanded={open} aria-controls={id} onClick={()=>{setSaved(false);setMounted(true);setOpen(v=>!v);}}><WorkspaceText text={open?"Close":action}/></button></header>
   {!open&&preview?<div className="settings-section-preview">{preview}</div>:null}

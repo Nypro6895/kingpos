@@ -1,0 +1,19 @@
+.panel { display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-block:12px;min-width:0; }
+.fields { display:grid;gap:12px;min-width:0;margin:0;padding:0;border:0; }
+.fields label { display:grid;gap:6px;font-size:14px; }
+.fields label:has(input[type=checkbox]) { display:flex;align-items:center;justify-content:space-between;min-height:44px; }
+.fields input[type=checkbox] { width:20px;height:20px;accent-color:#b84d27; }
+.fields select,.fields textarea { min-height:44px;width:100%;padding:8px;border:1px solid #d4d4d8;border-radius:7px;background:white;color:inherit;font:inherit; }
+.fields textarea { resize:vertical; }
+.hint { margin:0;color:#666;font-size:13px;line-height:1.5; }
+.preview { overflow:auto;background:#f5f5f4;padding:16px;border-radius:8px; }
+.receipt { box-sizing:border-box;max-width:100%;margin:auto;background:white;padding:18px;text-align:center;color:#000;font:14px Arial,sans-serif;overflow-wrap:anywhere; }
+.receipt p { white-space:pre-wrap;margin:10px 0; }
+.receipt h1 { font-size:48px;line-height:1.2;margin:12px; }
+.receipt svg { width:100%;height:100%; }
+.actions { display:flex;gap:12px;flex-wrap:wrap;align-items:center; }
+.actions button,.actions a { min-height:44px;padding:8px 12px;font-size:14px;cursor:pointer; }
+.actions a,.actions button:not([data-primary]) { color:#8f3b1c;text-decoration:underline;border:0;background:transparent; }
+.actions button[data-primary] { border:0;border-radius:7px;background:#b84d27;color:white; }
+.actions button:disabled { opacity:.5;cursor:default; }
+.panel :focus-visible { outline:3px solid #b84d27;outline-offset:3px; }

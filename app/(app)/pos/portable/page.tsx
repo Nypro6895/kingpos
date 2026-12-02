@@ -6,7 +6,7 @@ import { PosRapidMobileBridge } from "@/app/pos/pos-rapid-mobile-bridge";
 import styles from "@/app/pos/pos-rapid-mobile.module.css";
 import { cookies } from "next/headers";
 import { PrepareWorkspaceDevice } from '@/app/pos/portable/prepare-workspace-device';
-import { SingleWorkspaceWindow } from '@/app/pos/single-workspace-window';
+import { PortableWorkspaceWindow } from '@/app/pos/portable/portable-workspace-window';
 import {
   getPortablePosDeskData,
   portableCreatePosDeskCustomer,
@@ -44,7 +44,7 @@ async function PortablePosPage() {
   }
 
   return (
-    <SingleWorkspaceWindow id="portable-pos">
+    <PortableWorkspaceWindow>
     <section
       className="h-full min-h-0 overflow-hidden p-2 max-md:p-0"
       data-portable-pos-page="pos"
@@ -87,7 +87,7 @@ async function PortablePosPage() {
           />
         </div>
       </div>
-    </section></SingleWorkspaceWindow>
+    </section></PortableWorkspaceWindow>
   );
 }
 

@@ -4,7 +4,7 @@ import { SalonIdentityContext } from "@/components/salon-member-badge";
 import { PortableOfflineShell } from "@/app/pos/portable/portable-offline-shell";
 import { PortableNativeStorageBoundary } from "@/app/pos/portable/portable-native-storage-boundary";
 import { headers } from "next/headers";
-import { isReylumiIOSClient } from "@/lib/ios-client";
+import { portableNativePlatform } from "@/lib/portable-native-platform";
 import Image from "next/image";
 import { Suspense } from "react";
 import { PortablePanels } from "@/app/pos/portable/portable-panels";
@@ -27,6 +27,8 @@ import { PORTABLE_POS_ROUTE_LINKS } from "@/lib/pos-portable-routes";
 import { WorkspaceLanguageProvider, WorkspaceText } from "@/components/workspace-language";
 import { marketServiceClient } from "@/lib/market-payments";
 import { membershipPluginActive, reylumiMembershipRuntime } from "@/lib/reylumi-membership-runtime";
+import { ReceiptContextProvider } from "@/components/receipt-print-context";
+import { loadPortableReceiptBrand } from "@/lib/receipt-brand-server";
 
 // Available in the initial server HTML, including login and every Portable tab.
 export const metadata: Metadata = {
@@ -67,7 +69,7 @@ async function PortableLoginScreen({ registrationId }: { registrationId?: string
     <main data-portable-login-page className="grid h-dvh place-items-center overflow-hidden bg-zinc-100 px-4 py-8 text-zinc-950">
       <div className="grid max-h-full w-full justify-items-center gap-6 overflow-y-auto">
         <ReylumiLogo />
-        {registrationId ? <><div className="max-w-sm rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm" role="status"><h1 className="font-semibold"><WorkspaceText text="Complete device registration"/></h1><p className="mt-2"><WorkspaceText text="Sign in again with this POS ID to register this browser or app. Existing saved tickets stay on this device and can be reviewed after registration."/></p></div><PortablePosLoginForm rememberedAccessId={rememberedAccessId}/></> : <PortableEntry rememberedAccessId={rememberedAccessId} />}
+        {registrationId ? <><div className="max-w-sm rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm" role="status"><h1 className="font-semibold"><WorkspaceText text="Sign in to this ID"/></h1><p className="mt-2"><WorkspaceText text="Sign in again with this ID and its current passcode to start a session. Saved tickets stay on this device and can be reviewed after sign-in."/></p></div><PortablePosLoginForm rememberedAccessId={rememberedAccessId}/></> : <PortableEntry rememberedAccessId={rememberedAccessId} />}
       </div>
     </main>
   );
@@ -97,6 +99,7 @@ export default async function PortablePosLayout({
   if (!session.enrollment_generation || !session.device_id) {
     return <><PortableGlassTheme /><PortableLoginScreen registrationId={session.access_id}/></>;
   }
+  const receiptBrand = await loadPortableReceiptBrand(session);
   // Portable uses its own authenticated device session, rather than owner cookies.
   const language = await Promise.resolve().then(async () => {
     const { data } = await marketServiceClient().from("vietnamese_plugin_subscriptions").select("installed,portable_enabled,trial_ends_at,paid_until").eq("salon_id", session.salon_id).maybeSingle();
@@ -151,8 +154,11 @@ export default async function PortablePosLayout({
       data-portable-pos-shell
       data-portable-shell
       data-pos-persistent-workspace
+      data-receipt-local-scope={`${session.salon_id}:${session.key_id}`}
+      data-receipt-local-commands={offlineEnabled && session.capabilities.includes(PORTABLE_POS_CAPABILITIES.posUse) ? "true" : "false"}
     >
-      <PortableNativeStorageBoundary nativeExpected={isReylumiIOSClient((await headers()).get("user-agent"))} scope={`${session.salon_id}:${session.key_id}`}><SalonIdentityContext salonId={session.salon_id}><WorkspaceLanguageProvider portableSession enabled={vietnamese} portableEnabled={vietnamese} expiresAt={languageExpiry ?? null}><PortableWorkspaceStateProvider legacyDraftTokens={session.legacy_draft_tokens} enrollmentGeneration={session.enrollment_generation} deviceId={session.device_id} timezone={session.salon_timezone} preparedAt={preparedAt} offlineEnabled={process.env.KINGPOS_PORTABLE_DRAFT_OUTBOX === "1"} scope={`${session.salon_id}:${session.key_id}`}>
+      <PortableNativeStorageBoundary nativeExpected={portableNativePlatform((await headers()).get("user-agent")) ?? false} scope={`${session.salon_id}:${session.key_id}`}><SalonIdentityContext salonId={session.salon_id}><WorkspaceLanguageProvider portableSession enabled={vietnamese} portableEnabled={vietnamese} expiresAt={languageExpiry ?? null}><PortableWorkspaceStateProvider legacyDraftTokens={session.legacy_draft_tokens} enrollmentGeneration={session.enrollment_generation} deviceId={session.device_id} timezone={session.salon_timezone} preparedAt={preparedAt} offlineEnabled={process.env.KINGPOS_PORTABLE_DRAFT_OUTBOX === "1"} scope={`${session.salon_id}:${session.key_id}`}>
+        <ReceiptContextProvider scope={`${session.salon_id}:${session.key_id}`} brand={receiptBrand} timezone={session.salon_timezone}>
         <PortableWorkspaceTabs
           canConfirmBookings={session.capabilities.includes(PORTABLE_POS_CAPABILITIES.bookCreate)}
           localPanels
@@ -166,8 +172,9 @@ export default async function PortablePosLayout({
           <PortablePanels panels={panels} allowedPaths={workspaceLinks.map(link=>link.href)}>{children}</PortablePanels>
         </div>
         <PortableOfflineShell />
-        <PortableShellRefresh deploymentId={process.env.VERCEL_DEPLOYMENT_ID} />
+        <PortableShellRefresh />
         <PortableTouchKeyboard />
+        </ReceiptContextProvider>
       </PortableWorkspaceStateProvider></WorkspaceLanguageProvider></SalonIdentityContext></PortableNativeStorageBoundary>
     </main></>
   );

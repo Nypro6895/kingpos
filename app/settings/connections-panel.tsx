@@ -1,4 +1,5 @@
 "use client";
+import "./settings-personal-compact.css";
 import { SalonName } from "@/components/salon-member-badge";
 
 import {SettingsChildPage,SettingsDetails} from "@/app/settings/settings-child-pages";
@@ -112,13 +113,13 @@ export function ConnectionsPanel({onChanged,onManageSalon}: {onChanged?:()=>Prom
       request.status === "pending" &&
       (request.direction !== "salon_invite" || !expired);
     return (
-      <article className={card} key={request.id}>
+      <article className={`${card} settings-connection-request`} key={request.id}>
         <div className="flex items-start justify-between gap-3">
           <div>
             <h4 className="font-semibold"><SalonName name={request.salon_name} salonId={request.salon_id}/></h4>
             <p className="mt-1 text-sm text-zinc-500">{address(request)}</p>
           </div>
-          <span className="rounded-md bg-zinc-100 px-2 py-1 text-xs capitalize">
+          <span className="settings-state-badge rounded-md bg-zinc-100 px-2 py-1 text-xs capitalize">
             <WorkspaceText text={expired && request.status === "pending"
               ? "Expired"
               : request.status} />
@@ -135,11 +136,11 @@ export function ConnectionsPanel({onChanged,onManageSalon}: {onChanged?:()=>Prom
           </p>
         )}
         {pending && (
-          <div className="mt-3 flex gap-2">
+          <div className="settings-connection-request-actions mt-3 flex gap-2">
             {request.direction === "salon_invite" ? (
               <>
                 <button
-                  className={`${button} !border-zinc-950 !bg-zinc-950 !text-white`}
+                  className={`${button} settings-connection-accept`}
                   disabled={busy}
                   onClick={() =>
                     void run({ action: "accept", requestId: request.id })
@@ -148,7 +149,7 @@ export function ConnectionsPanel({onChanged,onManageSalon}: {onChanged?:()=>Prom
                   <WorkspaceText text="Accept" />
                 </button>
                 <button
-                  className={button}
+                  className={`${button} settings-personal-text-action`}
                   disabled={busy}
                   onClick={() =>
                     void run({ action: "decline", requestId: request.id })
@@ -190,7 +191,7 @@ export function ConnectionsPanel({onChanged,onManageSalon}: {onChanged?:()=>Prom
   );
   const history = data?.requests.filter((r) => !pending.includes(r)) ?? [];
   return (
-    <div className="settings-style"><div className="grid gap-5" aria-busy={busy}>
+    <div className="settings-style settings-connections-compact"><div className="grid gap-5" aria-busy={busy}>
       {error && (
         <p
           className="rounded-md bg-red-50 p-3 text-sm text-red-800"
@@ -264,7 +265,7 @@ export function ConnectionsPanel({onChanged,onManageSalon}: {onChanged?:()=>Prom
             </div>
             {data.salons.length ? (
               data.salons.map((salon) => (
-                <SettingsDetails className={card} key={salon.id}>
+                <SettingsDetails inline className={card} key={salon.id}>
                   <summary className="cursor-pointer font-semibold">
                     <SalonName name={salon.name} salonId={salon.salonId}/>
                     <span className="ml-2 text-xs font-normal text-zinc-500">
@@ -288,7 +289,7 @@ export function ConnectionsPanel({onChanged,onManageSalon}: {onChanged?:()=>Prom
                       </div>
                     )}
                   </dl>
-                  {onManageSalon?<button className={`${button} mt-3`} onClick={()=>onManageSalon(salon.salonId,salon.mode??"staff")}><WorkspaceText text="Edit" /> <WorkspaceText text={salon.mode==="manage"?"salon settings":"my staff settings"} /></button>:null}
+                  {onManageSalon?<button className={`${button} settings-personal-text-action mt-3`} onClick={()=>onManageSalon(salon.salonId,salon.mode??"staff")}><WorkspaceText text="Edit" /> <WorkspaceText text={salon.mode==="manage"?"salon settings":"my staff settings"} /></button>:null}
                 </SettingsDetails>
               ))
             ) : (
@@ -297,7 +298,7 @@ export function ConnectionsPanel({onChanged,onManageSalon}: {onChanged?:()=>Prom
               </p>
             )}
           </section>
-          {<SettingsChildPage title={<WorkspaceText text="Add connection"/>} defer>
+          {<SettingsChildPage inline title={<WorkspaceText text="Add connection"/>} defer>
             <section className="grid gap-3">
               <h3 className="font-semibold"><WorkspaceText text="Find a salon" /></h3>
               <form
@@ -347,7 +348,7 @@ export function ConnectionsPanel({onChanged,onManageSalon}: {onChanged?:()=>Prom
                   </label>
                 </div>
                 <button
-                  className={`${button} justify-self-start`}
+                  className={`${button} settings-connection-primary justify-self-start`}
                   disabled={busy}
                 >
                   <WorkspaceText text="Search" />
@@ -407,7 +408,7 @@ export function ConnectionsPanel({onChanged,onManageSalon}: {onChanged?:()=>Prom
                           />
                         </label>
                         <div className="flex gap-2">
-                          <button className={button} disabled={busy}>
+                          <button className={`${button} settings-connection-primary`} disabled={busy}>
                             <WorkspaceText text="Send application" />
                           </button>
                           <button
@@ -422,7 +423,7 @@ export function ConnectionsPanel({onChanged,onManageSalon}: {onChanged?:()=>Prom
                       </form>
                     ) : (
                       <button
-                        className={`${button} mt-3`}
+                        className={`${button} settings-personal-text-action mt-3`}
                         disabled={busy}
                         onClick={() => setSelected(salon.salon_id)}
                       >
@@ -441,7 +442,7 @@ export function ConnectionsPanel({onChanged,onManageSalon}: {onChanged?:()=>Prom
             </section>
           )}
           {history.length > 0 && (
-            <SettingsDetails>
+            <SettingsDetails inline>
               <summary className="cursor-pointer text-sm font-semibold text-zinc-600">
                 <WorkspaceText text="Connection history" />
               </summary>

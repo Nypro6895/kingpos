@@ -1,0 +1,44 @@
+{
+  "kind": "change",
+  "changeId": "all-pending-windows-receipts-20261201",
+  "status": "working",
+  "summary": "Integrate completed Windows shared receipt and salon print settings over exact published 0.7.9; preserve device authority, recovery, native web generations and local data. Build isolated next package; publication controlled by root coordinator.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "desktop/build.cjs",
+    "desktop/checkin-receipt.cjs",
+    "desktop/display-preload.cjs",
+    "desktop/main.cjs",
+    "desktop/offline-shell.cjs",
+    "desktop/preload.cjs",
+    "desktop/receipt-print.cjs",
+    "desktop/package.json",
+    "desktop/package-lock.json",
+    "desktop/README.md",
+    "desktop/ONLINE-RELEASE.md",
+    "desktop/tests/receipt-print.test.cjs",
+    "desktop/tests/receipt-pdf.electron.cjs",
+    "desktop/tests/receipt-settings.test.cjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+    "baselineCommit": "f26a3e0361fd51113545c1794f0e169a3e57032e"
+  },
+  "dependencies": [
+    "android-portable-pos-shared-receipts-20261118",
+    "plugin-management-settings-20261201"
+  ],
+  "validation": [],
+  "boundaries": {
+    "publisherOrFeedMutation": false,
+    "realPrinting": false,
+    "installedAppProfileMutation": false
+  },
+  "id": "1ad75474-75fe-444f-82bf-2d084093ae37",
+  "recordedAt": "2026-12-02T05:58:09.229Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,8 +1,8 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { WorkspaceText } from "@/components/workspace-language";
 import { useState } from "react";
-import type { ReactNode } from "react";
 import type { CustomerDisplayPhoneResult } from "@/app/pos/actions";
 import type { CustomerVisitRequestedService } from "@/types/customer-visit";
 import type { CustomerIdentityChoice } from "@/types/customer-identity";
@@ -38,8 +38,9 @@ export function CheckInConfirmationPanel({ checkIn, benefits, points }: { checkI
   </section>;
 }
 
-export function ServiceSelectionPanel({ checkIn, disabled, onBack, onSubmit, selectedServiceIds, services, toggleService, benefits, points, showCategories = false }: {
+export function ServiceSelectionPanel({ checkIn, disabled, isNewCustomer = false, rewardSummary, onBack, onSubmit, selectedServiceIds, services, toggleService, benefits, points, showCategories = false }: {
   checkIn: CheckIn; disabled: boolean; onBack: () => void; onSubmit: () => void;
+  isNewCustomer?: boolean; rewardSummary?: ReactNode;
   selectedServiceIds: string[]; services: CustomerVisitRequestedService[]; toggleService: (id: string) => void;
   benefits?: ReactNode; points?: number; showCategories?: boolean;
 }) {
@@ -50,8 +51,8 @@ export function ServiceSelectionPanel({ checkIn, disabled, onBack, onSubmit, sel
   const selected = services.filter(item => selectedServiceIds.includes(item.id));
   return <section className="grid h-full min-h-0 gap-4 bg-stone-50/95 p-4 sm:p-6" data-customer-display-service-select style={{ gridTemplateRows: "auto minmax(0,1fr) auto" }}>
     <header className="flex items-start justify-between gap-3">
-      <div className="min-w-0"><h2 className="break-words text-4xl font-semibold leading-tight text-zinc-950 sm:text-5xl"><WorkspaceText text="Hello," /> {(checkIn.visit.firstName || "Guest").toUpperCase()}!</h2>
-        {points !== undefined && <span className="customer-checkin-points">★ {points} points</span>}
+      <div className="min-w-0"><h2 className="break-words text-4xl font-semibold leading-tight text-zinc-950 sm:text-5xl"><WorkspaceText text={isNewCustomer ? "Welcome," : "Welcome back,"} /> {(checkIn.visit.firstName || "Guest").toUpperCase()}!</h2>
+        {rewardSummary ? <div className="mt-3" data-customer-display-checkin-points>{rewardSummary}</div> : null}
         <p className="mt-3 text-lg leading-7 text-zinc-600"><WorkspaceText text="What can we do for you today?" /></p></div>
       <button type="button" className="min-h-11 shrink-0 rounded-xl border border-stone-200 bg-white px-4 text-sm font-semibold" disabled={disabled} onClick={onBack}><WorkspaceText text="Back" /></button>
       {showCategories && <nav className="customer-service-categories" aria-label="Service categories"><button type="button" aria-pressed={!activeCategory} onClick={()=>setCategory(null)}><WorkspaceText text="All" /></button>{categories.map(name=><button type="button" key={name} aria-pressed={activeCategory===name} onClick={()=>setCategory(name)}>{name}</button>)}</nav>}

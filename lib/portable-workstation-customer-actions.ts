@@ -4,6 +4,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getGiftDisplayAppearance } from "@/lib/gift-display-appearance";
 import { issueServiceRelayPass } from "@/app/service-relay/actions";
 import { isSameOriginMutation } from "@/lib/request-origin";
+import { issueCheckinReceiptWithSettings } from "@/lib/checkin-receipt-issue";
 
 const giftOperations = new Set(["read", "appearance", "open", "dismiss", "cancel", "scan", "code", "buy", "amount"]);
 const rewardOperations = new Set(["load", "request", "confirm", "cancel"]);
@@ -16,8 +17,8 @@ export async function runPairedCustomerExtension(command: string, input: Record<
   if (!client) throw new Error("This customer screen is temporarily unavailable.");
   if (command === "checkin.receipt.issue") {
     if (typeof input.visitId !== "string" || !/^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i.test(input.visitId)) throw new Error("Choose a current visit.");
-    const reply = await client.rpc("issue_checkin_receipt", {p_token:token,p_visit:input.visitId});
-    return {handled:true,value:reply.error ? {error:"Receipt could not be prepared. Ask the front desk to retry."} : {receipt:reply.data ?? null}};
+    if (input.reprint !== undefined && typeof input.reprint !== "boolean") throw new Error("Invalid receipt request.");
+    return {handled:true,value:{receipt:await issueCheckinReceiptWithSettings(client,token,input.visitId,input.reprint === true)}};
   }
   if (command === "relay.pass") {
     if (typeof input.visitId !== "string" || !/^[a-f\d-]{36}$/i.test(input.visitId)) throw new Error("Choose a current visit.");

@@ -1,12 +1,19 @@
 "use client";
+import { PayrollTaxItemFields } from "@/app/payroll/payroll-tax-item-fields";
+import { payrollTaxSettingsFromForm } from "@/lib/payroll-tax-settings";
 import { salonSetupHref } from "@/lib/salon-setup-navigation";
 import { StaffHoursBooking } from "./staff-hours-booking";
+import { StaffAvailabilityEditor } from "@/app/booking-setup/booking-setup-editors";
+import { SettingsReorderList, useSettingsMenuDismissal } from "./settings-reorder-list";
+import "./settings-team-compact.css";
+import { PluginMarketSettings } from "./plugin-market-settings";
 import {SettingsDetails} from "@/app/settings/settings-child-pages";
 
 import { getStaffLegalName, staffHasPersonalAccount } from "@/lib/staff-legal-name";
 import Link from "next/link";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { StaffPayrollSetting } from "@/types/payroll";
 import {
   saveDirectStaff,
   runDirectStaffRequest,
@@ -16,7 +23,6 @@ import {
   Field,
   SettingsFieldGroup,
   SettingsEditSection,
-  SettingsReadRow,
   SettingsIdentity,
 
   Check,
@@ -41,9 +47,14 @@ export function TeamSettingsPanel({
   onSaved: () => Promise<void>;
 }) {
   const __vt = useWorkspaceTranslation();
+  const root=useRef<HTMLDivElement>(null);useSettingsMenuDismissal(root);
 
   const [addRevision, setAddRevision] = useState(0);
   const [savedStaffId, setSavedStaffId] = useState("");
+  const [query,setQuery]=useState("");
+  const [addingStaff,setAddingStaff]=useState(false);
+  const [invitingStaff,setInvitingStaff]=useState(false);
+  const [arrangingTeam,setArrangingTeam]=useState(false);
   function editor(staff?: StaffDirectoryMember) {
     return (
       <InlineForm
@@ -51,7 +62,7 @@ export function TeamSettingsPanel({
         label={__vt(staff ? "Save staff" : "Create staff")}
         onSaved={async () => {
           await onSaved();
-          if (!staff) setAddRevision(value=>value+1);
+          if (!staff) {setAddRevision(value=>value+1);setAddingStaff(false);}
         }}
         save={async (form) => {
           const common = {
@@ -138,22 +149,14 @@ export function TeamSettingsPanel({
     );
   }
   return (
-    <div className="grid gap-4">
+    <div ref={root} className="settings-team-compact settings-team-panel">
       {savedStaffId && !data.staff.some(s=>s.id===savedStaffId && (!s.is_active || !s.online_booking_enabled || data.setup.readinessByStaffId[s.id]?.ready))?<aside className="salon-setup-guide settings-page-persistent" role="status"><p><WorkspaceText text="Staff saved. Choose their services and booking hours to start accepting online appointments."/></p><a href={salonSetupHref(data.salonId,"staff-team",`staff-${savedStaffId}`)}><WorkspaceText text="Continue setting up this staff member"/> →</a></aside>:null}
-      {data.canManageCustomerContacts && <InlineForm
-        label={__vt("Save customer contact settings")}
-        disabled={data.customerContactsVisible === null}
-        save={form => saveStaffCustomerContacts(data.salonId, checked(form, "customer_contacts_visible"))}
-        onSaved={onSaved}
-      >
-        <Check name="customer_contacts_visible" label={__vt("Staff can view customer contact details")} checked={data.customerContactsVisible === true} />
-        <p className="text-xs text-zinc-500"><WorkspaceText text="Show customer phone numbers, email addresses and contact links to staff. When off, schedules and pay remain available; customer lookup requires a full phone number." /></p>
-        {data.customerContactsVisible === null && <p role="alert" className="text-sm text-red-700"><WorkspaceText text="Customer contact settings could not load. Please reload." /></p>}
-      </InlineForm>}
+      <div className="settings-team-toolbar"><label className="settings-team-search"><span className="sr-only"><WorkspaceText text="Search staff"/></span><input type="search" value={query} placeholder={__vt("Search staff")} onChange={event=>setQuery(event.target.value)}/></label>{data.canManage&&<><button type="button" className="settings-team-new" onClick={()=>setAddingStaff(true)}>+ <WorkspaceText text="New"/></button><details className="settings-row-menu"><summary aria-label={__vt("Team actions")}>⋯</summary><div><button type="button" onClick={event=>{setInvitingStaff(true);event.currentTarget.closest("details")?.removeAttribute("open");}}><WorkspaceText text="Invite staff"/></button>{data.canManagePublicTeam&&<button type="button" onClick={event=>{setArrangingTeam(true);event.currentTarget.closest("details")?.removeAttribute("open");}}><WorkspaceText text="Arrange public team"/></button>}</div></details></>}</div>
+
       {data.canManage && (
         <>
-          <SettingsEditSection title="Add staff" key={addRevision}>{editor()}</SettingsEditSection>
-          <SettingsDetails>
+          <div className="settings-team-create" hidden={!addingStaff} key={addRevision}><div className="settings-team-mode"><strong><WorkspaceText text="New staff"/></strong><button type="button" className="settings-team-text" onClick={()=>setAddingStaff(false)}><WorkspaceText text="Close"/></button></div>{editor()}</div>
+          <div hidden={!invitingStaff}><SettingsDetails inline open={invitingStaff} onToggle={event=>setInvitingStaff(event.currentTarget.open)}>
             <summary className="cursor-pointer text-sm font-semibold">
               <WorkspaceText text="Invite staff" />
             </summary>
@@ -174,22 +177,25 @@ export function TeamSettingsPanel({
                 <Field name="email" label={__vt("Email")} type="email" required />
               </InlineForm>
             </div>
-          </SettingsDetails>
+          </SettingsDetails></div>
         </>
       )}
       {!data.staff.length && (
         <p className="text-sm text-zinc-500"><WorkspaceText text="No staff yet." /></p>
       )}
+
+      {query && !data.staff.some(staff=>[staff.display_name,staff.staff_profile_display_name,staff.job_title].join(" ").toLocaleLowerCase().includes(query.toLocaleLowerCase()))&&<p role="status"><WorkspaceText text="No matching staff."/></p>}
       {data.staff.map((staff) => (
-        <SettingsEditSection id={`staff-${staff.id}`} key={staff.id} title={staff.staff_profile_display_name||staff.display_name} action={data.canManage?"Manage":"View"} closeOnSave={false} heading={<SettingsIdentity name={staff.staff_profile_display_name||staff.display_name} imageUrl={staff.staff_profile_avatar_url} subtitle={[__vt(staff.job_title||"Staff"),__vt(staff.is_active?"Active":"Inactive")].join(" · ")}/>}>
+        <div key={staff.id} hidden={Boolean(query)&&![staff.display_name,staff.staff_profile_display_name,staff.job_title].join(" ").toLocaleLowerCase().includes(query.toLocaleLowerCase())}><SettingsEditSection inline id={`staff-${staff.id}`} key={staff.id} title={staff.staff_profile_display_name||staff.display_name} action={data.canManage?"Manage":"View"} closeOnSave={false} heading={<SettingsIdentity name={staff.staff_profile_display_name||staff.display_name} imageUrl={staff.staff_profile_avatar_url} subtitle={[__vt(staff.job_title||"Staff"),__vt(staff.is_active?"Active":"Inactive"),__vt(data.setup.readinessByStaffId[staff.id]?.ready?"Online ready":staff.online_booking_enabled?"Needs setup":"Online off")].join(" · ")}/>}>
           <div className="mt-3 grid gap-3">
             <p className="text-sm text-zinc-600"><WorkspaceText text={staff.connected_user?`${staff.connected_user.email||staff.connected_user.display_name||staff.connected_user.id} is linked to this staff profile`:staffHasPersonalAccount(staff)?"An app account is linked to this staff profile":`No app account is linked${staff.email?` · Contact: ${staff.email}`:""}`} /></p>
             {data.canManage ? (
               <>
                 {editor(staff)}
-                  {data.setup.staff.find(member=>member.id===staff.id)?<StaffHoursBooking key={`booking-${staff.id}-${staff.online_booking_enabled}`} salonId={data.salonId} member={data.setup.staff.find(member=>member.id===staff.id)!} setup={data.setup} canManageOnline={data.canManageStaffOnlineBooking} onSaved={onSaved}/>:null}
-                <SettingsDetails><summary className="cursor-pointer text-sm font-semibold"><WorkspaceText text="Public staff profile · photo, bio & specialties" /></summary><div className="mt-3"><StaffPublicProfileEditor expectedSalonId={data.salonId} staffId={staff.id} displayName={staff.staff_profile_display_name||staff.display_name} avatarUrl={staff.staff_profile_avatar_url} bio={staff.public_bio} jobTitle={staff.job_title} specialties={staff.specialties} canEditSalonRole showPasscodeControls={false} onSaved={onSaved}/></div></SettingsDetails>
-                {data.canManagePublicTeam?<SettingsDetails><summary className="cursor-pointer text-sm font-semibold"><WorkspaceText text="Public team order" /></summary><div className="mt-3"><InlineForm onSaved={onSaved} label={__vt("Save public team order")} save={form=>saveSettingsPublicTeam(data.salonId,[{staffId:staff.id,profileDisplayOrder:number(form,"profile_display_order"),onlineBookingEnabled:staff.online_booking_enabled,salonProfileContentPostingEnabled:staff.salon_profile_content_posting_enabled}])}><Field name="profile_display_order" label={__vt("Display order (lower comes first)")} type="number" min={0} value={staff.profile_display_order}/><p className="text-xs text-zinc-500"><WorkspaceText text={staff.public_profile_visible?"Visible on the salon website":"Hidden on the salon website"} /></p></InlineForm></div></SettingsDetails>:null}
+                  {data.setup.staff.find(member=>member.id===staff.id)?<StaffHoursBooking key={`booking-${staff.id}`} salonId={data.salonId} member={data.setup.staff.find(member=>member.id===staff.id)!} setup={data.setup} canManageOnline={data.canManageStaffOnlineBooking} onSaved={onSaved}/>:null}
+                <SettingsDetails inline><summary className="cursor-pointer text-sm font-semibold"><WorkspaceText text="Public staff profile · photo, bio & specialties" /></summary><div className="settings-team-public-profile"><StaffPublicProfileEditor expectedSalonId={data.salonId} staffId={staff.id} displayName={staff.staff_profile_display_name||staff.display_name} avatarUrl={staff.staff_profile_avatar_url} bio={staff.public_bio} jobTitle={staff.job_title} specialties={staff.specialties} canEditSalonRole showPasscodeControls={false} onSaved={onSaved}/></div></SettingsDetails>
+                {data.setup.staff.some(member=>member.id===staff.id)&&<SettingsDetails inline id={`staff-hours-${staff.id}`}><summary><WorkspaceText text="Working hours & time off"/></summary><StaffAvailabilityEditor settingsMode selectedStaffId={staff.id} staff={data.setup.staff.filter(member=>member.id===staff.id)} availabilityRules={data.setup.availabilityRules} timeBlocks={data.setup.timeBlocks} timezone={data.setup.timezone} readinessByStaffId={data.setup.readinessByStaffId} canManage={data.setup.permissions.canManageAvailability} onSaved={onSaved} expectedSalonId={data.salonId}/></SettingsDetails>}
+
                 <DeleteUnusedButton kind="staff" id={staff.id} name={staff.display_name} expectedSalonId={data.salonId} onDeleted={onSaved}/>
                 <SettingsDetails>
                   <summary className="cursor-pointer text-sm font-semibold">
@@ -217,13 +223,24 @@ export function TeamSettingsPanel({
               <p className="text-sm text-zinc-500"><WorkspaceText text="Read-only for your role." /></p>
             )}
           </div>
-        </SettingsEditSection>
+        </SettingsEditSection></div>
       ))}
+      {data.canManage&&data.canManagePublicTeam&&<PublicTeamOrder data={data} onSaved={onSaved} arranging={arrangingTeam} onArranging={setArrangingTeam}/>}
+      {data.canManageCustomerContacts && <SettingsDetails inline className="settings-team-contact-permission"><summary><WorkspaceText text="Customer contact access"/><small><WorkspaceText text={data.customerContactsVisible===true?"On":"Off"}/></small></summary><InlineForm
+        label={__vt("Save customer contact settings")}
+        disabled={data.customerContactsVisible === null}
+        save={form => saveStaffCustomerContacts(data.salonId, checked(form, "customer_contacts_visible"))}
+        onSaved={onSaved}
+      >
+        <Check name="customer_contacts_visible" label={__vt("Staff can view customer contact details")} checked={data.customerContactsVisible === true} />
+        <p className="text-xs text-zinc-500"><WorkspaceText text="Show customer phone numbers, email addresses and contact links to staff. When off, schedules and pay remain available; customer lookup requires a full phone number." /></p>
+        {data.customerContactsVisible === null && <p role="alert" className="text-sm text-red-700"><WorkspaceText text="Customer contact settings could not load. Please reload." /></p>}
+      </InlineForm></SettingsDetails>}
       {data.requests
         .filter((r) => r.status === "pending")
         .map((request) => (
           <div
-            className="grid gap-3 rounded-lg border border-zinc-200 bg-white p-4"
+            className="settings-team-request"
             key={request.id}
           >
             <p className="text-sm font-semibold">
@@ -274,6 +291,50 @@ export function TeamSettingsPanel({
   );
 }
 
+function TeamPayrollTaxItemFields({ setting }: { setting: StaffPayrollSetting | null }) {
+  const host = useRef<HTMLDivElement>(null);
+  const [current, setCurrent] = useState<Partial<StaffPayrollSetting>>(setting ?? {});
+  useEffect(() => {
+    const form = host.current?.closest("form");
+    if (!form) return;
+    const update = () => {
+      const fields = new FormData(form);
+      setCurrent(previous => ({ ...previous,
+        pay_type: fields.get("pay_type") === "fixed" ? "fixed" : "commission",
+        apply_tax_to_fixed_pay: fields.get("apply_tax_to_fixed_pay") === "on" || fields.get("apply_tax_to_fixed_pay") === "true",
+        tax_rate: Number(fields.get("tax_rate") ?? 0),
+      }));
+    };
+    form.addEventListener("change", update);
+    return () => form.removeEventListener("change", update);
+  }, []);
+  return <div ref={host}><PayrollTaxItemFields setting={current} /></div>;
+}
+
+function PublicTeamOrder({data,onSaved,arranging,onArranging}:{data:Extract<DirectData,{kind:"staff-team"}>;onSaved:()=>Promise<void>;arranging:boolean;onArranging:(value:boolean)=>void}){
+ const t=useWorkspaceTranslation();
+ const area=useRef<HTMLDivElement>(null);
+ useEffect(()=>{if(arranging)area.current?.scrollIntoView({block:"nearest",behavior:"auto"});},[arranging]);
+ const initial=[...data.staff].sort((a,b)=>(a.profile_display_order??0)-(b.profile_display_order??0)).map(staff=>staff.id);
+ const [ids,setIds]=useState(initial),[baseline,setBaseline]=useState(initial),[open,setOpen]=useState(false);
+ const dirty=JSON.stringify(ids)!==JSON.stringify(baseline);
+ const incoming=JSON.stringify(initial);
+ const [seen,setSeen]=useState(incoming);
+ if(seen!==incoming){
+  setSeen(incoming);
+  // Refresh membership without discarding an order the owner is still arranging.
+  // Recording this source now also prevents it replacing a later acknowledged save.
+  setIds(dirty?[...ids.filter(id=>initial.includes(id)),...initial.filter(id=>!ids.includes(id))]:initial);
+  setBaseline(initial);
+ }
+ return <div ref={area}><SettingsDetails inline className="settings-public-team-order" open={open||arranging} onToggle={event=>{setOpen(event.currentTarget.open);if(!event.currentTarget.open)onArranging(false);}}><summary><WorkspaceText text="Public team order"/><small>{ids.length} <WorkspaceText text="staff"/></small></summary>
+  <InlineForm draftOnly changed={dirty} label={t("Save public team order")} onSaved={async()=>{setBaseline([...ids]);onArranging(false);await onSaved();}} onCancel={()=>{setIds([...baseline]);onArranging(false);}} save={()=>saveSettingsPublicTeam(data.salonId,ids.flatMap((id,index)=>{const staff=data.staff.find(member=>member.id===id);return staff?[{staffId:id,profileDisplayOrder:index,onlineBookingEnabled:staff.online_booking_enabled,salonProfileContentPostingEnabled:staff.salon_profile_content_posting_enabled}]:[];}))}>
+   <div className="settings-team-mode"><span><WorkspaceText text={arranging?"Drag to reorder":"Order on the salon website"}/></span>{arranging?<button type="button" className="settings-team-text" onClick={()=>onArranging(false)}><WorkspaceText text="Close arranging"/></button>:<details className="settings-row-menu"><summary aria-label={t("Public team actions")}>⋯</summary><div><button type="button" onClick={event=>{onArranging(true);event.currentTarget.closest("details")?.removeAttribute("open");}}><WorkspaceText text="Arrange public team"/></button></div></details>}</div>
+   <SettingsReorderList items={ids.flatMap(id=>{const staff=data.staff.find(member=>member.id===id);return staff?[{id,label:staff.staff_profile_display_name||staff.display_name,detail:staff.public_profile_visible?"Visible on the salon website":"Hidden on the salon website"}]:[];})} arranging={arranging} onReorder={setIds}/>
+  </InlineForm>
+ </SettingsDetails></div>;
+}
+
 export function PayrollSettingsPanel({
   data,
   onSaved,
@@ -290,8 +351,9 @@ export function PayrollSettingsPanel({
       </p>
     );
   return (
-    <div className="grid gap-4">
-      <SettingsEditSection title={__vt("Pay cycle")} preview={<><SettingsReadRow label="Pay cycle" value={__vt(data.schedule.cycle_type==="biweekly"?"Every two weeks":data.schedule.cycle_type==="semi_monthly"?"Twice monthly":"Monthly")}/>{data.schedule.biweekly_anchor_date?<SettingsReadRow label="Anchor date" value={data.schedule.biweekly_anchor_date}/>:null}</>}>
+    <div className="settings-team-compact settings-payroll-panel">
+      {data.canManagePlugins && <PluginMarketSettings key={data.salonId} salonId={data.salonId} group="payroll" />}
+      <SettingsEditSection inline title={__vt("Pay cycle")} summary={[__vt(data.schedule.cycle_type==="biweekly"?"Every two weeks":data.schedule.cycle_type==="semi_monthly"?"Twice monthly":"Monthly"),...(data.schedule.biweekly_anchor_date?[data.schedule.biweekly_anchor_date]:[])].join(" · ")}>
       <InlineForm
         label={__vt("Save pay cycle")}
         save={(form) =>
@@ -324,12 +386,13 @@ export function PayrollSettingsPanel({
       {data.staff.map((row) => {
         const s = row.setting;
         return (
-          <SettingsEditSection key={row.staff.id} title={row.staffProfileDisplayName||row.staff.display_name} heading={<SettingsIdentity name={row.staffProfileDisplayName||row.staff.display_name} subtitle={s?.pay_type==="fixed"?__vt("Fixed pay"):__vt("Commission")+" · "+(s?.commission_rate??60)+"%"}/>}>
+          <SettingsEditSection inline key={row.staff.id} title={row.staffProfileDisplayName||row.staff.display_name} heading={<SettingsIdentity name={row.staffProfileDisplayName||row.staff.display_name} subtitle={s?.pay_type==="fixed"?__vt("Fixed pay"):__vt("Commission")+" · "+(s?.commission_rate??60)+"%"}/>}>
             <div className="mt-3">
               <InlineForm
                 save={(form) =>
                   saveDirectPayroll(data.salonId, {
                     staffId: row.staff.id,
+                    itemTaxSettings: payrollTaxSettingsFromForm(form),
                     expectedSettingId:s?.id??null,expectedUpdatedAt:s?.updated_at??null,
                     effectiveFrom: text(form, "effective_from"),
                     payType:
@@ -340,9 +403,9 @@ export function PayrollSettingsPanel({
                     fixedPayAmount: number(form, "fixed_pay_amount"),
                     checkRate: number(form, "check_rate"),
                     taxRate: number(form, "tax_rate"),
-                    taxTips: checked(form, "tax_tips"),
-                    taxBonus: checked(form, "tax_bonus"),
-                    cashToTaxCompany: checked(form, "cash_to_tax_company"),
+                    taxTips: text(form, "tax_tips") === "true",
+                    taxBonus: text(form, "tax_bonus") === "true",
+                    cashToTaxCompany: Boolean(s?.cash_to_tax_company),
                     applyTaxToFixedPay: checked(form, "apply_tax_to_fixed_pay"),
                     tipPayoutMethod:
                       text(form, "tip_payout_method") === "check"
@@ -407,10 +470,10 @@ export function PayrollSettingsPanel({
                   required
                 />
                 </SettingsFieldGroup>
-                <SettingsFieldGroup title="Tax company settings">
+                <SettingsDetails inline><summary><WorkspaceText text="Tax company settings" /></summary><SettingsFieldGroup title="Tax company settings">
                 <Field
                   name="tax_rate"
-                  label={__vt("Tax company rate (%)")}
+                  label={__vt("Default tax rate (%)")}
                   type="number"
                   step="0.01"
                   min={0}
@@ -418,28 +481,16 @@ export function PayrollSettingsPanel({
                   value={s?.tax_rate ?? 0}
                   required
                 />
-                <Check
-                  name="tax_tips"
-                  label={__vt("Include tips in tax company calculation")}
-                  checked={s?.tax_tips}
-                />
-                <Check
-                  name="tax_bonus"
-                  label={__vt("Include bonuses in tax company calculation")}
-                  checked={s?.tax_bonus}
-                />
-                <Check
-                  name="cash_to_tax_company"
-                  label={__vt("Send cash portion to tax company")}
-                  checked={s?.cash_to_tax_company}
-                />
+                <input type="hidden" name="cash_to_tax_company" value={String(Boolean(s?.cash_to_tax_company))} />
+                <TeamPayrollTaxItemFields setting={s} />
                 <Check
                   name="apply_tax_to_fixed_pay"
-                  label={__vt("Apply tax company rate to fixed pay")}
+                  label={__vt("Default tax on fixed pay")}
                   checked={s?.apply_tax_to_fixed_pay}
                 />
                 </SettingsFieldGroup>
-                <SettingsFieldGroup title="Tip & bonus payouts">
+                </SettingsDetails>
+                <SettingsDetails inline><summary><WorkspaceText text="Tip & bonus payouts"/></summary><SettingsFieldGroup title="Tip & bonus payouts">
                 <Select
                   name="tip_payout_method"
                   label={__vt("Tip payout")}
@@ -458,7 +509,7 @@ export function PayrollSettingsPanel({
                     ["check", "Check"],
                   ]}
                 />
-                </SettingsFieldGroup>
+                </SettingsFieldGroup></SettingsDetails>
               </InlineForm>
             </div>
           </SettingsEditSection>

@@ -1,3 +1,4 @@
+import { isSameOriginMutation } from "@/lib/request-origin";
 import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
@@ -22,6 +23,10 @@ import type {
 } from "@/types/check-writer";
 import { checkPdf } from "@/lib/check-writer-pdf";
 import { readCheckBody } from "@/lib/check-writer-request";
+import {
+  checkWriterActionAvailable,
+  CHECK_WRITER_UNAVAILABLE_MESSAGE,
+} from "@/lib/check-writer-availability";
 const headers = {
   "Cache-Control": "private, no-store, max-age=0",
   Pragma: "no-cache",
@@ -49,12 +54,18 @@ export async function GET(req: Request) {
 }
 export async function POST(req: Request) {
   try {
-    if (req.headers.get("origin") !== new URL(req.url).origin)
+    if (!isSameOriginMutation(req))
       return Response.json(
         { error: "Invalid request origin." },
         { status: 403, headers },
       );
     const body = await readCheckBody(req);
+    if (!checkWriterActionAvailable(body.action)) {
+      return Response.json(
+        { error: CHECK_WRITER_UNAVAILABLE_MESSAGE },
+        { status: 503, headers },
+      );
+    }
     const ctx = await checkWriterContext(
       ![
         "void",

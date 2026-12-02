@@ -1,0 +1,79 @@
+/* Team, payroll and shortcut children use the same compact rows in every Settings entry. */
+.settings-compact-v2 .settings-team-compact {min-width:0;--team-line:#e4e8e7;--team-accent:#0f766e;}
+.settings-compact-v2 .settings-team-panel {display:grid;gap:6px;}
+.settings-compact-v2 .settings-team-toolbar,.settings-compact-v2 .settings-team-mode {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin:0;padding:0 4px;font-size:12px;}
+.settings-compact-v2 .settings-team-toolbar {padding-block:0 6px;}
+.settings-compact-v2 .settings-team-search {flex:1;min-width:0;margin:0;}
+.settings-compact-v2 .settings-team-search input {box-sizing:border-box;width:100%;height:38px;min-height:38px;padding:6px 10px;border:1px solid #d3dbd8;border-radius:7px;font-size:16px;background:var(--surface,#fff);}
+.settings-compact-v2 .settings-team-new {min-height:38px;white-space:nowrap;border:0;border-radius:7px;padding:6px 12px;background:#18181b;color:#fff;font-size:13px;font-weight:600;}
+.settings-compact-v2 .settings-team-text {min-height:44px;padding:6px 4px;border:0;background:none;color:var(--team-accent);font:inherit;cursor:pointer;}
+.settings-compact-v2 .settings-row-menu {position:relative;margin:0;padding:0;border:0;background:transparent;}
+.settings-compact-v2 .settings-row-menu > summary {display:flex;align-items:center;justify-content:center;width:44px;min-height:44px;padding:0;border:0;background:transparent;list-style:none;font-size:22px;cursor:pointer;}
+.settings-compact-v2 .settings-row-menu > summary::-webkit-details-marker {display:none;}
+.settings-compact-v2 .settings-row-menu > summary::after {content:none;}
+.settings-compact-v2 .settings-row-menu > div {position:absolute;z-index:24;right:0;top:44px;min-width:210px;max-width:calc(100vw - 40px);max-height:60dvh;overflow:auto;margin:0;padding:6px;background:var(--surface,#fff);border:1px solid #d7dfdc;border-radius:8px;box-shadow:0 6px 22px #0002;}
+.settings-compact-v2 .settings-row-menu > div > button {display:block;width:100%;min-height:44px;padding:8px;text-align:left;white-space:normal;border:0;background:transparent;font:inherit;font-size:13px;color:var(--team-accent);cursor:pointer;}
+.settings-compact-v2 .settings-row-menu > div > button:disabled {opacity:.4;cursor:default;}
+.settings-compact-v2 .settings-reorder-list {display:grid;gap:0;min-width:0;}
+.settings-compact-v2 .settings-reorder-row {position:relative;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 4px;border-bottom:1px solid var(--team-line);background:var(--surface,#fff);}
+.settings-compact-v2 .settings-reorder-label {flex:1;min-width:0;padding-block:8px;overflow-wrap:anywhere;}
+.settings-compact-v2 .settings-reorder-label strong {font-size:14px;font-weight:600;}
+.settings-compact-v2 .settings-reorder-label small {display:block;font-size:11px;line-height:1.5;color:var(--text-secondary,#71717a);}
+.settings-compact-v2 .settings-reorder-handle {display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;min-height:44px;padding:0;border:0;background:transparent;color:#71717a;font-size:24px;touch-action:none;cursor:grab;}
+.settings-compact-v2 .settings-reorder-source {opacity:.22;outline:1px dashed #6eada3;outline-offset:-1px;}
+.settings-compact-v2.settings-reorder-ghost {position:fixed;inset:0 auto auto 0;z-index:2147483000;pointer-events:none;box-sizing:border-box;margin:0;padding:0;border:1px solid #b8d9d0;border-radius:8px;background:#fff;color:#18181b;box-shadow:0 12px 32px #163a3233;overflow:hidden;will-change:transform;}
+.settings-compact-v2.settings-reorder-ghost .settings-reorder-row {margin:0;border:0;}
+.settings-reorder-insertion {position:fixed;z-index:2147482999;height:3px;background:#0f8a80;border-radius:4px;transform:translateY(-50%);pointer-events:none;}
+.settings-reorder-insertion::before,.settings-reorder-insertion::after {content:'';position:absolute;top:-3px;width:9px;height:9px;border-radius:50%;background:#0f8a80;}
+.settings-reorder-insertion::before {left:0;}.settings-reorder-insertion::after {right:0;}
+.settings-compact-v2 .settings-shortcut-add {margin:4px 0 0;padding:0;border:0;border-bottom:1px solid var(--team-line);}
+.settings-compact-v2 .settings-shortcut-add > summary {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:4px;list-style:none;font-size:13px;color:var(--team-accent);}
+.settings-compact-v2 .settings-shortcut-add > summary > span {font-size:11px;color:var(--text-secondary,#71717a);}
+.settings-compact-v2 .settings-shortcut-options {display:grid;gap:0;padding:0 4px 6px;margin:0;}
+.settings-compact-v2 .settings-shortcut-options > button {min-height:44px;padding:8px 4px;text-align:left;border:0;border-bottom:1px solid var(--team-line);background:transparent;color:var(--team-accent);font-size:13px;}
+.settings-compact-v2 .settings-shortcut-options > button:disabled {opacity:.4;}
+.settings-compact-v2 .settings-team-create {padding:0 8px 8px;border:1px solid #c6dfd7;border-left:3px solid var(--team-accent);border-radius:7px;}
+.settings-compact-v2 .settings-team-panel .settings-identity {min-height:44px;align-items:center;gap:8px;}
+.settings-compact-v2 .settings-team-panel .settings-identity-avatar {width:30px;height:30px;font-size:13px;flex:none;}
+.settings-compact-v2 .settings-team-panel .settings-identity strong {font-size:14px;}
+.settings-compact-v2 .settings-team-panel .settings-identity small {font-size:11px;}
+.settings-compact-v2 .settings-team-panel .settings-inline-disclosure > .settings-child-body {padding:0 8px 8px;}
+.settings-compact-v2 .settings-team-panel :is(.settings-child-launch,.settings-child-label) small {display:block;font-size:11px;font-weight:400;color:var(--text-secondary,#71717a);}
+.settings-compact-v2 .settings-team-request {display:grid;gap:4px;padding:8px 4px;border-bottom:1px solid var(--team-line);}
+.settings-compact-v2 .settings-team-request p {margin:0;font-size:12px;}
+.settings-compact-v2 .settings-team-request .settings-request-actions {display:flex;flex-wrap:wrap;gap:8px;}
+.settings-compact-v2 .settings-team-request .settings-inline-form {padding:0!important;}
+.settings-compact-v2 .settings-team-request .settings-form-actions {position:static;padding:0;margin:0;border:0;box-shadow:none;}
+.settings-compact-v2 .settings-team-booking {margin:4px 0;padding:0;border:0;}
+.settings-compact-v2 .staff-hours-booking-row {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:4px 0;border-bottom:1px solid var(--team-line);}
+.settings-compact-v2 .staff-hours-booking-row strong {font-size:13px;font-weight:500;}
+.settings-compact-v2 .staff-hours-booking-row small {display:block;font-size:11px;color:var(--text-secondary,#71717a);}
+.settings-compact-v2 .staff-hours-service {display:flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:6px 0;font-size:13px;border-bottom:1px solid var(--team-line);}
+.settings-compact-v2 .staff-hours-service input {width:18px;height:18px;flex:none;accent-color:var(--team-accent);}
+.settings-compact-v2 .staff-hours-booking fieldset {min-width:0;padding:0;border:0;}
+.settings-compact-v2 .staff-hours-booking-actions {display:flex;align-items:center;justify-content:flex-end;gap:12px;min-height:52px;padding:6px 0;}
+.settings-compact-v2 .staff-hours-booking-actions button {min-height:40px;padding:6px 12px;border:0;border-radius:7px;background:var(--team-accent);color:#fff;font-size:13px;}
+.settings-compact-v2 .staff-hours-booking-actions button:last-child {padding-inline:4px;background:transparent;color:var(--team-accent);}
+.settings-compact-v2 .settings-team-booking .salon-setup-guide {margin:6px 0;padding:6px 0;font-size:12px;line-height:1.5;border:0;}
+.settings-compact-v2 .settings-team-booking .salon-setup-guide p {margin:4px 0;}
+.settings-compact-v2 .settings-team-booking .salon-setup-guide ul {margin:4px 0;padding-left:18px;}
+.settings-compact-v2 .settings-payroll-panel {display:grid;gap:6px;}
+.settings-compact-v2 .settings-payroll-panel .settings-identity-avatar {width:28px;height:28px;}
+.settings-compact-v2 .settings-payroll-panel .settings-field-group {padding-block:0 6px;}
+.settings-compact-v2 .settings-payroll-panel .settings-field-group legend {font-size:12px;min-height:32px;margin:0;}
+.settings-compact-v2 .settings-payroll-panel .settings-inline-disclosure .settings-field-group > legend {display:none;}
+.settings-compact-v2 .settings-team-compact [hidden] {display:none!important;}
+@media(max-width:420px){.settings-compact-v2 .settings-team-panel .settings-identity small {max-width:220px;}.settings-compact-v2 .settings-team-panel .settings-child-body {padding-inline:4px;}}
+@media(prefers-reduced-motion:reduce){.settings-reorder-ghost,.settings-reorder-source,.settings-reorder-insertion {transition:none!important;animation:none!important;}}
+/* Shared public-profile editor is compact all the way through its media and submit controls. */
+.settings-compact-v2 .settings-team-toolbar .settings-team-search {display:block;flex:1;min-width:0;min-height:0;padding:0;border:0;}
+.settings-compact-v2 .settings-team-toolbar .settings-team-search > input {display:block;grid-column:auto;width:100%;max-width:none;}
+.settings-compact-v2 .settings-team-public-profile > .settings-style > .grid {gap:8px;}
+.settings-compact-v2 .settings-team-public-profile form {display:grid;gap:6px;margin:0;padding:0;}
+.settings-compact-v2 .settings-team-public-profile form > section {display:grid;gap:4px;margin:0;padding:0;border:0;}
+.settings-compact-v2 .settings-team-public-profile form > section > h3 {display:none;}
+.settings-compact-v2 .settings-team-public-profile .h-16 {width:36px;height:36px;font-size:13px;}
+.settings-compact-v2 .settings-team-public-profile section > .flex {gap:8px;min-height:44px;}
+.settings-compact-v2 .settings-team-public-profile button[type=button] {width:auto;min-height:44px;justify-self:start;margin:0;padding:6px 0;border:0;border-radius:0;background:transparent;color:#0f766e;font-size:13px;box-shadow:none;}
+.settings-compact-v2 .settings-team-public-profile button[type=submit] {width:auto;min-height:40px;justify-self:end;margin:4px 0 0;padding:6px 14px;border:1px solid #0f766e!important;border-radius:7px;background:#0f766e!important;color:#fff!important;font-size:13px;box-shadow:none;}
+.settings-compact-v2 .settings-team-public-profile button:disabled {opacity:.5;}

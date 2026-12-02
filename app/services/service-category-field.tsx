@@ -10,6 +10,6 @@ export function ServiceCategoryField({value,categories,disabled,onChange}:{value
     if(event.target.value==="new"){setPrevious(value);setCreating(true);onChange(null);}else{setCreating(false);onChange(event.target.value.replace(/^category:/,"")||null);}
    }}><option value="">{t("Uncategorized")}</option>{options.map(category=><option value={"category:"+category} key={category}>{category}</option>)}<option value="new">{t("+ Create new category")}</option></select>
   </label>
-  {creating&&<div className="service-category-new"><label className="services-field"><span><WorkspaceText text="New category name" /></span><input autoFocus required maxLength={80} disabled={disabled} value={value??""} onChange={event=>onChange(event.target.value)} /></label><button type="button" disabled={disabled} className="services-button services-button--secondary" onClick={()=>{setCreating(false);onChange(previous);}}><WorkspaceText text="Cancel new category" /></button></div>}
+  {creating&&<div className="service-category-new"><label className="services-field"><span><WorkspaceText text="New category name" /></span><input autoFocus required maxLength={80} disabled={disabled} value={value??""} onChange={event=>onChange(event.target.value)} /></label><button type="button" disabled={disabled} className="services-text-action service-child-cancel" onClick={()=>{setCreating(false);onChange(previous);}}><WorkspaceText text="Cancel new category" /></button></div>}
  </div>;
 }

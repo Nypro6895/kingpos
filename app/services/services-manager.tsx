@@ -2,7 +2,9 @@
 import { useTransientOverlay } from "@/components/overlay-dismissal";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import { ContextualSupport } from "@/components/contextual-support";
-import { WorkspaceToolbar, toolbarStyles } from "@/components/workspace-toolbar";
+import { useServiceDrag } from "./use-service-drag";
+import "./services-compact.css";
+import "./services-editor-compact.css";
 import { CompactFilters } from "@/components/compact-filters";
 import { DeleteServicesButton } from "./delete-services-button";
 import { invalidateServicesCatalogForMutation } from "@/lib/services-catalog-runtime";
@@ -32,7 +34,6 @@ import { isAddOnCategory as isAddOnCategoryDraft } from "@/lib/service-addons";
 import { useRouter } from "next/navigation";
 import {
   type FormEvent,
-  type PointerEvent,
   useEffect,
   useMemo,
   useRef,
@@ -187,7 +188,7 @@ function FieldError({
   field: keyof ServiceConfigFieldErrors;
 }) {
   return errors[field] ? (
-    <span className="services-field-error">{errors[field]}</span>
+    <span className="services-field-error"><WorkspaceText text={errors[field]!} /></span>
   ) : null;
 }
 
@@ -201,18 +202,24 @@ function ServiceEditor({canManage,config,data,onChange,onImageBusy}: {
   const categories = [...new Set(["Add-ons", ...data.services.map(item => item.category?.trim()).filter((item): item is string => Boolean(item))])];
   return <div className="service-editor">
     <section className="service-editor__section">
-      <h3><WorkspaceText text="Service details" /></h3>
+
       <div className="service-editor__fields">
         <label className="services-field"><span><WorkspaceText text="Name" />:</span><input disabled={!canManage} maxLength={120} value={config.name} onChange={event => onChange({name:event.target.value})}/><FieldError errors={errors} field="name" /></label>
-        <ServicePhotoEditor enabled={config.imageEnabled===true} path={config.imagePath} disabled={!canManage} expectedSalonId={data.salonId} onChange={onChange} onBusyChange={onImageBusy}/>
+
         <label className="services-field"><span><WorkspaceText text="Category" />:</span><input disabled={!canManage} maxLength={80} list={"service-categories-" + config.serviceId} value={config.category ?? ""} placeholder={t("Uncategorized")} onChange={event => onChange({category:event.target.value || null,...(isAddOnCategoryDraft(event.target.value) ? {addOnServiceIds:[],newAddOns:[]} : {})})}/><FieldError errors={errors} field="category" /></label>
         <datalist id={"service-categories-" + config.serviceId}>{categories.map(category => <option value={category} key={category}/>)}</datalist>
         <label className="services-field"><span><WorkspaceText text="Price" />:</span><span className="services-number-field"><span>$</span><input disabled={!canManage} type="number" min={0} step="0.01" value={config.basePrice} onChange={event => onChange({basePrice:Number(event.target.value)})}/></span><FieldError errors={errors} field="basePrice" /></label>
         <label className="service-price-starting"><input type="checkbox" disabled={!canManage} checked={config.priceIsStarting===true} onChange={event=>onChange({priceIsStarting:event.target.checked})}/><WorkspaceText text="Starting price (+)"/></label>
         <label className="services-field"><span><WorkspaceText text="Duration" />:</span><span className="services-number-field services-number-field--suffix"><input disabled={!canManage} type="number" min={1} max={1440} step={1} value={config.durationMinutes} onChange={event => onChange({durationMinutes:Number(event.target.value)})}/><span><WorkspaceText text="min" /></span></span><FieldError errors={errors} field="durationMinutes" /></label>
-        <label className="services-field"><span><WorkspaceText text="Description" />:</span><textarea disabled={!canManage} rows={3} maxLength={2000} value={config.description ?? ""} onChange={event => onChange({description:event.target.value || null})}/><FieldError errors={errors} field="description" /></label>
+        <div className="service-editor__setting"><span><WorkspaceText text="Active" /></span><Toggle checked={config.isActive} disabled={!canManage} label={t("Set service active state")} onChange={checked => onChange({isActive:checked,...(!checked ? {onlineBookingEnabled:false} : {})})}/></div>
+        <div className="service-editor__setting"><span><WorkspaceText text="Online booking" /></span><Toggle checked={config.onlineBookingEnabled} disabled={!canManage || !config.isActive} label={t("Enable online booking")} onChange={checked => onChange({onlineBookingEnabled:checked})}/></div>
       </div>
     </section>
+    <details className="service-editor-disclosure"><summary><WorkspaceText text="Description & photo" /><span aria-hidden="true">›</span></summary><div className="service-editor-disclosure__body">
+        <label className="services-field"><span><WorkspaceText text="Description" />:</span><textarea disabled={!canManage} rows={3} maxLength={2000} value={config.description ?? ""} onChange={event => onChange({description:event.target.value || null})}/><FieldError errors={errors} field="description" /></label>
+        <ServicePhotoEditor enabled={config.imageEnabled===true} path={config.imagePath} disabled={!canManage} expectedSalonId={data.salonId} onChange={onChange} onBusyChange={onImageBusy}/>
+    </div></details>
+    <details className="service-editor-disclosure" open={errors.bookingStaffIds ? true : undefined}><summary><WorkspaceText text="Staff" /><span>{config.bookingStaffIds.length} <WorkspaceText text="selected" /> <span aria-hidden="true">›</span></span></summary><div className="service-editor-disclosure__body">
     <section className="service-editor__section">
       <div className="service-editor__subheading"><h3><WorkspaceText text="Staff available" /></h3><span>{config.bookingStaffIds.length} <WorkspaceText text="selected" /></span></div>
       <div className="booking-option-list">{data.staff.map(member => <label className="booking-option-row booking-option-row--with-avatar" key={member.id}>
@@ -223,7 +230,8 @@ function ServiceEditor({canManage,config,data,onChange,onImageBusy}: {
       {config.onlineBookingEnabled && !config.bookingStaffIds.length ? <p className="services-inline-warning"><WorkspaceText text="No booking staff selected."/></p> : null}
       <FieldError errors={errors} field="bookingStaffIds" />
     </section>
-    {!isAddOnCategoryDraft(config.category) && <ServiceAddOnPicker parentServiceId={config.serviceId} services={data.services} selectedIds={config.addOnServiceIds} newAddOns={config.newAddOns ?? []} disabled={!canManage} onChange={(addOnServiceIds,newAddOns) => onChange({addOnServiceIds,newAddOns})}/>}
+    </div></details>
+    {!isAddOnCategoryDraft(config.category) && <details className="service-editor-disclosure" open={errors.addOnServiceIds ? true : undefined}><summary><WorkspaceText text="Add-ons" /><span>{config.addOnServiceIds.length + (config.newAddOns?.length ?? 0)} <span aria-hidden="true">›</span></span></summary><div className="service-editor-disclosure__body"><ServiceAddOnPicker parentServiceId={config.serviceId} services={data.services} selectedIds={config.addOnServiceIds} newAddOns={config.newAddOns ?? []} disabled={!canManage} onChange={(addOnServiceIds,newAddOns) => onChange({addOnServiceIds,newAddOns})}/></div></details>}
     <FieldError errors={errors} field="addOnServiceIds" />
   </div>;
 }
@@ -348,10 +356,10 @@ function CreateServiceDrawer({
               <FieldError errors={errors} field="name" />
             </label>
 
-            <ServicePhotoEditor enabled={draft.imageEnabled===true} path={draft.imagePath} disabled={!canManage||isPending||creatingStaff} expectedSalonId={expectedSalonId??data.salonId} onChange={patch=>setDraft(current=>({...current,...patch}))} onBusyChange={setImageUploading}/>
+
             <ServiceCategoryField value={draft.category} categories={["Add-ons",...data.services.map(service=>service.category?.trim()).filter((value):value is string=>Boolean(value))]} disabled={!canManage || busy} onChange={category=>setDraft(current=>({...current,category,...(isAddOnCategoryDraft(category)?{addOnServiceIds:[],newAddOns:[]}:{} )}))}/>
             <FieldError errors={errors} field="category" />
-            <p><WorkspaceText text="Services and items in Add-ons can be selected as extras for another service." /></p>
+
             <div className="service-drawer__two-columns">
               <label className="services-field">
                 <span><WorkspaceText text="Price" /></span>
@@ -395,6 +403,8 @@ function CreateServiceDrawer({
               </label>
             </div>
 
+            <details className="service-editor-disclosure"><summary><WorkspaceText text="Description & photo" /><span aria-hidden="true">›</span></summary><div className="service-editor-disclosure__body"><label className="services-field"><span><WorkspaceText text="Description" /></span><textarea rows={3} maxLength={2000} value={draft.description ?? ""} onChange={event => setDraft(current => ({...current,description:event.target.value || null}))}/></label>
+            <ServicePhotoEditor enabled={draft.imageEnabled===true} path={draft.imagePath} disabled={!canManage||isPending||creatingStaff} expectedSalonId={expectedSalonId??data.salonId} onChange={patch=>setDraft(current=>({...current,...patch}))} onBusyChange={setImageUploading}/></div></details>
             <label className="service-price-starting"><input type="checkbox" checked={draft.priceIsStarting===true} onChange={event=>setDraft(current=>({...current,priceIsStarting:event.target.checked}))}/><WorkspaceText text="Starting price (+)"/></label>
             <div className="service-drawer__setting">
               <div>
@@ -434,11 +444,11 @@ function CreateServiceDrawer({
                 }
               />
             </div>
-            <div hidden={!draft.onlineBookingEnabled}>
+            <details className="service-editor-disclosure" hidden={!draft.onlineBookingEnabled} open={errors.bookingStaffIds ? true : undefined}><summary><WorkspaceText text="Staff" /><span>{draft.bookingStaffIds.length} <WorkspaceText text="selected" /> ›</span></summary><div className="service-editor-disclosure__body">
               <ServiceBookingStaffPicker staff={data.staff} selectedIds={draft.bookingStaffIds} disabled={!canManage || isPending} canCreate={data.canManageStaff === true} expectedSalonId={expectedSalonId ?? data.salonId} onChange={bookingStaffIds=>setDraft(current=>({...current,bookingStaffIds}))} onBusyChange={setCreatingStaff} onCreated={onStaffCreated}/>
               <FieldError errors={errors} field="bookingStaffIds" />
-            </div>
-            {!isAddOnCategoryDraft(draft.category) && <ServiceAddOnPicker services={data.services} selectedIds={draft.addOnServiceIds} newAddOns={draft.newAddOns ?? []} disabled={!canManage || busy} onChange={(addOnServiceIds,newAddOns) => setDraft(current => ({...current,addOnServiceIds,newAddOns}))}/>}
+            </div></details>
+            {!isAddOnCategoryDraft(draft.category) && <details className="service-editor-disclosure" open={errors.addOnServiceIds ? true : undefined}><summary><WorkspaceText text="Add-ons" /><span>{draft.addOnServiceIds.length + (draft.newAddOns?.length ?? 0)} ›</span></summary><div className="service-editor-disclosure__body"><ServiceAddOnPicker services={data.services} selectedIds={draft.addOnServiceIds} newAddOns={draft.newAddOns ?? []} disabled={!canManage || busy} onChange={(addOnServiceIds,newAddOns) => setDraft(current => ({...current,addOnServiceIds,newAddOns}))}/></div></details>}
             <FieldError errors={errors} field="addOnServiceIds" />
           </fieldset>
 
@@ -488,6 +498,8 @@ export function ServicesManager({
   const [removedIds, setRemovedIds] = useState<string[]>([]);
   const [selection, setSelection] = useState<{salonId?: string; ids: string[]}>({ids: []});
   const [selecting, setSelecting] = useState(false);
+  const [selectionPurpose, setSelectionPurpose] = useState<"move" | "delete">("delete");
+  const [bulkCategory, setBulkCategory] = useState("");
   const [createdStaff, setCreatedStaff] = useState<Array<ServiceBookingStaff & {catalogSalonId?:string}>>([]);
   const data = useMemo(()=>({...initialData, services: initialData.services.filter(service => !removedIds.includes(service.id)), staff:[...initialData.staff,...createdStaff.filter(member=>member.catalogSalonId===catalogSalonId&&!initialData.staff.some(existing=>existing.id===member.id))]}),[initialData,createdStaff,catalogSalonId,removedIds]);
   const [query, setQuery] = useState("");
@@ -498,6 +510,7 @@ export function ServicesManager({
   const [expandedServiceId, setExpandedServiceId] = useState<string | null>(
     initialServiceId,
   );
+  const [editorPlacement, setEditorPlacement] = useState<{id:string; category:string|null} | null>(null);
   const [drafts, setDrafts] = useState<Record<string, ServiceConfigInput>>({});
   const [serviceErrors, setServiceErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<SaveServiceConfigsResult | null>(null);
@@ -511,7 +524,7 @@ export function ServicesManager({
   const [preview, setPreview] = useState(false);
   const previewDialog = useRef<HTMLDialogElement>(null);
   const [orderAnnouncement, setOrderAnnouncement] = useState("");
-  const drag = useRef<{ kind: "category" | "service"; key: string; x: number; y: number } | null>(null);
+
   const [isPending, startTransition] = useTransition();
   const dirtyIds = Object.keys(drafts);
   const selectedIds = selection.salonId === catalogSalonId ? selection.ids.filter(id => data.services.some(service => service.id === id)) : [];
@@ -537,6 +550,14 @@ export function ServicesManager({
     category: effectiveConfigs.get(service.id)?.category ?? null,
     name: effectiveConfigs.get(service.id)?.name ?? service.name,
   })), serviceOrder, effectiveCategoryOrder);
+  // Keep the open editor mounted while its category text is being typed.
+  // Persistence and Booking preview continue to use the effective groups above.
+  const displayGroups = groupServiceCatalog(data.services.map(service => ({...service,
+    category: !reordering && service.id === expandedServiceId
+      ? (editorPlacement?.id === service.id ? editorPlacement.category : service.category)
+      : effectiveConfigs.get(service.id)?.category ?? null,
+    name: effectiveConfigs.get(service.id)?.name ?? service.name,
+  })), serviceOrder, effectiveCategoryOrder);
   const orderDirty = serviceOrder !== null || categoryOrder !== null || dirtyIds.some(id =>
     serviceCategoryKey(drafts[id].category) !== serviceCategoryKey(data.services.find(service => service.id === id)?.category ?? null));
   const hasChanges = dirtyIds.length > 0 || orderDirty;
@@ -560,7 +581,8 @@ export function ServicesManager({
         normalizedQuery,
       );
     const matchesCategory =
-      category === "all" || (config.category?.trim() || "Uncategorized") === category;
+      category === "all" || (config.category?.trim() || "Uncategorized") === category ||
+      (service.id === expandedServiceId && (editorPlacement?.id === service.id ? editorPlacement.category?.trim() || "Uncategorized" : service.category?.trim() || "Uncategorized") === category);
     const matchesStatus =
       status === "all" ||
       (status === "active" && config.isActive) ||
@@ -572,18 +594,6 @@ export function ServicesManager({
 
     return matchesQuery && matchesCategory && matchesStatus;
   });
-  const summary = data.services.reduce(
-    (current, service) => {
-      const config = effectiveConfigs.get(service.id) ?? serviceConfig(service);
-      return {
-        active: current.active + (config.isActive ? 1 : 0),
-        online:
-          current.online +
-          (config.isActive && config.onlineBookingEnabled ? 1 : 0),
-      };
-    },
-    { active: 0, online: 0 },
-  );
 
   useEffect(() => {
     if (!hasChanges) {
@@ -622,6 +632,12 @@ export function ServicesManager({
     };
   }, [hasChanges, __vt]);
 
+  useEffect(() => {
+    if (!message?.ok) return;
+    const timer = window.setTimeout(() => setMessage(current => current?.ok ? null : current), 3500);
+    return () => window.clearTimeout(timer);
+  }, [message]);
+
   function moveCategory(key: string, to: number) {
     if (!canReorder) return;
     const from = groups.findIndex(group => group.key === key);
@@ -635,7 +651,7 @@ export function ServicesManager({
     const ids = groups.flatMap(group => group.services.map(service => service.id));
     setServiceOrder(moveInList(ids, ids.indexOf(id), ids.indexOf(targetId)));
     const service = data.services.find(item => item.id === id);
-    if (service && targetCategory !== undefined) updateService(service, { category: targetCategory || null });
+    if (service && targetCategory !== undefined) updateService(service, { category: targetCategory || null,...(isAddOnCategoryDraft(targetCategory) ? {addOnServiceIds:[],newAddOns:[]} : {}) });
     setOrderAnnouncement(__vt("Service moved. Save changes to apply."));
   }
 
@@ -643,7 +659,7 @@ export function ServicesManager({
     if (!canReorder) return;
     const service = data.services.find(item => item.id === id);
     if (!service) return;
-    updateService(service, { category: key || null });
+    updateService(service, { category: key || null,...(isAddOnCategoryDraft(key) ? {addOnServiceIds:[],newAddOns:[]} : {}) });
     const ids = groups.flatMap(group => group.services.map(item => item.id)).filter(item => item !== id);
     const target = groups.find(group => group.key === key)?.services.filter(item => item.id !== id).at(-1)?.id;
     ids.splice(target ? ids.indexOf(target) + 1 : ids.length, 0, id);
@@ -651,32 +667,20 @@ export function ServicesManager({
     setOrderAnnouncement(__vt("Service moved. Save changes to apply."));
   }
 
-  function startDrag(event: PointerEvent<HTMLButtonElement>, kind: "category" | "service", key: string) {
-    if (!canReorder || event.button !== 0) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = { kind, key, x: event.clientX, y: event.clientY };
-  }
-
-  function finishDrag(event: PointerEvent<HTMLButtonElement>) {
-    const source = drag.current;
-    drag.current = null;
-    if (!source || !canReorder || Math.hypot(event.clientX - source.x, event.clientY - source.y) < 8) return;
-    const target = document.elementFromPoint(event.clientX, event.clientY);
-    const categoryTarget = target?.closest<HTMLElement>("[data-order-category]")?.dataset.orderCategory;
-    if (source.kind === "category" && categoryTarget !== undefined) {
-      moveCategory(source.key, groups.findIndex(group => group.key === categoryTarget));
-    } else if (source.kind === "service") {
-      const serviceId = target?.closest<HTMLElement>("[data-order-service]")?.dataset.orderService;
-      if (serviceId) moveService(source.key, serviceId, categoryTarget);
-      else if (categoryTarget !== undefined) moveToCategory(source.key, categoryTarget);
-    }
-  }
-
+  const { handleProps } = useServiceDrag({enabled: canReorder && !imageUploading, onDrop: (source, target) => {
+    if (source.kind === "category") moveCategory(source.key, groups.findIndex(group => group.key === target.categoryKey));
+    else if (target.serviceId) moveService(source.key, target.serviceId, target.categoryKey);
+    else moveToCategory(source.key, target.categoryKey);
+  }});
   function dragHandle(kind: "category" | "service", key: string, name: string) {
-    return canReorder ? <button className="services-drag-handle" type="button" aria-label={__vt(`Drag ${name}`)}
-      onPointerDown={event => startDrag(event, kind, key)} onPointerUp={finishDrag}
-      onPointerCancel={() => { drag.current = null; }}
-      onPointerMove={event => { if (drag.current && event.clientY > window.innerHeight - 90) window.scrollBy(0, 12); else if (drag.current && event.clientY < 90) window.scrollBy(0, -12); }}>⠿</button> : null;
+    return canReorder ? <button {...handleProps(kind,key)} className="services-drag-handle" type="button" aria-label={__vt(`Drag ${name}`)}>⠿</button> : null;
+  }
+  function chooseAction(event: React.MouseEvent<HTMLButtonElement>, action: "arrange" | "move" | "delete" | "preview") {
+    event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
+    if (action === "preview") { setPreview(true); return; }
+    setSelectedIds([]); setExpandedServiceId(null);
+    if (action === "arrange") { setSelecting(false); setReordering(true); }
+    else { setReordering(false); setSelectionPurpose(action); setSelecting(true); }
   }
 
   function updateService(
@@ -734,6 +738,8 @@ export function ServicesManager({
 
     if (firstInvalid) {
       setExpandedServiceId(firstInvalid.serviceId ?? null);
+      setQuery(""); setStatus("all"); setCategory("all");
+      setCollapsed(current => { const next = new Set(current); next.delete(serviceCategoryKey(firstInvalid.category)); return next; });
       setMessage({
         message: "Review the highlighted fields before saving.",
         ok: false,
@@ -793,7 +799,7 @@ export function ServicesManager({
   }
 
   return (
-    <main className={embedded ? "services-page settings-inline-services" : "services-page"}>
+    <main className={embedded ? "services-page services-compact settings-inline-services" : "services-page services-compact"} data-creating={showCreate || undefined}>
       <div className="services-page__frame services-page__content">
         {!awaitingData && refreshFailed ? <button type="button" className="services-button" disabled={isPending || imageUploading} onClick={() => startTransition(async () => { if (onSaved) await refreshAfterSave(); else { router.refresh(); setRefreshFailed(false); } })}><WorkspaceText text="Reload service list" /></button> : null}
 
@@ -806,6 +812,7 @@ export function ServicesManager({
 
         {!awaitingData && message ? (
           <p
+            role={message.ok ? "status" : "alert"}
             className={classNames(
               "services-message",
               message.ok
@@ -818,7 +825,19 @@ export function ServicesManager({
         ) : null}
 
         <fieldset disabled={awaitingData} className="m-0 min-w-0 border-0 p-0">
-        <WorkspaceToolbar title={embedded ? undefined : "Services"}>
+        <header className="services-compact-header"><h1><WorkspaceText text="Services" /></h1><div className="services-compact-header__actions">
+          {data.canManage && <button className="services-button services-button--primary" aria-label={__vt("New service")} disabled={showCreate || isPending || imageUploading} onClick={() => setShowCreate(true)} type="button">+ <WorkspaceText text="New" /></button>}
+          <CompactFilters label={__vt("Service actions")} icon={<span aria-hidden="true">⋯</span>}>
+            <div className="services-action-menu">
+              {data.canManage && <><button type="button" disabled={isPending || imageUploading} onClick={event => chooseAction(event,"arrange")}><WorkspaceText text="Arrange categories & services" /></button>
+              <button type="button" disabled={isPending || imageUploading} onClick={event => chooseAction(event,"move")}><WorkspaceText text="Select to move category…" /></button>
+              <button type="button" disabled={isPending || imageUploading} onClick={event => chooseAction(event,"delete")}><WorkspaceText text="Select to delete…" /></button></>}
+              <button type="button" onClick={event => chooseAction(event,"preview")}><WorkspaceText text="Preview booking" /></button>
+            </div>
+          </CompactFilters>
+          {!awaitingData && !embedded && <ContextualSupport />}
+        </div></header>
+        <div className="services-compact-search">
           <label className="services-search min-w-0 flex-1">
             <span className="sr-only"><WorkspaceText text="Search services" /></span>
             <input
@@ -859,60 +878,37 @@ export function ServicesManager({
           </label>
             </div>
           </CompactFilters>
-        {data.canManage ? (
-          <div className="services-page__actions">
-            <button type="button" className="services-text-action" aria-pressed={reordering} disabled={isPending}
-              onClick={() => setReordering(value => !value)}><WorkspaceText text={reordering ? "Done arranging" : "Reorder"}/></button>
-            <button
-              className={toolbarStyles.primary}
-              aria-label={__vt("New service")}
-              onClick={() => setShowCreate(true)}
-              type="button"
-            >
-              <span aria-hidden="true">+</span>
-              <span className="sm:hidden"><WorkspaceText text="New" /></span><span className="hidden sm:inline"><WorkspaceText text="New service" /></span>
-            </button>
-          </div>
-        ) : null}
-        {!awaitingData && !embedded && <ContextualSupport />}
-        </WorkspaceToolbar>
+        </div>
         </fieldset>
+      {!awaitingData && showCreate ? (
+        <CreateServiceDrawer
+          data={data}
+          initialCategory={category !== "all" && category !== "Uncategorized" ? category : null}
+          embedded
+          expectedSalonId={expectedSalonId}
+          canManage={data.canManage}
+          onClose={() => setShowCreate(false)}
+          onCreated={handleCreated}
+          onStaffCreated={member=>setCreatedStaff(items=>[...items.filter(item=>item.id!==member.id),{...member,catalogSalonId}])}
+        />
+      ) : null}
         {awaitingData ? <section className="services-page__empty" aria-busy={!error}>
           {error ? <div role="alert"><p><WorkspaceText text={error} /></p>{onRetry && <button type="button" className="services-button services-button--secondary" onClick={() => void onRetry()}><WorkspaceText text="Try again" /></button>}</div> : <p role="status"><WorkspaceText text="Loading services…" /></p>}
         </section> : <>
         <span className="sr-only" role="status">{orderAnnouncement}</span>
-        {reordering ? <p className="services-order-help"><WorkspaceText text={filtered ? "Clear search and filters to reorder the complete catalog." : "Drag categories or services, or use the move controls. Save changes to apply to Booking."}/>{filtered ? <button type="button" className="services-text-action" onClick={() => { setQuery(""); setCategory("all"); setStatus("all"); }}><WorkspaceText text="Clear filters"/></button> : null}</p> : null}
-          <p className="text-xs leading-5 text-zinc-500">
-            <WorkspaceText text={category !== "all" || status !== "all" ? `${visibleServices.length} matching · ` : ""} />{summary.active} <WorkspaceText text="active ·" /> {summary.online} <WorkspaceText text="online ·" /> {categories.length}{" "}
-            <WorkspaceText text={categories.length === 1 ? "category" : "categories"} />
-          </p>
-
-        {category !== "all" ? <div className="services-category-actions">
-          <button type="button" className="services-button services-button--secondary" onClick={() => { setCategory("all"); setExpandedServiceId(null); setSelecting(false); setSelectedIds([]); }}><WorkspaceText text="Back to categories" /></button>
-          <h2><WorkspaceText text={category} /></h2>
-          {data.canManage ? <button type="button" className="services-button services-button--secondary" onClick={() => { setSelecting(value => !value); setSelectedIds([]); }}><WorkspaceText text={selecting ? "Cancel selection" : "Select services"} /></button> : null}
-        </div> : null}
-        {category !== "all" && selecting && data.canManage ? <section className="services-bulk-actions" aria-label={__vt("Selected services")}>
-          <label><input type="checkbox" aria-label={__vt("Select all visible services")} checked={visibleServices.length > 0 && visibleServices.every(service => selectedIds.includes(service.id))} onChange={event => setSelectedIds(event.target.checked ? [...new Set([...selectedIds,...visibleServices.map(service => service.id)])] : selectedIds.filter(id => !visibleServices.some(service => service.id === id)))} /> <WorkspaceText text="Select all visible services" /></label>
-          <span><WorkspaceText text={`${selectedIds.length} selected`} /></span>
-          <DeleteServicesButton key={catalogSalonId} ids={selectedIds} expectedSalonId={catalogSalonId} disabled={isPending || imageUploading || selectedIds.some(id => Boolean(drafts[id]))} onDeleted={servicesDeleted} />
-          {selectedIds.some(id => Boolean(drafts[id])) ? <p><WorkspaceText text="Save or cancel changes to the selected services before deleting." /></p> : null}
-        </section> : null}
+        {reordering && <div className="services-mode-bar"><span><WorkspaceText text={filtered ? "Clear filters to arrange all services." : "Drag to reorder"} /></span>{filtered && <button type="button" className="services-text-action" onClick={() => {setQuery("");setCategory("all");setStatus("all");}}><WorkspaceText text="Clear filters" /></button>}<button type="button" className="services-text-action" disabled={isPending || imageUploading} onClick={() => setReordering(false)}><WorkspaceText text="Close arranging" /></button></div>}
+        {filtered && !reordering && <div className="services-mode-bar"><span>{visibleServices.length} <WorkspaceText text="matching services" /></span><button type="button" className="services-text-action" onClick={() => {setQuery("");setCategory("all");setStatus("all");}}><WorkspaceText text="Clear filters" /></button></div>}
+        {selecting && data.canManage && <section className="services-bulk-actions" aria-label={__vt("Selected services")}>
+          <div className="services-mode-bar"><strong><WorkspaceText text={selectionPurpose === "move" ? "Select services to move" : "Select services to delete"} /></strong><button type="button" className="services-text-action" onClick={() => {setSelecting(false);setSelectedIds([]);}}><WorkspaceText text="Cancel" /></button></div>
+          <div className="services-bulk-actions__controls"><label><input type="checkbox" aria-label={__vt("Select all visible services")} checked={visibleServices.length > 0 && visibleServices.every(service => selectedIds.includes(service.id))} onChange={event => setSelectedIds(event.target.checked ? [...new Set([...selectedIds,...visibleServices.map(service => service.id)])] : selectedIds.filter(id => !visibleServices.some(service => service.id === id)))} /> <WorkspaceText text="Select all" /></label><span>{selectedIds.length} <WorkspaceText text="selected" /></span>
+          {selectionPurpose === "delete" ? <DeleteServicesButton key={catalogSalonId} ids={selectedIds} expectedSalonId={catalogSalonId} disabled={isPending || imageUploading || selectedIds.some(id => Boolean(drafts[id]))} onDeleted={servicesDeleted} /> : <><select aria-label={__vt("Destination category")} value={bulkCategory} onChange={event => setBulkCategory(event.target.value)}><option value=""><WorkspaceText text="Uncategorized" /></option>{categories.filter(name => name !== "Uncategorized").map(name => <option key={name} value={name}>{name}</option>)}</select><button type="button" className="services-text-action" disabled={!selectedIds.length || isPending || imageUploading} onClick={() => {selectedIds.forEach(id => {const service=data.services.find(item=>item.id===id);if(service) updateService(service,{category:bulkCategory || null,...(isAddOnCategoryDraft(bulkCategory) ? {addOnServiceIds:[],newAddOns:[]} : {})});});setSelecting(false);setSelectedIds([]);}}><WorkspaceText text="Move" /></button></>}
+          </div>
+          {selectionPurpose === "delete" && selectedIds.some(id => Boolean(drafts[id])) && <p><WorkspaceText text="Save or cancel changes to the selected services before deleting." /></p>}
+        </section>}
         {data.services.length === 0 ? (
           <section className="services-page__empty">
             <h2><WorkspaceText text="No services yet" /></h2>
             <p><WorkspaceText text="Create the first service when the salon catalog is ready." /></p>
-          </section>
-        ) : category === "all" && !reordering ? (
-          <section className="services-categories" aria-label={__vt("Service categories")}>
-            {categories.map(name => {
-              const matches = visibleServices.filter(service => (effectiveConfigs.get(service.id)?.category?.trim() || "Uncategorized") === name);
-              if (matches.length === 0) return null;
-              return <button key={name} type="button" className="services-category-card" onClick={() => {setCategory(name);setExpandedServiceId(null);setSelectedIds([]);}}>
-                <strong><WorkspaceText text={name} /></strong><span><WorkspaceText text={`${matches.length} service${matches.length === 1 ? "" : "s"}`} /></span><span aria-hidden="true">&rsaquo;</span>
-              </button>;
-            })}
-            {visibleServices.length === 0 ? <p><WorkspaceText text="No matching categories or services." /></p> : null}
           </section>
         ) : visibleServices.length === 0 ? (
           <section className="services-page__empty">
@@ -921,23 +917,14 @@ export function ServicesManager({
           </section>
         ) : (
           <section className="services-list" aria-label={__vt("Salon services")}>
-            <div className="services-list__header" aria-hidden="true">
-              <span><WorkspaceText text="Service" /></span>
-              <span><WorkspaceText text="Price" /></span>
-              <span><WorkspaceText text="Duration" /></span>
-              <span><WorkspaceText text="Active" /></span>
-              <span><WorkspaceText text="Online booking" /></span>
-              <span><WorkspaceText text="Booking staff" /></span>
-              <span />
-            </div>
             <div className="services-list__rows">
-              {groups.map((group, groupIndex) => {
+              {displayGroups.map((group, groupIndex) => {
                 const matching = group.services.filter(service => visibleServices.some(item => item.id === service.id));
                 if (!matching.length) return null;
                 return <section className="services-category" key={group.key} data-order-category={group.key} aria-label={group.label}>
                   <header className="services-category__header">
                     {dragHandle("category", group.key, group.label)}
-                    <button type="button" className="services-category__title" aria-expanded={!collapsed.has(group.key)} onClick={() => setCollapsed(current => {
+                    <button type="button" className="services-category__title" aria-expanded={(!collapsed.has(group.key) || filtered)} onClick={() => setCollapsed(current => {
                       const next = new Set(current); if (next.has(group.key)) next.delete(group.key); else next.add(group.key); return next;
                     })}><strong><WorkspaceText text={group.label}/></strong><span>{matching.length}</span><span aria-hidden="true">{collapsed.has(group.key) ? "▸" : "▾"}</span></button>
                     {canReorder ? <div className="services-category__moves">
@@ -945,7 +932,7 @@ export function ServicesManager({
                       <button type="button" className="services-text-action" aria-label={__vt(`Move ${group.label} down`)} disabled={groupIndex === groups.length - 1} onClick={() => moveCategory(group.key, groupIndex + 1)}>↓</button>
                     </div> : null}
                   </header>
-                  {!collapsed.has(group.key) ? matching.map((service) => {
+                  {(!collapsed.has(group.key) || filtered) ? matching.map((service) => {
                 const config =
                   effectiveConfigs.get(service.id) ?? serviceConfig(service);
                 const readiness = draftReadiness(config, data);
@@ -962,14 +949,13 @@ export function ServicesManager({
                   >
                     {selecting && data.canManage ? <label className="services-row-select"><input type="checkbox" aria-label={__vt(`Select ${config.name}`)} checked={selectedIds.includes(service.id)} disabled={isPending || imageUploading} onChange={event => setSelectedIds(event.target.checked ? [...selectedIds,service.id] : selectedIds.filter(id => id !== service.id))} /><WorkspaceText text="Select" /></label> : null}
                     <div className="service-row__summary">
-                      <div className="service-row__identity">
-                        {dragHandle("service", service.id, config.name)}
-                        <div className="service-row__name">
-                        <strong><WorkspaceText text={config.name || "Untitled service"} /></strong>
-                        <span><WorkspaceText text={config.category || "Uncategorized"} /></span>
-                        {embedded?<small className="settings-service-summary-meta">{money(config.basePrice)} · {config.durationMinutes} <WorkspaceText text="min"/> · {config.bookingStaffIds.length} <WorkspaceText text="staff"/></small>:null}
-                        {dirty ? <em><WorkspaceText text="Unsaved" /></em> : null}
-                        </div>
+                      {dragHandle("service", service.id, config.name)}
+                      <button aria-expanded={expanded} aria-label={__vt(`${expanded ? "Close" : data.canManage ? "Edit" : "View"} ${config.name}`)} className="service-row__open" disabled={reordering || selecting || imageUploading} onClick={() => { if (!expanded) setEditorPlacement({id:service.id, category:config.category}); setExpandedServiceId(expanded ? null : service.id); }} type="button">
+                        <span className="service-row__name"><strong><WorkspaceText text={config.name || "Untitled service"} /></strong>{dirty && <em><WorkspaceText text="Unsaved" /></em>}</span>
+                        <span className="service-row__meta">{money(config.basePrice)}{config.priceIsStarting ? "+" : ""} · {config.durationMinutes} <WorkspaceText text="min" /></span>
+                        <span className="service-row__status" data-state={readiness.ready ? "ready" : readiness.needsSetup ? "warning" : "neutral"}><i aria-hidden="true"/><WorkspaceText text={!config.isActive ? "Inactive · Online off" : !config.onlineBookingEnabled ? "Active · Online off" : readiness.ready ? "Online ready" : "Online · Needs setup"} /> · {readiness.bookingStaffCount} <WorkspaceText text="staff" /></span>
+                        <span className="service-row__chevron" aria-hidden="true">{expanded ? "⌃" : "›"}</span>
+                      </button>
                         {canReorder ? <details className="services-move-menu"><summary aria-label={__vt(`Move ${config.name}`)}>⋯</summary><div>
                           <strong>{config.name}</strong>
                           <button type="button" disabled={group.services[0]?.id === service.id} onClick={event => { moveService(service.id, group.services[group.services.findIndex(item => item.id === service.id) - 1]?.id); event.currentTarget.closest("details")?.removeAttribute("open"); }}><WorkspaceText text="Move up"/></button>
@@ -979,85 +965,6 @@ export function ServicesManager({
                           </select></label>
                           <button type="button" onClick={event => event.currentTarget.closest("details")?.removeAttribute("open")}><WorkspaceText text="Close"/></button>
                         </div></details> : null}
-                      </div>
-                      <div className="service-row__value" data-label="Price">
-                        {money(config.basePrice)}{config.priceIsStarting?"+":""}
-                      </div>
-                      <div className="service-row__value" data-label="Duration">
-                        {config.durationMinutes} <WorkspaceText text="min" />
-                      </div>
-                      <div className="service-row__state" data-label="Active">
-                        {data.canManage ? (
-                          <Toggle
-                            checked={config.isActive}
-                            disabled={isPending || imageUploading}
-                            label={__vt(`Set ${config.name} active state`)}
-                            onChange={(checked) =>
-                              updateService(service, {
-                                isActive: checked,
-                                ...(checked
-                                  ? {}
-                                  : { onlineBookingEnabled: false }),
-                              })
-                            }
-                          />
-                        ) : (
-                          <span
-                            className="services-readonly-status"
-                            data-state={config.isActive ? "ready" : "inactive"}
-                          >
-                            {config.isActive ? <WorkspaceText text="Active" /> : <WorkspaceText text="Inactive" />}
-                          </span>
-                        )}
-                      </div>
-                      <div className="service-row__state" data-label="Online booking">
-                        {data.canManage ? (
-                          <div className="service-row__toggle-with-label">
-                            <Toggle
-                              checked={config.onlineBookingEnabled}
-                              disabled={isPending || !config.isActive}
-                              label={__vt(`Enable online booking for ${config.name}`)}
-                              onChange={(checked) =>
-                                updateService(service, {
-                                  onlineBookingEnabled: checked,
-                                })
-                              }
-                            />
-                            <span data-state={readiness.needsSetup ? "warning" : undefined}>
-                              <WorkspaceText text={readiness.label} />
-                            </span>
-                          </div>
-                        ) : (
-                          <span
-                            className="services-readonly-status"
-                            data-state={
-                              readiness.ready
-                                ? "ready"
-                                : readiness.needsSetup
-                                  ? "warning"
-                                  : "neutral"
-                            }
-                          >
-                            <WorkspaceText text={readiness.label} />
-                          </span>
-                        )}
-                      </div>
-                      <div className="service-row__staff" data-label="Booking staff">
-                        <WorkspaceText text={config.bookingStaffIds.length > 0
-                          ? `${config.bookingStaffIds.length} staff`
-                          : "—"} />
-                      </div>
-                      <button
-                        aria-expanded={expanded}
-                        aria-label={__vt(`${expanded ? "Close" : data.canManage ? "Edit" : "View"} ${config.name}`)}
-                        className="services-expand-button"
-                        onClick={() =>
-                          setExpandedServiceId(expanded ? null : service.id)
-                        }
-                        type="button"
-                      >
-                        <span aria-hidden="true" />
-                      </button>
                     </div>
 
                     {serviceErrors[service.id] ? (
@@ -1075,15 +982,6 @@ export function ServicesManager({
                           data={data}
                           onChange={(patch) => updateService(service, patch)}
                         />
-                        {data.canManage ? <div className="service-editor__actions">
-                          <span aria-live="polite"><WorkspaceText text={dirty ? "Unsaved changes" : "All changes saved"}/></span>
-                          <div><button className="services-button services-button--secondary" type="button" disabled={isPending || imageUploading || !dirty} onClick={() => {
-                            setDrafts(current => {const next={...current};delete next[service.id];return next;});
-                            setServiceErrors(current => {const next={...current};delete next[service.id];return next;});setMessage(null);
-                          }}><WorkspaceText text="Cancel"/></button>
-                          <button className="services-button services-button--primary" type="button" disabled={isPending || imageUploading || !dirty || orderDirty} onClick={() => saveAll(service.id)}><WorkspaceText text={isPending ? "Saving..." : "Save changes"}/></button></div>
-                        </div> : null}
-                        {orderDirty ? <p className="services-order-help"><WorkspaceText text="Use Save all changes below to save service edits and order together."/></p> : null}
                         {data.canManage ? <DeleteServicesButton key={catalogSalonId + service.id} expectedSalonId={catalogSalonId} ids={[service.id]} onDeleted={servicesDeleted} disabled={dirty || isPending || imageUploading} /> : null}
                       </>
                     ) : null}
@@ -1101,18 +999,16 @@ export function ServicesManager({
         <div className="services-save-bar" role="status">
           <div className="services-page__frame services-save-bar__inner">
             <p>
-              {orderDirty ? <WorkspaceText text="Unsaved service order · " /> : null}<strong>{dirtyIds.length}</strong> <WorkspaceText text="service" />
-              <WorkspaceText text={dirtyIds.length === 1 ? " has" : "s have"} /> <WorkspaceText text="unsaved changes" />
+              {dirtyIds.length ? <><strong>{dirtyIds.length}</strong> <WorkspaceText text={dirtyIds.length === 1 ? "service changed" : "services changed"} />{orderDirty && <span> · <WorkspaceText text="Order changed" /></span>}</> : <WorkspaceText text="Order changed" />}
             </p>
             <div>
-              <button type="button" className="services-text-action" disabled={isPending} onClick={() => setPreview(true)}><WorkspaceText text="Preview booking"/></button>
               <button
                 className="services-button services-button--secondary"
                 disabled={isPending || imageUploading}
                 onClick={discardAll}
                 type="button"
               >
-                <WorkspaceText text="Cancel" />
+                <WorkspaceText text="Discard" />
               </button>
               <button
                 className="services-button services-button--primary"
@@ -1120,7 +1016,7 @@ export function ServicesManager({
                 onClick={() => saveAll()}
                 type="button"
               >
-                <WorkspaceText text={isPending ? "Saving..." : "Save all changes"} />
+                <WorkspaceText text={isPending ? "Saving..." : "Save"} />
               </button>
             </div>
           </div>
@@ -1134,18 +1030,7 @@ export function ServicesManager({
         </div>
       </dialog> : null}
 
-      {!awaitingData && showCreate ? (
-        <CreateServiceDrawer
-          data={data}
-          initialCategory={category !== "all" && category !== "Uncategorized" ? category : null}
-          embedded={embedded}
-          expectedSalonId={expectedSalonId}
-          canManage={data.canManage}
-          onClose={() => setShowCreate(false)}
-          onCreated={handleCreated}
-          onStaffCreated={member=>setCreatedStaff(items=>[...items.filter(item=>item.id!==member.id),{...member,catalogSalonId}])}
-        />
-      ) : null}
+
     </main>
   );
 }
