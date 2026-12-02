@@ -1,0 +1,37 @@
+{
+  "kind": "change",
+  "changeId": "coordinated-all-pending-release-20261201",
+  "status": "needs-integration",
+  "summary": "Actual38production attempt failed safely on provider-owned storage.buckets_vectors; exact catalog fingerprint and zero selected ledger rows prove atomic rollback. Amend only session-policy targeting to all app publicRLS and classicStorageobjects/buckets, preserve providerinternals/permissions, validate actual nonsuperuser behavior, then freeze successor before a new reviewed attempt.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "supabase/migrations/20261119200000_verified_account_sessions.sql"
+  ],
+  "source": {
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce"
+  },
+  "validation": [
+    {
+      "name": "Actual intendedwriter production38 attempt",
+      "result": "failed",
+      "evidence": "artifacts/all-pending-release-20261201/db/production-apply-result.json"
+    },
+    {
+      "name": "Atomic rollback: zero selected ledger and complete capturedcatalog unchanged",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/db/production-attempt1-rollback-verification.json"
+    },
+    {
+      "name": "Narrow compatible Storagepolicy amendment and successor source",
+      "result": "pending"
+    }
+  ],
+  "id": "fafc587f-47bc-4cd2-a08f-d8d6979f72b8",
+  "recordedAt": "2026-12-02T18:19:58.928Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

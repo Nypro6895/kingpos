@@ -82,15 +82,23 @@ end; $$;
 revoke all on function public.check_account_login_session() from public,anon;
 grant execute on function public.check_account_login_session() to authenticated;
 
--- Storage and other providers can evaluate RLS without PostgREST. A restrictive
--- policy composes with (and cannot widen) each existing permissive policy.
+-- App object/bucket Storage reads can evaluate RLS without PostgREST. A
+-- restrictive policy composes with each existing permissive app policy.
+-- Provider vector/analytics/multipart/lifecycle metadata is not an app table.
 -- The SELECT initplan computes the stable decision once per SQL statement.
 do $$
 declare target record;
 begin
+  if not exists(select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace
+      where n.nspname='storage' and c.relname='objects' and c.relkind in ('r','p') and c.relrowsecurity)
+    or not exists(select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace
+      where n.nspname='storage' and c.relname='buckets' and c.relkind in ('r','p') and c.relrowsecurity) then
+    raise exception 'App Storage objects and buckets RLS surfaces are required.';
+  end if;
   for target in select n.nspname,c.relname from pg_class c
     join pg_namespace n on n.oid=c.relnamespace
-    where n.nspname in ('public','storage') and c.relkind in ('r','p') and c.relrowsecurity
+    where (n.nspname='public' or (n.nspname='storage' and c.relname in ('objects','buckets')))
+      and c.relkind in ('r','p') and c.relrowsecurity
   loop
     execute format('drop policy if exists reylumi_active_account_session on %I.%I',target.nspname,target.relname);
     execute format('create policy reylumi_active_account_session on %I.%I as restrictive for all to authenticated

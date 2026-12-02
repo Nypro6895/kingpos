@@ -13,6 +13,9 @@ async function setup({ambiguous=false,hook=false}={}){
  const db=new PGlite();
  await db.exec(`create role anon;create role authenticated;create role service_role;create role authenticator;
  create schema auth;
+ create schema storage;
+ create table storage.objects(id uuid primary key);alter table storage.objects enable row level security;
+ create table storage.buckets(id text primary key);alter table storage.buckets enable row level security;
  create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;
  create function auth.uid() returns uuid language sql stable as $$select nullif(auth.jwt()->>'sub','')::uuid$$;
  create function auth.role() returns text language sql stable as $$select auth.jwt()->>'role'$$;
