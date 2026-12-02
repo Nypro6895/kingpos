@@ -1,0 +1,74 @@
+{
+  "kind": "change",
+  "changeId": "session-logout-recovery-20261202",
+  "status": "ready",
+  "summary": "Handle confirmed PT401 session denials without503 loops; restore native sign-in recovery and ownership-scoped logout with same-session provider revocation",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/api/auth/logout/route.ts",
+    "app/api/app-local/command/route.ts",
+    "app/api/app-local/context/route.ts",
+    "lib/app-local-shell-server.ts",
+    "lib/supabase/auth-rejection.ts",
+    "lib/supabase/server.ts",
+    "lib/users/current-user.ts",
+    "tests/app-local-expired-session-recovery.test.mjs",
+    "tests/auth-read-availability.test.mjs",
+    "tests/logout-session-recovery.test.mjs",
+    "tests/security-request-origin.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\session-logout-recovery-20261202-frozen\\artifacts\\session-logout-recovery\\frozen-patch",
+    "commit": "a558a77f009a24f33b83d1ba1f1f12660953fbd3"
+  },
+  "validation": [
+    {
+      "name": "119 focused auth/logout/MFA/origin/Portable/device regression tests",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/session-logout-recovery-20261202/artifacts/session-logout-recovery/tests-final.log"
+    },
+    {
+      "name": "final production build including TypeScript and offline asset manifest",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/session-logout-recovery-20261202/artifacts/session-logout-recovery/build-final.log"
+    },
+    {
+      "name": "scoped ESLint and git diff checks",
+      "result": "passed"
+    },
+    {
+      "name": "independent security review: denial precedence, same-origin logout and notification session binding",
+      "result": "passed"
+    },
+    {
+      "name": "seven changed server files match frozen live deployment baseline before patch",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/session-logout-recovery-20261202/artifacts/session-logout-recovery/baseline-and-patch.json"
+    },
+    {
+      "name": "web-compatible with installed native401 reset; no bundled JS or Swift changes",
+      "result": "passed"
+    }
+  ],
+  "dependencies": [],
+  "id": "8201710b-15c3-4ed1-b59b-f236f8a87e1f",
+  "recordedAt": "2026-12-02T21:55:40.612Z",
+  "worktree": "C:\\Reylumi-worktrees\\session-logout-recovery-20261202",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/(app)/api/auth/logout/route.ts": "42cde7b753ec7487cf374f2a522f70664dae51d4adc1299ae992eac5d97c88a2",
+    "app/api/app-local/command/route.ts": "4d420b86c6e628b71e0e577af3c3debd37cd739834305d25fa60d3a137d82413",
+    "app/api/app-local/context/route.ts": "c9f799d20e525c2b210bd4520dd5ed2f917e3cd98cbf76e7616f9ce1f484dddb",
+    "lib/app-local-shell-server.ts": "6bc43499b7e3e2a4e64a18a81d8242a3fdeff28f718f9f8a446e24a483c99d8b",
+    "lib/supabase/auth-rejection.ts": "4dac3717423cfd3b2b17fd8aedf436a36116d98e0c814f732d2fae19ac32a650",
+    "lib/supabase/server.ts": "8f9ae6fbdafe4ecbacdb94cf7919ce3a00d0d0baf3c028c2c60d15fa4fb1efc4",
+    "lib/users/current-user.ts": "47c076bdfa0eaf4625e90fe9f148fd29650b9a47e65d8bf6bc6f1004045bddbc",
+    "tests/app-local-expired-session-recovery.test.mjs": "f22896e30144be76b12a05603f09d9bec112126846000015cb53089dbfb47641",
+    "tests/auth-read-availability.test.mjs": "7aca165046d6d599f6387d060a898c05aef9a6830ac8b64ac2ccd6479c72105e",
+    "tests/logout-session-recovery.test.mjs": "807ac56b42d0443d282db15f70075860234f1d78c73ee860cb7989d780a21c5d",
+    "tests/security-request-origin.test.mjs": "12561ef6d8435063054aeefb0504a3132ffcf0431b21afb7c4f9e86bef45b3ca"
+  }
+}
