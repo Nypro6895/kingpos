@@ -1,0 +1,31 @@
+{
+  "kind": "release",
+  "summary": "Standard Intel orchestrator9ec executed unchanged source696 full287/native archive/sign/upload gates; exact new build verified VALID and available to existing internal TestFlight groups.",
+  "changes": [
+    "3dc18a98-d225-49af-902f-067b24f261c4"
+  ],
+  "targets": {
+    "ios": {
+      "status": "testflight-available",
+      "verified": true,
+      "version": "1.0.1",
+      "build": "112",
+      "commit": "696e467261b5d62c6d7bc885351cf1c7f64b40d3",
+      "evidence": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\amended-696e467261b5\\NATIVE-TESTFLIGHT-PUBLISHED.json"
+    }
+  },
+  "orchestration": {
+    "commit": "9ec38a62f9cd38c3e0477c983e343ad81521c6de",
+    "workflowSha256": "514fc785cc775ae4cd357e4bb1b536eff3a116f105d6ea16052d474e6902b683",
+    "githubRun": 46954126053,
+    "githubJob": 143723481056,
+    "runner": "macos-15-intel",
+    "actualCheckedOutAppCommit": "696e467261b5d62c6d7bc885351cf1c7f64b40d3"
+  },
+  "evidenceFile": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\amended-696e467261b5\\NATIVE-TESTFLIGHT-PUBLISHED.json",
+  "nativeOwnerVerified": true,
+  "providerAndPhysicalAcceptanceSeparate": true,
+  "id": "3b732558-1f1e-4f3b-b296-133576ede81c",
+  "recordedAt": "2026-12-02T20:46:12.571Z",
+  "worktree": "C:\\Reylumi-worktrees\\ios-standard-intel-release-20261202"
+}

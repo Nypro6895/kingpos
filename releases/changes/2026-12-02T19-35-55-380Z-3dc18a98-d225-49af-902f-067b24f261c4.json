@@ -1,0 +1,40 @@
+{
+  "kind": "change",
+  "changeId": "ios-standard-intel-release-orchestrator-20261202",
+  "status": "ready",
+  "summary": "Source-ready one-time standard Intel orchestration checks out exact696 release app source, retaining full287/archive/sign/upload gates and the existing credential boundary. Execution/publication not yet claimed.",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    ".github/workflows/reylumi-ios-testflight.yml"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\ios-standard-intel-release-20261202\\artifacts\\ios-standard-intel-orchestration\\frozen-source",
+    "commit": "9ec38a62f9cd38c3e0477c983e343ad81521c6de"
+  },
+  "validation": [
+    {
+      "name": "Six bounded source/runner/manual branch/input/pinned checkout/original step and secret-boundary validation checks",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\ios-standard-intel-release-20261202\\artifacts\\ios-standard-intel-orchestration\\static-validation.json"
+    }
+  ],
+  "boundaries": {
+    "temporaryOperationalBranchOnly": true,
+    "appSourceCommit": "696e467261b5d62c6d7bc885351cf1c7f64b40d3",
+    "sourceOrchestrationCommit": "9ec38a62f9cd38c3e0477c983e343ad81521c6de",
+    "noNewBillingConfiguration": true,
+    "noCredentialTransport": true,
+    "noAppCodeChanged": true,
+    "noPublicationYet": true
+  },
+  "id": "3dc18a98-d225-49af-902f-067b24f261c4",
+  "recordedAt": "2026-12-02T19:35:55.380Z",
+  "worktree": "C:\\Reylumi-worktrees\\ios-standard-intel-release-20261202",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    ".github/workflows/reylumi-ios-testflight.yml": "514fc785cc775ae4cd357e4bb1b536eff3a116f105d6ea16052d474e6902b683"
+  }
+}
