@@ -1,0 +1,32 @@
+{
+  "kind": "change",
+  "changeId": "all-pending-apple-preflight-20261201",
+  "status": "ready",
+  "summary": "Isolated Apple GET-only preflight tooling validated; operational audit only, exclude from native product overlays. No app binary, identity, capabilities, profile or tester mutation.",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    ".github/workflows/reylumi-testflight-status.yml",
+    "ios/scripts/apple-native-preflight.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-apple-preflight-20261201\\artifacts\\apple-native-preflight-frozen",
+    "commit": "ce87b87f8e355f9459799eeaf5cb75cd3403d880"
+  },
+  "validation": [
+    {
+      "name": "Node syntax and failclosed reader origin/path/missing-credential/projection fixtures",
+      "result": "passed"
+    }
+  ],
+  "id": "aa7462c4-d190-4ec3-b0e6-25ba51e89600",
+  "recordedAt": "2026-12-02T05:49:29.178Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-apple-preflight-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    ".github/workflows/reylumi-testflight-status.yml": "df2f8739fdec3d01c0b5fdeb118d11927397b10d9dd51df3b7d1296d7e203dba",
+    "ios/scripts/apple-native-preflight.mjs": "938bf10044402229e2f3405c9819b6a631c797849ea2b7b4044b34c810f8c972"
+  }
+}

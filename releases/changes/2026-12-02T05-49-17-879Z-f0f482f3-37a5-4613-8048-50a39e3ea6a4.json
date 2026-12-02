@@ -1,0 +1,21 @@
+{
+  "kind": "change",
+  "changeId": "all-pending-apple-preflight-20261201",
+  "status": "working",
+  "summary": "Prepare isolated Apple GET-only capability/profile preflight tooling; no app source, signing identity, Apple capability or distribution mutation",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    ".github/workflows/reylumi-testflight-status.yml",
+    "ios/scripts/apple-native-preflight.mjs"
+  ],
+  "source": {
+    "commit": "ce87b87f8e355f9459799eeaf5cb75cd3403d880"
+  },
+  "id": "f0f482f3-37a5-4613-8048-50a39e3ea6a4",
+  "recordedAt": "2026-12-02T05:49:17.879Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-apple-preflight-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}
