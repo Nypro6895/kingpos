@@ -1,0 +1,109 @@
+{
+  "kind": "change",
+  "changeId": "ads-reporting-transparency-implementation-20261118",
+  "files": [
+    "app/(app)/admin/reports/report-case-view.tsx",
+    "app/(app)/admin/reports/report-evidence.tsx",
+    "app/(app)/layout.tsx",
+    "app/api/advertising/reports/route.ts",
+    "app/api/campaigns/delivery/route.ts",
+    "app/api/explore/advertising/route.ts",
+    "components/ad-disclosure-controls.tsx",
+    "components/explore-advertising.tsx",
+    "components/owner-sponsored-post.tsx",
+    "lib/ad-disclosure-ticket.ts",
+    "lib/ad-reporting.ts",
+    "lib/campaign-delivery-area.ts",
+    "lib/platform-admin/report-context.ts",
+    "supabase/migrations/20261119021000_owner_ad_disclosure_trace.sql",
+    "supabase/migrations/20261119022000_platform_ad_disclosure_trace.sql",
+    "tests/ad-disclosure-controls.test.mjs",
+    "tests/ad-disclosure-ticket.test.mjs",
+    "tests/ad-native-controller-transport.test.mjs",
+    "tests/ad-reporting.test.mjs",
+    "tests/owner-ad-disclosure-trace.test.mjs",
+    "tests/owner-campaign-post-layout.browser.test.mjs",
+    "tests/platform-ad-disclosure-trace.test.mjs",
+    "types/ad-disclosure.ts"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "ios-store-completion-20261118"
+  ],
+  "originalEvents": [
+    "28fed156-71bf-4791-9e92-ba4ff298519e"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "28fed156-71bf-4791-9e92-ba4ff298519e",
+      "scopeBoundaries": {
+        "productionProviderAcceptance": false,
+        "productionMigrationApplied": false,
+        "physicalDeviceAcceptance": false,
+        "testFlightOrStorePublication": false,
+        "externalGatesRemainPending": true
+      },
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": "Local authored implementation/source integration revision. Existing frozen historical authorities and overlap resolutions remain bound. Historical pending/failed provider, physical-device and publication checks are not converted into passes; those wider acceptance gates remain separately tracked."
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "needs-integration",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Await actual final95 native QA/CI acceptance: ads-reporting-transparency-implementation-20261118",
+  "supersedesEvents": [],
+  "proposedReadySupersedesEvents": [
+    "28fed156-71bf-4791-9e92-ba4ff298519e"
+  ],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json"
+    },
+    {
+      "name": "Actual final95 authenticated role/lifecycle QA and CI acceptance",
+      "result": "pending"
+    }
+  ],
+  "normalizationKey": "ads-reporting-transparency-implementation-20261118:ios-pending",
+  "normalizationInputSha256": "d90607076352bfe71874523958140b99a158b49bfc3c63e94f48c7fe7eaefb06",
+  "id": "959ab893-83e0-4e41-978f-5a469771f527",
+  "recordedAt": "2026-12-02T09:52:52.765Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201"
+}

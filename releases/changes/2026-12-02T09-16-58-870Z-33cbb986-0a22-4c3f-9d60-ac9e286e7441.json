@@ -1,0 +1,123 @@
+{
+  "kind": "change",
+  "changeId": "portable-id-owner-contract-20261201",
+  "files": [
+    "app/(app)/pos/portable/layout.tsx",
+    "app/api/app-local/command/route.ts",
+    "app/pos/customer-display/paired-customer-display.tsx",
+    "app/pos/portable-pairs-actions.ts",
+    "app/pos/portable/actions.ts",
+    "app/pos/portable/paired-workstation-bridge.tsx",
+    "app/pos/portable/portable-entry.tsx",
+    "app/pos/portable/portable-floating-nav.tsx",
+    "app/pos/portable/portable-workspace-tabs.tsx",
+    "app/pos/portable/portable-workspace-window.tsx",
+    "app/pos/portable/use-portable-draft.ts",
+    "app/pos/portable/workstation-devices.tsx",
+    "app/pos/pos-desk-client.tsx",
+    "app/pos/settings/portable-pair-settings.tsx",
+    "app/pos/single-workspace-window.tsx",
+    "components/app-local-portable-workspace.tsx",
+    "docs/portable-pair-flow-20261201.md",
+    "lib/app-local-portable-http-metadata.ts",
+    "lib/portable-recovery-key.ts",
+    "lib/portable-workstation-client.ts",
+    "lib/portable-workstation-server.ts",
+    "supabase/migrations/20261201230000_portable_id_sessions.sql",
+    "tests/helpers/portable-pair-flow-fixture.mjs",
+    "tests/helpers/portable-workstation-browser.mjs",
+    "tests/portable-browser-management-sql.test.mjs",
+    "tests/portable-customer-session-fence.test.mjs",
+    "tests/portable-id-native-transport.test.mjs",
+    "tests/portable-id-server-session.test.mjs",
+    "tests/portable-id-session-journey.browser.test.mjs",
+    "tests/portable-id-session-sql.test.mjs",
+    "tests/portable-modern-registration-gate.test.mjs",
+    "tests/portable-native-generation-recovery.browser.test.mjs",
+    "tests/portable-owner-session-controls.browser.test.mjs",
+    "tests/portable-pair-flow-sql.test.mjs",
+    "tests/portable-pair-owner-action.test.mjs",
+    "tests/portable-pair-security-sql.test.mjs",
+    "tests/portable-pair-settings.browser.test.mjs",
+    "tests/portable-pair-signin-transition.test.mjs",
+    "tests/portable-paired-completion-expiry.test.mjs",
+    "tests/portable-recovery-generation-key.test.mjs",
+    "tests/portable-staff-session-fence.test.mjs",
+    "tests/portable-workstation-native-navigation.test.mjs",
+    "types/portable-pairs.ts",
+    "types/portable-workstation.ts"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "portable-browser-bulk-revoke-20261201",
+    "portable-pair-transition-recovery-20261201"
+  ],
+  "originalEvents": [
+    "faed5790-2482-4baa-aa6c-ee43f5c88953"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/selected-recent-scopes.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "faed5790-2482-4baa-aa6c-ee43f5c88953",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": null
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "needs-integration",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Await actual final95 native QA/CI acceptance: portable-id-owner-contract-20261201",
+  "supersedesEvents": [],
+  "proposedReadySupersedesEvents": [],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/selected-recent-scopes.json"
+    },
+    {
+      "name": "Actual final95 authenticated role/lifecycle QA and CI acceptance",
+      "result": "pending"
+    }
+  ],
+  "normalizationKey": "portable-id-owner-contract-20261201:ios-pending",
+  "normalizationInputSha256": "8e848e213e264ca1f364bfd88b986a363b77f866396bb67bcb64ff617c219c4c",
+  "id": "33cbb986-0a22-4c3f-9d60-ac9e286e7441",
+  "recordedAt": "2026-12-02T09:16:58.870Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201"
+}

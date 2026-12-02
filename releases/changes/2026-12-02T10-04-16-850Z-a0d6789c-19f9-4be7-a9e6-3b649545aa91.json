@@ -1,0 +1,92 @@
+{
+  "kind": "change",
+  "changeId": "session-denial-account-erasure-20261119",
+  "files": [
+    "supabase/migrations/20261119203000_session_denial_account_erasure.sql",
+    "tests/session-denial-account-erasure.full-schema.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "security-hardening-20261119"
+  ],
+  "originalEvents": [
+    "ec9c9fcc-e873-48be-ae0d-7922c0638f46"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "ec9c9fcc-e873-48be-ae0d-7922c0638f46",
+      "scopeBoundaries": {
+        "localImplementationOnly": true,
+        "productionCandidateEnvironmentBuild": false,
+        "productionDdlOrProviderConfigurationAcceptance": false,
+        "physicalDeviceAcceptance": false,
+        "signedArchiveUpload": false,
+        "testFlightOrStorePublication": false,
+        "productionProviderAcceptance": false,
+        "productionMigrationApplied": false,
+        "externalGatesRemainPending": true
+      },
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": null
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "needs-integration",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Await actual final95 native QA/CI acceptance: session-denial-account-erasure-20261119",
+  "supersedesEvents": [],
+  "proposedReadySupersedesEvents": [
+    "ec9c9fcc-e873-48be-ae0d-7922c0638f46"
+  ],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json"
+    },
+    {
+      "name": "Actual final95 authenticated role/lifecycle QA and CI acceptance",
+      "result": "pending"
+    }
+  ],
+  "normalizationKey": "session-denial-account-erasure-20261119:ios-pending",
+  "normalizationInputSha256": "4d88cf67193030241304bee28dd8ca56cc764e49224d92f320d0ac2d253bea71",
+  "id": "a0d6789c-19f9-4be7-a9e6-3b649545aa91",
+  "recordedAt": "2026-12-02T10:04:16.850Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201"
+}

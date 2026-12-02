@@ -1,0 +1,99 @@
+{
+  "kind": "change",
+  "changeId": "public-photo-processing-consent-ui-20261118",
+  "files": [
+    "app/beauty/beauty-profile-client.tsx",
+    "app/salon-profile/salon-profile-view.tsx",
+    "components/public-photo-processing-permission.tsx",
+    "tests/beauty-library-entry.test.mjs",
+    "tests/beauty-pending-publication.test.mjs",
+    "tests/beauty-timeline-publish-race.test.mjs",
+    "tests/public-photo-processing-permission-ui.test.mjs",
+    "tests/salon-public-image-submission.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "public-photo-processing-consent-20261118"
+  ],
+  "originalEvents": [
+    "83f55c3e-cf06-4aa1-a2ec-82ec6802d26c"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "83f55c3e-cf06-4aa1-a2ec-82ec6802d26c",
+      "scopeBoundaries": {
+        "productionProviderAcceptance": false,
+        "productionMigrationApplied": false,
+        "physicalDeviceAcceptance": false,
+        "testFlightOrStorePublication": false,
+        "externalGatesRemainPending": true
+      },
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": "Local authored implementation/source integration revision. Existing frozen historical authorities and overlap resolutions remain bound. Historical pending/failed provider, physical-device and publication checks are not converted into passes; those wider acceptance gates remain separately tracked."
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Normalize audited intent into exact95eb845 source: Local implementation/source integration only: Local authored implementation and reviewed final-source integration only",
+  "supersedesEvents": [
+    "83f55c3e-cf06-4aa1-a2ec-82ec6802d26c"
+  ],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json"
+    }
+  ],
+  "normalizationKey": "public-photo-processing-consent-ui-20261118:web",
+  "normalizationInputSha256": "059d84fd214595485c21af41aba3e7ccce18b63a01ccd0bb384eda9a50f210f8",
+  "id": "b1b401f4-d2c1-4ee3-8fc2-579f833640c7",
+  "recordedAt": "2026-12-02T09:45:47.088Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/beauty/beauty-profile-client.tsx": "6df6d6d9f0e1d9c305f37dae7bb616024698d92c353947f94d9b6b867793f836",
+    "app/salon-profile/salon-profile-view.tsx": "d2d118e7f84899014bd4f829457cc4f87848bffe7ff5296f22d36507bb1d51df",
+    "components/public-photo-processing-permission.tsx": "36244a54609be8695fe79a32a6f24a938617e96c0e02d3f57c84894ba4dd83af",
+    "tests/beauty-library-entry.test.mjs": "4e6cabbd072714d14750f13a2ed3b5de0b12867e1bcebe2d976cd6c597c8aecb",
+    "tests/beauty-pending-publication.test.mjs": "ee11633edb48b038a5c1a277b35cf57f230e1e0347fe3c782453526bf4412da4",
+    "tests/beauty-timeline-publish-race.test.mjs": "728db5628a9bebd3df3c7b1aa7450c606ce7978d1ca753b1e29ca37866e526ec",
+    "tests/public-photo-processing-permission-ui.test.mjs": "34ef4d48f3844fd964945be5e3947502527ae62d7138dec171d7e522776f1c00",
+    "tests/salon-public-image-submission.test.mjs": "36a1fa767852fd4dd28f20e2b87e598b2218a2ca476fc70ee8ecc69c8c66b7d8"
+  }
+}

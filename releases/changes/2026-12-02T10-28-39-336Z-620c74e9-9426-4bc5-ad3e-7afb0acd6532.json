@@ -1,0 +1,214 @@
+{
+  "kind": "change",
+  "changeId": "owner-tax-readonly-mirror-20261114",
+  "files": [
+    "app/(app)/payroll/page.tsx",
+    "app/(app)/payroll/tax-company/page.tsx",
+    "app/(tax)/tax/qa/owner-report/route.ts",
+    "app/payroll/tax-company-live-report.tsx",
+    "app/tax/owner-tax-report.module.css",
+    "app/tax/owner-tax-report.tsx",
+    "lib/app-local-owner-payroll-view.tsx",
+    "lib/app-local-payroll-tax-metadata.ts",
+    "lib/app-local-payroll-tax-registry.tsx",
+    "lib/app-local-payroll-tax-server.ts",
+    "lib/owner-tax-report-model.ts",
+    "lib/owner-tax-report.ts",
+    "lib/vietnamese-context-copy.json",
+    "tests/app-local-owner-tax-report.test.mjs",
+    "tests/owner-tax-report-model.test.mjs",
+    "tests/owner-tax-report-page.test.mjs",
+    "tests/owner-tax-report-source.test.mjs",
+    "tests/tax-personal-workspace.integration.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [],
+  "originalEvents": [
+    "f294a94e-11d9-4d14-8ff7-c28cb1ce7c41"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/notification-product-integration.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "f294a94e-11d9-4d14-8ff7-c28cb1ce7c41",
+      "scopeBoundaries": {
+        "productionProviderAcceptance": false,
+        "productionMigrationApplied": false,
+        "physicalDeviceAcceptance": false,
+        "testFlightOrStorePublication": false,
+        "externalGatesRemainPending": true
+      },
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": "Local authored implementation/source integration revision. Existing frozen historical authorities and overlap resolutions remain bound. Historical pending/failed provider, physical-device and publication checks are not converted into passes; those wider acceptance gates remain separately tracked."
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-v2-native-accepted-20261202",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "passed-owned-installed-native-QA-and-CI-for-source-readiness",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved",
+    "archiveSigned": false,
+    "uploaded": false,
+    "actualProductionProviderAcceptance": false,
+    "hostedDatabaseApplication": "coordinator-approval-and-exact-writer-preflight-held",
+    "physicalAPNsSoundVibrationFocusPreview": "unverified"
+  },
+  "notes": [
+    "Source readiness uses exact95 canonical code plus actual installed native QA/CI evidence. Earlier checkpoint CI-pending fields remain historical; later ci-final-verification establishes successful287/287 and archive.",
+    "Only actual READY same-change priorIOS IDs may be superseded; pending predecessor IDs are provenance, not legal supersedes.",
+    "Signed upload, TestFlight availability, App Store publication, provider/DB acceptance, physical APNs delivery, sound/vibration/Focus/preview and Android are not inferred.",
+    "V2 preparation only until root review and explicit launch cue; V1 stopped safely at97, not160complete.",
+    "Prefix WEBready IDs retained. Prefix iOSready replaces pending provenance without illegal needs supersedes; future common source uses a single combined READY record.",
+    "Only source readiness is certified. Hosted DB/provider, signed upload, TestFlight/AppStore availability and physical APNs/sound/vibration/Focus/preview remain separate held acceptance."
+  ],
+  "status": "ready",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Normalize audited iOS source into final95eb845 after actual installed role/lifecycle QA and exact CI archive validation: owner-tax-readonly-mirror-20261114",
+  "supersedesEvents": [
+    "f294a94e-11d9-4d14-8ff7-c28cb1ce7c41"
+  ],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/notification-product-integration.json"
+    },
+    {
+      "name": "Actual installed final95 native package:9 authenticated role/lifecycle stages and2 OwnerTools draft/cancel journeys pass with no financial/provider mutations",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json"
+    },
+    {
+      "name": "Exact final95 CI:287 tests/16hosts plus unsigned archive pass;380 installed QA resource files equal officialCI bytes",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    },
+    {
+      "name": "Canonical source and declared Git-attribute representations match officialCI input",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    }
+  ],
+  "normalizationKey": "owner-tax-readonly-mirror-20261114:prefix-ios-ready",
+  "sourcePendingInput": {
+    "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\owner-tax-readonly-mirror-20261114.ios-needs-integration.json",
+    "recordedNeedsPredecessorId": "6a7289c2-40b4-48d5-beaf-eb82198f837d",
+    "boundAfterConfirmedV1Prefix": 97,
+    "prerequisite": "Exact V1 pending predecessor is already recorded and bound; no all160 completion requirement.",
+    "sha256": "88be253de504197227b034c71baec1aae982d208bbe30a898aa61c1228507a67"
+  },
+  "nativeEvidence": {
+    "qa": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json",
+      "sha256": "fa0614cb1cd5fa98782dc690f4013887d8e426aee0b469226098ff4264178e18",
+      "elapsedSeconds": 97.393,
+      "roleStages": [
+        "personal-start",
+        "personal-switcher",
+        "owner-body",
+        "owner-tools-return",
+        "staff-body",
+        "staff-resumed",
+        "owner-return",
+        "personal-return",
+        "cold-start"
+      ],
+      "ownerTools": [
+        {
+          "stage": "services-editor-protected-draft-cancel-discard-return",
+          "saved": false,
+          "financialMutation": false
+        },
+        {
+          "stage": "customer-create-keyboard-cancel-no-save",
+          "saved": false,
+          "financialMutation": false
+        }
+      ]
+    },
+    "ci": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json",
+      "sha256": "6c35ea5bbee20eb918d16696a31c5f13cd13218815bd3604fc86d59e57928c34",
+      "runId": 46849235413,
+      "runURL": "https://github.com/Nypro6895/kingpos/actions/runs/46849235413",
+      "tests": 287,
+      "hosts": 16
+    },
+    "package": {
+      "buildId": "0cb45fa4835ba13ae4c053840418a2ca41df2916b0c7d9bd6bec8831164e85b9",
+      "manifestSha256": "5c451b03df432e3cea7bcc0364c0c1104c9dd584f3263db8484440d8e0b73984",
+      "filesExact": 380,
+      "archiveUnsigned": true
+    },
+    "relevantFeatureEvidence": [
+      "artifacts/all-pending-release-20261201/notification-product-integration.json",
+      "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+    ]
+  },
+  "predecessorWebReadyId": "f9fc5618-5001-4e08-af71-567833aea4ab",
+  "replacesNeedsIntegrationEventId": "6a7289c2-40b4-48d5-beaf-eb82198f837d",
+  "planUpdate": {
+    "v1Planned": 160,
+    "v1Actual": 97,
+    "v1Complete": false,
+    "retainedV1WebIds": true,
+    "rootAuthorizedAfterNativeGreen": true,
+    "cacheAdopted": false,
+    "mode": "prefix-ios-ready",
+    "priorWebInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\owner-tax-readonly-mirror-20261114.web-ready.json",
+      "sha256": "b2324f2ef5b156a2751bbdd64cb425ff4a893ca1460381a6d16cf8fd0595a48d"
+    },
+    "priorIOSPreparedInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\ios-source-ready-prepared\\owner-tax-readonly-mirror-20261114.ios-source-ready.json",
+      "sha256": "e13b341de44fafb20853ed37a19b02502236c69d425cb8ce7622588d0b2ee2cb"
+    }
+  },
+  "normalizationInputSha256": "7dfd4b2f5c94e2657095689167b4dc45496d1333391a81f91058a667c8a09f24",
+  "id": "620c74e9-9426-4bc5-ad3e-7afb0acd6532",
+  "recordedAt": "2026-12-02T10:28:39.336Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/(app)/payroll/page.tsx": "4e3324cadec820a7579cdaab304aba4a7c93b78f5652de9c1e7981c12ed88a06",
+    "app/(app)/payroll/tax-company/page.tsx": "6304d68a6d4d9b1bb132ab7743c9d90dd1e471066dcd62bedfea0daed1b4ccdf",
+    "app/(tax)/tax/qa/owner-report/route.ts": "0b52e53791a8cfa35328aa6586a37634cf78dc7125c578a3923da58a5576010f",
+    "app/payroll/tax-company-live-report.tsx": "f87aa98c1471fe809f8d14a97bc55e5e7f3d6db0b77c499df6e189eb514adffe",
+    "app/tax/owner-tax-report.module.css": "8f932d6de8774082a92bf317725862270582ef9a4cfb5ac9c1aac1f31cfe5b5b",
+    "app/tax/owner-tax-report.tsx": "df1c0fa4a4cf82a3ccb989afcd3cf0d6c0a4fac2e9929d509d224039168178d4",
+    "lib/app-local-owner-payroll-view.tsx": "e0586d50babb4802491686078d6c7f8c5eb42fab85a0f199ff0ee80e486d200d",
+    "lib/app-local-payroll-tax-metadata.ts": "f032357430cd6a77bb246aa1f92c1c2f3da87596f84c1825bde7b93c1ddefc01",
+    "lib/app-local-payroll-tax-registry.tsx": "b3de253816e7c092a12740a35b6a69a69dc8036e8660a28b023e8da75c956c13",
+    "lib/app-local-payroll-tax-server.ts": "aa21b93203d1a5560b4428c6e55f7f498f4bdfce9d3b997f4f674b144cb9127e",
+    "lib/owner-tax-report-model.ts": "8aa6718d6fa3777f90b075ac3f3a5b82220a7683310b2ceed7b974851449624e",
+    "lib/owner-tax-report.ts": "1e04500dd7049a0dff006e3e7e1c9d23649214d0805147c02d13cb1ab16cf3c9",
+    "lib/vietnamese-context-copy.json": "460b9fa18972c9a773e03d11cd9db0ebcc2e650f83932164ec1875d5adcfbb40",
+    "tests/app-local-owner-tax-report.test.mjs": "3614ecf04253132c61c942e525338d024e8f460acd6c34c5447fd08fd1afc3f6",
+    "tests/owner-tax-report-model.test.mjs": "9941d19f58f7d8ae0e8e84077b0de0c526757e9daad9f7fa7650cd77a43d21e1",
+    "tests/owner-tax-report-page.test.mjs": "456693fb4478f20a262aaa2dc7f4144110b58db7847d19b31af015988531f06f",
+    "tests/owner-tax-report-source.test.mjs": "2c44312d09f76583f2c3b79ded137b218a74bda5f738e3d50c4199f05e7c7485",
+    "tests/tax-personal-workspace.integration.test.mjs": "170b049827fe5c8265460bd58a638029c86c5308214dfb4e69a5125253d09059"
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "kind": "change",
+  "changeId": "rights-evidence-operator-ui-20261118",
+  "files": [
+    "app/(app)/admin/post-safety/case-card.tsx",
+    "app/(app)/admin/post-safety/rights-evidence-actions.ts",
+    "app/(app)/admin/post-safety/rights-evidence-panel.module.css",
+    "app/(app)/admin/post-safety/rights-evidence-panel.tsx",
+    "lib/platform-admin/post-safety.ts",
+    "lib/platform-admin/rights-evidence.ts",
+    "lib/rights-evidence-intent.ts",
+    "tests/rights-evidence-operator-actions.test.mjs",
+    "tests/rights-evidence-operator-ui.browser.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "rights-evidence-runtime-20261118",
+    "rights-image-evidence-backend-20261118",
+    "rights-case-evidence-query-20261118"
+  ],
+  "originalEvents": [
+    "38d946e8-8e02-4899-adb4-022d5e5e48d1"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "38d946e8-8e02-4899-adb4-022d5e5e48d1",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": null
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Normalize audited intent into exact95eb845 source: Owner-approved collapsed rights evidence UI: explicit ordinary triage, independent capture/removal decisions, durable30min actor/case-scoped exact unknown retry, protected private view and known-minor preview/signing guard.",
+  "supersedesEvents": [
+    "38d946e8-8e02-4899-adb4-022d5e5e48d1"
+  ],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json"
+    }
+  ],
+  "normalizationKey": "rights-evidence-operator-ui-20261118:web",
+  "normalizationInputSha256": "ae02a97a555a093b706d3b95b01d103e4f370d258c3950f1b202ed2cb624b748",
+  "id": "bdb84ea9-2654-44cd-b112-784575d2abf5",
+  "recordedAt": "2026-12-02T09:32:02.258Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/(app)/admin/post-safety/case-card.tsx": "217d11369f63b8e13d92a073b368f5e9aab73e5e1c4ac75da4608f7f0ebcd1c0",
+    "app/(app)/admin/post-safety/rights-evidence-actions.ts": "deb87c545e240fedf50dfa3d021156af05513b21b21cefe7550df22cfbe5d6fd",
+    "app/(app)/admin/post-safety/rights-evidence-panel.module.css": "64cd7b8fae271e32abb5ff2306a1d96dab7abef4ca26cc9d7ab119ba841df12b",
+    "app/(app)/admin/post-safety/rights-evidence-panel.tsx": "42d2a9b9b2697e1c78bb9f3d02603917f009269b6e96171bc34cb563cd3d4a8f",
+    "lib/platform-admin/post-safety.ts": "951377aad6c8ab3b6f7fdb97b935a4d52cc829c372905954a954dd610d75b37c",
+    "lib/platform-admin/rights-evidence.ts": "22f4f949c60e623d6036a2c41e8296f50d0fe8eb87e948e7b3aeb49ef01a1aa8",
+    "lib/rights-evidence-intent.ts": "da3196c8cdcf2ef83c536aad9fe25e7786e9a4008bb05e8e36c005ef83b280ba",
+    "tests/rights-evidence-operator-actions.test.mjs": "9c05684622d19e82951547a3bdc8ee6c5442a321cd9c01798bf0ff7adf80ccd5",
+    "tests/rights-evidence-operator-ui.browser.test.mjs": "9bac1ae4d0a13964c3c8e9681e525d5714e0f3df185271e8260cda8d2f3316a2"
+  }
+}

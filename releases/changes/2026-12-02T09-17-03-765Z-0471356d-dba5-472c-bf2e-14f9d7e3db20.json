@@ -1,0 +1,99 @@
+{
+  "kind": "change",
+  "changeId": "print-check-unavailable-font-deferred-20261124",
+  "files": [
+    ".vercelignore",
+    "app/(app)/payroll/page.tsx",
+    "app/api/check-writer/pdf/route.ts",
+    "app/api/check-writer/route.ts",
+    "app/check-writer/check-writer.tsx",
+    "app/market/card-checkout-panel.tsx",
+    "app/market/card-payment-actions.ts",
+    "app/market/check-writer-panel.tsx",
+    "app/market/market-client.tsx",
+    "app/market/sample-apps.ts",
+    "app/market/trial-actions.ts",
+    "ios/Reylumi/ReylumiViewController.swift",
+    "lib/app-local-owner-payroll-view.tsx",
+    "lib/check-writer-availability.ts",
+    "lib/check-writer-pdf.ts",
+    "lib/check-writer-readiness.ts",
+    "lib/check-writer-server.ts",
+    "lib/market-catalog-view.ts",
+    "lib/vietnamese-check-writer.json",
+    "next.config.ts",
+    "tests/check-writer-sales-hold.test.mjs",
+    "tests/check-writer-unavailable-api.test.mjs",
+    "tests/check-writer-unavailable-ui.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [],
+  "originalEvents": [
+    "0f8fc53d-a70d-4011-952b-17824aeb92ad"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/notification-product-integration.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "0f8fc53d-a70d-4011-952b-17824aeb92ad",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": null
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "needs-integration",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Await actual final95 native QA/CI acceptance: print-check-unavailable-font-deferred-20261124",
+  "supersedesEvents": [],
+  "proposedReadySupersedesEvents": [],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/notification-product-integration.json"
+    },
+    {
+      "name": "Actual final95 authenticated role/lifecycle QA and CI acceptance",
+      "result": "pending"
+    }
+  ],
+  "normalizationKey": "print-check-unavailable-font-deferred-20261124:ios-pending",
+  "normalizationInputSha256": "38d1605f0de0c19a63feb216870f107e5cb80f0ff30e3f1871c1a77db5b42859",
+  "id": "0471356d-dba5-472c-bf2e-14f9d7e3db20",
+  "recordedAt": "2026-12-02T09:17:03.765Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201"
+}

@@ -1,0 +1,109 @@
+{
+  "kind": "change",
+  "changeId": "mfa-access-enforcement-20261119",
+  "files": [
+    "app/(app)/api/auth/callback/route.ts",
+    "app/(app)/api/auth/login/route.ts",
+    "app/(app)/api/auth/mfa/challenge/route.ts",
+    "app/(app)/api/auth/mfa/verify/route.ts",
+    "app/(app)/login/page.tsx",
+    "app/login/login-form.tsx",
+    "app/settings/login-security/actions.ts",
+    "components/session-expiry-prompt.tsx",
+    "lib/auth-return-fragment.ts",
+    "lib/auth-routing.ts",
+    "lib/mfa-resume-client.ts",
+    "lib/supabase/mfa-assurance.ts",
+    "lib/supabase/mfa-challenge.ts",
+    "lib/supabase/mfa-session.ts",
+    "lib/supabase/refresh-session.ts",
+    "lib/supabase/server.ts",
+    "supabase/migrations/20261119221000_mfa_access_enforcement.sql",
+    "tests/login-security-contract.test.mjs",
+    "tests/mfa-access-enforcement.full-schema.test.mjs",
+    "tests/mfa-auth-continuation.test.mjs",
+    "tests/security-request-origin.test.mjs",
+    "tests/security-session-validation.test.mjs",
+    "tests/session-policy-runtime.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "security-hardening-20261119",
+    "session-denial-account-erasure-20261119"
+  ],
+  "originalEvents": [
+    "2ff987f7-7ae8-4e5a-baf3-e1287f7461a4"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "2ff987f7-7ae8-4e5a-baf3-e1287f7461a4",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": [
+        "Local implementation completed; this event is NOT ready and must not be automatically published.",
+        "No retry, alternative provider bridge or credential QA server after possible-cybersecurity-risk safety block.",
+        "TestFlight101 source1373556 predates this MFA fix; its upload does not establish final Store readiness.",
+        "Same-worker duplicate-send coalescing is not globally exactly-once SMS.",
+        "Unavailable auth preserves cookies without a forced auth reset; no blanket durable retention promise for unsaved drafts across navigation or reload.",
+        "No production schema/data/publication, remote source push or tester invitation performed by this local handoff."
+      ]
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "needs-integration",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Await actual final95 native QA/CI acceptance: mfa-access-enforcement-20261119",
+  "supersedesEvents": [],
+  "proposedReadySupersedesEvents": [],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json"
+    },
+    {
+      "name": "Actual final95 authenticated role/lifecycle QA and CI acceptance",
+      "result": "pending"
+    }
+  ],
+  "normalizationKey": "mfa-access-enforcement-20261119:ios-pending",
+  "normalizationInputSha256": "c39ee6b9e42f406f53bd41902c6476de1a7b83ccbfe1e634f6dce102e814715a",
+  "id": "d4f5acf1-31d5-44d8-a003-a05d486336b9",
+  "recordedAt": "2026-12-02T10:04:17.472Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201"
+}

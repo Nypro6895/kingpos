@@ -1,0 +1,127 @@
+{
+  "kind": "change",
+  "changeId": "tax-shared-figures-20261117",
+  "files": [
+    "app/(app)/payroll/tax-company/loading.tsx",
+    "app/(tax)/tax/[salonId]/loading.tsx",
+    "app/payroll/actions.ts",
+    "app/payroll/payroll-tax-item-fields.tsx",
+    "app/payroll/staff-payroll-setting-inline-edit.tsx",
+    "app/settings/team-payroll-panels.tsx",
+    "app/tax/owner-tax-report.module.css",
+    "app/tax/owner-tax-report.tsx",
+    "app/tax/tax-figures-sheet.module.css",
+    "app/tax/tax-figures-sheet.tsx",
+    "app/tax/tax-report-loading.module.css",
+    "app/tax/tax-report-loading.tsx",
+    "app/tax/tax-workspace.tsx",
+    "lib/financial-change-presentation.ts",
+    "lib/lifecycle-export.ts",
+    "lib/owner-tax-report.ts",
+    "lib/payroll-live-projection.ts",
+    "lib/payroll-tax-company.ts",
+    "lib/payroll-tax-settings.ts",
+    "lib/payroll.ts",
+    "lib/staff-pay-changes.ts",
+    "lib/staff-payroll-display.ts",
+    "lib/tax-workspace-model.ts",
+    "lib/tax-workspace-qa.ts",
+    "lib/tax-workspace.ts",
+    "lib/vietnamese-context-copy.json",
+    "supabase/migrations/20261117140000_tax_item_settings.sql",
+    "supabase/migrations/20261117150000_tax_shared_report_projection.sql",
+    "tests/financial-change-clarity.test.mjs",
+    "tests/owner-tax-report-source.test.mjs",
+    "tests/payroll-input-formula-regression.test.mjs",
+    "tests/payroll-tax-item-settings.integration.test.mjs",
+    "tests/payroll-tax-item-settings.test.mjs",
+    "tests/payroll-tax-item-ui.test.mjs",
+    "tests/tax-report-loader.test.mjs",
+    "tests/tax-shared-report-model.test.mjs",
+    "tests/tax-shared-report-projection.integration.test.mjs",
+    "tests/tax-shared-ui-copy.test.mjs",
+    "tests/tax-workspace-model.test.mjs",
+    "types/payroll.ts",
+    "types/tax-workspace.ts"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "owner-tax-readonly-mirror-20261114"
+  ],
+  "originalEvents": [
+    "d3b28820-5fcd-415f-8a87-7b25c83ae902"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/notification-product-integration.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "d3b28820-5fcd-415f-8a87-7b25c83ae902",
+      "scopeBoundaries": {
+        "productionProviderAcceptance": false,
+        "productionMigrationApplied": false,
+        "physicalDeviceAcceptance": false,
+        "testFlightOrStorePublication": false,
+        "externalGatesRemainPending": true
+      },
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": "Local authored implementation/source integration revision. Existing frozen historical authorities and overlap resolutions remain bound. Historical pending/failed provider, physical-device and publication checks are not converted into passes; those wider acceptance gates remain separately tracked."
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "needs-integration",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Await actual final95 native QA/CI acceptance: tax-shared-figures-20261117",
+  "supersedesEvents": [],
+  "proposedReadySupersedesEvents": [
+    "d3b28820-5fcd-415f-8a87-7b25c83ae902"
+  ],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/notification-product-integration.json"
+    },
+    {
+      "name": "Actual final95 authenticated role/lifecycle QA and CI acceptance",
+      "result": "pending"
+    }
+  ],
+  "normalizationKey": "tax-shared-figures-20261117:ios-pending",
+  "normalizationInputSha256": "4744e394848e19950fb9a776027b980b923bcd541750106573c13ff146cc0337",
+  "id": "5785a843-e9df-443e-9975-0cac2e646e1e",
+  "recordedAt": "2026-12-02T09:20:31.577Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201"
+}

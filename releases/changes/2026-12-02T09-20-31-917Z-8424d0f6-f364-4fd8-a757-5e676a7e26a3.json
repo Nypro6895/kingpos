@@ -1,0 +1,81 @@
+{
+  "kind": "change",
+  "changeId": "payroll-tax-mobile-layout-20261129",
+  "files": [
+    "app/payroll/payroll-tax-item-fields.css",
+    "app/payroll/payroll-tax-item-fields.tsx",
+    "tests/payroll-tax-item-ui.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [],
+  "originalEvents": [
+    "2dac478b-bb04-40d6-97c9-465e053f5e4d"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/notification-product-integration.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "2dac478b-bb04-40d6-97c9-465e053f5e4d",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": null
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Normalize audited intent into exact95eb845 source: Shared Payroll tax controls: separate accessible Show, Apply tax and Rate rows; mobile layout verified in both editors",
+  "supersedesEvents": [
+    "2dac478b-bb04-40d6-97c9-465e053f5e4d"
+  ],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/notification-product-integration.json"
+    }
+  ],
+  "normalizationKey": "payroll-tax-mobile-layout-20261129:web",
+  "normalizationInputSha256": "72e9f223712e58ed88a6151a56f00acd64d047609c3b00931f5e6d1b675a4bb7",
+  "id": "8424d0f6-f364-4fd8-a757-5e676a7e26a3",
+  "recordedAt": "2026-12-02T09:20:31.917Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/payroll/payroll-tax-item-fields.css": "8b2f14129e622099d3ee0e2f42e2d0c9e5c0643d3966c82b3d4507fcd6c29905",
+    "app/payroll/payroll-tax-item-fields.tsx": "88be3f08bbd6e4828f86d98d91d119774458fb26917bc20a31ed6781f274a3b3",
+    "tests/payroll-tax-item-ui.test.mjs": "00adcca51f616c9ae9b293fbc1c33533ad6bc8155173750d146ab7b37c700d83"
+  }
+}

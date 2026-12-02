@@ -1,0 +1,105 @@
+{
+  "kind": "change",
+  "changeId": "staff-personal-booking-links-20261201",
+  "files": [
+    "app/book/[salonId]/booking-wizard.module.css",
+    "app/book/[salonId]/public-booking-client.tsx",
+    "app/settings/staff-hours-booking.tsx",
+    "app/staff/appointments/staff-schedule-view.tsx",
+    "components/booking-ui/staff-booking-link.module.css",
+    "components/booking-ui/staff-booking-link.tsx",
+    "docs/staff-booking-links-20261201.md",
+    "lib/public-booking.ts",
+    "lib/staff-booking-link.ts",
+    "tests/staff-booking-draft.test.mjs",
+    "tests/staff-booking-entry.test.mjs",
+    "tests/staff-booking-share-ui.test.mjs",
+    "tests/staff-booking-ui.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "settings-services-booking-order-20261130",
+    "booking-compact-all-20261130",
+    "booking-primary-staff-20261130",
+    "booking-phone-links-20261201"
+  ],
+  "originalEvents": [
+    "81929487-21c4-4703-81ac-5cee0ca435bd"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/selected-recent-scopes.json",
+    "artifacts/all-pending-release-20261201/notification-product-integration.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "81929487-21c4-4703-81ac-5cee0ca435bd",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": null
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Normalize audited intent into exact95eb845 source: Completed staff booking links with approved share layout: inline Copy/Copied, secondary QR/View page, one owner status; production build and layout checks passed",
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/selected-recent-scopes.json"
+    }
+  ],
+  "normalizationKey": "staff-personal-booking-links-20261201:web",
+  "normalizationInputSha256": "17e3a9ed78c76ca0298937eaed64e84cc538d4c5384049983fa66fa78837c6b5",
+  "id": "97cda78d-4069-4f99-8348-596176394389",
+  "recordedAt": "2026-12-02T09:16:58.108Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/book/[salonId]/booking-wizard.module.css": "c116e8497367b4b5ad20f68144a7e33fc508bf8cd1eb382945772beef301d08c",
+    "app/book/[salonId]/public-booking-client.tsx": "51910c809635c8923a272876bf5a3cac40a746b0d52cefa64e0ce3f67efc5eea",
+    "app/settings/staff-hours-booking.tsx": "fb71a2c39dcbca306aaafcbb29c90110343c84baab0c2b96903666971d5b5134",
+    "app/staff/appointments/staff-schedule-view.tsx": "c089fa28ae519374015494b28ee82b9d7c6eaeea64b265dd15873c370067b12c",
+    "components/booking-ui/staff-booking-link.module.css": "30ba77366b5fad698b94038155fb96782cfab55360ebe61d001320c54915ddb5",
+    "components/booking-ui/staff-booking-link.tsx": "4d651dfda7a20a25e9d6e4d86fae5e66d2476bc5ad60c9ec150b21cd2295d8c3",
+    "docs/staff-booking-links-20261201.md": "b384e36b8c78a2775be7d16e049c05eb716188f252415a3e58c64e36f3ccf519",
+    "lib/public-booking.ts": "843d76402f53a080abbfca02206b786ce788c39b5579365dc8968da28787a32e",
+    "lib/staff-booking-link.ts": "c70d4e19c63df61888d90bb759fdaff9a77781fccc4e93c241f6b9634ae8e23d",
+    "tests/staff-booking-draft.test.mjs": "d6a74ed1997bfdde69414ce63dcd70f176df2999020a7a8f7b68aaba3c1ce4f4",
+    "tests/staff-booking-entry.test.mjs": "121971265c18edbabdc23ddaf7718f55125d142ff92fcdd8468f55d005ec689c",
+    "tests/staff-booking-share-ui.test.mjs": "a7e22125924967965b68320bc3b41130950690c8fb0c5e0ee3ad05af10160ea4",
+    "tests/staff-booking-ui.test.mjs": "a445988fe4e910566904e1b20feb9b77ebbd8fd56a06bf9d4ffc666fc607f101"
+  }
+}

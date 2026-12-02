@@ -1,0 +1,85 @@
+{
+  "kind": "change",
+  "changeId": "ticket-inline-compact-20261201",
+  "files": [
+    "app/pos-tickets/actions.ts",
+    "app/pos-tickets/closed-ticket-correction-form.tsx",
+    "app/pos-tickets/compact-ticket-editor.module.css",
+    "app/pos-tickets/ticket-history-disclosure.tsx",
+    "app/pos/portable/ticket/portable-ticket-client.tsx",
+    "components/app-local-ticket-detail.tsx"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [],
+  "originalEvents": [
+    "d1cfe819-cf45-47c6-a8a0-049c4d2f7e22"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/selected-recent-scopes.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "d1cfe819-cf45-47c6-a8a0-049c4d2f7e22",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": null
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Normalize audited intent into exact95eb845 source: Completed approved compact Owner and Portable closed-ticket editor: inline staff/service/amounts, conditional discount/gift/tip/history, existing tip allocation and Owner-only audited void",
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/selected-recent-scopes.json"
+    }
+  ],
+  "normalizationKey": "ticket-inline-compact-20261201:web",
+  "normalizationInputSha256": "93b0ebc52842aa826cbae79a40dcb26b0189ff63ee3643c06808bd5f1762c318",
+  "id": "1ef4f030-e348-4453-98cf-6cfa3ed63f1f",
+  "recordedAt": "2026-12-02T09:16:56.193Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/pos-tickets/actions.ts": "86e94b9996467e3acf52443f388aed4d6ea26e8bd1a5a69ff5eb2c577a076a7a",
+    "app/pos-tickets/closed-ticket-correction-form.tsx": "75a6b5818077cb55cd0870d038990b8886f28c0973f49fbe37abe9f95ad95d99",
+    "app/pos-tickets/compact-ticket-editor.module.css": "4f9757ed5aed191672f8ec9f9314587bbc3226f8e3bfb847125ac18eb1f0c902",
+    "app/pos-tickets/ticket-history-disclosure.tsx": "5ba872b5500e76918ece807f9e48b6b960116ea444d4f5a5918b31ff8113a187",
+    "app/pos/portable/ticket/portable-ticket-client.tsx": "4dc4ad388973b63e615b210bd0dd18c2648672d72eac9e8629b7ad1c635d182f",
+    "components/app-local-ticket-detail.tsx": "6a92a2e957c5ee840f42c65ebbfcf0ffd51fbd1ec1b490326c53e7722a8c5469"
+  }
+}

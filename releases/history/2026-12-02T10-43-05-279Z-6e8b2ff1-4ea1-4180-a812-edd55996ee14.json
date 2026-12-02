@@ -1,0 +1,65 @@
+{
+  "kind": "release",
+  "summary": "HOLD: final95 source and unsigned iOS are verified; required Supabase user confirmation has not been received. No production SQL/webpromotion/TestFlightupload bythiscoordinator. Windows0.7.10 publicinstaller separatelyverified; liveautofeed awaitsweb.",
+  "changes": [
+    "856fcec2-dfa6-49a0-9d3b-6c4efda7c7a1",
+    "ba6dda9b-bdd4-4f4b-b7c5-8e5c99d4c9c6",
+    "c05784ce-3f25-4dbc-b370-b503bac97d04"
+  ],
+  "targets": {
+    "web": {
+      "status": "partial",
+      "verified": false,
+      "candidateDeploymentId": "dpl_B8cAxSzFB25CwY7VmNHq8vnzaLpF",
+      "baselineDeploymentId": "dpl_2Hk8RyBRujsiEUbwXMwAk3XgAMry",
+      "sourceSha256": "9ee311e5855c3aeaca280194ad324d18cfb1adf029e13458c5a65d150dbe2fed",
+      "evidence": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\FINAL95-HOLD.json"
+    },
+    "ios": {
+      "status": "partial",
+      "verified": false,
+      "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+      "unsignedArchivePassed": true,
+      "uploaded": false,
+      "evidence": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    }
+  },
+  "windowsPublicInstaller": {
+    "publicInstallerVersion": "0.7.10",
+    "releaseId": 465910715,
+    "installerBytes": 111796592,
+    "sha256": "5a530a774b7ff8767245efe2e69bebc17224c107354ba13607731e7e89ff1957",
+    "published": true,
+    "candidateFeedVersion": "0.7.10",
+    "liveAutoUpdateFeedPendingWebPromotion": true,
+    "physicalPrinterAcceptance": false
+  },
+  "requiredProviderConfirmationReceived": false,
+  "journalCheckpoint": {
+    "v1Records": 97,
+    "v1FullyCompleted160": false,
+    "v2Recorded": 18,
+    "v2Planned": 80,
+    "v2NextIndex": 18,
+    "v2Remaining": 62,
+    "v2Status": "paused-cooperatively-before-next-record",
+    "v2StopFlagPresent": true,
+    "retainedV1WebReady": 53,
+    "completeNormalizedReadyTarget133NotClaimed": true,
+    "checkpoint": {
+      "path": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\v2-r2\\HOLD-CHECKPOINT.json",
+      "sha256": "9115312c71c7841073ff7d3b749c81e14a19d6d1027fa99da3b51d84cf2a642f"
+    },
+    "preparedPlan": {
+      "path": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\v2-r2\\prepared-plan.json",
+      "sha256": "521c06770b764fd27738272655c5549de845bbbaf702977366d47c598ecc845e"
+    }
+  },
+  "holdEvidence": {
+    "path": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\FINAL95-HOLD.json",
+    "sha256": "e53f6a825e9104d49fc2c21ed766e6abd06e5e89a314214482eb39d2c95392df"
+  },
+  "id": "6e8b2ff1-4ea1-4180-a812-edd55996ee14",
+  "recordedAt": "2026-12-02T10:43:05.279Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-hold-records-20261202-r1"
+}

@@ -1,0 +1,107 @@
+{
+  "kind": "change",
+  "changeId": "services-compact-consistent-20261201",
+  "files": [
+    "app/services/delete-services-button.tsx",
+    "app/services/service-addon-picker.tsx",
+    "app/services/service-booking-staff-picker.tsx",
+    "app/services/service-category-field.tsx",
+    "app/services/service-photo-editor.tsx",
+    "app/services/services-compact.css",
+    "app/services/services-drag.css",
+    "app/services/services-editor-compact.css",
+    "app/services/services-manager.tsx",
+    "app/services/use-service-drag.tsx",
+    "components/settings-style.css",
+    "lib/vietnamese-dictionary.ts",
+    "lib/vietnamese-services-compact.json",
+    "tests/service-create-options-ui.test.mjs",
+    "tests/service-owned-addons-ui.test.mjs",
+    "tests/service-photo-pos-ui.test.mjs",
+    "tests/services-compact-browser.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [],
+  "originalEvents": [
+    "5d30a88b-f4f3-46d2-86df-7a9c80a332bc"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/selected-recent-scopes.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "5d30a88b-f4f3-46d2-86df-7a9c80a332bc",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": null
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Normalize audited intent into exact95eb845 source: Complete approved compact Services settings UI consistently across list/create/edit/category/staff/photo/add-on/delete/preview surfaces, with purposeful bulk actions and pointer-following drag. No server or schema changes; not deployed. Frozen r2 contains exact committed bytes and the QA fixture dependency.",
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/selected-recent-scopes.json"
+    }
+  ],
+  "normalizationKey": "services-compact-consistent-20261201:web",
+  "normalizationInputSha256": "3df0e923fb7b3ec554c5e79c6790ea13a93018fd4542521059f2153e013addde",
+  "id": "059cdc39-fb46-4cd1-aaea-850780e415a3",
+  "recordedAt": "2026-12-02T09:16:57.619Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/services/delete-services-button.tsx": "62e6084c8bf3ea61db73c46d40e5bd51ac468c2152915fd672f2904bd00aee61",
+    "app/services/service-addon-picker.tsx": "c90a175a07437ae8c49ba4053ad88ccdacfa74cea9c897bc490dc04e4bc7afd9",
+    "app/services/service-booking-staff-picker.tsx": "a47d2964833e19fa70b07a310665a847cc20eeb755b25948ecaf75ad0583302e",
+    "app/services/service-category-field.tsx": "102dad3a9a906869d8185e3a7916fd497bb32bcc3d9fa40b51019bcb967af10b",
+    "app/services/service-photo-editor.tsx": "ada24426f4082765d87701161070a2d3fa4798aa2f59c9e6b612024eff02df06",
+    "app/services/services-compact.css": "da39ecb12d5f1b2868a118a54849a3853ed3043751a542b9560e04078897304b",
+    "app/services/services-drag.css": "ac2c99cc6274c275d4b66ab4f4a4f6d3247204bbf717daf94f379fc6b6c15f5d",
+    "app/services/services-editor-compact.css": "3e099a98f649be806fc5e4ce0a2bba683e028deaa9d812bd5baa9255ff0de602",
+    "app/services/services-manager.tsx": "e980c91bef45aaee931c31aa4c9d0f34d9cc8bb66479a16ce78218ab31c58595",
+    "app/services/use-service-drag.tsx": "473016ece996f5ff233182c80bdc6d401cd22787d6d3a367408d1f777b8732ca",
+    "components/settings-style.css": "c6b5a2646606dffbc489335c0cd03bbe7d1367a3c27302d1429556d0199d553b",
+    "lib/vietnamese-dictionary.ts": "d3428da7797336917c2cd99b14fb8541f584a9c31b490bac92dfa4a5adec45d7",
+    "lib/vietnamese-services-compact.json": "b90e2a912fa4887dfa2dd223fb74ce3a1ae3b2baa657e906ddb2fbef68cc6bf9",
+    "tests/service-create-options-ui.test.mjs": "2521028fb6f7847899a9f62c679f391781be4cd7d17b6d0b934ba2748013a513",
+    "tests/service-owned-addons-ui.test.mjs": "274636cc4499196f29a246e75eb6c50e59e5ab5251c86da4077ece74963a96c2",
+    "tests/service-photo-pos-ui.test.mjs": "76024d1d5f014c8e76466f801c6eb57c7ff931cff7a7934b7fec8af457933a80",
+    "tests/services-compact-browser.mjs": "d1018b2adbdb707284f9fa0a26567e8b7986109e6b2a5df977f233c980fb2524"
+  }
+}
