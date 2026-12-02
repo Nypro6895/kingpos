@@ -1,0 +1,29 @@
+{
+  "kind": "change",
+  "changeId": "flat-section-canvas-20261021",
+  "status": "working",
+  "summary": "Continue payroll section flattening from integrated2638cb2 per explicit parent instruction. Parent reviewed IMG_7456.png pixels; PC has not materialized reference. Verify locally rendered before/after. Preserve calculations and supplied payroll/Daily patches.",
+  "channels": [
+    "web"
+  ],
+  "files": [],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-3\\qa\\payroll-final\\preimage",
+    "commit": "2638cb272d3a13d872f9ea0bebbf2f0fba85ed2d"
+  },
+  "dependencies": [
+    "combined-ui-payroll-daily-local-20261021"
+  ],
+  "validation": [
+    {
+      "name": "Payroll source backup and SHA256 before edits",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-3\\qa\\payroll-final\\preimage-hashes.json"
+    }
+  ],
+  "id": "74734564-b482-43d5-8e79-f3e9f1377fcc",
+  "recordedAt": "2026-10-21T15:32:11.145Z",
+  "worktree": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-3\\payroll-final-candidate",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

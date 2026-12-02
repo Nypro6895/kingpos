@@ -1,0 +1,47 @@
+{
+  "kind": "change",
+  "changeId": "claude-project-review-setup-20261021",
+  "status": "blocked",
+  "summary": "Local Claude Code and read-only project review tooling installed and validated; end-to-end model check awaits owner account upgrade and CLI sign-in. Tooling only; no deployment required.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "CLAUDE.md",
+    ".claude/commands/review-project.md",
+    ".claude/review-settings.json",
+    "scripts/claude-review.ps1",
+    "docs/claude-review.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\kingpos-release-snapshots\\claude-review-setup-20261021-170740",
+    "commit": "252612d9d522a622a6ce8d8d8041e38581bae968"
+  },
+  "fileHashes": {
+    "CLAUDE.md": "58b24d124230ccfd75c0cb05cc479c9d4f6b4cddf856512201770f89dfb85c82",
+    ".claude/commands/review-project.md": "d24cbbfc9a732e3e0fa628cb98622a37f1b8e68897c170b4d3399909e01cdddb",
+    ".claude/review-settings.json": "49f2ab94929c0711530eb8dbbab710c12e836fa9901e8c3b76e6349a807208cc",
+    "scripts/claude-review.ps1": "33d15ffba5d5e979fd5e5ff3f8a09c15395d8eb6009542d46c669a2a6d9daeec",
+    "docs/claude-review.md": "30cd1d95642c30c29a465140974d7ee86a32237bdbe9a0fa6cd3fec26f321b23"
+  },
+  "validation": [
+    {
+      "name": "CLI installation and read-only configuration verification",
+      "evidence": "artifacts/claude-review-setup-20261021/verification.json",
+      "result": "passed"
+    },
+    {
+      "name": "Authenticated model smoke review",
+      "evidence": "Current account is Free; owner chose to upgrade personally; CLI auth status loggedIn=false",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "releaseRequired": false,
+  "blocker": "Awaiting owner-managed account upgrade and successful Claude Code authentication",
+  "id": "842d0ccf-8578-49df-b4b0-b9a50614e339",
+  "recordedAt": "2026-10-21T22:07:41.503Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

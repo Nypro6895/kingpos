@@ -1,0 +1,32 @@
+{
+  "dependencies": [],
+  "kind": "change",
+  "files": [
+    "app/(app)/admin/membership/operations.tsx",
+    "app/(app)/admin/membership/actions.ts",
+    "types/reylumi-membership.ts",
+    "supabase/migrations/202611240001_membership_salon_search.sql",
+    "supabase/migrations/202611240002_membership_entitlements.sql"
+  ],
+  "channels": [
+    "web"
+  ],
+  "status": "working",
+  "changeId": "admin-membership-salon-access-20261124",
+  "validation": [
+    {
+      "result": "pending",
+      "name": "Local SQL integration and UI verification"
+    }
+  ],
+  "summary": "Repair salon lookup in admin Membership and connect existing plan entitlements and SMS/credit allowances to runtime access.",
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/admin-membership-salon-access-20261124",
+    "commit": "84d8b03e7806d00d5427bf252ee7c70d09d542d4"
+  },
+  "id": "06ac70a0-47df-4c60-83ab-d531ea136cac",
+  "recordedAt": "2026-11-24T20:40:33.518Z",
+  "worktree": "C:\\Reylumi-worktrees\\admin-membership-salon-access-20261124",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

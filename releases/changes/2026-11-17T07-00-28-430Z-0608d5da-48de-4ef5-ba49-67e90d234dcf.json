@@ -1,0 +1,162 @@
+{
+  "kind": "change",
+  "changeId": "android-windows-qa-six-fixes-20261117",
+  "status": "needs-integration",
+  "summary": "Implemented and locally verified six Samsung/Portable QA corrections; frozen source and same-signer QA APK prepared; no deployment",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "android/README.md",
+    "android/app/build.gradle",
+    "android/app/src/main/assets/NativeBridge.js",
+    "android/app/src/main/java/com/reylumi/android/MainActivity.java",
+    "android/app/src/main/java/com/reylumi/android/NavigationPolicy.java",
+    "android/app/src/qa/assets/QaNetworkGuard.js",
+    "android/app/src/test/java/com/reylumi/android/QaNavigationPolicyTest.java",
+    "android/tests/qa-bridge.test.mjs",
+    "app/account/account-profile-editor.tsx",
+    "app/pos/pos-desk-client.tsx",
+    "app/staff/appointments/staff-booking-settings-client.tsx",
+    "components/gift-card/customer-gift-cards.tsx",
+    "components/overlay-dismissal.tsx",
+    "lib/owner-attention-presentation.ts",
+    "supabase/migrations/202611170001_staff_selected_customer_identity.sql",
+    "supabase/migrations/202611170002_owner_attention_display_contract.sql",
+    "tests/android-overlay-avatar-runtime.test.mjs",
+    "tests/gift-paid-return-wallet.test.mjs",
+    "tests/owner-attention-display-contract.test.mjs",
+    "tests/staff-selected-customer-identity.integration.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:/Reylumi/qa-evidence/android-windows-fixes-20261117/frozen-source",
+    "commit": "2d7d0930ae0d2cff659874611e0ecaa4dbb565e1",
+    "baseline": "23e66abd5a197d66fd9d2e9fbb358b160af06307",
+    "sha256": "ca96ab9d66d0b2fd01c2654f830a8272d38074ce07fe89a5eaed519659d99175"
+  },
+  "fileHashes": {
+    "android/README.md": "19e15477ff7389059e19e152b081e49a3f800ae2388a8990799d28e38ec08bde",
+    "android/app/build.gradle": "48b2a50f8e33593a9cf5a5676d376e6257066cc9889042a86de68d13a171d9aa",
+    "android/app/src/main/assets/NativeBridge.js": "f26c3198152fa54c5a5ba1933f4497e1174b618cfa4606edd3e80e4fcab6674c",
+    "android/app/src/main/java/com/reylumi/android/MainActivity.java": "89d7b812039a061922babd75e424bb0060c6f6458aecbd585158b80936eb14a1",
+    "android/app/src/main/java/com/reylumi/android/NavigationPolicy.java": "b75d53145f93a6100fe900b34e1dc96ab8bd012183f9bf44e302909f1fbaf276",
+    "android/app/src/qa/assets/QaNetworkGuard.js": "243d3e7035823722112dd4c8227be7d8abafcc74916fe1490b40a31aca0eca5b",
+    "android/app/src/test/java/com/reylumi/android/QaNavigationPolicyTest.java": "d6734012210b7682ab30c2216dcc966f76a0d462d9702ed85a65647e7c51b602",
+    "android/tests/qa-bridge.test.mjs": "224b8c876b31e8a199e702207b06d22ae94edd1ee90ae69bb6cdba5fd3e068c0",
+    "app/account/account-profile-editor.tsx": "1b7812e4ca0509ca5cc48565c8943255bf2d67a835664734562ad7c58848bf17",
+    "app/pos/pos-desk-client.tsx": "85b134ded5f98165884b75aaa511238f3576bc3918f72b4ceaa35b9d6d9a10b2",
+    "app/staff/appointments/staff-booking-settings-client.tsx": "7d267c481bac9a2e3f1f3840dd7c2fe81b5b4c67e24c06dca9e88fbefde7411d",
+    "components/gift-card/customer-gift-cards.tsx": "f2e38c8039015a6e6b1657dc663ea3186cc19d267e2ddc880930b056c7c4f043",
+    "components/overlay-dismissal.tsx": "3a20ec2922e70b0141a7a80aae64c18a391f70dec8aef02deb89b6f60945a52d",
+    "lib/owner-attention-presentation.ts": "bc90c8e0104ce5b418158c9968834e92e67309d05e253b49c93966f074b0bbb5",
+    "supabase/migrations/202611170001_staff_selected_customer_identity.sql": "a405a715b6dc9378d408400974f732d2a27c547c85190d0084a9373eadcbfc33",
+    "supabase/migrations/202611170002_owner_attention_display_contract.sql": "41621ac821d3df3aa27facaa7de2c6acb7e9070602b5222eea78fbce617830dd",
+    "tests/android-overlay-avatar-runtime.test.mjs": "c55e8f9a8d0290dfbb8c0a4ba1bf794782b492c71771bf1b780bbfa240d76e9c",
+    "tests/gift-paid-return-wallet.test.mjs": "06314b1b4543d4d488331e79f002bdd5b607d99af86939cd1d569009e907ede8",
+    "tests/owner-attention-display-contract.test.mjs": "fa1c2837a3e72546da1cd5bfacf045eed06edd02275915bf9b068f02023409c1",
+    "tests/staff-selected-customer-identity.integration.test.mjs": "6b0f03d72deaf26b93f0ab7ffe019ec216d9761e067a4ce035ec15927859b20e"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Exact frozen20-file source equals successful build inputs",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/android-windows-fixes-20261117/frozen-source-receipt.json"
+    },
+    {
+      "name": "Production Next/TypeScript/offline assets build in isolated QA configuration",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/android-windows-fixes-20261117/production-build-result.json"
+    },
+    {
+      "name": "Staff cumulative428 predecessor migrations plus001/002,10 integration cases",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/android-windows-fixes-20261117/staff-selected-customer-identity/staff-selected-customer-identity-result.json"
+    },
+    {
+      "name": "Owner32 related tests,13 new cumulative contracts and20 browser views",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/android-windows-fixes-20261117/owner-attention/validation.json"
+    },
+    {
+      "name": "Android18 Java cases,8 bridge cases,authored overlay/avatar React runtime,lint and QA APK",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/android-windows-fixes-20261117/android-qa-apk-receipt.json"
+    },
+    {
+      "name": "Gift3 tests/eight return scenarios,Stripe authority and scoped lint",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/android-windows-fixes-20261117/gift-pos-scoped-validation.json"
+    },
+    {
+      "name": "Actual local Customer avatar hit/filechooser and simulated Gift Cancel roundtrip",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/android-windows-fixes-20261117/customer-real-page-checks.json"
+    },
+    {
+      "name": "Actual Portable10 unit-label checks with unchanged financial/booking data",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/android-windows-fixes-20261117/pos-current-input/portable-result.json"
+    },
+    {
+      "name": "Actual populated Owner Today/list/details/RPC/reload,13 canonical/review tables preserved",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/android-windows-fixes-20261117/owner-attention/actual-app/RESULT.json"
+    },
+    {
+      "name": "Actual Staff original linked-customer create/confirm/reload; no duplicate customer/money change",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/android-windows-fixes-20261117/staff-selected-customer-ui/result.json"
+    },
+    {
+      "name": "New isolated populated clone and provider/network/cron guards",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/android-windows-fixes-20261117/candidate-guard-verification.json"
+    },
+    {
+      "name": "Final private DB archive hash/TOC and sanitized final state",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/android-windows-fixes-20261117/final-backup-public-metadata-20261117.json"
+    },
+    {
+      "name": "Physical Samsung exact new QA APK acceptance",
+      "result": "pending",
+      "evidence": "ADB has no connected device; user reconnect/defer question remains unanswered. APK not installed; installed main app untouched."
+    },
+    {
+      "name": "Future integration against then-current release baseline and queued OTP portal patch",
+      "result": "pending",
+      "evidence": "No deploy authorized. Frozen patch is based on exact audited23e66ab, not the dirty canonical checkout; integrate/retest when publication is requested."
+    }
+  ],
+  "nativeRequirements": {
+    "android": {
+      "status": "qa-built-physical-acceptance-pending",
+      "package": "com.reylumi.android.qa",
+      "testOnly": true,
+      "sameSignerAsPriorQA": true,
+      "apkSha256": "c38f66b12662630d432788ec6287e65e69555bb8748fb33290afa908fc148291",
+      "appPort": 3119,
+      "backendPort": 55521,
+      "installed": false,
+      "uploaded": false
+    },
+    "windows": {
+      "status": "portable-web-ui-verified-in-chromium",
+      "nativeHostChanged": false,
+      "exactInstallerOrUpgradeAccepted": false
+    }
+  },
+  "integrationNotes": [
+    "Preserve canonical financial/event/identity/permission behavior; new migrations change command/read functions without historical data repair.",
+    "Owner context enrichment occurs only after selecting50 rows; no whole-app latency claim.",
+    "Pending phone-verification-dialog-layer-20261114 has no footer-hunk overlap, but combined portal/native-Back/dirty-guard acceptance still required.",
+    "Journal schema currently tracks web/ios channels only; Android native artifact and physical/store acceptance remain explicit separate requirements, never inferred from web publication."
+  ],
+  "authorization": "User authorized fix/optimize and explicitly no deployment. No push, production SQL, publication, store upload or main-app install performed.",
+  "id": "0608d5da-48de-4ef5-ba49-67e90d234dcf",
+  "recordedAt": "2026-11-17T07:00:28.430Z",
+  "worktree": "C:\\Reylumi-worktrees\\android-windows-qa-fixes-20261117",
+  "supersedesEvents": []
+}

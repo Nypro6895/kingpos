@@ -1,0 +1,34 @@
+{
+  "kind": "change",
+  "changeId": "store-fontkit-node-notice-20261124",
+  "status": "working",
+  "summary": "Preserve the full supplied string_decoder MIT component notice from @pdf-lib/fontkit1.1.1 in existing software-notices delivery; no whole-fontkit grant or runtime change.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "public/third-party-software-notices.html"
+  ],
+  "source": {
+    "commit": "268e78d5e8e384ab05e5cc4e470fada637c66022"
+  },
+  "dependencies": [
+    "store-combined-deletion-client-qa-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Exact supplied notice extraction, existing sections preserved, HTML and one-file scope",
+      "result": "pending"
+    }
+  ],
+  "notes": [
+    "Root reviewed concrete omission and authorized one-file supplied component notice only. No font/BotID/security code/license assumption change.",
+    "Existing Next public path is retained and native builder explicitly copies this same file. Final server/native deployment acceptance remains with root combined release."
+  ],
+  "id": "077a3d1a-7e6e-425c-8250-97e048c0c66a",
+  "recordedAt": "2026-11-24T17:59:22.380Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-fontkit-node-notice-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

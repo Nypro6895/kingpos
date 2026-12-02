@@ -1,0 +1,185 @@
+{
+  "kind": "change",
+  "changeId": "ipad-explore-two-confirmed-fixes-20261118",
+  "files": [
+    "app/salon-profile/salon-profile-view.tsx",
+    "components/content-viewer.tsx",
+    "components/explore-social.tsx",
+    "components/salon-post-preview.module.css",
+    "components/use-salon-follow-state.ts",
+    "lib/salon-follow-state.ts",
+    "tests/ipad-explore-two-fixes.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [],
+  "originalEvents": [
+    "a452cb90-fa81-434f-a48b-fbb6dbd2bc79"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/privacy/final-source-cutoff.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "a452cb90-fa81-434f-a48b-fbb6dbd2bc79",
+      "scopeBoundaries": {
+        "productionProviderAcceptance": false,
+        "productionMigrationApplied": false,
+        "physicalDeviceAcceptance": false,
+        "testFlightOrStorePublication": false,
+        "externalGatesRemainPending": true
+      },
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": "Local authored implementation/source integration revision. Existing frozen historical authorities and overlap resolutions remain bound. Historical pending/failed provider, physical-device and publication checks are not converted into passes; those wider acceptance gates remain separately tracked."
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-v2-native-accepted-20261202",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "passed-owned-installed-native-QA-and-CI-for-source-readiness",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved",
+    "archiveSigned": false,
+    "uploaded": false,
+    "actualProductionProviderAcceptance": false,
+    "hostedDatabaseApplication": "coordinator-approval-and-exact-writer-preflight-held",
+    "physicalAPNsSoundVibrationFocusPreview": "unverified"
+  },
+  "notes": [
+    "Source readiness uses exact95 canonical code plus actual installed native QA/CI evidence. Earlier checkpoint CI-pending fields remain historical; later ci-final-verification establishes successful287/287 and archive.",
+    "Only actual READY same-change priorIOS IDs may be superseded; pending predecessor IDs are provenance, not legal supersedes.",
+    "Signed upload, TestFlight availability, App Store publication, provider/DB acceptance, physical APNs delivery, sound/vibration/Focus/preview and Android are not inferred.",
+    "V2 preparation only until root review and explicit launch cue; V1 stopped safely at97, not160complete.",
+    "Prefix WEBready IDs retained. Prefix iOSready replaces pending provenance without illegal needs supersedes; future common source uses a single combined READY record.",
+    "Only source readiness is certified. Hosted DB/provider, signed upload, TestFlight/AppStore availability and physical APNs/sound/vibration/Focus/preview remain separate held acceptance."
+  ],
+  "status": "ready",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "summary": "Normalize audited WEB and iOS source into exact95eb845 after actual simulator QA and287-test CI: ipad-explore-two-confirmed-fixes-20261118",
+  "supersedesEvents": [
+    "a452cb90-fa81-434f-a48b-fbb6dbd2bc79"
+  ],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/privacy/final-source-cutoff.json"
+    },
+    {
+      "name": "Actual installed final95 native package:9 authenticated role/lifecycle stages and2 OwnerTools draft/cancel journeys pass with no financial/provider mutations",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json"
+    },
+    {
+      "name": "Exact final95 CI:287 tests/16hosts plus unsigned archive pass;380 installed QA resource files equal officialCI bytes",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    },
+    {
+      "name": "Canonical source and declared Git-attribute representations match officialCI input",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    }
+  ],
+  "normalizationKey": "ipad-explore-two-confirmed-fixes-20261118:combined-web-ios-ready",
+  "nativeEvidence": {
+    "qa": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json",
+      "sha256": "fa0614cb1cd5fa98782dc690f4013887d8e426aee0b469226098ff4264178e18",
+      "elapsedSeconds": 97.393,
+      "roleStages": [
+        "personal-start",
+        "personal-switcher",
+        "owner-body",
+        "owner-tools-return",
+        "staff-body",
+        "staff-resumed",
+        "owner-return",
+        "personal-return",
+        "cold-start"
+      ],
+      "ownerTools": [
+        {
+          "stage": "services-editor-protected-draft-cancel-discard-return",
+          "saved": false,
+          "financialMutation": false
+        },
+        {
+          "stage": "customer-create-keyboard-cancel-no-save",
+          "saved": false,
+          "financialMutation": false
+        }
+      ]
+    },
+    "ci": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json",
+      "sha256": "6c35ea5bbee20eb918d16696a31c5f13cd13218815bd3604fc86d59e57928c34",
+      "runId": 46849235413,
+      "runURL": "https://github.com/Nypro6895/kingpos/actions/runs/46849235413",
+      "tests": 287,
+      "hosts": 16
+    },
+    "package": {
+      "buildId": "0cb45fa4835ba13ae4c053840418a2ca41df2916b0c7d9bd6bec8831164e85b9",
+      "manifestSha256": "5c451b03df432e3cea7bcc0364c0c1104c9dd584f3263db8484440d8e0b73984",
+      "filesExact": 380,
+      "archiveUnsigned": true
+    },
+    "relevantFeatureEvidence": [
+      "artifacts/all-pending-release-20261201/privacy/final-source-cutoff.json",
+      "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+    ]
+  },
+  "combinesFutureChannelsWithoutIntermediateNeedsRecord": true,
+  "planUpdate": {
+    "v1Planned": 160,
+    "v1Actual": 97,
+    "v1Complete": false,
+    "retainedV1WebIds": true,
+    "rootAuthorizedAfterNativeGreen": true,
+    "cacheAdopted": false,
+    "mode": "future-combined-ready",
+    "priorWebInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\ipad-explore-two-confirmed-fixes-20261118.web-ready.json",
+      "sha256": "f1e077849851d10db161fcb9542a53c92f17286f1febe662635fd77e8769c5e9"
+    },
+    "priorIOSPreparedInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\ios-source-ready-prepared\\ipad-explore-two-confirmed-fixes-20261118.ios-source-ready.json",
+      "sha256": "3cce02ebc1162da459bd5d88f812c27fcd6dd5296f360acd408aeb0105ef54fe"
+    }
+  },
+  "normalizationInputSha256": "456251e12c7c396a6f30a77da060c23bc791eb49ccd6251ee2db28ae47241459",
+  "id": "5e7d6032-fa28-4abe-ac21-2d2bdd252719",
+  "recordedAt": "2026-12-02T19:15:20.203Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/salon-profile/salon-profile-view.tsx": "d2d118e7f84899014bd4f829457cc4f87848bffe7ff5296f22d36507bb1d51df",
+    "components/content-viewer.tsx": "62f6f697ba0359f535a25d5ecce3c2a338fa6dcb8db47cdac0409e160616984d",
+    "components/explore-social.tsx": "80babe957a9ca2f3a1c5997088e1aa6bc1d32300283c95216aaf33fef5dba5f8",
+    "components/salon-post-preview.module.css": "fce11168aa8a09ca56a71b13fa7e6b78be07404c70db40b7a1ce6ac528fc651e",
+    "components/use-salon-follow-state.ts": "4526b71bba84a97e103fff4d3d93fa0bb14c9424bc2a06ebd80d7d3b3a2d0aa2",
+    "lib/salon-follow-state.ts": "2971050e2da160e1d9f4e968436bfae3115c06e96ef7072827176660977e1454",
+    "tests/ipad-explore-two-fixes.test.mjs": "4b84eef06f5a806e59fae65101b0ab82c0dd7f969b30d1bf6e237d19839a7943"
+  }
+}

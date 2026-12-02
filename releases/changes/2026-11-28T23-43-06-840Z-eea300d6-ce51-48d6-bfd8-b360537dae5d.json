@@ -1,0 +1,56 @@
+{
+  "kind": "change",
+  "changeId": "lifecycle-export-link-expiry-20261128-r33",
+  "status": "needs-integration",
+  "summary": "Validated local signed-link deadline correction for account/salon backup; preserved storage retention and older-backend compatibility. Actual deletion backend E2E not executed.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "lib/lifecycle-export-storage.ts",
+    "app/account/actions.ts",
+    "app/account/account-deletion-panel.tsx",
+    "app/salon-settings/actions.ts",
+    "app/salon-settings/salon-lifecycle-section.tsx",
+    "tests/lifecycle-export-link-expiry.test.mjs"
+  ],
+  "source": {
+    "commit": "9d435df0eb3b685eedf3b8253bcec136f1add026",
+    "snapshot": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/store-ready-followthrough-20261128-r33/DELETION-LINK-EXPIRY/frozen-source"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Actual source contract/handler tests7/7",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/store-ready-followthrough-20261128-r33/DELETION-LINK-EXPIRY/FOCUSED-RESULT.json"
+    },
+    {
+      "name": "Full TypeScript",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/store-ready-followthrough-20261128-r33/DELETION-LINK-EXPIRY/TSC-RESULT.json"
+    },
+    {
+      "name": "Scoped ESLint",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/store-ready-followthrough-20261128-r33/DELETION-LINK-EXPIRY/ESLINT-RESULT.json"
+    },
+    {
+      "name": "Actual isolated backend deletion and final bundled/native behavior",
+      "result": "pending"
+    }
+  ],
+  "restrictions": {
+    "backendExecuted": false,
+    "deniedSuitesRun": false,
+    "productionDeploy": false,
+    "appleUpload": false,
+    "realDataMutation": false
+  },
+  "id": "eea300d6-ce51-48d6-bfd8-b360537dae5d",
+  "recordedAt": "2026-11-28T23:43:06.840Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-ready-gates-20261128-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

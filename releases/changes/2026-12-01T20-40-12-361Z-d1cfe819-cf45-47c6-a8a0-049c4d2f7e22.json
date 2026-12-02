@@ -1,0 +1,55 @@
+{
+  "source": {
+    "commit": "b7b89f18027af9673e4c2bff64d759b026889c77",
+    "snapshot": "C:\\Reylumi-worktrees\\ticket-inline-compact-20261201\\artifacts\\ticket-inline-compact\\frozen-source"
+  },
+  "supersedesEvents": [],
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "validation": [
+    {
+      "name": "Production build and offline assets",
+      "result": "passed",
+      "evidence": "artifacts/ticket-inline-compact/build-final.txt"
+    },
+    {
+      "name": "TypeScript and scoped ESLint",
+      "result": "passed",
+      "evidence": "artifacts/ticket-inline-compact/typecheck.txt; artifacts/ticket-inline-compact/lint.txt"
+    },
+    {
+      "name": "208 browser assertions / 24 Owner-Portable synthetic scenarios / 6 widths",
+      "result": "passed",
+      "evidence": "artifacts/ticket-inline-compact/browser-results.json"
+    },
+    {
+      "name": "8 server action boundary assertions",
+      "result": "passed",
+      "evidence": "artifacts/ticket-inline-compact/action-results.json"
+    },
+    {
+      "name": "Production baseline integration and native packaging / physical acceptance",
+      "result": "pending",
+      "evidence": "No deployment or native build requested; preserve current production before integration."
+    }
+  ],
+  "changeId": "ticket-inline-compact-20261201",
+  "status": "needs-integration",
+  "kind": "change",
+  "files": [
+    "app/pos-tickets/actions.ts",
+    "app/pos-tickets/closed-ticket-correction-form.tsx",
+    "app/pos-tickets/compact-ticket-editor.module.css",
+    "app/pos-tickets/ticket-history-disclosure.tsx",
+    "app/pos/portable/ticket/portable-ticket-client.tsx",
+    "components/app-local-ticket-detail.tsx"
+  ],
+  "summary": "Completed approved compact Owner and Portable closed-ticket editor: inline staff/service/amounts, conditional discount/gift/tip/history, existing tip allocation and Owner-only audited void",
+  "dependencies": [],
+  "id": "d1cfe819-cf45-47c6-a8a0-049c4d2f7e22",
+  "recordedAt": "2026-12-01T20:40:12.361Z",
+  "worktree": "C:\\Reylumi-worktrees\\ticket-inline-compact-20261201",
+  "deletedFiles": []
+}

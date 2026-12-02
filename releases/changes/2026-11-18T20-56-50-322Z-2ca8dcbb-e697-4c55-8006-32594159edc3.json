@@ -1,0 +1,40 @@
+{
+  "kind": "change",
+  "changeId": "iphone-qa-approved-fixes-20261115",
+  "status": "working",
+  "summary": "Physical QA107 confirms Customer/POS/Library fixes; correct remaining Staff Help return losing route after decorative chrome expires. Navigation hint only, keep destination auth and Today unchanged; local build and physical retest, no deploy.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/local-app/entry.tsx",
+    "components/app-local-shell.tsx",
+    "tests/app-local-help-return.test.mjs",
+    "tests/app-local-session-reset-recovery.test.mjs",
+    "tests/ios-reopen-auth.test.mjs",
+    "tests/iphone-help-return-origin.test.mjs",
+    "ios/Reylumi/LocalAppBundle/app.js",
+    "ios/Reylumi/LocalAppBundle/app.css",
+    "ios/Reylumi/LocalAppBundle/manifest.json"
+  ],
+  "source": {
+    "commit": "283e742"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Navigation origin and authorization regressions",
+      "result": "pending"
+    },
+    {
+      "name": "Physical iPhone QA108 acceptance",
+      "result": "pending"
+    }
+  ],
+  "id": "2ca8dcbb-e697-4c55-8006-32594159edc3",
+  "recordedAt": "2026-11-18T20:56:50.322Z",
+  "worktree": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

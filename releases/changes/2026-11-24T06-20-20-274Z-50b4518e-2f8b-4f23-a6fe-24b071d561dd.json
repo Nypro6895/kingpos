@@ -1,0 +1,29 @@
+{
+  "kind": "change",
+  "changeId": "booking-new-selected-calendar-date-20261124",
+  "status": "working",
+  "summary": "Make a fresh Owner + New appointment inherit the selected calendar date through existing timezone/booking policy, preserving active drafts and explicit legacy starts.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/bookings/booking-workspace-client.tsx",
+    "tests/booking-new-calendar-date.test.cjs"
+  ],
+  "source": {
+    "commit": "46defd007eab5c2f5f682f6b528aa951196bf004"
+  },
+  "validation": [
+    {
+      "name": "Actual JSX handler/initializer and policy/date focused cases; baseline regression negative control",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "50b4518e-2f8b-4f23-a6fe-24b071d561dd",
+  "recordedAt": "2026-11-24T06:20:20.274Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-booking-new-date-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

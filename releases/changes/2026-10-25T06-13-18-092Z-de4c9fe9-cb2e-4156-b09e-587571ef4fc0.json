@@ -1,0 +1,56 @@
+{
+  "dependencies": [
+    "live-qa-audit-20261025"
+  ],
+  "changeId": "claude-simulator-20261025",
+  "status": "needs-integration",
+  "kind": "change",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "artifacts/claude-simulator-20261025/source/ios/Reylumi/ReylumiApp.swift",
+    "artifacts/claude-simulator-20261025/source/ios/Reylumi/Info-Debug.plist",
+    "artifacts/claude-simulator-20261025/source/ios/project.yml",
+    "artifacts/claude-simulator-20261025/source-inventory-final.json",
+    "artifacts/claude-simulator-20261025/simulator-receipt.json",
+    "artifacts/claude-simulator-20261025/CLAUDE-SIMULATOR-HANDOFF-VI.md"
+  ],
+  "summary": "Dedicated iOS simulator QA candidate installed with isolated synthetic backend; native test failures remain and no release published",
+  "validation": [
+    {
+      "result": "passed",
+      "name": "TypeScript and native UI bundle",
+      "evidence": "96 routes, 328 commands"
+    },
+    {
+      "result": "passed",
+      "name": "Real local Auth/PostgREST/RLS booking integration",
+      "evidence": "2 of 2; atomic-full-schema-results.json"
+    },
+    {
+      "result": "passed",
+      "name": "Final native build, installation, launch",
+      "evidence": "simulator-receipt.json; simulator.png"
+    },
+    {
+      "result": "failed",
+      "name": "Native XCTest run before final QA origin injection",
+      "evidence": "205 tests; 35 failures (5 unexpected); result bundle incomplete; native-tests.log"
+    },
+    {
+      "result": "pending",
+      "name": "Interactive native login/POS/payroll and behavior/performance retest",
+      "evidence": "Claude handoff provided"
+    }
+  ],
+  "source": {
+    "inventory": "artifacts/claude-simulator-20261025/source-inventory-final.json",
+    "snapshot": "artifacts/claude-simulator-20261025/source"
+  },
+  "id": "de4c9fe9-cb2e-4156-b09e-587571ef4fc0",
+  "recordedAt": "2026-10-25T06:13:18.092Z",
+  "worktree": "C:\\Reylumi\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

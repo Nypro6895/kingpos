@@ -1,0 +1,109 @@
+{
+  "kind": "change",
+  "changeId": "settings-compact-regression-review-20261201",
+  "status": "needs-integration",
+  "summary": "Completed thorough compact Settings UI regression review: bounded/deferred child history, retained draft and incoming membership/shortcut reconciliation, busy drag teardown and consistent security styling. Business actions/contracts unchanged. No deployment.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/settings/login-security/login-security-panel.tsx",
+    "app/settings/settings-child-pages.tsx",
+    "app/settings/settings-compact-complete.css",
+    "app/settings/settings-personal-compact.css",
+    "app/settings/settings-reorder-list.tsx",
+    "app/settings/shortcuts-settings-panel.tsx",
+    "app/settings/team-payroll-panels.tsx",
+    "qa-evidence/settings-regression-audit/browser-final.txt",
+    "qa-evidence/settings-regression-audit/build-final.txt",
+    "qa-evidence/settings-regression-audit/business-boundary-audit.json",
+    "qa-evidence/settings-regression-audit/business-final.txt",
+    "qa-evidence/settings-regression-audit/eslint-final.txt",
+    "qa-evidence/settings-regression-audit/hub-browser.txt",
+    "qa-evidence/settings-regression-audit/hub/hub-1440.png",
+    "qa-evidence/settings-regression-audit/hub/hub-320.png",
+    "qa-evidence/settings-regression-audit/hub/hub-390.png",
+    "qa-evidence/settings-regression-audit/hub/results.json",
+    "qa-evidence/settings-regression-audit/nav/audit.md",
+    "qa-evidence/settings-regression-audit/nav/baseline-browser.txt",
+    "qa-evidence/settings-regression-audit/nav/baseline-probe.test.mjs",
+    "qa-evidence/settings-regression-audit/nav/baseline/collapse-sibling.png",
+    "qa-evidence/settings-regression-audit/nav/baseline/deep-link-parent-back.png",
+    "qa-evidence/settings-regression-audit/nav/baseline/results.json",
+    "qa-evidence/settings-regression-audit/nav/baseline/settings-child-pages.tsx.txt",
+    "qa-evidence/settings-regression-audit/nav/collapse-sibling.png",
+    "qa-evidence/settings-regression-audit/nav/current-browser.txt",
+    "qa-evidence/settings-regression-audit/nav/deep-link-parent-back.png",
+    "qa-evidence/settings-regression-audit/nav/results.json",
+    "qa-evidence/settings-regression-audit/panels/coverage.md",
+    "qa-evidence/settings-regression-audit/panels/edge-results.json",
+    "qa-evidence/settings-regression-audit/panels/personal/edge-results.json",
+    "qa-evidence/settings-regression-audit/panels/personal/password-short-1440x900.png",
+    "qa-evidence/settings-regression-audit/panels/personal/password-short-320x568.png",
+    "qa-evidence/settings-regression-audit/panels/personal/password-short-390x360.png",
+    "qa-evidence/settings-regression-audit/panels/personal/recovery-error-1440x900.png",
+    "qa-evidence/settings-regression-audit/panels/personal/recovery-error-320x568.png",
+    "qa-evidence/settings-regression-audit/panels/personal/recovery-error-390x360.png",
+    "qa-evidence/settings-regression-audit/panels/pos-passcode-1440x900.png",
+    "qa-evidence/settings-regression-audit/panels/pos-passcode-320x568.png",
+    "qa-evidence/settings-regression-audit/panels/pos-passcode-390x360.png",
+    "qa-evidence/settings-regression-audit/personal-final.txt",
+    "qa-evidence/settings-regression-audit/preserved-artifact-hashes.json",
+    "qa-evidence/settings-regression-audit/report.md",
+    "qa-evidence/settings-regression-audit/source-before-build.json",
+    "qa-evidence/settings-regression-audit/start.json",
+    "qa-evidence/settings-regression-audit/team/edge-results-before.json",
+    "qa-evidence/settings-regression-audit/team/edge-results.json",
+    "qa-evidence/settings-regression-audit/team/public-team-membership-fixed.png",
+    "qa-evidence/settings-regression-audit/team/public-team-stale-membership-before.png",
+    "qa-evidence/settings-regression-audit/team/public-team-stale-membership.png",
+    "qa-evidence/settings-regression-audit/team/shortcuts-existing-resync.json",
+    "qa-evidence/settings-regression-audit/team/shortcuts-resync-fixed.json",
+    "qa-evidence/settings-regression-audit/verification-summary.json",
+    "releases/changes/2026-12-02T00-06-08-756Z-2662ab1f-890b-407f-bfb2-172fef991b43.json",
+    "tests/settings-regression-hub.test.mjs",
+    "tests/settings-regression-nav.test.mjs",
+    "tests/settings-regression-panels.test.mjs",
+    "tests/settings-regression-personal.test.mjs",
+    "tests/settings-regression-team.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\settings-compact-regression-20261201-frozen",
+    "commit": "fca1c2451b8339454ac3a232254e577d3f077d49"
+  },
+  "validation": [
+    {
+      "name": "Actual UI/browser regression suites",
+      "result": "passed",
+      "evidence": "qa-evidence/settings-regression-audit/browser-final.txt (21 passed, zero failed/skipped)"
+    },
+    {
+      "name": "Services business contracts",
+      "result": "passed",
+      "evidence": "qa-evidence/settings-regression-audit/business-final.txt (11 passed)"
+    },
+    {
+      "name": "Production build and unchanged source SHA256",
+      "result": "passed",
+      "evidence": "qa-evidence/settings-regression-audit/build-final.txt and source-before-build.json (313 pages, 588 assets)"
+    },
+    {
+      "name": "UI lint and protected business source boundary",
+      "result": "passed",
+      "evidence": "qa-evidence/settings-regression-audit/eslint-final.txt and business-boundary-audit.json (nine critical hashes)"
+    },
+    {
+      "name": "Frozen source bytes, manifest and reverse patch",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\settings-compact-regression-20261201-frozen\\manifest.json"
+    }
+  ],
+  "dependencies": [
+    "settings-compact-complete-20261201"
+  ],
+  "id": "e79fb823-d64b-42fd-aafa-b2e985fdab5a",
+  "recordedAt": "2026-12-02T00:16:41.325Z",
+  "worktree": "C:\\Reylumi-worktrees\\settings-compact-complete-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

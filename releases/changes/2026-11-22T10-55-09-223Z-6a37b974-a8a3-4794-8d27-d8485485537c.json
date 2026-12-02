@@ -1,0 +1,69 @@
+{
+  "kind": "change",
+  "changeId": "payroll-download-file-selection-20261122",
+  "status": "ready",
+  "summary": "Payroll Download re-fetches selected valid categories and selects the exact requested fresh CSV; recorded files no longer send invalid recorded category and Staff cannot fall back to recorded-payments. Two-line production change; existing UI, calculations, permissions and server source preserved.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/payroll/data-download-panel.tsx",
+    "tests/payroll-data-download-selection.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\store-payroll-download-20261122-r1\\artifacts\\payroll-download-selection-r1\\frozen-source-89cfd8d",
+    "commit": "89cfd8d8b7eb2a5702b932393da60f5179e377de",
+    "baseCommit": "84d8b03e7806d00d5427bf252ee7c70d09d542d4"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Actual component-handler synthetic fixture7/7",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-payroll-download-20261122-r1\\artifacts\\payroll-download-selection-r1\\positive.log"
+    },
+    {
+      "name": "Baseline regression control5expected failures/2passes",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-payroll-download-20261122-r1\\artifacts\\payroll-download-selection-r1\\negative-control.log"
+    },
+    {
+      "name": "Changed source and test ESLint",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-payroll-download-20261122-r1\\artifacts\\payroll-download-selection-r1\\lint.log"
+    },
+    {
+      "name": "Git staged/diff whitespace and scoped source preservation",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-payroll-download-20261122-r1\\artifacts\\payroll-download-selection-r1\\local-checks.json"
+    },
+    {
+      "name": "Read-only independent and Root product-diff review",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-payroll-download-20261122-r1\\artifacts\\payroll-download-selection-r1\\REVIEW.md"
+    }
+  ],
+  "scope": {
+    "productLinesChanged": 2,
+    "sourceOnlyLocalAcceptance": true,
+    "realServerSdkProviderLoaded": false,
+    "browserNativePhysicalAcceptance": false
+  },
+  "limitations": [
+    "Actual handlers execute with bounded synthetic hook/DOM/action adapters; not a browser/mounted React acceptance.",
+    "No backend/provider/Auth/Storage/RPC call, transaction, cookies or real customer/employee data.",
+    "No formula/CSV/schema/permission/billing/UI redesign.",
+    "Final assembled source/bundle, browser/native/real-device and production acceptance remain separate.",
+    "Not integrated/pushed/deployed/uploaded; coordinator selects combined release."
+  ],
+  "id": "6a37b974-a8a3-4794-8d27-d8485485537c",
+  "recordedAt": "2026-11-22T10:55:09.223Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-payroll-download-20261122-r1",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/payroll/data-download-panel.tsx": "3a1b9b5409f607f175e10f21612636d6103d62496f27b9f7e2270ee4cc9a6336",
+    "tests/payroll-data-download-selection.test.mjs": "f70fbe30269192a73b1ac7b744c6e97df1a722bd60231b09a7fe2cff9ad97915"
+  }
+}

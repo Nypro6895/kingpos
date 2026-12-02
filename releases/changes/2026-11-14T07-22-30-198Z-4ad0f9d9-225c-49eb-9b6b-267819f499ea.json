@@ -1,0 +1,82 @@
+{
+  "kind": "change",
+  "changeId": "phone-verification-dialog-layer-20261114",
+  "status": "ready",
+  "summary": "Fix clipped phone/email verification dialogs with a body portal above Settings/footer; preserve input focus, drafts and navigation lifecycle. Validated frozen patch for combined deploy only.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/account/account-profile-editor.tsx",
+    "tests/ios-personal-settings.test.mjs",
+    "tests/account-verification-dialog-layer.test.mjs",
+    "releases/phone-verification-dialog-layer-20261114.txt"
+  ],
+  "dependencies": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\phone-verification-dialog-layer-20261114\\artifacts\\phone-verification-dialog-layer\\frozen",
+    "commit": "e2d20bf56255ab7d8d9fd20de03ab46cd7f0fb16",
+    "baseCommit": "830f0a6ec3029177c94e88137a8165f784c47ae4"
+  },
+  "baselineDeploymentId": "dpl_F5yYNDU4nXW2epT5pozciBmPfHhv",
+  "releaseConstraint": "Combined deployment queue only; no standalone publication or automatic schedule.",
+  "nativeAssessment": "AccountProfileEditor is a bundled client. Rebuild the native bundle through the combined release from the latest uploaded native baseline; QA bundle was not activated or uploaded.",
+  "validation": [
+    {
+      "name": "Final scoped browser and authorization/SMS tests",
+      "result": "passed",
+      "evidence": "25/25, zero skipped; artifacts/phone-verification-dialog-layer/tests-final.log"
+    },
+    {
+      "name": "Published baseline reproduction and real wrapper regression",
+      "result": "passed",
+      "evidence": "Baseline hit-test NAV and clipped screenshot; new regression keeps actual Settings/global/module CSS, footer and lifecycle; final clicks pass at six viewport sizes"
+    },
+    {
+      "name": "Production build and TypeScript",
+      "result": "passed",
+      "evidence": "artifacts/phone-verification-dialog-layer/build-final.log; 574 offline assets; background dispatch disabled"
+    },
+    {
+      "name": "Installed-client bundle compilation",
+      "result": "passed",
+      "evidence": "artifacts/phone-verification-dialog-layer/native-bundle.log;100 routes,369 commands,missing0; non-activated QA build"
+    },
+    {
+      "name": "Scoped ESLint and whitespace",
+      "result": "passed",
+      "evidence": "Changed product and both test files pass; cr-at-eol whitespace validation"
+    },
+    {
+      "name": "Independent portal/security/lifecycle review",
+      "result": "passed",
+      "evidence": "No material issue; focus/Activity/navigation behavior and authorization gates reviewed"
+    },
+    {
+      "name": "Frozen source and baseline patch integrity",
+      "result": "passed",
+      "evidence": "Four exact committed files with SHA256 hashes; patch applies to isolated index at captured baseline"
+    },
+    {
+      "name": "Actual source development server and preview",
+      "result": "passed",
+      "evidence": "/account HTTP200 at own server, correct source registered to owner-controlled Live Preview"
+    }
+  ],
+  "acceptanceRemaining": [
+    "Reconcile against then-current web and latest uploaded native source and rerun assembled release checks.",
+    "Authenticated hosted and physical iPhone acceptance after authorized combined publication; all delivery actions in this task were mocked."
+  ],
+  "id": "4ad0f9d9-225c-49eb-9b6b-267819f499ea",
+  "recordedAt": "2026-11-14T07:22:30.198Z",
+  "worktree": "C:\\Reylumi-worktrees\\phone-verification-dialog-layer-20261114",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/account/account-profile-editor.tsx": "8e286ec8cc2b8c44af3eeb878f34adf1427ea70774da42d2fdacd42168dfacd7",
+    "tests/ios-personal-settings.test.mjs": "911824d6fc206b0e67985b6bf0beb299537930231b877ded11c1a5774a8569ae",
+    "tests/account-verification-dialog-layer.test.mjs": "703c2b4da17f6dff34345f538cb3500c2ac32aeeb0ed9f47b79ffa4e33f54779",
+    "releases/phone-verification-dialog-layer-20261114.txt": "9cc0174d756f7ccb2cfd72f3c419f90ad49cc66e9ea709ba379a309adcfb8e06"
+  }
+}

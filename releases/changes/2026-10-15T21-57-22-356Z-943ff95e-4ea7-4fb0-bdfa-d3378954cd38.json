@@ -1,0 +1,43 @@
+{
+  "kind": "change",
+  "changeId": "payroll-period-ledger-20261015",
+  "status": "working",
+  "channels": [
+    "web"
+  ],
+  "summary": "User-authorized local payroll implementation: immutable automatic period-close base, owner-only reasoned adjustments, final income/expense from base plus adjustments, separate immutable payment history, scoped in-app staff notifications, atomicity/idempotency and fixed-pay cents allocation. Preserve legacy records; no silent historical reconstruction, no production mutations, commit/push/deploy.",
+  "files": [
+    "lib/payroll.ts",
+    "types/payroll.ts",
+    "app/payroll/actions.ts",
+    "app/(app)/payroll/page.tsx",
+    "app/payroll/payroll-adjustment-panel.tsx",
+    "app/payroll/tax-company-table.tsx",
+    "lib/payroll-ledger.ts",
+    "lib/payroll-snapshot-worker.ts",
+    "lib/payroll-period-boundary.ts",
+    "lib/payroll-money.ts",
+    "supabase/migrations/20261015220000_payroll_period_ledger.sql",
+    "app/api/internal/booking-messages/route.ts",
+    "instrumentation.ts",
+    "lib/payroll-tax-report-source.ts",
+    "lib/operational-report.ts",
+    "app/staff/my-work/staff-my-work-view.tsx"
+  ],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-14\\task\\payroll-ledger-20261015\\candidate",
+    "commit": "c4529d45a343133ceceb1ed6c4711c4f8cb4ec6f"
+  },
+  "validation": [
+    {
+      "name": "Payroll transaction, permissions, time boundary and reporting tests",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "943ff95e-4ea7-4fb0-bdfa-d3378954cd38",
+  "recordedAt": "2026-10-15T21:57:22.356Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

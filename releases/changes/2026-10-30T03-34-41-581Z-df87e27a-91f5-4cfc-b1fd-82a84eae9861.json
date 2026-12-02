@@ -1,0 +1,20 @@
+{
+  "kind": "change",
+  "changeId": "market-commerce-read-models-20261029",
+  "status": "working",
+  "summary": "EXCLUDED shared release: validate seller/quote/persisted order/provider identity contracts and add rejection/recovery quickstart; no pricing/terms change, no actual provider/credential/resource use",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/market-platform/commerce.ts",
+    "lib/market-platform/commerce-read-model.ts",
+    "app/(market-platform)/developer-platform/guide/page.tsx"
+  ],
+  "validation": [],
+  "id": "df87e27a-91f5-4cfc-b1fd-82a84eae9861",
+  "recordedAt": "2026-10-30T03:34:41.581Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

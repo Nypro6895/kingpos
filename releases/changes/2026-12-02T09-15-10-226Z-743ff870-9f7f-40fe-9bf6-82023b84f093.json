@@ -1,0 +1,153 @@
+{
+  "kind": "change",
+  "changeId": "plugin-management-settings-20261201",
+  "files": [
+    "app/pos/checkin-receipt-actions.ts",
+    "app/pos/customer-display/checkin-receipt-panel.tsx",
+    "app/pos/customer-display/customer-display-client.tsx",
+    "app/settings/booking-deposit-settings.tsx",
+    "app/settings/checkin-receipt-settings-actions.ts",
+    "app/settings/checkin-receipt-settings.module.css",
+    "app/settings/checkin-receipt-settings.tsx",
+    "app/settings/phone-checkin-settings.tsx",
+    "app/settings/plugin-management-actions.ts",
+    "app/settings/plugin-market-settings.tsx",
+    "app/settings/plugin-market-status-actions.ts",
+    "app/settings/plugin-settings-row.module.css",
+    "app/settings/plugin-settings-row.tsx",
+    "app/settings/salon-settings-panels.tsx",
+    "app/settings/team-payroll-panels.tsx",
+    "app/settings/vietnamese-plugin-settings.tsx",
+    "desktop/checkin-receipt.cjs",
+    "desktop/display-preload.cjs",
+    "desktop/main.cjs",
+    "lib/checkin-receipt-issue.ts",
+    "lib/checkin-receipt-settings-server.ts",
+    "lib/checkin-receipt-settings.ts",
+    "lib/portable-workstation-customer-actions.ts",
+    "lib/vietnamese-settings-copy.json",
+    "supabase/migrations/20261201000001_checkin_receipt_print_settings.sql",
+    "tests/checkin-receipt-panel.browser.test.mjs",
+    "tests/checkin-receipt-print-settings.test.mjs",
+    "tests/checkin-receipt-settings-actions.test.mjs",
+    "tests/checkin-receipt-settings-ui.test.mjs",
+    "tests/helpers/portable-workstation-browser.mjs",
+    "tests/plugin-management-settings.browser.test.mjs",
+    "tests/plugin-management-settings.test.mjs",
+    "tests/plugin-management-vietnamese.test.mjs",
+    "tests/portable-paired-customer-extensions.test.mjs",
+    "types/checkin-receipt.ts"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [],
+  "originalEvents": [
+    "fada0254-f795-463e-96f2-a5b3d1aea5bb"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/selected-recent-scopes.json",
+    "artifacts/windows-release-20261201/frozen-manifest.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "fada0254-f795-463e-96f2-a5b3d1aea5bb",
+      "scopeBoundaries": null,
+      "releaseGates": [
+        "Hosted migration remains unapplied; no deployment authorized",
+        "Physical 58/80 mm print acceptance and Windows package distribution remain pending"
+      ],
+      "deploymentPrerequisites": [
+        "Apply supabase/migrations/20261201000001_checkin_receipt_print_settings.sql before enabling configuration",
+        "Build and distribute updated Windows app for silent customized layouts; older bridge uses browser print dialog",
+        "Merge scoped files with exact live baseline at release; do not copy full local baseline wholesale"
+      ],
+      "notes": null
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Normalize audited intent into exact95eb845 source: Local implementation: salon receipt print settings, Phone Checkin and Vietnamese management, all plugin management links; Windows receipt layout bridge source included; no publication",
+  "supersedesEvents": [
+    "fada0254-f795-463e-96f2-a5b3d1aea5bb"
+  ],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/selected-recent-scopes.json"
+    }
+  ],
+  "normalizationKey": "plugin-management-settings-20261201:web",
+  "normalizationInputSha256": "9b8d4e1f8bb5f75d1058ce826c3e8ebd2a0cd6f1cef138714a93cc1f0b300f8a",
+  "id": "743ff870-9f7f-40fe-9bf6-82023b84f093",
+  "recordedAt": "2026-12-02T09:15:10.226Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/pos/checkin-receipt-actions.ts": "c9e4897fd9cc82423f89b0b1f1e38173ce141499a3d57c50f13d12444f4f02ab",
+    "app/pos/customer-display/checkin-receipt-panel.tsx": "1e742c0cf7e5340a83b824e1160aeec96fb5959281f3bd5365c59104411c389f",
+    "app/pos/customer-display/customer-display-client.tsx": "dd6666a6e8084b44a2d50db9868bea22955d548c7b5218ce5f07e59915850ef9",
+    "app/settings/booking-deposit-settings.tsx": "45b631bb79196d142390db35464a842bbb02b8e2d1bdd832eb374719601317ab",
+    "app/settings/checkin-receipt-settings-actions.ts": "bab0ea2a1f787752abb546a3075ab1e568e76be38d033e930135b4a16a1cc0da",
+    "app/settings/checkin-receipt-settings.module.css": "f1dc66fcebe549946b02b17e8c68f26ca3ac493941784115b744240ff17cd607",
+    "app/settings/checkin-receipt-settings.tsx": "3ed58147eff2c34aa72487520d4914899a1e1da073ac170fed5bab64003834f5",
+    "app/settings/phone-checkin-settings.tsx": "7752e2f34fa43a07456643e1cb07265c1f7f6265ae073c0a9a398b1a10f5cbf7",
+    "app/settings/plugin-management-actions.ts": "233a913ed49fe59bdfcf47e5cb370bbd7c77c2e20eb08a30e29cfcda3eff88d5",
+    "app/settings/plugin-market-settings.tsx": "d9fa08067a6524998cbfcafa5899d03ea3ecf8e313bbc7970c7c506507190bd8",
+    "app/settings/plugin-market-status-actions.ts": "69cee492f31f9a59c12487ff9c7c5c0970e1bd443e5c68a97c4f12729d523eb3",
+    "app/settings/plugin-settings-row.module.css": "657b98b2526e2d4f7ff6920c0435548cf941dd5665cfcc23b1a1844a267ceaec",
+    "app/settings/plugin-settings-row.tsx": "f867690ef03c814fe018ae6852a843e8b391b3c0e32356b661d4d6708fd59143",
+    "app/settings/salon-settings-panels.tsx": "885a576f7f7da7d4447c09a8ddf2f79c89d50e5ef8f8e20bb8590903c0e7cc9e",
+    "app/settings/team-payroll-panels.tsx": "9c09809bd90cf26fd1ba6663dff0a7d3eb5ef9e6f4dffd6c7862ef29a14f57dc",
+    "app/settings/vietnamese-plugin-settings.tsx": "4a0e47c874dd2501746a6b4a4eeb17365dbb301d499ff776e2f1df5d5a71b2d7",
+    "desktop/checkin-receipt.cjs": "81c404400dafe07472560ed7bd0696891d795c1d3a9232a3825ca97f343d92cb",
+    "desktop/display-preload.cjs": "3da883217e42c21411606ed645288f09d886cf76bd7919649a07c63f618a7409",
+    "desktop/main.cjs": "f86323f58dba0feac74ef611d87c2fdb58dba1c6ecb60d1c9266c96895771a6f",
+    "lib/checkin-receipt-issue.ts": "531986af63df16ada81833108fbadf0f0a0dbb95400ccd6cbb567921c7352b2a",
+    "lib/checkin-receipt-settings-server.ts": "dc66fb8bd5b67b06d8ed03852be2577f6dc2a936895d88b0afb5dc185ff7c0de",
+    "lib/checkin-receipt-settings.ts": "04c526f141b7ce5ca6448ee9caf72e14378222775287e74d47901d480412f7ea",
+    "lib/portable-workstation-customer-actions.ts": "576b0a4f2929e7a94c1ea63a1e2863c621eb68be79975c29da2087918262e9a5",
+    "lib/vietnamese-settings-copy.json": "ffc51d8d6bbacade7b28e976c380340c9cf17f804f6a6b9173ba2db36297abe1",
+    "supabase/migrations/20261201000001_checkin_receipt_print_settings.sql": "481dc27b4e68e37353a1f5e97f0bd4b166a674e8119b51eb7559ffad8d5c9d1a",
+    "tests/checkin-receipt-panel.browser.test.mjs": "fdb698c80475bcd1fd850b296d625345abab97708911eb56a55b03a7b99ab9b0",
+    "tests/checkin-receipt-print-settings.test.mjs": "19c0d22ee109bd83562f83faaea3e27246b1302cbf66c5f8c655dae9dcb77f74",
+    "tests/checkin-receipt-settings-actions.test.mjs": "8f6cc4866568b6bc2814a01904a4a1a57e13b9dada979befb5ca0b47e6027ce9",
+    "tests/checkin-receipt-settings-ui.test.mjs": "40d7093529c6b3bc5011d7e1a9422a8bb3d58a67e7c1824a9d8912e791efbe66",
+    "tests/helpers/portable-workstation-browser.mjs": "f2c02cf4c83a8859cc03c6d1a8a5e84e2e47f5fd3449f7cb0782b77a649c5af7",
+    "tests/plugin-management-settings.browser.test.mjs": "5210a6b397863f5cf9c22bddd098d8c262b50c58cee2b351ddcf2796a0e85b42",
+    "tests/plugin-management-settings.test.mjs": "9d7b823fa5209f9f4722fb7cff4d5366c51cec1021b6a9fbf852420d4c02e014",
+    "tests/plugin-management-vietnamese.test.mjs": "4ae5529d5d31b90537fe2f4bf2e5ab0fffdacb0ba9452e4bc3c06834393c8eef",
+    "tests/portable-paired-customer-extensions.test.mjs": "4a0e7b84e687ebd953764e1c839f42fa09d09f2ca5adddde0fdff358fda42bc5",
+    "types/checkin-receipt.ts": "b2897d9125221cbfb1eec80d87dd3e06c27d238ba041e1bd15ada904f9c94f59"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "kind": "change",
+  "changeId": "market-self-hosted-design-20261028",
+  "status": "needs-integration",
+  "summary": "Owner choice self-hosted HTTPS recorded; actual vs planned post-review controls and proposed published read-only groups A/B/C documented, no API permissions chosen or opened",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "docs/market-acceptance-checklist-20261028.md",
+    "docs/market-self-hosted-controls-and-first-data-groups.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi\\market-real-20261028\\artifacts\\market-self-hosted-design\\frozen-source"
+  },
+  "fileHashes": {
+    "docs/market-acceptance-checklist-20261028.md": "23ba37f3118cfa81abd5f52c7d5ccc1e438d84061a544ea1ee2ad86b078105d4",
+    "docs/market-self-hosted-controls-and-first-data-groups.md": "a81d7ae790399f7ac25cb2e564c1131e126a1cda962ddf2741f73f3d0a0307ae"
+  },
+  "dependencies": [
+    "market-developer-journey-qa-20261028"
+  ],
+  "validation": [
+    {
+      "name": "Document/source/evidence consistency and no product changes",
+      "result": "passed",
+      "evidence": "artifacts/market-self-hosted-design/validation.json"
+    },
+    {
+      "name": "Owner choice of business groups/fields and update-review policy",
+      "result": "pending",
+      "evidence": "docs/market-self-hosted-controls-and-first-data-groups.md"
+    }
+  ],
+  "id": "39e90f2a-2bce-401c-9068-f900a6a6007b",
+  "recordedAt": "2026-10-28T17:43:16.760Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

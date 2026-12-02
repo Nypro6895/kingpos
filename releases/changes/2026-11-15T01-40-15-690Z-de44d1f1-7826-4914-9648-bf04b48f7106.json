@@ -1,0 +1,50 @@
+{
+  "kind": "change",
+  "changeId": "ipad-role-switch-landscape-20261114",
+  "status": "needs-integration",
+  "summary": "Physical build 100 iPad landscape role drawer defect reproduced and fixed; responsive CSS and native bundle validation passed. Requires native bundle update and physical fixed-build retest before acceptance.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/navigation-shell.tsx",
+    "tests/ipad-role-switch-responsive.mjs"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/ipad-role-switch-20261114",
+    "commit": "981400f"
+  },
+  "validation": [
+    {
+      "name": "Physical installed build 100 defect reproduction",
+      "result": "passed",
+      "evidence": "Mac.lan:/tmp/ReylumiPhysicaliPadAudit-20261110/role-20261114-land-menu.png"
+    },
+    {
+      "name": "Responsive CSS before and after, 14 cases",
+      "result": "passed",
+      "evidence": "artifacts/ipad-role-switch/responsive-results.json"
+    },
+    {
+      "name": "Safari16 installed app bundle verification",
+      "result": "passed",
+      "evidence": "403 pinned actions;1033 modules;0 unsupported actions"
+    },
+    {
+      "name": "Navigation coverage",
+      "result": "failed",
+      "evidence": "Two identical baseline failures: developer-platform and tax-company; unrelated to drawer patch"
+    },
+    {
+      "name": "Physical fixed native build acceptance",
+      "result": "pending",
+      "evidence": "Build 100 remains installed; native release not requested"
+    }
+  ],
+  "id": "de44d1f1-7826-4914-9648-bf04b48f7106",
+  "recordedAt": "2026-11-15T01:40:15.690Z",
+  "worktree": "C:\\Reylumi-worktrees\\ipad-role-switch-20261114",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

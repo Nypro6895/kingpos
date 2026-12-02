@@ -1,0 +1,44 @@
+{
+  "kind": "change",
+  "changeId": "public-app-invite-20261114",
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\public-app-invite-20261114\\artifacts\\public-app-invite-20261114\\frozen",
+    "commit": "c43368e69c142a0f2d7c44a518ba05c87fc2b583"
+  },
+  "dependencies": [],
+  "status": "needs-integration",
+  "summary": "Prepare strict iOS Gift Card delivery receiver and hosted routing; native compile, new XCTest and compatible binary release remain pending. Web Gift handoff gate stays off.",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "ios/Reylumi/NavigationPolicy.swift",
+    "ios/Reylumi/ReylumiApp.swift",
+    "ios/Reylumi/ReylumiLocalAppViewController.swift",
+    "ios/Reylumi/ReylumiViewController.swift",
+    "ios/ReylumiTests/NavigationPolicyTests.swift",
+    "ios/ReylumiTests/LocalHostedReturnTests.swift"
+  ],
+  "validation": [
+    {
+      "name": "Existing native bridge checks and two source reviews",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\public-app-invite-20261114\\artifacts\\public-app-invite-20261114\\verification.json"
+    },
+    {
+      "name": "Swift compile and new XCTest",
+      "result": "pending",
+      "evidence": "Windows has no Xcode/Swift and Mac.lan did not resolve."
+    },
+    {
+      "name": "Installed compatible binary and real-device Gift handoff",
+      "result": "pending",
+      "evidence": "Not performed; retain disabled Gift app handoff configuration."
+    }
+  ],
+  "id": "a6494a20-174b-4881-924c-a3ea65b4997b",
+  "recordedAt": "2026-11-14T15:32:39.900Z",
+  "worktree": "C:\\Reylumi-worktrees\\public-app-invite-20261114",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

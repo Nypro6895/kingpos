@@ -1,0 +1,38 @@
+{
+  "kind": "change",
+  "changeId": "android-windows-qa-six-fixes-20261117",
+  "status": "working",
+  "summary": "Fix six confirmed Samsung/Windows QA defects without deployment; preserve canonical money, identity and permissions",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "android/app/src/main/assets/NativeBridge.js",
+    "app/account/account-profile-editor.tsx",
+    "app/pos/pos-desk-client.tsx",
+    "lib/owner-attention-presentation.ts",
+    "supabase/migrations/202611170001_staff_selected_customer_identity.sql",
+    "supabase/migrations/202611170002_owner_attention_display_contract.sql"
+  ],
+  "source": {
+    "commit": "23e66abd5a197d66fd9d2e9fbb358b160af06307"
+  },
+  "validation": [
+    {
+      "name": "Scoped implementation and isolated QA",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "nativeRequirements": {
+    "android": "New QA APK required for bridge verification; no production build publication or upload authorized",
+    "windows": "Web UI correction; exact installer acceptance remains separate"
+  },
+  "authorization": "User: Sua va toi uu, chua deploy. Local implementation and QA only.",
+  "baselineScope": "Exact source previously audited on Samsung and isolated Windows QA. Canonical checkout contains unrelated work and is not edited. Future integration must preserve the then-current release baseline.",
+  "id": "62d376b3-6b26-4fdd-bcb7-5f9911ae96a4",
+  "recordedAt": "2026-11-17T06:19:41.780Z",
+  "worktree": "C:\\Reylumi-worktrees\\android-windows-qa-fixes-20261117",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,25 @@
+{
+  "kind": "change",
+  "changeId": "check-writer-secure-addon-20261027",
+  "status": "working",
+  "summary": "Build secure salon Check Writer with payroll read-only integration, standalone checks, optional two stubs and fixed-size PDF; no deployment or price activation",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "docs/check-writer.md"
+  ],
+  "validation": [
+    {
+      "name": "Implementation and security validation",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "1fafa8f3-2d2b-4ac8-b3d1-734c818b452d",
+  "recordedAt": "2026-10-28T03:54:14.240Z",
+  "worktree": "C:\\Reylumi\\kingpos-check-writer-20261027",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

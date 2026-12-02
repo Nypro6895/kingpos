@@ -1,0 +1,31 @@
+{
+  "kind": "change",
+  "changeId": "settings-compact-complete-20261201",
+  "status": "working",
+  "summary": "Implement approved compact Settings design across every listed page and nested form; preserve business logic, permissions, save boundaries and all verification/destructive gates.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/settings/settings-child-pages.tsx",
+    "app/settings/direct-settings-ui.tsx"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/settings-compact-complete-20261201",
+    "commit": "f4b9eb5"
+  },
+  "validation": [
+    {
+      "name": "All-page and nested-form local UI regression, business boundary audit and production build",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [
+    "services-compact-consistent-20261201"
+  ],
+  "id": "df2bfbed-a2f9-4ef4-a120-32812e9e1978",
+  "recordedAt": "2026-12-01T23:22:10.870Z",
+  "worktree": "C:\\Reylumi-worktrees\\settings-compact-complete-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,92 @@
+{
+  "kind": "change",
+  "changeId": "pc-ios-causal-contracts-20261021",
+  "status": "needs-integration",
+  "summary": "Bound same-home fresh page recovery, fence private draft/cache delivery identity, and propagate owned read cancellation to three passive Today RPCs; source tested, native candidate and common release integration pending",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "tests/owner-today-failure-causality.test.mjs",
+    "tests/session-restart-credential-contract.test.mjs",
+    "tests/app-local-critical-path.test.mjs",
+    "tests/app-local-role-return-cache.test.mjs",
+    "lib/app-local-resource.ts",
+    "app/local-app/entry.tsx",
+    "lib/salon-business-clock.ts",
+    "lib/today-dashboard.ts",
+    "lib/customer-visits.ts",
+    "tests/today-owned-read-rpc-cancellation.test.mjs",
+    "tests/today-dashboard-progressive.test.mjs",
+    "tests/app-local-same-home-recovery.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\kingpos\\artifacts\\pc-ios-reliability-20261021\\continuation-final-source-2026-10-21T15-10-17-035Z",
+    "commit": "6ed6fa65ce559a6b65ed04f106f6e7ef8f3ad681",
+    "manifestSha256": "4e03f07be5acde85252c626a7dc0c8d3a8f0b56aaf39510fa0c2743b5bfcfdc3"
+  },
+  "validation": [
+    {
+      "name": "causal-and-resource-regressions-88",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\kingpos\\artifacts\\pc-ios-reliability-20261021\\continuation-causal-regressions.log"
+    },
+    {
+      "name": "actual-entry-Chromium-WebKit-144",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\kingpos\\artifacts\\pc-ios-reliability-20261021\\same-home-recovery\\validation.json"
+    },
+    {
+      "name": "production-build-typescript-final-source",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\kingpos\\artifacts\\pc-ios-reliability-20261021\\continuation-final-build-result.json"
+    },
+    {
+      "name": "product-and-browser-fixture-lint",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\kingpos\\artifacts\\pc-ios-reliability-20261021\\same-home-recovery\\validation.json"
+    },
+    {
+      "name": "frozen-source-and-shared-path-preservation",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\kingpos\\artifacts\\pc-ios-reliability-20261021\\continuation-root-verification.json"
+    },
+    {
+      "name": "baseline-real-Staff-manual-retry-observation",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\kingpos\\artifacts\\pc-ios-reliability-20261021\\session-restart\\baseline-ui\\20261021T151202781816Z\\retry-correlation.json"
+    },
+    {
+      "name": "native-candidate-real-session-update-validation",
+      "result": "pending"
+    },
+    {
+      "name": "current-production-Campaign-source-integration",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [
+    "pc-ios-today-session-reliability-20261021"
+  ],
+  "constraints": {
+    "releaseHold": true,
+    "webDeploy": false,
+    "testFlightUpload": false,
+    "appStoreUpload": false,
+    "macSshSimulatorAllowed": true,
+    "noSharedBundleTransportCampaignWrites": true,
+    "noBusinessOrAccountMutations": true
+  },
+  "limitations": [
+    "Real original same-home value unlogged; product defect independently RED-proved in actual entry.",
+    "Baseline manual retry admitted real Staff and read data without login; this is not candidate verification.",
+    "Physical iPhone cold/warm latency and root cause of historic session-loss remain open.",
+    "This native-QA-derived checkout is not a complete current production source; preserve shipped Campaign/Explore modules during integration."
+  ],
+  "id": "b2617811-8752-4582-bc3a-244b701326d9",
+  "recordedAt": "2026-10-21T15:16:57.796Z",
+  "worktree": "C:\\Users\\giuse\\kingpos-pc-reliability-20261021",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

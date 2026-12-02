@@ -1,0 +1,84 @@
+{
+  "kind": "change",
+  "changeId": "campaign-run-again-20261023",
+  "status": "needs-integration",
+  "summary": "Expired approved campaigns can run again with preserved creative/audience/settings, editable days and credit, current create/funding rules, no new admin review notice, and linked History.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/campaigns/actions.ts",
+    "app/campaigns/campaign-workspace.tsx",
+    "components/owner-campaign-dialog.tsx",
+    "lib/owner-campaign-rules.ts",
+    "types/owner-campaign.ts",
+    "lib/vietnamese-campaign-copy.json",
+    "supabase/migrations/20261023190000_campaign_run_again.sql",
+    "tests/campaign-run-again-actions.test.mjs",
+    "tests/campaign-run-again.integration.test.mjs",
+    "tests/campaign-workspace-runtime.test.mjs",
+    "tests/owner-campaigns-runtime.test.mjs",
+    "tests/native-dialog-activity-ui.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\kingpos\\artifacts\\campaign-run-again-20261023\\frozen"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Campaign action, SQL integration, browser and existing accounting regressions",
+      "result": "passed",
+      "evidence": "artifacts/campaign-run-again-20261023/tests.log (29/29)"
+    },
+    {
+      "name": "Targeted ESLint for changed TS/TSX and tests",
+      "result": "passed",
+      "evidence": "Root actions/actions tests and UI agent modified files lint completed with exit code 0."
+    },
+    {
+      "name": "Mobile and desktop visual verification",
+      "result": "passed",
+      "evidence": "artifacts/campaign-run-again-20261023/ui/run-again-{320,390,1280}.png; browser assertions passed, 320px pixels inspected by root."
+    },
+    {
+      "name": "Independent action and SQL review",
+      "result": "passed",
+      "evidence": "No outstanding blockers; funding return status and current-wallet automatic funding corrected and tested."
+    },
+    {
+      "name": "Frozen source integrity",
+      "result": "passed",
+      "evidence": "artifacts/campaign-run-again-20261023/frozen-manifest.json; workspace and frozen hashes match."
+    },
+    {
+      "name": "Whole workspace TypeScript",
+      "result": "passed",
+      "evidence": "artifacts/campaign-run-again-20261023/campaign-route-build.log; Finished TypeScript in 100s. This initial selective build omitted Campaign due to the Windows path separator issue, so it proves type checking only."
+    },
+    {
+      "name": "Focused Campaign route production build",
+      "result": "pending",
+      "evidence": "artifacts/campaign-run-again-20261023/campaign-route-build-verified.log; Unverified: full build and corrected Campaign route build were stopped during prolonged client compilation while the machine had heavy memory pressure. Campaign was present in the corrected server route manifest, but the final production bundle did not finish. All 29 focused checks and whole-workspace TypeScript passed. A full assembled production build is required before publication."
+    }
+  ],
+  "provenance": {
+    "beforeSnapshot": "artifacts/campaign-run-again-20261023/before",
+    "frozenManifest": "artifacts/campaign-run-again-20261023/frozen-manifest.json",
+    "overlaySha256": "df80d2825b78676dccea9df9bc3ac0c5d33966926d0f012fca45a7297cc20f62"
+  },
+  "nativeAssessment": "Web components, server action and SQL only; no native binary, bundled assets or bridge changes.",
+  "releaseRequirements": [
+    "Apply validated 20261023190000_campaign_run_again.sql with the corresponding web source.",
+    "Integrate the task delta against the then-current production baseline; preserve unrelated changes.",
+    "Run a full production build of the assembled release before publication. The full mutable-workspace build was stopped under heavy memory pressure."
+  ],
+  "limitations": [
+    "Legacy approval reuse requires unchanged, verifiable creative content. Legacy Beauty media without approval evidence needs a new reviewed campaign."
+  ],
+  "deployment": "Not deployed; no remote database mutation.",
+  "id": "7a2afa0d-ba1f-44bc-9c9f-1f11df2d7433",
+  "recordedAt": "2026-10-23T07:21:02.006Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

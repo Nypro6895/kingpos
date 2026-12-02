@@ -1,0 +1,96 @@
+{
+  "kind": "change",
+  "changeId": "portable-pair-lock-escalation-reset-20261201",
+  "files": [
+    "app/pos/portable-pairs-actions.ts",
+    "app/pos/settings/portable-pair-settings.tsx",
+    "docs/portable-pair-flow-20261201.md",
+    "supabase/migrations/20261201200000_pair_lock_escalation.sql",
+    "tests/helpers/portable-pair-flow-fixture.mjs",
+    "tests/portable-pair-flow-sql.test.mjs",
+    "tests/portable-pair-owner-action.test.mjs",
+    "tests/portable-pair-security-sql.test.mjs",
+    "tests/portable-pair-settings.browser.test.mjs",
+    "types/portable-pairs.ts"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "portable-pair-ids-simple-20261201",
+    "portable-pair-delete-confirm-20261201"
+  ],
+  "originalEvents": [
+    "00c66ad9-0293-4c40-a429-846c9dc0b128"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/selected-recent-scopes.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "00c66ad9-0293-4c40-a429-846c9dc0b128",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": null
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Normalize audited intent into exact95eb845 source: Two shared five-PIN-failure rounds:15-minute sign-in lock then permanent pair revocation; Owner in-app security notices; explicit legacy multi-counter reset. POS history preserved. Local sources prepared only; not deployed.",
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/selected-recent-scopes.json"
+    }
+  ],
+  "normalizationKey": "portable-pair-lock-escalation-reset-20261201:web",
+  "normalizationInputSha256": "68f2b6d8218be94f9a6350abfdefee7d86a773a8ad447f72ff8ce5a8931d5957",
+  "id": "eee1e377-da19-4a37-a289-5da655175c5e",
+  "recordedAt": "2026-12-02T09:16:54.618Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/pos/portable-pairs-actions.ts": "aba541514f6802b7ce18ed38316ef606b4dd2577059c87f81f556dbd3bc63642",
+    "app/pos/settings/portable-pair-settings.tsx": "42d6b3651dfe00065314604b85b8798691a09c97eb4a6b046f97e4a547349c62",
+    "docs/portable-pair-flow-20261201.md": "a184667d34ad4b2c72aaafcad072d2d34f1e44155424e07cc751d7ba72d03ab7",
+    "supabase/migrations/20261201200000_pair_lock_escalation.sql": "c73e345c2cace1182b78d7d2273ebbdc774a0f3fca2f301cd98a626ad6af8735",
+    "tests/helpers/portable-pair-flow-fixture.mjs": "c3b7a3fb30050ba1158b257a771b5ee125a26b351740408ee243796fb64dcf0f",
+    "tests/portable-pair-flow-sql.test.mjs": "54d1ab7a3ce10c693764348534e2e5656697be683819fbc15e3d7444fd059b0d",
+    "tests/portable-pair-owner-action.test.mjs": "0a7f8534c920897973f6c436fb216e932465463b8349dc22cb032796a87baf9d",
+    "tests/portable-pair-security-sql.test.mjs": "6222e966206056c31a74ddb00c9d4a0bc9b257b88d8f451bc84526da6b492be0",
+    "tests/portable-pair-settings.browser.test.mjs": "6a6200e45ace2871605dccbb2ac68f57c705e74e98030ddf507bdbbf6de68e40",
+    "types/portable-pairs.ts": "31384b5e8c0d130ed16a24f6d1334b6fe35cbd61f6b420d6f4d7e19d5c95b7e0"
+  }
+}

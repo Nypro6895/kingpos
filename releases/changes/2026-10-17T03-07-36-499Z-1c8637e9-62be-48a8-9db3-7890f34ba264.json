@@ -1,0 +1,56 @@
+{
+  "kind": "change",
+  "changeId": "explore-anywhere-search-20261017",
+  "status": "working",
+  "summary": "Correct Anywhere/GPS-off search after owner screenshot repro: keywords remain unlocated, typed ZIP/address/place establishes area, prevent stale location-required UI and fix cold-query local failures. No deployment.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/explore/page.tsx",
+    "app/api/explore/search/route.ts",
+    "app/explore/explore-client.tsx",
+    "app/explore/explore-startup-shell.tsx",
+    "lib/explore-query-intent.ts",
+    "lib/explore-query-routing.ts",
+    "lib/explore-search.ts",
+    "lib/explore-search-client.ts",
+    "lib/explore-search-context.ts",
+    "lib/explore-search-rpc.ts",
+    "lib/bounded-get.ts",
+    "types/explore.ts",
+    "supabase/migrations/20261017020000_explore_address_priority.sql",
+    "tests/explore-query-intent.test.mjs",
+    "tests/explore-query-routing-runtime.test.mjs",
+    "tests/explore-query-ssr-runtime.test.mjs",
+    "tests/explore-query-ui-races-runtime.test.mjs",
+    "tests/explore-search-service-runtime.test.mjs",
+    "tests/explore-selected-area-ui-runtime.test.mjs",
+    "tests/explore-gps-recovery-runtime.test.mjs",
+    "tests/explore-address-search-flow.integration.test.mjs",
+    "tests/explore-address-priority.integration.test.mjs",
+    "tests/explore-unified-search.integration.test.mjs",
+    "tests/fixtures/explore-unified-search-bootstrap.mjs"
+  ],
+  "dependencies": [
+    "explore-address-priority-20261016"
+  ],
+  "dependencyEvents": [
+    "251c8338-9223-48f3-ad57-7c18a554e093"
+  ],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\kingpos\\work\\explore-anywhere-search-20261017\\preimplementation-source",
+    "hashManifest": "work/explore-anywhere-search-20261017/preimplementation-hashes.json"
+  },
+  "validation": [
+    {
+      "name": "Reproduction, implementation and cold-search regression validation",
+      "result": "pending"
+    }
+  ],
+  "id": "1c8637e9-62be-48a8-9db3-7890f34ba264",
+  "recordedAt": "2026-10-17T03:07:36.499Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

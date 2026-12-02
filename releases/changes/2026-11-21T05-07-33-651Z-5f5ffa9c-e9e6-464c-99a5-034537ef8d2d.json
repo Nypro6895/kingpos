@@ -1,0 +1,43 @@
+{
+  "kind": "change",
+  "changeId": "windows-local-publisher-reference-repair-20261120",
+  "status": "ready",
+  "summary": "Remove unavailable Windows local publisher command and stale README instructions; preserve historical publisher deletion, version0.7.7 and all runtime/security behavior",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "desktop/package.json",
+    "desktop/README.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\ios-store-privacy-20261116\\artifacts\\combined-release-20261120-resume-r1\\windows-android-source-audit-r1\\frozen-reference-fix",
+    "commit": "509df6b3043e44a741f6bce09fc583a5dec5d4b3",
+    "parentCommit": "141918aa5b3451fbff121de52986f7f027c6565a"
+  },
+  "dependencies": [
+    "windows-online-version-0.7.7-20261119"
+  ],
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Package JSON semantic/referential checks, release-policy link and unchanged version/dependencies",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\ios-store-privacy-20261116\\artifacts\\combined-release-20261120-resume-r1\\windows-android-source-audit-r1\\REPAIR-VALIDATION.json"
+    },
+    {
+      "name": "Existing pure Help/updater source unit checks10/10 and CRLF-aware whitespace check",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\ios-store-privacy-20261116\\artifacts\\combined-release-20261120-resume-r1\\windows-android-source-audit-r1\\REPAIR-VALIDATION.json"
+    }
+  ],
+  "notes": "Operator configuration/docs only. Does not supersede existing0.7.7 metadata readiness, clear FullAudit, authorize publisher execution, or establish installer/device/store/publication acceptance.",
+  "id": "5f5ffa9c-e9e6-464c-99a5-034537ef8d2d",
+  "recordedAt": "2026-11-21T05:07:33.651Z",
+  "worktree": "C:\\Reylumi-worktrees\\windows-android-store-followup-20261120-r1",
+  "deletedFiles": [],
+  "fileHashes": {
+    "desktop/package.json": "7b8c71d856cd4110d9f0a12455e5bc31e9f392dddea0b648054a5c149da325a8",
+    "desktop/README.md": "85d9b941d3023f009fc9226055e48ef7eeefeeb40c4e0428555d66673bb417e1"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "kind": "change",
+  "changeId": "ipad-approved-optimizations-20261115",
+  "status": "working",
+  "summary": "Physical build108 showed an empty Personal Settings icon; use existing gear icon and verify actual icon geometry before QA109.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/navigation-shell.tsx",
+    "tests/ipad-personal-header-compact.mjs"
+  ],
+  "dependencies": [
+    "ipad-four-confirmed-fixes-20261115"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\ipad-role-switch-20261114",
+    "commit": "384c70879c373bef1528886355c59f82ee1dcf25"
+  },
+  "validation": [
+    {
+      "name": "Physical build108 four defects",
+      "result": "passed"
+    },
+    {
+      "name": "Personal Settings icon",
+      "result": "failed",
+      "evidence": "C:/Reylumi/qa-evidence/ipad108-acceptance-20261118/ipad108-personal-bookings-landscape.jpg"
+    }
+  ],
+  "id": "d5242249-5cd0-422a-80bd-2572b412aecf",
+  "recordedAt": "2026-11-18T20:57:52.343Z",
+  "worktree": "C:\\Reylumi-worktrees\\ipad-role-switch-20261114",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

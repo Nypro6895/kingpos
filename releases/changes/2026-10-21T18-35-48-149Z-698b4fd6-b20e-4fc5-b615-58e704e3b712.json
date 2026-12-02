@@ -1,0 +1,79 @@
+{
+  "kind": "change",
+  "changeId": "windows-portable-owner-startup-20261021",
+  "status": "needs-integration",
+  "summary": "Prevent optional private offline lease reads racing anonymous Owner POS login redirects; retain authenticated denial/revocation and prior Portable admission fix. Verified local combined candidate, release hold.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "components/experience-scope.tsx",
+    "tests/owner-offline-admission-ui.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-5\\frozen-owner-combined",
+    "commit": "55c34d8762d711de501fdc8332d788344e049d02",
+    "baselineCommit": "a7c1eac15401972fadf95159b58b69ab9990682b"
+  },
+  "fileHashes": {
+    "components/experience-scope.tsx": "8fb8f61f52c3c2876b68f2724a49aa9d49964097bd1b83524c2359c8cac46fb0",
+    "tests/owner-offline-admission-ui.test.mjs": "4e3f85f6e9af7ffce446e109cf53ad993a01ad83fccc397673b9b4bce19b05b5"
+  },
+  "dependencies": [
+    "windows-portable-startup-offline-admission-20261021"
+  ],
+  "releaseHold": true,
+  "validation": [
+    {
+      "name": "Baseline fail: anonymous Owner POS reload1 expected0",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-5\\evidence\\owner-baseline-test.log"
+    },
+    {
+      "name": "Owner7 plus Portable8 regression tests,15/15 passed",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-5\\evidence\\owner-fixed-tests.log"
+    },
+    {
+      "name": "Distinct required context/revocation/idle suites,32/32 passed",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-5\\evidence\\owner-regression-tests.log"
+    },
+    {
+      "name": "ESLint passed and independent source review",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-5\\evidence\\owner-admission-implementation.md"
+    },
+    {
+      "name": "Complete Next production build, TypeScript and238 static pages passed",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-5\\evidence\\owner-next-build.log"
+    },
+    {
+      "name": "Real Next anonymous /pos and/settings redirect normally; browser Portable login no lease/no reload",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-5\\evidence\\owner-local-next\\browser-timeline.json"
+    },
+    {
+      "name": "Actual verified Windows0.6.4 host + combined local Next candidate30s/one navigation/zero reload",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-5\\evidence\\owner-combined-native-064\\timeline.json"
+    },
+    {
+      "name": "Frozen combined source hashes verified; original candidate preserved",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-5\\evidence\\owner-freeze-verification.json"
+    }
+  ],
+  "remaining": [
+    "Parent integrates this delta after a63f6f9 into current common source; no deploy authorized.",
+    "Authenticated wrong-role/workspace403 behavior intentionally unchanged; no claim that every Owner rejection is an anonymous startup case.",
+    "Initial live0.6.4 fallback event remains unlogged; correctly keyed cache replay succeeded, manual recovery proposal awaits parent decision."
+  ],
+  "rollback": "Reverse only this two-file product delta if needed; keep immutable journals and prior Portable admission patch, cached data and user sessions.",
+  "id": "698b4fd6-b20e-4fc5-b615-58e704e3b712",
+  "recordedAt": "2026-10-21T18:35:48.149Z",
+  "worktree": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-5\\candidate-owner",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

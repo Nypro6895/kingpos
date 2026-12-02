@@ -1,0 +1,78 @@
+{
+  "kind": "change",
+  "status": "needs-integration",
+  "channels": [
+    "web"
+  ],
+  "source": {
+    "snapshot": "artifacts/market-published-qa/replacement-1/frozen-source",
+    "manifest": "artifacts/market-published-qa/replacement-1/frozen-source-manifest.json",
+    "archive": "artifacts/market-published-qa/replacement-1/source-final.zip",
+    "archiveSha256": "27a5a0b1ba4f4f730a02a6a29703d038bca318c757bcf0a9ca4c37ae72d33261",
+    "evidenceArchive": "artifacts/market-published-qa/replacement-1/evidence-final.zip",
+    "evidenceArchiveSha256": "08d805c36d250d70c7c108517e18f95afc3797a51eee93dfe322360ee32dc4ff"
+  },
+  "dependencies": [
+    "market-published-data-qr-20261028"
+  ],
+  "validation": [
+    {
+      "name": "Final default aggregate172tests168pass0fail4skip",
+      "result": "passed",
+      "evidence": "artifacts/market-published-qa/replacement-1/terminal-source-tests.log"
+    },
+    {
+      "name": "Actual opt-in private-route entrypoint3pass, final isolated build",
+      "result": "passed",
+      "evidence": "artifacts/market-published-qa/replacement-1/private-routes-actual.log"
+    },
+    {
+      "name": "Scoped lint, Next TypeScript/build and offline assets",
+      "result": "passed",
+      "evidence": "artifacts/market-published-qa/replacement-1/source-final-build.log"
+    },
+    {
+      "name": "17 actual four-scope HTTP checks plus partial real browser UI",
+      "result": "passed",
+      "evidence": "artifacts/market-published-qa/replacement-1/results.json"
+    },
+    {
+      "name": "Exact cleanup and owned REST128MiB total/stopped",
+      "result": "passed",
+      "evidence": "artifacts/market-published-qa/replacement-1/final-cleanup-receipt.json"
+    },
+    {
+      "name": "Full-config Market browser after recovery and exact original exception",
+      "result": "pending",
+      "evidence": "artifacts/market-published-qa/replacement-1/report.md"
+    },
+    {
+      "name": "Actual expired service JWT HTTP401 after validator window",
+      "result": "pending",
+      "evidence": "artifacts/market-published-qa/replacement-1/report.md"
+    }
+  ],
+  "changeId": "market-qr-replacement-qa-20261028",
+  "summary": "17 actual scoped HTTP checks and partial actual UI; exact cleanup completed; full Market browser and expiry401 not accepted",
+  "files": [
+    "app/(market-platform)/developer-platform/page.tsx",
+    "lib/vietnamese-developer-market.json",
+    "docs/market-acceptance-checklist-20261028.md",
+    "docs/market-developer-platform-readiness.md",
+    "docs/market-developer-platform.md",
+    "artifacts/market-published-qa/run.mjs",
+    "artifacts/market-published-qa/expiry-probe.mjs",
+    "artifacts/market-published-qa/redacted-errors.mjs",
+    "tests/market-qa-expiry-probe.test.mjs",
+    "tests/market-qa-redacted-errors.test.mjs",
+    "tests/market-registry-routes.test.mjs",
+    "artifacts/market-published-qa/replacement-1/report.md",
+    "artifacts/market-published-qa/replacement-1/results.json",
+    "artifacts/market-published-qa/replacement-1/review-vi.md"
+  ],
+  "id": "008f1df1-4d6a-49f6-95f0-fd4abcb51476",
+  "recordedAt": "2026-10-28T22:01:46.464Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,44 @@
+{
+  "summary": "Complete iPad Explore fixes: constrain landscape comment column to the visible viewer, synchronize actor follow state; preserve existing layout and search",
+  "changeId": "ipad-explore-two-confirmed-fixes-20261118",
+  "files": [
+    "components/content-viewer.tsx",
+    "components/explore-social.tsx",
+    "components/use-salon-follow-state.ts",
+    "lib/salon-follow-state.ts",
+    "app/salon-profile/salon-profile-view.tsx",
+    "tests/ipad-explore-two-fixes.test.mjs",
+    "components/salon-post-preview.module.css"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\ipad-role-switch-20261114",
+    "commit": "ded99a292705f13c8acc1961406df329fb8c1521"
+  },
+  "kind": "change",
+  "validation": [
+    {
+      "result": "passed",
+      "name": "Physical Explore audit build109",
+      "evidence": "C:/Reylumi/qa-evidence/ipad-explore-auth-20261118/audit.json"
+    },
+    {
+      "result": "pending",
+      "name": "Physical updated build auth and guest retest"
+    },
+    {
+      "name": "Physical build110 keyboard",
+      "result": "failed",
+      "evidence": "C:/Reylumi/qa-evidence/ipad-explore-fixed110-20261118/fix110-auth-keyboard-landscape.jpg"
+    }
+  ],
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "status": "working",
+  "id": "dd4c7dd6-5579-482d-9465-446476187196",
+  "recordedAt": "2026-11-19T03:27:59.374Z",
+  "worktree": "C:\\Reylumi-worktrees\\ipad-role-switch-20261114",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

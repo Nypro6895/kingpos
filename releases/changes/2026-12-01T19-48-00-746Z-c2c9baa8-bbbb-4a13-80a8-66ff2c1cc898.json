@@ -1,0 +1,22 @@
+{
+  "kind": "change",
+  "changeId": "portable-pair-delete-confirm-20261201",
+  "status": "working",
+  "summary": "Owner-approved simpler deletion: explicit unsynced-ticket-loss warning and confirmation, no pending-work veto; retain synced transaction history. No deploy.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [],
+  "validation": [
+    {
+      "name": "Confirmed deletion of dirty/offline pairs",
+      "result": "pending"
+    }
+  ],
+  "id": "c2c9baa8-bbbb-4a13-80a8-66ff2c1cc898",
+  "recordedAt": "2026-12-01T19:48:00.746Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-pair-flow-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

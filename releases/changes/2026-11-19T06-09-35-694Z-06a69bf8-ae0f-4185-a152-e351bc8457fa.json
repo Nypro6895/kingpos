@@ -1,0 +1,39 @@
+{
+  "kind": "change",
+  "changeId": "combined-store-candidate-20261119",
+  "status": "working",
+  "summary": "Assemble completed scoped Store privacy, device QA, Tax and POS deltas in isolated provisional worktree; await Search completion and fresh production baseline/configuration verification before final freeze or publication",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [],
+  "source": {
+    "commit": "830f0a6ec3029177c94e88137a8165f784c47ae4",
+    "snapshot": "C:/Reylumi-worktrees/combined-store-release-20261119"
+  },
+  "dependencies": [
+    "local-search-quality-20261118",
+    "ios-store-completion-20261118"
+  ],
+  "validation": [
+    {
+      "name": "Provisional base is previously verified Nov14 source; not current production acceptance",
+      "result": "passed",
+      "evidence": "artifacts/ios-store-completion-20261118/historical-production-source-recheck.json"
+    },
+    {
+      "name": "All active work completion and fresh authenticated alias/source/configuration",
+      "result": "pending"
+    },
+    {
+      "name": "Combined merge, behavior/build and regenerated native artifact/device acceptance",
+      "result": "pending"
+    }
+  ],
+  "id": "06a69bf8-ae0f-4185-a152-e351bc8457fa",
+  "recordedAt": "2026-11-19T06:09:35.694Z",
+  "worktree": "C:\\Reylumi-worktrees\\ios-store-privacy-20261116",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

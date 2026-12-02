@@ -1,0 +1,177 @@
+{
+  "kind": "change",
+  "changeId": "pc-ios-today-session-reliability-20261021",
+  "files": [
+    "lib/bounded-get.ts",
+    "lib/read-context-scope.ts",
+    "lib/read-request-timing.ts",
+    "lib/supabase/auth-rejection.ts",
+    "lib/supabase/auth-rest.ts",
+    "lib/supabase/refresh-session.ts"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "online-authority-refresh-20261021"
+  ],
+  "originalEvents": [
+    "16970911-3725-403f-a83f-915be4271914"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/older-five-semantic-closure.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "16970911-3725-403f-a83f-915be4271914",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": null
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-v2-native-accepted-20261202",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "passed-owned-installed-native-QA-and-CI-for-source-readiness",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved",
+    "archiveSigned": false,
+    "uploaded": false,
+    "actualProductionProviderAcceptance": false,
+    "hostedDatabaseApplication": "coordinator-approval-and-exact-writer-preflight-held",
+    "physicalAPNsSoundVibrationFocusPreview": "unverified"
+  },
+  "notes": [
+    "Source readiness uses exact95 canonical code plus actual installed native QA/CI evidence. Earlier checkpoint CI-pending fields remain historical; later ci-final-verification establishes successful287/287 and archive.",
+    "Only actual READY same-change priorIOS IDs may be superseded; pending predecessor IDs are provenance, not legal supersedes.",
+    "Signed upload, TestFlight availability, App Store publication, provider/DB acceptance, physical APNs delivery, sound/vibration/Focus/preview and Android are not inferred.",
+    "V2 preparation only until root review and explicit launch cue; V1 stopped safely at97, not160complete.",
+    "Prefix WEBready IDs retained. Prefix iOSready replaces pending provenance without illegal needs supersedes; future common source uses a single combined READY record.",
+    "Only source readiness is certified. Hosted DB/provider, signed upload, TestFlight/AppStore availability and physical APNs/sound/vibration/Focus/preview remain separate held acceptance."
+  ],
+  "status": "ready",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "summary": "Normalize audited WEB and iOS source into exact95eb845 after actual simulator QA and287-test CI: pc-ios-today-session-reliability-20261021",
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/older-five-semantic-closure.json"
+    },
+    {
+      "name": "Actual installed final95 native package:9 authenticated role/lifecycle stages and2 OwnerTools draft/cancel journeys pass with no financial/provider mutations",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json"
+    },
+    {
+      "name": "Exact final95 CI:287 tests/16hosts plus unsigned archive pass;380 installed QA resource files equal officialCI bytes",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    },
+    {
+      "name": "Canonical source and declared Git-attribute representations match officialCI input",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    }
+  ],
+  "normalizationKey": "pc-ios-today-session-reliability-20261021:combined-web-ios-ready",
+  "nativeEvidence": {
+    "qa": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json",
+      "sha256": "fa0614cb1cd5fa98782dc690f4013887d8e426aee0b469226098ff4264178e18",
+      "elapsedSeconds": 97.393,
+      "roleStages": [
+        "personal-start",
+        "personal-switcher",
+        "owner-body",
+        "owner-tools-return",
+        "staff-body",
+        "staff-resumed",
+        "owner-return",
+        "personal-return",
+        "cold-start"
+      ],
+      "ownerTools": [
+        {
+          "stage": "services-editor-protected-draft-cancel-discard-return",
+          "saved": false,
+          "financialMutation": false
+        },
+        {
+          "stage": "customer-create-keyboard-cancel-no-save",
+          "saved": false,
+          "financialMutation": false
+        }
+      ]
+    },
+    "ci": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json",
+      "sha256": "6c35ea5bbee20eb918d16696a31c5f13cd13218815bd3604fc86d59e57928c34",
+      "runId": 46849235413,
+      "runURL": "https://github.com/Nypro6895/kingpos/actions/runs/46849235413",
+      "tests": 287,
+      "hosts": 16
+    },
+    "package": {
+      "buildId": "0cb45fa4835ba13ae4c053840418a2ca41df2916b0c7d9bd6bec8831164e85b9",
+      "manifestSha256": "5c451b03df432e3cea7bcc0364c0c1104c9dd584f3263db8484440d8e0b73984",
+      "filesExact": 380,
+      "archiveUnsigned": true
+    },
+    "relevantFeatureEvidence": [
+      "artifacts/all-pending-release-20261201/older-five-semantic-closure.json",
+      "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+    ]
+  },
+  "combinesFutureChannelsWithoutIntermediateNeedsRecord": true,
+  "planUpdate": {
+    "v1Planned": 160,
+    "v1Actual": 97,
+    "v1Complete": false,
+    "retainedV1WebIds": true,
+    "rootAuthorizedAfterNativeGreen": true,
+    "cacheAdopted": false,
+    "mode": "future-combined-ready",
+    "priorWebInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\pc-ios-today-session-reliability-20261021.web-ready.json",
+      "sha256": "f96e587d4d1fc611977824194266c2076fa0c7cbffcb965bb438c4f6303ca554"
+    },
+    "priorIOSPreparedInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\ios-source-ready-prepared\\pc-ios-today-session-reliability-20261021.ios-source-ready.json",
+      "sha256": "225423b9a5ad9ccb5ed136f961a4d300dec21b42ed620ce81c3dbe3506abdd53"
+    }
+  },
+  "normalizationInputSha256": "1db2a8f2ada51602124cfed65fb08ce450a70fbdcf5ff104c1ae7cc49d54aaa0",
+  "id": "71f08b87-a52b-4a19-b236-233470d656a1",
+  "recordedAt": "2026-12-02T19:18:06.476Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "lib/bounded-get.ts": "5f6f6697775d22f8cea3f11b12c594195d013009ad1bde7a7b3127358daf67e0",
+    "lib/read-context-scope.ts": "16064ea49ef866ad38c1058f05889defc36921261ac8ef0207d10c4a1842ba39",
+    "lib/read-request-timing.ts": "9745ad10796793fdef7fbb0deed1cf7f7ae4b75fe1cd34dbfcc9d9be7f3f0abe",
+    "lib/supabase/auth-rejection.ts": "feaf459628625493783d6127263f573f8c8f4926bedc88b0934c4a9108302e2f",
+    "lib/supabase/auth-rest.ts": "ffe385f3875c0d9d23058898753e26872a3f903a80d257b3f67329c478341648",
+    "lib/supabase/refresh-session.ts": "61f119c8eb682a565c38270735079b1d6fda7cd2fe1c03564db36f7e7628ff18"
+  }
+}

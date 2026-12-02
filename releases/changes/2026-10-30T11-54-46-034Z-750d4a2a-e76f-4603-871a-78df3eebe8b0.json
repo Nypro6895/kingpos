@@ -1,0 +1,59 @@
+{
+  "dependencies": [],
+  "changeId": "beauty-shortcut-home-20261029",
+  "status": "needs-integration",
+  "source": {
+    "commit": "2bb2570d1fb70258f49412493bff0e5c1c39cad7",
+    "snapshot": "artifacts/beauty-shortcut-home/source-navigation-v2"
+  },
+  "validation": [
+    {
+      "result": "passed",
+      "evidence": "artifacts/beauty-shortcut-home/navigation-checks.txt",
+      "name": "14 browser, active navigation, QR and route regression tests"
+    },
+    {
+      "result": "passed",
+      "evidence": "artifacts/beauty-shortcut-home/build-final.txt and checks.txt; precedes this navigation correction",
+      "name": "Earlier full implementation build and 63 regression tests"
+    },
+    {
+      "result": "pending",
+      "evidence": "docs/beauty-shortcut-home-20261029.txt",
+      "name": "Release integration, final assembled build and physical iPhone"
+    }
+  ],
+  "files": [
+    "app/(app)/beauty/library/page.tsx",
+    "app/(app)/beauty/page.tsx",
+    "app/(app)/more/page.tsx",
+    "app/account/actions.ts",
+    "app/activity/customer-merge-actions.ts",
+    "app/api/images/normalize/route.ts",
+    "app/beauty/actions.ts",
+    "app/beauty/beauty-appointment.tsx",
+    "app/beauty/beauty-home-favorites.tsx",
+    "app/beauty/beauty-home-icon.tsx",
+    "app/beauty/beauty-home.css",
+    "app/beauty/beauty-home.tsx",
+    "app/beauty/beauty-profile-client.tsx",
+    "app/beauty/beauty-quick-qr.tsx",
+    "app/customers/actions.ts",
+    "app/navigation-shell.tsx",
+    "app/post-comments/actions.ts",
+    "app/post-moderation/actions.ts",
+    "app/role-navigation.ts",
+    "docs/beauty-shortcut-home-20261029.txt",
+    "tests/beauty-home-ui.test.mjs"
+  ],
+  "channels": [
+    "web"
+  ],
+  "summary": "Personal Beauty home plus corrected five-item bottom navigation: Explore, Bookings, Beauty, Library, More; QR/Scan in More; notifications in header",
+  "kind": "change",
+  "id": "750d4a2a-e76f-4603-871a-78df3eebe8b0",
+  "recordedAt": "2026-10-30T11:54:46.034Z",
+  "worktree": "C:\\Reylumi-worktrees\\beauty-shortcut-home-20261029",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

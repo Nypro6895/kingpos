@@ -1,0 +1,58 @@
+{
+  "kind": "change",
+  "changeId": "ios-readiness-bundle-xcresult-20261023",
+  "status": "ready",
+  "summary": "Rebuild stale native bundle, enforce source freshness, and finalize genuine xcresult; 205 native tests and signed Development archive verified.",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "ios/Reylumi/LocalAppBundle/app.css",
+    "ios/Reylumi/LocalAppBundle/app.js",
+    "ios/Reylumi/LocalAppBundle/manifest.json",
+    "ios/scripts/check-build.sh",
+    "scripts/build-app-local-bundle.mjs",
+    "scripts/ios/bundle-inputs.mjs",
+    "tests/ios-local-bundle-freshness.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi\\.migration-20261023\\ios-readiness-fixed-source",
+    "commit": "064f3774d457621eae476767a22c19c8b1eaecb3"
+  },
+  "validation": [
+    {
+      "name": "45 JavaScript regressions",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\.migration-20261023\\ios-fix-js-tests.log"
+    },
+    {
+      "name": "205 native tests and finalized xcresult",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\.migration-20261023\\ios-fix-evidence\\SimulatorTestsSummary.json"
+    },
+    {
+      "name": "Unsigned device archive and bundle provenance",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\.migration-20261023\\ios-fix-evidence\\native-build-receipt.json"
+    },
+    {
+      "name": "Signed Development archive and exact source bundle",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\.migration-20261023\\ios-fix-validation.json"
+    }
+  ],
+  "id": "d6af2c7e-85c2-4307-a45e-d1f637eaca7b",
+  "recordedAt": "2026-10-24T01:01:54.535Z",
+  "worktree": "C:\\Reylumi\\kingpos-ios-readiness-fixes-20261023",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "ios/Reylumi/LocalAppBundle/app.css": "680f32af0662d99c0b31164204fd21f035466e0eddcba9d187a54702339a51f9",
+    "ios/Reylumi/LocalAppBundle/app.js": "22bdc86e5eda97f2a295259017b220a9f1b07f5ade86ba07d9982696e2d2a2cf",
+    "ios/Reylumi/LocalAppBundle/manifest.json": "1fd114bd7202f007bc434448dceb9964798f5499e07a9dc56a7302ad7330a74e",
+    "ios/scripts/check-build.sh": "ecef8596523c0fd827f22dd2b09ddde63ba9162c44e5c19f071c33760ee3546d",
+    "scripts/build-app-local-bundle.mjs": "1cf87bb61c96420dd2d13a3958db092bcc595dec2f1fc728f58394d4f1017562",
+    "scripts/ios/bundle-inputs.mjs": "88cb158f00bdef3c94f53553e215277a684dec43141ff960a1a09e493865d90a",
+    "tests/ios-local-bundle-freshness.test.mjs": "088b863190cd93b5a5e6e19d94a865561f83a8c4dd5aa9d8d3526e9305d7a230"
+  }
+}

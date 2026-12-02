@@ -1,0 +1,35 @@
+{
+  "kind": "change",
+  "changeId": "store-additional-software-notices-20261124",
+  "status": "working",
+  "summary": "Revise only public notice wrapper wording; preserve all seventeen supplied license bodies and prior baseline bytes.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "public/third-party-software-notices.html"
+  ],
+  "source": {
+    "commit": "6debcd1505fa148c0cef8a09ea774d153ec4234b"
+  },
+  "dependencies": [
+    "store-address-attribution-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Exact requested wrapper edits, all raw license bodies unchanged, fresh permitted unactivated bundle comparison",
+      "result": "pending"
+    }
+  ],
+  "notes": [
+    "R1 ready2de2b5c1 and its source/receipts remain immutable and unselected; supersede only after validated r2.",
+    "Public text removes internal QA/final-acceptance wording and QP audit IDs; no license body or entitlement change.",
+    "Correct stale inherited hostedReceiptSource label only in NEW r2 build receipt. No Next/tests/provider/harness/board/canonical/deploy."
+  ],
+  "id": "f5d15349-774e-4041-bfe1-8d1622f454b3",
+  "recordedAt": "2026-11-24T21:46:26.283Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-additional-software-notices-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

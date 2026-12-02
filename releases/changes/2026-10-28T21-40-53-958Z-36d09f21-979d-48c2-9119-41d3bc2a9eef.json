@@ -1,0 +1,23 @@
+{
+  "kind": "change",
+  "status": "working",
+  "dependencies": [
+    "market-published-data-qr-20261028"
+  ],
+  "channels": [
+    "web"
+  ],
+  "summary": "Keep independently authorized developer apps reviewable when native Market composite read times out; no fabricated native subscription/payment state",
+  "files": [
+    "app/(app)/market/page.tsx",
+    "app/market/market-developer-recovery.tsx",
+    "tests/market-developer-recovery.test.mjs"
+  ],
+  "validation": [],
+  "changeId": "market-developer-read-recovery-20261028",
+  "id": "36d09f21-979d-48c2-9119-41d3bc2a9eef",
+  "recordedAt": "2026-10-28T21:40:53.958Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

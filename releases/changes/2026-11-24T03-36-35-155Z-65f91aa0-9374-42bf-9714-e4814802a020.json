@@ -1,0 +1,29 @@
+{
+  "kind": "change",
+  "changeId": "local-bundled-font-notices-20261123",
+  "status": "working",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "summary": "Include exactGeist andManropeOFL notices with alreadybundledfonts using existingHTML support andonefixedcopy;no UI/security/font/rightsattestation change",
+  "files": [
+    "public/third-party-font-notices.html",
+    "scripts/build-app-local-bundle.mjs"
+  ],
+  "source": {
+    "commit": "9078bd8b94dc966435ddd9948b13b23b5a00dd00"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Exactnoticecontent andactualunactivatedpackaging",
+      "result": "pending"
+    }
+  ],
+  "id": "65f91aa0-9374-42bf-9714-e4814802a020",
+  "recordedAt": "2026-11-24T03:36:35.155Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-font-notices-20261123-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

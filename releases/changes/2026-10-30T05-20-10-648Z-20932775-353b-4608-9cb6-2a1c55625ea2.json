@@ -1,0 +1,21 @@
+{
+  "kind": "change",
+  "changeId": "market-qr-mfa-20261030",
+  "status": "working",
+  "summary": "EXCLUDED shared release: finite QR enrolled-TOTP MFA challenge/verify with encrypted pending state and AAL2 authority; synthetic SQL/Auth only, no factor enrollment/account/credential/resource/cloud apply/provider use or push/merge/deploy",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "examples/qr-menu/hosted-auth.mjs",
+    "examples/qr-menu/hosted-mfa.mjs",
+    "examples/qr-menu/storage.sql",
+    "tests/qr-menu-mfa.test.mjs"
+  ],
+  "validation": [],
+  "id": "20932775-353b-4608-9cb6-2a1c55625ea2",
+  "recordedAt": "2026-10-30T05:20:10.648Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

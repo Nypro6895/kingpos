@@ -1,0 +1,57 @@
+{
+  "kind": "change",
+  "changeId": "ipad-approved-optimizations-20261115",
+  "status": "needs-integration",
+  "summary": "Implement approved compact Services rows and Personal landscape sidebar-only account identity with header Settings shortcut.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/services/services-manager.tsx",
+    "app/services/services.css",
+    "app/navigation-shell.tsx",
+    "tests/services-loading-runtime.test.mjs",
+    "tests/ipad-personal-header-compact.mjs",
+    "tests/ipad-four-layout-fixes.mjs"
+  ],
+  "dependencies": [
+    "ipad-four-confirmed-fixes-20261115"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/ipad-role-switch-20261114",
+    "commit": "6fc684f562f4ad137a6791a5f8230873938e353d"
+  },
+  "validation": [
+    {
+      "name": "Services actual runtime: loading, compact row 320/390/768/1024, Save/Cancel, drafts, permissions",
+      "result": "passed",
+      "evidence": "artifacts/ipad-approved-optimizations-20261115/services-runtime.tap"
+    },
+    {
+      "name": "Actual Personal/Staff header rendering: 12 combinations",
+      "result": "passed",
+      "evidence": "artifacts/ipad-approved-optimizations-20261115/header-results.json"
+    },
+    {
+      "name": "Previous four fixes regression: 26 layout cases +14 role cases",
+      "result": "passed",
+      "evidence": "artifacts/ipad-four-fixes-20261115/layout-results.json; artifacts/ipad-role-switch/responsive-results.json"
+    },
+    {
+      "name": "Safari16 native bundle verification",
+      "result": "passed",
+      "evidence": "403 pinned actions, 1033 modules, 0 unsupported; verify-only does not create an installable signed app"
+    },
+    {
+      "name": "Physical installation and four-issue retest",
+      "result": "pending",
+      "evidence": "Desktop Commander reports Mac.lan offline/no device online; latest connector call timed out; SSH 192.168.1.6 connection timed out"
+    }
+  ],
+  "id": "188fad6b-87b1-4f37-bf4a-354ab81804ff",
+  "recordedAt": "2026-11-16T05:02:01.681Z",
+  "worktree": "C:\\Reylumi-worktrees\\ipad-role-switch-20261114",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

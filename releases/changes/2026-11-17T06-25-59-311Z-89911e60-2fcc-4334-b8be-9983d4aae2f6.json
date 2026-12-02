@@ -1,0 +1,73 @@
+{
+  "kind": "change",
+  "changeId": "iphone-qa-approved-fixes-20261115",
+  "status": "needs-integration",
+  "summary": "Retained Customer keyboard navigation regression corrected and local107 installed; 26 focused tests, form checks and production build passed. Physical UI retest still pending because XCTest cannot initialize automation; no deployment. Full original approved patch retained.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/(app)/staff/page.tsx",
+    "app/bookings/booking-workspace-client.tsx",
+    "app/bookings/booking-workspace.css",
+    "app/customers/customer-form-actions.tsx",
+    "app/customers/customer-form.css",
+    "app/customers/customer-form.tsx",
+    "app/explore/explore-search-filters.tsx",
+    "app/navigation-shell.tsx",
+    "app/pos/owner-local-panels.tsx",
+    "app/pos/owner-pos-client.tsx",
+    "components/app-local-shell.tsx",
+    "components/role-more-content.css",
+    "components/role-more-content.tsx",
+    "ios/Reylumi/LocalAppBundle/app.css",
+    "ios/Reylumi/LocalAppBundle/app.js",
+    "ios/Reylumi/LocalAppBundle/manifest.json",
+    "lib/app-local-owner-page-registry.tsx",
+    "lib/app-local-owner-staff-view.tsx",
+    "releases/iphone-qa-approved-fixes-20261115.md",
+    "tests/app-local-help-return.test.mjs",
+    "tests/iphone-qa-book-loading.test.mjs",
+    "tests/iphone-qa-owner-service-price.test.mjs",
+    "tests/iphone-customer-keyboard-retention.test.mjs",
+    "releases/iphone-keyboard-nav-fix-20261117.md"
+  ],
+  "source": {
+    "commit": "d7fc7f55d2b12d78af9fd66ea97f8ba7e5deb51f",
+    "snapshot": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115\\artifacts\\iphone-keyboard-nav-fix-20261117\\frozen107"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Regression: baseline1/4 to fixed4/4 and full26/26",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115\\artifacts\\iphone-keyboard-nav-fix-20261117\\focused-fixed-tests.txt"
+    },
+    {
+      "name": "Customer create/edit payload and viewport checks",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115\\artifacts\\iphone-keyboard-nav-fix-20261117\\customer-form-checks.txt"
+    },
+    {
+      "name": "Production build and offline assets",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115\\artifacts\\iphone-keyboard-nav-fix-20261117\\production-build.txt"
+    },
+    {
+      "name": "Signed local107 build, 368 files verified and installed version confirmed",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/iphone-keyboard-nav-fix-20261117/candidate107-installed.json"
+    },
+    {
+      "name": "Physical iPhone UI acceptance after fix",
+      "result": "pending",
+      "evidence": "C:/Reylumi/qa-evidence/iphone-keyboard-nav-fix-20261117/REPORT.html"
+    }
+  ],
+  "id": "89911e60-2fcc-4334-b8be-9983d4aae2f6",
+  "recordedAt": "2026-11-17T06:25:59.311Z",
+  "worktree": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

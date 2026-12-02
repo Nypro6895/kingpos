@@ -1,0 +1,29 @@
+{
+  "kind": "change",
+  "changeId": "services-compact-consistent-20261201",
+  "status": "working",
+  "summary": "Implement approved compact consistent Settings Services UI, inline editing, purposeful bulk menus and tactile reorder feedback; preserve data and server logic.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/services/services-manager.tsx",
+    "app/services/services.css"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/services-compact-consistent-20261201",
+    "commit": "5d342c8"
+  },
+  "validation": [
+    {
+      "name": "UI implementation and regression QA",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "8c8d69f8-adeb-4473-b764-269047fcd718",
+  "recordedAt": "2026-12-01T22:22:41.238Z",
+  "worktree": "C:\\Reylumi-worktrees\\services-compact-consistent-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

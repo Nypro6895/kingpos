@@ -1,0 +1,31 @@
+{
+  "kind": "change",
+  "changeId": "daily-closing-conflict-notice-20261021",
+  "status": "working",
+  "summary": "Remove false Daily Closing conflicts and duplicate notices while preserving concurrent edit and uncertain-save protection.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/daily-closing-save.ts",
+    "app/reports/closing-save-notice.tsx",
+    "tests/daily-closing-conflicts.test.mjs"
+  ],
+  "source": {
+    "commit": "d75cf764215adbd97b34a473929b480e9edf6528",
+    "snapshot": "C:/Users/giuse/Documents/Codex/2026-10-21/task-4/backup"
+  },
+  "validation": [
+    {
+      "name": "Targeted regression tests",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "notes": "Exact screenshot strings match this baseline. No shared resource/cache, financial formulas, server actions, production, deploy, push or iOS changes. Main kingpos checkout contains an older alternate controller and is preserved.",
+  "id": "718e13c1-57c5-41fb-8ae8-1f01fb53ddea",
+  "recordedAt": "2026-10-21T14:57:23.798Z",
+  "worktree": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-4\\candidate",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,53 @@
+{
+  "kind": "change",
+  "changeId": "payroll-period-ledger-20261015",
+  "status": "working",
+  "summary": "Resume approved local payroll ledger implementation on verified current live source; preserve minimal Daily Closing and shipped Help/cache/POS. No production payroll change or deployment.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/payroll/page.tsx",
+    "app/api/internal/booking-messages/route.ts",
+    "app/api/payroll/close-due/route.ts",
+    "app/payroll/data-download-actions.ts",
+    "app/payroll/ledger-actions.ts",
+    "app/payroll/owner-payroll-form.tsx",
+    "app/payroll/payroll-ledger-panel.tsx",
+    "app/payroll/tax-company-table.tsx",
+    "app/staff/my-work/staff-pay-analysis.tsx",
+    "instrumentation.ts",
+    "lib/payroll-close-worker.ts",
+    "lib/payroll-export.ts",
+    "lib/payroll-intent-client.ts",
+    "lib/payroll-ledger.ts",
+    "lib/payroll-money.ts",
+    "lib/payroll-period-boundary.ts",
+    "lib/payroll-range.ts",
+    "lib/payroll-write-result.ts",
+    "lib/payroll.ts",
+    "supabase/migrations/20261015220000_payroll_period_ledger.sql",
+    "supabase/migrations/20261015220001_payroll_adjustment_ledger.sql",
+    "supabase/migrations/20261015220002_payroll_atomic_publication.sql",
+    "tests/helpers/payroll-calculation-loader.mjs",
+    "tests/payroll-ledger-regression.test.mjs",
+    "tests/payroll-period-ledger.test.mjs",
+    "types/payroll.ts",
+    "vercel.json"
+  ],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-14\\task\\payroll-ledger-final-20261016\\candidate"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Full latest dependency and concurrency regression",
+      "result": "pending"
+    }
+  ],
+  "id": "949be6e8-5291-46f4-8e2b-d01d5546c62b",
+  "recordedAt": "2026-10-16T01:29:15.885Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

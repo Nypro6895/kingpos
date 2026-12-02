@@ -1,0 +1,90 @@
+{
+  "kind": "change",
+  "changeId": "iphone-qa-approved-fixes-20261115",
+  "status": "ready",
+  "summary": "Approved iPhone fixes: POS catalog price, role/loading continuity, Book pending controls, compact Customer and scoped UI; Today and business/auth logic preserved; local only",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/(app)/staff/page.tsx",
+    "app/bookings/booking-workspace-client.tsx",
+    "app/bookings/booking-workspace.css",
+    "app/customers/customer-form-actions.tsx",
+    "app/customers/customer-form.css",
+    "app/customers/customer-form.tsx",
+    "app/explore/explore-search-filters.tsx",
+    "app/navigation-shell.tsx",
+    "app/pos/owner-local-panels.tsx",
+    "app/pos/owner-pos-client.tsx",
+    "components/app-local-shell.tsx",
+    "components/role-more-content.css",
+    "components/role-more-content.tsx",
+    "ios/Reylumi/LocalAppBundle/app.css",
+    "ios/Reylumi/LocalAppBundle/app.js",
+    "ios/Reylumi/LocalAppBundle/manifest.json",
+    "lib/app-local-owner-page-registry.tsx",
+    "lib/app-local-owner-staff-view.tsx",
+    "releases/iphone-qa-approved-fixes-20261115.md",
+    "tests/app-local-help-return.test.mjs",
+    "tests/iphone-qa-book-loading.test.mjs",
+    "tests/iphone-qa-owner-service-price.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115\\artifacts\\iphone-qa-approved-fixes-20261115\\frozen-ready",
+    "commit": "fca3bb4fd7d328f5c1254b13fb0d00025568871f"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Final production build and offline assets",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115\\artifacts\\iphone-qa-approved-fixes-20261115\\production-build-final106.txt"
+    },
+    {
+      "name": "22 focused lifecycle, scope, POS and Book tests",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115\\artifacts\\iphone-qa-approved-fixes-20261115\\focused-final-tests.txt"
+    },
+    {
+      "name": "Customer source browser create/edit and keyboard checks",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115\\artifacts\\iphone-qa-approved-fixes-20261115\\customer-browser-final.txt"
+    },
+    {
+      "name": "Physical iPhone local 106 acceptance; signed bundle verified, no deployment",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/iphone-approved-fixes-20261115/REPORT.html"
+    }
+  ],
+  "id": "8eb5c0bd-ff04-405f-8a6d-53a4bb31c0c6",
+  "recordedAt": "2026-11-16T05:52:00.084Z",
+  "worktree": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/(app)/staff/page.tsx": "e01b09c2b2b3e1f19df5aae4b5913e433953bfbe5c6ea9050d7b2afe135bf567",
+    "app/bookings/booking-workspace-client.tsx": "4c6a296dfc79a95f428c85dc648cde492daf0b1f0e4300cac7cf6a9e68777ef9",
+    "app/bookings/booking-workspace.css": "1e746a23d015e7b3445d9373575b3a9a8df1ec7db7d262bd49deb355c2a980fd",
+    "app/customers/customer-form-actions.tsx": "d985d1a708d0f169ab2ee134c7eff03a4829ef25a42761396e3818490bde6b6d",
+    "app/customers/customer-form.css": "8351140f79a2aea42184c0779cde8400f071597c9d7762daa3011369dfe70f64",
+    "app/customers/customer-form.tsx": "2c40399d0d1fe7a569cfcc6b5c4f82797fb71b3029a2ab1a8ff501284968a425",
+    "app/explore/explore-search-filters.tsx": "bc9317e7824f536070df322119d985424f4fb7dc4a487470f9b8a611845a3ff9",
+    "app/navigation-shell.tsx": "fc84c027cf91360cd8116e71c184f6b8440b06ff8601da499f6ada930d5a823f",
+    "app/pos/owner-local-panels.tsx": "1edd9c5c4709766afbd6ddaf747551641cdb83d4998f1adf89f41e4eecfac2f5",
+    "app/pos/owner-pos-client.tsx": "0b71976643ad6d1e0bd833a1b33734b3a5e99c29174ab1c482af60ea4c75f8ef",
+    "components/app-local-shell.tsx": "3275ae6308446578e2976b5072cc1265e54e32eb9f3b5d50d7a9794f2f42f88d",
+    "components/role-more-content.css": "3d4b1272a92bffcc64ea936028aeabad3677c3fc28946a9e1c586da4eecfd980",
+    "components/role-more-content.tsx": "32b2e28e79fd493faf3a5c199bdaceaf3938be5af1dde40ccfc2218320eca84d",
+    "ios/Reylumi/LocalAppBundle/app.css": "3f935d5b5ba28e2fb6db48a1101b3916094fc1bf3bf79a8ab56c1cb556618c57",
+    "ios/Reylumi/LocalAppBundle/app.js": "194872adfe064fa023225dc7dd0ceaa0a628442f247733203cadf5ee6dfccb94",
+    "ios/Reylumi/LocalAppBundle/manifest.json": "2c962163bbe6cff20db9d7b47eecfa2ba94288a0573b2ca6f5149e4b818aaa15",
+    "lib/app-local-owner-page-registry.tsx": "9867ee1dab749dfc9ccedb1bd3e0bc2a4d0efe2bbb8c865efd82fc467000236f",
+    "lib/app-local-owner-staff-view.tsx": "dc43147a866a60700208f8892970186d2b9b64ee1563f2ed53a329485504e0b1",
+    "releases/iphone-qa-approved-fixes-20261115.md": "2b2686916c98ab867483d92f6c05ac699e4586b6c4c1ebc1ecf31368b3cde96e",
+    "tests/app-local-help-return.test.mjs": "36ac1ce514bb252ef8cbc7c9b976de41323f959f0c409671bcc79068ef39eb36",
+    "tests/iphone-qa-book-loading.test.mjs": "bd14e0f667bdc9e09d74bbfe9f22c56782466a2d7bce14283421cd57ad219a91",
+    "tests/iphone-qa-owner-service-price.test.mjs": "1df741fe18b85793a0dc2c9710b8d91606f1b5e692a11ac44b22f3601349f174"
+  }
+}

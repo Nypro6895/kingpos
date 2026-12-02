@@ -1,0 +1,32 @@
+{
+  "kind": "change",
+  "changeId": "portable-reward-display-20261125",
+  "status": "working",
+  "summary": "Restore paired guest reward and gift updates for assigned bills, show reward card beside gift card, and integrate check-in points into Welcome before services.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/pos/customer-display/customer-display-client.tsx",
+    "app/pos/customer-display/check-in-panels.tsx",
+    "app/pos/customer-display/customer-idle-screen.tsx",
+    "components/rewardlumi/visit-rewards.tsx"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\portable-reward-display-20261125",
+    "commit": "b6e60279eb510ea0ccf9f8f3f1a52ce64f494fd1"
+  },
+  "validation": [
+    {
+      "name": "approved-scope implementation",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "f97dc5d1-fdb3-42e7-b963-5c01c313525b",
+  "recordedAt": "2026-11-26T00:27:19.896Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-reward-display-20261125",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

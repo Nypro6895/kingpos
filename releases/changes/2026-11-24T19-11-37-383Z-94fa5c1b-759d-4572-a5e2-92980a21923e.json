@@ -1,0 +1,57 @@
+{
+  "kind": "change",
+  "changeId": "store-market-publisher-restore-20261124",
+  "status": "working",
+  "summary": "Source-only cohesive restoration of approved publisher identity/profile/editor/exact-plugin navigation against accepted15base; selective merges, no backend/SQLapply/activation.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/(app)/market/publishers/[publisherId]/page.tsx",
+    "app/market/market-client.tsx",
+    "app/market/developer-apps.tsx",
+    "app/market/publisher-link.tsx",
+    "app/market/publisher-profile.tsx",
+    "app/market/publisher-profile.module.css",
+    "lib/market-publishers.ts",
+    "lib/market-publisher-server.ts",
+    "lib/market-platform/server.ts",
+    "lib/vietnamese-market-publishers.json",
+    "lib/vietnamese-dictionary.ts",
+    "supabase/migrations/20261124190000_market_publisher_profiles_compat.sql",
+    "lib/market-publisher-copy.ts",
+    "app/(market-platform)/developer-platform/account-panel.tsx",
+    "app/(market-platform)/developer-platform/actions.ts",
+    "lib/vietnamese-developer-market.json",
+    "supabase/migrations/20261124190100_market_publisher_profile_editor_compat.sql",
+    "lib/market-product-link.ts",
+    "app/market/market-browse.ts",
+    "app/(app)/market/page.tsx",
+    "app/market/market-experience-client.tsx",
+    "app/market/market-developer-recovery.tsx"
+  ],
+  "source": {
+    "commit": "2e13b7f7b4bfcae73bb3b81359c2794627512772"
+  },
+  "dependencies": [
+    "store-address-attribution-20261124",
+    "market-publishers-20261029"
+  ],
+  "validation": [
+    {
+      "name": "Authenticated scoped frozen inputs, selectivemerge/sourcecontract review, pure/component checks and isolatedcompile; schema/runtime gates separate",
+      "result": "pending"
+    }
+  ],
+  "notes": [
+    "Exact22path plan and baselinehashes recorded before edits in artifacts/market-publisher-restore-r1/PLAN.json. Originalapproved29package read-only owner/handoff authority retained.",
+    "Two originalSQL inputs replaced with proposed NEWforwardcompat sources only if authority safelyderived; stop that dependency if held/unknown; no blind owner_workspace rollback.",
+    "No provider/RPC/Auth/Storage/SQLexecute/apply, privatebridge/full26 substitute, flags/defaultIDs, billing/security policy change, deploy/push."
+  ],
+  "id": "94fa5c1b-759d-4572-a5e2-92980a21923e",
+  "recordedAt": "2026-11-24T19:11:37.383Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-market-publisher-restore-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,61 @@
+{
+  "kind": "change",
+  "changeId": "approved-store-policies-20261128-r1",
+  "status": "needs-integration",
+  "summary": "Exact approved complete4-policy bodies and corrected deletion email locally validated; integrate into final candidate and refresh native bundle before local archive",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "lib/legal-policies.ts",
+    "lib/account-erasure-worker.ts",
+    "tests/approved-store-policy-copy.test.mjs",
+    "tests/fixtures/approved-store-policy-bodies-20261128.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\store-approved-policies-20261128-r1\\artifacts\\approved-policy-r1\\frozen-source",
+    "commit": "2f3d0a58d37f47f4ac879227f9e88ee3fa008d97"
+  },
+  "fileHashes": {
+    "lib/legal-policies.ts": "1e2510ccbc7195cb7a570a5eb5387f8734c53faf84eaf31c6d0a025a51f4f59a",
+    "lib/account-erasure-worker.ts": "cce1164632894ad7a3acfabd4df64b94a79dd518826447801273d4d098d51c43",
+    "tests/approved-store-policy-copy.test.mjs": "8d307fbe9b3cb277b9015abf08698c5142954ea41096e646154e60876c1fceeb",
+    "tests/fixtures/approved-store-policy-bodies-20261128.md": "036bb66aed5879242e1050c2e454a0b5bf9e32ea2b768e8a3ea779395f039397"
+  },
+  "dependencies": [
+    "portable-privacy-retention-20261128-r2"
+  ],
+  "validation": [
+    {
+      "name": "5 focused exact-copy/link/render/deletion boundary cases",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-approved-policies-20261128-r1\\artifacts\\approved-policy-r1\\RESULT.json"
+    },
+    {
+      "name": "Full TypeScript and both-product ESLint",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-approved-policies-20261128-r1\\artifacts\\approved-policy-r1\\RESULT.json"
+    }
+  ],
+  "approval": {
+    "fullPolicyContentApproved": true,
+    "approvedMdSha256": "02a2ad88c739f2811805ba9ea4c6e42611c861973a38c2177263921d9ffe2c45",
+    "coarseMetadataCorrectionApprovedForFutureRelease": true,
+    "livePublicationAuthorized": false
+  },
+  "publication": {
+    "contentApproved": true,
+    "pendingCoordinatedRelease": true,
+    "published": false,
+    "datesMustBeBoundToActualPublicationLater": true,
+    "liveLabelsChanged": false
+  },
+  "scope": "Local source only; no hosted policy/Apple labels/backend/deploy/upload/Submit",
+  "remaining": "Coordinator applies exact source patch, refreshes configured bundle, builds/rearchives unused local106; actual publication date/live policy and provider/physical acceptance remain separate",
+  "id": "7ae65dea-7d14-4d27-89ac-aa4fa0fb2b82",
+  "recordedAt": "2026-11-28T21:30:00.869Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-approved-policies-20261128-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,113 @@
+{
+  "kind": "change",
+  "changeId": "market-publishers-20261029",
+  "status": "ready",
+  "summary": "Queued: Reylumi/external publisher identity and profiles; real isolated backend save/account-switch/desktop-mobile exact-plugin navigation passed; labels and developer-to-profile navigation repaired; no deployment",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/market/publishers/[publisherId]/page.tsx",
+    "app/market/market-client.tsx",
+    "app/market/developer-apps.tsx",
+    "app/market/publisher-link.tsx",
+    "app/market/publisher-profile.tsx",
+    "app/market/publisher-profile.module.css",
+    "lib/market-publishers.ts",
+    "lib/market-publisher-server.ts",
+    "lib/market-platform/server.ts",
+    "lib/vietnamese-market-publishers.json",
+    "lib/vietnamese-dictionary.ts",
+    "supabase/migrations/20261029060000_market_publisher_profiles.sql",
+    "tests/market-publishers.test.mjs",
+    "lib/market-publisher-copy.ts",
+    "app/(market-platform)/developer-platform/account-panel.tsx",
+    "app/(market-platform)/developer-platform/actions.ts",
+    "lib/vietnamese-developer-market.json",
+    "supabase/migrations/20261029070000_market_publisher_profile_editor.sql",
+    "tests/market-platform-actions.test.mjs",
+    "lib/market-product-link.ts",
+    "app/market/market-browse.ts",
+    "app/(app)/market/page.tsx",
+    "app/market/market-experience-client.tsx",
+    "app/market/market-developer-recovery.tsx",
+    "tests/helpers/market-platform-local.mjs",
+    "tests/market-product-link.test.mjs",
+    "tests/market-publisher-browser.test.mjs",
+    "tests/market-developer-account.test.mjs",
+    "artifacts/market-publisher-backend-20261029/HANDOFF.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\market-publishers-20261029\\artifacts\\market-publisher-backend-20261029\\source",
+    "baseCommit": "2126963",
+    "previousFeatureCommit": "3913401",
+    "archive": "artifacts/market-publisher-backend-20261029/source.zip",
+    "archiveSha256": "93aa5c169ed5e6f9bb20e8ca571b21697458ba1f3c1e53a634e55f91854b3510"
+  },
+  "dependencies": [
+    "market-account-owner-polish-20261028"
+  ],
+  "validation": [
+    {
+      "name": "39 focused UI/action/SQL/recovery/connection regression tests, no skips",
+      "result": "passed",
+      "evidence": "artifacts/market-publisher-backend-20261029/tests.log"
+    },
+    {
+      "name": "Actual Next actions + real GoTrue/PostgREST browser workflow: profile persistence, account switch, 2 publishers with same plugin name, desktop/mobile navigation; no mocks or page errors",
+      "result": "passed",
+      "evidence": "artifacts/market-publisher-backend-20261029/run-complete/publisher-browser-result.json"
+    },
+    {
+      "name": "Owned test containers removed, ephemeral credentials discarded, pre-existing containers preserved",
+      "result": "passed",
+      "evidence": "artifacts/market-publisher-backend-20261029/run-complete/market-local-fixture.json"
+    },
+    {
+      "name": "Scoped ESLint",
+      "result": "passed",
+      "evidence": "artifacts/market-publisher-backend-20261029/lint.log"
+    },
+    {
+      "name": "Sanitized production Next build/TypeScript",
+      "result": "passed",
+      "evidence": "artifacts/market-publisher-backend-20261029/build.log"
+    }
+  ],
+  "id": "8440f0d3-3379-4671-ba85-9c29f97a7654",
+  "recordedAt": "2026-10-29T06:48:44.303Z",
+  "worktree": "C:\\Reylumi-worktrees\\market-publishers-20261029",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/(app)/market/publishers/[publisherId]/page.tsx": "efaec29024f25b55d36b9ad3491283c4d0b93f125468db69d09193d481cbfe15",
+    "app/market/market-client.tsx": "854e5f774b4a35cb22541167b9f4c48f7296515147fda570dd44f5ffe7e25afe",
+    "app/market/developer-apps.tsx": "773029ed4a87ea4c67d4e1675ebab231528c1e21254cb7f76beae4e7c46a563a",
+    "app/market/publisher-link.tsx": "844a2ab8a68f716b5fd267663dd0d955bbcfa7671171206aeaf2a141d95e34f2",
+    "app/market/publisher-profile.tsx": "8b638d0b7fec9acbac6faff334aad232ced5c17d0d97fcf5727f802b8c151b6f",
+    "app/market/publisher-profile.module.css": "1f12a0d4b96c0d7be9bc9140f16cd8f5417ddab6114aca9046a2f47e454ef7d2",
+    "lib/market-publishers.ts": "40ea84d1b4adcbb9222eb8c909a649066a015346e5994a6b5c500394cfb99cdd",
+    "lib/market-publisher-server.ts": "bb3ff8d501949b4271be264b59573d2e8959894fede574466929e385daa9d87f",
+    "lib/market-platform/server.ts": "6e5716604a84d9d374457b1509807e0b8ce6fec0ec07e21c3a465005e4b26ad9",
+    "lib/vietnamese-market-publishers.json": "0d8875027dfcc1b6f173a7bd64af1fc9c4d748681807483e07efc8add62a801c",
+    "lib/vietnamese-dictionary.ts": "fcdd344f687c60b49eb9caf02008be194a620927f01e6b7ba0ce76590218f49f",
+    "supabase/migrations/20261029060000_market_publisher_profiles.sql": "3c5a9b27039f6773a5e7fadfbbcc4c219be568872c494b05e5db96c417d3f0c8",
+    "tests/market-publishers.test.mjs": "e737cb534b638f4d62dc1c6d63791eeca13ad27654b52de38d6708e1db265a7b",
+    "lib/market-publisher-copy.ts": "96635045bc8a4c0e7382d47602aef444e2178d03fbeb2fb9de8071a8ac6c9175",
+    "app/(market-platform)/developer-platform/account-panel.tsx": "c70c9404cf35451d92b9959f3de24cc4c711f0ea387c96fcf5105f2b30db6965",
+    "app/(market-platform)/developer-platform/actions.ts": "3f757f1840459d841599f97b268fd2726bd1a8e04ba9bcf100b625f19f4ef3ae",
+    "lib/vietnamese-developer-market.json": "c9f5bca752af7ce3d0651b96d1a0abbb9f3b10d257d657272e62e045d2559631",
+    "supabase/migrations/20261029070000_market_publisher_profile_editor.sql": "69c86b18228b3d235f0ec4af1064d3ae96d38606e4b1a404a05613ebe36b1ed4",
+    "tests/market-platform-actions.test.mjs": "10322130f11d27783478bc7c788b203c47a198d0fb01e96b2ddcca1e642bade9",
+    "lib/market-product-link.ts": "246333cbdcbd11932f142853feb57cf22910fce7ac474f39e272f1fc0dfc178e",
+    "app/market/market-browse.ts": "a49b301cb2bf73c2c861c9b858634c965d894a0502c1a6d66198538e0c30569c",
+    "app/(app)/market/page.tsx": "ec38a80cb77db160619d7ade439ed17414dab70b0d95b17f0dd822c5a2c6fd80",
+    "app/market/market-experience-client.tsx": "0e12b1814a9b7adb0fdb92ed9e88ddd0deeb51aab6a3fa7afe23de9466ae74e6",
+    "app/market/market-developer-recovery.tsx": "f28e61f3968257842560864796a6c9db30c77f0ffdc106964e30c77a4d1f1365",
+    "tests/helpers/market-platform-local.mjs": "9d670f459bc30078e4c5bcd39f434832aa874bd46bca5d164dda1c5d7eb1b1d5",
+    "tests/market-product-link.test.mjs": "46a4687ffadf69e2146f40de5351acc3de1257d92ffbbe62c7b090fb466cc1b6",
+    "tests/market-publisher-browser.test.mjs": "98c27f0f039f19bfa8c47452a611c4e8313352e106991e605a045ee4ee1a1f14",
+    "tests/market-developer-account.test.mjs": "11c9e5b572a20950536c99408b67b084b57e377bec2a0d85f5def17bdc68869c",
+    "artifacts/market-publisher-backend-20261029/HANDOFF.md": "0821436770af246a828e6c17cf0624c6f8f4d5a484347ffe996fd50e27fab1c0"
+  }
+}

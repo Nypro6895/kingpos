@@ -1,0 +1,65 @@
+{
+  "kind": "change",
+  "changeId": "store-deletion-copy-alignment-20261124",
+  "status": "ready",
+  "summary": "Approved EN/VI deletion summaries align timing and necessary retained-record wording with existing Privacy; exactly3copy files/5lines; deletion control flow and policy unchanged.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/account/account-deletion-panel.tsx",
+    "app/(legal)/deletion-status/[token]/page.tsx",
+    "lib/vietnamese-context-copy.json"
+  ],
+  "source": {
+    "commit": "269007c6c37b2bbaa56bdb293527600ef4cc814e",
+    "snapshot": "C:\\Reylumi-worktrees\\store-deletion-copy-alignment-20261124-r1\\artifacts\\deletion-copy-alignment-r1\\frozen-source-269007c6c37b"
+  },
+  "dependencies": [
+    "store-payroll-ledger-tax-render-regression-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Exact inverse approved copy restores all3base Git files; original LF/CRLF preserved; CRLF-aware whitespace",
+      "result": "passed",
+      "evidence": "artifacts/deletion-copy-alignment-r1/VERIFIED.json"
+    },
+    {
+      "name": "JSON parse, only2dictionary entries replaced, actual translator enabled/disabled lookups use actual WorkspaceText keys",
+      "result": "passed",
+      "evidence": "artifacts/deletion-copy-alignment-r1/VERIFIED.json"
+    },
+    {
+      "name": "TSX parse/transpile and Safari16syntax transform; ESLint2files0errors0warnings",
+      "result": "passed",
+      "evidence": "artifacts/deletion-copy-alignment-r1/VERIFIED.json"
+    },
+    {
+      "name": "Independent exact source diff/approved wording review: no findings",
+      "result": "passed",
+      "evidence": "artifacts/deletion-copy-alignment-r1/REVIEW.txt"
+    },
+    {
+      "name": "Working/Git/frozen exact3file bytes; existing actual deaa bundle graph establishes panel/dictionary bundled, receipt hosted-only",
+      "result": "passed",
+      "evidence": "artifacts/deletion-copy-alignment-r1/FROZEN-VERIFIED.json"
+    }
+  ],
+  "notes": [
+    "Root reviewed and authorized exactEN/VIcopy alignment. No new period, contract, legal declaration or workflow.",
+    "No deletion request/control flow/RPC/token/security/status complete-processing-cancelled/30day scheduling/business retention logic change; lib/legal-policies.ts unchanged.",
+    "No test added/run or wholeapp/native build. Final combined configured batch must rebuild bundled panel/dictionary for iOS; existing actual graph is scope evidence only.",
+    "No private/provider/full26 action, actualdeletion, PrivacyS1-S11pinwriter, S06artifact edit, deployment or upload. Root will integrate separately after client QA is ready."
+  ],
+  "id": "520384b0-95a1-4504-b620-8fa89ad71d16",
+  "recordedAt": "2026-11-24T16:38:07.829Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-deletion-copy-alignment-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/account/account-deletion-panel.tsx": "212317ec69544f8e47345431ad0d7347464bd5caeb9c03f16612008853ee712c",
+    "app/(legal)/deletion-status/[token]/page.tsx": "b06378698d9613504bbfc4cea7dca8eaf95e43b0d14e12018928895f6cf0db5c",
+    "lib/vietnamese-context-copy.json": "e234a77b1a2bc10efc8d446fba2286a49024f4f212b4050edfea89170a453477"
+  }
+}

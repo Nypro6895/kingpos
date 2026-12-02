@@ -1,0 +1,33 @@
+{
+  "kind": "change",
+  "changeId": "local-bundled-maplibre-notice-20261123",
+  "status": "working",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "summary": "Append exact full supplied MapLibre5.24.1 renderer LICENSE to existing software-notice page; preserve React MIT section and existing builder",
+  "files": [
+    "public/third-party-software-notices.html"
+  ],
+  "source": {
+    "commit": "2c278ba2a77d4919b8c8b229f4993029df971b6c"
+  },
+  "dependencies": [
+    "local-bundled-react-software-notices-20261123"
+  ],
+  "validation": [
+    {
+      "name": "Exact installed MapLibre/license/lock, preserved MIT and actual offline unactivated output",
+      "result": "pending"
+    }
+  ],
+  "notes": [
+    "Dependency exact ready event b19c21d3-edfb-4384-95ee-8e0e72b21837 remains immutable. No supersession."
+  ],
+  "id": "264866ce-0fa4-416e-8747-e81e19ab11d3",
+  "recordedAt": "2026-11-24T05:38:59.572Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-software-notices-20261123-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,37 @@
+{
+  "kind": "change",
+  "changeId": "ipad-approved-optimizations-20261115",
+  "status": "working",
+  "summary": "Implement approved compact Services rows and Personal landscape sidebar-only account identity with header Settings shortcut.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/services/services-manager.tsx",
+    "app/services/services.css",
+    "app/navigation-shell.tsx"
+  ],
+  "dependencies": [
+    "ipad-four-confirmed-fixes-20261115"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/ipad-role-switch-20261114",
+    "commit": "04f9c54"
+  },
+  "validation": [
+    {
+      "name": "Owner approval of two mockups",
+      "result": "passed"
+    },
+    {
+      "name": "Device installation and regression",
+      "result": "pending"
+    }
+  ],
+  "id": "00a6bf61-6c3a-4d53-848a-9fa189235f6f",
+  "recordedAt": "2026-11-16T04:58:41.612Z",
+  "worktree": "C:\\Reylumi-worktrees\\ipad-role-switch-20261114",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

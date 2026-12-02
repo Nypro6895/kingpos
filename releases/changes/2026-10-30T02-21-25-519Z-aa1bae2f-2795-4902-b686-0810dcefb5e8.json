@@ -1,0 +1,114 @@
+{
+  "kind": "change",
+  "changeId": "market-navigation-update-diagnostics-20261029",
+  "status": "needs-integration",
+  "summary": "EXCLUDED FROM SHARED RELEASE: validated local developer navigation/form recovery, Owner version/launch permission review and same-salon read contract; current authenticated/HTTPS/provider gates remain pending; no new grants or resources; metadata correction: predecessor changeId ends 20261028",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(market-platform)/developer-platform/form.tsx",
+    "app/(market-platform)/developer-platform/page.tsx",
+    "app/(market-platform)/developer-platform/sections.tsx",
+    "app/market/developer-app-actions.ts",
+    "app/market/developer-apps.module.css",
+    "app/market/developer-apps.tsx",
+    "app/market/version-change.tsx",
+    "lib/market-platform/owner.ts",
+    "lib/market-platform/owner-read-model.ts",
+    "lib/market-platform/owner-version-change.ts",
+    "lib/market-platform/developer-navigation.ts",
+    "lib/vietnamese-developer-market.json",
+    "tests/market-developer-account.test.mjs",
+    "tests/market-owner-actions.test.mjs",
+    "tests/market-owner-connections.integration.test.mjs",
+    "tests/market-published-data.integration.test.mjs",
+    "tests/market-developer-form-recovery.test.mjs",
+    "tests/market-developer-navigation.test.mjs",
+    "tests/market-experience-loader.test.mjs",
+    "tests/market-owner-read-model.test.mjs",
+    "tests/market-owner-version-change.test.mjs",
+    "docs/market-acceptance-checklist-20261028.md",
+    "docs/market-local-checkpoint-20261028.md",
+    "docs/market-developer-platform-readiness.md",
+    "docs/market-current-acceptance-proposal-20261029.md",
+    "docs/market-milestones-20261029.md",
+    "docs/market-organization-security-proposal-20261029.md",
+    "artifacts/market-milestone-20261029/01-developer-draft-history.jpg",
+    "artifacts/market-milestone-20261029/02-owner-update-review.jpg",
+    "artifacts/market-milestone-20261029/03-owner-previous-unavailable.jpg",
+    "artifacts/market-milestone-20261029/04-developer-mobile-vi.jpg",
+    "artifacts/market-milestone-20261029/05-owner-mobile-update.jpg",
+    "artifacts/market-milestone-20261029/aggregate-tests.log",
+    "artifacts/market-milestone-20261029/baseline-form-probe.log",
+    "artifacts/market-milestone-20261029/baseline-form-probe.test.mjs",
+    "artifacts/market-milestone-20261029/baseline-form.tsx",
+    "artifacts/market-milestone-20261029/baseline-owner-probe.log",
+    "artifacts/market-milestone-20261029/baseline-owner-probe.test.mjs",
+    "artifacts/market-milestone-20261029/baseline-owner.ts",
+    "artifacts/market-milestone-20261029/build-intermediate.log",
+    "artifacts/market-milestone-20261029/build.log",
+    "artifacts/market-milestone-20261029/build.mjs",
+    "artifacts/market-milestone-20261029/copy-update.mjs",
+    "artifacts/market-milestone-20261029/entry.tsx",
+    "artifacts/market-milestone-20261029/evidence.json",
+    "artifacts/market-milestone-20261029/fixture.js",
+    "artifacts/market-milestone-20261029/four-group-model.log",
+    "artifacts/market-milestone-20261029/freeze.mjs",
+    "artifacts/market-milestone-20261029/launch.json",
+    "artifacts/market-milestone-20261029/lint.log",
+    "artifacts/market-milestone-20261029/loader-matrix.json",
+    "artifacts/market-milestone-20261029/package-preview.mjs",
+    "artifacts/market-milestone-20261029/preview-state.mjs",
+    "artifacts/market-milestone-20261029/preview.html",
+    "artifacts/market-milestone-20261029/private-routes.log",
+    "artifacts/market-milestone-20261029/report-vi.md",
+    "artifacts/market-milestone-20261029/run-local-checks.mjs",
+    "artifacts/market-milestone-20261029/serve.mjs",
+    "artifacts/market-milestone-20261029/start.json",
+    "artifacts/market-milestone-20261029/state.json",
+    "artifacts/market-milestone-20261029/test-run.json",
+    "artifacts/market-milestone-20261029/update-docs.mjs",
+    "artifacts/market-milestone-20261029/manifest.json",
+    "artifacts/market-milestone-20261029/source-evidence.zip"
+  ],
+  "source": {
+    "snapshot": "artifacts/market-milestone-20261029/frozen",
+    "commit": "2126963e18ad9a48fd72bedba9b9c43aed5ad122"
+  },
+  "validation": [
+    {
+      "name": "228 local tests:224 pass,0 fail,4 opt-in skips",
+      "result": "passed",
+      "evidence": "artifacts/market-milestone-20261029/aggregate-tests.log"
+    },
+    {
+      "name": "Built private unauthenticated route feature-flag cases:3 pass",
+      "result": "passed",
+      "evidence": "artifacts/market-milestone-20261029/private-routes.log"
+    },
+    {
+      "name": "Scoped lint and sanitized production build/TypeScript",
+      "result": "passed",
+      "evidence": "artifacts/market-milestone-20261029/build.log"
+    },
+    {
+      "name": "Actual components CUA desktop/390px with denied actions and synthetic props",
+      "result": "passed",
+      "evidence": "artifacts/market-milestone-20261029/evidence.json"
+    },
+    {
+      "name": "Current authenticated render/lifecycle, real HTTPS callback and provider acceptance",
+      "result": "pending",
+      "evidence": "docs/market-current-acceptance-proposal-20261029.md"
+    }
+  ],
+  "dependencies": [
+    "market-account-owner-polish-20261028"
+  ],
+  "id": "aa1bae2f-2795-4902-b686-0810dcefb5e8",
+  "recordedAt": "2026-10-30T02:21:25.519Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

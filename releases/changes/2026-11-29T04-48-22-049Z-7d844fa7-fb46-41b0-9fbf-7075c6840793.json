@@ -1,0 +1,35 @@
+{
+  "kind": "change",
+  "changeId": "booking-menu-images-20261128",
+  "status": "working",
+  "summary": "Aligned booking address, compact service accordion menu, opt-in service photos and starting-price marker",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/book/[salonId]/public-booking-client.tsx",
+    "app/book/[salonId]/booking-wizard.module.css",
+    "app/services/services-manager.tsx",
+    "app/services/actions.ts",
+    "lib/services.ts",
+    "lib/public-booking.ts",
+    "types/service.ts",
+    "types/pos-desk.ts",
+    "app/pos/service-catalog.tsx",
+    "app/pos/pos-rapid-mobile-bridge.tsx",
+    "lib/pos-desk.ts",
+    "lib/pos-tickets.ts",
+    "app/pos/portable/actions.ts",
+    "app/services/services.css"
+  ],
+  "validation": [],
+  "dependencies": [
+    "service-create-options-20261128",
+    "services-addons-settings-20261128"
+  ],
+  "id": "7d844fa7-fb46-41b0-9fbf-7075c6840793",
+  "recordedAt": "2026-11-29T04:48:22.049Z",
+  "worktree": "C:\\Reylumi-worktrees\\services-addons-settings-20261128",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

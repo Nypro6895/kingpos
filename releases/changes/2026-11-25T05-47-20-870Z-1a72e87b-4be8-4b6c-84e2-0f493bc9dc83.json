@@ -1,0 +1,55 @@
+{
+  "kind": "change",
+  "changeId": "store-staff-accept-result-20261124-r1",
+  "status": "ready",
+  "summary": "Revision2 ready-local: null-safe Staff acceptance acknowledgment,15actual-action regressions passed.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/my-place/actions.ts",
+    "tests/my-place-staff-accept-result.test.mjs"
+  ],
+  "source": {
+    "commit": "5b65788185affac335dd98857251a62d22c1cb47",
+    "snapshot": "C:\\Reylumi-worktrees\\store-staff-accept-result-20261124-r1\\artifacts\\staff-accept-result-r2\\frozen-source-5b65788185af"
+  },
+  "dependencies": [
+    "store-privacy-legal-clarity-20261124-r2"
+  ],
+  "supersedesEvents": [
+    "150715d7-7ba8-4c6c-8aa8-215ce97dfb88"
+  ],
+  "validation": [
+    {
+      "name": "15actual-action cases pass, including whole-result null/undefined friendly failure;0fail/skip; prior negative control preserved",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-staff-accept-result-20261124-r1\\artifacts\\staff-accept-result-r2\\VALIDATION.json"
+    },
+    {
+      "name": "Focused ESLint0warnings, TypeScript syntax0diagnostics, whitespace and exact product/test inverse to prior revision",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-staff-accept-result-20261124-r1\\artifacts\\staff-accept-result-r2\\VALIDATION.json"
+    },
+    {
+      "name": "Frozen product/test working and Git bytes equal; prior ready/snapshot/handoff immutable",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-staff-accept-result-20261124-r1\\artifacts\\staff-accept-result-r2\\SOURCE-FROZEN.json"
+    }
+  ],
+  "notes": [
+    "Supersedes prior150715 event only for this same bounded component/web+ios; old event and snapshots remain immutable.",
+    "Only optional status access and exactly2 test fixtures added over revision1; original accepted+nonempty-string Staff ID condition/error text and all Auth/helper/identity/RPC/grants preserved.",
+    "No runtime Jordan fix/cause, provider/SQL/Storage/Auth/SMS operation, UIAccept/retry/resend/newprofile, native build/fullNext build or deployment acceptance.",
+    "Root assembles finalsource23 and performs combined builds later. Ordinary isolated business acknowledgment regression is not full26/provider acceptance."
+  ],
+  "id": "1a72e87b-4be8-4b6c-84e2-0f493bc9dc83",
+  "recordedAt": "2026-11-25T05:47:20.870Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-staff-accept-result-20261124-r1",
+  "deletedFiles": [],
+  "fileHashes": {
+    "app/my-place/actions.ts": "b038a535c48d3a163ca62e0ef5a37a2d8e970d57b2c46918bd7e19c6e84f09a0",
+    "tests/my-place-staff-accept-result.test.mjs": "0029417d7860d1bfdeb3141a7deb5dd3ecf86273c262e6bb58d4c42a20d80f99"
+  }
+}

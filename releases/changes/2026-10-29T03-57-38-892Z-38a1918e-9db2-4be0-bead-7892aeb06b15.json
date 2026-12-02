@@ -1,0 +1,92 @@
+{
+  "files": [
+    "app/(market-platform)/developer-platform/account-panel.tsx",
+    "app/(market-platform)/developer-platform/page.tsx",
+    "app/(market-platform)/developer-platform/form.tsx",
+    "app/(market-platform)/developer-platform/sections.tsx",
+    "app/(market-platform)/developer-platform/platform.module.css",
+    "app/market/developer-apps.tsx",
+    "lib/market-platform/developer-profile.ts",
+    "lib/vietnamese-developer-market.json",
+    "tests/market-developer-account.test.mjs",
+    "docs/market-acceptance-checklist-20261028.md",
+    "docs/market-local-checkpoint-20261028.md",
+    "docs/market-developer-platform-readiness.md",
+    "artifacts/market-account-owner-polish/01-account-desktop.jpg",
+    "artifacts/market-account-owner-polish/02-account-vietnamese.jpg",
+    "artifacts/market-account-owner-polish/03-account-mobile-vi.jpg",
+    "artifacts/market-account-owner-polish/04-profile-unavailable.jpg",
+    "artifacts/market-account-owner-polish/05-owner-consent-required.jpg",
+    "artifacts/market-account-owner-polish/06-preview-save-denied.jpg",
+    "artifacts/market-account-owner-polish/baseline-page.tsx",
+    "artifacts/market-account-owner-polish/baseline-probe.log",
+    "artifacts/market-account-owner-polish/baseline-probe.test.mjs",
+    "artifacts/market-account-owner-polish/build-before-identity-key.log",
+    "artifacts/market-account-owner-polish/build-before-language.log",
+    "artifacts/market-account-owner-polish/build.log",
+    "artifacts/market-account-owner-polish/build.mjs",
+    "artifacts/market-account-owner-polish/copy-update.mjs",
+    "artifacts/market-account-owner-polish/entry.tsx",
+    "artifacts/market-account-owner-polish/evidence.json",
+    "artifacts/market-account-owner-polish/fixture.js",
+    "artifacts/market-account-owner-polish/launch.json",
+    "artifacts/market-account-owner-polish/lint.log",
+    "artifacts/market-account-owner-polish/package-preview.mjs",
+    "artifacts/market-account-owner-polish/preview.html",
+    "artifacts/market-account-owner-polish/report-vi.md",
+    "artifacts/market-account-owner-polish/review-launch.json",
+    "artifacts/market-account-owner-polish/review.mjs",
+    "artifacts/market-account-owner-polish/serve.mjs",
+    "artifacts/market-account-owner-polish/start.json",
+    "artifacts/market-account-owner-polish/state.json",
+    "artifacts/market-account-owner-polish/tests.log",
+    "artifacts/market-account-owner-polish/manifest.json",
+    "artifacts/market-account-owner-polish/source-evidence.zip"
+  ],
+  "validation": [
+    {
+      "name": "27 focused local/boundary/ephemeral SQL tests,0fail/skip",
+      "result": "passed",
+      "evidence": "artifacts/market-account-owner-polish/tests.log"
+    },
+    {
+      "name": "Scoped lint and final sanitized production build/TypeScript",
+      "result": "passed",
+      "evidence": "artifacts/market-account-owner-polish/build.log"
+    },
+    {
+      "name": "Actual components and locale controls via CUA synthetic desktop/390px; no real backend mutation",
+      "result": "passed",
+      "evidence": "artifacts/market-account-owner-polish/evidence.json"
+    },
+    {
+      "name": "Prior page negative control malformed profile",
+      "result": "passed",
+      "evidence": "artifacts/market-account-owner-polish/baseline-probe.log"
+    },
+    {
+      "result": "pending",
+      "name": "Current full hosted/authenticated lifecycle, MFA and provider acceptance"
+    }
+  ],
+  "dependencies": [
+    "market-consent-version-reset-20261028"
+  ],
+  "status": "needs-integration",
+  "summary": "EXCLUDED SHARED RELEASE: grouped developer profile/security, guarded first/unavailable profile, EN/VI locale persistence and consent-aware Owner activation;27tests/lint/sanitized build pass; hosted acceptance pending",
+  "source": {
+    "archive": "artifacts/market-account-owner-polish/source-evidence.zip",
+    "archiveSha256": "f34dac697c80dc4fdefe8073bc19ea49049082def138cc4eabfc12c8c17f9390",
+    "snapshot": "artifacts\\market-account-owner-polish\\frozen"
+  },
+  "changeId": "market-account-owner-polish-20261028",
+  "channels": [
+    "web"
+  ],
+  "kind": "change",
+  "id": "38a1918e-9db2-4be0-bead-7892aeb06b15",
+  "recordedAt": "2026-10-29T03:57:38.892Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

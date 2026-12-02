@@ -1,0 +1,96 @@
+{
+  "kind": "change",
+  "changeId": "check-writer-secure-addon-20261027",
+  "status": "needs-integration",
+  "summary": "Check Writer implementation complete locally: 65 focused tests, ESLint and production build passed. Frozen scoped patch; no deployment. Integrate with release baseline and validate native/physical printing before opening sales.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/market/sample-apps.ts",
+    "lib/market-card-rules.ts",
+    "lib/market-commerce.ts",
+    "lib/market-catalog-view.ts",
+    "lib/market-experience-data.ts",
+    "app/market/market-client.tsx",
+    "app/(app)/payroll/page.tsx",
+    "next.config.ts",
+    "ios/Reylumi/NativeBridge.js",
+    "ios/Reylumi/ReylumiViewController.swift",
+    ".env.example",
+    "package.json",
+    "package-lock.json",
+    "lib/vietnamese-dictionary.ts",
+    "lib/experience-route-policies.ts",
+    "types/check-writer.ts",
+    "docs/check-writer.md",
+    "app/(app)/check-writer/page.tsx",
+    "app/check-writer/check-writer.tsx",
+    "app/check-writer/check-writer.module.css",
+    "app/api/check-writer/route.ts",
+    "app/api/check-writer/pdf/route.ts",
+    "lib/check-writer-server.ts",
+    "lib/check-writer-rules.ts",
+    "lib/check-writer-crypto.ts",
+    "lib/check-writer-request.ts",
+    "lib/check-writer-pdf.ts",
+    "lib/check-writer-market.ts",
+    "app/market/check-writer-panel.tsx",
+    "app/market/check-writer-actions.ts",
+    "lib/vietnamese-check-writer.json",
+    "supabase/migrations/20261028040000_check_writer.sql",
+    "assets/check-writer/NotoSans-Regular.ttf",
+    "assets/check-writer/OFL.txt",
+    "assets/check-writer/micr-e13b.ttf",
+    "tests/check-writer-runtime.test.mjs",
+    "tests/check-writer-api.test.mjs",
+    "tests/check-writer.integration.test.mjs",
+    "tests/check-writer-ui.test.mjs",
+    "tests/check-writer-payroll-read.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:/Projects/Reylumi Plugins/Check Writer/source",
+    "commit": "e7214828ea2807287c744b9085c585c352f43e4d"
+  },
+  "validation": [
+    {
+      "name": "65 focused security, payroll adapter, UI, PDF and billing regression tests",
+      "result": "passed",
+      "evidence": "C:/Projects/Reylumi Plugins/Check Writer/review/final-tests.txt"
+    },
+    {
+      "name": "Targeted ESLint, TypeScript and production build",
+      "result": "passed",
+      "evidence": "C:/Projects/Reylumi Plugins/Check Writer/review/final-build.txt"
+    },
+    {
+      "name": "Core Payroll unchanged against captured pre-task source",
+      "result": "passed",
+      "evidence": "C:/Projects/Reylumi Plugins/Check Writer/manifest.json"
+    },
+    {
+      "name": "Scoped patch reapplies to captured original files",
+      "result": "passed"
+    },
+    {
+      "name": "Existing full route-inventory failure at /qr",
+      "result": "failed",
+      "evidence": "C:/Projects/Reylumi Plugins/Check Writer/review/route-policy-baseline.json"
+    },
+    {
+      "name": "Staging migration, production encryption key, owner pricing and live provider acceptance",
+      "result": "pending"
+    },
+    {
+      "name": "Native Swift archive and physical Windows/iOS printer acceptance",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "569f9c54-0d9b-4519-8a53-ddcf9411f9d0",
+  "recordedAt": "2026-10-28T04:22:30.349Z",
+  "worktree": "C:\\Reylumi\\kingpos-check-writer-20261027",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

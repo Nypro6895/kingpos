@@ -1,0 +1,20 @@
+{
+  "kind": "change",
+  "changeId": "market-qr-durable-20261029",
+  "status": "working",
+  "summary": "EXCLUDED shared release: encrypted PostgreSQL QR reference state, fenced request leases and crash-safe callback/refresh; synthetic local SQL only, no infrastructure/key provisioning or deploy",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "examples/qr-menu/server.mjs",
+    "examples/qr-menu/postgres-store.mjs",
+    "examples/qr-menu/storage.sql"
+  ],
+  "validation": [],
+  "id": "ed9d69cb-b699-4f22-81c4-127e3905d430",
+  "recordedAt": "2026-10-30T04:01:11.665Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

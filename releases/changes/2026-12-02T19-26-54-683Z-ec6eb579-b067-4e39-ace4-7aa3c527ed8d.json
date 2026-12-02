@@ -1,0 +1,96 @@
+{
+  "kind": "change",
+  "changeId": "booking-time-policy-error-copy-20261124",
+  "files": [
+    "app/bookings/booking-workspace-client.tsx",
+    "app/bookings/booking-workspace.css",
+    "lib/booking-domain/errors.ts"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [],
+  "originalEvents": [
+    "002cbf44-fcba-437f-ac01-4cc7b98d1388"
+  ],
+  "scopeEvidence": [
+    "artifacts\\all-pending-release-20261201\\residual-runtime-audit\\owned-final-cutoff.json",
+    "artifacts\\all-pending-release-20261201\\residual-runtime-audit\\FINAL-SCOPE-CLOSURE.json",
+    "artifacts\\all-pending-release-20261201\\residual-runtime-audit\\residual112-semantic-closure.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "002cbf44-fcba-437f-ac01-4cc7b98d1388",
+      "boundaries": null,
+      "releaseGates": []
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-v2-native-accepted-20261202",
+  "authoredScopeProvenance": "owner19bounded-intent-closures",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "not-in-this-web-only-scope",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence.",
+    "V2 preparation only until root review and explicit launch cue; V1 stopped safely at97, not160complete.",
+    "Prefix WEBready IDs retained. Prefix iOSready replaces pending provenance without illegal needs supersedes; future common source uses a single combined READY record.",
+    "Only source readiness is certified. Hosted DB/provider, signed upload, TestFlight/AppStore availability and physical APNs/sound/vibration/Focus/preview remain separate held acceptance."
+  ],
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Normalize audited intent into exact95eb845 source: Booking policy errors calendar date and overlay: genuine-omission-integrated-and-tested",
+  "supersedesEvents": [
+    "002cbf44-fcba-437f-ac01-4cc7b98d1388"
+  ],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\residual-runtime-audit\\owned-final-cutoff.json"
+    }
+  ],
+  "normalizationKey": "booking-time-policy-error-copy-20261124:web-ready",
+  "planUpdate": {
+    "v1Planned": 160,
+    "v1Actual": 97,
+    "v1Complete": false,
+    "retainedV1WebIds": true,
+    "rootAuthorizedAfterNativeGreen": true,
+    "cacheAdopted": false,
+    "mode": "future-web-ready",
+    "priorWebInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\booking-time-policy-error-copy-20261124.web-ready.json",
+      "sha256": "b83dcc9dc6877a8c8e4b0cc818f679d6e02f160337276c1c6d0d3430d9e01840"
+    },
+    "priorIOSPreparedInput": null
+  },
+  "normalizationInputSha256": "8fddd2e55765d788891c7bd986c566a3812cb0d1b4f092ca3b61acbc88e533f0",
+  "id": "ec6eb579-b067-4e39-ace4-7aa3c527ed8d",
+  "recordedAt": "2026-12-02T19:26:54.683Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/bookings/booking-workspace-client.tsx": "29fc7452f7bcc5ced0024311c7dc7cca7bc50f269a0745cb516a4b9813dc5db4",
+    "app/bookings/booking-workspace.css": "7a6f3b995d33eb6c93c393334a5ee0b0b57744c2e07f52ebbb71fe01281586be",
+    "lib/booking-domain/errors.ts": "1a4c13273b533245d7d18366484780194a93b1991a831113f2e578aeedef5367"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "kind": "change",
+  "status": "needs-integration",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\ipad-role-switch-20261114",
+    "commit": "56c6d9c0d4d10c434f45d8767540e163715a32b8"
+  },
+  "validation": [
+    {
+      "name": "QA109 physical iPad four-issue retest",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/ipad-fixed-20261118/acceptance.json"
+    },
+    {
+      "name": "Actual installed 1.0.0(109), signed bundle 368 file hashes",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/ipad-fixed-20261118/candidate109-accepted.json"
+    },
+    {
+      "name": "Physical geometry and screenshots",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/ipad-fixed-20261118/geometry-checks.json"
+    },
+    {
+      "name": "XCTest physical controller",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/ipad-fixed-20261118/controller109-final.log"
+    },
+    {
+      "name": "Public web/TestFlight integration",
+      "result": "pending",
+      "evidence": "Local device QA only; no public deployment or upload requested"
+    }
+  ],
+  "changeId": "ipad-four-confirmed-fixes-20261115",
+  "summary": "All four confirmed iPad defects physically passed after signed local QA109 installation. Includes role drawer dependency; public-channel integration remains pending.",
+  "files": [
+    "app/pos/owner-notebook-menu.css",
+    "app/staff/staff-directory-editor.tsx",
+    "app/staff/my-work/staff-pay-analysis.tsx",
+    "app/staff/my-work/staff-pay-analysis.module.css",
+    "tests/ipad-four-layout-fixes.mjs",
+    "tests/ipad-role-switch-responsive.mjs"
+  ],
+  "dependencies": [
+    "ipad-role-switch-landscape-20261114"
+  ],
+  "id": "fc90a5fd-a784-4fc7-8bcd-870bdec182b7",
+  "recordedAt": "2026-11-18T21:06:26.917Z",
+  "worktree": "C:\\Reylumi-worktrees\\ipad-role-switch-20261114",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,30 @@
+{
+  "kind": "change",
+  "changeId": "check-writer-next-combined-release-20261029",
+  "summary": "Owner directs first-party Check Writer into next combined release via existing Market, independent of new developer marketplace; application security not external developer review; no deploy performed",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "docs/check-writer-deploy-note.md"
+  ],
+  "source": {
+    "snapshot": "C:/Projects/Reylumi Plugins/Check Writer/owner-direction-20261029"
+  },
+  "dependencies": [
+    "check-writer-release-gates-20261028"
+  ],
+  "validation": [
+    {
+      "name": "Owner direction documented; no product/runtime changes",
+      "result": "passed"
+    }
+  ],
+  "status": "needs-integration",
+  "id": "dc61732c-cfdf-42a4-a2e3-4d3e1bc1aef0",
+  "recordedAt": "2026-10-29T05:42:29.246Z",
+  "worktree": "C:\\Reylumi-worktrees\\kingpos-check-writer-20261027",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

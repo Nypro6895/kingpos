@@ -1,0 +1,32 @@
+{
+  "kind": "change",
+  "changeId": "remaining-page-loading-20261118",
+  "status": "working",
+  "summary": "Audit and optimize confirmed slow or repeated loading in remaining Personal, Owner and Staff pages. Preserve business logic, auth and Today. Local source/browser and physical iPhone QA only; no deployment.",
+  "channels": [
+    "ios"
+  ],
+  "files": [],
+  "source": {
+    "commit": "cf77926"
+  },
+  "dependencies": [
+    "iphone-qa-approved-fixes-20261115",
+    "payroll-loading-20261118"
+  ],
+  "validation": [
+    {
+      "name": "Route/read inventory and regression checks",
+      "result": "pending"
+    },
+    {
+      "name": "Build and physical iPhone acceptance",
+      "result": "pending"
+    }
+  ],
+  "id": "a323df7d-11da-4031-a657-e2161fa68da8",
+  "recordedAt": "2026-11-19T02:24:19.691Z",
+  "worktree": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

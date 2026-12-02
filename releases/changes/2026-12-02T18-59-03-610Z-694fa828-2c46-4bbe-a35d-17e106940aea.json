@@ -1,0 +1,196 @@
+{
+  "kind": "change",
+  "changeId": "app-local-advertising-transport-20261118",
+  "files": [
+    "app/api/app-local/command/route.ts",
+    "lib/app-local-advertising-input.ts",
+    "lib/app-local-command-trace-names.generated.json",
+    "lib/app-local-shell-http-client.ts",
+    "lib/app-local-shell-metadata.ts",
+    "lib/app-local-shell-server.ts",
+    "tests/app-local-advertising-transport.test.mjs",
+    "tests/app-local-shell-auxiliary.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "ads-reporting-transparency-implementation-20261118"
+  ],
+  "originalEvents": [
+    "ae12f316-e075-4a5b-a6bc-a93bb48fd266"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "ae12f316-e075-4a5b-a6bc-a93bb48fd266",
+      "scopeBoundaries": {
+        "productionProviderAcceptance": false,
+        "productionMigrationApplied": false,
+        "physicalDeviceAcceptance": false,
+        "testFlightOrStorePublication": false,
+        "externalGatesRemainPending": true
+      },
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": "Local authored implementation/source integration revision. Existing frozen historical authorities and overlap resolutions remain bound. Historical pending/failed provider, physical-device and publication checks are not converted into passes; those wider acceptance gates remain separately tracked."
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-v2-native-accepted-20261202",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "passed-owned-installed-native-QA-and-CI-for-source-readiness",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved",
+    "archiveSigned": false,
+    "uploaded": false,
+    "actualProductionProviderAcceptance": false,
+    "hostedDatabaseApplication": "coordinator-approval-and-exact-writer-preflight-held",
+    "physicalAPNsSoundVibrationFocusPreview": "unverified"
+  },
+  "notes": [
+    "Source readiness uses exact95 canonical code plus actual installed native QA/CI evidence. Earlier checkpoint CI-pending fields remain historical; later ci-final-verification establishes successful287/287 and archive.",
+    "Only actual READY same-change priorIOS IDs may be superseded; pending predecessor IDs are provenance, not legal supersedes.",
+    "Signed upload, TestFlight availability, App Store publication, provider/DB acceptance, physical APNs delivery, sound/vibration/Focus/preview and Android are not inferred.",
+    "V2 preparation only until root review and explicit launch cue; V1 stopped safely at97, not160complete.",
+    "Prefix WEBready IDs retained. Prefix iOSready replaces pending provenance without illegal needs supersedes; future common source uses a single combined READY record.",
+    "Only source readiness is certified. Hosted DB/provider, signed upload, TestFlight/AppStore availability and physical APNs/sound/vibration/Focus/preview remain separate held acceptance."
+  ],
+  "status": "ready",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Normalize audited iOS source into final95eb845 after actual installed role/lifecycle QA and exact CI archive validation: app-local-advertising-transport-20261118",
+  "supersedesEvents": [
+    "ae12f316-e075-4a5b-a6bc-a93bb48fd266"
+  ],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json"
+    },
+    {
+      "name": "Actual installed final95 native package:9 authenticated role/lifecycle stages and2 OwnerTools draft/cancel journeys pass with no financial/provider mutations",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json"
+    },
+    {
+      "name": "Exact final95 CI:287 tests/16hosts plus unsigned archive pass;380 installed QA resource files equal officialCI bytes",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    },
+    {
+      "name": "Canonical source and declared Git-attribute representations match officialCI input",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    }
+  ],
+  "normalizationKey": "app-local-advertising-transport-20261118:prefix-ios-ready",
+  "sourcePendingInput": {
+    "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\app-local-advertising-transport-20261118.ios-needs-integration.json",
+    "recordedNeedsPredecessorId": "fbd17e15-73c8-443f-bd1c-fa5f83ddcdfe",
+    "boundAfterConfirmedV1Prefix": 97,
+    "prerequisite": "Exact V1 pending predecessor is already recorded and bound; no all160 completion requirement.",
+    "sha256": "7fc9f092556fbf7a38d817f3f49d82fd05ee2e3cb77e2a509d87d7699abbe397"
+  },
+  "nativeEvidence": {
+    "qa": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json",
+      "sha256": "fa0614cb1cd5fa98782dc690f4013887d8e426aee0b469226098ff4264178e18",
+      "elapsedSeconds": 97.393,
+      "roleStages": [
+        "personal-start",
+        "personal-switcher",
+        "owner-body",
+        "owner-tools-return",
+        "staff-body",
+        "staff-resumed",
+        "owner-return",
+        "personal-return",
+        "cold-start"
+      ],
+      "ownerTools": [
+        {
+          "stage": "services-editor-protected-draft-cancel-discard-return",
+          "saved": false,
+          "financialMutation": false
+        },
+        {
+          "stage": "customer-create-keyboard-cancel-no-save",
+          "saved": false,
+          "financialMutation": false
+        }
+      ]
+    },
+    "ci": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json",
+      "sha256": "6c35ea5bbee20eb918d16696a31c5f13cd13218815bd3604fc86d59e57928c34",
+      "runId": 46849235413,
+      "runURL": "https://github.com/Nypro6895/kingpos/actions/runs/46849235413",
+      "tests": 287,
+      "hosts": 16
+    },
+    "package": {
+      "buildId": "0cb45fa4835ba13ae4c053840418a2ca41df2916b0c7d9bd6bec8831164e85b9",
+      "manifestSha256": "5c451b03df432e3cea7bcc0364c0c1104c9dd584f3263db8484440d8e0b73984",
+      "filesExact": 380,
+      "archiveUnsigned": true
+    },
+    "relevantFeatureEvidence": [
+      "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json",
+      "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+    ]
+  },
+  "predecessorWebReadyId": "7c7eea3b-c8f8-4d89-9b29-70f5c5ebb22c",
+  "replacesNeedsIntegrationEventId": "fbd17e15-73c8-443f-bd1c-fa5f83ddcdfe",
+  "planUpdate": {
+    "v1Planned": 160,
+    "v1Actual": 97,
+    "v1Complete": false,
+    "retainedV1WebIds": true,
+    "rootAuthorizedAfterNativeGreen": true,
+    "cacheAdopted": false,
+    "mode": "prefix-ios-ready",
+    "priorWebInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\app-local-advertising-transport-20261118.web-ready.json",
+      "sha256": "528dcb277f0e7c97ac51a5e94dbdf5ee72f61afebeb3507d592598197f3e6e31"
+    },
+    "priorIOSPreparedInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\ios-source-ready-prepared\\app-local-advertising-transport-20261118.ios-source-ready.json",
+      "sha256": "e9ceaa7b74bd8456a1fadfe23e6d7f4a6746661693d7af344672172f2932323e"
+    }
+  },
+  "normalizationInputSha256": "7481bb7d38bfa090a52b9109634675a2d2a5a7715a72de78f2485d272757fb28",
+  "id": "694fa828-2c46-4bbe-a35d-17e106940aea",
+  "recordedAt": "2026-12-02T18:59:03.610Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/api/app-local/command/route.ts": "605ed0ee27650ccf06d46a81784fc9bab2cc7a4b0c60f626c78fc09c85bb04c1",
+    "lib/app-local-advertising-input.ts": "26397011864a589249eeb218fa34b746642654ab7fb78d2240c64e3b7ce656ad",
+    "lib/app-local-command-trace-names.generated.json": "0426b2821b53e6129819dd52ae64a26f8f7b037c808eb7d3c1d3e28790fdfe4f",
+    "lib/app-local-shell-http-client.ts": "649ecfcf16dc0cd7b8bdacc6e90ff47e094e4b8d04603f90bc2a5013c13d9fdc",
+    "lib/app-local-shell-metadata.ts": "e1afa1ac22afa0e77a9fc9580ff0c072a14533e77ae3f3028d5d83281820ab5c",
+    "lib/app-local-shell-server.ts": "bf7ecc38db086a6e39e05baad95cffdecb1d003ad78febe940357642b62642fe",
+    "tests/app-local-advertising-transport.test.mjs": "6e02b283e50543fd91a8685cc66a955e44f08f9a2338e36f4737b9393bfb1597",
+    "tests/app-local-shell-auxiliary.test.mjs": "88458191032eee3cd9ec0064392895d6c38bdbaf3c66e3c72aae87efe7a31a77"
+  }
+}

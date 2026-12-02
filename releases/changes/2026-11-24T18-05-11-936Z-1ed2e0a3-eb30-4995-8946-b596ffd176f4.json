@@ -1,0 +1,62 @@
+{
+  "kind": "change",
+  "changeId": "store-fontkit-node-notice-20261124",
+  "status": "ready",
+  "summary": "Preserve full supplied string_decoder MIT, short Niklas and six Google2013 embedded fontkit component notices plus official standard Apache2 terms in existing software-notices HTML; one static file only.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "public/third-party-software-notices.html"
+  ],
+  "source": {
+    "commit": "12778900547e026c7aaa0b2545a39fdd0e150a06",
+    "snapshot": "C:\\Reylumi-worktrees\\store-fontkit-node-notice-20261124-r1\\artifacts\\fontkit-node-notice-r1\\frozen-source-12778900547e"
+  },
+  "dependencies": [
+    "store-combined-deletion-client-qa-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Exact supplied notice extraction and officialApache text/hash; no wholefontkit grant",
+      "result": "passed",
+      "evidence": "artifacts/fontkit-node-notice-r1/PROVIDED-COMPONENTS.json"
+    },
+    {
+      "name": "All11decoded PRE bodies exact; existing React/MapLibre text and LF preserved; inverse restores base; HTML tags balanced and whitespace clean",
+      "result": "passed",
+      "evidence": "artifacts/fontkit-node-notice-r1/VALIDATION.json"
+    },
+    {
+      "name": "Independent final one-file static source review, no findings",
+      "result": "passed",
+      "evidence": "artifacts/fontkit-node-notice-r1/INDEPENDENT-REVIEW.json"
+    },
+    {
+      "name": "Working/Git/frozen bytes exact; one product file vs268e, prior13inputs preserved by ancestry",
+      "result": "passed",
+      "evidence": "artifacts/fontkit-node-notice-r1/FROZEN-VERIFIED.json"
+    },
+    {
+      "name": "Fresh actual unactivated local bundle using same Nodeguard/envwhitelist:370manifest files verified, fullupdated HTML copied exactly, prior font notices exact, configempty/pilotOff",
+      "result": "passed",
+      "evidence": "artifacts/fontkit-node-notice-r1/BUNDLE-RECEIPT.json"
+    }
+  ],
+  "notes": [
+    "Root authorized exact supplied component preservation and then expanded sameonefile to all supplied Niklas/Google notice blocks + officialApache text. Original working event remains immutable history.",
+    "No wholefork/root grant inferred. Niklas full version-bound MIT grant, fontkit remainder, BotID and actualMICR entitlement remain separate.",
+    "Existing web public URL and native builder delivery paths retained; final configured hosting/native/archive/provider/store acceptance remains OPEN.",
+    "Current source13base+oneinput14 has fresh actual bundle only; previous Nextcompile source01 is retained as historical product-runtime-source equivalent, not fresh compilation of this commit.",
+    "No tests of provider/full26, new signednative/archive, actual devices, Windows/Android audit, Privacy pinwriter/S06, installation, external messages, push/deploy/upload."
+  ],
+  "id": "1ed2e0a3-eb30-4995-8946-b596ffd176f4",
+  "recordedAt": "2026-11-24T18:05:11.936Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-fontkit-node-notice-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "public/third-party-software-notices.html": "eb17e0ea8480702bb566d66fc46632257236d21b7ae9d4ff0b482e7508e07579"
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "kind": "change",
+  "changeId": "openai-public-photo-verifier-20261118",
+  "files": [
+    "lib/public-image-verifier-openai.ts",
+    "tests/public-image-verifier-openai.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "ios-store-privacy-remediation-20261116"
+  ],
+  "originalEvents": [
+    "83edbc5e-2094-4b3a-b2f1-f518c8e2610f"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "83edbc5e-2094-4b3a-b2f1-f518c8e2610f",
+      "scopeBoundaries": {
+        "productionProviderAcceptance": false,
+        "productionMigrationApplied": false,
+        "physicalDeviceAcceptance": false,
+        "testFlightOrStorePublication": false,
+        "externalGatesRemainPending": true
+      },
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": "Local authored implementation/source integration revision. Existing frozen historical authorities and overlap resolutions remain bound. Historical pending/failed provider, physical-device and publication checks are not converted into passes; those wider acceptance gates remain separately tracked."
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-v2-native-accepted-20261202",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "passed-owned-installed-native-QA-and-CI-for-source-readiness",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved",
+    "archiveSigned": false,
+    "uploaded": false,
+    "actualProductionProviderAcceptance": false,
+    "hostedDatabaseApplication": "coordinator-approval-and-exact-writer-preflight-held",
+    "physicalAPNsSoundVibrationFocusPreview": "unverified"
+  },
+  "notes": [
+    "Source readiness uses exact95 canonical code plus actual installed native QA/CI evidence. Earlier checkpoint CI-pending fields remain historical; later ci-final-verification establishes successful287/287 and archive.",
+    "Only actual READY same-change priorIOS IDs may be superseded; pending predecessor IDs are provenance, not legal supersedes.",
+    "Signed upload, TestFlight availability, App Store publication, provider/DB acceptance, physical APNs delivery, sound/vibration/Focus/preview and Android are not inferred.",
+    "V2 preparation only until root review and explicit launch cue; V1 stopped safely at97, not160complete.",
+    "Prefix WEBready IDs retained. Prefix iOSready replaces pending provenance without illegal needs supersedes; future common source uses a single combined READY record.",
+    "Only source readiness is certified. Hosted DB/provider, signed upload, TestFlight/AppStore availability and physical APNs/sound/vibration/Focus/preview remain separate held acceptance."
+  ],
+  "status": "ready",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Normalize audited iOS source into final95eb845 after actual installed role/lifecycle QA and exact CI archive validation: openai-public-photo-verifier-20261118",
+  "supersedesEvents": [
+    "83edbc5e-2094-4b3a-b2f1-f518c8e2610f"
+  ],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json"
+    },
+    {
+      "name": "Actual installed final95 native package:9 authenticated role/lifecycle stages and2 OwnerTools draft/cancel journeys pass with no financial/provider mutations",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json"
+    },
+    {
+      "name": "Exact final95 CI:287 tests/16hosts plus unsigned archive pass;380 installed QA resource files equal officialCI bytes",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    },
+    {
+      "name": "Canonical source and declared Git-attribute representations match officialCI input",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    }
+  ],
+  "normalizationKey": "openai-public-photo-verifier-20261118:prefix-ios-ready",
+  "sourcePendingInput": {
+    "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\openai-public-photo-verifier-20261118.ios-needs-integration.json",
+    "recordedNeedsPredecessorId": "05329d0b-4370-4f5f-b55a-2902f5b98b45",
+    "boundAfterConfirmedV1Prefix": 97,
+    "prerequisite": "Exact V1 pending predecessor is already recorded and bound; no all160 completion requirement.",
+    "sha256": "22e849c9709b814295d9ea2f76175e26e527698f31b8feb6a9df130b31d10948"
+  },
+  "nativeEvidence": {
+    "qa": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json",
+      "sha256": "fa0614cb1cd5fa98782dc690f4013887d8e426aee0b469226098ff4264178e18",
+      "elapsedSeconds": 97.393,
+      "roleStages": [
+        "personal-start",
+        "personal-switcher",
+        "owner-body",
+        "owner-tools-return",
+        "staff-body",
+        "staff-resumed",
+        "owner-return",
+        "personal-return",
+        "cold-start"
+      ],
+      "ownerTools": [
+        {
+          "stage": "services-editor-protected-draft-cancel-discard-return",
+          "saved": false,
+          "financialMutation": false
+        },
+        {
+          "stage": "customer-create-keyboard-cancel-no-save",
+          "saved": false,
+          "financialMutation": false
+        }
+      ]
+    },
+    "ci": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json",
+      "sha256": "6c35ea5bbee20eb918d16696a31c5f13cd13218815bd3604fc86d59e57928c34",
+      "runId": 46849235413,
+      "runURL": "https://github.com/Nypro6895/kingpos/actions/runs/46849235413",
+      "tests": 287,
+      "hosts": 16
+    },
+    "package": {
+      "buildId": "0cb45fa4835ba13ae4c053840418a2ca41df2916b0c7d9bd6bec8831164e85b9",
+      "manifestSha256": "5c451b03df432e3cea7bcc0364c0c1104c9dd584f3263db8484440d8e0b73984",
+      "filesExact": 380,
+      "archiveUnsigned": true
+    },
+    "relevantFeatureEvidence": [
+      "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json",
+      "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+    ]
+  },
+  "predecessorWebReadyId": "3e8e2808-25f1-4d91-82b2-95033f89d442",
+  "replacesNeedsIntegrationEventId": "05329d0b-4370-4f5f-b55a-2902f5b98b45",
+  "planUpdate": {
+    "v1Planned": 160,
+    "v1Actual": 97,
+    "v1Complete": false,
+    "retainedV1WebIds": true,
+    "rootAuthorizedAfterNativeGreen": true,
+    "cacheAdopted": false,
+    "mode": "prefix-ios-ready",
+    "priorWebInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\openai-public-photo-verifier-20261118.web-ready.json",
+      "sha256": "dd9fbad4f56ff1ef2d934c8f62873b113bf5f3d0be3e804e089db2686e7f0125"
+    },
+    "priorIOSPreparedInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\ios-source-ready-prepared\\openai-public-photo-verifier-20261118.ios-source-ready.json",
+      "sha256": "c7325abeba1fdbfd454223a87b55eda96ba976c3a9bc8ba7c1946d94a533e071"
+    }
+  },
+  "normalizationInputSha256": "4982cf44a66349d3a82b320592b83277973bf210ed046618888c265f32827be0",
+  "id": "58f9b747-9ee4-4549-821a-240b4bbd8084",
+  "recordedAt": "2026-12-02T19:01:51.370Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "lib/public-image-verifier-openai.ts": "76a9be68dcd28ba53e9add1c6e48a5d577b0f8ad6359f2c76cae484664b9dbc5",
+    "tests/public-image-verifier-openai.test.mjs": "9218c43e531eb298e801cd062ae6108312ab07df3c59d42baa59e3fc1b39bc06"
+  }
+}

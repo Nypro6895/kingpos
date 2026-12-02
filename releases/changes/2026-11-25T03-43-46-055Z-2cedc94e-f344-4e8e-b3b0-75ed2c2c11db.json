@@ -1,0 +1,37 @@
+{
+  "kind": "change",
+  "changeId": "store-support-copy-20261124",
+  "status": "working",
+  "summary": "Correct conditional support-conversation guidance and recovery character-limit copy with matching Vietnamese text.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/(legal)/contact-support/contact-form.tsx",
+    "lib/vietnamese-workspace-copy.json"
+  ],
+  "source": {
+    "commit": "1d741ea48fda5311119cc27ed6bd2e897199f60c"
+  },
+  "dependencies": [
+    "store-print-check-integration-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Focused syntax/lint/JSON and exact copy-only diff review",
+      "result": "pending"
+    }
+  ],
+  "notes": [
+    "Exact root17 handoff base; preserve accepted16 journals and Print Check integration.",
+    "Two minor copy corrections only: optional conversation link wording and 4980/5000 hint matching existing maxLength.",
+    "Existing native graph includes form and workspace-copy dictionary; no fresh bundle/native/provider/device acceptance from this patch.",
+    "No mirrored tests/full build/provider/native/Windows/Android/held paths, checklist/canonical changes, live server/CUA or deployment."
+  ],
+  "id": "2cedc94e-f344-4e8e-b3b0-75ed2c2c11db",
+  "recordedAt": "2026-11-25T03:43:46.055Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-support-copy-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

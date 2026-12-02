@@ -1,0 +1,32 @@
+{
+  "kind": "change",
+  "changeId": "iphone-qa-approved-fixes-20261115",
+  "status": "working",
+  "summary": "Fix confirmed retained Customer keyboard flag hiding navigation after Cancel; preserve Today, fields, business/auth behavior; retest locally and on physical iPhone, no deployment",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/customers/customer-form-actions.tsx",
+    "tests/iphone-customer-keyboard-retention.test.mjs",
+    "ios/Reylumi/LocalAppBundle/app.js",
+    "ios/Reylumi/LocalAppBundle/app.css",
+    "ios/Reylumi/LocalAppBundle/manifest.json"
+  ],
+  "source": {
+    "commit": "1697f6990a2a49aeca0ff85860ba8858decb6206"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Retained form and keyboard regression tests",
+      "result": "pending"
+    }
+  ],
+  "id": "fc82746e-9b89-428a-9289-5a9616dee8bc",
+  "recordedAt": "2026-11-17T06:18:18.590Z",
+  "worktree": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

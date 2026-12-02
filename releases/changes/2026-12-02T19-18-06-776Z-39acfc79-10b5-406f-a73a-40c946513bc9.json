@@ -1,0 +1,101 @@
+{
+  "kind": "change",
+  "changeId": "payroll-hide-review-notices-20261021",
+  "files": [
+    "app/(app)/payroll/page.tsx",
+    "app/payroll/payroll-ledger-panel.tsx",
+    "app/payroll/tax-company-table.tsx",
+    "app/staff/my-work/staff-pay-analysis.tsx",
+    "lib/app-local-owner-payroll-view.tsx"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "payroll-period-ledger-20261015"
+  ],
+  "originalEvents": [
+    "1ca50962-b8fe-4056-96dd-57b527a66e2e"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/older-five-semantic-closure.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "1ca50962-b8fe-4056-96dd-57b527a66e2e",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": null
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-v2-native-accepted-20261202",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "not-in-this-web-only-scope",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence.",
+    "V2 preparation only until root review and explicit launch cue; V1 stopped safely at97, not160complete.",
+    "Prefix WEBready IDs retained. Prefix iOSready replaces pending provenance without illegal needs supersedes; future common source uses a single combined READY record.",
+    "Only source readiness is certified. Hosted DB/provider, signed upload, TestFlight/AppStore availability and physical APNs/sound/vibration/Focus/preview remain separate held acceptance."
+  ],
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Normalize audited intent into exact95eb845 source: Completed and locally validated payroll presentation-only removal of historical review and adjusted badges; integrate by hunk with concurrent UI flatten task before any release.",
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/older-five-semantic-closure.json"
+    }
+  ],
+  "normalizationKey": "payroll-hide-review-notices-20261021:web-ready",
+  "planUpdate": {
+    "v1Planned": 160,
+    "v1Actual": 97,
+    "v1Complete": false,
+    "retainedV1WebIds": true,
+    "rootAuthorizedAfterNativeGreen": true,
+    "cacheAdopted": false,
+    "mode": "future-web-ready",
+    "priorWebInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\payroll-hide-review-notices-20261021.web-ready.json",
+      "sha256": "717b5091777bd9507042b91f1245df67895ece961f39ae63bda7823d2cfbdf35"
+    },
+    "priorIOSPreparedInput": null
+  },
+  "normalizationInputSha256": "b618ded634f91e024e09b0cd606bbf2e70a6160065c66b235eb85b59015d5280",
+  "id": "39acfc79-10b5-406f-a73a-40c946513bc9",
+  "recordedAt": "2026-12-02T19:18:06.776Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/(app)/payroll/page.tsx": "4e3324cadec820a7579cdaab304aba4a7c93b78f5652de9c1e7981c12ed88a06",
+    "app/payroll/payroll-ledger-panel.tsx": "ebce97548b12ed101bf3d591271b0c35464b9bbc6860d80a9a7a65e3417cc2a7",
+    "app/payroll/tax-company-table.tsx": "815d1dcae6dfc7129374a850171c9a0cb86afc8acd8145c54f66724cf8761628",
+    "app/staff/my-work/staff-pay-analysis.tsx": "6582d0418cbfe968a36f3fd611afa86c7a5d3781429c200caa67a0f306c3cd6e",
+    "lib/app-local-owner-payroll-view.tsx": "e0586d50babb4802491686078d6c7f8c5eb42fab85a0f199ff0ee80e486d200d"
+  }
+}

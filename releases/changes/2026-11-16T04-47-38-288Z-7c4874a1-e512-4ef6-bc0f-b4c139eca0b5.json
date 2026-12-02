@@ -1,0 +1,39 @@
+{
+  "kind": "change",
+  "changeId": "ipad-four-confirmed-fixes-20261115",
+  "status": "working",
+  "summary": "Fix confirmed iPad POS rail overlap, staff actions wrapping and Analysis chart labels; includes previously fixed role drawer for device build.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/pos/owner-notebook-menu.css",
+    "app/staff/staff-directory-editor.tsx",
+    "app/staff/my-work/staff-pay-analysis.tsx",
+    "app/staff/my-work/staff-pay-analysis.module.css"
+  ],
+  "dependencies": [
+    "ipad-role-switch-landscape-20261114"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\ipad-role-switch-20261114",
+    "commit": "0921c44"
+  },
+  "validation": [
+    {
+      "name": "Physical build 100 reproduction",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/ipad-full-20261114/REPORT.html"
+    },
+    {
+      "name": "Fixed physical iPad build",
+      "result": "pending"
+    }
+  ],
+  "id": "7c4874a1-e512-4ef6-bc0f-b4c139eca0b5",
+  "recordedAt": "2026-11-16T04:47:38.288Z",
+  "worktree": "C:\\Reylumi-worktrees\\ipad-role-switch-20261114",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

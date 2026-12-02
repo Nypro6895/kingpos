@@ -1,0 +1,35 @@
+{
+  "kind": "change",
+  "changeId": "store-address-attribution-20261124",
+  "status": "working",
+  "summary": "Make existing MapTiler/OpenStreetMap address-suggestion credits fixed official links while preserving dropdown layout and keeping focus inside component; actualcomponent local browserunit QA pending.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "components/address-autocomplete.tsx"
+  ],
+  "source": {
+    "commit": "30c8080d51928e8983c9ddb1948a51130ffe013f"
+  },
+  "dependencies": [
+    "store-fontkit-node-notice-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Scoped source/TSX/HTML semantics, actual isolated bundle+Next compile/typecheck, root actualReactDOM behavior QA",
+      "result": "pending"
+    }
+  ],
+  "notes": [
+    "Root authorized routine existing-credit links and focus-safe footer outside rolelistbox; no data/API/business/security/plan change.",
+    "No readiness claim before root browserbehavior QA. Harness is ephemeral actualcomponent unit fixture, not app preview/native/provider acceptance.",
+    "Preserve sequencing,300msdebounce,abort/5sdeadline,max6,selection/reset/IME/area-address field logic/manualfallback unchanged."
+  ],
+  "id": "e55d4794-b358-4475-8a49-3f487b214f70",
+  "recordedAt": "2026-11-24T18:29:11.442Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-address-attribution-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

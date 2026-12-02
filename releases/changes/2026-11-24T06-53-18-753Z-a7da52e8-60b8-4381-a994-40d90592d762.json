@@ -1,0 +1,50 @@
+{
+  "kind": "change",
+  "changeId": "store-payroll-ledger-tax-render-regression-20261124",
+  "status": "ready",
+  "summary": "Test-only actual Ledger/Tax SSR7cases pass; ownedfixture upload-permission mutation fails exactly1case; product financial/Auth/runtime source unchanged.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "tests/payroll-ledger-tax-render-regression.test.mjs"
+  ],
+  "source": {
+    "commit": "771fc109c68a822c0e032b320e161782fa21adce",
+    "snapshot": "C:\\Reylumi-worktrees\\store-payroll-daily-regression-20261124-r1\\artifacts\\payroll-daily-regression-r1\\frozen-source-771fc109c68a"
+  },
+  "dependencies": [
+    "store-combined-booking-qa-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Seven actual renderer output/audit/permission regressions",
+      "result": "passed",
+      "evidence": "artifacts/payroll-daily-regression-r1/VERIFIED.json"
+    },
+    {
+      "name": "Observable upload-denial guard mutation in owned fixture fails exactly the permission case;6other cases pass",
+      "result": "passed",
+      "evidence": "artifacts/payroll-daily-regression-r1/VERIFIED.json"
+    },
+    {
+      "name": "Exact Git/working/frozen test bytes, syntax/whitespace and8unchanged runtime files",
+      "result": "passed",
+      "evidence": "artifacts/payroll-daily-regression-r1/FROZEN-VERIFIED.json"
+    }
+  ],
+  "notes": [
+    "Test-only web input; product source remainsdeaa3ff7cd035802c3c35300ca9ea067c5647585 and no native binary required for this test patch.",
+    "Actual Ledger/Tax/pure helpers execute; action/upload/export I/O, text/CSS boundaries inert. No DB/provider/full26 or form-submit acceptance.",
+    "Shared closing-hook client race remains separate unitcoverage gap because no permitted actual client renderer is installed. No fake dispatcher/packages/testserver/browser; not a newly proven functional bug or lifted provider hold.",
+    "Root reviews this input separately; no independent review claimed by this lane. No product/financial/Auth edits, install/wholebuild/push/deploy/upload."
+  ],
+  "id": "a7da52e8-60b8-4381-a994-40d90592d762",
+  "recordedAt": "2026-11-24T06:53:18.753Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-payroll-daily-regression-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "tests/payroll-ledger-tax-render-regression.test.mjs": "dcb8ba8fdbd0d830ad125551453eb748e9d461da2b22e1a18bb41041ea296b4e"
+  }
+}

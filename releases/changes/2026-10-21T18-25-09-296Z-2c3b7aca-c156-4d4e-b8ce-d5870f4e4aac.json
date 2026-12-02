@@ -1,0 +1,33 @@
+{
+  "kind": "change",
+  "changeId": "windows-portable-owner-startup-20261021",
+  "status": "working",
+  "summary": "Extend verified Portable startup fix to anonymous Owner POS optional offline authorization; preserve authenticated denial and cached boot guards. Local implementation only, release hold.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "components/experience-scope.tsx",
+    "tests/portable-offline-admission-ui.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:/Users/giuse/Documents/Codex/2026-10-21/task-5/candidate-owner",
+    "baselineCommit": "a7c1eac15401972fadf95159b58b69ab9990682b"
+  },
+  "dependencies": [
+    "windows-portable-startup-offline-admission-20261021"
+  ],
+  "validation": [
+    {
+      "name": "Anonymous Owner POS production control confirmed optional lease401/context200/document reload before login",
+      "result": "passed",
+      "evidence": "C:/Users/giuse/Documents/Codex/2026-10-21/task-5/evidence/live-offline/browser-matrix/official-owner-pos/timeline.json"
+    }
+  ],
+  "releaseHold": true,
+  "id": "2c3b7aca-c156-4d4e-b8ce-d5870f4e4aac",
+  "recordedAt": "2026-10-21T18:25:09.296Z",
+  "worktree": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-5\\candidate-owner",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

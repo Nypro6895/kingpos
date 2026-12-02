@@ -1,0 +1,32 @@
+{
+  "validation": [
+    {
+      "name": "28 bootstrap, module initialization and identity regressions",
+      "result": "passed"
+    },
+    {
+      "name": "TypeScript before removal of unsuccessful auth experiment",
+      "result": "passed"
+    },
+    {
+      "name": "Physical cold-load and full page audit",
+      "result": "pending"
+    }
+  ],
+  "channels": [
+    "web"
+  ],
+  "changeId": "iphone-route-bootstrap-module-loading-20261028",
+  "kind": "change",
+  "files": [
+    "lib/app-local-bootstrap-server.ts",
+    "tests/bootstrap-route-module-loading.test.mjs"
+  ],
+  "status": "working",
+  "summary": "Initialize only the selected route original domain readers during bootstrap, preserving authority and DTO contracts. Physical cold-load comparison pending.",
+  "id": "1b533658-b422-4d65-bde1-9bb0d1ab1a3a",
+  "recordedAt": "2026-10-28T17:27:47.227Z",
+  "worktree": "C:\\Reylumi-worktrees\\iphone-next-server-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,89 @@
+{
+  "kind": "change",
+  "changeId": "admin-exact-text-r2-ui-20261118",
+  "files": [
+    "app/(app)/admin/reports/report-case-view.module.css",
+    "app/(app)/admin/reports/report-case-view.tsx",
+    "app/(app)/admin/reports/social-content-decision.tsx",
+    "tests/admin-exact-text-r2-ui.browser.test.mjs",
+    "tests/fixtures/admin-exact-text-r2-entry.tsx",
+    "tests/social-report-consumer.integration.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "admin-exact-text-moderation-20261118"
+  ],
+  "originalEvents": [
+    "aaa49d9d-48a9-402d-b7bf-ecf446e01544"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "aaa49d9d-48a9-402d-b7bf-ecf446e01544",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": null
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Normalize audited intent into exact95eb845 source: Revision3 fixture-only isolation: explicit unavailable exact-text loader stub prevents real Supabase/cookies graph in consumer tests; runtime files unchanged.",
+  "supersedesEvents": [
+    "aaa49d9d-48a9-402d-b7bf-ecf446e01544"
+  ],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json"
+    }
+  ],
+  "normalizationKey": "admin-exact-text-r2-ui-20261118:web",
+  "normalizationInputSha256": "d75af401db536f6de473a18dfb57c7a0b126df343af5192f8793498c56ed3e15",
+  "id": "dcb97c33-fb28-47d6-81e2-9f7a56954501",
+  "recordedAt": "2026-12-02T09:30:39.285Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/(app)/admin/reports/report-case-view.module.css": "669a4450e91c0544c24161783af8e415886c73f82568e967f1c514613711592f",
+    "app/(app)/admin/reports/report-case-view.tsx": "66807a689e88755f0283aa26d322c263b5f2ed9bf27745a1d2c2ef0ca880065e",
+    "app/(app)/admin/reports/social-content-decision.tsx": "f95672cda97bcec8584574584c9bed3aaec17efabafb22cb82ffd28e0ff329f6",
+    "tests/admin-exact-text-r2-ui.browser.test.mjs": "55a080cbc22046f61db6ed3d7f82bcc9a60b2f7bf0908b4c35c956edac79c05f",
+    "tests/fixtures/admin-exact-text-r2-entry.tsx": "5dd2dad5375c1d8cf1ff1f300e55c301e5e68a9d52f445e4e58b08ada00b3050",
+    "tests/social-report-consumer.integration.test.mjs": "1ccb3a1a78e8f6e34b088964f6b0161b22b74f08266d210a62141ab70de5e810"
+  }
+}

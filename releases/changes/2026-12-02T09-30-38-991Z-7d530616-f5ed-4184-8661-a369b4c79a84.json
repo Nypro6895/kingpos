@@ -1,0 +1,87 @@
+{
+  "kind": "change",
+  "changeId": "store-fontkit-node-notice-20261124",
+  "files": [
+    "public/third-party-software-notices.html"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "store-combined-deletion-client-qa-20261124"
+  ],
+  "originalEvents": [
+    "1ed2e0a3-eb30-4995-8946-b596ffd176f4"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/notification-product-integration.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "1ed2e0a3-eb30-4995-8946-b596ffd176f4",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": [
+        "Root authorized exact supplied component preservation and then expanded sameonefile to all supplied Niklas/Google notice blocks + officialApache text. Original working event remains immutable history.",
+        "No wholefork/root grant inferred. Niklas full version-bound MIT grant, fontkit remainder, BotID and actualMICR entitlement remain separate.",
+        "Existing web public URL and native builder delivery paths retained; final configured hosting/native/archive/provider/store acceptance remains OPEN.",
+        "Current source13base+oneinput14 has fresh actual bundle only; previous Nextcompile source01 is retained as historical product-runtime-source equivalent, not fresh compilation of this commit.",
+        "No tests of provider/full26, new signednative/archive, actual devices, Windows/Android audit, Privacy pinwriter/S06, installation, external messages, push/deploy/upload."
+      ]
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "needs-integration",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Await actual final95 native QA/CI acceptance: store-fontkit-node-notice-20261124",
+  "supersedesEvents": [],
+  "proposedReadySupersedesEvents": [
+    "1ed2e0a3-eb30-4995-8946-b596ffd176f4"
+  ],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/notification-product-integration.json"
+    },
+    {
+      "name": "Actual final95 authenticated role/lifecycle QA and CI acceptance",
+      "result": "pending"
+    }
+  ],
+  "normalizationKey": "store-fontkit-node-notice-20261124:ios-pending",
+  "normalizationInputSha256": "6a532bcfa226af5ce65e27f1282aa4d1807c23a71cb92f67e6bc34548d0a429e",
+  "id": "7d530616-f5ed-4184-8661-a369b4c79a84",
+  "recordedAt": "2026-12-02T09:30:38.991Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201"
+}

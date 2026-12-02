@@ -1,0 +1,44 @@
+{
+  "changeId": "store-s04-market-website-return-20261122",
+  "validation": [
+    {
+      "evidence": "artifacts/store-s04-commerce-return-20261122-r1/baseline-expanded.log (6 expected failures of 7) and artifacts/store-s04-commerce-return-20261122-r1/focused-test.log (7/7 passed)",
+      "result": "passed",
+      "name": "Render regression before/after"
+    },
+    {
+      "evidence": "artifacts/store-s04-commerce-return-20261122-r1/eslint.log; git diff --check exit 0",
+      "result": "passed",
+      "name": "Focused ESLint and Git whitespace"
+    },
+    {
+      "evidence": "S07 counterpart 3155ba0 reported by coordinator; not integrated, compiled or run by S04",
+      "result": "pending",
+      "name": "Combined source compile/native query counterpart/device return"
+    }
+  ],
+  "status": "needs-integration",
+  "scopeBoundary": "No pricing, billing, entitlement, provider, permission, Swift, Mac/device or actual payment changed/tested. Navigation only. No publication.",
+  "source": {
+    "commit": "8b311fe506d0589513b4c682ae3799ebe8bda8c5",
+    "snapshot": "C:\\Reylumi-worktrees\\store-s04-commerce-return-20261122-r1\\artifacts\\store-s04-commerce-return-20261122-r1\\frozen"
+  },
+  "files": [
+    "lib/market-target-url.ts",
+    "app/market/tax-payment-return-links.tsx",
+    "app/(legal)/market/payment-return/page.tsx",
+    "tests/market-website-return-target.test.mjs"
+  ],
+  "dependencies": [],
+  "summary": "Fixed Market app/website return producer target and exact cancellation; 7 local render checks and lint passed; native counterpart and actual runtime remain pending",
+  "kind": "change",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "id": "6c94cc92-60fd-4aaa-8302-f94f92216e1f",
+  "recordedAt": "2026-11-24T01:49:31.732Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-s04-commerce-return-20261122-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

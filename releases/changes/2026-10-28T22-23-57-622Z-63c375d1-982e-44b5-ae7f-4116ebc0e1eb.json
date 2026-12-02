@@ -1,0 +1,56 @@
+{
+  "changeId": "market-p0-zero-key-real-20261028",
+  "status": "needs-integration",
+  "validation": [
+    {
+      "name": "Real Owner catalog and four-scope dialog browser evidence, noActivate",
+      "result": "passed",
+      "evidence": "artifacts/market-p0-reproduction-plan/real-zero-key/report-vi.md"
+    },
+    {
+      "name": "Independent fixture state and exact128MiBtotal cleanup",
+      "result": "passed",
+      "evidence": "artifacts/market-p0-reproduction-plan/real-zero-key/independent-cleanup.json"
+    },
+    {
+      "result": "passed",
+      "name": "Helper syntax after shutdown guard fix; authenticated QA not rerun"
+    },
+    {
+      "result": "pending",
+      "name": "Original Market failure root cause"
+    }
+  ],
+  "kind": "change",
+  "files": [
+    "artifacts/market-p0-reproduction-plan/real-zero-key/01-real-owner-four-scope-dialog.jpg",
+    "artifacts/market-p0-reproduction-plan/real-zero-key/02-real-owner-catalog.jpg",
+    "artifacts/market-p0-reproduction-plan/real-zero-key/driver-executed.mjs",
+    "artifacts/market-p0-reproduction-plan/real-zero-key/independent-cleanup.json",
+    "artifacts/market-p0-reproduction-plan/real-zero-key/launch.json",
+    "artifacts/market-p0-reproduction-plan/real-zero-key/next-errors-redacted.log",
+    "artifacts/market-p0-reproduction-plan/real-zero-key/receipt.json",
+    "artifacts/market-p0-reproduction-plan/real-zero-key/report-vi.md",
+    "artifacts/market-p0-reproduction-plan/real-zero-key/shutdown-error.log",
+    "artifacts/market-p0-reproduction-plan/real-zero-key.mjs",
+    "artifacts/market-p0-reproduction-plan/real-start.json",
+    "artifacts/market-p0-reproduction-plan/package-zero-key.mjs",
+    "artifacts/market-p0-reproduction-plan/zero-key-manifest.json",
+    "artifacts/market-p0-reproduction-plan/zero-key-evidence.zip"
+  ],
+  "summary": "Bounded real Owner Market diagnosis:3 requests within4limit, actual catalog/four-scope dialog rendered, original root cause unverified; independent cleanup verified after helper shutdown error",
+  "source": {
+    "snapshot": "artifacts\\market-p0-reproduction-plan\\frozen-zero-key",
+    "archive": "artifacts/market-p0-reproduction-plan/zero-key-evidence.zip",
+    "archiveSha256": "7def38e5c219cc310af9f72f7eecceecaa1299a521073ebeba201ce45f991002",
+    "productRevision": "df400285d3f2aa0b99fd030b0b08935f793c1d97"
+  },
+  "channels": [
+    "web"
+  ],
+  "id": "63c375d1-982e-44b5-ae7f-4116ebc0e1eb",
+  "recordedAt": "2026-10-28T22:23:57.622Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

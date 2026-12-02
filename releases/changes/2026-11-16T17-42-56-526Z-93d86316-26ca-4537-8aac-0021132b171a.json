@@ -1,0 +1,61 @@
+{
+  "kind": "change",
+  "changeId": "iphone-qa-approved-fixes-20261115",
+  "status": "needs-integration",
+  "summary": "Recheck of the same frozen106 source found Customer keyboard flag surviving hidden Activity and hiding navigation; correct and retest before publishing. Physical recheck blocked by XCTest automation-mode initialization timeout; no product edits or deployment.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/(app)/staff/page.tsx",
+    "app/bookings/booking-workspace-client.tsx",
+    "app/bookings/booking-workspace.css",
+    "app/customers/customer-form-actions.tsx",
+    "app/customers/customer-form.css",
+    "app/customers/customer-form.tsx",
+    "app/explore/explore-search-filters.tsx",
+    "app/navigation-shell.tsx",
+    "app/pos/owner-local-panels.tsx",
+    "app/pos/owner-pos-client.tsx",
+    "components/app-local-shell.tsx",
+    "components/role-more-content.css",
+    "components/role-more-content.tsx",
+    "ios/Reylumi/LocalAppBundle/app.css",
+    "ios/Reylumi/LocalAppBundle/app.js",
+    "ios/Reylumi/LocalAppBundle/manifest.json",
+    "lib/app-local-owner-page-registry.tsx",
+    "lib/app-local-owner-staff-view.tsx",
+    "releases/iphone-qa-approved-fixes-20261115.md",
+    "tests/app-local-help-return.test.mjs",
+    "tests/iphone-qa-book-loading.test.mjs",
+    "tests/iphone-qa-owner-service-price.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115\\artifacts\\iphone-qa-approved-fixes-20261115\\frozen-ready",
+    "commit": "fca3bb4fd7d328f5c1254b13fb0d00025568871f"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Focused regression tests, same source",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/iphone-approved-recheck-20261116/focused-tests.txt"
+    },
+    {
+      "name": "Customer keyboard Cancel with retained Activity",
+      "result": "failed",
+      "evidence": "C:/Reylumi/qa-evidence/iphone-approved-recheck-20261116/retained-nav-browser.json"
+    },
+    {
+      "name": "New physical iPhone round, installed106",
+      "result": "pending",
+      "evidence": "C:/Reylumi/qa-evidence/iphone-approved-recheck-20261116/REPORT.html"
+    }
+  ],
+  "id": "93d86316-26ca-4537-8aac-0021132b171a",
+  "recordedAt": "2026-11-16T17:42:56.526Z",
+  "worktree": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

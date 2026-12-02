@@ -1,0 +1,35 @@
+{
+  "kind": "change",
+  "changeId": "store-additional-software-notices-20261124",
+  "status": "working",
+  "summary": "Append six exact supplied package-license bodies to existing software notices; preserve all prior notices.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "public/third-party-software-notices.html"
+  ],
+  "source": {
+    "commit": "2e13b7f7b4bfcae73bb3b81359c2794627512772"
+  },
+  "dependencies": [
+    "store-address-attribution-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Exact append/inverse and unactivated packaging comparison",
+      "result": "pending"
+    }
+  ],
+  "notes": [
+    "Original R8 appendix was prepared text only; this is a separate registered one-file producer from accepted15.",
+    "No Publisher source substitution, provider/security code, full-transitive rights claim, runtime configuration or policy declarations.",
+    "No whole Next compile/new tests needed for static document append; no push/deploy/upload or native archive."
+  ],
+  "id": "1f3f3bd5-389c-4b37-a078-8facd3ec8e00",
+  "recordedAt": "2026-11-24T21:41:15.995Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-additional-software-notices-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,76 @@
+{
+  "kind": "change",
+  "changeId": "store-print-check-integration-20261124",
+  "status": "needs-integration",
+  "summary": "Scoped input17 integrated onto accepted16 with exact source equivalence and fresh370-file unactivated bundle; native Swift/final configured transport and acceptance still pending. No ready claim.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    ".vercelignore",
+    "app/(app)/payroll/page.tsx",
+    "app/api/check-writer/pdf/route.ts",
+    "app/api/check-writer/route.ts",
+    "app/check-writer/check-writer.tsx",
+    "app/market/card-checkout-panel.tsx",
+    "app/market/card-payment-actions.ts",
+    "app/market/check-writer-panel.tsx",
+    "app/market/market-client.tsx",
+    "app/market/sample-apps.ts",
+    "app/market/trial-actions.ts",
+    "ios/Reylumi/ReylumiViewController.swift",
+    "lib/app-local-owner-payroll-view.tsx",
+    "lib/check-writer-pdf.ts",
+    "lib/check-writer-readiness.ts",
+    "lib/check-writer-server.ts",
+    "lib/market-catalog-view.ts",
+    "lib/vietnamese-check-writer.json",
+    "next.config.ts",
+    "tests/check-writer-sales-hold.test.mjs",
+    "lib/check-writer-availability.ts",
+    "tests/check-writer-unavailable-api.test.mjs",
+    "tests/check-writer-unavailable-ui.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\store-print-check-integrated-20261124-r1\\artifacts\\print-check-integration-r1\\frozen-source-98f2b37c54e0",
+    "commit": "98f2b37c54e0ff3d5e62a683563cca5be9780ed9"
+  },
+  "dependencies": [
+    "store-additional-software-notices-20261124",
+    "print-check-unavailable-font-deferred-20261124"
+  ],
+  "validation": [
+    {
+      "name": "All23frozen paths exact; all authored nonartifact/nonjournal Gitblobs equal validated145 producer; accepted7bf ancestry retained",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\ios-store-privacy-20261116\\artifacts\\store-followup-20261124-r20\\PRINT-INTEGRATION-SOURCE.json"
+    },
+    {
+      "name": "Fresh actual unactivated bundle with370physical path/size/SHA checks, retained notice bytes and no check fonts",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\ios-store-privacy-20261116\\artifacts\\store-followup-20261124-r20\\PRINT-INTEGRATION-BUILD.json"
+    },
+    {
+      "name": "Retained producer Next compile/typecheck and18scoped tests on identical product blobs; not rerun",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-print-check-unavailable-20261124-r1\\artifacts\\print-check-unavailable-r1\\BUILD-RECEIPT.json"
+    },
+    {
+      "name": "Final configuration/source transport font exclusion, native Swift compile/signing, actual roles/provider/device acceptance",
+      "result": "pending"
+    }
+  ],
+  "integrationRequirements": {
+    "selectedInputs": 17,
+    "baseReadyEvent": "7baf9232-f3dd-49d0-b726-69a2b803c299",
+    "integratedEvent": "0f8fc53d-a70d-4011-952b-17824aeb92ad",
+    "allRecentChangesIntegrated": false,
+    "finalReleaseReady": false
+  },
+  "id": "3d70b51e-29ce-4dd5-94fc-de63a06a49a1",
+  "recordedAt": "2026-11-25T03:40:40.554Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-print-check-integrated-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

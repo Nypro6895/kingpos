@@ -1,0 +1,226 @@
+{
+  "kind": "change",
+  "changeId": "mfa-access-enforcement-20261119",
+  "files": [
+    "app/(app)/api/auth/callback/route.ts",
+    "app/(app)/api/auth/login/route.ts",
+    "app/(app)/api/auth/mfa/challenge/route.ts",
+    "app/(app)/api/auth/mfa/verify/route.ts",
+    "app/(app)/login/page.tsx",
+    "app/login/login-form.tsx",
+    "app/settings/login-security/actions.ts",
+    "components/session-expiry-prompt.tsx",
+    "lib/auth-return-fragment.ts",
+    "lib/auth-routing.ts",
+    "lib/mfa-resume-client.ts",
+    "lib/supabase/mfa-assurance.ts",
+    "lib/supabase/mfa-challenge.ts",
+    "lib/supabase/mfa-session.ts",
+    "lib/supabase/refresh-session.ts",
+    "lib/supabase/server.ts",
+    "supabase/migrations/20261119221000_mfa_access_enforcement.sql",
+    "tests/login-security-contract.test.mjs",
+    "tests/mfa-access-enforcement.full-schema.test.mjs",
+    "tests/mfa-auth-continuation.test.mjs",
+    "tests/security-request-origin.test.mjs",
+    "tests/security-session-validation.test.mjs",
+    "tests/session-policy-runtime.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "security-hardening-20261119",
+    "session-denial-account-erasure-20261119"
+  ],
+  "originalEvents": [
+    "2ff987f7-7ae8-4e5a-baf3-e1287f7461a4"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "2ff987f7-7ae8-4e5a-baf3-e1287f7461a4",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": [
+        "Local implementation completed; this event is NOT ready and must not be automatically published.",
+        "No retry, alternative provider bridge or credential QA server after possible-cybersecurity-risk safety block.",
+        "TestFlight101 source1373556 predates this MFA fix; its upload does not establish final Store readiness.",
+        "Same-worker duplicate-send coalescing is not globally exactly-once SMS.",
+        "Unavailable auth preserves cookies without a forced auth reset; no blanket durable retention promise for unsaved drafts across navigation or reload.",
+        "No production schema/data/publication, remote source push or tester invitation performed by this local handoff."
+      ]
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-v2-native-accepted-20261202",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "passed-owned-installed-native-QA-and-CI-for-source-readiness",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved",
+    "archiveSigned": false,
+    "uploaded": false,
+    "actualProductionProviderAcceptance": false,
+    "hostedDatabaseApplication": "coordinator-approval-and-exact-writer-preflight-held",
+    "physicalAPNsSoundVibrationFocusPreview": "unverified"
+  },
+  "notes": [
+    "Source readiness uses exact95 canonical code plus actual installed native QA/CI evidence. Earlier checkpoint CI-pending fields remain historical; later ci-final-verification establishes successful287/287 and archive.",
+    "Only actual READY same-change priorIOS IDs may be superseded; pending predecessor IDs are provenance, not legal supersedes.",
+    "Signed upload, TestFlight availability, App Store publication, provider/DB acceptance, physical APNs delivery, sound/vibration/Focus/preview and Android are not inferred.",
+    "V2 preparation only until root review and explicit launch cue; V1 stopped safely at97, not160complete.",
+    "Prefix WEBready IDs retained. Prefix iOSready replaces pending provenance without illegal needs supersedes; future common source uses a single combined READY record.",
+    "Only source readiness is certified. Hosted DB/provider, signed upload, TestFlight/AppStore availability and physical APNs/sound/vibration/Focus/preview remain separate held acceptance."
+  ],
+  "status": "ready",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Normalize audited iOS source into final95eb845 after actual installed role/lifecycle QA and exact CI archive validation: mfa-access-enforcement-20261119",
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json"
+    },
+    {
+      "name": "Actual installed final95 native package:9 authenticated role/lifecycle stages and2 OwnerTools draft/cancel journeys pass with no financial/provider mutations",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json"
+    },
+    {
+      "name": "Exact final95 CI:287 tests/16hosts plus unsigned archive pass;380 installed QA resource files equal officialCI bytes",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    },
+    {
+      "name": "Canonical source and declared Git-attribute representations match officialCI input",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    }
+  ],
+  "normalizationKey": "mfa-access-enforcement-20261119:prefix-ios-ready",
+  "sourcePendingInput": {
+    "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\mfa-access-enforcement-20261119.ios-needs-integration.json",
+    "recordedNeedsPredecessorId": "d4f5acf1-31d5-44d8-a003-a05d486336b9",
+    "boundAfterConfirmedV1Prefix": 97,
+    "prerequisite": "Exact V1 pending predecessor is already recorded and bound; no all160 completion requirement.",
+    "sha256": "c39ee6b9e42f406f53bd41902c6476de1a7b83ccbfe1e634f6dce102e814715a"
+  },
+  "nativeEvidence": {
+    "qa": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json",
+      "sha256": "fa0614cb1cd5fa98782dc690f4013887d8e426aee0b469226098ff4264178e18",
+      "elapsedSeconds": 97.393,
+      "roleStages": [
+        "personal-start",
+        "personal-switcher",
+        "owner-body",
+        "owner-tools-return",
+        "staff-body",
+        "staff-resumed",
+        "owner-return",
+        "personal-return",
+        "cold-start"
+      ],
+      "ownerTools": [
+        {
+          "stage": "services-editor-protected-draft-cancel-discard-return",
+          "saved": false,
+          "financialMutation": false
+        },
+        {
+          "stage": "customer-create-keyboard-cancel-no-save",
+          "saved": false,
+          "financialMutation": false
+        }
+      ]
+    },
+    "ci": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json",
+      "sha256": "6c35ea5bbee20eb918d16696a31c5f13cd13218815bd3604fc86d59e57928c34",
+      "runId": 46849235413,
+      "runURL": "https://github.com/Nypro6895/kingpos/actions/runs/46849235413",
+      "tests": 287,
+      "hosts": 16
+    },
+    "package": {
+      "buildId": "0cb45fa4835ba13ae4c053840418a2ca41df2916b0c7d9bd6bec8831164e85b9",
+      "manifestSha256": "5c451b03df432e3cea7bcc0364c0c1104c9dd584f3263db8484440d8e0b73984",
+      "filesExact": 380,
+      "archiveUnsigned": true
+    },
+    "relevantFeatureEvidence": [
+      "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json",
+      "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+    ]
+  },
+  "predecessorWebReadyId": "30921f12-90ee-4875-aead-726e1992ceca",
+  "replacesNeedsIntegrationEventId": "d4f5acf1-31d5-44d8-a003-a05d486336b9",
+  "planUpdate": {
+    "v1Planned": 160,
+    "v1Actual": 97,
+    "v1Complete": false,
+    "retainedV1WebIds": true,
+    "rootAuthorizedAfterNativeGreen": true,
+    "cacheAdopted": false,
+    "mode": "prefix-ios-ready",
+    "priorWebInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\mfa-access-enforcement-20261119.web-ready.json",
+      "sha256": "c58bedfb66939fc7ba14da26b0d758fa322645497f173b239e3036b6e92c864c"
+    },
+    "priorIOSPreparedInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\ios-source-ready-prepared\\mfa-access-enforcement-20261119.ios-source-ready.json",
+      "sha256": "6936e46368dd9ffa26ce90156132da0d96190e549883082588b76599804f0487"
+    }
+  },
+  "normalizationInputSha256": "c334ac4efa7df9bfc3576aac19a64266365ca3641c1560cade216c860a98bedb",
+  "id": "302b7510-4f28-4357-a2d2-e9dd4465586a",
+  "recordedAt": "2026-12-02T19:10:51.051Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/(app)/api/auth/callback/route.ts": "b6ed221dcd68ddf6febbb204971f4538ff6663df1bad5040117ad5bbdb55769e",
+    "app/(app)/api/auth/login/route.ts": "b88ded04aebd34541d01b595ea4dc9f66f65657d2e434d5242036f536da1aeb4",
+    "app/(app)/api/auth/mfa/challenge/route.ts": "e35fcb98fd3bf20d4a7f2e7f460785ff309283be55d407eed688695e5eeda688",
+    "app/(app)/api/auth/mfa/verify/route.ts": "a2ed614de84246476044329c7f27b200b90ab15be2db0ddbc02484baa5a1f367",
+    "app/(app)/login/page.tsx": "bd52ea3aa446063f40cba39456a60935771a6aeef78b529a966d6bdf8e272729",
+    "app/login/login-form.tsx": "0d783dbae684d1df65e85924b53a7dce92bd3b1807e7f69a03c2f3ff80682ddd",
+    "app/settings/login-security/actions.ts": "0d501c1ca38225c534e3fb3a5aecb11433fe702d4f5f65a539c0dc955faffebf",
+    "components/session-expiry-prompt.tsx": "b73f9086049037bdcb143d3068f853e027ea3ce530e777b7644bff364ac21fc6",
+    "lib/auth-return-fragment.ts": "6154468de233c1e1902f965b0a22de416d3c6493aa2796189fc84379c57ce1c0",
+    "lib/auth-routing.ts": "77d17a5f428c46d2553ed526009b3ca5f4135d66915906a39fe3ce80e0155456",
+    "lib/mfa-resume-client.ts": "35cf64e154d8d7c6f6ec3b087174494b7a75c545416e3fafb3d26eb09b609f31",
+    "lib/supabase/mfa-assurance.ts": "ca7970eaaa3f47f0afbdeaf10d4286c94aab650ca24e2efb614ff763c400f9a0",
+    "lib/supabase/mfa-challenge.ts": "4d06695a6788979e272a6d98f6493a96781f0b6a05391138c9459fbaaf31283a",
+    "lib/supabase/mfa-session.ts": "d391a542767f22c64260110ad1124a437850f8c08aed40743c1065c29da27497",
+    "lib/supabase/refresh-session.ts": "61f119c8eb682a565c38270735079b1d6fda7cd2fe1c03564db36f7e7628ff18",
+    "lib/supabase/server.ts": "7652a3dc9376d808cd30b306f94755eadf35669c25f3aab687014642af88ad5a",
+    "supabase/migrations/20261119221000_mfa_access_enforcement.sql": "2601b8fd2c91889686895fcbaeb73f0d557bd205f674b38c6f735a4c27896cf2",
+    "tests/login-security-contract.test.mjs": "60e419ad3d04045ede08c49ca7a31537071820a0e5a06a8c8d1e3146a779223c",
+    "tests/mfa-access-enforcement.full-schema.test.mjs": "952991df66346014417718b2d701a3d803348a0224f63c37e3ffc16f23f2f75b",
+    "tests/mfa-auth-continuation.test.mjs": "eb204cb569b336db7a409d8f0068f66f6c23637777b519d94989e8ca72df1bd6",
+    "tests/security-request-origin.test.mjs": "997c35584839c51e1b3e1a7c7fd0213bf32a378e7bfa9aeb586318de4eebc7a2",
+    "tests/security-session-validation.test.mjs": "c27cd350501b034bc8b0cbade95a47d3acb50d9ff5d5bc06b770cdac385b396b",
+    "tests/session-policy-runtime.test.mjs": "ac81102ba97822816f80418389349a73561eb30745054eb0c07657e2a9741a35"
+  }
+}

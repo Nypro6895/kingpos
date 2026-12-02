@@ -1,0 +1,27 @@
+{
+  "kind": "change",
+  "changeId": "market-private-metadata-review-20261022",
+  "status": "working",
+  "summary": "Isolated private Market metadata draft, submission and narrow review; excluded from the current release; no deploy, runtime, install, billing or native scope.",
+  "channels": [
+    "web"
+  ],
+  "files": [],
+  "source": {
+    "commit": "2638cb272d3a13d872f9ea0bebbf2f0fba85ed2d",
+    "snapshot": "C:/Users/giuse/Documents/Codex/2026-10-22/task/market-private"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "First-slice implementation and isolated validation",
+      "result": "pending"
+    }
+  ],
+  "authorization": "User approval relayed 2026-10-22 17:57:55 UTC; first slice only; separate from current release.",
+  "id": "4753c6b7-3875-4c63-b8f2-015a4d3cd54f",
+  "recordedAt": "2026-10-22T18:03:24.612Z",
+  "worktree": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-22\\task\\market-private",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

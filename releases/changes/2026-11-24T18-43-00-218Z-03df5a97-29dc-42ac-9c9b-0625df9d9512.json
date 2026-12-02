@@ -1,0 +1,64 @@
+{
+  "kind": "change",
+  "changeId": "store-address-attribution-20261124",
+  "status": "ready",
+  "summary": "Link existing MapTiler/OpenStreetMap address credits with fixed official URLs; preserve popup through internal keyboard/pointer focus and close on outside blur; one component, actualReactDOM ten scoped cases and fresh isolated build passed.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "components/address-autocomplete.tsx"
+  ],
+  "source": {
+    "commit": "c083d9f9b3854dbce14e5d471f686e902b51cc51",
+    "snapshot": "C:\\Reylumi-worktrees\\store-address-attribution-20261124-r1\\artifacts\\address-attribution-r2\\frozen-source-c083d9f9b385"
+  },
+  "dependencies": [
+    "store-fontkit-node-notice-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Source prefix hooks/effects/select and inputkeyboardhandler byte-exact; exact href/target/rel, links outside listbox, originalclasses, lint/TSX/whitespace",
+      "result": "passed",
+      "evidence": "artifacts/address-attribution-r2/SOURCE-VALIDATION.json"
+    },
+    {
+      "name": "Fresh actual unactivated localbundle + Nextwebpack/typecheck + offlineassets, exact source/dependencies preserved, old notices exact",
+      "result": "passed",
+      "evidence": "artifacts/address-attribution-r2/BUILD-RECEIPT.json"
+    },
+    {
+      "name": "Root actualReactDOM browserunit ten scoped scenarios, trustedkeyboard2/pointer2, selection/reset/area/manualfallback/cap6/outsideblur; errors/blockedIO0",
+      "result": "passed",
+      "evidence": "artifacts/address-attribution-r2/ROOT-QA-REFERENCE.json"
+    },
+    {
+      "name": "Working/Git/frozen/rootQA/build source and hashes agree",
+      "result": "passed",
+      "evidence": "artifacts/address-attribution-r2/FROZEN-VERIFIED.json"
+    },
+    {
+      "name": "Only two owned unit servers stopped after rootQA, artifacts preserved",
+      "result": "passed",
+      "evidence": "artifacts/address-attribution-r2/SERVER-CLEANUP.json"
+    }
+  ],
+  "notes": [
+    "Root accepted routine fixed credit links, footer outside listbox and relatedTarget focus check, then exactlytwo anchorPointerDown preventDefault props using existingoption pattern. No actualiOS bug is asserted.",
+    "No API/data/business/plan/security change; preserve sequencing/300msdebounce/abort/5stimeout/max6/manualfallback/area-addressfills/reset/IME.",
+    "Root QA used actual frozencomponent+actualReactDOM/realhooks with display-onlyWorkspaceText alias and controlledfictional exactsuggestionAPI fetch. CSPconnectnone/otherIOdenied; real nativeanchoractivation logged but externalnavigation intentionally prevented.",
+    "Unit observations.fields can be event-time snapshots before Reactcommit/native reset; root directDOM/AX readback is authoritative. This recorded fixture limitation was not treated as a product bug.",
+    "Input14 supplied notices remain exact. Completefontkit/BotID/MICR/maps service/content entitlement and final configured native/provider/Store acceptance remain OPEN.",
+    "Source585/pre-pointer build+unit artifacts retained as history; current accepted sourcec083 has its own fresh Next/bundle and rootQA. No tests/build rerun after root acceptance.",
+    "No new producttestfile, apppreview mock registration, browserbyworker, provider/private/full26, Windows/Android audit, Privacy pinwriter/S06 write, deployment/push/upload/nativeinstallation."
+  ],
+  "id": "03df5a97-29dc-42ac-9c9b-0625df9d9512",
+  "recordedAt": "2026-11-24T18:43:00.218Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-address-attribution-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "components/address-autocomplete.tsx": "6090e8a1a3fdb6495ea77c4417d8b4b5e875550bfbee0a3536193154fd187a43"
+  }
+}

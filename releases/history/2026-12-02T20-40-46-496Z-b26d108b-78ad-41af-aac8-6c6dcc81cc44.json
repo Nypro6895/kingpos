@@ -1,0 +1,421 @@
+{
+  "kind": "release",
+  "summary": "Publish complete reviewed Reylumi release: exact38 production database updates, live web696, Windows Portable0.7.10 live download/updater, and iOS1.0.1(112) VALID/available in both existing internal TestFlight groups.",
+  "changes": [
+    "05cec71d-ee4a-4e8c-9e7d-ae70048d2fc5",
+    "743ff870-9f7f-40fe-9bf6-82023b84f093",
+    "9fd860d6-a776-43ea-a5d5-b21a86b1e618",
+    "d5e0c247-97d6-4436-b2ee-584a46241dba",
+    "eee1e377-da19-4a37-a289-5da655175c5e",
+    "2b8c12e4-8b1f-405d-b6d4-6a22f246c9b1",
+    "1ef4f030-e348-4453-98cf-6cfa3ed63f1f",
+    "3e623a38-6287-4a7a-9174-8742fd7c7bf9",
+    "059cdc39-fb46-4cd1-aaea-850780e415a3",
+    "97cda78d-4069-4f99-8348-596176394389",
+    "356170a1-6756-47d1-b3d7-b6b3ad1bbd3f",
+    "30eba347-bc9a-4447-9227-f2758bdd3844",
+    "0a4039bd-5295-4520-b931-a65e5e118088",
+    "3caf4d1e-f479-49a1-b107-9893a73fc032",
+    "fcd42cb3-a830-4d4b-813e-121edc8277aa",
+    "7f68554c-a9cf-470f-9fd5-97ebb29ed583",
+    "405ae454-1cfd-4544-af84-b3fa7c70576f",
+    "e88dc717-7811-41ea-9992-c46e48d79085",
+    "f9fc5618-5001-4e08-af71-567833aea4ab",
+    "82ab49d5-6837-4df2-9123-9bea3b7c0d65",
+    "8424d0f6-f364-4fd8-a757-5e676a7e26a3",
+    "619bb4dd-0f72-40f4-942b-57b8614fc046",
+    "e27696fd-c5e8-4d0d-9551-bb18c767fe59",
+    "cfa9a394-8737-483c-b62f-735d5624ad5e",
+    "be19cdfd-9b38-4d76-a781-05eaf1f71abe",
+    "9a606b88-dbbe-4fac-a990-22ad4659a698",
+    "0bc80677-c03e-491f-a66b-cbf09f276539",
+    "dcb97c33-fb28-47d6-81e2-9f7a56954501",
+    "bdb84ea9-2654-44cd-b112-784575d2abf5",
+    "38bd7bac-c44d-42d2-b64c-e0c95fa8686c",
+    "25757b79-fb36-4dc3-b06e-72ca6acfdc1b",
+    "ac5f676d-544b-4e86-b123-8de491b34994",
+    "fc55d519-0ca2-4fbc-a60d-211b0d72a1ba",
+    "45910502-a3f3-446b-b6a4-3c1665f872ae",
+    "f992b512-b780-4c0c-82e3-e036387864e3",
+    "3ce35b43-d803-4619-b050-dbd13c85548a",
+    "ebc7c450-3cd2-46fd-a73f-d13f3eae1e60",
+    "4a954ac0-801d-492f-be98-91809a4208f6",
+    "b1b401f4-d2c1-4ee3-8fc2-579f833640c7",
+    "2f288943-0190-417c-a6f7-84fcbf72c5dc",
+    "9fd00ac4-aa4d-4c4b-a0a5-d129f19837b6",
+    "bd7c2651-dfd8-4970-a5ca-5e1d81887f90",
+    "d6e4da6e-8a1f-4ef5-bb3e-f28f453f51d2",
+    "7c7eea3b-c8f8-4d89-9b29-70f5c5ebb22c",
+    "9051bb7c-776a-4910-99df-585b3680c6b1",
+    "3e8e2808-25f1-4d91-82b2-95033f89d442",
+    "e6c2590b-9690-4952-81c4-abeab2321e50",
+    "d1a4949f-6acc-4294-8bf5-17aed7b8a22a",
+    "d70726af-74d0-4deb-84f2-d105542ec797",
+    "40899799-7106-499d-844e-a63f893cd121",
+    "30921f12-90ee-4875-aead-726e1992ceca",
+    "ecd04d64-b7d8-430c-b87f-8f71a85932d9",
+    "ab1bedb0-ecbd-4ee3-abda-bb747e1385f5",
+    "6c6db9bd-c1e9-4353-8237-4a524a8bd4e8",
+    "94cc45d0-5474-4035-af3d-d4421f49fd30",
+    "5afd359b-739e-4589-b2a0-b7bc5216dcda",
+    "5f93f781-8e3e-4509-ae69-3f38bd453da7",
+    "12f4d4e4-ba23-4a08-89c5-594495882d1b",
+    "e9616fd3-93e3-485b-83e8-97a8cf657a3d",
+    "15b20dd5-16e9-4704-9e92-c20cf77ddac7",
+    "63c163e9-46c6-46e7-b2aa-7377bf3922b4",
+    "16177937-3171-4b17-a936-413206753ad2",
+    "95562945-8985-4feb-811c-d9237aaba050",
+    "5cf9beac-d34d-44f8-8d76-8bac07db1b7c",
+    "0e480920-5a5d-461b-acb2-3b28592b5654",
+    "620c74e9-9426-4bc5-ad3e-7afb0acd6532",
+    "d9304e81-a0ff-40e8-93ad-7cf55663d91c",
+    "5049e2fa-a888-47c2-bbf5-ffd4b56b71f3",
+    "fea9f0c9-83cd-452a-bfea-67d5f80e4f8e",
+    "33e23203-59cf-4c7a-9d50-5e7f54092681",
+    "75d52cc3-6316-431d-9975-8666e015197f",
+    "3a665be3-0ca2-49ae-8b21-8ca74e4f1b9e",
+    "8941ebec-524c-4cc2-9407-689452252311",
+    "cb634750-503b-4ab3-8bb7-ed0d83e8a242",
+    "b69275f0-f7d3-4fd5-b6eb-84028b6bfd7e",
+    "537e1137-881e-4c34-9944-297d496540b7",
+    "05683a01-6a30-4da8-b6a2-b05adbe26076",
+    "b7421899-ce17-4030-8c3d-2529bf814196",
+    "46729d77-360e-494c-b3c4-7c62abcb8c92",
+    "e01a2720-a49e-4a38-bbf6-f34c4256da72",
+    "cd1192ad-d1a8-4b28-9fb9-95b7833cd9dc",
+    "19e117bd-16c7-449b-abfd-6ad8ec71102c",
+    "f5a1c5c4-4e30-436a-b9b2-61a0b62242fa",
+    "16e8535f-30fa-4f2d-8046-c05cbe1b1bbb",
+    "e1057115-5333-4092-9d15-3d80106f6a3e",
+    "75687ec8-0e78-4632-82fb-0fea2b6b044a",
+    "78706913-0720-4ecf-8ae1-a0e469336106",
+    "694fa828-2c46-4bbe-a35d-17e106940aea",
+    "91d72e03-8cc7-40f4-ac55-72335057ba92",
+    "58f9b747-9ee4-4549-821a-240b4bbd8084",
+    "d546b852-22c1-4a4c-8fba-9b6c1658ed05",
+    "e532165b-ef7b-44b1-addd-89c7e4c01e9b",
+    "a7564f6f-e370-4622-9595-c0171a063cd6",
+    "20306630-80e5-40cd-8e7e-476d57dcdfed",
+    "21770ff9-d00a-4caf-9565-eb40e57ad8d0",
+    "302b7510-4f28-4357-a2d2-e9dd4465586a",
+    "a9995442-937a-475c-a190-3460e5911779",
+    "f5923653-cfd3-4955-9688-0372f69fa310",
+    "8734dfa2-4cdc-4308-b7ec-4c03a4524c57",
+    "8616cec4-1b66-4bff-8230-6287f183b6d2",
+    "fc46773f-968c-4b6e-8f96-7bdb27f69f44",
+    "5e7d6032-fa28-4abe-ac21-2d2bdd252719",
+    "025748fe-11c0-4180-989e-0e2da21ffc8c",
+    "71f08b87-a52b-4a19-b236-233470d656a1",
+    "39acfc79-10b5-406f-a73a-40c946513bc9",
+    "526c0284-2363-437d-ac2b-91d8eccc0086",
+    "52350a6b-77f4-4da8-b142-9f6625d24d03",
+    "efbc2f72-0c13-4bcd-903a-b2904d852414",
+    "7c1d54f3-1570-426b-a298-49f77288e332",
+    "926b42aa-1d16-4dd4-a751-6efe4d60b240",
+    "fe6a5c4a-bd68-48dc-9fa8-7ff5a9e117a3",
+    "161f3bee-febe-4aea-a23e-7b4dfebb60de",
+    "1f8d62de-7205-44e8-9fc3-5c66014ff2f4",
+    "6d69b808-a83a-45a7-b695-3ba489c2af00",
+    "47cf8455-fa13-446f-9732-6b2ef6dcf1aa",
+    "932412c8-2db1-4ecc-95cb-396bd90e5ddc",
+    "29401086-bc4e-4a6d-b463-af89fac6e128",
+    "820d318f-6793-4be3-aeda-ada49a7911d9",
+    "ec6eb579-b067-4e39-ace4-7aa3c527ed8d",
+    "68068a78-7f21-404c-92ce-94e380303ecb",
+    "9bc7854f-1972-434d-9038-4006b7e94744",
+    "49f9f798-31e0-44da-bd9c-722e9ed4630e",
+    "1c05be41-abf4-477c-bbe4-636e343d5f30",
+    "3e869aff-de65-4a65-a0ed-f4da9168c814",
+    "6f00ce30-1da2-49e0-a0ab-b5e66a7ec8cc",
+    "05232643-726d-43d2-b884-00d5a8df3228",
+    "38755927-7598-4f2e-8d81-d4a5514db220",
+    "7a3d061d-b081-40c0-976f-15e0071dfd56",
+    "ea1335d3-c63e-4c8a-b864-f0659813724f",
+    "7978bc21-690f-492c-a7f7-20c640f21294",
+    "58e04501-5a32-47cc-a8cf-67dcb9a55455",
+    "9c00d6d1-a85b-4090-861a-4b064071c700",
+    "9331c2e4-f217-4abf-9b5c-ea3da0e3e30d",
+    "ba6dda9b-bdd4-4f4b-b7c5-8e5c99d4c9c6",
+    "a20b075f-3893-40cf-803f-7f58e0560bb8",
+    "c05784ce-3f25-4dbc-b370-b503bac97d04"
+  ],
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_8S3M3rtMxR7JJPcptZfCwsD4FKoi",
+      "baselineDeploymentId": "dpl_2Hk8RyBRujsiEUbwXMwAk3XgAMry",
+      "sourceSha256": "9a4d1163b10813e3c911599194670bc007c41d49967cec8a9a388d9280a22bde",
+      "overlaySha256": "b2e5ab0de2b88effc8a1b9d8767e5016be703d095def86493a4986c5ea7351d0",
+      "evidence": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\live696-independent\\WEB-WINDOWS-DB-696-RECEIPT.json"
+    },
+    "ios": {
+      "status": "testflight-available",
+      "verified": true,
+      "version": "1.0.1",
+      "build": "112",
+      "commit": "696e467261b5d62c6d7bc885351cf1c7f64b40d3",
+      "evidence": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\amended-696e467261b5\\NATIVE-TESTFLIGHT-PUBLISHED.json"
+    }
+  },
+  "source": {
+    "commit": "696e467261b5d62c6d7bc885351cf1c7f64b40d3",
+    "canonicalManifest": {
+      "path": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-696e467\\canonical-manifest.json",
+      "sha256": "ed4a6ebec68c6a6ce6e5e22e8d420597d42c22aa7bed002b09baadc672927c7c"
+    },
+    "canonicalAggregateSha256": "b7e5c76e5d3769ada9932b27d7a6904dbff0cf2b382268b5a10069571e15dab0",
+    "actualUploadAggregateSha256": "9a4d1163b10813e3c911599194670bc007c41d49967cec8a9a388d9280a22bde",
+    "selectionReceipt": {
+      "path": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\release-finalization\\amendment-normalization-696e467\\recorded.json",
+      "sha256": "aa594e7681a5b65ad091fecaa4510e26ecda1428b66e17bf04ca594276ea3c8b"
+    },
+    "original268Coverage": {
+      "path": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\release-finalization\\amendment-normalization-696e467\\FINAL-268-COVERAGE-aa594e7681a5b65ad091fecaa4510e26ecda1428b66e17bf04ca594276ea3c8b.json",
+      "sha256": "b8023e44552e81d0266e09837300f23b8bfe8d48fa84218ed5afe8c13ccdd262"
+    }
+  },
+  "windows": {
+    "status": "installer_and_live_update_feed_published",
+    "version": "0.7.10",
+    "nativeSourceCommit": "2fab98f87cae24219d2d345f5df8d97e0ec1a10c",
+    "releaseUrl": "https://github.com/Nypro6895/kingpos/releases/tag/windows-v0.7.10",
+    "publishedAt": "2026-12-02T06:42:03Z",
+    "installer": {
+      "bytes": 111796592,
+      "sha256": "5a530a774b7ff8767245efe2e69bebc17224c107354ba13607731e7e89ff1957",
+      "sha512": "ZKLGiHHV1gXLohjo2RkA6aXg+eqMrEMtiSqtzpIAAnIKwICHDf4btRL7hia1LATCEmgHNUlJb3LslTfvn5q7pA==",
+      "url": "https://github.com/Nypro6895/kingpos/releases/download/windows-v0.7.10/KingPOS.Portable-Setup-0.7.10.exe",
+      "fullPublishedArtifactVerified": true
+    },
+    "liveFeed": {
+      "version": "0.7.10",
+      "sha512": "ZKLGiHHV1gXLohjo2RkA6aXg+eqMrEMtiSqtzpIAAnIKwICHDf4btRL7hia1LATCEmgHNUlJb3LslTfvn5q7pA==",
+      "responseSha256": "59bbb4576d2e72d5484b6983637cc9b27c8fbecb1481f7ed74216831dc7bc666",
+      "verified": true
+    },
+    "liveDownloadRange": {
+      "status": 206,
+      "bytes": 1,
+      "totalBytes": 111796592,
+      "verified": true,
+      "evidence": {
+        "path": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\live696-public-smoke\\windows-range-recheck.json",
+        "sha256": "243a5b4d85ecf78bacfd1e60878b25840adab543a86ca67a78c289c36f289666"
+      },
+      "limits": "One-byte live proxy range does not certify its whole-body hash; full published installer was independently downloaded and hashed separately."
+    },
+    "publicationEvidence": {
+      "path": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\windows-release-20261201\\github-publication.json",
+      "sha256": "875febd48bf3c1c13a6d3aac75d911d9a60f08f89b3d00e22e3c9a74c1b3181c"
+    },
+    "fullInstallerEvidence": {
+      "path": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\windows-release-20261201\\published-installer-download-verification.json",
+      "sha256": "77ac991b0048b05278dbf7dfa53b4b9b6fc9600f1b29f1b6e50e5bdd63f05195"
+    },
+    "installerExecutedByThisVerification": false,
+    "allUsersInstalledUpdate": false,
+    "physicalPrinterAcceptance": false
+  },
+  "database": {
+    "status": "applied_verified",
+    "projectRef": "bowkoiprvqwjilwaxhda",
+    "versions": 38,
+    "appliedAt": "2026-12-02T18:38:03.352Z",
+    "atomicSha256": "89762c49e6f808d28892567e8d5efbc964dee206a989486d731dd8cdfde4a85c",
+    "plan": {
+      "path": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\db\\final38-plan-v6.json",
+      "sha256": "95097905ff26c1594d4312a5fbebb91fb233256f210cc7b9b50836fe0fe2d8c7"
+    },
+    "postflight": {
+      "path": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\db\\production-attempt2-postflight.json",
+      "sha256": "55840b8d61b20e0f719a79e0d8db6dfda73a851ac1dd37657be009ff31abec74"
+    },
+    "exactLedgerSourcesVerified": 38,
+    "canonicalFunctionsBodyOwnerAclConfigPreserved": 11,
+    "providerStorageInternalMetadataUnchanged": 8,
+    "roleAuthorityMembershipsDefaultAclsUnchanged": true,
+    "firstAttempt": {
+      "result": "failed_atomic_rollback",
+      "reason": "42501 provider-owned storage.buckets_vectors",
+      "selectedLedgerRowsAfterFailure": 0,
+      "originalFingerprintPreserved": true
+    },
+    "secondAttempt": {
+      "exitCode": 0,
+      "automaticRetry": false,
+      "scope": "All public RLS and explicit app Storage objects/buckets; provider internals preserved"
+    },
+    "independentPostimageReview": {
+      "path": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\db\\PRODUCTION-ATTEMPT2-INDEPENDENT-POSTIMAGE-REVIEW.json",
+      "sha256": "719b15a507924b6e7f55ca85ba80342b40744d2287254100cdca8a6380c2347e"
+    },
+    "automaticHostedHook": {
+      "observed": true,
+      "callsBefore": "378",
+      "callsAfter": "469",
+      "delta": 91,
+      "anonymousHttpRequests": 1,
+      "anonymousHttpStatus": 200,
+      "evidence": {
+        "path": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\db\\hosted-hook-observation-v6-verdict.json",
+        "sha256": "fe66177a5f0d0300ada3b0aa23fb8d2b1e3634c96ada3ad6b420f21e949f455c"
+      },
+      "limits": "Does not certify authenticated revocation behavior, every pool instance, Storage path, real user session or physical device. Other traffic may also contribute; exact per-request exclusivity is not claimed."
+    },
+    "coverageLimit": {
+      "count": 21,
+      "ownerOrServiceOnly": 17,
+      "clientReadable": [
+        {
+          "name": "public.checkin_receipt_print_settings",
+          "acl": "{postgres=arwdDxtm/postgres,authenticated=r/postgres,service_role=r/postgres}",
+          "policies": [
+            {
+              "check": null,
+              "cmd": "r",
+              "name": "checkin_receipt_print_settings_owner_read",
+              "permissive": true,
+              "roles": [
+                "authenticated"
+              ],
+              "using": "(lifecycle_user_is_salon_owner(salon_id, current_public_user_id(), false) AND (EXISTS ( SELECT 1\n   FROM (locations l\n     JOIN accounts a ON ((a.id = l.account_id)))\n  WHERE ((l.id = checkin_receipt_print_settings.salon_id) AND (l.status = 'active'::text) AND (a.status = 'active'::text)))) AND (EXISTS ( SELECT 1\n   FROM users u\n  WHERE ((u.id = current_public_user_id()) AND (u.status = 'active'::text)))))"
+            }
+          ]
+        },
+        {
+          "name": "public.notification_delivery_settings",
+          "acl": "{postgres=arwdDxtm/postgres,authenticated=r/postgres,service_role=arwdDxtm/postgres}",
+          "policies": [
+            {
+              "check": null,
+              "cmd": "r",
+              "name": "notification_settings_self",
+              "permissive": true,
+              "roles": [
+                "authenticated"
+              ],
+              "using": "(user_id = current_public_user_id())"
+            }
+          ]
+        },
+        {
+          "name": "public.notification_summaries",
+          "acl": "{postgres=arwdDxtm/postgres,authenticated=r/postgres,service_role=arwdDxtm/postgres}",
+          "policies": [
+            {
+              "check": null,
+              "cmd": "r",
+              "name": "notification_summary_self",
+              "permissive": true,
+              "roles": [
+                "authenticated"
+              ],
+              "using": "(recipient_user_id = current_public_user_id())"
+            }
+          ]
+        },
+        {
+          "name": "public.notification_type_preferences",
+          "acl": "{postgres=arwdDxtm/postgres,authenticated=r/postgres,service_role=arwdDxtm/postgres}",
+          "policies": [
+            {
+              "check": null,
+              "cmd": "r",
+              "name": "notification_types_self",
+              "permissive": true,
+              "roles": [
+                "authenticated"
+              ],
+              "using": "(user_id = current_public_user_id())"
+            }
+          ]
+        }
+      ],
+      "boundary": "These tables were created later in batch order. They retain their declared own/self/owner RLS and access grants; verified-session/MFA checks for their current authenticated PostgREST access depend on the automatic pre-request hook. Do not claim every postimage public RLS table has the generic policy or infer Realtime/other-provider acceptance from this comparison."
+    },
+    "verificationTransactions": "No customer financial transaction executed by release smoke/probe; metadata/source/ledger evidence does not establish physical/device or every authenticated production journey acceptance."
+  },
+  "externalHolds": {
+    "iosDistribution": {
+      "status": "testflight-available",
+      "evidence": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\amended-696e467261b5\\NATIVE-TESTFLIGHT-PUBLISHED.json",
+      "appStorePublished": false,
+      "apnsAndPhysicalAcceptanceSeparate": true
+    },
+    "phonePush": {
+      "status": "off_unactivated",
+      "apnsProductionConfigurationPresent": false,
+      "missingNames": [
+        "REYLUMI_APNS_ENABLED",
+        "APNS_KEY_ID",
+        "APNS_TEAM_ID",
+        "APNS_PRIVATE_KEY",
+        "APNS_BUNDLE_ID",
+        "APNS_ENVIRONMENT",
+        "NOTIFICATION_WORKER_SECRET"
+      ],
+      "cronSecretPresent": true,
+      "presenceEvidence": {
+        "path": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\live696-provider-env-presence.json",
+        "sha256": "ac232a6715e1eed5436ee091754748ef0d4ee942be4c11cf42d2630f079eb55f"
+      },
+      "physicalDeliverySoundVibrationPreviewFocusVerified": false,
+      "androidPushCertified": false
+    },
+    "publicStoreInvitation": {
+      "enabled": false,
+      "reason": "Production flag absent/default-off; listing/install acceptance remains separate"
+    },
+    "checkWriter": {
+      "status": "unavailable_under_latest_approved_restriction",
+      "deferredFontDistributionExcluded": true
+    },
+    "separateTargets": "Android preview/SDK examples/Nails pilot activation, historical WIP and provider/commercial/physical gates are not certified as main-app publication."
+  },
+  "scopeCounts": {
+    "exactReadyEvents": 136,
+    "web": 92,
+    "ios": 73,
+    "original268DispositionsPreserved": true
+  },
+  "templateOnly": false,
+  "coordinatorMustReviewBeforeRecord": false,
+  "evidenceReceipt": {
+    "path": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\live696-independent\\WEB-WINDOWS-DB-696-RECEIPT.json",
+    "sha256": "a620319b39194c6f4716276379ddc01cb8ea593176aab89d28f89594840f14e9"
+  },
+  "limits": [
+    "Only exact136source-ready IDs are referenced; no inferred publication of older unverified/blocked intents.",
+    "Without a verified final native target, this manifest records ios partial and does not clear73 pending iOS channels.",
+    "Phone APNs activation, physical alert behavior, public Store invitation and App Store publication stay separate from TestFlight.",
+    "Windows is top-level metadata because the unchanged writer supports targets web/ios only; no invalid targets.windows entry."
+  ],
+  "nativeOrchestration": {
+    "actualAppSourceCommit": "696e467261b5d62c6d7bc885351cf1c7f64b40d3",
+    "orchestratorCommit": "9ec38a62f9cd38c3e0477c983e343ad81521c6de",
+    "run": 46954126053,
+    "all287AndSignedUploadVerified": true,
+    "workflowConclusion": "cancelled only while waiting for Apple after accepted upload",
+    "AppleAvailabilityVerifiedBySeparateReadOnlyRun": 46964435951,
+    "extraOperationalReadyRecordedSeparately": "3dc18a98-d225-49af-902f-067b24f261c4"
+  },
+  "finalLiveReadbacks": {
+    "webAlias": "dpl_8S3M3rtMxR7JJPcptZfCwsD4FKoi",
+    "windowsArtifact": "artifacts/all-pending-release-20261201/FINAL-WINDOWS-PUBLIC-ASSET-READBACK.json"
+  },
+  "postPersistenceVerification": {
+    "copiedAndPreserved": {
+      "path": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\release-finalization\\provenance-persistence\\persistence-copy-after-coordinator-cue-2026-12-02T20-34-42-788Z.json",
+      "sha256": "d037e839ca1070a10b1d48166a474e37e350d900f94dfbdcf69e349d6d141a64"
+    },
+    "actualUncachedHeldPending": {
+      "path": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\all-pending-release-20261201\\release-finalization\\amendment-normalization-696e467\\held-status-preservation\\HELD-PENDING-VISIBILITY-2026-12-02T20-40-17-421Z.json",
+      "sha256": "360cfa7114de50611a37df4dadcecf929877dcd0743cc0ca5de1e436e1fd099c"
+    },
+    "source136CoverageSha256": "b8023e44552e81d0266e09837300f23b8bfe8d48fa84218ed5afe8c13ccdd262"
+  },
+  "id": "b26d108b-78ad-41af-aac8-6c6dcc81cc44",
+  "recordedAt": "2026-12-02T20:40:46.496Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201"
+}

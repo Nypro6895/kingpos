@@ -1,0 +1,81 @@
+{
+  "kind": "change",
+  "changeId": "windows-portable-startup-offline-admission-20261021",
+  "status": "needs-integration",
+  "summary": "Fix reproduced official Windows Portable 0.7.1 login reload caused by private offline lease checks before POS admission. Verified isolated source; parent must integrate shared lifecycle patch. RELEASE HOLD: no publication authorized.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/portable-offline-admission.ts",
+    "components/experience-scope.tsx",
+    "app/pos/portable/portable-offline-shell.tsx",
+    "tests/portable-offline-admission-ui.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-5\\frozen-patch",
+    "commit": "a63f6f9b1a88cb76db846913cff2c82bfcae32c9",
+    "baselineCommit": "016178247ba97e15b210e1090cce4bb4f2c8972d"
+  },
+  "fileHashes": {
+    "lib/portable-offline-admission.ts": "43a9ce60bb688175c554e37e1c32d7d3fdf99fc6b8b0999febbe9df5c0fc0b45",
+    "components/experience-scope.tsx": "4e17bcc7f844de477f67c713ae5d68dded4f89513a83eca305b61271db9f7e31",
+    "app/pos/portable/portable-offline-shell.tsx": "55142e84bec13aa982d727515c1a381c20d5760708f1c2bd2f0b447f01db2dbc",
+    "tests/portable-offline-admission-ui.test.mjs": "9ef6ec63fd2fa6693260ee173d11f6c1ce49b70b67e2cf1bb9de9af2b07293f3"
+  },
+  "validation": [
+    {
+      "name": "Official 0.7.1 provenance and fresh-profile reproduction",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-5\\evidence\\artifact-and-runtime-findings.md"
+    },
+    {
+      "name": "Fail-to-fix Portable admission regression, final 8/8",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-5\\evidence\\admission-final-tests.log"
+    },
+    {
+      "name": "Related regression 39/39 before final preparation guard; overlapping 7 admission cases",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-5\\evidence\\admission-regression-tests.log"
+    },
+    {
+      "name": "ESLint of changed product and regression files",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-5\\evidence\\admission-eslint.log"
+    },
+    {
+      "name": "Full final local Next optimized build and TypeScript; background dispatch disabled",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-5\\evidence\\next-build-final.log"
+    },
+    {
+      "name": "Final candidate fixture in official packaged 0.7.1: no reload, same-path synthetic login/logout",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-5\\evidence\\final-fixed-fixture\\timeline.json"
+    },
+    {
+      "name": "Actual built local Next login in official 0.7.1: 30s, 1document, 0protected-lease requests",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-5\\evidence\\final-local-next\\timeline.json"
+    },
+    {
+      "name": "Independent source review and final frozen source hashes",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-5\\evidence\\portable-admission-final-hashes.json"
+    }
+  ],
+  "dependencies": [],
+  "releaseHold": true,
+  "remaining": [
+    "Integrate with parent-owned common/iOS lifecycle source without overwriting concurrent work.",
+    "No real authenticated POS transaction/offline ticket workflow was exercised; only synthetic auth/denial fixtures and actual unauthenticated local login.",
+    "Official downloaded installer build-source tag points to 0.7.0 metadata; asset digest/ASAR are verified but complete frozen 0.7.1 build receipt is absent."
+  ],
+  "rollback": "Reverse only this scoped source patch after integration review; preserve immutable journal history and all user data.",
+  "id": "a397b292-7798-4ba5-b16a-71673c11da76",
+  "recordedAt": "2026-10-21T18:02:29.792Z",
+  "worktree": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-5\\candidate",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,117 @@
+{
+  "kind": "change",
+  "changeId": "portable-pair-transition-recovery-20261201",
+  "status": "needs-integration",
+  "summary": "Pair/enrollment-scoped Portable window locks across hosted/native renderers; exact-scope revoked-writer retirement after in-flight operations; storage-loss-confirmed sign-in exit; successful different-ID login removes stale staff counter selection only; clearer Customer reconnect and Owner activity status. No deployment.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/(app)/pos/portable/page.tsx",
+    "app/pos/customer-display/paired-customer-display.tsx",
+    "app/pos/portable/actions.ts",
+    "app/pos/portable/portable-pair-session-guard.tsx",
+    "app/pos/portable/portable-workspace-window.tsx",
+    "app/pos/portable/use-portable-draft.ts",
+    "app/pos/settings/portable-pair-settings.tsx",
+    "app/pos/single-workspace-window.tsx",
+    "components/app-local-portable-workspace.tsx",
+    "docs/portable-pair-flow-20261201.md",
+    "tests/portable-draft-registration-recovery.browser.test.mjs",
+    "tests/portable-pair-client.browser.test.mjs",
+    "tests/portable-pair-signin-transition.test.mjs",
+    "tests/portable-window-handoff.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\portable-pair-flow-20261201\\artifacts\\portable-pair-transition-frozen\\e32651e90dc7e194006267564cd769191cf08e8e",
+    "commit": "e32651e90dc7e194006267564cd769191cf08e8e",
+    "fileHashes": {
+      "app/(app)/pos/portable/page.tsx": "788552298ffa172b387b80a74e8f6955d351281b995c7c2f76b1aa5a288b4704",
+      "app/pos/customer-display/paired-customer-display.tsx": "2ac15174f43a8c42259297d14c2f95f7a3ea30a660978dcf1b40a880115d92b7",
+      "app/pos/portable/actions.ts": "f6f8f0dbae709457efad6ef2bbcc769863b9b5d7ea2bb03c35f450caf9b10538",
+      "app/pos/portable/portable-pair-session-guard.tsx": "ddbd71f1f64121f7d91e7f1011e94c227e6fa52910fe5b9baa7a42392037f614",
+      "app/pos/portable/portable-workspace-window.tsx": "5620ea22fe70adf8475508b2b6210cb8c95c3976324b6e205aa14b1af6250f56",
+      "app/pos/portable/use-portable-draft.ts": "587a61036c87dbabb109bf304eda70033a8ef50179c20a9aaef3fb9eb53dc68e",
+      "app/pos/settings/portable-pair-settings.tsx": "e2941689d075e58b6cfdf85f643add859c82889bcecbe16f79f5e1800b787290",
+      "app/pos/single-workspace-window.tsx": "0e46e53353cabf239231ef4170594fa5966b2171a515ca4391aabb3f7725133e",
+      "components/app-local-portable-workspace.tsx": "11fec168611b2b4159ae6d42d3a25ea559a32e26674808b880b1737a1eb4b3e8",
+      "docs/portable-pair-flow-20261201.md": "49742b34f251f00049d531bbe6d534df0c1a2c529d1c03ce557fe0668ae673ec",
+      "tests/portable-draft-registration-recovery.browser.test.mjs": "44a43daa7bce5593b8abbdd6e6d2a5521b7b0c459b43efa531af641ebc48e2b2",
+      "tests/portable-pair-client.browser.test.mjs": "a0ab1e4f962bada3439c6be25984f22bcc4893678e718d38a0ee7d12710c76f7",
+      "tests/portable-pair-signin-transition.test.mjs": "1f0394619e7340b4d90d2dde3f4f6136a5c0da33a351f09a875d82e51f5b1e38",
+      "tests/portable-window-handoff.test.mjs": "b9644085f3b02bbda39d97cadcd0dcf733228205c075e72152ea7d8ae0114641"
+    },
+    "platformSources": {
+      "web": {
+        "snapshot": "C:\\Reylumi-worktrees\\portable-pair-flow-20261201\\artifacts\\portable-pair-transition-frozen\\e32651e90dc7e194006267564cd769191cf08e8e",
+        "commit": "e32651e90dc7e194006267564cd769191cf08e8e",
+        "fileHashes": {
+          "app/(app)/pos/portable/page.tsx": "788552298ffa172b387b80a74e8f6955d351281b995c7c2f76b1aa5a288b4704",
+          "app/pos/customer-display/paired-customer-display.tsx": "2ac15174f43a8c42259297d14c2f95f7a3ea30a660978dcf1b40a880115d92b7",
+          "app/pos/portable/actions.ts": "f6f8f0dbae709457efad6ef2bbcc769863b9b5d7ea2bb03c35f450caf9b10538",
+          "app/pos/portable/portable-pair-session-guard.tsx": "ddbd71f1f64121f7d91e7f1011e94c227e6fa52910fe5b9baa7a42392037f614",
+          "app/pos/portable/portable-workspace-window.tsx": "5620ea22fe70adf8475508b2b6210cb8c95c3976324b6e205aa14b1af6250f56",
+          "app/pos/portable/use-portable-draft.ts": "587a61036c87dbabb109bf304eda70033a8ef50179c20a9aaef3fb9eb53dc68e",
+          "app/pos/settings/portable-pair-settings.tsx": "e2941689d075e58b6cfdf85f643add859c82889bcecbe16f79f5e1800b787290",
+          "app/pos/single-workspace-window.tsx": "0e46e53353cabf239231ef4170594fa5966b2171a515ca4391aabb3f7725133e",
+          "components/app-local-portable-workspace.tsx": "11fec168611b2b4159ae6d42d3a25ea559a32e26674808b880b1737a1eb4b3e8",
+          "docs/portable-pair-flow-20261201.md": "49742b34f251f00049d531bbe6d534df0c1a2c529d1c03ce557fe0668ae673ec",
+          "tests/portable-draft-registration-recovery.browser.test.mjs": "44a43daa7bce5593b8abbdd6e6d2a5521b7b0c459b43efa531af641ebc48e2b2",
+          "tests/portable-pair-client.browser.test.mjs": "a0ab1e4f962bada3439c6be25984f22bcc4893678e718d38a0ee7d12710c76f7",
+          "tests/portable-pair-signin-transition.test.mjs": "1f0394619e7340b4d90d2dde3f4f6136a5c0da33a351f09a875d82e51f5b1e38",
+          "tests/portable-window-handoff.test.mjs": "b9644085f3b02bbda39d97cadcd0dcf733228205c075e72152ea7d8ae0114641"
+        }
+      },
+      "ios": {
+        "snapshot": "C:\\Reylumi-worktrees\\portable-pair-flow-native-20261201\\artifacts\\portable-pair-transition-frozen\\71a4930b2b612fff7cfe014b8685637bd595f5a8",
+        "commit": "71a4930b2b612fff7cfe014b8685637bd595f5a8",
+        "fileHashes": {
+          "app/(app)/pos/portable/page.tsx": "968ed542f9eb39676b936ff746ff0857c44de6f8a8e8aa97eb7053d40951d93b",
+          "app/pos/customer-display/paired-customer-display.tsx": "2ac15174f43a8c42259297d14c2f95f7a3ea30a660978dcf1b40a880115d92b7",
+          "app/pos/portable/actions.ts": "f6f8f0dbae709457efad6ef2bbcc769863b9b5d7ea2bb03c35f450caf9b10538",
+          "app/pos/portable/portable-pair-session-guard.tsx": "ddbd71f1f64121f7d91e7f1011e94c227e6fa52910fe5b9baa7a42392037f614",
+          "app/pos/portable/portable-workspace-window.tsx": "5620ea22fe70adf8475508b2b6210cb8c95c3976324b6e205aa14b1af6250f56",
+          "app/pos/portable/use-portable-draft.ts": "a3048d71325f46f94fba54a1f0df88f826370617f8c6d7b4931d1ae53e012a4a",
+          "app/pos/settings/portable-pair-settings.tsx": "e2941689d075e58b6cfdf85f643add859c82889bcecbe16f79f5e1800b787290",
+          "app/pos/single-workspace-window.tsx": "0e46e53353cabf239231ef4170594fa5966b2171a515ca4391aabb3f7725133e",
+          "components/app-local-portable-workspace.tsx": "eb2c7d991b354d82e1039c7b920720bda842165d02a3702cf2ac68c1877a9205",
+          "docs/portable-pair-flow-20261201.md": "49742b34f251f00049d531bbe6d534df0c1a2c529d1c03ce557fe0668ae673ec",
+          "tests/portable-draft-registration-recovery.browser.test.mjs": "49f5c92bcf253fb3c2d2f3e57cf6952ee274d233ec99de357d1317f4f7d0a347",
+          "tests/portable-pair-client.browser.test.mjs": "a0ab1e4f962bada3439c6be25984f22bcc4893678e718d38a0ee7d12710c76f7",
+          "tests/portable-pair-signin-transition.test.mjs": "1f0394619e7340b4d90d2dde3f4f6136a5c0da33a351f09a875d82e51f5b1e38",
+          "tests/portable-window-handoff.test.mjs": "b9644085f3b02bbda39d97cadcd0dcf733228205c075e72152ea7d8ae0114641"
+        }
+      }
+    }
+  },
+  "dependencies": [
+    "portable-pair-lock-escalation-reset-20261201"
+  ],
+  "validation": [
+    {
+      "name": "Web38 SQL/browser/actions checks incl frozen global lock, scoped duplicates, retired native/draft lock, retained work and ID cookie transition",
+      "result": "passed",
+      "evidence": "artifacts/portable-pair-flow/transition-all-tests.log"
+    },
+    {
+      "name": "Web production webpack build TypeScript and changed-source ESLint",
+      "result": "passed",
+      "evidence": "artifacts/portable-pair-flow/transition-build-final.log;transition-lint.log"
+    },
+    {
+      "name": "Native46 integrated checks, TypeScript ESLint Safari16 bundle409pins1133modules0unsupported assetsWrittenfalse",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\portable-pair-flow-native-20261201\\artifacts\\portable-pair-flow-native\\transition-tests-final.log"
+    },
+    {
+      "name": "Integrate current release baselines, compatible native binary, real iPad Safari/Home Screen/native lifecycle acceptance and publication",
+      "result": "pending"
+    }
+  ],
+  "id": "901c6169-6cba-48b4-9e36-1f838d8260e8",
+  "recordedAt": "2026-12-01T20:17:27.783Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-pair-flow-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

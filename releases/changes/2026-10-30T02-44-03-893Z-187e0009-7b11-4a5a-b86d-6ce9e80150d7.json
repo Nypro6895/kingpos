@@ -1,0 +1,20 @@
+{
+  "kind": "change",
+  "changeId": "market-lifecycle-confirmation-20261029",
+  "status": "working",
+  "summary": "EXCLUDED shared release: regression single-owner reject/resubmit/update/revoke and guard invalid developer mutation acknowledgements; no new grants, schema, credentials or runtime fixture",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(market-platform)/developer-platform/actions.ts",
+    "tests/market-platform-actions.test.mjs",
+    "tests/market-single-owner-lifecycle.test.mjs"
+  ],
+  "validation": [],
+  "id": "187e0009-7b11-4a5a-b86d-6ce9e80150d7",
+  "recordedAt": "2026-10-30T02:44:03.893Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,29 @@
+{
+  "kind": "change",
+  "changeId": "store-combined-software-notices-20261123",
+  "status": "working",
+  "summary": "Integrate exact verified software MIT notice into the partial local Store candidate; coordinated release remains pending.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "public/third-party-software-notices.html",
+    "scripts/build-app-local-bundle.mjs"
+  ],
+  "source": {
+    "commit": "576550e98a7d22045b9e1467f3e1fed08b61094a"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "producer frozen source and local packaging proof",
+      "result": "pending"
+    }
+  ],
+  "id": "2cc7a578-352e-40f7-82ca-8c19294bb9f0",
+  "recordedAt": "2026-11-24T05:35:31.624Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-combined-software-notices-20261123-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

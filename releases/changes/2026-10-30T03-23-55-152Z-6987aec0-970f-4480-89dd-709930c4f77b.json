@@ -1,0 +1,39 @@
+{
+  "kind": "change",
+  "files": [
+    "app/pos/customer-display/customer-idle-screen.css",
+    "app/service-relay/customer-entry-qr.tsx"
+  ],
+  "changeId": "customer-display-qr-fallback-20261029",
+  "status": "needs-integration",
+  "summary": "Fix QR-unavailable Customer Display wide-layout text compression and hide scan instructions without a live QR. Pairing, entitlement, check-in and financial behavior unchanged.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "source": {
+    "commit": "ef674f7c38ff4c88db9e1b15a23f6d12788c704e",
+    "snapshot": "C:\\Reylumi-worktrees\\personal-audit-fixes-20261029\\artifacts\\customer-display-qr-fallback-20261029\\source"
+  },
+  "validation": [
+    {
+      "evidence": "artifacts/customer-display-qr-fallback-20261029/validation.json",
+      "name": "Component bundle, CSS parse and existing Personal QR component regression",
+      "result": "passed"
+    },
+    {
+      "evidence": "artifacts/customer-display-qr-fallback-20261029/validation.json",
+      "name": "Computed layout at 1920x1080 and 428x926",
+      "result": "passed"
+    },
+    {
+      "result": "pending",
+      "name": "Current-baseline integration, production build and released Customer Display verification"
+    }
+  ],
+  "id": "6987aec0-970f-4480-89dd-709930c4f77b",
+  "recordedAt": "2026-10-30T03:23:55.152Z",
+  "worktree": "C:\\Reylumi-worktrees\\personal-audit-fixes-20261029",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,171 @@
+{
+  "kind": "change",
+  "changeId": "store-operator-contact-20261120",
+  "files": [
+    "app/(legal)/contact-support/contact-form.tsx",
+    "app/(legal)/contact-support/page.tsx",
+    "components/public-support-landing.tsx",
+    "lib/vietnamese-workspace-copy.json"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [],
+  "originalEvents": [
+    "25291fe9-1de1-4461-9751-d802baad7e53"
+  ],
+  "scopeEvidence": [
+    "artifacts\\all-pending-release-20261201\\residual-runtime-audit\\owned-final-cutoff.json",
+    "artifacts\\all-pending-release-20261201\\residual-runtime-audit\\FINAL-SCOPE-CLOSURE.json",
+    "artifacts\\all-pending-release-20261201\\residual-runtime-audit\\residual112-semantic-closure.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "25291fe9-1de1-4461-9751-d802baad7e53",
+      "boundaries": null,
+      "releaseGates": []
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-v2-native-accepted-20261202",
+  "authoredScopeProvenance": "owner19bounded-intent-closures",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "passed-owned-installed-native-QA-and-CI-for-source-readiness",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved",
+    "archiveSigned": false,
+    "uploaded": false,
+    "actualProductionProviderAcceptance": false,
+    "hostedDatabaseApplication": "coordinator-approval-and-exact-writer-preflight-held",
+    "physicalAPNsSoundVibrationFocusPreview": "unverified"
+  },
+  "notes": [
+    "Source readiness uses exact95 canonical code plus actual installed native QA/CI evidence. Earlier checkpoint CI-pending fields remain historical; later ci-final-verification establishes successful287/287 and archive.",
+    "Only actual READY same-change priorIOS IDs may be superseded; pending predecessor IDs are provenance, not legal supersedes.",
+    "Signed upload, TestFlight availability, App Store publication, provider/DB acceptance, physical APNs delivery, sound/vibration/Focus/preview and Android are not inferred.",
+    "V2 preparation only until root review and explicit launch cue; V1 stopped safely at97, not160complete.",
+    "Prefix WEBready IDs retained. Prefix iOSready replaces pending provenance without illegal needs supersedes; future common source uses a single combined READY record.",
+    "Only source readiness is certified. Hosted DB/provider, signed upload, TestFlight/AppStore availability and physical APNs/sound/vibration/Focus/preview remain separate held acceptance."
+  ],
+  "status": "ready",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "summary": "Normalize audited WEB and iOS source into exact95eb845 after actual simulator QA and287-test CI: store-operator-contact-20261120",
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\residual-runtime-audit\\owned-final-cutoff.json"
+    },
+    {
+      "name": "Actual installed final95 native package:9 authenticated role/lifecycle stages and2 OwnerTools draft/cancel journeys pass with no financial/provider mutations",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json"
+    },
+    {
+      "name": "Exact final95 CI:287 tests/16hosts plus unsigned archive pass;380 installed QA resource files equal officialCI bytes",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    },
+    {
+      "name": "Canonical source and declared Git-attribute representations match officialCI input",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    }
+  ],
+  "normalizationKey": "store-operator-contact-20261120:combined-web-ios-ready",
+  "nativeEvidence": {
+    "qa": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json",
+      "sha256": "fa0614cb1cd5fa98782dc690f4013887d8e426aee0b469226098ff4264178e18",
+      "elapsedSeconds": 97.393,
+      "roleStages": [
+        "personal-start",
+        "personal-switcher",
+        "owner-body",
+        "owner-tools-return",
+        "staff-body",
+        "staff-resumed",
+        "owner-return",
+        "personal-return",
+        "cold-start"
+      ],
+      "ownerTools": [
+        {
+          "stage": "services-editor-protected-draft-cancel-discard-return",
+          "saved": false,
+          "financialMutation": false
+        },
+        {
+          "stage": "customer-create-keyboard-cancel-no-save",
+          "saved": false,
+          "financialMutation": false
+        }
+      ]
+    },
+    "ci": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json",
+      "sha256": "6c35ea5bbee20eb918d16696a31c5f13cd13218815bd3604fc86d59e57928c34",
+      "runId": 46849235413,
+      "runURL": "https://github.com/Nypro6895/kingpos/actions/runs/46849235413",
+      "tests": 287,
+      "hosts": 16
+    },
+    "package": {
+      "buildId": "0cb45fa4835ba13ae4c053840418a2ca41df2916b0c7d9bd6bec8831164e85b9",
+      "manifestSha256": "5c451b03df432e3cea7bcc0364c0c1104c9dd584f3263db8484440d8e0b73984",
+      "filesExact": 380,
+      "archiveUnsigned": true
+    },
+    "relevantFeatureEvidence": [
+      "artifacts\\all-pending-release-20261201\\residual-runtime-audit\\owned-final-cutoff.json",
+      "artifacts\\all-pending-release-20261201\\residual-runtime-audit\\FINAL-SCOPE-CLOSURE.json",
+      "artifacts\\all-pending-release-20261201\\residual-runtime-audit\\residual112-semantic-closure.json"
+    ]
+  },
+  "combinesFutureChannelsWithoutIntermediateNeedsRecord": true,
+  "planUpdate": {
+    "v1Planned": 160,
+    "v1Actual": 97,
+    "v1Complete": false,
+    "retainedV1WebIds": true,
+    "rootAuthorizedAfterNativeGreen": true,
+    "cacheAdopted": false,
+    "mode": "future-combined-ready",
+    "priorWebInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\store-operator-contact-20261120.web-ready.json",
+      "sha256": "dbb66f96311ff610e8c5854960a9072a32ec5219d0973d80e7b63cf8ee469456"
+    },
+    "priorIOSPreparedInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\ios-source-ready-prepared\\store-operator-contact-20261120.ios-source-ready.json",
+      "sha256": "584f2144bed9c169d8a41834e7baee1864a7932923fdf8fce685c394658e4981"
+    }
+  },
+  "normalizationInputSha256": "11e0910f4fd41ad35aa58e331f703497e80892a50c8c1f446863e5ec80ac5614",
+  "id": "38755927-7598-4f2e-8d81-d4a5514db220",
+  "recordedAt": "2026-12-02T19:37:06.609Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/(legal)/contact-support/contact-form.tsx": "07f302ab7599fb8d10322b0028c1840c60273bf85faab37880f0f675c1ca7ef0",
+    "app/(legal)/contact-support/page.tsx": "4802d11d746a36ea95349d382eadeb0dcdcb40f29dec70c19216a6cec435bef2",
+    "components/public-support-landing.tsx": "cefc1d510d08a1650a5e5a1e1687d5257bb660fc593ca585305d31f306a3215b",
+    "lib/vietnamese-workspace-copy.json": "603593d2d3dcab986106ea955637ead82997629784d0a09eb069dad8b98c83b3"
+  }
+}

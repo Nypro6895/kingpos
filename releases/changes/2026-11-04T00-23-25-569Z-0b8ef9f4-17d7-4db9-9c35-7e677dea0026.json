@@ -1,0 +1,66 @@
+{
+  "kind": "change",
+  "changeId": "market-v1-completion-20261103",
+  "status": "needs-integration",
+  "summary": "EXCLUDED shared release. Local Owner app version/status/removal/publication UX; complete local regression and synthetic component browser evidence; membership bridge and hosted acceptance remain pending.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/market/developer-apps.tsx",
+    "app/market/developer-apps.module.css",
+    "app/market/app-status.tsx",
+    "app/market/data/editor.tsx",
+    "app/market/data/data.module.css",
+    "lib/market-platform/owner-app-status.ts",
+    "lib/vietnamese-developer-market.json",
+    "tests/market-owner-app-status.test.mjs",
+    "tests/market-owner-form-recovery.test.mjs"
+  ],
+  "source": {
+    "baselineCommit": "0124584",
+    "snapshot": "C:\\Reylumi-worktrees\\market-v1-completion-20261103\\artifacts\\market-v1-completion-20261103\\source",
+    "manifestSha256": "7f0d0e315fd13383583ed426d1b3b3c2fb308e815eff46ab89606abff5678dac"
+  },
+  "fileHashes": {
+    "app/market/developer-apps.tsx": "b84d5aa48cbc6897d8708b2a57940d87ed4d621fe153b5a28366792a8ae18e96",
+    "app/market/developer-apps.module.css": "d3c25852aa0b22842947b5fe832e354c1a07faa995ea796c9d2f4b31286bf96f",
+    "app/market/app-status.tsx": "36c85a2d2fe06a3d1a91d1fb98ec9c61cb809e4309b5a39126dc8557849f4527",
+    "app/market/data/editor.tsx": "53f0f14795074e26ae172431b1a124d76d7a7b8ce8c2e38caa8a52617cc552ce",
+    "app/market/data/data.module.css": "a6f73165d498dab822794778f0d613de6328edf5ca558bb5211fafd825aeb2c5",
+    "lib/market-platform/owner-app-status.ts": "32ecb7c9c5500b20396e0e7872e3434e8ae9aa73a51e003059188d78179c21e9",
+    "lib/vietnamese-developer-market.json": "ecc5023427b80ae89427dd49b78d73508b82f3d66308aa14a2cb0e91a9194cf7",
+    "tests/market-owner-app-status.test.mjs": "978226c26a8d1cdb8371b3dad7bb11a2ce2f5ac132d1c1789217f7f6816ae9c2",
+    "tests/market-owner-form-recovery.test.mjs": "3e993b8eefa2b281e28f95dae1a2fe79bb6aded30c80f630f9df5048e4c522bf"
+  },
+  "dependencies": [
+    "market-owner-review-final-20261030"
+  ],
+  "validation": [
+    {
+      "name": "Market/QR: 359 total, 355 passed, 4 opt-in skipped, zero failed",
+      "result": "passed",
+      "evidence": "artifacts/market-v1-completion-20261103/tests.log"
+    },
+    {
+      "name": "Scoped ESLint and sanitized production Next/TypeScript build",
+      "result": "passed",
+      "evidence": "artifacts/market-v1-completion-20261103/build.log"
+    },
+    {
+      "name": "Actual component browser preview: versions, payment gating, removal cancel, 390px, Vietnamese, zero page errors",
+      "result": "passed",
+      "evidence": "artifacts/market-v1-completion-20261103/ui-results.json"
+    },
+    {
+      "name": "Current production/membership integration and authenticated hosted/iPhone acceptance",
+      "result": "pending",
+      "evidence": "artifacts/market-v1-completion-20261103/HANDOFF.txt"
+    }
+  ],
+  "id": "0b8ef9f4-17d7-4db9-9c35-7e677dea0026",
+  "recordedAt": "2026-11-04T00:23:25.569Z",
+  "worktree": "C:\\Reylumi-worktrees\\market-v1-completion-20261103",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

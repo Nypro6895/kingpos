@@ -1,0 +1,22 @@
+{
+  "kind": "change",
+  "changeId": "market-self-hosted-design-20261028",
+  "status": "working",
+  "summary": "Document owner choice of developer-hosted HTTPS apps, post-review controls and proposed minimal read-only business data groups; no new APIs or permissions",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "docs/market-acceptance-checklist-20261028.md",
+    "docs/market-self-hosted-controls-and-first-data-groups.md"
+  ],
+  "dependencies": [
+    "market-developer-journey-qa-20261028"
+  ],
+  "validation": [],
+  "id": "053eb6cb-69bb-423f-b819-f3d839c1aefb",
+  "recordedAt": "2026-10-28T17:42:24.531Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

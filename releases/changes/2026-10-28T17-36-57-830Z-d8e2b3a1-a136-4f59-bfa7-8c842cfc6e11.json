@@ -1,0 +1,29 @@
+{
+  "status": "working",
+  "validation": [
+    {
+      "result": "passed",
+      "name": "4 adapter and isolated PostgreSQL tests including invoker roles, invalid input, batch bounds, fallback and partial error"
+    },
+    {
+      "result": "pending",
+      "name": "Live rollback equivalence and physical first-load timing"
+    }
+  ],
+  "channels": [
+    "web"
+  ],
+  "kind": "change",
+  "summary": "Replace per-post count HTTP fanout with a bounded invoker wrapper of original count_public_post_comments. Preserve visibility/block rules, partial errors, old DB fallback and single-target reads.",
+  "files": [
+    "lib/post-comments.ts",
+    "supabase/migrations/20261028174000_post_comment_counts_batch.sql",
+    "tests/post-comment-count-batch.test.mjs"
+  ],
+  "changeId": "iphone-bounded-comment-count-read-batch-20261028",
+  "id": "d8e2b3a1-a136-4f59-bfa7-8c842cfc6e11",
+  "recordedAt": "2026-10-28T17:36:57.830Z",
+  "worktree": "C:\\Reylumi-worktrees\\iphone-next-server-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

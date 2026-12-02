@@ -1,0 +1,46 @@
+{
+  "kind": "change",
+  "changeId": "store-ready-erasure-prerequisite-20261128-r33",
+  "status": "needs-integration",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "summary": "Source prerequisite restored with NULL-strict guard and frozen into local signed107; actual migration, worker and synthetic Settings deletion E2E still pending",
+  "files": [
+    "supabase/migrations/20261116210000_tax_profile_account_erasure.sql"
+  ],
+  "source": {
+    "commit": "d6d9f4021eb9392a3e3ac012640914f44507e6c7",
+    "snapshot": "C:/Reylumi-worktrees/store-ready-gates-20261128-r1"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Independent exact prior source/dependency/authority review and scalar three-valued guard",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/store-ready-followthrough-20261128-r33/TAX-PREREQUISITE-REVIEW.json"
+    },
+    {
+      "name": "Actual migration and Settings erasure E2E",
+      "result": "pending"
+    },
+    {
+      "name": "Composed production build and actual signed107 package/source parity",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/store-ready-followthrough-20261128-r33/NATIVE/FINAL107-RESULT.json"
+    }
+  ],
+  "restrictions": {
+    "backendStartup": false,
+    "migrationApply": false,
+    "customerMutation": false,
+    "productionDeploy": false,
+    "appleUpload": false
+  },
+  "id": "7849d3ee-2a3f-4c8d-87f4-ca90bc4ebf2c",
+  "recordedAt": "2026-11-29T00:25:55.417Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-ready-gates-20261128-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

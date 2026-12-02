@@ -1,0 +1,31 @@
+{
+  "kind": "change",
+  "changeId": "booking-time-policy-error-copy-20261124",
+  "status": "working",
+  "summary": "Surface only known PostgreSQL booking time-policy validations in the existing booking alert; preserve permissions, rules and unknown database fallback.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/booking-domain/errors.ts",
+    "tests/booking-time-policy-errors.test.mjs"
+  ],
+  "source": {
+    "commit": "46defd007eab5c2f5f682f6b528aa951196bf004"
+  },
+  "validation": [
+    {
+      "name": "Pure actual-helper business-message and sanitization regression",
+      "result": "pending"
+    }
+  ],
+  "notes": [
+    "Root authorized narrow formatter implementation; no booking/provider replay or SQL/Auth/config changes.",
+    "Phone verification/SMS/history connection remain outside task."
+  ],
+  "id": "3ffd6d91-2522-44a3-b225-a423b655ec25",
+  "recordedAt": "2026-11-24T06:13:56.991Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-booking-policy-errors-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

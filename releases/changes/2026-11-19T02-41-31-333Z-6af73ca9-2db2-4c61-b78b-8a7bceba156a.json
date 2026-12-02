@@ -1,0 +1,817 @@
+{
+  "kind": "change",
+  "changeId": "android-portable-pos-shared-receipts-20261118",
+  "status": "needs-integration",
+  "summary": "Android Portable POS exact frozen APK accepted on physical Samsung: preserved offline upgrade/draft, existing pending50 synced once, native-only cold canonical final PDF; shared receipts and multi-salon optional PAX design, no deployment",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "android/app/build.gradle",
+    "android/app/src/androidTest/java/com/reylumi/android/PortableColdStartTest.java",
+    "android/app/src/androidTest/java/com/reylumi/android/PortableStoreInstrumentationTest.java",
+    "android/app/src/main/assets/NativeBridge.js",
+    "android/app/src/main/assets/PortableDeviceBridge.js",
+    "android/app/src/main/java/com/reylumi/android/MainActivity.java",
+    "android/app/src/main/java/com/reylumi/android/NavigationPolicy.java",
+    "android/app/src/main/java/com/reylumi/android/PortableDeviceBridge.java",
+    "android/app/src/main/java/com/reylumi/android/PortableHttpReadProjection.java",
+    "android/app/src/main/java/com/reylumi/android/PortableOfflineShell.java",
+    "android/app/src/main/java/com/reylumi/android/PortableStore.java",
+    "android/app/src/main/java/com/reylumi/android/PortableTransport.java",
+    "android/app/src/main/java/com/reylumi/android/PortableWriterRegistry.java",
+    "android/app/src/main/java/com/reylumi/android/ReceiptPrintController.java",
+    "android/app/src/pos/res/values/strings.xml",
+    "android/app/src/posQa/AndroidManifest.xml",
+    "android/app/src/test/java/com/reylumi/android/NavigationPolicyTest.java",
+    "android/app/src/test/java/com/reylumi/android/PortableHttpReadProjectionTest.java",
+    "android/app/src/test/java/com/reylumi/android/PortableOfflineShellTest.java",
+    "android/app/src/test/java/com/reylumi/android/PortableWriterRegistryTest.java",
+    "android/app/src/test/java/com/reylumi/android/QaNavigationPolicyTest.java",
+    "android/app/src/test/java/com/reylumi/android/ReceiptPrintControllerTest.java",
+    "android/tests/portable-device-bridge.test.mjs",
+    "app/(app)/pos-tickets/[ticketId]/page.tsx",
+    "app/(app)/pos/portable/layout.tsx",
+    "app/pos/portable/device-settings-panel.tsx",
+    "app/pos/portable/portable-local-tickets.tsx",
+    "app/pos/portable/portable-native-mode-settings.tsx",
+    "app/pos/portable/portable-native-preparation.tsx",
+    "app/pos/portable/portable-native-storage-boundary.tsx",
+    "app/pos/portable/portable-workspace-tabs.css",
+    "app/pos/portable/portable-workspace-tabs.tsx",
+    "app/pos/portable/ticket/portable-ticket-client.tsx",
+    "app/pos/portable/use-portable-draft.ts",
+    "app/pos/pos-desk-client.tsx",
+    "components/app-local-portable-workspace.tsx",
+    "components/app-local-ticket-detail.tsx",
+    "components/portable-receipt-print-actions.tsx",
+    "components/provisional-receipt-print-actions.tsx",
+    "components/receipt-print-actions.tsx",
+    "components/receipt-print-context.tsx",
+    "components/receipt-print.css",
+    "components/receipt-setup.tsx",
+    "desktop/build.cjs",
+    "desktop/main.cjs",
+    "desktop/offline-shell.cjs",
+    "desktop/preload.cjs",
+    "desktop/receipt-print.cjs",
+    "desktop/tests/receipt-pdf.electron.cjs",
+    "desktop/tests/receipt-print.test.cjs",
+    "docs/android-portable-pos-native.md",
+    "ios/Reylumi/LocalAppBundle/app.css",
+    "ios/Reylumi/LocalAppBundle/app.js",
+    "ios/Reylumi/LocalAppBundle/brand/forum-logo.webp",
+    "ios/Reylumi/LocalAppBundle/brand/forum/anna.svg",
+    "ios/Reylumi/LocalAppBundle/brand/forum/huy.svg",
+    "ios/Reylumi/LocalAppBundle/brand/forum/linh.svg",
+    "ios/Reylumi/LocalAppBundle/brand/forum/mai.svg",
+    "ios/Reylumi/LocalAppBundle/brand/forum/minh.svg",
+    "ios/Reylumi/LocalAppBundle/brand/forum/nam.svg",
+    "ios/Reylumi/LocalAppBundle/brand/forum/thao.svg",
+    "ios/Reylumi/LocalAppBundle/brand/forum/vy.svg",
+    "ios/Reylumi/LocalAppBundle/gift-cards/presets/emerald-v2.jpg",
+    "ios/Reylumi/LocalAppBundle/gift-cards/presets/ivory-v2.jpg",
+    "ios/Reylumi/LocalAppBundle/gift-cards/presets/noir-v2.jpg",
+    "ios/Reylumi/LocalAppBundle/gift-cards/shared-default.webp",
+    "ios/Reylumi/LocalAppBundle/images/profile-defaults/botanical-welcome.webp",
+    "ios/Reylumi/LocalAppBundle/images/profile-defaults/thumbnail-nails-01.webp",
+    "ios/Reylumi/LocalAppBundle/images/profile-defaults/thumbnail-nails-02.webp",
+    "ios/Reylumi/LocalAppBundle/images/profile-defaults/thumbnail-nails-03.webp",
+    "ios/Reylumi/LocalAppBundle/images/profile-defaults/thumbnail-nails-04.webp",
+    "ios/Reylumi/LocalAppBundle/images/rewards/nail-care-rewards-v1.webp",
+    "ios/Reylumi/LocalAppBundle/manifest.json",
+    "ios/Reylumi/LocalAppBundle/pos/checkin-rewards-default.webp",
+    "ios/Reylumi/LocalAppBundle/pos/checkin-shared-default.webp",
+    "ios/Reylumi/LocalAppBundle/pos/checkin-welcome-hero.webp",
+    "ios/Reylumi/LocalAppBundle/pos/reward-card-background.svg",
+    "ios/Reylumi/PortableDeviceBridge.js",
+    "ios/Reylumi/ReceiptPrintBridge.js",
+    "ios/Reylumi/ReylumiLocalAppViewController.swift",
+    "ios/Reylumi/ReylumiPortableBridge.swift",
+    "ios/Reylumi/ReylumiReceiptPrinter.swift",
+    "ios/Reylumi/ReylumiViewController.swift",
+    "ios/ReylumiTests/ReylumiReceiptPrinterTests.swift",
+    "lib/app-local-portable-context-server.ts",
+    "lib/app-local-portable-metadata.ts",
+    "lib/experience-offline-client.ts",
+    "lib/portable-device-storage.ts",
+    "lib/portable-native-client.ts",
+    "lib/portable-native-platform.ts",
+    "lib/portable-native-preparation.ts",
+    "lib/portable-operations.ts",
+    "lib/portable-receipt-print.ts",
+    "lib/portable-recovery-key.ts",
+    "lib/provisional-receipt-print.ts",
+    "lib/receipt-brand-server.ts",
+    "lib/receipt-device-preferences.ts",
+    "lib/receipt-print-client.ts",
+    "lib/receipt-print-document.ts",
+    "lib/use-receipt-presentation-guard.ts",
+    "releases/changes/2026-11-18T20-37-46-687Z-c560eaa1-52a6-44fd-a6b0-a561c88dc8b5.json",
+    "tests/portable-android-storage.test.mjs",
+    "tests/portable-android-worker.test.mjs",
+    "tests/portable-checkpoint-zero.test.mjs",
+    "tests/portable-ios-storage.test.mjs",
+    "tests/shared-receipt-browser.mjs",
+    "tests/shared-receipt-print.test.mjs",
+    "types/receipt-print.ts"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "commit": "aeba8f820fefa580801697a1f3a60afaf3cbbb64",
+    "snapshot": "C:\\Reylumi\\qa-evidence\\android-portable-pos-20261118\\frozen-source-aeba8f8",
+    "sourceHash": "c72b37c82c534e3dc1fe513f6ab1ad1dad7d739a3c8477c99f0f5364bbb61208",
+    "baseline": "1fd395c33f277032fe8d36f407ec2e6ca2edce48"
+  },
+  "validation": [
+    {
+      "name": "Isolated local synthetic QA backend; background dispatch disabled; exact origin guarded",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\qa-evidence\\android-portable-pos-20261118\\guard-verification.json"
+    },
+    {
+      "name": "Production-mode Next build/type check and 576 offline asset SHA verification; no private key in client",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\qa-evidence\\android-portable-pos-20261118\\production-assets-verification.json"
+    },
+    {
+      "name": "40 unique Android/web/receipt Node cases passed: original39 plus recovered1 using supported TEST_BROWSER_PATH Edge; not a fresh full40 run",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\qa-evidence\\android-portable-pos-20261118\\final-browser-runtime-rerun.json"
+    },
+    {
+      "name": "Android27 JVM cases on each of posQa and qa variants,18 actual platform instrumentation cases, cold process prepare/verify",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\qa-evidence\\android-portable-pos-20261118\\emulator\\NATIVE-FRESHNESS-RESULT.json"
+    },
+    {
+      "name": "Android posQa Lint (0 errors,2 warnings) and debug APK build/signature verification",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\qa-evidence\\android-portable-pos-20261118\\final-android-lint-audit.txt"
+    },
+    {
+      "name": "Actual Android emulator UI: five main pages, native-only cold draft recovery, offline submit/sync, fresh canonical offline receipt and native system PDF",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\qa-evidence\\android-portable-pos-20261118\\emulator\\NATIVE-FRESHNESS-RESULT.json"
+    },
+    {
+      "name": "One new emulator closed50 receipt/payment/operation; one exact duplicate HTTP request returns200 and changes no426-table digests; response body not captured",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\qa-evidence\\android-portable-pos-20261118\\emulator-replay-db-verification.json"
+    },
+    {
+      "name": "Canonical RPC original/duplicate/payload mismatch regression in explicit rollback; baseline digests/sequences preserved",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\qa-evidence\\android-portable-pos-20261118\\native-replay-rollback-integration.json"
+    },
+    {
+      "name": "Samsung older QA APK: receipt setup Save/Cancel, native-only cold nonempty draft, durable pending50 operation and actual OS provisional/test PDFs",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\qa-evidence\\android-portable-pos-20261118\\receipts\\native-pdf-artifacts.json"
+    },
+    {
+      "name": "Common receipt13 focused cases,12 setup viewport/host fixtures,33 privacy/nested-Back cases;6 Chromium/Electron PDFs58/80/A4",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\qa-evidence\\android-portable-pos-20261118\\receipts\\REPORT.txt"
+    },
+    {
+      "name": "Full Windows desktop19 tests and local unsigned NSIS installer/asar inclusion; installer not launched",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\qa-evidence\\android-portable-pos-20261118\\receipts\\desktop-full-tests-final.json"
+    },
+    {
+      "name": "iOS rebuilt public LocalAppBundle: all368 Git resource bytes/hashes verified, preserved production configuration and command mappings",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\qa-evidence\\android-portable-pos-20261118\\final-source-freeze.json"
+    },
+    {
+      "name": "Clean exact source commit and immutable108-file snapshot; Git checkout filters verified for text and all368 bundled resource blobs exact",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\qa-evidence\\android-portable-pos-20261118\\final-source-freeze.json"
+    },
+    {
+      "name": "Mac Xcode compile/XCTest/archive and physical iPhone/iPad AirPrint; Windows host has no Xcode/Swift compiler",
+      "result": "pending"
+    },
+    {
+      "name": "Physical58/80mm printer margins/cutting, OS printer defaults, Windows installed upgrade/system dialog acceptance",
+      "result": "pending"
+    },
+    {
+      "name": "Integrate frozen patch against refreshed production baseline, release signing/package ownership, production installer, public store acceptance",
+      "result": "pending"
+    },
+    {
+      "name": "Latest exact APK physical Samsung: encrypted upgrade/pending/draft preservation, ordinary reconnect one canonical50 receipt, native-only cold final PDF",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\qa-evidence\\android-portable-pos-20261118\\samsung-final\\RESULT.json"
+    },
+    {
+      "name": "Actual Samsung read-only DB financial verification and independently rendered/extracted final T00003 PDF; separate12.34 draft untouched",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\qa-evidence\\android-portable-pos-20261118\\samsung-final\\DB-VERIFICATION.json"
+    }
+  ],
+  "dependencies": [
+    "android-windows-qa-six-fixes-20261117"
+  ],
+  "supersedesEvents": [],
+  "nativeRequirements": {
+    "android": {
+      "newNativeBuildRequired": true,
+      "localQaPackage": "com.reylumi.android.pos.qa",
+      "qaAppOrigin": "http://localhost:3121",
+      "qaBackendOrigin": "http://127.0.0.1:55621",
+      "localApk": "C:\\Reylumi\\qa-evidence\\android-portable-pos-20261118\\Reylumi-Portable-POS-Android-QA-20261118.apk",
+      "sameExistingQaDebugSigner": true,
+      "testOnly": true,
+      "rootOwnsPhysicalAcceptance": true,
+      "productionBuildSigningIdentityDistributionAndPlay": "pending; implementation-only user instruction explicitly says no deployment",
+      "apkSha256": "dd8242a1b1ea7e7866766b8bf22040904cde2cbccfbaa483c7ad81aa731a8356",
+      "physicalLatestBuildAccepted": true,
+      "emulatorLatestBuildAccepted": true,
+      "physicalPendingOperationPreserved": "Preserved offline upgrade;8c synced exactly once toT00003, unsubmitted12.34draft retained",
+      "physicalAcceptance": "C:\\Reylumi\\qa-evidence\\android-portable-pos-20261118\\samsung-final\\RESULT.json"
+    },
+    "ios": {
+      "newNativeBuildRequired": true,
+      "reason": "New receipt Swift/JS wiring, PortableDeviceBridge zero-checkpoint compatibility and rebuilt LocalAppBundle",
+      "macCompilerXctestArchive": "pending",
+      "physicalIphoneIpadAirPrint": "pending",
+      "testflightOrAppStore": "not uploaded or published"
+    },
+    "windows": {
+      "nativeInstallerBuildRequired": true,
+      "localUnsignedQaInstallerOnly": true,
+      "physicalInstalledUpgradeAcceptance": "pending",
+      "systemDialogAndThermalPrinter": "pending",
+      "productionInstallerSigningFeedAndDistribution": "not changed or published",
+      "qaInstaller": "C:\\Reylumi\\qa-evidence\\android-portable-pos-20261118\\receipts\\windows-qa-installer\\KingPOS Portable Test-Setup-0.7.6.exe"
+    }
+  },
+  "safetyScope": "Existing server/private24h lease/localCommands and canonical POS identity/capabilities remain authority. Native exact-origin context transport does not accept JavaScript-supplied admission. Device-only encrypted durability has no browser fallback on native failure. Shared print uses isolated bounded escaped HTML, immutable canonical server receipts or clearly provisional pending operations. No real card Terminal/provider payment integration, financial formula/schema rewrite, sensitive printer permission, push or deployment.",
+  "report": "C:\\Reylumi\\qa-evidence\\android-portable-pos-20261118\\IMPLEMENTATION-REPORT.html",
+  "sourceFileHashes": [
+    {
+      "file": "android/app/build.gradle",
+      "bytes": 4749,
+      "sha256": "d415a5436ecaf2001d239b6a820b116605501e59a1e53a659fc5562d16146776"
+    },
+    {
+      "file": "android/app/src/androidTest/java/com/reylumi/android/PortableColdStartTest.java",
+      "bytes": 1875,
+      "sha256": "af281f2b84c848ee8fe48c755e5c1c55b1c3f89b5f7ebdfe82cffcf104dae88b"
+    },
+    {
+      "file": "android/app/src/androidTest/java/com/reylumi/android/PortableStoreInstrumentationTest.java",
+      "bytes": 37802,
+      "sha256": "5ccf57ff797139519716b2b145c6d073e8984e1557cefcaf37b05313750f1234"
+    },
+    {
+      "file": "android/app/src/main/assets/NativeBridge.js",
+      "bytes": 5929,
+      "sha256": "b978e2966c6f710cb44450fb8557a44c505a712ccb4881bc4493311f3e9be3c8"
+    },
+    {
+      "file": "android/app/src/main/assets/PortableDeviceBridge.js",
+      "bytes": 5172,
+      "sha256": "f6e4e04c4be8659f319f6c573ec3d2570bbebba5d57306accb332efa05895ee0"
+    },
+    {
+      "file": "android/app/src/main/java/com/reylumi/android/MainActivity.java",
+      "bytes": 35974,
+      "sha256": "6ddfa1ef3b08770fd934d26b0c8d3bad0d83b78f8cfa2438b3c6f0d57bb8355a"
+    },
+    {
+      "file": "android/app/src/main/java/com/reylumi/android/NavigationPolicy.java",
+      "bytes": 6625,
+      "sha256": "69d55ec72958e84a9fc4ab2aa190beff5e439c4476b36bbac713d91ff859ceaf"
+    },
+    {
+      "file": "android/app/src/main/java/com/reylumi/android/PortableDeviceBridge.java",
+      "bytes": 16976,
+      "sha256": "56221701d446f18fba5afce9cff8e8b7ddcb56cf4d4357e58cd8afe5328cfa4d"
+    },
+    {
+      "file": "android/app/src/main/java/com/reylumi/android/PortableHttpReadProjection.java",
+      "bytes": 8178,
+      "sha256": "210a4828c261660ebd01ba4ec2185fe54e1c73a6e7dddfdfadac17c822a2c799"
+    },
+    {
+      "file": "android/app/src/main/java/com/reylumi/android/PortableOfflineShell.java",
+      "bytes": 15774,
+      "sha256": "f20968459bc90c5f92bfbbbd60eb887bbbc8789963c40e63c4e589a7a2fe3ea9"
+    },
+    {
+      "file": "android/app/src/main/java/com/reylumi/android/PortableStore.java",
+      "bytes": 24053,
+      "sha256": "efcbe5c3d9c9bf214baab691c411a6af1c14045ac33579c0ea8c98f053c92599"
+    },
+    {
+      "file": "android/app/src/main/java/com/reylumi/android/PortableTransport.java",
+      "bytes": 28246,
+      "sha256": "c0953d326d21b927cb5ad3cc9748aa8ee42e54532e78ff937dff601c7448f8c5"
+    },
+    {
+      "file": "android/app/src/main/java/com/reylumi/android/PortableWriterRegistry.java",
+      "bytes": 2116,
+      "sha256": "af8e58af25c9c4ca145d326c9731deb6c1f60ab3b9d02980fd9ea8ee198e4d3d"
+    },
+    {
+      "file": "android/app/src/main/java/com/reylumi/android/ReceiptPrintController.java",
+      "bytes": 6724,
+      "sha256": "891fe4d71092f823b615ea9cbb4419d30164bc970723092a72f679290c2a15e2"
+    },
+    {
+      "file": "android/app/src/pos/res/values/strings.xml",
+      "bytes": 113,
+      "sha256": "83201870c587fcf62a5756fc547d163b78f0708778dd35043c846b21fbcd47ae"
+    },
+    {
+      "file": "android/app/src/posQa/AndroidManifest.xml",
+      "bytes": 397,
+      "sha256": "34dfed0a57322f4c07b93ff0c30f9d6f2005e1fa5c7a8eadbbd7c5a4c210ded3"
+    },
+    {
+      "file": "android/app/src/test/java/com/reylumi/android/NavigationPolicyTest.java",
+      "bytes": 2814,
+      "sha256": "ff77ba8c309f4fd924cd53b53298766886d59c1d1cee778d17a2fca2dc0b989a"
+    },
+    {
+      "file": "android/app/src/test/java/com/reylumi/android/PortableHttpReadProjectionTest.java",
+      "bytes": 9538,
+      "sha256": "5046202828e118556ad1bbb8b607c5553cf9e982fbcf3933480c3857bc959180"
+    },
+    {
+      "file": "android/app/src/test/java/com/reylumi/android/PortableOfflineShellTest.java",
+      "bytes": 2525,
+      "sha256": "7f9612a9059365275d840102094168659a20d2771f7c4cd9740b2e5c51723b1a"
+    },
+    {
+      "file": "android/app/src/test/java/com/reylumi/android/PortableWriterRegistryTest.java",
+      "bytes": 2401,
+      "sha256": "b4ce720e06b1f893fcd46be2a8fa9dfb7da34d8abed9fd12367bcee768b0f347"
+    },
+    {
+      "file": "android/app/src/test/java/com/reylumi/android/QaNavigationPolicyTest.java",
+      "bytes": 4599,
+      "sha256": "b073be819f3c9e7021665f1de9757ab3ed11a043549bc35c092e8676687e99c1"
+    },
+    {
+      "file": "android/app/src/test/java/com/reylumi/android/ReceiptPrintControllerTest.java",
+      "bytes": 1611,
+      "sha256": "422de8d8a6bce0fff10309adb0ef43d63b422eac176117f055907a2d3ed87fb4"
+    },
+    {
+      "file": "android/tests/portable-device-bridge.test.mjs",
+      "bytes": 4877,
+      "sha256": "c36efc36e01528330822af135cda2441b82e0034863d7ef189a10ebb17625bd9"
+    },
+    {
+      "file": "app/(app)/pos-tickets/[ticketId]/page.tsx",
+      "bytes": 54324,
+      "sha256": "c537a958fbec1a397e18a5db2f0bb2c28dee6b7a9f26fd11a6ea475137df2ee9"
+    },
+    {
+      "file": "app/(app)/pos/portable/layout.tsx",
+      "bytes": 7878,
+      "sha256": "26ab7354c75b180f3a2b97739a1c989c097c11a1ad462364878a80b28914ab7f"
+    },
+    {
+      "file": "app/pos/portable/device-settings-panel.tsx",
+      "bytes": 10917,
+      "sha256": "635f6ab17916175b7d949595b3fe92116c5a549231ebb8869b184b278693a801"
+    },
+    {
+      "file": "app/pos/portable/portable-local-tickets.tsx",
+      "bytes": 3944,
+      "sha256": "41aa1cb03de054d6d6ea65e220e5eff476cffbbf58ebf6d1e6d12e7b9ab34d8e"
+    },
+    {
+      "file": "app/pos/portable/portable-native-mode-settings.tsx",
+      "bytes": 4963,
+      "sha256": "2e807f16f2ce80563b870fa042702e57fe30942bd635d49294522c10af3c14ad"
+    },
+    {
+      "file": "app/pos/portable/portable-native-preparation.tsx",
+      "bytes": 1384,
+      "sha256": "899bfa7d94917701fe03b3f6bef4f9c4c5fd3050c46d354a956992375116a047"
+    },
+    {
+      "file": "app/pos/portable/portable-native-storage-boundary.tsx",
+      "bytes": 5463,
+      "sha256": "5f786fe5b0647700a2d3d28a9658b463c67386c8630da52720659313b8072dd6"
+    },
+    {
+      "file": "app/pos/portable/portable-workspace-tabs.css",
+      "bytes": 505,
+      "sha256": "a376e1bbd99ee6e117c7e144a8d40f24546cc153416de5ff9a6b70e6d3538fff"
+    },
+    {
+      "file": "app/pos/portable/portable-workspace-tabs.tsx",
+      "bytes": 9702,
+      "sha256": "5b7d2232e1f5330596135dc087f8581e6fd6154d6afa8621e53282bf6038a80e"
+    },
+    {
+      "file": "app/pos/portable/ticket/portable-ticket-client.tsx",
+      "bytes": 15991,
+      "sha256": "c8a03e2e8a2aecd53de102e7b5902ca406a38007d1434e8a79c3d2e8ca413e02"
+    },
+    {
+      "file": "app/pos/portable/use-portable-draft.ts",
+      "bytes": 18130,
+      "sha256": "7cc0d2df678f5a7eacc656ab3c2fe9c2ad80b725850a2d36e93044e7f5e7c762"
+    },
+    {
+      "file": "app/pos/pos-desk-client.tsx",
+      "bytes": 214586,
+      "sha256": "dfa7d89ddc9646b076cef589a39afb8203f5cc5ee66fdfb2b61ea85606458b54"
+    },
+    {
+      "file": "components/app-local-portable-workspace.tsx",
+      "bytes": 10527,
+      "sha256": "943cf778829746e6db98a4a4e7946655cd1cb2a72280cd113e5742000ea815fb"
+    },
+    {
+      "file": "components/app-local-ticket-detail.tsx",
+      "bytes": 49016,
+      "sha256": "c52e383239013c1fd0a7eefbf570d1e0e3962cde5f27ff931018bfa86882f0e6"
+    },
+    {
+      "file": "components/portable-receipt-print-actions.tsx",
+      "bytes": 2678,
+      "sha256": "846a8a8a04098f437521f41748ad313ae8b4d2f9b06713b03a563b0a1130ac4f"
+    },
+    {
+      "file": "components/provisional-receipt-print-actions.tsx",
+      "bytes": 3143,
+      "sha256": "d27ef5f8bcdb45a7cfc8e4f2e283da3daa12f0aca6668bf646ac769eeb88b25e"
+    },
+    {
+      "file": "components/receipt-print-actions.tsx",
+      "bytes": 4858,
+      "sha256": "03193524139cb0548e149621d827342a5be0311c3b3ba2274e03eb92ae2efe4c"
+    },
+    {
+      "file": "components/receipt-print-context.tsx",
+      "bytes": 655,
+      "sha256": "46ca49e1186ace9310d771bd0eb39b5124bd299fe6d92041d8193bd407e5af05"
+    },
+    {
+      "file": "components/receipt-print.css",
+      "bytes": 2493,
+      "sha256": "c133d1aa6162f4b5ce87ed15db31f1af9370eeb65f8c04590b72ce06d824e876"
+    },
+    {
+      "file": "components/receipt-setup.tsx",
+      "bytes": 7090,
+      "sha256": "60c234547b6c74591eb57f634aa35e8678731da6c8e2afec07310b11030be42f"
+    },
+    {
+      "file": "desktop/build.cjs",
+      "bytes": 3470,
+      "sha256": "7c8faae9ef1debdb4b62174153dddc1a30ba40813d731937df841a98aa3f2377"
+    },
+    {
+      "file": "desktop/main.cjs",
+      "bytes": 28487,
+      "sha256": "b8d8cfd0b2c9d23adaf6342f639b87007679faa9465d615309f66d542341df07"
+    },
+    {
+      "file": "desktop/offline-shell.cjs",
+      "bytes": 6997,
+      "sha256": "882f14645755f36908864fc1312435e7490ca4fd1e37c62a31f59837f2308efb"
+    },
+    {
+      "file": "desktop/preload.cjs",
+      "bytes": 2461,
+      "sha256": "6c6fe0e0fe9c2a53e623e53a9e73ffee95c208d6149a460041bc27cb3fd1e242"
+    },
+    {
+      "file": "desktop/receipt-print.cjs",
+      "bytes": 4470,
+      "sha256": "7b84128eed3224e9836c0d391770414615126f7dd7d8499394602cc6bfc215fb"
+    },
+    {
+      "file": "desktop/tests/receipt-pdf.electron.cjs",
+      "bytes": 2157,
+      "sha256": "cdbf3a79d21b1d911a374561b55ba0c8bc93c6401ddef47cbc33c230effa5415"
+    },
+    {
+      "file": "desktop/tests/receipt-print.test.cjs",
+      "bytes": 5317,
+      "sha256": "8d5665c63c181dcaf59b04d1322951a256e684921600d733e2bb8b93cdc2bee8"
+    },
+    {
+      "file": "docs/android-portable-pos-native.md",
+      "bytes": 12709,
+      "sha256": "c290f4c828705ea005772a4fba850b6b23711ded9cc480a195b0900eb4cde437"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/app.css",
+      "bytes": 872931,
+      "sha256": "2504f32d21ae85a1f106109146266cafb8b0e1f20fb924419c4ca94ab227fdb4"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/app.js",
+      "bytes": 5866476,
+      "sha256": "263fefe39b613d43f63d1ede9b996eadcac8d79a4a2d326be9212af562a19f18"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/brand/forum-logo.webp",
+      "bytes": 6786,
+      "sha256": "bfd9a6468bb347be7b6c2884aca44b410bcf6c586db028902521cee03d2a16fe"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/brand/forum/anna.svg",
+      "bytes": 494,
+      "sha256": "5768a7075033892ab8fad244ab92c74a2295eb97fa91825f2fbf7d7abc472b30"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/brand/forum/huy.svg",
+      "bytes": 494,
+      "sha256": "5768a7075033892ab8fad244ab92c74a2295eb97fa91825f2fbf7d7abc472b30"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/brand/forum/linh.svg",
+      "bytes": 494,
+      "sha256": "e6c700c6cce0cffce6baa70e62573425a1135bf9389c471a0a8ff24b1796c7b3"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/brand/forum/mai.svg",
+      "bytes": 494,
+      "sha256": "bae88ddb7e6655b1b4983e77679da0f3485213a5d02d23aedb41864113217d48"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/brand/forum/minh.svg",
+      "bytes": 494,
+      "sha256": "44e7c2b5b797c98f8ea231364757444ff456424c98e35726af8fec5677a847bd"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/brand/forum/nam.svg",
+      "bytes": 494,
+      "sha256": "4367854265e562b704152efd5facb11dfda0544e6232cd883500625ecf552077"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/brand/forum/thao.svg",
+      "bytes": 494,
+      "sha256": "a7277d358edfee6b0555e2003f4969e13cdc06398e7978ce1423c67b914fd2d0"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/brand/forum/vy.svg",
+      "bytes": 494,
+      "sha256": "a7b474d92251a0b3903425a5af5bd7fed4869d0168de4a0a6fc20468261d12df"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/gift-cards/presets/emerald-v2.jpg",
+      "bytes": 41350,
+      "sha256": "f5f24bb369bc7bfb554f5e1d877ae2832e30c3c0ae334631e01b1c36fb20d716"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/gift-cards/presets/ivory-v2.jpg",
+      "bytes": 47456,
+      "sha256": "ffafb7ece6af01bad6e0baf5502304d9e38a9231139119572d6ca5e3ef696801"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/gift-cards/presets/noir-v2.jpg",
+      "bytes": 50912,
+      "sha256": "def805d0b7056168fab42c0c9d77d79a131ebf42ffd747a79a66a3a5d8fe65b2"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/gift-cards/shared-default.webp",
+      "bytes": 26512,
+      "sha256": "ce90e3c778fbfbde4d1b95198c7cd1626947739ea97b138edcbd970d284fd926"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/images/profile-defaults/botanical-welcome.webp",
+      "bytes": 61292,
+      "sha256": "0aa99ce9dace41aff493ef2d6a189a119bd12b5b1792b7595f05d7aac8c30574"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/images/profile-defaults/thumbnail-nails-01.webp",
+      "bytes": 3470,
+      "sha256": "57999f4868b4c9b5b49fefa115518b817a8ad2e05edca7e8c1bd6d64681ac0ac"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/images/profile-defaults/thumbnail-nails-02.webp",
+      "bytes": 2962,
+      "sha256": "94b6a99c39ceb2d3763897b3939960e8b36578fb0100d0cf9dac9025aeb7b25b"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/images/profile-defaults/thumbnail-nails-03.webp",
+      "bytes": 4120,
+      "sha256": "739dcb076039847b482e14b207bd113a53cacc6dc3483a8b33b7fb7bcb93bf2a"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/images/profile-defaults/thumbnail-nails-04.webp",
+      "bytes": 3006,
+      "sha256": "c9061d795eedd85b8304f29aba9f10a953cd942f95e1798ec62daa5a7996c9ce"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/images/rewards/nail-care-rewards-v1.webp",
+      "bytes": 102254,
+      "sha256": "a8f4cf7db4e9be9d832c09c406c378b8af47f5151a9710e65f595f6ebb155ef3"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/manifest.json",
+      "bytes": 177025,
+      "sha256": "f6fdf6cae8c80badfaece05c01e8f68d41bc1610fd27b04a5e8c9f433f37eb93"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/pos/checkin-rewards-default.webp",
+      "bytes": 126106,
+      "sha256": "2429010a390865e12507e573b3efcc542a72add986cc2af43b1a9e7b5b741b22"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/pos/checkin-shared-default.webp",
+      "bytes": 87988,
+      "sha256": "120bfa1186bc1971c7d98d14ceaef3f6a4ac1c6007e8009dd998aef414d89366"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/pos/checkin-welcome-hero.webp",
+      "bytes": 77176,
+      "sha256": "744427bcc195888a40481e1010525fb90768ea1baa858f3ecc1fdcdd3fb73223"
+    },
+    {
+      "file": "ios/Reylumi/LocalAppBundle/pos/reward-card-background.svg",
+      "bytes": 1058,
+      "sha256": "2f0789d5a1194965f86a070429a6030b55e3835c091a97464274375b83720a0d"
+    },
+    {
+      "file": "ios/Reylumi/PortableDeviceBridge.js",
+      "bytes": 4262,
+      "sha256": "a77e1eb03c64f6ccc90d95f05f1b8bd4b99ab6c402eaca35fed5399d60c6a604",
+      "gitBlobSha256": "1a89e0c4b28320f9fb3926c157612ef0d2016c5b3ea7f62e5f2ecc16402d102b",
+      "checkoutFiltersVerified": true
+    },
+    {
+      "file": "ios/Reylumi/ReceiptPrintBridge.js",
+      "bytes": 1829,
+      "sha256": "1e8fbe233adc42b229e736b5a7604418c37f69c5bce835e30f46d92d1c62ea9d"
+    },
+    {
+      "file": "ios/Reylumi/ReylumiLocalAppViewController.swift",
+      "bytes": 47187,
+      "sha256": "042566a306d603a1c960989c39c83640e1f4e0d3771d59049a6aa7ba45d351fd",
+      "gitBlobSha256": "bc2f04300eba81fd6e81ca5891d9101621ac639448f239a33b21cd4493b7238c",
+      "checkoutFiltersVerified": true
+    },
+    {
+      "file": "ios/Reylumi/ReylumiPortableBridge.swift",
+      "bytes": 22617,
+      "sha256": "4e85a16a3b25299a4e4c1b5d8d3facb5f2738526efa14a4629997cc2b8aa3e7e",
+      "gitBlobSha256": "6280f566e01b4749370ebfddbd800d2da6c3a8022d3b2be2d6d534f74531b05f",
+      "checkoutFiltersVerified": true
+    },
+    {
+      "file": "ios/Reylumi/ReylumiReceiptPrinter.swift",
+      "bytes": 7324,
+      "sha256": "497ff47eff460559fedf7ce04ccc4c5f14c4d84c0abe7a7b80954023c32ca183"
+    },
+    {
+      "file": "ios/Reylumi/ReylumiViewController.swift",
+      "bytes": 38272,
+      "sha256": "b643da272e9050cd61d7d3bc243e50619854209f0bf64895e01e147056e2b431",
+      "gitBlobSha256": "bb1e25ae9537b13b513fdea630fe7cfe6dbb553d411d4153a29db253f1795d20",
+      "checkoutFiltersVerified": true
+    },
+    {
+      "file": "ios/ReylumiTests/ReylumiReceiptPrinterTests.swift",
+      "bytes": 1916,
+      "sha256": "aa4432cde68ec1d40b26bff85ef2bf70706781af3928858e55ef32d0ca8167b4"
+    },
+    {
+      "file": "lib/app-local-portable-context-server.ts",
+      "bytes": 4391,
+      "sha256": "6c00a2ecc55e913e1dec4e5d754270f6feb126b954b7ba4a6f245d75b3d9fdaa"
+    },
+    {
+      "file": "lib/app-local-portable-metadata.ts",
+      "bytes": 2096,
+      "sha256": "3dc407b5aa6117ec82b96796d9fba8e5a9793746250713b7394e8ee94e6f6fc4"
+    },
+    {
+      "file": "lib/experience-offline-client.ts",
+      "bytes": 16555,
+      "sha256": "2822fe6df2ab2fedd7307a2db56180f097ea6eaa3d7a699e80570661aa7bbf48"
+    },
+    {
+      "file": "lib/portable-device-storage.ts",
+      "bytes": 6894,
+      "sha256": "2996fe1a25c3e793ec769bd6e42a68ba0cbb2ce119cb2c90426e8eaff8d3c85c"
+    },
+    {
+      "file": "lib/portable-native-client.ts",
+      "bytes": 1749,
+      "sha256": "5f32e1ac366dafccbfdbb68ec2ff275961bfa91ab142dcb7319bd73bdd6d908e"
+    },
+    {
+      "file": "lib/portable-native-platform.ts",
+      "bytes": 553,
+      "sha256": "a25e0cac41405fe105dccb431d9da679ba09cff3a0258f4d2acaef7dc2f83380"
+    },
+    {
+      "file": "lib/portable-native-preparation.ts",
+      "bytes": 1407,
+      "sha256": "834e12b59cc4ecf52005d07e334a0dbc7827fd347b732cb4181b75d43a530adf"
+    },
+    {
+      "file": "lib/portable-operations.ts",
+      "bytes": 10844,
+      "sha256": "15911065436cf79f3ae39775fe0f7ccf316413caa2cbed972d76430335fd9c8c"
+    },
+    {
+      "file": "lib/portable-receipt-print.ts",
+      "bytes": 2964,
+      "sha256": "69e2dfb3694a34af801453e7e5d68fb86e1b581c3566c84477acfb0f7534a077"
+    },
+    {
+      "file": "lib/portable-recovery-key.ts",
+      "bytes": 2764,
+      "sha256": "d745f9d791e6c021c6cbd721f5ad4f852544057d6c08b71842f6489ddde407c2"
+    },
+    {
+      "file": "lib/provisional-receipt-print.ts",
+      "bytes": 4804,
+      "sha256": "36330c225ee58e43e1f81a89d4e3e87a1ba788bcfbb2b150ce39da35b2741e42"
+    },
+    {
+      "file": "lib/receipt-brand-server.ts",
+      "bytes": 1034,
+      "sha256": "9f09e7950aa799533613a08060af56ff40ca9e4a9d0d961904eb7dad668f281d"
+    },
+    {
+      "file": "lib/receipt-device-preferences.ts",
+      "bytes": 1763,
+      "sha256": "1f1a1040f2af28d189115d38c7d33121e96e08167397bdb5fb7e0f87de553db4"
+    },
+    {
+      "file": "lib/receipt-print-client.ts",
+      "bytes": 3440,
+      "sha256": "3441dff902dc7009012de8223650a41d33d70c80372fc86274210abe0b75a6b4"
+    },
+    {
+      "file": "lib/receipt-print-document.ts",
+      "bytes": 8265,
+      "sha256": "76abd77499f9f9e1d4419f28da355787e5b92b3de56e71a2383d09aa7df442e8"
+    },
+    {
+      "file": "lib/use-receipt-presentation-guard.ts",
+      "bytes": 2065,
+      "sha256": "6a8c9259b15b8b20b48e28b6f170d6ded67275b5f790cf83acb1f79723732b1d"
+    },
+    {
+      "file": "releases/changes/2026-11-18T20-37-46-687Z-c560eaa1-52a6-44fd-a6b0-a561c88dc8b5.json",
+      "bytes": 1836,
+      "sha256": "a13a5e86e245ba82d02edcd071c6c04b7942f86c438c51ebb0156f7c6700e498"
+    },
+    {
+      "file": "tests/portable-android-storage.test.mjs",
+      "bytes": 19459,
+      "sha256": "31894e3e2fa0475d99ed8f9d021cb243adb9166f4e2469bdfcc82dca7ec92efa"
+    },
+    {
+      "file": "tests/portable-android-worker.test.mjs",
+      "bytes": 3614,
+      "sha256": "54f3020973c3703faaa422fc31031fe0de0fa797cfecbea03a636bc05eb72a77"
+    },
+    {
+      "file": "tests/portable-checkpoint-zero.test.mjs",
+      "bytes": 5479,
+      "sha256": "2886d42c966998f20ec41514eed641a9cf946e2bb673f8ffd31750cea9c91515"
+    },
+    {
+      "file": "tests/portable-ios-storage.test.mjs",
+      "bytes": 22132,
+      "sha256": "f1993b3d2f6c881de3866232253b5a0e6b90abc5eea03f14f36cc9af80a2b87f"
+    },
+    {
+      "file": "tests/shared-receipt-browser.mjs",
+      "bytes": 16107,
+      "sha256": "0b89725895d52adc08db5f743d8a94c7130d234054b9d17daeed4269762c4ec2"
+    },
+    {
+      "file": "tests/shared-receipt-print.test.mjs",
+      "bytes": 11980,
+      "sha256": "6d7f33754df88422c16db7ba32231dc6ee6ed2b53ca3be94074cc6ceedc82389"
+    },
+    {
+      "file": "types/receipt-print.ts",
+      "bytes": 1336,
+      "sha256": "011b5d311479fdec20b3c0a32858c196b0792263ecfeef745df4e4b9c6439f96"
+    }
+  ],
+  "paxProposal": {
+    "implemented": false,
+    "optional": true,
+    "defaultOff": true,
+    "autoDetectOnlyWhenEnabled": true,
+    "fixedProcessor": false,
+    "evidence": "C:\\Reylumi\\qa-evidence\\android-portable-pos-20261118\\pax-proposal\\OPTIONAL-PAX-PROPOSAL.html"
+  },
+  "previousEvidenceRevision": "4f0834cc-2475-4ec2-aec0-dfbe1605d5ba",
+  "id": "6af73ca9-2db2-4c61-b78b-8a7bceba156a",
+  "recordedAt": "2026-11-19T02:41:31.333Z",
+  "worktree": "C:\\Reylumi-worktrees\\android-portable-pos-20261118"
+}

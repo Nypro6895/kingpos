@@ -1,0 +1,64 @@
+{
+  "summary": "Separate Nails Page Pilot Site and plugin 1.1.0 implemented, tested and privately published. English content, visual photo workflow and bulk uploads complete. BLOCKED only for live Facebook activation (missing Page, photos and scheduler); exclude from reylumi.com/iOS integration.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "artifacts/facebook-nails-pilot-20261016/CONTENT-WORKFLOW.md",
+    "artifacts/facebook-nails-pilot-20261016/app/dashboard.tsx",
+    "artifacts/facebook-nails-pilot-20261016/app/globals.css",
+    "artifacts/facebook-nails-pilot-20261016/app/mcp/route.ts",
+    "artifacts/facebook-nails-pilot-20261016/app/photo-library.tsx",
+    "artifacts/facebook-nails-pilot-20261016/db/schema.ts",
+    "artifacts/facebook-nails-pilot-20261016/drizzle/0001_messy_paper_doll.sql",
+    "artifacts/facebook-nails-pilot-20261016/drizzle/meta/0001_snapshot.json",
+    "artifacts/facebook-nails-pilot-20261016/drizzle/meta/_journal.json",
+    "artifacts/facebook-nails-pilot-20261016/lib/content.ts",
+    "artifacts/facebook-nails-pilot-20261016/lib/policy.ts",
+    "artifacts/facebook-nails-pilot-20261016/lib/service.ts",
+    "artifacts/facebook-nails-pilot-20261016/plugin-extension/.app.json",
+    "artifacts/facebook-nails-pilot-20261016/plugin-extension/.codex-plugin/plugin.json",
+    "artifacts/facebook-nails-pilot-20261016/plugin-extension/plugin.json",
+    "artifacts/facebook-nails-pilot-20261016/plugin-extension/skills/nails-english-content/SKILL.md",
+    "artifacts/facebook-nails-pilot-20261016/tests/workflow.test.mjs"
+  ],
+  "dependencies": [],
+  "kind": "change",
+  "validation": [
+    {
+      "name": "22 integration tests, typecheck and production build",
+      "result": "passed"
+    },
+    {
+      "name": "Bulk upload browser QA and image-tool transport",
+      "result": "passed"
+    },
+    {
+      "name": "Private Site publication and live status",
+      "result": "passed",
+      "evidence": "artifacts/nails-page-pilot-v2-receipt.json"
+    },
+    {
+      "name": "Plugin update and binding/interface readback",
+      "result": "passed",
+      "evidence": "pluginrel_6ad266652ef08191bf71dc52b79ea79e"
+    },
+    {
+      "name": "Live Facebook activation",
+      "result": "pending",
+      "evidence": "Requires owned Page connection, real photos, enabled rules and assistant schedule; no FB writes performed."
+    }
+  ],
+  "status": "blocked",
+  "source": {
+    "commit": "cfea80f58a26f1bfb15c3654cf863e282db05e15",
+    "snapshot": "artifacts/nails-page-pilot-v2-source.zip",
+    "sha256": "ee30e3cb0b42ca07848cabf786e325b89494f212f86e4cf834d21742765c7839"
+  },
+  "changeId": "nails-pilot-english-vision-bulk-20261016",
+  "id": "6347a2e5-a08c-4dc4-a2da-32f208b3e7a7",
+  "recordedAt": "2026-10-16T18:03:03.984Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

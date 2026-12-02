@@ -1,0 +1,196 @@
+{
+  "kind": "change",
+  "changeId": "rights-evidence-runtime-20261118",
+  "files": [
+    "app/api/account/erase-due/route.ts",
+    "app/api/admin/rights-evidence/[evidenceId]/route.ts",
+    "lib/account-maintenance-route.ts",
+    "lib/rights-evidence-access.ts",
+    "lib/rights-evidence-storage.ts",
+    "lib/rights-evidence-worker.ts",
+    "tests/account-maintenance-route.test.mjs",
+    "tests/public-image-staging-expiry.test.mjs",
+    "tests/rights-evidence-access.test.mjs",
+    "tests/rights-evidence-maintenance-route.test.mjs",
+    "tests/rights-evidence-worker.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "rights-image-evidence-backend-20261118"
+  ],
+  "originalEvents": [
+    "00b95ae3-bf85-4da4-b992-681d858d035d"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "00b95ae3-bf85-4da4-b992-681d858d035d",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": null
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-v2-native-accepted-20261202",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "passed-owned-installed-native-QA-and-CI-for-source-readiness",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved",
+    "archiveSigned": false,
+    "uploaded": false,
+    "actualProductionProviderAcceptance": false,
+    "hostedDatabaseApplication": "coordinator-approval-and-exact-writer-preflight-held",
+    "physicalAPNsSoundVibrationFocusPreview": "unverified"
+  },
+  "notes": [
+    "Source readiness uses exact95 canonical code plus actual installed native QA/CI evidence. Earlier checkpoint CI-pending fields remain historical; later ci-final-verification establishes successful287/287 and archive.",
+    "Only actual READY same-change priorIOS IDs may be superseded; pending predecessor IDs are provenance, not legal supersedes.",
+    "Signed upload, TestFlight availability, App Store publication, provider/DB acceptance, physical APNs delivery, sound/vibration/Focus/preview and Android are not inferred.",
+    "V2 preparation only until root review and explicit launch cue; V1 stopped safely at97, not160complete.",
+    "Prefix WEBready IDs retained. Prefix iOSready replaces pending provenance without illegal needs supersedes; future common source uses a single combined READY record.",
+    "Only source readiness is certified. Hosted DB/provider, signed upload, TestFlight/AppStore availability and physical APNs/sound/vibration/Focus/preview remain separate held acceptance."
+  ],
+  "status": "ready",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Normalize audited iOS source into final95eb845 after actual installed role/lifecycle QA and exact CI archive validation: rights-evidence-runtime-20261118",
+  "supersedesEvents": [
+    "00b95ae3-bf85-4da4-b992-681d858d035d"
+  ],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json"
+    },
+    {
+      "name": "Actual installed final95 native package:9 authenticated role/lifecycle stages and2 OwnerTools draft/cancel journeys pass with no financial/provider mutations",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json"
+    },
+    {
+      "name": "Exact final95 CI:287 tests/16hosts plus unsigned archive pass;380 installed QA resource files equal officialCI bytes",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    },
+    {
+      "name": "Canonical source and declared Git-attribute representations match officialCI input",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    }
+  ],
+  "normalizationKey": "rights-evidence-runtime-20261118:prefix-ios-ready",
+  "sourcePendingInput": {
+    "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\rights-evidence-runtime-20261118.ios-needs-integration.json",
+    "recordedNeedsPredecessorId": "4775b955-2e9a-4db2-943d-ae0ca978d1e4",
+    "boundAfterConfirmedV1Prefix": 97,
+    "prerequisite": "Exact V1 pending predecessor is already recorded and bound; no all160 completion requirement.",
+    "sha256": "fabb587f9996fb8efbeec445d9fca07186367de8b675d63ac79548ee5214d396"
+  },
+  "nativeEvidence": {
+    "qa": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json",
+      "sha256": "fa0614cb1cd5fa98782dc690f4013887d8e426aee0b469226098ff4264178e18",
+      "elapsedSeconds": 97.393,
+      "roleStages": [
+        "personal-start",
+        "personal-switcher",
+        "owner-body",
+        "owner-tools-return",
+        "staff-body",
+        "staff-resumed",
+        "owner-return",
+        "personal-return",
+        "cold-start"
+      ],
+      "ownerTools": [
+        {
+          "stage": "services-editor-protected-draft-cancel-discard-return",
+          "saved": false,
+          "financialMutation": false
+        },
+        {
+          "stage": "customer-create-keyboard-cancel-no-save",
+          "saved": false,
+          "financialMutation": false
+        }
+      ]
+    },
+    "ci": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json",
+      "sha256": "6c35ea5bbee20eb918d16696a31c5f13cd13218815bd3604fc86d59e57928c34",
+      "runId": 46849235413,
+      "runURL": "https://github.com/Nypro6895/kingpos/actions/runs/46849235413",
+      "tests": 287,
+      "hosts": 16
+    },
+    "package": {
+      "buildId": "0cb45fa4835ba13ae4c053840418a2ca41df2916b0c7d9bd6bec8831164e85b9",
+      "manifestSha256": "5c451b03df432e3cea7bcc0364c0c1104c9dd584f3263db8484440d8e0b73984",
+      "filesExact": 380,
+      "archiveUnsigned": true
+    },
+    "relevantFeatureEvidence": [
+      "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json",
+      "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+    ]
+  },
+  "predecessorWebReadyId": "38bd7bac-c44d-42d2-b64c-e0c95fa8686c",
+  "replacesNeedsIntegrationEventId": "4775b955-2e9a-4db2-943d-ae0ca978d1e4",
+  "planUpdate": {
+    "v1Planned": 160,
+    "v1Actual": 97,
+    "v1Complete": false,
+    "retainedV1WebIds": true,
+    "rootAuthorizedAfterNativeGreen": true,
+    "cacheAdopted": false,
+    "mode": "prefix-ios-ready",
+    "priorWebInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\rights-evidence-runtime-20261118.web-ready.json",
+      "sha256": "9fbb7cae85e645c610fde85eacab505f1d951306cbce32e2d8d573b698d09fd5"
+    },
+    "priorIOSPreparedInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\ios-source-ready-prepared\\rights-evidence-runtime-20261118.ios-source-ready.json",
+      "sha256": "36cabb84fe1fa5b194672a72279c00ccd5f3b30714abfab613b749d49566421f"
+    }
+  },
+  "normalizationInputSha256": "6ad1713ef409a762c2c5a6d13d97bb583ae4a808094375278df56f49abc3ac3f",
+  "id": "b69275f0-f7d3-4fd5-b6eb-84028b6bfd7e",
+  "recordedAt": "2026-12-02T18:40:57.998Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/api/account/erase-due/route.ts": "05d8cfd76426ccd808945d1537c70cf825af408c93c8ce0ce2ac8252fc4e033a",
+    "app/api/admin/rights-evidence/[evidenceId]/route.ts": "6a35b1d24d285dea95e3dd911bbc0047b46eac0fce535cc77ec95632a4d24c52",
+    "lib/account-maintenance-route.ts": "b3410c873807450f3de04e83792695e09e5f67cb10fbc280d4f3ecd48f04e3da",
+    "lib/rights-evidence-access.ts": "ffe0deb18e66cd947e2ddcbd2eb6e9f0e919105cf6479a19a3124d111cebf7ae",
+    "lib/rights-evidence-storage.ts": "37534280d47ec0622c6c147bb21239997de08bc06976efb4db75ee1097c60378",
+    "lib/rights-evidence-worker.ts": "24658523622888fe4d2f328148cdeb8d2aea04aebfcfc821c53cedbfa3b71a06",
+    "tests/account-maintenance-route.test.mjs": "a3b536c19d2a778e4f08a87bb5a41b711f7c675b0da5d6286fb8323c253b5df7",
+    "tests/public-image-staging-expiry.test.mjs": "46302ab93e28cff72c49429d6fa3302fa38e6ad21feba9778bfc8c5100528af5",
+    "tests/rights-evidence-access.test.mjs": "c7c79f0e09187927212876a7bca4143b8436e9a520590008d0cd84bf55015d37",
+    "tests/rights-evidence-maintenance-route.test.mjs": "5d345edcfb3dd2a8e80e5925f6a10e74938731c517cec72b69c8d698791827de",
+    "tests/rights-evidence-worker.test.mjs": "53b46151b749198eb2ffebfd9b8d7f7e266f7f5abc47ef43bd3e7a3023c4111b"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "kind": "change",
+  "changeId": "store-publisher-recovery-deadline-20261124",
+  "status": "needs-integration",
+  "summary": "Prepared caller-only recovery deadline/error containment; exact one-file source, isolated compile/typecheck and unchanged unactivated bundle passed.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/market/page.tsx"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\store-publisher-recovery-deadline-20261124-r1\\artifacts\\publisher-recovery-deadline-r1\\frozen-source-d7ec04631e93",
+    "commit": "d7ec04631e939c9d110719c9f26e0216a8eedad4"
+  },
+  "dependencies": [
+    "store-market-publisher-restore-20261124",
+    "store-address-attribution-20261124"
+  ],
+  "validation": [
+    {
+      "name": "One-hunk inverse, exact AST scope, syntax, lint and whitespace",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-publisher-recovery-deadline-20261124-r1\\artifacts\\publisher-recovery-deadline-r1\\SOURCE-VALIDATION.json"
+    },
+    {
+      "name": "Fresh isolated Next webpack/TypeScript/offline assets and actual unactivated bundle",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-publisher-recovery-deadline-20261124-r1\\artifacts\\publisher-recovery-deadline-r1\\BUILD-RECEIPT.json"
+    },
+    {
+      "name": "All370 packaged file bytes and manifest unchanged from prepared425e",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-publisher-recovery-deadline-20261124-r1\\artifacts\\publisher-recovery-deadline-r1\\BUNDLE-COMPARISON.json"
+    },
+    {
+      "name": "Actual backend latency, error/cancellation contract, schema/RPC/MFA/provider and family acceptance",
+      "result": "pending",
+      "evidence": "C:\\Reylumi-worktrees\\store-publisher-recovery-deadline-20261124-r1\\artifacts\\publisher-recovery-deadline-r1\\REPORT.md"
+    }
+  ],
+  "notes": [
+    "Only the new recovery await changes. Existing20s initial composite, transient/payment-return throw, all14 loader reads and optional catch remain unchanged.",
+    "Dependency is prepared Publisher event63149f4a-a93f-4706-a54c-62c4f3a278ff; accepted15 and original425e source/frozen artifacts remain untouched.",
+    "No supersession of the broader Publisher family or native channel. No ready input16; root selection/review is separate.",
+    "No underlying helper read/change, new tests/harness, SQL parse/execute/apply, provider/Auth/Storage/MFA call, private bridge/PIN/allowlist change, activation, push/deploy/upload."
+  ],
+  "id": "7bb9cd71-eb96-4bec-ba70-dca3c3974b4e",
+  "recordedAt": "2026-11-24T20:43:57.355Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-publisher-recovery-deadline-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

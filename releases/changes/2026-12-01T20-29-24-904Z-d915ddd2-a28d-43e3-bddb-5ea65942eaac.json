@@ -1,0 +1,24 @@
+{
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "dependencies": [],
+  "status": "working",
+  "changeId": "ticket-inline-compact-20261201",
+  "source": {
+    "commit": "63d02ac4f18ddb9b15703c27d0f81503f1e5460a"
+  },
+  "validation": [],
+  "files": [
+    "app/pos-tickets/closed-ticket-correction-form.tsx",
+    "components/app-local-ticket-detail.tsx"
+  ],
+  "summary": "Approved compact inline Owner and Portable ticket editor; conditional adjustments and history",
+  "kind": "change",
+  "id": "d915ddd2-a28d-43e3-bddb-5ea65942eaac",
+  "recordedAt": "2026-12-01T20:29:24.904Z",
+  "worktree": "C:\\Reylumi-worktrees\\ticket-inline-compact-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,33 @@
+{
+  "kind": "change",
+  "changeId": "ios-market-return-salon-20261122",
+  "status": "working",
+  "summary": "Preserve validated salon and cancellation navigation hints from Market payment return links in iOS",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "ios/Reylumi/NavigationPolicy.swift",
+    "ios/Reylumi/ReylumiApp.swift",
+    "ios/Reylumi/ReylumiLocalAppViewController.swift",
+    "ios/Reylumi/ReylumiViewController.swift",
+    "ios/ReylumiTests/NavigationPolicyTests.swift",
+    "ios/ReylumiTests/LocalHostedReturnTests.swift"
+  ],
+  "source": {
+    "commit": "84d8b03e7806d00d5427bf252ee7c70d09d542d4"
+  },
+  "validation": [
+    {
+      "name": "Native XCTest and device QA",
+      "result": "pending",
+      "evidence": "Mac SSH unavailable; no unchanged104 rerun"
+    }
+  ],
+  "dependencies": [],
+  "id": "0596d93d-9c8d-4d45-8b44-cb62dd8b1e74",
+  "recordedAt": "2026-11-22T10:14:07.636Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-native-market-return-20261122",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

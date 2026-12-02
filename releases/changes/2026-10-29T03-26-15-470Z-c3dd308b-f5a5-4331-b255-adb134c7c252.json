@@ -1,0 +1,22 @@
+{
+  "changeId": "market-consent-version-reset-20261028",
+  "validation": [],
+  "kind": "change",
+  "summary": "Local consent/version review regression and isolated-branch checkpoint; Market excluded from shared release",
+  "channels": [
+    "web"
+  ],
+  "status": "working",
+  "files": [
+    "app/market/developer-apps.tsx",
+    "artifacts/market-consent-version-reset/entry.tsx",
+    "artifacts/market-consent-version-reset/serve.mjs",
+    "docs/market-acceptance-checklist-20261028.md",
+    "docs/market-developer-platform-readiness.md"
+  ],
+  "id": "c3dd308b-f5a5-4331-b255-adb134c7c252",
+  "recordedAt": "2026-10-29T03:26:15.470Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

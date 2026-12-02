@@ -1,0 +1,29 @@
+{
+  "kind": "change",
+  "changeId": "owner-tax-readonly-mirror-20261114",
+  "status": "working",
+  "summary": "Owner Tax becomes a read-only view of the tax professional's published numeric data, available without an active Tax Company plugin.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/payroll/tax-company/page.tsx",
+    "app/tax/owner-tax-report.tsx",
+    "app/tax/owner-tax-report.module.css"
+  ],
+  "source": {
+    "commit": "23e66abd5a197d66fd9d2e9fbb358b160af06307"
+  },
+  "validation": [
+    {
+      "name": "Read-only source and access review",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "51fb152e-609b-4cc7-81c8-75d8c893c9cb",
+  "recordedAt": "2026-11-15T01:38:16.017Z",
+  "worktree": "C:\\Reylumi-worktrees\\owner-tax-readonly-20261114",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

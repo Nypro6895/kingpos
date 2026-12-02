@@ -1,0 +1,55 @@
+{
+  "validation": [
+    {
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\sdk-missing-session-regression-20261122-s02-r1\\artifacts\\sdk-missing-session-r1\\negative-receipt.json",
+      "name": "Existing401/403-only fixture negative: actual SDK missing-session400/no-code fails as expected;1 selected failure"
+    },
+    {
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\sdk-missing-session-regression-20261122-s02-r1\\artifacts\\sdk-missing-session-r1\\positive-receipt.json",
+      "name": "5 selected actual SDK/helper/availability-consumer regressions;5pass,0fail,0skip; network forbidden, no actual client/provider/cookie calls"
+    },
+    {
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\sdk-missing-session-regression-20261122-s02-r1\\artifacts\\sdk-missing-session-r1\\lint-receipt.json",
+      "name": "Scoped ESLint changed test,0warnings/errors"
+    },
+    {
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\sdk-missing-session-regression-20261122-s02-r1\\artifacts\\sdk-missing-session-r1\\FROZEN-MANIFEST.json",
+      "name": "Frozen snapshot exact hash, source/dependency anchors, whitespace and runtime-source preservation"
+    }
+  ],
+  "files": [
+    "tests/auth-read-availability.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\sdk-missing-session-regression-20261122-s02-r1\\artifacts\\sdk-missing-session-r1\\frozen-source",
+    "baseCommit": "84d8b03e7806d00d5427bf252ee7c70d09d542d4",
+    "commit": "6a00235a74163fccd95d20f252451ba6695e4520"
+  },
+  "supersedesEvents": [],
+  "dependencies": [],
+  "notes": [
+    "Only selected direct pure tests were run; old five server/transport fixtures not rerun.",
+    "Static server false/null signed-out branches remain unexecuted; no actual SDK createClient/login/Auth request/Storage/RPC/cookies.",
+    "No full26/provider/config/hosted/device acceptance and no lift of prior automatic-review hold. Historical5missing test files and full old event remain unreconciled.",
+    "Read-only independent source review found no actionable issue; parent Git inventory and direct source hashes establish test-only delta.",
+    "No runtime auth, migrations, provider config, permissions, UI, billing, secrets/env files, publish or candidate integration changes."
+  ],
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Add5 pure regressions using installed Supabase SDK errors, actual rejection helper and auth availability consumers; replace401/403-only test stub; runtime/provider/full26 unchanged",
+  "kind": "change",
+  "changeId": "sdk-missing-session-coverage-20261122-s02",
+  "id": "e1314f0a-43c9-4619-8a2e-72824bc0fa57",
+  "recordedAt": "2026-11-22T10:39:50.898Z",
+  "worktree": "C:\\Reylumi-worktrees\\sdk-missing-session-regression-20261122-s02-r1",
+  "deletedFiles": [],
+  "fileHashes": {
+    "tests/auth-read-availability.test.mjs": "236d045917f23877cac0cac7b4278a6abed588c02486f3e5556f9f045109550f"
+  }
+}

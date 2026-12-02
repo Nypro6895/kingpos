@@ -1,0 +1,35 @@
+{
+  "kind": "change",
+  "changeId": "store-starter-svg-notice-20261124",
+  "status": "working",
+  "summary": "Preserve the authoritative MIT notice for five exact create-next-app15.5.0 starter SVG assets.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "public/third-party-software-notices.html"
+  ],
+  "source": {
+    "commit": "7cc31cacddd6913613f82bd66446a5f2261a39a5"
+  },
+  "dependencies": [
+    "store-support-copy-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Primary asset byte equality and exact MIT text; preserve every existing notice byte",
+      "result": "pending"
+    }
+  ],
+  "notes": [
+    "One static notice section only. No runtime/UI flow/price/security/provider/Apple change.",
+    "No trademark/endorsement or whole Next.js/BotID/provider license acceptance inferred.",
+    "Final bundled/native delivery remains coordinator work; no deploy/upload."
+  ],
+  "id": "31146efb-474d-4a64-9ac3-242d9937e820",
+  "recordedAt": "2026-11-25T04:30:59.133Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-starter-svg-notice-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

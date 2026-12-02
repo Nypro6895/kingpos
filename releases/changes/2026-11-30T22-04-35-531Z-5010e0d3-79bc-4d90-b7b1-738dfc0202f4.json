@@ -1,0 +1,102 @@
+{
+  "kind": "change",
+  "changeId": "portable-browser-glass-20261130",
+  "status": "ready",
+  "summary": "Approved glass UI implemented and locally verified across Windows Portable, tablet browsers, nested workspaces/overlays and customer states. Native iOS and phone layouts excluded. No push or deployment.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/pos/portable/display/page.tsx",
+    "app/(app)/pos/portable/layout.tsx",
+    "app/pos/customer-display/customer-appearance-button.tsx",
+    "app/pos/customer-display/customer-display-client.tsx",
+    "app/pos/customer-display/paired-customer-display.tsx",
+    "app/pos/portable/book/booking.module.css",
+    "app/pos/portable/device-settings-panel.tsx",
+    "app/pos/portable/portable-appearance-settings.tsx",
+    "app/pos/portable/portable-booking-notifications.module.css",
+    "app/pos/portable/portable-devices.module.css",
+    "app/pos/portable/touch-keyboard.module.css",
+    "app/service-relay/service-relay.module.css",
+    "components/portable-glass-theme.tsx",
+    "components/portable-glass.css",
+    "components/rewardlumi/rewardlumi.module.css",
+    "docs/portable-glass-ui-20261130.md",
+    "lib/portable-glass.ts",
+    "public/pos/backgrounds/lavender.svg",
+    "public/pos/backgrounds/ocean.svg",
+    "public/pos/backgrounds/peach.svg",
+    "public/pos/backgrounds/rose.svg",
+    "tests/helpers/portable-glass-browser.mjs",
+    "tests/helpers/portable-glass-ui-entry.tsx",
+    "tests/helpers/portable-workstation-browser.mjs",
+    "tests/portable-addon-switch-ui.test.mjs",
+    "tests/portable-glass-ui.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi\\outputs\\portable-glass-ui-20261130\\source-r1",
+    "commit": "155c9c10651852c26848fd2ee9a7fdd4b01cae40"
+  },
+  "validation": [
+    {
+      "name": "Production Next build, TypeScript and offline asset manifest (586 assets; all four hashed wallpapers)",
+      "result": "passed",
+      "evidence": "artifacts/portable-glass-ui-20261130/build.log"
+    },
+    {
+      "name": "Full regression suite: 78 passed, 1 optional skipped; optional Next initial HTML separately passed",
+      "result": "passed",
+      "evidence": "docs/portable-glass-ui-20261130.md"
+    },
+    {
+      "name": "Final Chromium/WebKit UI matrix, Windows bridge, portals, resize and native/phone exclusions",
+      "result": "passed",
+      "evidence": "artifacts/portable-glass-ui-20261130/ui-matrix.log"
+    },
+    {
+      "name": "Targeted ESLint",
+      "result": "passed",
+      "evidence": "artifacts/portable-glass-ui-20261130/lint.log"
+    },
+    {
+      "name": "Real Next local entry HTTP200 and zero browser errors, no production credentials",
+      "result": "passed",
+      "evidence": "artifacts/portable-glass-ui-20261130/local-next-check.json"
+    }
+  ],
+  "dependencies": [],
+  "id": "5010e0d3-79bc-4d90-b7b1-738dfc0202f4",
+  "recordedAt": "2026-11-30T22:04:35.531Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-glass-ui-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/(app)/pos/portable/display/page.tsx": "00b57094c8c1923e53dec0fcfe1de910eb728ac45f38a44cab7454ce2c33021e",
+    "app/(app)/pos/portable/layout.tsx": "9ba85f9e81f2112a5faba292c7e1a90ba7cac02cabda16be5e1138434eba6890",
+    "app/pos/customer-display/customer-appearance-button.tsx": "fec8d86b41598e2b5a739ecefc1a6976da5b88cf765ac57d128ab2409c7a3cd0",
+    "app/pos/customer-display/customer-display-client.tsx": "87ce7a8936c2e074f0d3c8516aee038655361a785d2a5991d14f4da200a557ed",
+    "app/pos/customer-display/paired-customer-display.tsx": "58c00e1f95833bc362d53a9917a6ca70d9961676504933ee807c0cb40ab49160",
+    "app/pos/portable/book/booking.module.css": "9b2ddb2a84d25c47ad0db088c51b80b922d65a708de098ecee48e063d7541314",
+    "app/pos/portable/device-settings-panel.tsx": "5b464c42530ad71e166a1d50de54cc6a037e0f73cc9aeb7fbf1fbec855e7edf9",
+    "app/pos/portable/portable-appearance-settings.tsx": "ce9eceb01eb6c0700459696aef50817d37d8f5a49b42fde5b6782ebebebdedbe",
+    "app/pos/portable/portable-booking-notifications.module.css": "93b08f260b14ee35a29b5c29345c5aa634b939afb0aa602eb25be953e422a5ce",
+    "app/pos/portable/portable-devices.module.css": "963968d788985550aa75f22779aa6e51abddd8fb82d89cac0771ef6fd9fb173c",
+    "app/pos/portable/touch-keyboard.module.css": "65797cac58072ba2dcc1eac9aa92488d4a941410bec7dad2ca58eed78d0504db",
+    "app/service-relay/service-relay.module.css": "4d08fd4c8c008b4e88705d0d5bf638942611f2fd0e98fe675aab905013758cd1",
+    "components/portable-glass-theme.tsx": "739d41f90a8f05a0699e5c53697f5d18b15da4fabe5c0fedd8d3433d2d5c127b",
+    "components/portable-glass.css": "ac1a0883bf3f7445a16978941328afbbc4010a2a477366ad7bd0896a612e4889",
+    "components/rewardlumi/rewardlumi.module.css": "7e5da559057ad17273293892dd0be82953f7911e4204adffbefc6dfeabd7269f",
+    "docs/portable-glass-ui-20261130.md": "2424e8ff0c3ffe9b982a36144e318a6eb23aefe6b483663f1762cca918616faa",
+    "lib/portable-glass.ts": "bad53054d63d4312fa9f076b87a4e7dd782018ab014ceb17af077775b1d06c58",
+    "public/pos/backgrounds/lavender.svg": "4715bbb0a72d5e9b21ff1c0f2cd306b41ea374ede9684fe76b5446edb9dbb323",
+    "public/pos/backgrounds/ocean.svg": "990f6f38b655e4f5feab5cae015cd91821491513381e1eeb0b059c8501219c78",
+    "public/pos/backgrounds/peach.svg": "d27333649f7e2c9e0245690296d6d6dc624231ae0aed35a9ae501b627067cf41",
+    "public/pos/backgrounds/rose.svg": "48cbf472aa9d530711767c31c612a0265081555b5688b4cceecf60e052907f90",
+    "tests/helpers/portable-glass-browser.mjs": "daa573b84827fc4122f1d1f9777209eff29716bde48a55309894d2bc0329e4cc",
+    "tests/helpers/portable-glass-ui-entry.tsx": "a1935435a73a91a44601e86c418a0af2dc9853befe9a32372ddd3b1d29ecc0cc",
+    "tests/helpers/portable-workstation-browser.mjs": "6218c4719504f23b8ab438a8022bcfb8187c9a7c9d9e2a773ec90041219f544d",
+    "tests/portable-addon-switch-ui.test.mjs": "88e2ad3857e4cd10802c261e3a122667d5eff91f38cd3d45c22c69bae9057877",
+    "tests/portable-glass-ui.test.mjs": "1dfd8fd4d0517472b24fb0e801fee6a3ddcc6aaf0c4a1e14d2eadefa24a0a2a9"
+  }
+}

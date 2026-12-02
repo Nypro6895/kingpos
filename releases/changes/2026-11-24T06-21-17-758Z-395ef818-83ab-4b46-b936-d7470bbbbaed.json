@@ -1,0 +1,32 @@
+{
+  "kind": "change",
+  "changeId": "booking-modal-ad-layer-priority-20261124",
+  "status": "working",
+  "summary": "Restore existing Owner Booking modal/backdrop priority above floating promotion while preserving ad controls and all booking/ad behavior.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/bookings/booking-workspace.css"
+  ],
+  "source": {
+    "commit": "46defd007eab5c2f5f682f6b528aa951196bf004"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "One CSS declaration, actual parser/cascade relation and frozen source proof",
+      "result": "pending"
+    }
+  ],
+  "notes": [
+    "Confirmed screenshot and live/current source: modal90, floating ad100, ticker85.",
+    "No ad disable/billing/provider/security/workflow changes."
+  ],
+  "id": "395ef818-83ab-4b46-b936-d7470bbbbaed",
+  "recordedAt": "2026-11-24T06:21:17.758Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-booking-ad-layer-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

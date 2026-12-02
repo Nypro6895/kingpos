@@ -1,0 +1,93 @@
+{
+  "kind": "change",
+  "changeId": "print-check-unavailable-font-deferred-20261124",
+  "status": "needs-integration",
+  "summary": "Owner defers font purchase: Print Check unavailable; preserve history, safety and subscription management; font-free scoped source/QA/web build verified; native/final integration pending",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    ".vercelignore",
+    "app/(app)/payroll/page.tsx",
+    "app/api/check-writer/pdf/route.ts",
+    "app/api/check-writer/route.ts",
+    "app/check-writer/check-writer.tsx",
+    "app/market/card-checkout-panel.tsx",
+    "app/market/card-payment-actions.ts",
+    "app/market/check-writer-panel.tsx",
+    "app/market/market-client.tsx",
+    "app/market/sample-apps.ts",
+    "app/market/trial-actions.ts",
+    "ios/Reylumi/ReylumiViewController.swift",
+    "lib/app-local-owner-payroll-view.tsx",
+    "lib/check-writer-pdf.ts",
+    "lib/check-writer-readiness.ts",
+    "lib/check-writer-server.ts",
+    "lib/market-catalog-view.ts",
+    "lib/vietnamese-check-writer.json",
+    "next.config.ts",
+    "tests/check-writer-sales-hold.test.mjs",
+    "lib/check-writer-availability.ts",
+    "tests/check-writer-unavailable-api.test.mjs",
+    "tests/check-writer-unavailable-ui.test.mjs"
+  ],
+  "dependencies": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\store-print-check-unavailable-20261124-r1\\artifacts\\print-check-unavailable-r1\\frozen-source-145586257ea7",
+    "commit": "145586257ea75d9cba39839a12b3d67d50c9023f"
+  },
+  "validation": [
+    {
+      "name": "18 scoped API/render/sales unit tests; no provider acceptance",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-print-check-unavailable-20261124-r1\\artifacts\\print-check-unavailable-r1\\targeted-tests.log"
+    },
+    {
+      "name": "ESLint zero errors; seven pre-existing unused declarations",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-print-check-unavailable-20261124-r1\\artifacts\\print-check-unavailable-r1\\final-lint.log"
+    },
+    {
+      "name": "Actual isolated Next webpack build and TypeScript; empty/compile-only configuration",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-print-check-unavailable-20261124-r1\\artifacts\\print-check-unavailable-r1\\BUILD-RECEIPT.json"
+    },
+    {
+      "name": "Actual unactivated 370-file QA bundle; 322 Next traces and source archive exclude check fonts",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-print-check-unavailable-20261124-r1\\artifacts\\print-check-unavailable-r1\\BUILD-RECEIPT.json"
+    },
+    {
+      "name": "Independent source review after two P2 wording fixes; no remaining material finding in reviewed scope",
+      "result": "passed",
+      "evidence": "HANDOFF.md#independent-review"
+    },
+    {
+      "name": "Exact accepted combined-source integration and final configured distribution exclusion",
+      "result": "pending"
+    },
+    {
+      "name": "Native Swift compile/archive and device acceptance by owning release task",
+      "result": "pending"
+    }
+  ],
+  "integrationRequirements": {
+    "baseCommit": "e98e12d0479a7fe36c01d01712dc745dc17aa743",
+    "acceptedBaseInputs": 16,
+    "acceptedBaseReadyEvent": "7baf9232-f3dd-49d0-b726-69a2b803c299",
+    "preserveOtherPendingWork": true,
+    "noWholeWorktreeOverlay": true,
+    "finalSourceUploadMustExclude": [
+      "assets/check-writer/"
+    ],
+    "nativeGuardSourceOnly": true,
+    "finalProductionBaselineNotVerified": true,
+    "noDeployOrProviderAcceptance": true
+  },
+  "id": "0f8fc53d-a70d-4011-952b-17824aeb92ad",
+  "recordedAt": "2026-11-24T23:17:57.075Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-print-check-unavailable-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

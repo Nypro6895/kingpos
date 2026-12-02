@@ -1,0 +1,41 @@
+{
+  "kind": "change",
+  "changeId": "ios-submission-status-103-20261120",
+  "status": "ready",
+  "summary": "Complete documentation with owner-confirmed iPad103 in-app Back/Forward/fresh-entry results, distinct from partial automation and unknown exactWKsurface; preserve all unpublished Privacy and release boundaries",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "docs/ios-submission-status-20261120.md",
+    "docs/ios-commerce-store-next-20261118.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\ios-store-privacy-20261116\\artifacts\\combined-release-20261120-resume-r1\\store\\docs-r5\\snapshot",
+    "baseCommit": "a1fcf3e9a2439ceb8f6007ca2120dce90d3288ec"
+  },
+  "validation": [
+    {
+      "name": "Final owner manual iPad receipt and documentation-only reconciliation",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/combined-release-20261120-resume-r1/store/docs-r5/DOCS-VALIDATION.json"
+    },
+    {
+      "name": "Exact owner quote and bounded manual results; no automatic history or Store acceptance claim",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/combined-release-20261120-resume-r1/device-resume-r1/manual-ipad-confirmation-r1.json"
+    }
+  ],
+  "dependencies": [],
+  "supersedesEvents": [
+    "c3294e52-cc06-467f-8604-9d15d4b79064"
+  ],
+  "id": "08babf30-4499-43e7-9f2b-4f5ef60a834a",
+  "recordedAt": "2026-11-21T04:26:24.792Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-followup-20261120-r1",
+  "deletedFiles": [],
+  "fileHashes": {
+    "docs/ios-submission-status-20261120.md": "9e2c00995905368c22022ac14b812985f6882e099c87be4bc139d67205cb8a7f",
+    "docs/ios-commerce-store-next-20261118.md": "47db9c5330df707ebb812c2ccda8958aaa78e9ba1c797615ef6366e91ec02617"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "files": [],
+  "source": {
+    "commit": "3913401"
+  },
+  "changeId": "market-publishers-20261029",
+  "dependencies": [
+    "market-account-owner-polish-20261028"
+  ],
+  "channels": [
+    "web"
+  ],
+  "status": "working",
+  "validation": [],
+  "kind": "change",
+  "summary": "Validate publisher editing and account switching on isolated real local Supabase and Next; repair navigation and queue exact source without deployment",
+  "id": "33832108-2c8d-4afd-bc93-bb5d14db27d7",
+  "recordedAt": "2026-10-29T06:27:28.378Z",
+  "worktree": "C:\\Reylumi-worktrees\\market-publishers-20261029",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

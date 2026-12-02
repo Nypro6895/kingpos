@@ -1,0 +1,36 @@
+{
+  "kind": "change",
+  "changeId": "store-deletion-copy-alignment-20261124",
+  "status": "working",
+  "summary": "Align approved account-deletion timing and retained-record EN/VI summaries with existing Privacy policy; no control flow, contract or retention logic change.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/account/account-deletion-panel.tsx",
+    "app/(legal)/deletion-status/[token]/page.tsx",
+    "lib/vietnamese-context-copy.json"
+  ],
+  "source": {
+    "commit": "3fd0e3987e672eeaa028f93eabc143f39481595f"
+  },
+  "dependencies": [
+    "store-payroll-ledger-tax-render-regression-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Approved exact copy; syntax/JSON/translation/diff and channel classification",
+      "result": "pending"
+    }
+  ],
+  "notes": [
+    "Root reviewed exact EN/VI proposals and authorized ordinary copy alignment. No new deadline, legal agreement or workflow.",
+    "Channel list preliminary; final scope will use existing actual offline bundle graph only. No provider/UI deletion/build/deploy."
+  ],
+  "id": "3b0d2f91-bcea-4f30-901e-b6cb5e669d71",
+  "recordedAt": "2026-11-24T16:33:38.087Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-deletion-copy-alignment-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

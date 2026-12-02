@@ -1,0 +1,33 @@
+{
+  "kind": "change",
+  "changeId": "ticket-detail-professional-20261114",
+  "status": "working",
+  "summary": "Keep the compact daily ticket list as the common entry point and use the approved professional layout for ticket detail and editing.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/pos-tickets/[ticketId]/page.tsx",
+    "app/(app)/pos-tickets/page.tsx",
+    "app/pos-tickets/closed-ticket-correction-form.tsx",
+    "app/pos-tickets/owner-live-tickets.tsx",
+    "app/bookings/booking-workspace-client.tsx",
+    "app/(app)/customers/[customerId]/page.tsx",
+    "lib/customers.ts"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/ticket-detail-professional-20261114"
+  },
+  "validation": [
+    {
+      "name": "Responsive detail and navigation validation",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "4c4f4b8f-5f11-4f9a-aa9b-af4f0c37430a",
+  "recordedAt": "2026-11-14T15:08:28.857Z",
+  "worktree": "C:\\Reylumi-worktrees\\ticket-detail-professional-20261114",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

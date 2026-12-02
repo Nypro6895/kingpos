@@ -1,0 +1,40 @@
+{
+  "validation": [
+    {
+      "evidence": "artifacts/market-qa-hosting-options/evidence.json",
+      "name": "Existing CLI read-only project/domain/deployment metadata",
+      "result": "passed"
+    },
+    {
+      "evidence": "artifacts/market-qa-hosting-options/report-vi.md",
+      "name": "Repo runtime/persistence/QA isolation design comparison",
+      "result": "passed"
+    },
+    {
+      "name": "Actual suitable QA HTTPS/backend/staging approval",
+      "result": "pending"
+    }
+  ],
+  "changeId": "market-qa-hosting-options-20261028",
+  "source": {
+    "archive": "artifacts/market-qa-hosting-options/evidence.zip",
+    "archiveSha256": "1899cac4e7c473bea33e4603bf54b3d4b76948318d9246add97f26dfbbaa59ff",
+    "snapshot": "artifacts\\market-qa-hosting-options\\frozen"
+  },
+  "kind": "change",
+  "files": [
+    "artifacts/market-qa-hosting-options/report-vi.md",
+    "artifacts/market-qa-hosting-options/evidence.json",
+    "artifacts/market-qa-hosting-options/evidence.zip"
+  ],
+  "channels": [
+    "web"
+  ],
+  "status": "needs-integration",
+  "summary": "Existing Vercel read access and previews found, suitability/isolation not verified; propose dedicated QA hosting with unknown cost/authority, no changes executed",
+  "id": "9c6f5390-d3cf-4d67-bdc7-f70724dc0c34",
+  "recordedAt": "2026-10-28T23:00:19.632Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

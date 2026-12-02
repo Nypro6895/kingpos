@@ -1,0 +1,75 @@
+{
+  "kind": "change",
+  "changeId": "all-android-preview-booking-links-20261201",
+  "status": "needs-integration",
+  "summary": "The existing Android debug-preview channel now contains the reviewed four booking-link changes on the exact previous preview baseline. Source-bound GitHub push CI passed all 10 unit tests, lint (0 errors, existing 2 warnings) and debug assemble. APK signature and compiled manifest verified. This is a debug preview artifact, not Google Play publication; its ephemeral debug certificate differs from the previous preview, so in-place upgrade and device acceptance are unestablished.",
+  "channels": [
+    "android"
+  ],
+  "files": [
+    "android/app/src/main/AndroidManifest.xml",
+    "android/app/src/main/java/com/reylumi/android/MainActivity.java",
+    "android/app/src/main/java/com/reylumi/android/NavigationPolicy.java",
+    "android/app/src/test/java/com/reylumi/android/NavigationPolicyTest.java",
+    "scripts/release-journal.mjs"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/all-android-preview-20261201/artifacts/all-android-preview-20261201/frozen-inputs",
+    "commit": "ed9acb9ff11e160b758d579e82fbff1b01e15d5b",
+    "baselineCommit": "0729d6a6c59cdf64fd6b3981f4753121d43bce03",
+    "frozenManifest": "C:/Reylumi-worktrees/all-android-preview-20261201/artifacts/all-android-preview-20261201/frozen-source-manifest.json"
+  },
+  "validation": [
+    {
+      "name": "Exact GitHub push source and workflow",
+      "result": "passed",
+      "runId": 46602839100
+    },
+    {
+      "name": "testDebugUnitTest",
+      "result": "passed",
+      "tests": 10,
+      "failures": 0,
+      "ignored": 0
+    },
+    {
+      "name": "lintDebug",
+      "result": "passed",
+      "errors": 0,
+      "warnings": 2,
+      "baselineWarnings": 2
+    },
+    {
+      "name": "assembleDebug and APK signature/manifest",
+      "result": "passed",
+      "apkSha256": "eb82109eebb34036bef927c08672b79c4bae0afb96055c8bfa391695d6d2de7c"
+    }
+  ],
+  "preview": {
+    "runId": 46602839100,
+    "artifactId": 15464901375,
+    "archiveSha256": "a8ee88afcff575d2a03ab5ef3ceb03252b5b8262ac7ca14683350fbe07f2294b",
+    "apkSha256": "eb82109eebb34036bef927c08672b79c4bae0afb96055c8bfa391695d6d2de7c",
+    "applicationId": "com.reylumi.android",
+    "versionCode": "1",
+    "versionName": "1.0.0",
+    "debuggable": true,
+    "portablePos": false,
+    "playPublication": false,
+    "releaseSigning": false,
+    "evidence": "artifacts/all-android-preview-20261201/preview-verification.json",
+    "evidenceSha256": "14facdd8416fa214cfb0a98089931b020ff0a8b6647a4d1df1e71b32d4b643e2"
+  },
+  "limitations": [
+    "GitHub runner debug certificates differ; this APK is not established as an in-place upgrade of the previous preview",
+    "No physical installation, Android app chooser or device booking acceptance was performed",
+    "The journal supports android change events only; no Android publication target or ready/publication guards were broadened"
+  ],
+  "dependencies": [],
+  "relatedWorkingEvent": "52fd765b-d887-4b1f-bb6f-1de57496c306",
+  "id": "59eb1d05-e410-4fd5-ab4d-00e62e2cf3ed",
+  "recordedAt": "2026-12-01T08:02:46.703Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-android-preview-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

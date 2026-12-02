@@ -1,0 +1,54 @@
+{
+  "kind": "change",
+  "changeId": "store-staff-accept-result-20261124-r1",
+  "status": "ready",
+  "summary": "Ready-local Staff invite acknowledgment guard: accept_invite succeeds only for accepted result with nonempty string Staff ID; actual-action regressions passed.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/my-place/actions.ts",
+    "tests/my-place-staff-accept-result.test.mjs"
+  ],
+  "source": {
+    "commit": "a49e40e453d89011a820dbd3e28da1c90b45a61e",
+    "snapshot": "C:\\Reylumi-worktrees\\store-staff-accept-result-20261124-r1\\artifacts\\staff-accept-result-r1\\frozen-source-a49e40e453d8"
+  },
+  "dependencies": [
+    "store-privacy-legal-clarity-20261124-r2"
+  ],
+  "validation": [
+    {
+      "name": "Actual respondPlaceRequest isolated regressions13pass/0fail/0skip, original-source negative control expected1failure",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-staff-accept-result-20261124-r1\\artifacts\\staff-accept-result-r1\\VALIDATION.json"
+    },
+    {
+      "name": "Focused ESLint0warnings, TypeScript syntax, CRLF-aware whitespace and exact inverse restores original source bytes",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-staff-accept-result-20261124-r1\\artifacts\\staff-accept-result-r1\\VALIDATION.json"
+    },
+    {
+      "name": "Product and test working/Git/frozen byte identity; source22 ancestry preserved",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-staff-accept-result-20261124-r1\\artifacts\\staff-accept-result-r1\\SOURCE-FROZEN.json"
+    }
+  ],
+  "notes": [
+    "Scoped component readiness only, not full build/deploy/native or Staff/MyPay/backend acceptance. Root assembles source23 and builds together.",
+    "Preserves original Auth/client/service/RPC call order/count/default initialization and every non-accept branch. No new grant, profile, identity verification, retry or provider operation.",
+    "Does not diagnose or fix the observed Jordan runtime link failure; no normal UI Accept rerun. Original action-specific full26/provider holds unchanged.",
+    "No actual Auth/Supabase/provider modules are imported by tests. Node permission/env whitelist and virtual module allowlist bound acknowledgment fixtures; no credentials/private payloads.",
+    "Own task receipts preserve runner-only path-permission discovery failures; they are not cybersecurity tool-review rejections."
+  ],
+  "id": "150715d7-7ba8-4c6c-8aa8-215ce97dfb88",
+  "recordedAt": "2026-11-25T05:44:02.517Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-staff-accept-result-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/my-place/actions.ts": "1cc5039692861b72ff4ff3a1e1581618b5b641a2ff07746ef5c89dd639a032c3",
+    "tests/my-place-staff-accept-result.test.mjs": "989dcc1b9969cc2e8017653c7f39c26f3ca8055b5cda8719a5a143126dcd52eb"
+  }
+}

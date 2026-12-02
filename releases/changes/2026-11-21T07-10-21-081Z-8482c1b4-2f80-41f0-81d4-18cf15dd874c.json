@@ -1,0 +1,28 @@
+{
+  "kind": "change",
+  "changeId": "pos-tablet-save-label-format-20261121",
+  "status": "working",
+  "summary": "Keep the existing tablet POS Save action on one line with its current minimum touch height",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/pos/owner-pos.css"
+  ],
+  "source": {
+    "baseCommit": "ee22f883dc1cca535d75f2904a8b5e736a89e37b"
+  },
+  "validation": [
+    {
+      "name": "Genuine tablet UI render and narrow source scope review",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "supersedesEvents": [],
+  "id": "8482c1b4-2f80-41f0-81d4-18cf15dd874c",
+  "recordedAt": "2026-11-21T07:10:21.081Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-marketing-capture-20261121-r1",
+  "deletedFiles": []
+}

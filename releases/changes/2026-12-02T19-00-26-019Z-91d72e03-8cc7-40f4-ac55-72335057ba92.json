@@ -1,0 +1,229 @@
+{
+  "kind": "change",
+  "changeId": "public-image-safety-20261116",
+  "files": [
+    "app/api/account/erase-due/route.ts",
+    "app/beauty/actions.ts",
+    "app/beauty/beauty-profile-client.tsx",
+    "app/salon-profile/actions.ts",
+    "app/salon-profile/salon-profile-view.tsx",
+    "lib/beauty.ts",
+    "lib/public-image-safety.ts",
+    "lib/public-image-staging-expiry.ts",
+    "lib/public-image-staging.ts",
+    "lib/public-image-upload-client.ts",
+    "lib/public-post-receipt.ts",
+    "lib/public-post-submission.ts",
+    "lib/salon-profile.ts",
+    "supabase/migrations/20261116220000_public_image_safety.sql",
+    "supabase/migrations/20261116221000_salon_post_submission.sql",
+    "tests/beauty-pending-publication.test.mjs",
+    "tests/public-image-safety.full-schema.test.mjs",
+    "tests/public-image-safety.integration.test.mjs",
+    "tests/public-image-safety.test.mjs",
+    "tests/public-image-staging-expiry.test.mjs",
+    "tests/public-image-upload-client.test.mjs",
+    "tests/public-post-receipt.test.mjs",
+    "tests/salon-public-image-submission.test.mjs",
+    "types/beauty.ts"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "ios-store-privacy-remediation-20261116",
+    "retained-storage-ownership-20261116"
+  ],
+  "originalEvents": [
+    "49d42bb7-26e0-4e23-a410-d4dae57c9e43"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "49d42bb7-26e0-4e23-a410-d4dae57c9e43",
+      "scopeBoundaries": {
+        "productionProviderAcceptance": false,
+        "productionMigrationApplied": false,
+        "physicalDeviceAcceptance": false,
+        "testFlightOrStorePublication": false,
+        "externalGatesRemainPending": true
+      },
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": "Local authored implementation/source integration revision. Existing frozen historical authorities and overlap resolutions remain bound. Historical pending/failed provider, physical-device and publication checks are not converted into passes; those wider acceptance gates remain separately tracked."
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-v2-native-accepted-20261202",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "passed-owned-installed-native-QA-and-CI-for-source-readiness",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved",
+    "archiveSigned": false,
+    "uploaded": false,
+    "actualProductionProviderAcceptance": false,
+    "hostedDatabaseApplication": "coordinator-approval-and-exact-writer-preflight-held",
+    "physicalAPNsSoundVibrationFocusPreview": "unverified"
+  },
+  "notes": [
+    "Source readiness uses exact95 canonical code plus actual installed native QA/CI evidence. Earlier checkpoint CI-pending fields remain historical; later ci-final-verification establishes successful287/287 and archive.",
+    "Only actual READY same-change priorIOS IDs may be superseded; pending predecessor IDs are provenance, not legal supersedes.",
+    "Signed upload, TestFlight availability, App Store publication, provider/DB acceptance, physical APNs delivery, sound/vibration/Focus/preview and Android are not inferred.",
+    "V2 preparation only until root review and explicit launch cue; V1 stopped safely at97, not160complete.",
+    "Prefix WEBready IDs retained. Prefix iOSready replaces pending provenance without illegal needs supersedes; future common source uses a single combined READY record.",
+    "Only source readiness is certified. Hosted DB/provider, signed upload, TestFlight/AppStore availability and physical APNs/sound/vibration/Focus/preview remain separate held acceptance."
+  ],
+  "status": "ready",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Normalize audited iOS source into final95eb845 after actual installed role/lifecycle QA and exact CI archive validation: public-image-safety-20261116",
+  "supersedesEvents": [
+    "49d42bb7-26e0-4e23-a410-d4dae57c9e43"
+  ],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json"
+    },
+    {
+      "name": "Actual installed final95 native package:9 authenticated role/lifecycle stages and2 OwnerTools draft/cancel journeys pass with no financial/provider mutations",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json"
+    },
+    {
+      "name": "Exact final95 CI:287 tests/16hosts plus unsigned archive pass;380 installed QA resource files equal officialCI bytes",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    },
+    {
+      "name": "Canonical source and declared Git-attribute representations match officialCI input",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    }
+  ],
+  "normalizationKey": "public-image-safety-20261116:prefix-ios-ready",
+  "sourcePendingInput": {
+    "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\public-image-safety-20261116.ios-needs-integration.json",
+    "recordedNeedsPredecessorId": "2d4c8038-3fcd-4903-a87c-9f6d19b3ff91",
+    "boundAfterConfirmedV1Prefix": 97,
+    "prerequisite": "Exact V1 pending predecessor is already recorded and bound; no all160 completion requirement.",
+    "sha256": "701ecc03d7c89d93f297bb454561829a1c4f6a0e91b41eb48d82f37eb65ed0da"
+  },
+  "nativeEvidence": {
+    "qa": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json",
+      "sha256": "fa0614cb1cd5fa98782dc690f4013887d8e426aee0b469226098ff4264178e18",
+      "elapsedSeconds": 97.393,
+      "roleStages": [
+        "personal-start",
+        "personal-switcher",
+        "owner-body",
+        "owner-tools-return",
+        "staff-body",
+        "staff-resumed",
+        "owner-return",
+        "personal-return",
+        "cold-start"
+      ],
+      "ownerTools": [
+        {
+          "stage": "services-editor-protected-draft-cancel-discard-return",
+          "saved": false,
+          "financialMutation": false
+        },
+        {
+          "stage": "customer-create-keyboard-cancel-no-save",
+          "saved": false,
+          "financialMutation": false
+        }
+      ]
+    },
+    "ci": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json",
+      "sha256": "6c35ea5bbee20eb918d16696a31c5f13cd13218815bd3604fc86d59e57928c34",
+      "runId": 46849235413,
+      "runURL": "https://github.com/Nypro6895/kingpos/actions/runs/46849235413",
+      "tests": 287,
+      "hosts": 16
+    },
+    "package": {
+      "buildId": "0cb45fa4835ba13ae4c053840418a2ca41df2916b0c7d9bd6bec8831164e85b9",
+      "manifestSha256": "5c451b03df432e3cea7bcc0364c0c1104c9dd584f3263db8484440d8e0b73984",
+      "filesExact": 380,
+      "archiveUnsigned": true
+    },
+    "relevantFeatureEvidence": [
+      "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json",
+      "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+    ]
+  },
+  "predecessorWebReadyId": "9051bb7c-776a-4910-99df-585b3680c6b1",
+  "replacesNeedsIntegrationEventId": "2d4c8038-3fcd-4903-a87c-9f6d19b3ff91",
+  "planUpdate": {
+    "v1Planned": 160,
+    "v1Actual": 97,
+    "v1Complete": false,
+    "retainedV1WebIds": true,
+    "rootAuthorizedAfterNativeGreen": true,
+    "cacheAdopted": false,
+    "mode": "prefix-ios-ready",
+    "priorWebInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\public-image-safety-20261116.web-ready.json",
+      "sha256": "b47e19967dcff43e309176d93f6f4369aa2971e05144c7a12852d1fed9d32e4a"
+    },
+    "priorIOSPreparedInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\ios-source-ready-prepared\\public-image-safety-20261116.ios-source-ready.json",
+      "sha256": "eb0a73377aaa46e3cf36af89a396812c17cea51b9fcc7f2b6f56cc99d7a7b1e5"
+    }
+  },
+  "normalizationInputSha256": "25ae45bce0f92fde00c4030bb3b7b720d0cf673d7a01a35c0492397f151cb553",
+  "id": "91d72e03-8cc7-40f4-ac55-72335057ba92",
+  "recordedAt": "2026-12-02T19:00:26.019Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/api/account/erase-due/route.ts": "05d8cfd76426ccd808945d1537c70cf825af408c93c8ce0ce2ac8252fc4e033a",
+    "app/beauty/actions.ts": "1bf7f650829095aaabe3957598de7c0498d4c00609c541cf520babc6d50ef3fd",
+    "app/beauty/beauty-profile-client.tsx": "6df6d6d9f0e1d9c305f37dae7bb616024698d92c353947f94d9b6b867793f836",
+    "app/salon-profile/actions.ts": "e840bb8ba5c2c0d09a8e4d0d27c640ecf4d81e0b3828901dfe288fe6c53f346c",
+    "app/salon-profile/salon-profile-view.tsx": "d2d118e7f84899014bd4f829457cc4f87848bffe7ff5296f22d36507bb1d51df",
+    "lib/beauty.ts": "dcff2f6e983f158ffec1bd1ccee30581e2c846e4973b4e27ecff01566212b198",
+    "lib/public-image-safety.ts": "3ca72316b68b8bdaa4ec9e8a74cd8907374b3ee0bb0054cfb8f46a30162af72b",
+    "lib/public-image-staging-expiry.ts": "e5ee51ded26caabd3b50ef01f14ec16b6acb4b4fdd26867243f1a8f136229d59",
+    "lib/public-image-staging.ts": "1c35d2192f65d49d3ab281ef7a0ac0714333c0d5613b6ba12df89f0fbeb04e10",
+    "lib/public-image-upload-client.ts": "a07cb27868bb4c0ce96517bc3f8bfdfd994cf28704347f37737957a7dc93b670",
+    "lib/public-post-receipt.ts": "cebcfc66c61385e82e10d6e45c5ce2709043b3dee774e850e353256ce638c213",
+    "lib/public-post-submission.ts": "333addd7c87593eab782e7ee86a713002c8a246a833d471e23d4b017c2e0b2e9",
+    "lib/salon-profile.ts": "eeb6b8aede73638fe384aefd7ef5e227f415e7d51760e4bdfcd4fd9d30d0252f",
+    "supabase/migrations/20261116220000_public_image_safety.sql": "05d16dd4243f83fd0bb8148d1291c3cb3c7ee27bb90a3076d3424b34b45870d2",
+    "supabase/migrations/20261116221000_salon_post_submission.sql": "e4f2e0c3ee9fb355ed8fa72cf0565bb09cee32c6e71b00c557209a5bdd0df2fa",
+    "tests/beauty-pending-publication.test.mjs": "ee11633edb48b038a5c1a277b35cf57f230e1e0347fe3c782453526bf4412da4",
+    "tests/public-image-safety.full-schema.test.mjs": "1a7cd73928431d449c16b833ddea278146a290a9f752a836fca0e0d0766b4aea",
+    "tests/public-image-safety.integration.test.mjs": "2ca52ad673b8c3008cae601a934e2ec2becdc32e76540e1c528670214b1afe59",
+    "tests/public-image-safety.test.mjs": "2c150a0bf6eaf8cecc350373eedecdb7c4bc849c7da5a8185c6eda1e62e6bbfc",
+    "tests/public-image-staging-expiry.test.mjs": "46302ab93e28cff72c49429d6fa3302fa38e6ad21feba9778bfc8c5100528af5",
+    "tests/public-image-upload-client.test.mjs": "f41271b4157a84cc39e073364f3e001b3eea79a4410a4e8f7e072bf0074cbf24",
+    "tests/public-post-receipt.test.mjs": "107308302b43975aecdb59c1e9d48bd4170283e0e73b35e3727dc000b0d6291c",
+    "tests/salon-public-image-submission.test.mjs": "36a1fa767852fd4dd28f20e2b87e598b2218a2ca476fc70ee8ecc69c8c66b7d8",
+    "types/beauty.ts": "52bdfc55ff958f6a34b829aad01257debe3ed480258fbf1960781944645b33ae"
+  }
+}

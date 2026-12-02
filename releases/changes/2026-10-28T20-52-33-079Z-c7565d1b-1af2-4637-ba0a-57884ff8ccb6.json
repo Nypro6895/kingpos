@@ -1,0 +1,91 @@
+{
+  "kind": "change",
+  "changeId": "market-published-data-qr-20261028",
+  "status": "needs-integration",
+  "summary": "Four Owner-published read scopes, tenant/version-bound APIs, opt-in publication UI, sanitized selected media and self-hosted QR menu reference; local verification passed, current authenticated E2E pending",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/market/data/page.tsx",
+    "app/(market-platform)/developer-platform/guide/page.tsx",
+    "app/(market-platform)/developer-platform/journey.tsx",
+    "app/(market-platform)/developer-platform/page.tsx",
+    "app/api/market-platform/v1/published/[group]/route.ts",
+    "app/api/market-platform/v1/published/media/[asset]/route.ts",
+    "app/market/data/actions.ts",
+    "app/market/data/data.module.css",
+    "app/market/data/editor.tsx",
+    "app/market/developer-apps.tsx",
+    "docs/market-acceptance-checklist-20261028.md",
+    "docs/market-developer-platform-readiness.md",
+    "docs/market-developer-platform.md",
+    "docs/market-published-data-contract.md",
+    "docs/market-self-hosted-controls-and-first-data-groups.md",
+    "examples/qr-menu/README.md",
+    "examples/qr-menu/manifest.json",
+    "examples/qr-menu/package-lock.json",
+    "examples/qr-menu/package.json",
+    "examples/qr-menu/server.mjs",
+    "lib/market-platform/journey.ts",
+    "lib/market-platform/published-contract.ts",
+    "lib/market-platform/published-image.ts",
+    "lib/market-platform/published-server.ts",
+    "lib/vietnamese-developer-market.json",
+    "package-lock.json",
+    "package.json",
+    "public/developer/qr-menu-example.zip",
+    "supabase/migrations/20261028210000_market_published_data.sql",
+    "tests/market-developer-journey.test.mjs",
+    "tests/market-platform-actions.test.mjs",
+    "tests/market-public-price.test.mjs",
+    "tests/market-published-boundary.test.mjs",
+    "tests/market-published-data.integration.test.mjs",
+    "tests/market-published-image.test.mjs",
+    "tests/qr-menu-example.test.mjs",
+    "tests/qr-menu-sandbox.test.mjs"
+  ],
+  "source": {
+    "snapshot": "artifacts/market-published-data/frozen-source",
+    "manifest": "artifacts/market-published-data/frozen-source-manifest.json"
+  },
+  "dependencies": [
+    "market-self-hosted-design-20261028"
+  ],
+  "validation": [
+    {
+      "name": "145 tests: 141 passed, 0 failed, 4 opt-in skipped",
+      "result": "passed",
+      "evidence": "artifacts/market-published-data/aggregate-tests-final.log"
+    },
+    {
+      "name": "TypeScript and scoped ESLint",
+      "result": "passed"
+    },
+    {
+      "name": "Production build and offline asset build",
+      "result": "passed",
+      "evidence": "artifacts/market-published-data/build-final.log"
+    },
+    {
+      "name": "Desktop/mobile QR sample UI with synthetic network fixture",
+      "result": "passed",
+      "evidence": "artifacts/market-published-data/visuals/delivery-manifest.json"
+    },
+    {
+      "name": "Current authenticated Owner publication / GoTrue / PostgREST / Storage E2E",
+      "result": "pending",
+      "evidence": "artifacts/market-published-data/qa-proposal.md"
+    },
+    {
+      "name": "Commercial/provider/account recovery/team/drift operational acceptance",
+      "result": "pending",
+      "evidence": "docs/market-acceptance-checklist-20261028.md"
+    }
+  ],
+  "id": "c7565d1b-1af2-4637-ba0a-57884ff8ccb6",
+  "recordedAt": "2026-10-28T20:52:33.079Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

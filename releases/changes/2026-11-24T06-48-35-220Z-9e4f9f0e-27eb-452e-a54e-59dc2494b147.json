@@ -1,0 +1,31 @@
+{
+  "kind": "change",
+  "changeId": "store-payroll-ledger-tax-render-regression-20261124",
+  "status": "working",
+  "summary": "Add meaningful actual Ledger/Tax SSR regressions on unchanged combined product source; shared closing-hook client race remains a separate renderer/acceptance gap.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "tests/payroll-ledger-tax-render-regression.test.mjs"
+  ],
+  "dependencies": [
+    "store-combined-booking-qa-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Actual renderer output, permission gates, audit preservation and bounded observable mutation control",
+      "result": "pending"
+    }
+  ],
+  "notes": [
+    "Test-only patch; no product/financial/Auth changes and no new native binary required by this patch.",
+    "No installed react-test-renderer/jsdom/happy-dom/linkedom. SSR cannot exercise actual hook effects/races; no fake dispatcher, package install, test server or browser added.",
+    "No provider/full26/Windows/Android/Privacy retry, network/DB acceptance, deployment or upload."
+  ],
+  "id": "9e4f9f0e-27eb-452e-a54e-59dc2494b147",
+  "recordedAt": "2026-11-24T06:48:35.220Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-payroll-daily-regression-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

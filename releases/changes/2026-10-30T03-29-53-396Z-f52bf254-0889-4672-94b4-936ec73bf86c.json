@@ -1,0 +1,127 @@
+{
+  "kind": "change",
+  "changeId": "market-mutation-contracts-20261029",
+  "status": "needs-integration",
+  "summary": "EXCLUDED SHARED RELEASE: bind developer/Owner acknowledgements and observations, distinguish uncertain outcomes, block blind retry, reset controlled consent, require true provider persistence; team/domain proposals only; no grants/credentials/REST/provider execution or push/merge/deploy",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(market-platform)/developer-platform/actions.ts",
+    "app/(market-platform)/developer-platform/form.tsx",
+    "app/market/developer-app-actions.ts",
+    "app/market/developer-apps.tsx",
+    "app/market/developer-apps.module.css",
+    "lib/market-platform/server.ts",
+    "lib/market-platform/manifest-preflight.ts",
+    "lib/market-platform/mutation-confirmation.ts",
+    "lib/market-platform/commerce.ts",
+    "lib/vietnamese-developer-market.json",
+    "tests/market-platform-actions.test.mjs",
+    "tests/market-owner-actions.test.mjs",
+    "tests/market-mutation-confirmation.test.mjs",
+    "tests/market-platform-rpc-outcome.test.mjs",
+    "tests/market-owner-form-recovery.test.mjs",
+    "tests/market-developer-form-recovery.test.mjs",
+    "tests/market-single-owner-lifecycle.test.mjs",
+    "tests/market-platform-commerce-boundary.test.mjs",
+    "docs/market-mutation-contracts-matrix-20261029.md",
+    "docs/market-local-checkpoint-20261028.md",
+    "docs/market-acceptance-checklist-20261028.md",
+    "docs/market-developer-platform-readiness.md",
+    "artifacts/market-mutation-contracts-20261029/01-developer-uncertain.jpg",
+    "artifacts/market-mutation-contracts-20261029/02-owner-uncertain.jpg",
+    "artifacts/market-mutation-contracts-20261029/03-before-owner-reconsent.jpg",
+    "artifacts/market-mutation-contracts-20261029/03-owner-reconsent-after-error.jpg",
+    "artifacts/market-mutation-contracts-20261029/aggregate-tests.log",
+    "artifacts/market-mutation-contracts-20261029/baseline-commerce.ts",
+    "artifacts/market-mutation-contracts-20261029/baseline-developer-actions.ts",
+    "artifacts/market-mutation-contracts-20261029/baseline-developer-probe.test.mjs",
+    "artifacts/market-mutation-contracts-20261029/baseline-developer.log",
+    "artifacts/market-mutation-contracts-20261029/baseline-owner-actions.ts",
+    "artifacts/market-mutation-contracts-20261029/baseline-owner-probe.test.mjs",
+    "artifacts/market-mutation-contracts-20261029/baseline-owner.log",
+    "artifacts/market-mutation-contracts-20261029/before.log",
+    "artifacts/market-mutation-contracts-20261029/build-before-controlled-consent.log",
+    "artifacts/market-mutation-contracts-20261029/build-before-recovery-polish.log",
+    "artifacts/market-mutation-contracts-20261029/build-intermediate.log",
+    "artifacts/market-mutation-contracts-20261029/build.log",
+    "artifacts/market-mutation-contracts-20261029/build.mjs",
+    "artifacts/market-mutation-contracts-20261029/consent-reset.log",
+    "artifacts/market-mutation-contracts-20261029/copy-update.mjs",
+    "artifacts/market-mutation-contracts-20261029/entry.tsx",
+    "artifacts/market-mutation-contracts-20261029/evidence.json",
+    "artifacts/market-mutation-contracts-20261029/fixture.js",
+    "artifacts/market-mutation-contracts-20261029/focused-initial.log",
+    "artifacts/market-mutation-contracts-20261029/focused.log",
+    "artifacts/market-mutation-contracts-20261029/freeze.mjs",
+    "artifacts/market-mutation-contracts-20261029/launch.json",
+    "artifacts/market-mutation-contracts-20261029/lint.log",
+    "artifacts/market-mutation-contracts-20261029/owner-decisions-vi.md",
+    "artifacts/market-mutation-contracts-20261029/package-preview.mjs",
+    "artifacts/market-mutation-contracts-20261029/prepare-baseline.mjs",
+    "artifacts/market-mutation-contracts-20261029/preview-prepare.mjs",
+    "artifacts/market-mutation-contracts-20261029/preview.html",
+    "artifacts/market-mutation-contracts-20261029/provider-after.log",
+    "artifacts/market-mutation-contracts-20261029/provider-before.log",
+    "artifacts/market-mutation-contracts-20261029/report-vi.md",
+    "artifacts/market-mutation-contracts-20261029/run-local-checks.mjs",
+    "artifacts/market-mutation-contracts-20261029/serve.mjs",
+    "artifacts/market-mutation-contracts-20261029/sql-rpc-contracts.log",
+    "artifacts/market-mutation-contracts-20261029/start.json",
+    "artifacts/market-mutation-contracts-20261029/state.json",
+    "artifacts/market-mutation-contracts-20261029/test-run.json",
+    "artifacts/market-mutation-contracts-20261029/update-docs.mjs",
+    "artifacts/market-mutation-contracts-20261029/update-fixtures.mjs",
+    "artifacts/market-mutation-contracts-20261029/validate-evidence.mjs",
+    "artifacts/market-mutation-contracts-20261029/validation.json",
+    "artifacts/market-mutation-contracts-20261029/vercel-projects.log",
+    "artifacts/market-mutation-contracts-20261029/vercel-teams.log",
+    "artifacts/market-mutation-contracts-20261029/manifest.json",
+    "artifacts/market-mutation-contracts-20261029/source-evidence.zip"
+  ],
+  "source": {
+    "snapshot": "artifacts/market-mutation-contracts-20261029/frozen",
+    "commit": "f34fe4c78273186451940f0a5d5d9d62241a5a20"
+  },
+  "dependencies": [
+    "market-lifecycle-confirmation-20261029"
+  ],
+  "validation": [
+    {
+      "name": "Baseline action and provider negative controls fail for the reproduced confirmation faults",
+      "result": "passed",
+      "evidence": "artifacts/market-mutation-contracts-20261029/before.log"
+    },
+    {
+      "name": "Actual SQL return contracts, RPC fault classification, no auto retry/reveal and Owner target observations",
+      "result": "passed",
+      "evidence": "artifacts/market-mutation-contracts-20261029/aggregate-tests.log"
+    },
+    {
+      "name": "287 local tests:283pass/0fail/4 named opt-in skips",
+      "result": "passed",
+      "evidence": "artifacts/market-mutation-contracts-20261029/aggregate-tests.log"
+    },
+    {
+      "name": "Final scoped lint and sanitized production build/TypeScript",
+      "result": "passed",
+      "evidence": "artifacts/market-mutation-contracts-20261029/build.log"
+    },
+    {
+      "name": "CUA actual-component fault recovery and before/after Owner consent reset",
+      "result": "passed",
+      "evidence": "artifacts/market-mutation-contracts-20261029/evidence.json"
+    },
+    {
+      "name": "Current authenticated hosted lifecycle/HTTPS and real provider acceptance",
+      "result": "pending",
+      "evidence": "artifacts/market-mutation-contracts-20261029/report-vi.md"
+    }
+  ],
+  "id": "f52bf254-0889-4672-94b4-936ec73bf86c",
+  "recordedAt": "2026-10-30T03:29:53.396Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

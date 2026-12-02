@@ -1,0 +1,52 @@
+{
+  "kind": "change",
+  "changeId": "booking-design-polish-20261128",
+  "status": "needs-integration",
+  "summary": "Polished responsive online booking flow and normal-service add-on selection with atomic cycle/self-link validation",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/book/[salonId]/public-booking-client.tsx",
+    "app/book/[salonId]/booking-wizard.module.css",
+    "app/services/service-addon-picker.tsx",
+    "app/services/services-manager.tsx",
+    "supabase/migrations/20261129002000_shared_service_addon_cycles.sql",
+    "tests/service-owned-addons-ui.test.mjs",
+    "tests/service-addon-scheduling.test.mjs",
+    "tests/service-addons-normal-services.integration.test.mjs",
+    "tests/booking-design-flow-ui.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\services-addons-settings-20261128\\artifacts\\booking-design-polish-20261128\\frozen"
+  },
+  "validation": [
+    {
+      "name": "15 focused flow/UI/SQL/scheduling tests",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\services-addons-settings-20261128\\artifacts\\booking-design-polish-20261128\\tests.log"
+    },
+    {
+      "name": "Final Chromium/WebKit complete-flow test",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\services-addons-settings-20261128\\artifacts\\booking-design-polish-20261128\\final-flow.log"
+    },
+    {
+      "name": "Final TypeScript noEmit",
+      "result": "passed"
+    },
+    {
+      "name": "Production build / physical acceptance",
+      "result": "pending",
+      "evidence": "Inherited Today build blocker; no production/native/device changes"
+    }
+  ],
+  "dependencies": [
+    "booking-menu-images-20261128"
+  ],
+  "id": "4214961a-d200-48d9-b8c3-2bfe6a3eb068",
+  "recordedAt": "2026-11-29T05:06:44.112Z",
+  "worktree": "C:\\Reylumi-worktrees\\services-addons-settings-20261128",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

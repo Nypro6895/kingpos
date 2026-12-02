@@ -1,0 +1,94 @@
+{
+  "kind": "change",
+  "changeId": "ios-pos-reward-qa-20261128-r32",
+  "files": [
+    "app/pos/customer-display/check-in-panels.tsx",
+    "app/pos/customer-display/customer-checkout.css",
+    "app/pos/customer-display/customer-checkout.tsx",
+    "app/pos/customer-display/customer-display-client.tsx",
+    "app/pos/customer-display/customer-idle-screen.css",
+    "app/pos/customer-display/customer-idle-screen.tsx",
+    "app/pos/customer-display/paired-customer-actions-context.tsx",
+    "app/pos/customer-display/paired-customer-display.tsx",
+    "components/gift-card/pos-gift-card.tsx",
+    "components/rewardlumi/visit-rewards.tsx",
+    "lib/portable-benefits-events.ts",
+    "lib/portable-workstation-client.ts",
+    "lib/portable-workstation-protocol.ts",
+    "lib/portable-workstation-server.ts",
+    "tests/helpers/portable-benefits-fixture.mjs",
+    "tests/helpers/portable-workstation-browser.mjs",
+    "tests/portable-benefits-events.browser.test.mjs",
+    "tests/portable-paired-rewards.ui.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [],
+  "originalEvents": [
+    "362e0d89-1fcd-4af0-add7-b46403b36cce"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/selected-recent-scopes.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "362e0d89-1fcd-4af0-add7-b46403b36cce",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": null
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "needs-integration",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Await actual final95 native QA/CI acceptance: ios-pos-reward-qa-20261128-r32",
+  "supersedesEvents": [],
+  "proposedReadySupersedesEvents": [],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/selected-recent-scopes.json"
+    },
+    {
+      "name": "Actual final95 authenticated role/lifecycle QA and CI acceptance",
+      "result": "pending"
+    }
+  ],
+  "normalizationKey": "ios-pos-reward-qa-20261128-r32:ios-pending",
+  "normalizationInputSha256": "16880635e224f0bd3bc27f1bc28e9009a0f47cf5f674716f1ba59d08fab632af",
+  "id": "0f5452bd-ddda-4879-a8ce-259b8a4fcbea",
+  "recordedAt": "2026-12-02T09:15:09.862Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201"
+}

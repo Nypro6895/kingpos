@@ -1,0 +1,44 @@
+{
+  "kind": "change",
+  "changeId": "pc-ios-causal-contracts-20261021",
+  "status": "working",
+  "summary": "PC causal fixtures for Today503, credential restart, cold critical path and role-return cache; preserve frozen4ee patch and all release/access holds",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "tests/owner-today-failure-causality.test.mjs",
+    "tests/session-restart-credential-contract.test.mjs",
+    "tests/app-local-critical-path.test.mjs",
+    "tests/app-local-role-return-cache.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\kingpos\\artifacts\\pc-ios-reliability-20261021\\continuation-2026-10-21T14-29-35-278Z\\source",
+    "commit": "d75cf764215adbd97b34a473929b480e9edf6528"
+  },
+  "validation": [
+    {
+      "name": "source-backup-before-edits",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\kingpos\\artifacts\\pc-ios-reliability-20261021\\continuation-2026-10-21T14-29-35-278Z\\manifest.json"
+    },
+    {
+      "name": "new-causal-fixtures",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [
+    "pc-ios-today-session-reliability-20261021"
+  ],
+  "constraints": {
+    "noMacSshSimulator": true,
+    "releaseHold": true,
+    "noSharedBundleTransportCampaignWrites": true
+  },
+  "id": "8aed4fed-bd6e-42ee-b73d-3110101fcbf1",
+  "recordedAt": "2026-10-21T14:31:09.038Z",
+  "worktree": "C:\\Users\\giuse\\kingpos-pc-reliability-20261021",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

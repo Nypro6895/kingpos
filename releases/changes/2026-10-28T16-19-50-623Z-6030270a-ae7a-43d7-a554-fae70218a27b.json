@@ -1,0 +1,48 @@
+{
+  "kind": "change",
+  "changeId": "market-developer-journey-qa-20261028",
+  "status": "needs-integration",
+  "summary": "Owner checklist updated with passing current authenticated Overview/profile, sandbox, local confidential autoconnect, tenant/replay/revoke, exact cleanup and128MiB rollback; commercial acceptance remains partial",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "docs/market-acceptance-checklist-20261028.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi\\market-real-20261028\\artifacts\\market-developer-journey-qa\\frozen-source"
+  },
+  "fileHashes": {
+    "docs/market-acceptance-checklist-20261028.md": "7bbe004b664e1375d0ff9926adb4fb72e82f01abee8a48f7aa6c38efa410edf1"
+  },
+  "dependencies": [
+    "market-developer-journey-20261028"
+  ],
+  "validation": [
+    {
+      "name": "Current authenticated local bounded QA",
+      "result": "passed",
+      "evidence": "artifacts/market-screenshots-20261028/bounded256-qa-results.json"
+    },
+    {
+      "name": "Exact credential/sandbox removal and HTTP403 rejection",
+      "result": "passed",
+      "evidence": "artifacts/market-screenshots-20261028/bounded256-qa-results.json"
+    },
+    {
+      "name": "Owned REST128MiB rollback, CPU/network unchanged",
+      "result": "passed",
+      "evidence": "artifacts/market-screenshots-20261028/bounded256-resources.json"
+    },
+    {
+      "name": "Provider/live/production and commercial gates",
+      "result": "pending",
+      "evidence": "docs/market-acceptance-checklist-20261028.md"
+    }
+  ],
+  "id": "6030270a-ae7a-43d7-a554-fae70218a27b",
+  "recordedAt": "2026-10-28T16:19:50.623Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

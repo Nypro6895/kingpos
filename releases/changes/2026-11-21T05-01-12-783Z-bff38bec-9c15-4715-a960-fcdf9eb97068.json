@@ -1,0 +1,34 @@
+{
+  "kind": "change",
+  "changeId": "mfa-refresh-inflight-followup-20261120",
+  "status": "working",
+  "summary": "Audit and repair same-worker refresh coalescing expiry and include the existing pure MFA continuation regressions in security CI; provider/backend release acceptance remains separate",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/supabase/refresh-session.ts",
+    "scripts/security-checks.mjs",
+    "tests/session-policy-runtime.test.mjs",
+    "docs/mfa-access-enforcement-20261119.md"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/mfa-store-followup-20261120-r1",
+    "commit": "141918aa5b3451fbff121de52986f7f027c6565a"
+  },
+  "dependencies": [
+    "mfa-access-enforcement-20261119"
+  ],
+  "validation": [
+    {
+      "name": "Controlled local SDK/timer unit reproduction and scoped lint",
+      "result": "pending"
+    }
+  ],
+  "notes": "No provider/Auth/Storage/PostgREST/RPC/private-access bridge, SQL execution, credentials, production or publication action. Existing full-schema opt-in remains disabled. This patch does not resolve the original MFA/backend release gates.",
+  "id": "bff38bec-9c15-4715-a960-fcdf9eb97068",
+  "recordedAt": "2026-11-21T05:01:12.783Z",
+  "worktree": "C:\\Reylumi-worktrees\\mfa-store-followup-20261120-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,91 @@
+{
+  "kind": "change",
+  "changeId": "ios-pos-reward-qa-20261128-r32",
+  "status": "needs-integration",
+  "summary": "Frozen owner-approved Reward/Gift customer display continuation passes32 scoped real-component/API/SQL tests, full TypeScript and ESLint; customer key collision fixed, original Ny WIP preserved",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/pos/customer-display/check-in-panels.tsx",
+    "app/pos/customer-display/customer-checkout.css",
+    "app/pos/customer-display/customer-checkout.tsx",
+    "app/pos/customer-display/customer-display-client.tsx",
+    "app/pos/customer-display/customer-idle-screen.css",
+    "app/pos/customer-display/customer-idle-screen.tsx",
+    "app/pos/customer-display/paired-customer-actions-context.tsx",
+    "app/pos/customer-display/paired-customer-display.tsx",
+    "components/gift-card/pos-gift-card.tsx",
+    "components/rewardlumi/visit-rewards.tsx",
+    "lib/portable-workstation-client.ts",
+    "lib/portable-workstation-protocol.ts",
+    "lib/portable-workstation-server.ts",
+    "tests/helpers/portable-workstation-browser.mjs",
+    "lib/portable-benefits-events.ts",
+    "tests/helpers/portable-benefits-fixture.mjs",
+    "tests/portable-benefits-events.browser.test.mjs",
+    "tests/portable-paired-rewards.ui.test.mjs"
+  ],
+  "source": {
+    "commit": "a29b4b95546f77b6b809edf2558294cd27950516",
+    "snapshot": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/ios-owner-review-20261128-r32/POS/frozen-source",
+    "overlaySha256": "386319b26204a59cad8b390b32ca4cb66f53d49f8f81f2942a0daa534ec14fa4",
+    "sourceReceipt": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/ios-owner-review-20261128-r32/POS/SOURCE-RECEIPT.json",
+    "patch": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/ios-owner-review-20261128-r32/POS/BASE-TO-VERIFIED-POS.patch",
+    "patchSha256": "cdc725fec3f686289d5d02445caa80e1f1aa4aa855c032477e6c745b76ee0126",
+    "baseCommit": "b6e60279eb510ea0ccf9f8f3f1a52ce64f494fd1"
+  },
+  "occurredAt": "2026-11-28T20:28:39.824Z",
+  "derivedFromWorkingEvent": "f97dc5d1-fdb3-42e7-b963-5c01c313525b",
+  "preparationOnly": true,
+  "publicationAuthorized": false,
+  "validation": [
+    {
+      "name": "32 scoped Reward/Gift/workstation/check-in browser/API/SQL regressions",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/ios-owner-review-20261128-r32/POS/FINAL-SCOPED-POS-QA.log"
+    },
+    {
+      "name": "ESLint16changedscriptfiles",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/ios-owner-review-20261128-r32/POS/POS-LINT-FINAL.log"
+    },
+    {
+      "name": "Full static TypeScript project",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/ios-owner-review-20261128-r32/POS/TYPECHECK-RESULT.json"
+    },
+    {
+      "name": "All19owneroriginalWIPpathbytespreserved",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/ios-owner-review-20261128-r32/POS/SOURCE-RECEIPT.json"
+    }
+  ],
+  "integrationRequirements": [
+    "Reconcile exact current production and most recently uploaded native source; this QA branch is not a release baseline selection",
+    "Assembled production/native bundle build and native archive/signature/privacy/Print Check audit remain coordinator work",
+    "Provider realtime, reward/gift actual ledger behavior and two physical-device acceptance not certified by fixture QA"
+  ],
+  "evidenceBoundary": {
+    "actualWorkstationAPIAndSQL": true,
+    "actualCustomerAndStaffComponents": true,
+    "realRewardHTTPRoute": true,
+    "syntheticAuth": true,
+    "rewardGiftDomainRPCFixture": true,
+    "loopbackRealtime": true,
+    "webBrowserContexts": true,
+    "iPadViewportEmulation": true,
+    "iosSimulator": false,
+    "physicalIPhone": false,
+    "physicalIPad": false,
+    "providerAcceptance": false,
+    "publication": false,
+    "appStoreReady": false
+  },
+  "id": "362e0d89-1fcd-4af0-add7-b46403b36cce",
+  "recordedAt": "2026-11-28T20:38:00.751Z",
+  "worktree": "C:\\Reylumi-worktrees\\ios-pos-reward-qa-20261128-r32",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

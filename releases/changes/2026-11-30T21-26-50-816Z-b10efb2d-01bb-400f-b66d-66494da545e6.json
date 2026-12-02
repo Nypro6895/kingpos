@@ -1,0 +1,34 @@
+{
+  "kind": "change",
+  "changeId": "settings-services-booking-order-20261130",
+  "status": "working",
+  "summary": "Approved Booking media/details revision: independent service disclosure, linked service photos, desktop summary and iPhone layout; preserve Settings order; no deployment",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/book/[salonId]/public-booking-client.tsx",
+    "app/book/[salonId]/booking-service-row.tsx",
+    "app/book/[salonId]/booking-wizard.module.css",
+    "lib/public-booking.ts",
+    "tests/booking-service-details-ui.test.mjs",
+    "tests/booking-service-media.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/settings-services-order-20261130",
+    "commit": "dbd5263"
+  },
+  "validation": [
+    {
+      "name": "Approved details/media implementation and regression QA",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "b10efb2d-01bb-400f-b66d-66494da545e6",
+  "recordedAt": "2026-11-30T21:26:50.816Z",
+  "worktree": "C:\\Reylumi-worktrees\\settings-services-order-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

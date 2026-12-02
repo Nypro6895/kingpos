@@ -1,0 +1,76 @@
+{
+  "kind": "change",
+  "changeId": "booking-menu-images-20261128",
+  "status": "needs-integration",
+  "summary": "Aligned booking address, single-open menu descriptions, default-off compressed service photos and starting-price plus marker",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/pos-desk.ts",
+    "lib/pos-tickets.ts",
+    "lib/public-booking.ts",
+    "lib/services.ts",
+    "types/pos-desk.ts",
+    "types/service.ts",
+    "app/pos/adaptive-pos-workspace.css",
+    "app/pos/pos-rapid-mobile-bridge.tsx",
+    "app/pos/service-catalog.tsx",
+    "app/services/actions.ts",
+    "app/services/services-manager.tsx",
+    "app/services/services.css",
+    "app/book/[salonId]/booking-addon-groups.tsx",
+    "app/book/[salonId]/booking-wizard.module.css",
+    "app/book/[salonId]/public-booking-client.tsx",
+    "lib/service-presentation.ts",
+    "components/service-photo.tsx",
+    "lib/normalize-service-image.ts",
+    "app/services/service-photo-editor.tsx",
+    "supabase/migrations/20261129001000_service_photos_starting_price.sql",
+    "tests/booking-menu-images-ui.test.mjs",
+    "tests/service-photo-pos-ui.test.mjs",
+    "tests/service-image-normalization.test.mjs",
+    "tests/service-photos.integration.test.mjs",
+    "tests/service-create-options-ui.test.mjs",
+    "tests/service-owned-addons-ui.test.mjs",
+    "tests/service-create-staff-action.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\services-addons-settings-20261128\\artifacts\\booking-menu-images-20261128\\frozen"
+  },
+  "validation": [
+    {
+      "name": "20 focused tests including Chromium/WebKit and local SQL/RLS/image normalization",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\services-addons-settings-20261128\\artifacts\\booking-menu-images-20261128\\tests.log"
+    },
+    {
+      "name": "WebKit upload and seven responsive layout sizes",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\services-addons-settings-20261128\\artifacts\\booking-menu-images-20261128\\webkit-upload-and-layout.log"
+    },
+    {
+      "name": "Final TypeScript noEmit",
+      "result": "passed"
+    },
+    {
+      "name": "Focused ESLint",
+      "result": "passed",
+      "evidence": "0 errors; 4 pre-existing warnings"
+    },
+    {
+      "name": "Production build and provider/physical acceptance",
+      "result": "pending",
+      "evidence": "Inherited Today Quick Access build blocker; no deployment, production migration or native/installed-device test"
+    }
+  ],
+  "dependencies": [
+    "service-create-options-20261128",
+    "services-addons-settings-20261128"
+  ],
+  "id": "ac72927d-4a2c-4ad4-83ce-5597189ef1ee",
+  "recordedAt": "2026-11-29T04:57:27.617Z",
+  "worktree": "C:\\Reylumi-worktrees\\services-addons-settings-20261128",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

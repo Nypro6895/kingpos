@@ -1,0 +1,25 @@
+{
+  "kind": "change",
+  "changeId": "portable-pair-ids-simple-20261201",
+  "status": "working",
+  "summary": "Replace fragmented Portable controls with pair IDs and exactly4digitPIN; onePOS+oneCustomer, changePIN/delete revokespair; preservePOS business/offline data. Implementation only.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [],
+  "source": {
+    "commit": "44d1826"
+  },
+  "validation": [
+    {
+      "name": "Pair enrollment/revocation and unified native/web Settings",
+      "result": "pending"
+    }
+  ],
+  "id": "4c386103-42e4-41b8-b65f-5d4102b3156c",
+  "recordedAt": "2026-12-01T17:18:51.242Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-pair-flow-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,25 @@
+{
+  "kind": "change",
+  "changeId": "portable-browser-bulk-revoke-20261201",
+  "status": "working",
+  "summary": "Implement Owner browser-only bulk signout/delete and explicit platform separation preserving Windows; verify stale iPad reconnect and scope boundaries. No deployment.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [],
+  "dependencies": [
+    "portable-pair-transition-recovery-20261201"
+  ],
+  "validation": [
+    {
+      "name": "Bulk lifecycle and platform isolation",
+      "result": "pending"
+    }
+  ],
+  "id": "2669df4e-c08d-4685-9487-37534970539d",
+  "recordedAt": "2026-12-01T20:32:04.682Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-pair-flow-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

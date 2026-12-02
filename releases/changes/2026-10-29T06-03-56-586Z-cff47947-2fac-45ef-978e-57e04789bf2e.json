@@ -1,0 +1,75 @@
+{
+  "kind": "change",
+  "changeId": "market-publishers-20261029",
+  "status": "needs-integration",
+  "summary": "Reylumi official publisher identity and unified Market publisher profiles; reserved names; approved external listings; local tests/lint/build/visual checks passed; no deployment",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/market/publishers/[publisherId]/page.tsx",
+    "app/market/market-client.tsx",
+    "app/market/developer-apps.tsx",
+    "app/market/publisher-link.tsx",
+    "app/market/publisher-profile.tsx",
+    "app/market/publisher-profile.module.css",
+    "lib/market-publishers.ts",
+    "lib/market-publisher-server.ts",
+    "lib/market-platform/server.ts",
+    "lib/vietnamese-market-publishers.json",
+    "lib/vietnamese-dictionary.ts",
+    "supabase/migrations/20261029060000_market_publisher_profiles.sql",
+    "tests/market-publishers.test.mjs",
+    "artifacts/market-publishers-20261029/build.log",
+    "artifacts/market-publishers-20261029/build.mjs",
+    "artifacts/market-publishers-20261029/external-mobile.png",
+    "artifacts/market-publishers-20261029/finalize.mjs",
+    "artifacts/market-publishers-20261029/HANDOFF.md",
+    "artifacts/market-publishers-20261029/lint.log",
+    "artifacts/market-publishers-20261029/preview.mjs",
+    "artifacts/market-publishers-20261029/reylumi-desktop.png",
+    "artifacts/market-publishers-20261029/reylumi-mobile-vi.png",
+    "artifacts/market-publishers-20261029/source-hashes.json",
+    "artifacts/market-publishers-20261029/start.json",
+    "artifacts/market-publishers-20261029/tests.log",
+    "artifacts/market-publishers-20261029/visual-evidence.json"
+  ],
+  "source": {
+    "snapshot": "artifacts/market-publishers-20261029/source",
+    "baseCommit": "2126963"
+  },
+  "dependencies": [
+    "market-account-owner-polish-20261028"
+  ],
+  "validation": [
+    {
+      "name": "8 focused identity/UI/SQL and existing Owner regression tests",
+      "result": "passed",
+      "evidence": "artifacts/market-publishers-20261029/tests.log"
+    },
+    {
+      "name": "Targeted ESLint",
+      "result": "passed",
+      "evidence": "artifacts/market-publishers-20261029/lint.log"
+    },
+    {
+      "name": "Sanitized production Next build and TypeScript",
+      "result": "passed",
+      "evidence": "artifacts/market-publishers-20261029/build.log"
+    },
+    {
+      "name": "Actual component/CSS synthetic desktop and mobile EN/VI checks",
+      "result": "passed",
+      "evidence": "artifacts/market-publishers-20261029/visual-evidence.json"
+    },
+    {
+      "name": "Authenticated selected test backend migration + full Market navigation acceptance",
+      "result": "pending"
+    }
+  ],
+  "id": "cff47947-2fac-45ef-978e-57e04789bf2e",
+  "recordedAt": "2026-10-29T06:03:56.586Z",
+  "worktree": "C:\\Reylumi-worktrees\\market-publishers-20261029",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

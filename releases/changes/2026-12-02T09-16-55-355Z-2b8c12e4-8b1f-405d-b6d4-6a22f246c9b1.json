@@ -1,0 +1,103 @@
+{
+  "kind": "change",
+  "changeId": "portable-pair-transition-recovery-20261201",
+  "files": [
+    "app/(app)/pos/portable/page.tsx",
+    "app/pos/customer-display/paired-customer-display.tsx",
+    "app/pos/portable/actions.ts",
+    "app/pos/portable/portable-pair-session-guard.tsx",
+    "app/pos/portable/portable-workspace-window.tsx",
+    "app/pos/portable/use-portable-draft.ts",
+    "app/pos/settings/portable-pair-settings.tsx",
+    "app/pos/single-workspace-window.tsx",
+    "components/app-local-portable-workspace.tsx",
+    "docs/portable-pair-flow-20261201.md",
+    "tests/portable-draft-registration-recovery.browser.test.mjs",
+    "tests/portable-pair-client.browser.test.mjs",
+    "tests/portable-pair-signin-transition.test.mjs",
+    "tests/portable-window-handoff.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "portable-pair-lock-escalation-reset-20261201"
+  ],
+  "originalEvents": [
+    "901c6169-6cba-48b4-9e36-1f838d8260e8"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/selected-recent-scopes.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "901c6169-6cba-48b4-9e36-1f838d8260e8",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": null
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Normalize audited intent into exact95eb845 source: Pair/enrollment-scoped Portable window locks across hosted/native renderers; exact-scope revoked-writer retirement after in-flight operations; storage-loss-confirmed sign-in exit; successful different-ID login removes stale staff counter selection only; clearer Customer reconnect and Owner activity status. No deployment.",
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/selected-recent-scopes.json"
+    }
+  ],
+  "normalizationKey": "portable-pair-transition-recovery-20261201:web",
+  "normalizationInputSha256": "9a36de113f785457653550d324c75fe774dc3f6e6f6890cdf4788a8479291931",
+  "id": "2b8c12e4-8b1f-405d-b6d4-6a22f246c9b1",
+  "recordedAt": "2026-12-02T09:16:55.355Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/(app)/pos/portable/page.tsx": "788552298ffa172b387b80a74e8f6955d351281b995c7c2f76b1aa5a288b4704",
+    "app/pos/customer-display/paired-customer-display.tsx": "e25c1da2792c693d6da60da5bd5c29ebe494981c1cad368adff8346789991507",
+    "app/pos/portable/actions.ts": "562b8f5670479d9eba9bf27181d63f0ced00242c9b575ec70484e8ab68853cdf",
+    "app/pos/portable/portable-pair-session-guard.tsx": "48404bd285dd0a7c92c8d968d8efa2a510ec5dc00756df8f09e25d4ced26adae",
+    "app/pos/portable/portable-workspace-window.tsx": "cd9632dd751498e2652888dca9a429cd51adcc55d72be3a8666a240412607570",
+    "app/pos/portable/use-portable-draft.ts": "37a23ecea2a02825f7e886acb1c354d7fd2c17516554c70468143cb7310effc1",
+    "app/pos/settings/portable-pair-settings.tsx": "42d6b3651dfe00065314604b85b8798691a09c97eb4a6b046f97e4a547349c62",
+    "app/pos/single-workspace-window.tsx": "572af94ef0b736fb1c22bfee24be82804cad9b5f20d67d5ec54c8c3e65d5c1b7",
+    "components/app-local-portable-workspace.tsx": "3d5c1a2ecb685c04b845e0e9ca0141c918f6c333dd821b15739379d863cc9d2e",
+    "docs/portable-pair-flow-20261201.md": "a184667d34ad4b2c72aaafcad072d2d34f1e44155424e07cc751d7ba72d03ab7",
+    "tests/portable-draft-registration-recovery.browser.test.mjs": "cbafdf906e156df2fda0fbeb112a5214dbec882606929de9c4a7c4350ffff388",
+    "tests/portable-pair-client.browser.test.mjs": "a0ab1e4f962bada3439c6be25984f22bcc4893678e718d38a0ee7d12710c76f7",
+    "tests/portable-pair-signin-transition.test.mjs": "6bd48ee8c629da0387d4d30b7227121b6b6e3ca0bbbf889b7c5659f877626da4",
+    "tests/portable-window-handoff.test.mjs": "b9644085f3b02bbda39d97cadcd0dcf733228205c075e72152ea7d8ae0114641"
+  }
+}

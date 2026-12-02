@@ -1,0 +1,52 @@
+{
+  "kind": "change",
+  "changeId": "store-additional-software-notices-20261124",
+  "status": "ready",
+  "summary": "Preserve six exact supplied package-license bodies in existing software notices; one static HTML and verified unactivated delivery only.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "public/third-party-software-notices.html"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\store-additional-software-notices-20261124-r1\\artifacts\\additional-software-notices-r1\\frozen-source-c4858950c8c7",
+    "commit": "c4858950c8c79038a03dec33414e9a301e25ea63"
+  },
+  "dependencies": [
+    "store-address-attribution-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Exact R8 appendix, all baseline bytes preserved by inverse, eleven prior raw bodies and supplied jsqr template retained",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-additional-software-notices-20261124-r1\\artifacts\\additional-software-notices-r1\\SOURCE-VALIDATION.json"
+    },
+    {
+      "name": "Fresh existing unactivated offline bundle, authored source and dependencies unchanged",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-additional-software-notices-20261124-r1\\artifacts\\additional-software-notices-r1\\BUILD-RECEIPT.json"
+    },
+    {
+      "name": "All370 physical outputs compared: only notice HTML and derived manifest differ; remaining369 files exact",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-additional-software-notices-20261124-r1\\artifacts\\additional-software-notices-r1\\PACKAGING-VERIFIED.json"
+    }
+  ],
+  "notes": [
+    "One new logical notice input from accepted15; not a Publisher substitution or full-transitive rights clearance.",
+    "No Next compile/tests/harness; static document-only patch. Prior accepted15 compile remains historical, runtime code is unchanged.",
+    "Web/public source and local bundled HTML delivery verified only; final signed native/configured distribution/provider/store acceptance remains separate.",
+    "MICR/BotID/whole-fontkit/transitive/assets/content/privacy/legal/MFA/held-tool gates remain; no source rights certification or final candidate selection.",
+    "No coordinator/canonical/blocked S05/Privacy pins modified; no provider/Auth/SDK/security source, activation, push/deploy/upload or native archive."
+  ],
+  "id": "2de2b5c1-623b-4143-900b-452f7b037a03",
+  "recordedAt": "2026-11-24T21:44:25.349Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-additional-software-notices-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "public/third-party-software-notices.html": "72d26b7f9d6e4770ef8dc76dbf65a900ecdd8596110b2d2da3b59168dec3a6f3"
+  }
+}

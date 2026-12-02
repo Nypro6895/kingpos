@@ -1,0 +1,62 @@
+{
+  "kind": "change",
+  "changeId": "ios-market-return-salon-20261122",
+  "status": "ready",
+  "summary": "Preserve validated salon intent across native Market app returns; local native compile and 19 distinct scoped XCTest cases verified. Final integrated binary/device/distribution acceptance remains pending.",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "ios/Reylumi/NavigationPolicy.swift",
+    "ios/Reylumi/ReylumiApp.swift",
+    "ios/Reylumi/ReylumiLocalAppViewController.swift",
+    "ios/Reylumi/ReylumiViewController.swift",
+    "ios/ReylumiTests/NavigationPolicyTests.swift",
+    "ios/ReylumiTests/LocalHostedReturnTests.swift"
+  ],
+  "source": {
+    "commit": "d675d37831a571285ecfb9cd96135ad045e83507",
+    "snapshot": "C:\\Reylumi-worktrees\\store-native-market-return-20261122\\artifacts\\market-return-native-qa-20261122\\frozen-source-d675d37"
+  },
+  "validation": [
+    {
+      "name": "Frozen native overlay and copied369resource integrity; Simulator build-for-testing SDK27.1",
+      "result": "passed",
+      "evidence": "artifacts/market-return-native-qa-20261122/r2-actual-safe.json"
+    },
+    {
+      "name": "19 distinct scoped XCTest cases reconciled:18 initial passes plus1 corrected fixture; historical crash preserved",
+      "result": "passed",
+      "evidence": "artifacts/market-return-native-qa-20261122/RECONCILIATION.json"
+    },
+    {
+      "name": "Git diff base..d675d37 whitespace validation",
+      "result": "passed"
+    },
+    {
+      "name": "Owned Simulator shutdown and original84source preservation",
+      "result": "passed",
+      "evidence": "artifacts/market-return-native-qa-20261122/r2-actual-safe.json"
+    }
+  ],
+  "dependencies": [],
+  "notes": [
+    "No hosted/provider/full26/physical-device or final-release acceptance claimed.",
+    "Retained source84 JS resources verified for native-only overlay tests; not a new full-source production bundle provenance receipt.",
+    "Optional cancelled=1 parser does not prove current web emitter forwards cancellation; reconcile S04 output.",
+    "No release build number selected, distribution signing/profile/keychain/provisioning changes or upload."
+  ],
+  "id": "17ac9059-4105-4562-b5f5-b857bbf69304",
+  "recordedAt": "2026-11-22T10:29:01.669Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-native-market-return-20261122",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "ios/Reylumi/NavigationPolicy.swift": "1eb3112f8105e5008bc1516ce357044e64240f4a7eea317c9a776c7b2526ab50",
+    "ios/Reylumi/ReylumiApp.swift": "b7db7cf4b657ddabe09d2477f8b1c2748a7be5796999203645a7a9e208341f13",
+    "ios/Reylumi/ReylumiLocalAppViewController.swift": "5785effe63b751b859c73d3458d87ec2758c8a56cdfb7de0ce44fe37c55f5ab3",
+    "ios/Reylumi/ReylumiViewController.swift": "6bcd2e7fa5cdbcc9b783fcc844992286a44f603a74c4b05dbb0ccc6512c304b0",
+    "ios/ReylumiTests/NavigationPolicyTests.swift": "4275a14ad5a6190293beeeb7026043ba5d1b1298dc012dee680562e61b69bcd5",
+    "ios/ReylumiTests/LocalHostedReturnTests.swift": "f4935dd0be56f852c60aebf5009c2a043cd1c1f21a6f4c71a5349d96c5195424"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "kind": "change",
+  "changeId": "tax-recipient-storage-custody-20261119",
+  "files": [
+    "supabase/migrations/20261202120000_tax_delivered_file_guards.sql"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [],
+  "originalEvents": [
+    "ab5a814d-c8a8-487e-8220-75d101894fd5"
+  ],
+  "scopeEvidence": [
+    "artifacts\\all-pending-release-20261201\\residual-runtime-audit\\owned-final-cutoff.json",
+    "artifacts\\all-pending-release-20261201\\residual-runtime-audit\\FINAL-SCOPE-CLOSURE.json",
+    "artifacts\\all-pending-release-20261201\\residual-runtime-audit\\residual112-semantic-closure.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "ab5a814d-c8a8-487e-8220-75d101894fd5",
+      "boundaries": null,
+      "releaseGates": []
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-v2-native-accepted-20261202",
+  "authoredScopeProvenance": "owner19bounded-intent-closures",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "not-in-this-web-only-scope",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence.",
+    "V2 preparation only until root review and explicit launch cue; V1 stopped safely at97, not160complete.",
+    "Prefix WEBready IDs retained. Prefix iOSready replaces pending provenance without illegal needs supersedes; future common source uses a single combined READY record.",
+    "Only source readiness is certified. Hosted DB/provider, signed upload, TestFlight/AppStore availability and physical APNs/sound/vibration/Focus/preview remain separate held acceptance."
+  ],
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Normalize audited intent into exact95eb845 source: Delivered Tax custody and integrity: genuine-omission-integrated-and-tested",
+  "supersedesEvents": [
+    "ab5a814d-c8a8-487e-8220-75d101894fd5"
+  ],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\residual-runtime-audit\\owned-final-cutoff.json"
+    }
+  ],
+  "normalizationKey": "tax-recipient-storage-custody-20261119:web-ready",
+  "planUpdate": {
+    "v1Planned": 160,
+    "v1Actual": 97,
+    "v1Complete": false,
+    "retainedV1WebIds": true,
+    "rootAuthorizedAfterNativeGreen": true,
+    "cacheAdopted": false,
+    "mode": "future-web-ready",
+    "priorWebInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\tax-recipient-storage-custody-20261119.web-ready.json",
+      "sha256": "95b0b07c5e76f1f1f0f6a7f217ee641d5ed7849c51c7643c6ff8f768fd42b767"
+    },
+    "priorIOSPreparedInput": null
+  },
+  "normalizationInputSha256": "12650bfe41ddf46947e31a00106bbca08c83f220973cbff75aceafd0faa69774",
+  "id": "1f8d62de-7205-44e8-9fc3-5c66014ff2f4",
+  "recordedAt": "2026-12-02T19:19:32.492Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "supabase/migrations/20261202120000_tax_delivered_file_guards.sql": "2cb8edb836598f57b35495271029bc346da61e85ca559ee1d5c39789c7e3f56d"
+  }
+}

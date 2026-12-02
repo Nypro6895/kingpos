@@ -1,0 +1,36 @@
+{
+  "kind": "change",
+  "changeId": "ios-hosted-login-actual-trace-20261022",
+  "status": "working",
+  "summary": "Resume original hosted login tracing on the existing R10 QA app; classify the real failure before a small evidence-based repair. Preserve authentication, role isolation and Remember me policy. No publication from this task.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:/Users/giuse/Documents/Codex/2026-10-21/task-6/final-candidate-r10-services",
+    "commit": "7e284b8749d79a990abedf8dade33c6909949903"
+  },
+  "validation": [
+    {
+      "name": "Existing Mac source, executable, PID and private profile preservation",
+      "result": "passed",
+      "evidence": "artifacts/pc-ios-reliability-20261021/r10-runtime/actual-auth-preflight-20261022T063605408235Z/result.json"
+    },
+    {
+      "name": "Actual hosted page correlated login trace and cause",
+      "result": "pending"
+    },
+    {
+      "name": "Evidence-based repair and web/Simulator smoke",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "93859166-e3ea-4656-92df-3b78c7a2a327",
+  "recordedAt": "2026-10-22T06:37:46.266Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "supersedesEvents": []
+}

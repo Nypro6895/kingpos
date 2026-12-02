@@ -1,0 +1,73 @@
+{
+  "kind": "change",
+  "changeId": "check-writer-audit-price-20261028",
+  "status": "needs-integration",
+  "summary": "Check Writer security/output/recovery fixes and Market USD 4.90 monthly activation; local validated only, no deployment",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/market/sample-apps.ts",
+    "lib/market-commerce.ts",
+    "lib/market-catalog-view.ts",
+    "app/market/market-client.tsx",
+    "ios/Reylumi/NativeBridge.js",
+    "ios/Reylumi/ReylumiViewController.swift",
+    "docs/check-writer.md",
+    "app/check-writer/check-writer.tsx",
+    "app/check-writer/check-writer.module.css",
+    "app/api/check-writer/route.ts",
+    "app/api/check-writer/pdf/route.ts",
+    "lib/check-writer-server.ts",
+    "lib/check-writer-rules.ts",
+    "lib/check-writer-crypto.ts",
+    "lib/check-writer-pdf.ts",
+    "lib/check-writer-market.ts",
+    "app/market/check-writer-panel.tsx",
+    "lib/vietnamese-check-writer.json",
+    "tests/check-writer-runtime.test.mjs",
+    "tests/check-writer-api.test.mjs",
+    "tests/check-writer.integration.test.mjs",
+    "tests/check-writer-ui.test.mjs",
+    "tests/check-writer-payroll-read.test.mjs",
+    "app/market/card-payment-actions.ts",
+    "lib/check-writer-subscription.ts",
+    "supabase/migrations/20261028193000_check_writer_output_and_price.sql",
+    "tests/check-writer-market.test.mjs",
+    "docs/check-writer-audit-20261028.md"
+  ],
+  "source": {
+    "snapshot": "C:/Projects/Reylumi Plugins/Check Writer/audit-20261028/source"
+  },
+  "dependencies": [
+    "check-writer-secure-addon-20261027"
+  ],
+  "validation": [
+    {
+      "name": "70 focused SQL/API/crypto/PDF/UI/Market/card/tax/Payroll regression tests",
+      "result": "passed",
+      "evidence": "C:/Projects/Reylumi Plugins/Check Writer/audit-20261028/review/tests.txt"
+    },
+    {
+      "name": "Targeted ESLint, TypeScript and production Next build",
+      "result": "passed",
+      "evidence": "C:/Projects/Reylumi Plugins/Check Writer/audit-20261028/review"
+    },
+    {
+      "name": "Scoped patch reapplied and hashes match; Payroll core unchanged",
+      "result": "passed",
+      "evidence": "C:/Projects/Reylumi Plugins/Check Writer/audit-20261028/manifest.json"
+    },
+    {
+      "name": "Real staging checkout, native archive and physical iOS/Windows printing",
+      "result": "pending",
+      "evidence": "No deployment or real payment; native/device acceptance required"
+    }
+  ],
+  "id": "a487d2ab-008b-41c0-9699-c4107a62c95e",
+  "recordedAt": "2026-10-28T19:25:18.425Z",
+  "worktree": "C:\\Reylumi-worktrees\\kingpos-check-writer-20261027",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

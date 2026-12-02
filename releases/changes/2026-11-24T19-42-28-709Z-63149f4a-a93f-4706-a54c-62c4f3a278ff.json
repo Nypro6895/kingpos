@@ -1,0 +1,88 @@
+{
+  "kind": "change",
+  "changeId": "store-market-publisher-restore-20261124",
+  "status": "needs-integration",
+  "summary": "Prepared24path publisher identity/profile restoration with action-free readonlyMarket/Recovery; frozen localcompile/bundle/source30PASS, SQL/schema/provider/runtime holds.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/(app)/market/publishers/[publisherId]/page.tsx",
+    "app/market/market-client.tsx",
+    "app/market/developer-apps.tsx",
+    "app/market/publisher-link.tsx",
+    "app/market/publisher-profile.tsx",
+    "app/market/publisher-profile.module.css",
+    "lib/market-publishers.ts",
+    "lib/market-publisher-server.ts",
+    "lib/market-platform/server.ts",
+    "lib/vietnamese-market-publishers.json",
+    "lib/vietnamese-dictionary.ts",
+    "supabase/migrations/20261124190000_market_publisher_profiles_compat.sql",
+    "lib/market-publisher-copy.ts",
+    "app/(market-platform)/developer-platform/account-panel.tsx",
+    "app/(market-platform)/developer-platform/actions.ts",
+    "lib/vietnamese-developer-market.json",
+    "supabase/migrations/20261124190100_market_publisher_profile_editor_compat.sql",
+    "lib/market-product-link.ts",
+    "app/market/market-browse.ts",
+    "app/(app)/market/page.tsx",
+    "app/market/market-experience-client.tsx",
+    "app/market/market-developer-recovery.tsx",
+    "lib/market-experience-data.ts",
+    "app/market/developer-app-details.tsx"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\store-market-publisher-restore-20261124-r1\\artifacts\\market-publisher-restore-r2\\frozen-source-425ed16e82d7",
+    "commit": "425ed16e82d77d5f4005d873c7e533378b83fe75"
+  },
+  "dependencies": [
+    "store-address-attribution-20261124",
+    "market-publishers-20261029"
+  ],
+  "validation": [
+    {
+      "name": "Exactfrozen24path source/staticvalidation +independent17checks",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-market-publisher-restore-20261124-r1\\artifacts\\market-publisher-restore-r2\\SOURCE-VALIDATION.json"
+    },
+    {
+      "name": "Actual30helper/source-unit/SSR readonly+legacydefault and13input readonlygraph; no I/O/action calls",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-market-publisher-restore-20261124-r1\\artifacts\\market-publisher-restore-r1\\pure-validation\\FINAL-RESULT.json"
+    },
+    {
+      "name": "Freshunactivatedactualbundle +isolatedNextwebpack/TypeScript/offlineassets; source/depsunchanged",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-market-publisher-restore-20261124-r1\\artifacts\\market-publisher-restore-r2\\BUILD-RECEIPT.json"
+    },
+    {
+      "name": "Independentfrozen source and producerreceipt review",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-market-publisher-restore-20261124-r1\\artifacts\\market-publisher-restore-r2\\INDEPENDENT-REVIEW.json"
+    },
+    {
+      "name": "SQL/current authority uniqueowner precondition/schema/ACL/publicvisibility provideracceptance",
+      "result": "pending",
+      "evidence": "C:\\Reylumi-worktrees\\store-market-publisher-restore-20261124-r1\\artifacts\\market-publisher-restore-r2\\REPORT.md"
+    },
+    {
+      "name": "Live latency/fullerrorrecovery andapp/native/physicaldevice/channelacceptance",
+      "result": "pending",
+      "evidence": "C:\\Reylumi-worktrees\\store-market-publisher-restore-20261124-r1\\artifacts\\market-publisher-restore-r2\\REPORT.md"
+    }
+  ],
+  "notes": [
+    "Source-only prepared package; accepted15candidate is unchanged; no readyinput16 or wholefamily/backend acceptance. Coordinator decides integration/selection.",
+    "Originalapproved8440f0d3 publisherfamily lineage retained; no supersession of its broad29paths or6historicaltests. All3working events and failed23source5545 remainhistory.",
+    "New2forward SQL sources only; no oldappliedmigration/table/profile_save rewrite, SQLexecution/apply or catalogquery. Futureapply failsclosed without exactcurrentauthority +uniqueownerindex.",
+    "Profileeditor currentcaller needsNEWprofile_update RPC; do not release before legitimate schema/runtimeacceptance. Loader15thread/recoveryruntime/performance remainsHOLD.",
+    "No bridges/PIN/compilerallowlist relaxation, privateprovider/full26 substitute, auth/RPC/Storage execution, credential/configread, activation,push,deploy,upload or AppStoreattestation."
+  ],
+  "id": "63149f4a-a93f-4706-a54c-62c4f3a278ff",
+  "recordedAt": "2026-11-24T19:42:28.709Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-market-publisher-restore-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

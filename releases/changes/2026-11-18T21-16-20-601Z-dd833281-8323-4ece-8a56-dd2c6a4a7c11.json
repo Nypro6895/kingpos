@@ -1,0 +1,42 @@
+{
+  "kind": "change",
+  "changeId": "payroll-loading-20261118",
+  "status": "working",
+  "summary": "Optimize native Payroll same-period Shop/Gift/Rewards/Discounts loading by sharing the existing scoped read. Keep original server calculations, auth, freshness and other pages unchanged. Controlled physical108/110 QA, no deploy.",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "lib/payroll-read-args.ts",
+    "lib/app-local-owner-page-registry.tsx",
+    "lib/app-local-resource.ts",
+    "lib/app-local-prefetch.ts",
+    "lib/app-local-payroll-read.ts",
+    "tests/payroll-read-args.test.mjs",
+    "tests/payroll-shared-loading.test.mjs",
+    "ios/Reylumi/LocalAppBundle/app.js",
+    "ios/Reylumi/LocalAppBundle/app.css",
+    "ios/Reylumi/LocalAppBundle/manifest.json"
+  ],
+  "source": {
+    "commit": "14daa99a671ae432a26163764063aec1cb8bed05"
+  },
+  "dependencies": [
+    "iphone-qa-approved-fixes-20261115"
+  ],
+  "validation": [
+    {
+      "name": "Shared read and scope/freshness regression",
+      "result": "pending"
+    },
+    {
+      "name": "Build and physical iPhone loading comparison",
+      "result": "pending"
+    }
+  ],
+  "id": "dd833281-8323-4ece-8a56-dd2c6a4a7c11",
+  "recordedAt": "2026-11-18T21:16:20.601Z",
+  "worktree": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

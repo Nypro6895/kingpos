@@ -1,0 +1,137 @@
+{
+  "kind": "change",
+  "changeId": "explore-unified-salon-search-20261016",
+  "status": "needs-integration",
+  "summary": "Restore continuous Explore discovery after exact/partial name and post matches through the same public salon RPC and cursor; label broader references, prefer genuine media before suggested category references, retain onward browsing. Existing CSS preserved; local preview only; not deployed.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/explore/page.tsx",
+    "app/api/explore/search/route.ts",
+    "app/explore/explore-client.tsx",
+    "app/explore/explore-salon-card.tsx",
+    "app/explore/explore-search-recommendations.tsx",
+    "app/explore/explore-startup-shell.tsx",
+    "app/explore/nail-inspiration.tsx",
+    "lib/explore-query-intent.ts",
+    "lib/explore-query-routing.ts",
+    "lib/explore-search-client.ts",
+    "lib/explore-search-context.ts",
+    "lib/explore-search-media.ts",
+    "lib/explore-search-recommendations.ts",
+    "lib/explore-search-refresh.ts",
+    "lib/explore-search-suggestions.ts",
+    "lib/explore-search.ts",
+    "lib/explore-showcase-content.ts",
+    "lib/nail-inspiration.ts",
+    "lib/use-explore-search-media.ts",
+    "supabase/migrations/20261016010001_explore_unified_salon_search.sql",
+    "tests/explore-auto-load-runtime.test.mjs",
+    "tests/explore-gps-recovery-runtime.test.mjs",
+    "tests/explore-progressive-startup-ui.test.mjs",
+    "tests/explore-progressive-startup.test.mjs",
+    "tests/explore-query-intent.test.mjs",
+    "tests/explore-query-routing-runtime.test.mjs",
+    "tests/explore-query-ssr-runtime.test.mjs",
+    "tests/explore-query-ui-races-runtime.test.mjs",
+    "tests/explore-request-cancellation.test.mjs",
+    "tests/explore-search-context-runtime.test.mjs",
+    "tests/explore-search-context-ui-runtime.test.mjs",
+    "tests/explore-search-first-runtime.test.mjs",
+    "tests/explore-search-media-refresh-runtime.test.mjs",
+    "tests/explore-search-recommendations-runtime.test.mjs",
+    "tests/explore-search-refresh-runtime.test.mjs",
+    "tests/explore-search-service-runtime.test.mjs",
+    "tests/explore-search-suggestions-runtime.test.mjs",
+    "tests/explore-unified-card-runtime.test.mjs",
+    "tests/explore-unified-search-api.test.mjs",
+    "tests/explore-unified-search-media.test.mjs",
+    "tests/explore-unified-search-scale.integration.test.mjs",
+    "tests/explore-unified-search.integration.test.mjs",
+    "tests/explore-unified-showcase-runtime.test.mjs",
+    "tests/fixtures/explore-unified-search-bootstrap.mjs",
+    "tests/nail-book-card-ui.test.mjs",
+    "tests/nail-discovery-runtime.test.mjs",
+    "tests/nail-inspiration.test.mjs",
+    "types/explore.ts"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\kingpos\\work\\explore-search-continuity-20261016\\completed-source",
+    "hashManifest": "work/explore-search-continuity-20261016/audit/completed-source-hashes.json",
+    "preimplementationSnapshot": "C:\\Users\\giuse\\kingpos\\work\\explore-unified-search-20261016\\preimplementation-source",
+    "additionalBeforeSnapshot": "C:\\Users\\giuse\\kingpos\\work\\explore-search-continuity-20261016\\precorrection-source",
+    "buildSource": "C:\\Users\\giuse\\kingpos\\work\\explore-unified-search-20261016\\validation-source",
+    "priorEvent": "ccb319b8-6211-49ec-8043-336def22112e"
+  },
+  "validation": [
+    {
+      "name": "Production webpack build, TypeScript and prerender",
+      "result": "passed",
+      "evidence": "work/explore-search-continuity-20261016/audit/build.txt"
+    },
+    {
+      "name": "Query/API/service/media runtime 47 checks",
+      "result": "passed",
+      "evidence": "work/explore-search-continuity-20261016/audit/client-query-tests.json"
+    },
+    {
+      "name": "UI/continuation/runtime 92 checks; existing Explore CSS unchanged",
+      "result": "passed",
+      "evidence": "work/explore-search-continuity-20261016/audit/ui-validation.json"
+    },
+    {
+      "name": "Cache/request/media refresh 26 checks",
+      "result": "passed",
+      "evidence": "work/explore-search-continuity-20261016/audit/cache-tests.txt"
+    },
+    {
+      "name": "Existing empty recommendation feed 8 checks",
+      "result": "passed",
+      "evidence": "work/explore-search-continuity-20261016/audit/empty-recommendations-tests.txt"
+    },
+    {
+      "name": "Actual SQL invariant and scale fixtures",
+      "result": "passed",
+      "evidence": "work/explore-search-continuity-20261016/audit/unified-sql-validation.json"
+    },
+    {
+      "name": "SQL 11 invariant groups including moved coordinates during lazy pagination",
+      "result": "passed",
+      "evidence": "work/explore-search-continuity-20261016/audit/sql-integration-validation.json"
+    },
+    {
+      "name": "Actual built HTTP API to SQL acceptance",
+      "result": "passed",
+      "evidence": "work/explore-search-continuity-20261016/audit/local-api-checks.json"
+    },
+    {
+      "name": "Actual built desktop/mobile browser continuity and late response",
+      "result": "passed",
+      "evidence": "work/explore-search-continuity-20261016/audit/browser-continuity.json"
+    },
+    {
+      "name": "Final read-only production migration and schema absence check",
+      "result": "passed",
+      "evidence": "work/explore-search-continuity-20261016/audit/production-migration-readonly-final.json"
+    },
+    {
+      "name": "New query execution/performance on production",
+      "result": "pending",
+      "evidence": "Not deployed. Read-only schema comparison only; local fixture latency does not establish production performance."
+    },
+    {
+      "name": "Broader legacy regression sweep from preceding revision",
+      "result": "failed",
+      "evidence": "work/explore-unified-search-20261016/audit/ui-final-validation.json; unchanged baseline editorial/feed failures and separate unresolved home browser timeout retained, not reclassified."
+    }
+  ],
+  "dependencies": [],
+  "nativeAssessment": "Web-compatible search/API/SQL only; no Swift, bundled native assets, permissions or bridge changes. No iOS binary required for this change.",
+  "integrationNotes": "This frozen revision includes and corrects previous event ccb319b8-6211-49ec-8043-336def22112e. Do not ship that earlier dead-end revision independently. Migration20261016010001 and unified schema were confirmed absent at22:20:30Z; verify again before integration. Use this exact source with the current production baseline; no deploy authorized in this task.",
+  "id": "07f35611-2c22-404e-be62-9793330a17a0",
+  "recordedAt": "2026-10-16T22:21:45.573Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "supersedesEvents": []
+}

@@ -1,0 +1,44 @@
+{
+  "kind": "change",
+  "changeId": "store-combined-market-return-integration-20261123",
+  "status": "working",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "summary": "Integrate frozen S04 navigation-only Market return into three-patch local960b4 candidate; bounded combined source validation, no runtime/provider or publication claim",
+  "files": [
+    "lib/market-target-url.ts",
+    "app/market/tax-payment-return-links.tsx",
+    "app/(legal)/market/payment-return/page.tsx",
+    "tests/market-website-return-target.test.mjs"
+  ],
+  "source": {
+    "commit": "8b311fe506d0589513b4c682ae3799ebe8bda8c5",
+    "snapshot": "C:/Reylumi-worktrees/store-s04-commerce-return-20261122-r1/artifacts/store-s04-commerce-return-20261122-r1/frozen"
+  },
+  "dependencies": [
+    "store-s04-market-website-return-20261122",
+    "ios-market-return-salon-20261122"
+  ],
+  "validation": [
+    {
+      "name": "S04 frozen4files match productGitbytes",
+      "result": "passed"
+    },
+    {
+      "name": "Combinedlocalcompile/render contract review",
+      "result": "pending"
+    }
+  ],
+  "notes": [
+    "Local partial assembly only;currentproduction/final fullsource completeness remains unverified.",
+    "All backend/Windows/Android/privacy writer holds retained.",
+    "No money/account/entitlement/provider authority changes."
+  ],
+  "id": "6272cf74-3a98-4a9f-941c-1907ee2b8bfb",
+  "recordedAt": "2026-11-24T02:05:03.759Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-combined-market-20261123-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

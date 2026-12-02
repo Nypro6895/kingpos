@@ -1,0 +1,102 @@
+{
+  "kind": "change",
+  "changeId": "owner-tax-readonly-mirror-20261114",
+  "files": [
+    "app/(app)/payroll/page.tsx",
+    "app/(app)/payroll/tax-company/page.tsx",
+    "app/(tax)/tax/qa/owner-report/route.ts",
+    "app/payroll/tax-company-live-report.tsx",
+    "app/tax/owner-tax-report.module.css",
+    "app/tax/owner-tax-report.tsx",
+    "lib/app-local-owner-payroll-view.tsx",
+    "lib/app-local-payroll-tax-metadata.ts",
+    "lib/app-local-payroll-tax-registry.tsx",
+    "lib/app-local-payroll-tax-server.ts",
+    "lib/owner-tax-report-model.ts",
+    "lib/owner-tax-report.ts",
+    "lib/vietnamese-context-copy.json",
+    "tests/app-local-owner-tax-report.test.mjs",
+    "tests/owner-tax-report-model.test.mjs",
+    "tests/owner-tax-report-page.test.mjs",
+    "tests/owner-tax-report-source.test.mjs",
+    "tests/tax-personal-workspace.integration.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [],
+  "originalEvents": [
+    "f294a94e-11d9-4d14-8ff7-c28cb1ce7c41"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/notification-product-integration.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "f294a94e-11d9-4d14-8ff7-c28cb1ce7c41",
+      "scopeBoundaries": {
+        "productionProviderAcceptance": false,
+        "productionMigrationApplied": false,
+        "physicalDeviceAcceptance": false,
+        "testFlightOrStorePublication": false,
+        "externalGatesRemainPending": true
+      },
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": "Local authored implementation/source integration revision. Existing frozen historical authorities and overlap resolutions remain bound. Historical pending/failed provider, physical-device and publication checks are not converted into passes; those wider acceptance gates remain separately tracked."
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "needs-integration",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Await actual final95 native QA/CI acceptance: owner-tax-readonly-mirror-20261114",
+  "supersedesEvents": [],
+  "proposedReadySupersedesEvents": [
+    "f294a94e-11d9-4d14-8ff7-c28cb1ce7c41"
+  ],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/notification-product-integration.json"
+    },
+    {
+      "name": "Actual final95 authenticated role/lifecycle QA and CI acceptance",
+      "result": "pending"
+    }
+  ],
+  "normalizationKey": "owner-tax-readonly-mirror-20261114:ios-pending",
+  "normalizationInputSha256": "88be253de504197227b034c71baec1aae982d208bbe30a898aa61c1228507a67",
+  "id": "6a7289c2-40b4-48d5-beaf-eb82198f837d",
+  "recordedAt": "2026-12-02T09:18:49.510Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201"
+}

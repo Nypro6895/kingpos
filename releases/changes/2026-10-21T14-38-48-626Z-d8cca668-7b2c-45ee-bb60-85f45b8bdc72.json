@@ -1,0 +1,56 @@
+{
+  "kind": "change",
+  "changeId": "pc-ios-causal-contracts-20261021",
+  "status": "working",
+  "summary": "Reproduce and correct late durable-cache overwrite and private React draft inheritance; continue causal Today and credential contracts",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "tests/owner-today-failure-causality.test.mjs",
+    "tests/session-restart-credential-contract.test.mjs",
+    "tests/app-local-critical-path.test.mjs",
+    "tests/app-local-role-return-cache.test.mjs",
+    "lib/app-local-resource.ts",
+    "app/local-app/entry.tsx"
+  ],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\kingpos\\artifacts\\pc-ios-reliability-20261021\\continuation-2026-10-21T14-29-35-278Z\\source",
+    "commit": "d75cf764215adbd97b34a473929b480e9edf6528"
+  },
+  "validation": [
+    {
+      "name": "source-backup-before-edits",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\kingpos\\artifacts\\pc-ios-reliability-20261021\\continuation-2026-10-21T14-29-35-278Z\\manifest.json"
+    },
+    {
+      "name": "new-causal-fixtures",
+      "result": "pending"
+    },
+    {
+      "name": "late-cache-red-2-pass-1-fail",
+      "result": "failed",
+      "evidence": "C:\\Users\\giuse\\kingpos\\artifacts\\pc-ios-reliability-20261021\\continuation-critical-path-baseline.log"
+    },
+    {
+      "name": "different-viewer-draft-red-6-pass-1-fail",
+      "result": "failed",
+      "evidence": "C:\\Users\\giuse\\kingpos\\artifacts\\pc-ios-reliability-20261021\\role-cache-audit\\identity-red\\chromium-role-cache-observations.json"
+    }
+  ],
+  "dependencies": [
+    "pc-ios-today-session-reliability-20261021"
+  ],
+  "constraints": {
+    "noMacSshSimulator": true,
+    "releaseHold": true,
+    "noSharedBundleTransportCampaignWrites": true
+  },
+  "id": "d8cca668-7b2c-45ee-bb60-85f45b8bdc72",
+  "recordedAt": "2026-10-21T14:38:48.626Z",
+  "worktree": "C:\\Users\\giuse\\kingpos-pc-reliability-20261021",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

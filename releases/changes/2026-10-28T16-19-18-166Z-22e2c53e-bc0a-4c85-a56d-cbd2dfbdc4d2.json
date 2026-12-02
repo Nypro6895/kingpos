@@ -1,0 +1,21 @@
+{
+  "kind": "change",
+  "changeId": "market-developer-journey-qa-20261028",
+  "status": "working",
+  "summary": "Update owner acceptance checklist with completed bounded local QA, cleanup and rollback evidence; no product code changes",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "docs/market-acceptance-checklist-20261028.md"
+  ],
+  "dependencies": [
+    "market-developer-journey-20261028"
+  ],
+  "validation": [],
+  "id": "22e2c53e-bc0a-4c85-a56d-cbd2dfbdc4d2",
+  "recordedAt": "2026-10-28T16:19:18.166Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

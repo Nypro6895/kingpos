@@ -1,0 +1,58 @@
+{
+  "kind": "change",
+  "changeId": "mfa-refresh-inflight-followup-20261120",
+  "status": "ready",
+  "summary": "Keep same-worker refresh joined through pending MFA assurance after retention expiry and include pure MFA continuation tests in normal security CI; source patch only",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/supabase/refresh-session.ts",
+    "scripts/security-checks.mjs",
+    "tests/session-policy-runtime.test.mjs",
+    "docs/mfa-access-enforcement-20261119.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\mfa-store-followup-20261120-r1\\artifacts\\mfa-offline-followup-r1\\frozen-source",
+    "commit": "e52f04abe315ba8667a571b2aaeb9eb4a7f781dd",
+    "baseCommit": "141918aa5b3451fbff121de52986f7f027c6565a",
+    "sourceManifestSha256": "101d04ccd1dfef115c8f0253cfd4bbe2da633aa0a746ce9b99662d587c48a53e"
+  },
+  "dependencies": [
+    "mfa-access-enforcement-20261119"
+  ],
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Controlled old-source negative: duplicate in-flight refresh and missing CI selection (16 tests, 3 expected failures, 0 skips)",
+      "result": "passed",
+      "evidence": "artifacts/mfa-offline-followup-r1/negative-session-r2-receipt.json"
+    },
+    {
+      "name": "105 pure source/SDK/route regressions, zero failed or skipped; network denied and source/dependency anchors unchanged",
+      "result": "passed",
+      "evidence": "artifacts/mfa-offline-followup-r1/positive-regressions-receipt.json"
+    },
+    {
+      "name": "Scoped ESLint four files, no errors/warnings, source unchanged",
+      "result": "passed",
+      "evidence": "artifacts/mfa-offline-followup-r1/LINT-RECEIPT.json"
+    },
+    {
+      "name": "Source freeze equals implementation Git bytes; three migration files unchanged; EOL-aware diff whitespace check",
+      "result": "passed",
+      "evidence": "artifacts/mfa-offline-followup-r1/FROZEN-MANIFEST.json"
+    }
+  ],
+  "notes": "Ready for source integration only. No real Auth/Storage/PostgREST/RPC/private-access bridge, provider/configuration change, SQL execution, credentials, production state, push or deployment. Full backend and all26 release acceptance remain unresolved under the original dependency; existing opt-in flag/barrier and blocked evidence are unchanged.",
+  "id": "82916b15-009f-4254-b5b8-ef6c1280b317",
+  "recordedAt": "2026-11-21T05:09:08.299Z",
+  "worktree": "C:\\Reylumi-worktrees\\mfa-store-followup-20261120-r1",
+  "deletedFiles": [],
+  "fileHashes": {
+    "lib/supabase/refresh-session.ts": "61f119c8eb682a565c38270735079b1d6fda7cd2fe1c03564db36f7e7628ff18",
+    "scripts/security-checks.mjs": "eb82dd1cece097d572677976070e2bc105a4b3235124d5c72c52f0beaf7844ea",
+    "tests/session-policy-runtime.test.mjs": "ac81102ba97822816f80418389349a73561eb30745054eb0c07657e2a9741a35",
+    "docs/mfa-access-enforcement-20261119.md": "99216bfae65affbee5efa337cb0c60990d3c539c54a30bd95e69788e5e4f234e"
+  }
+}

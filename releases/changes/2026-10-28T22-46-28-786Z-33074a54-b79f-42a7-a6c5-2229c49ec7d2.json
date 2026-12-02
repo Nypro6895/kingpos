@@ -1,0 +1,35 @@
+{
+  "channels": [
+    "web"
+  ],
+  "status": "needs-integration",
+  "source": {
+    "snapshot": "artifacts\\market-https-transport-preflight\\frozen-clarification",
+    "archive": "artifacts/market-https-transport-preflight/clarification.zip",
+    "archiveSha256": "cfa25ee2e2d2c520d14daeff68120dbb66ebeec51b3eded45f2b3b3aa42ce3c6"
+  },
+  "summary": "Clarify developer.reylumi.com as synthetic QA alias, not verified staging; DNS failure does not establish product backend failure; staging authority/provider/cost unknown",
+  "files": [
+    "artifacts/market-https-transport-preflight/report-vi.md",
+    "artifacts/market-https-transport-preflight/clarification.json",
+    "artifacts/market-https-transport-preflight/clarification.zip"
+  ],
+  "validation": [
+    {
+      "result": "passed",
+      "evidence": "artifacts/market-https-transport-preflight/report-vi.md",
+      "name": "Source provenance and historical relay design inspection"
+    },
+    {
+      "result": "passed",
+      "name": "JSON parse and zero fresh navigation/config changes"
+    }
+  ],
+  "changeId": "market-https-transport-clarification-20261028",
+  "kind": "change",
+  "id": "33074a54-b79f-42a7-a6c5-2229c49ec7d2",
+  "recordedAt": "2026-10-28T22:46:28.786Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

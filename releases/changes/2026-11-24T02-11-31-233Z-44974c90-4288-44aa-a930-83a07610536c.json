@@ -1,0 +1,67 @@
+{
+  "kind": "change",
+  "changeId": "store-combined-market-return-integration-20261123",
+  "status": "ready",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "summary": "Frozen local Market return integration with iOS16-compatible query serialization;8render cases,negative control,lint,combinedcompile/typecheck/offline assets passed;final native/provider/device/release remain open",
+  "files": [
+    "lib/market-target-url.ts",
+    "app/market/tax-payment-return-links.tsx",
+    "app/(legal)/market/payment-return/page.tsx",
+    "tests/market-website-return-target.test.mjs"
+  ],
+  "source": {
+    "commit": "9078bd8b94dc966435ddd9948b13b23b5a00dd00",
+    "snapshot": "C:\\Reylumi-worktrees\\store-combined-market-20261123-r1\\artifacts\\combined-market-r1\\frozen-source-9078bd8"
+  },
+  "dependencies": [
+    "ios-market-return-salon-20261122"
+  ],
+  "inputEvents": [
+    "6c94cc92-60fd-4aaa-8302-f94f92216e1f",
+    "17ac9059-4105-4562-b5f5-b857bbf69304"
+  ],
+  "validation": [
+    {
+      "name": "Actual component8render cases including URLSearchParams.size absent",
+      "result": "passed",
+      "evidence": "artifacts/combined-market-r1/COMPAT-VALIDATION.json"
+    },
+    {
+      "name": "Negative control previous product fails legacy-size regression",
+      "result": "passed",
+      "evidence": "artifacts/combined-market-r1/compat-negative-control.log"
+    },
+    {
+      "name": "Targeted ESLint,whitespace and independent twofile source review",
+      "result": "passed",
+      "evidence": "artifacts/combined-market-r1/compat-eslint.log"
+    },
+    {
+      "name": "Frozen9078combinedcompile/typecheck,offlineassets,source/depsunchanged",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-combined-market-build-20261123-r2\\artifacts\\combined-market-r2\\BUILD-RECEIPT.json"
+    }
+  ],
+  "notes": [
+    "S04 product8b311/f4aab handoff embedded as source lineage;not an external code dependency after integration. Original6c94 event retained,not markedpublished/superseded.",
+    "Native17ac source included via960b4;19native cases inherited,not a new bundled-source/physical acceptance.",
+    "Source52 initial compile passed but review found Safari16compat bug;new9078fix has separate passingbuild.",
+    "No final sourcecompleteness/currentlivebaseline/provider/distribution/physical/TestFlight/AppStore claim. All reviewholds retained.",
+    "No prices/payment/account/entitlement/privatebackend/permissions change."
+  ],
+  "id": "44974c90-4288-44aa-a930-83a07610536c",
+  "recordedAt": "2026-11-24T02:11:31.233Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-combined-market-20261123-r1",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "lib/market-target-url.ts": "e37708cd59d56adb4d20d734c6ae7af282cc987d1179e3fafb49fa080bf09bed",
+    "app/market/tax-payment-return-links.tsx": "a356206390a2b67457c58876d2e328a4f831481f5ceed67c65222697a811233d",
+    "app/(legal)/market/payment-return/page.tsx": "1d24124548c6f1e24d8fd2c71364366c52601e897f2d118360d9ad09692fcd34",
+    "tests/market-website-return-target.test.mjs": "ee0d457c17d59e43abfbcf770a2c831b6e0b942ff26317c1e2b49e7a94743df3"
+  }
+}

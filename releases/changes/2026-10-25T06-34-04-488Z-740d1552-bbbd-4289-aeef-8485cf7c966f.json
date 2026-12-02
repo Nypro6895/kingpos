@@ -1,0 +1,50 @@
+{
+  "kind": "change",
+  "changeId": "campaign-product-audit-20261025",
+  "status": "ready",
+  "summary": "Completed evidence-backed audit and proposal only: live source, credit display defect, ad viewability/click gaps, creation friction, inventory economics and proposed defaults. No product or production changes.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "docs/campaign-product-audit-proposal-20261025.txt"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi\\kingpos\\artifacts\\campaign-product-audit-20261025\\source"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Live baseline and 52 source hashes verified; confirmed defects reproduced in isolated components",
+      "result": "passed",
+      "evidence": "artifacts/campaign-product-audit-20261025/validation.json"
+    },
+    {
+      "name": "Quotes and inventory economics recomputed; calculator responsive interaction validated",
+      "result": "passed",
+      "evidence": "artifacts/campaign-product-audit-20261025/calculations.json"
+    }
+  ],
+  "evidence": {
+    "report": "docs/campaign-product-audit-proposal-20261025.txt",
+    "productionSource": "artifacts/campaign-product-audit-20261025/production-source.json",
+    "browser": "artifacts/campaign-product-audit-20261025/browser-audit.json",
+    "liveReadOnly": "artifacts/campaign-product-audit-20261025/live-read-only.json",
+    "readiness": "artifacts/campaign-product-audit-20261025/readiness.json",
+    "visual": "artifacts/campaign-product-audit-20261025/visual-validation.json"
+  },
+  "scope": {
+    "proposalOnly": true,
+    "productCodeChanged": false,
+    "productionMutated": false,
+    "publicationRequested": false
+  },
+  "id": "740d1552-bbbd-4289-aeef-8485cf7c966f",
+  "recordedAt": "2026-10-25T06:34:04.488Z",
+  "worktree": "C:\\Reylumi\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "docs/campaign-product-audit-proposal-20261025.txt": "09b47bb205a71c49d97007ca0f45cf683b51ea0e63f347ec16b05f43635506ee"
+  }
+}

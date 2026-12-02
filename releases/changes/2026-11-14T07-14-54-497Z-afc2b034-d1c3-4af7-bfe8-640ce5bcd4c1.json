@@ -1,0 +1,27 @@
+{
+  "kind": "change",
+  "changeId": "phone-verification-dialog-layer-20261114",
+  "status": "working",
+  "summary": "Repair clipped account phone/email verification dialogs above Settings and footer layers, preserve security and draft behavior, and queue for combined deployment.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/account/account-profile-editor.tsx",
+    "tests/ios-personal-settings.test.mjs",
+    "tests/account-verification-dialog-layer.test.mjs"
+  ],
+  "dependencies": [],
+  "source": {
+    "commit": "830f0a6ec3029177c94e88137a8165f784c47ae4"
+  },
+  "baselineDeploymentId": "dpl_F5yYNDU4nXW2epT5pozciBmPfHhv",
+  "releaseConstraint": "Combined deployment queue only; no deployment or automatic schedule.",
+  "validation": [],
+  "id": "afc2b034-d1c3-4af7-bfe8-640ce5bcd4c1",
+  "recordedAt": "2026-11-14T07:14:54.497Z",
+  "worktree": "C:\\Reylumi-worktrees\\phone-verification-dialog-layer-20261114",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

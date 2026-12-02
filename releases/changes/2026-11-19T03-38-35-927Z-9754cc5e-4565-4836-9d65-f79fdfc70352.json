@@ -1,0 +1,49 @@
+{
+  "summary": "Correct visual viewport bottom after iPad keyboard pans the document; retain approved layout and actor-scoped follow fix",
+  "changeId": "ipad-explore-two-confirmed-fixes-20261118",
+  "files": [
+    "components/content-viewer.tsx",
+    "components/explore-social.tsx",
+    "components/use-salon-follow-state.ts",
+    "lib/salon-follow-state.ts",
+    "app/salon-profile/salon-profile-view.tsx",
+    "tests/ipad-explore-two-fixes.test.mjs",
+    "components/salon-post-preview.module.css"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\ipad-role-switch-20261114",
+    "commit": "c4a54cbe0401ac9ff8f31c479e62a1ad262b69a9"
+  },
+  "kind": "change",
+  "validation": [
+    {
+      "result": "passed",
+      "name": "Physical Explore audit build109",
+      "evidence": "C:/Reylumi/qa-evidence/ipad-explore-auth-20261118/audit.json"
+    },
+    {
+      "result": "pending",
+      "name": "Physical updated build auth and guest retest"
+    },
+    {
+      "name": "Physical build110 keyboard",
+      "result": "failed",
+      "evidence": "C:/Reylumi/qa-evidence/ipad-explore-fixed110-20261118/fix110-auth-keyboard-landscape.jpg"
+    },
+    {
+      "name": "Physical build111 landscape geometry",
+      "evidence": "artifacts/ipad-explore-two-fixes-20261118/geometry111.json",
+      "result": "failed"
+    }
+  ],
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "status": "working",
+  "id": "9754cc5e-4565-4836-9d65-f79fdfc70352",
+  "recordedAt": "2026-11-19T03:38:35.927Z",
+  "worktree": "C:\\Reylumi-worktrees\\ipad-role-switch-20261114",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,49 @@
+{
+  "kind": "change",
+  "changeId": "claude-project-review-setup-20261021",
+  "status": "blocked",
+  "summary": "macOS read-only Claude review setup installed, sanitized Reylumi source verified and Desktop shortcut created; awaiting successful account authentication inside Claude Code. Tooling only; no deployment required.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "CLAUDE.md",
+    ".claude/commands/review-project.md",
+    ".claude/review-settings.json",
+    "scripts/claude-review.ps1",
+    "scripts/claude-review.sh",
+    "docs/claude-review.md"
+  ],
+  "source": {
+    "commit": "252612d9d522a622a6ce8d8d8041e38581bae968",
+    "snapshot": "C:/Users/giuse/kingpos-release-snapshots/claude-mac-review-source-20261021"
+  },
+  "fileHashes": {
+    "CLAUDE.md": "04160c4ef98fc432dbb48cb49c2c9de7a64d26ddc01a952c422b44824d476147",
+    ".claude/commands/review-project.md": "d24cbbfc9a732e3e0fa628cb98622a37f1b8e68897c170b4d3399909e01cdddb",
+    ".claude/review-settings.json": "49f2ab94929c0711530eb8dbbab710c12e836fa9901e8c3b76e6349a807208cc",
+    "scripts/claude-review.ps1": "33d15ffba5d5e979fd5e5ff3f8a09c15395d8eb6009542d46c669a2a6d9daeec",
+    "scripts/claude-review.sh": "a67b22360fb30dcecb9043998666ebadd55408026f8aed885c1824293fcf9e95",
+    "docs/claude-review.md": "257dcf23aca6f2538dac88d829c39e35e0a0466e7259d2e8c24103a8e1349a78"
+  },
+  "validation": [
+    {
+      "result": "passed",
+      "name": "macOS CLI, read-only launcher and source integrity",
+      "evidence": "artifacts/claude-review-setup-20261021/mac-verification.json"
+    },
+    {
+      "result": "pending",
+      "name": "Authenticated model smoke review",
+      "evidence": "Local GUI auth status loggedIn=false; owner must complete interactive Claude Code sign-in"
+    }
+  ],
+  "dependencies": [],
+  "releaseRequired": false,
+  "blocker": "Claude Code account authentication has not persisted; interactive subscription login awaits owner",
+  "id": "65ee8631-5e7e-426a-9530-e83b145acf29",
+  "recordedAt": "2026-10-21T22:24:49.136Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

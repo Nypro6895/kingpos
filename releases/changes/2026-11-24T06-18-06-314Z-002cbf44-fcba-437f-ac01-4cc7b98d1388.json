@@ -1,0 +1,51 @@
+{
+  "kind": "change",
+  "changeId": "booking-time-policy-error-copy-20261124",
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Return only known P0001 booking time-policy validations as actionable start-time errors; 13 pure actual-helper regressions pass and unknown DB fallback stays unchanged.",
+  "files": [
+    "lib/booking-domain/errors.ts",
+    "tests/booking-time-policy-errors.test.mjs"
+  ],
+  "source": {
+    "commit": "7028ff7c2ee5d857f6e058f954ed8f0b2639be8b",
+    "snapshot": "C:\\Reylumi-worktrees\\store-booking-policy-errors-20261124-r1\\artifacts\\booking-policy-errors-r1\\frozen-source-7028ff7c2ee5"
+  },
+  "validation": [
+    {
+      "name": "13 pure actual-helper business-validation and sanitization tests, including old-source negative control",
+      "result": "passed",
+      "evidence": "artifacts/booking-policy-errors-r1/VERIFIED.json"
+    },
+    {
+      "name": "Targeted helper ESLint, test syntax and CRLF-aware whitespace",
+      "result": "passed",
+      "evidence": "artifacts/booking-policy-errors-r1/VERIFIED.json"
+    },
+    {
+      "name": "Exact frozen bytes, two-file delta and scoped server-only/native-proxy channel assessment",
+      "result": "passed",
+      "evidence": "artifacts/booking-policy-errors-r1/VERIFIED.json"
+    }
+  ],
+  "dependencies": [],
+  "notes": [
+    "No business rule, SQL/Auth/MFA/session/role/ownership or public-booking change.",
+    "No provider/create replay, phone verification, SMS/email, full26, physical QA, push, deploy or upload.",
+    "Web-only formatter: actual prior native graph excludes helper; existing pinned server proxy/result contract remains. Combined release may separately need native update.",
+    "Original helper CRLF retained; use CRLF-aware whitespace command in receipt.",
+    "Unknown plain PostgREST errors remain generic. Existing ordinary Error-instance behavior is intentionally unchanged."
+  ],
+  "id": "002cbf44-fcba-437f-ac01-4cc7b98d1388",
+  "recordedAt": "2026-11-24T06:18:06.314Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-booking-policy-errors-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "lib/booking-domain/errors.ts": "3223a12366ca22cb22e6785d91af03c40c735b138e904d2228d9c4aa031b94bd",
+    "tests/booking-time-policy-errors.test.mjs": "b2a2d09950052c4b7fa4c356bb3da0fa706132b3b9e8bcb4b1b41007e93c7d39"
+  }
+}

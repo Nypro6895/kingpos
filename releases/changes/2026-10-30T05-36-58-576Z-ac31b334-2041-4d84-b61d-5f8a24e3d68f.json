@@ -1,0 +1,128 @@
+{
+  "kind": "change",
+  "changeId": "market-qr-mfa-20261030",
+  "status": "needs-integration",
+  "summary": "EXCLUDED SHARED RELEASE: QR existing verified TOTP challenge/verify, encrypted ten-minute pending session, authoritative AAL2 and atomic revision/cancel/finalize fences;11 focused and325 aggregate local passes,4skips, EN/VI guide/UI and38-entry archive. No factor enrollment, real accounts/keys/resources/cloud schema/provider requests, push/merge/deploy. Full canonical account/security/bootstrap and real hosted acceptance remain separate; finance stays loopback.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(market-platform)/developer-platform/recovery-guide.tsx",
+    "lib/vietnamese-developer-market.json",
+    "examples/market-qa-bootstrap/80-qr-role.sql",
+    "examples/market-qa-bootstrap/README.md",
+    "examples/market-qa-bootstrap/bundle/09-storage.sql",
+    "examples/market-qa-bootstrap/bundle/10-80-qr-role.sql",
+    "examples/market-qa-bootstrap/bundle/manifest.json",
+    "examples/qr-menu/hosted-auth.mjs",
+    "examples/qr-menu/hosted-mfa.mjs",
+    "examples/qr-menu/storage.sql",
+    "examples/qr-menu/mfa-storage-upgrade.sql",
+    "examples/qr-menu/HOSTED.md",
+    "examples/qr-menu/MFA.md",
+    "examples/qr-menu/README.md",
+    "examples/qr-menu/STORAGE.md",
+    "tests/helpers/qr-mfa-fixture.mjs",
+    "tests/qr-menu-mfa.test.mjs",
+    "tests/fixtures/qr-role-before-mfa.sql",
+    "tests/fixtures/qr-storage-before-mfa.sql",
+    "public/developer/qr-menu-example.zip",
+    "docs/market-developer-platform-readiness.md",
+    "docs/market-local-checkpoint-20261028.md",
+    "docs/market-acceptance-checklist-20261028.md",
+    "docs/market-staging-decision-20261029.md",
+    "docs/market-staging-proposal-20261029.md",
+    "artifacts/market-qr-mfa-20261030/01-select-desktop.png",
+    "artifacts/market-qr-mfa-20261030/02-code-phone.png",
+    "artifacts/market-qr-mfa-20261030/03-unresolved-phone.png",
+    "artifacts/market-qr-mfa-20261030/04-select-en-phone.png",
+    "artifacts/market-qr-mfa-20261030/05-canceled-phone.png",
+    "artifacts/market-qr-mfa-20261030/aggregate-tests.log",
+    "artifacts/market-qr-mfa-20261030/baseline-regression.log",
+    "artifacts/market-qr-mfa-20261030/build-entrypoint.mjs",
+    "artifacts/market-qr-mfa-20261030/build.log",
+    "artifacts/market-qr-mfa-20261030/build.mjs",
+    "artifacts/market-qr-mfa-20261030/canceled-vi.html",
+    "artifacts/market-qr-mfa-20261030/code-en.html",
+    "artifacts/market-qr-mfa-20261030/code-vi.html",
+    "artifacts/market-qr-mfa-20261030/entrypoint-inputs.json",
+    "artifacts/market-qr-mfa-20261030/entrypoint.mjs",
+    "artifacts/market-qr-mfa-20261030/final-checks.json",
+    "artifacts/market-qr-mfa-20261030/freeze.mjs",
+    "artifacts/market-qr-mfa-20261030/lint.log",
+    "artifacts/market-qr-mfa-20261030/mfa-tests.log",
+    "artifacts/market-qr-mfa-20261030/package-evidence.json",
+    "artifacts/market-qr-mfa-20261030/package.ps1",
+    "artifacts/market-qr-mfa-20261030/preview-evidence.json",
+    "artifacts/market-qr-mfa-20261030/preview.html",
+    "artifacts/market-qr-mfa-20261030/render-preview.mjs",
+    "artifacts/market-qr-mfa-20261030/report-vi.md",
+    "artifacts/market-qr-mfa-20261030/run-local-checks.mjs",
+    "artifacts/market-qr-mfa-20261030/select-en.html",
+    "artifacts/market-qr-mfa-20261030/select-vi.html",
+    "artifacts/market-qr-mfa-20261030/serve-preview.mjs",
+    "artifacts/market-qr-mfa-20261030/source-files.json",
+    "artifacts/market-qr-mfa-20261030/source-whitespace-receipt.txt",
+    "artifacts/market-qr-mfa-20261030/start.json",
+    "artifacts/market-qr-mfa-20261030/test-run.json",
+    "artifacts/market-qr-mfa-20261030/ui-evidence.json",
+    "artifacts/market-qr-mfa-20261030/unresolved-vi.html",
+    "artifacts/market-qr-mfa-20261030/verify-package.ps1",
+    "artifacts/market-qr-mfa-20261030/manifest.json",
+    "artifacts/market-qr-mfa-20261030/source-evidence.zip"
+  ],
+  "source": {
+    "snapshot": "artifacts/market-qr-mfa-20261030/frozen",
+    "commit": "b618e10536623cec60e63b729e9fecd4f20b71d1"
+  },
+  "dependencies": [
+    "market-qr-serverless-20261029"
+  ],
+  "validation": [
+    {
+      "name": "11 synthetic HTTP/SQL MFA cases including expiry/replay/restart/concurrency/cancel/lost outcomes and old-store upgrade",
+      "result": "passed",
+      "evidence": "artifacts/market-qr-mfa-20261030/mfa-tests.log"
+    },
+    {
+      "name": "329 local tests:325pass/0fail/4 opt-in skips",
+      "result": "passed",
+      "evidence": "artifacts/market-qr-mfa-20261030/aggregate-tests.log"
+    },
+    {
+      "name": "Scoped lint zero warnings/errors and sanitized Next production build/TypeScript",
+      "result": "passed",
+      "evidence": "artifacts/market-qr-mfa-20261030/final-checks.json"
+    },
+    {
+      "name": "Node22 target bundle and inert smoke on Node24.22.1, no local CLI",
+      "result": "passed",
+      "evidence": "artifacts/market-qr-mfa-20261030/entrypoint-inputs.json"
+    },
+    {
+      "name": "38 ZIP entries match source, target approved=false;25 source files pass whitespace",
+      "result": "passed",
+      "evidence": "artifacts/market-qr-mfa-20261030/package-evidence.json"
+    },
+    {
+      "name": "Actual handler EN/VI HTML and390px CUA views; no OTP entered; forms disabled/CSRF removed",
+      "result": "passed",
+      "evidence": "artifacts/market-qr-mfa-20261030/ui-evidence.json"
+    },
+    {
+      "name": "Real GoTrue MFA/HTTPS cookies/managed PG multi-connection/TLS/pooler and Vercel Node22 Owner lifecycle",
+      "result": "pending",
+      "evidence": "artifacts/market-qr-mfa-20261030/report-vi.md"
+    },
+    {
+      "name": "Complete canonical account/security/app-shell dependency inventory/bootstrap and financial HTTPS",
+      "result": "pending",
+      "evidence": "examples/market-qa-bootstrap/README.md"
+    }
+  ],
+  "id": "ac31b334-2041-4d84-b61d-5f8a24e3d68f",
+  "recordedAt": "2026-10-30T05:36:58.576Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

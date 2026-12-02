@@ -1,0 +1,37 @@
+{
+  "kind": "change",
+  "changeId": "store-combined-source21-20261124",
+  "status": "working",
+  "summary": "Assemble current Privacy-on-Membership source with only exact A17 starter SVG MIT notice and selected immutable journals; local compile/bundle only",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "public/third-party-software-notices.html"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\store-combined-source21-20261124-r1",
+    "commit": "08beb2d62deb5f20cf39021422f08fdf5eac2821"
+  },
+  "dependencies": [
+    "store-privacy-clarity-20261124",
+    "store-starter-svg-notice-20261124",
+    "store-membership-integration-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Exact source/privacy/A17 input binding and ancestry",
+      "result": "passed"
+    },
+    {
+      "name": "Fresh assembled21 compile/typecheck/offline assets and unactivated bundle",
+      "result": "pending"
+    }
+  ],
+  "id": "ac662e9c-ead4-45e7-8881-eab94306ed66",
+  "recordedAt": "2026-11-25T04:44:01.668Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-combined-source21-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

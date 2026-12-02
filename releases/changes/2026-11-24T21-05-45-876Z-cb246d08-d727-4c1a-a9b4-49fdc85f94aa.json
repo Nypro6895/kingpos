@@ -1,0 +1,70 @@
+{
+  "status": "working",
+  "scope": "Only requested Membership changes and its dependencies; unrelated pending work remains outside this release.",
+  "channels": [
+    "web"
+  ],
+  "changeId": "admin-membership-salon-access-20261124",
+  "kind": "change",
+  "dependencies": [],
+  "files": [
+    "app/(app)/admin/membership/actions.ts",
+    "app/(app)/admin/membership/membership.module.css",
+    "app/(app)/admin/membership/operations.tsx",
+    "app/(app)/layout.tsx",
+    "app/(app)/pos/portable/layout.tsx",
+    "app/campaigns/credit-actions.ts",
+    "app/campaigns/credit-panel.tsx",
+    "app/market/booksms-panel.tsx",
+    "app/market/market-client.tsx",
+    "app/settings/booking-plugin-settings.tsx",
+    "docs/membership-sms-entitlement-20261124.txt",
+    "docs/membership/salon-search-and-entitlements-20261124.md",
+    "lib/app-local-shell-server.ts",
+    "lib/booking-deposit-market.ts",
+    "lib/booking-deposit.ts",
+    "lib/booking-notifications.ts",
+    "lib/booking-policy-subscription.ts",
+    "lib/booksms.ts",
+    "lib/check-writer-server.ts",
+    "lib/check-writer-subscription.ts",
+    "lib/checkin-receipt-subscription.ts",
+    "lib/market-experience-data.ts",
+    "lib/reylumi-membership-runtime.ts",
+    "lib/sms-segments.ts",
+    "lib/tax-company-subscription.ts",
+    "lib/vietnamese-plugin.ts",
+    "lib/workspace-language-server.ts",
+    "scripts/verify-membership-browser.mjs",
+    "scripts/verify-membership-salon-picker.mjs",
+    "supabase/migrations/202611240001_membership_salon_search.sql",
+    "supabase/migrations/202611240002_membership_entitlements.sql",
+    "tests/market-parallel-reads.test.mjs",
+    "tests/membership-campaign-wallet.test.mjs",
+    "tests/membership-entitlements.integration.test.mjs",
+    "tests/membership-market-ui.test.mjs",
+    "tests/membership-runtime.test.mjs",
+    "tests/membership-salon-search.integration.test.mjs",
+    "types/booksms.ts",
+    "types/owner-campaign.ts",
+    "types/reylumi-membership.ts",
+    "types/vietnamese-plugin.ts"
+  ],
+  "validation": [
+    {
+      "result": "pending",
+      "name": "Assembled-source verification and guarded production migration rehearsal"
+    }
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/membership-live-20261124-r1",
+    "baselineDeploymentId": "dpl_F5yYNDU4nXW2epT5pozciBmPfHhv",
+    "commit": "830f0a6ec3029177c94e88137a8165f784c47ae4"
+  },
+  "summary": "Integrate Membership-only fix onto exact live F5 source; preserve separately paid BookSMS sales gate while enabling versioned Membership SMS quota.",
+  "id": "cb246d08-d727-4c1a-a9b4-49fdc85f94aa",
+  "recordedAt": "2026-11-24T21:05:45.876Z",
+  "worktree": "C:\\Reylumi-worktrees\\membership-live-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

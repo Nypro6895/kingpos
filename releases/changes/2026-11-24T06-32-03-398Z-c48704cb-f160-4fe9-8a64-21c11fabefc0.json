@@ -1,0 +1,68 @@
+{
+  "kind": "change",
+  "changeId": "store-combined-booking-qa-20261124",
+  "status": "ready",
+  "summary": "Three frozen booking repairs integrated into partial ten-input Store source;27focused tests, actual offline unactivated bundle and isolated Next compile/typecheck pass.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "lib/booking-domain/errors.ts",
+    "tests/booking-time-policy-errors.test.mjs",
+    "app/bookings/booking-workspace-client.tsx",
+    "tests/booking-new-calendar-date.test.cjs",
+    "app/bookings/booking-workspace.css"
+  ],
+  "source": {
+    "commit": "deaa3ff7cd035802c3c35300ca9ea067c5647585",
+    "snapshot": "C:\\Reylumi-worktrees\\store-combined-booking-qa-20261124-r1\\artifacts\\booking-combined-r1\\frozen-source-deaa3ff7cd03"
+  },
+  "dependencies": [
+    "store-combined-software-notices-20261123",
+    "booking-time-policy-error-copy-20261124",
+    "booking-new-selected-calendar-date-20261124",
+    "booking-modal-ad-layer-priority-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Exact five frozen input files, immutable three input journals and independent scoped source review",
+      "result": "passed",
+      "evidence": "artifacts/booking-combined-r1/INPUTS-VERIFIED.json"
+    },
+    {
+      "name": "13policy error plus14actual date-source cases; CSS cascade/parse, CRLF-aware whitespace",
+      "result": "passed",
+      "evidence": "artifacts/booking-combined-r1/FOCUSED-CHECKS.json"
+    },
+    {
+      "name": "Fresh actual unactivated offline bundle and isolated Next compile/typecheck/offline assets from git-archive fixtures",
+      "result": "passed",
+      "evidence": "artifacts/booking-combined-r1/BUILD-RECEIPT.json"
+    },
+    {
+      "name": "Exact source/Git/frozen hashes and clean authored source/dependencies",
+      "result": "passed",
+      "evidence": "artifacts/booking-combined-r1/INTEGRATION-VERIFIED.json"
+    }
+  ],
+  "notes": [
+    "Ten selected inputs only; not all211pending changes or a completed source freeze across chats",
+    "Captured liveF5 identity is separate; full live source-byte/all-pending reconciliation still open",
+    "Offline QA bundle is unactivated, services pilotOff, empty public configuration; not final approved release configuration",
+    "No provider/full26, runtime browser acceptance, native archive/signing, physical-device, Windows/Android, S06/privacywriter acceptance",
+    "No install, push, deploy or upload"
+  ],
+  "id": "c48704cb-f160-4fe9-8a64-21c11fabefc0",
+  "recordedAt": "2026-11-24T06:32:03.398Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-combined-booking-qa-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "lib/booking-domain/errors.ts": "3223a12366ca22cb22e6785d91af03c40c735b138e904d2228d9c4aa031b94bd",
+    "tests/booking-time-policy-errors.test.mjs": "b2a2d09950052c4b7fa4c356bb3da0fa706132b3b9e8bcb4b1b41007e93c7d39",
+    "app/bookings/booking-workspace-client.tsx": "2788a0442cf0f1845e72d63d66f537a76001750e24da5cffbb11cc08eea99c11",
+    "tests/booking-new-calendar-date.test.cjs": "5b82dc8bc321f31c6b249fd77190b9e7a8a88ae268cb69fd88d9fb5782f50169",
+    "app/bookings/booking-workspace.css": "f62e33dbb08c48d06c3fe14cef5b51ab378bb60cab6ed48f775913db84664768"
+  }
+}

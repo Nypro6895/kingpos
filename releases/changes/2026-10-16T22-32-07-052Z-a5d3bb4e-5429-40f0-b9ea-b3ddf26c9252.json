@@ -1,0 +1,31 @@
+{
+  "kind": "change",
+  "changeId": "explore-unified-salon-search-20261016",
+  "status": "working",
+  "summary": "Validate approved Explore logic against a read-only public production snapshot, replace synthetic preview, and correct verified real-data routing defects. No deployment or production writes.",
+  "channels": [
+    "web"
+  ],
+  "files": [],
+  "source": {
+    "snapshot": "work/explore-search-continuity-20261016/completed-source",
+    "priorEvent": "07f35611-2c22-404e-be62-9793330a17a0"
+  },
+  "validation": [
+    {
+      "name": "Production King Nails Milwaukee exists and58 public Nails listings verified readonly",
+      "result": "passed",
+      "evidence": "work/explore-real-data-20261016/audit/production-king-milwaukee.json"
+    },
+    {
+      "name": "Actual public snapshot preview and real entity routing",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "a5d3bb4e-5429-40f0-b9ea-b3ddf26c9252",
+  "recordedAt": "2026-10-16T22:32:07.052Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

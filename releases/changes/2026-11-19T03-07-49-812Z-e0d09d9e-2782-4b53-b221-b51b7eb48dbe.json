@@ -1,0 +1,93 @@
+{
+  "kind": "change",
+  "changeId": "remaining-page-loading-20261118",
+  "status": "ready",
+  "summary": "Remove confirmed repeated loading in Staff, Book, dedicated Library and native Services Save while preserving auth, Today and business rules. 156 focused checks, production build and signed local QA111 physical scoped acceptance passed. Shared Library/Book source also covers web; no deployment or upload.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/beauty/beauty-profile-client.tsx",
+    "app/pos/owner-local-panels.tsx",
+    "lib/app-local-owner-page-registry.tsx",
+    "lib/app-local-page-registry.tsx",
+    "lib/app-local-prefetch-plan.ts",
+    "lib/app-local-resource.ts",
+    "lib/owner-local-workspace.ts",
+    "lib/owner-staff-read-args.ts",
+    "tests/app-local-prefetch-plan.test.mjs",
+    "tests/beauty-library-entry.test.mjs",
+    "tests/owner-staff-shared-loading.test.mjs",
+    "tests/owner-book-shared-loading.test.mjs",
+    "tests/native-library-services-loading.test.mjs",
+    "ios/Reylumi/LocalAppBundle/app.js",
+    "ios/Reylumi/LocalAppBundle/app.css",
+    "ios/Reylumi/LocalAppBundle/manifest.json",
+    "releases/remaining-page-loading-20261118.md"
+  ],
+  "source": {
+    "commit": "418e062845727cf275dbeabd310b6f29ccb97641",
+    "snapshot": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115\\artifacts\\remaining-page-loading-20261118\\frozen111"
+  },
+  "dependencies": [
+    "iphone-qa-approved-fixes-20261115",
+    "payroll-loading-20261118"
+  ],
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "156 focused checks, including production hooks/registries and negative controls; zero skips",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115\\artifacts\\remaining-page-loading-20261118\\focused-accepted-tests.txt"
+    },
+    {
+      "name": "Scoped ESLint across all eight product modules",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115\\artifacts\\remaining-page-loading-20261118\\lint.txt"
+    },
+    {
+      "name": "Production build and offline assets",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115\\artifacts\\remaining-page-loading-20261118\\production-build.txt"
+    },
+    {
+      "name": "122 protected source files and Today registry unchanged; frozen patch and 368 bundled files match installed QA111",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\qa-evidence\\remaining-page-loading-20261118\\source111-verification.json"
+    },
+    {
+      "name": "Signed local QA111 installed/codesign verified; physical scoped acceptance and QA service cleanup; no distribution",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\qa-evidence\\remaining-page-loading-20261118\\candidate111-installed.json"
+    },
+    {
+      "name": "Real-iPhone Staff/Book/Library/Services, role transitions and scoped page visits; exclusions and timing limits documented",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\qa-evidence\\remaining-page-loading-20261118\\REPORT.html"
+    }
+  ],
+  "id": "e0d09d9e-2782-4b53-b221-b51b7eb48dbe",
+  "recordedAt": "2026-11-19T03:07:49.812Z",
+  "worktree": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115",
+  "deletedFiles": [],
+  "fileHashes": {
+    "app/beauty/beauty-profile-client.tsx": "5ca8f892abe1056a2fd1b736b6a6e960c9e8a6e825520df3bafc741baad7ab24",
+    "app/pos/owner-local-panels.tsx": "7f3bfcc55144aaa5c80b43bebb6d5f7c817205ee42f117c87dd47158b441c72f",
+    "lib/app-local-owner-page-registry.tsx": "4179cfff8ae95b6d702dab29623971a0e98e0acb1b711ff7ca0bed773d322ab4",
+    "lib/app-local-page-registry.tsx": "08f7171a28f13363c870639e72d3011f83b8dabd86ee6627a2768cdbeaa5b35a",
+    "lib/app-local-prefetch-plan.ts": "f12ac00345f124f81ce97588c08d5cde5c19d12ea18f495ee978987fc81b0992",
+    "lib/app-local-resource.ts": "c89725358ef5256768c263aa2660cc77b932417b5c567d88ecc2003b60a3acca",
+    "lib/owner-local-workspace.ts": "51f8506c32b387914d5c30757cb9c6a82fed0a9e0993201874be12b24615c4f6",
+    "lib/owner-staff-read-args.ts": "e16f896f3df6f5f762481825e657de2a9f9494466d7c7cef99e9eb9e7af8df1c",
+    "tests/app-local-prefetch-plan.test.mjs": "77779db98c575734e7a942405f4c928aaa5d74475be47a4ff2966c5c2a45ee7d",
+    "tests/beauty-library-entry.test.mjs": "d6c520bef97cd299075e8b6ff5431381c67479e3b36cf1c962f52060ab39f893",
+    "tests/owner-staff-shared-loading.test.mjs": "2fc631f5bde562707e4c6ecff1e6e5164c91cb367a4d360f52efa9c2a1f9dd1e",
+    "tests/owner-book-shared-loading.test.mjs": "99e1e6168ac01e11aa02ea63aa3541f3eff1bb22d6db51ee039ab765227ba90d",
+    "tests/native-library-services-loading.test.mjs": "50720a3b82ae339c97e083e91af8baa67e79df051ec19d9c078c6273837a22c3",
+    "ios/Reylumi/LocalAppBundle/app.js": "4cb4e2c4d9f6961ef5b7fdf7aad3d70b6497c3ab097a8b992fc28e801d366b5a",
+    "ios/Reylumi/LocalAppBundle/app.css": "3f935d5b5ba28e2fb6db48a1101b3916094fc1bf3bf79a8ab56c1cb556618c57",
+    "ios/Reylumi/LocalAppBundle/manifest.json": "692e49c251ed35d9c152571d384e68c51f956b8f923c9601e6e5e1d95b1808c7",
+    "releases/remaining-page-loading-20261118.md": "8150a2d6d429e9efd14eb11fe4dabeca9dbccdb4a18ba59c630460022c8b8689"
+  }
+}

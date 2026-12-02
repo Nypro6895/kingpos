@@ -1,0 +1,40 @@
+{
+  "changeId": "market-https-transport-preflight-20261028",
+  "status": "needs-integration",
+  "source": {
+    "snapshot": "artifacts\\market-https-transport-preflight\\frozen",
+    "archive": "artifacts/market-https-transport-preflight/evidence.zip",
+    "archiveSha256": "8718ee33e8c521eb79734edcf9beef58f3a6fb5bfd61e6d58146a1320f204c99"
+  },
+  "kind": "change",
+  "summary": "Exact approved HTTPS path fails DNS; no supported origin relay exposed in current CUA; transport not ready, no credential allocation or fixture restart",
+  "files": [
+    "artifacts/market-https-transport-preflight/report-vi.md",
+    "artifacts/market-https-transport-preflight/evidence.json",
+    "artifacts/market-https-transport-preflight/evidence.zip"
+  ],
+  "channels": [
+    "web"
+  ],
+  "validation": [
+    {
+      "evidence": "artifacts/market-https-transport-preflight/evidence.json",
+      "name": "Single credential-free browser probe",
+      "result": "passed"
+    },
+    {
+      "result": "passed",
+      "name": "JSON and exact owned REST remains stopped128MiBtotal CPU1"
+    },
+    {
+      "evidence": "artifacts/market-https-transport-preflight/report-vi.md",
+      "name": "Approved HTTPS-to-sample callback transport",
+      "result": "pending"
+    }
+  ],
+  "id": "088c1cc5-9a5d-4178-91b8-b9ed5ae9e8cd",
+  "recordedAt": "2026-10-28T22:33:45.248Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

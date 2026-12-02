@@ -1,0 +1,20 @@
+{
+  "summary": "EXCLUDED shared release: finite canonical login-abuse gate SQL contract and final staging source/gap/provisioning proposal; no fake RPC/Auth bypass, real keys/accounts/resources/provider/cloud/push/merge/deploy",
+  "validation": [],
+  "channels": [
+    "web"
+  ],
+  "changeId": "market-staging-final-20261030",
+  "kind": "change",
+  "status": "working",
+  "files": [
+    "examples/market-qa-bootstrap/login-build.mjs",
+    "docs/market-staging-final-20261030.md",
+    "tests/market-login-readiness.test.mjs"
+  ],
+  "id": "a04b24ad-c478-4235-a110-fc62490ffe7c",
+  "recordedAt": "2026-10-30T06:13:05.614Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

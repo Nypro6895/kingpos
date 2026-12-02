@@ -1,0 +1,68 @@
+{
+  "kind": "change",
+  "changeId": "campaign-run-again-investigation-20261025",
+  "status": "ready",
+  "summary": "Reproduce old Run again routing defect against the verified pre-fix deployed source; verify the current live source already fixes it. Add real UI/action/PostgreSQL regression coverage for funded and delayed reruns, changed content, and an existing pending copy. No product logic or production data changed.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "tests/campaign-run-again-e2e.test.mjs",
+    "docs/campaign-run-again-investigation-20261025.txt"
+  ],
+  "dependencies": [
+    "campaign-run-again-20261023"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi\\kingpos\\artifacts\\campaign-run-again-investigation-20261025\\source"
+  },
+  "validation": [
+    {
+      "name": "legacy-reproduction",
+      "result": "passed",
+      "exitCode": 0,
+      "evidence": "artifacts/campaign-run-again-investigation-20261025/legacy-reproduction.log"
+    },
+    {
+      "name": "production-source-e2e",
+      "result": "passed",
+      "exitCode": 0,
+      "evidence": "artifacts/campaign-run-again-investigation-20261025/production-source-e2e.log"
+    },
+    {
+      "name": "workspace-regression",
+      "result": "passed",
+      "exitCode": 0,
+      "evidence": "artifacts/campaign-run-again-investigation-20261025/workspace-regression.log"
+    },
+    {
+      "name": "lint",
+      "result": "passed",
+      "exitCode": 0,
+      "evidence": "artifacts/campaign-run-again-investigation-20261025/lint.log"
+    }
+  ],
+  "evidence": {
+    "productionDeploymentId": "dpl_DDAcofiK8S9XJZhfpZDGFzPGV92c",
+    "productionSource": "artifacts/campaign-run-again-investigation-20261025/production-source.json",
+    "liveReadOnly": "artifacts/campaign-run-again-investigation-20261025/live-database.json",
+    "chronology": "artifacts/campaign-run-again-investigation-20261025/chronology.json",
+    "hashes": "artifacts/campaign-run-again-investigation-20261025/source-hashes.json"
+  },
+  "scope": {
+    "productCodeChanged": false,
+    "productionMutated": false,
+    "publicationPerformed": false,
+    "nativeChanges": false,
+    "existingPendingCopy": "Preserved; cancellation and refund remain an explicit owner action through the existing UI"
+  },
+  "id": "49dff70c-9008-4332-bcc7-f33e0e84972c",
+  "recordedAt": "2026-10-25T06:04:53.611Z",
+  "worktree": "C:\\Reylumi\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "tests/campaign-run-again-e2e.test.mjs": "32b8d90b00993dae4311df992968302c903e4e944c4f79245f40b03890c57d56",
+    "docs/campaign-run-again-investigation-20261025.txt": "b3be18d700a7fc7e8220ab734ca9bb74d625c91f5ff15858b68287572454629b"
+  }
+}

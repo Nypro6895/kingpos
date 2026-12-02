@@ -1,0 +1,53 @@
+{
+  "kind": "change",
+  "changeId": "main-app-qa-20261024-task4",
+  "status": "ready",
+  "summary": "Verified test-only financial harness patch using current production auth dependencies; main-app/Campaign automated QA and build evidence attached. Native publication remains coordinator-owned; fresh local signing blocked.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "tests/today-financial-read-reuse.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-23\\task-4\\frozen-overlay",
+    "commit": "80150117fcdfb7e7281382490b1974651c7ece5e"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Auth/session/role/Today regression 226/226",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-23\\task-4/regression-final.log"
+    },
+    {
+      "name": "Campaign isolated regression 244/244",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-23\\task-4/campaign-regression.log"
+    },
+    {
+      "name": "Integration controls 17/17",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-23\\task-4/integration-controls.log"
+    },
+    {
+      "name": "Web production build",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-23\\task-4/web-release-build.log"
+    }
+  ],
+  "manifest": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-23\\task-4/release-manifest.json",
+  "limitations": [
+    "Ready applies to the one test-only file; not a signed/distributed release.",
+    "Native fix uses existing event d6af2c7e-85c2-4307-a45e-d1f637eaca7b; no migration selected."
+  ],
+  "id": "e685a338-efd5-41ea-84b3-f279579475b7",
+  "recordedAt": "2026-10-24T02:46:32.071Z",
+  "worktree": "C:\\Reylumi\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "tests/today-financial-read-reuse.test.mjs": "9c2ce0a3b83146635be454d5f7c18b88b66c2cd862624037aa62ff442f6940da"
+  }
+}

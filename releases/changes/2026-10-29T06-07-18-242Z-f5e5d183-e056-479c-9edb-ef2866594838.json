@@ -1,0 +1,22 @@
+{
+  "files": [],
+  "source": {
+    "commit": "949c8e2"
+  },
+  "validation": [],
+  "dependencies": [
+    "market-account-owner-polish-20261028"
+  ],
+  "summary": "Polish publisher pages with real Reylumi logo, Market styling, official About and developer editor validation",
+  "changeId": "market-publishers-20261029",
+  "status": "working",
+  "channels": [
+    "web"
+  ],
+  "kind": "change",
+  "id": "f5e5d183-e056-479c-9edb-ef2866594838",
+  "recordedAt": "2026-10-29T06:07:18.242Z",
+  "worktree": "C:\\Reylumi-worktrees\\market-publishers-20261029",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

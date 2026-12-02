@@ -1,0 +1,219 @@
+{
+  "kind": "change",
+  "changeId": "store-market-publisher-restore-20261124",
+  "files": [
+    "app/(app)/market/page.tsx",
+    "app/(app)/market/publishers/[publisherId]/page.tsx",
+    "app/(market-platform)/developer-platform/account-panel.tsx",
+    "app/(market-platform)/developer-platform/actions.ts",
+    "app/market/developer-app-details.tsx",
+    "app/market/market-browse.ts",
+    "app/market/market-client.tsx",
+    "app/market/market-developer-recovery.tsx",
+    "app/market/market-experience-client.tsx",
+    "app/market/publisher-link.tsx",
+    "app/market/publisher-profile.module.css",
+    "app/market/publisher-profile.tsx",
+    "lib/app-local-page-registry.tsx",
+    "lib/market-experience-data.ts",
+    "lib/market-platform/mutation-confirmation.ts",
+    "lib/market-platform/owner-read-model.ts",
+    "lib/market-platform/server.ts",
+    "lib/market-product-link.ts",
+    "lib/market-publisher-copy.ts",
+    "lib/market-publisher-server.ts",
+    "lib/market-publishers.ts",
+    "lib/vietnamese-developer-market.json",
+    "lib/vietnamese-dictionary.ts",
+    "lib/vietnamese-market-publishers.json",
+    "supabase/migrations/20261124190000_market_publisher_profiles_compat.sql",
+    "supabase/migrations/20261124190100_market_publisher_profile_editor_compat.sql",
+    "tests/helpers/market-publisher-readonly-browser.mjs",
+    "tests/market-publisher-compat.integration.test.mjs",
+    "tests/market-publisher-readonly-contract.test.mjs",
+    "tests/market-publisher-readonly.browser.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [],
+  "originalEvents": [
+    "63149f4a-a93f-4706-a54c-62c4f3a278ff"
+  ],
+  "scopeEvidence": [
+    "artifacts\\all-pending-release-20261201\\market-readonly-SOURCE-READY.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "63149f4a-a93f-4706-a54c-62c4f3a278ff",
+      "boundaries": null,
+      "releaseGates": []
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-v2-native-accepted-20261202",
+  "authoredScopeProvenance": "additional4legacy-intents-exact-source-and-semantic-closure",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "passed-owned-installed-native-QA-and-CI-for-source-readiness",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved",
+    "archiveSigned": false,
+    "uploaded": false,
+    "actualProductionProviderAcceptance": false,
+    "hostedDatabaseApplication": "coordinator-approval-and-exact-writer-preflight-held",
+    "physicalAPNsSoundVibrationFocusPreview": "unverified"
+  },
+  "notes": [
+    "Source readiness uses exact95 canonical code plus actual installed native QA/CI evidence. Earlier checkpoint CI-pending fields remain historical; later ci-final-verification establishes successful287/287 and archive.",
+    "Only actual READY same-change priorIOS IDs may be superseded; pending predecessor IDs are provenance, not legal supersedes.",
+    "Signed upload, TestFlight availability, App Store publication, provider/DB acceptance, physical APNs delivery, sound/vibration/Focus/preview and Android are not inferred.",
+    "V2 preparation only until root review and explicit launch cue; V1 stopped safely at97, not160complete.",
+    "Prefix WEBready IDs retained. Prefix iOSready replaces pending provenance without illegal needs supersedes; future common source uses a single combined READY record.",
+    "Only source readiness is certified. Hosted DB/provider, signed upload, TestFlight/AppStore availability and physical APNs/sound/vibration/Focus/preview remain separate held acceptance."
+  ],
+  "status": "ready",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "summary": "Normalize audited WEB and iOS source into exact95eb845 after actual simulator QA and287-test CI: store-market-publisher-restore-20261124",
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\market-readonly-SOURCE-READY.json"
+    },
+    {
+      "name": "Actual installed final95 native package:9 authenticated role/lifecycle stages and2 OwnerTools draft/cancel journeys pass with no financial/provider mutations",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json"
+    },
+    {
+      "name": "Exact final95 CI:287 tests/16hosts plus unsigned archive pass;380 installed QA resource files equal officialCI bytes",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    },
+    {
+      "name": "Canonical source and declared Git-attribute representations match officialCI input",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    }
+  ],
+  "normalizationKey": "store-market-publisher-restore-20261124:combined-web-ios-ready",
+  "nativeEvidence": {
+    "qa": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json",
+      "sha256": "fa0614cb1cd5fa98782dc690f4013887d8e426aee0b469226098ff4264178e18",
+      "elapsedSeconds": 97.393,
+      "roleStages": [
+        "personal-start",
+        "personal-switcher",
+        "owner-body",
+        "owner-tools-return",
+        "staff-body",
+        "staff-resumed",
+        "owner-return",
+        "personal-return",
+        "cold-start"
+      ],
+      "ownerTools": [
+        {
+          "stage": "services-editor-protected-draft-cancel-discard-return",
+          "saved": false,
+          "financialMutation": false
+        },
+        {
+          "stage": "customer-create-keyboard-cancel-no-save",
+          "saved": false,
+          "financialMutation": false
+        }
+      ]
+    },
+    "ci": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json",
+      "sha256": "6c35ea5bbee20eb918d16696a31c5f13cd13218815bd3604fc86d59e57928c34",
+      "runId": 46849235413,
+      "runURL": "https://github.com/Nypro6895/kingpos/actions/runs/46849235413",
+      "tests": 287,
+      "hosts": 16
+    },
+    "package": {
+      "buildId": "0cb45fa4835ba13ae4c053840418a2ca41df2916b0c7d9bd6bec8831164e85b9",
+      "manifestSha256": "5c451b03df432e3cea7bcc0364c0c1104c9dd584f3263db8484440d8e0b73984",
+      "filesExact": 380,
+      "archiveUnsigned": true
+    },
+    "relevantFeatureEvidence": [
+      "artifacts\\all-pending-release-20261201\\market-readonly-SOURCE-READY.json"
+    ]
+  },
+  "combinesFutureChannelsWithoutIntermediateNeedsRecord": true,
+  "planUpdate": {
+    "v1Planned": 160,
+    "v1Actual": 97,
+    "v1Complete": false,
+    "retainedV1WebIds": true,
+    "rootAuthorizedAfterNativeGreen": true,
+    "cacheAdopted": false,
+    "mode": "future-combined-ready",
+    "priorWebInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\store-market-publisher-restore-20261124.web-ready.json",
+      "sha256": "b9a1a70324ac72c51a53bae8464360a07e32c310282b1dccb734ddaad8a9f74b"
+    },
+    "priorIOSPreparedInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\ios-source-ready-prepared\\store-market-publisher-restore-20261124.ios-source-ready.json",
+      "sha256": "7facf8162350eefb93ae200b8a5689c7055982b4184eed8f92c776435e6067f7"
+    }
+  },
+  "normalizationInputSha256": "dd1ed13a916a9e907de7ab7408742b2a3f9398f5f3d02d8bdc9b924e3b1aa066",
+  "id": "52350a6b-77f4-4da8-b142-9f6625d24d03",
+  "recordedAt": "2026-12-02T19:19:30.803Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/(app)/market/page.tsx": "5a47d60ff758de45f5cac2f0c8d53177818e827aca0fb79dc9ce755246aa1d90",
+    "app/(app)/market/publishers/[publisherId]/page.tsx": "acd0afb7265bd0d9d5a4ff9413326f7a181dfe25846d3679c3beadd0f51bf1b6",
+    "app/(market-platform)/developer-platform/account-panel.tsx": "bd8792b0c425a8eca83918265b9c919687c85f5ce0a45701fe06fdeee5dcb318",
+    "app/(market-platform)/developer-platform/actions.ts": "cb05edc25096a68f6e554178e5c9c765f3e0b1ffb7b17feb1701766fc2f4b83f",
+    "app/market/developer-app-details.tsx": "442868fc329ea8e783f7ad172f0aa6cb47a202fbf6bd124b10d6a84ef2feed5b",
+    "app/market/market-browse.ts": "037fb4be03eda3debefebac3e70a515a71d37aa8fdd818e49995729ea4633711",
+    "app/market/market-client.tsx": "848bd6a86c23ccb23567fce6e9be4ca7cedb73bb7dc8be15b295980e380bf8e8",
+    "app/market/market-developer-recovery.tsx": "6b425d6b316b023fd96a608addd8c89de34a689c9909b0352b122fda6bae1d03",
+    "app/market/market-experience-client.tsx": "68b21d1e094a49e42020cef9dd7b2ecd527dd100151f2e197a9228cd263fde62",
+    "app/market/publisher-link.tsx": "49b95eef0a96b9dbf23af6a0dab5e4bb80294955bc50b8936d0042ef70aed53b",
+    "app/market/publisher-profile.module.css": "1f12a0d4b96c0d7be9bc9140f16cd8f5417ddab6114aca9046a2f47e454ef7d2",
+    "app/market/publisher-profile.tsx": "b0c8000666b2565fc223ac12506f0218487e7585a6d787aa3d2798a4b2657227",
+    "lib/app-local-page-registry.tsx": "e06aeb1de3128666afeceafeb9f066ee4bec3a73a897cad137be6e801281e365",
+    "lib/market-experience-data.ts": "e0774cbfb921619ec206e621b37e2748dff77f1245c27ecead5c899d3a218b71",
+    "lib/market-platform/mutation-confirmation.ts": "85487b94bebebbdf4d118b55ad9ad4ffceab5051ac22575a82d2ab9952d8d012",
+    "lib/market-platform/owner-read-model.ts": "e39a7fecb2789403d0380774d40e7c65090c2574c2f7570dd8d196600f136ccb",
+    "lib/market-platform/server.ts": "dc21626c574c9d8b32b1e33b7d231e5caba5c5a48f60910b85c2dde749cd261b",
+    "lib/market-product-link.ts": "246333cbdcbd11932f142853feb57cf22910fce7ac474f39e272f1fc0dfc178e",
+    "lib/market-publisher-copy.ts": "96635045bc8a4c0e7382d47602aef444e2178d03fbeb2fb9de8071a8ac6c9175",
+    "lib/market-publisher-server.ts": "75b1c4bac178b996ae8ccc95b33a1fbeb56980b32b53442f4925cc5c4b7ed09a",
+    "lib/market-publishers.ts": "09e877bc34a968487e25589e1f88980bd6c6d135354810c825f565c1a5d6c196",
+    "lib/vietnamese-developer-market.json": "30e5fc12a56aaf4d317360930898b0788b4ff0c405fb09d25524feff25ad605f",
+    "lib/vietnamese-dictionary.ts": "d3428da7797336917c2cd99b14fb8541f584a9c31b490bac92dfa4a5adec45d7",
+    "lib/vietnamese-market-publishers.json": "84443efdf527714d3438c5c3f84b6ef42621f68c64c65e75f3b518e085543f6d",
+    "supabase/migrations/20261124190000_market_publisher_profiles_compat.sql": "1c1fa9133d05cfe3722a35a0b1f4c61f4a8fd39071868543756451d27127ddfe",
+    "supabase/migrations/20261124190100_market_publisher_profile_editor_compat.sql": "9a47dd9d6edd02e70e7a16bac658e42ccb21eff328c307b895910f1194c55ec6",
+    "tests/helpers/market-publisher-readonly-browser.mjs": "adf705218a788beacde51448bea26cb4369ebdfdfe9f2e21ad9773ecfaceef00",
+    "tests/market-publisher-compat.integration.test.mjs": "5f7100bd7db70e991fed5af5a82913b025bf8cad401f8f54b190064b511dfde4",
+    "tests/market-publisher-readonly-contract.test.mjs": "d1c68483716ea06be07f17cc8561491713409e8a291af9ec8c98a0e4cfc1a0ed",
+    "tests/market-publisher-readonly.browser.test.mjs": "39f1c3abeef3046a0d27c5b901a1d21b42127894d7a5db13fc64143d703ca301"
+  }
+}

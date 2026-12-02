@@ -1,0 +1,73 @@
+{
+  "summary": "Basic account QR independent of Staff Scan, strict iOS Camera links, and install/login landing continuation; local DB18 and native9 cases pass; hosted/native physical acceptance pending",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    ".env.example",
+    "app/api/service-relay/entry/route.ts",
+    "app/check-in/[entry]/page.tsx",
+    "app/qr/actions.ts",
+    "app/.well-known/apple-app-site-association/route.ts",
+    "ios/Reylumi/NavigationPolicy.swift",
+    "ios/Reylumi/ReylumiApp.swift",
+    "ios/Reylumi/ReylumiLocalAppViewController.swift",
+    "ios/Reylumi/ReylumiViewController.swift",
+    "ios/Reylumi/Reylumi.entitlements",
+    "ios/ReylumiTests/NavigationPolicyTests.swift",
+    "ios/project.yml",
+    "proxy.ts",
+    "supabase/migrations/20261030041000_basic_personal_camera_checkin.sql",
+    "tests/basic-personal-camera-checkin.integration.test.mjs",
+    "tests/personal-camera-landing.test.mjs",
+    "docs/implementation/personal-camera-qr-20261029.md"
+  ],
+  "dependencies": [
+    "customer-display-qr-fallback-20261029"
+  ],
+  "validation": [
+    {
+      "name": "Current hosted schema plus basic QR migration",
+      "result": "passed",
+      "evidence": "artifacts/personal-qr-camera-20261029/final-db-test.log:18/18,335 migrations"
+    },
+    {
+      "name": "Native simulator build and strict navigation tests",
+      "result": "passed",
+      "evidence": "artifacts/personal-qr-camera-20261029/native-navigation-test-final.log:9 cases0 failures;7/7 source hashes match"
+    },
+    {
+      "name": "Personal QR UI and Camera landing SSR",
+      "result": "passed",
+      "evidence": "node --test tests/personal-camera-landing.test.mjs tests/personal-qr-ui.test.mjs:2/2"
+    },
+    {
+      "name": "Scoped source-only TypeScript and server bundle",
+      "result": "passed",
+      "evidence": "artifacts/personal-qr-camera-20261029/validation.json"
+    },
+    {
+      "name": "Integrated production build, hosted migration and signed native archive/availability",
+      "result": "pending",
+      "evidence": "docs/implementation/personal-camera-qr-20261029.md"
+    },
+    {
+      "name": "Real iPhone Camera cold/warm, login/signup and fresh-install continuation",
+      "result": "pending",
+      "evidence": "No product binary installed or hosted changes deployed by this scope"
+    }
+  ],
+  "kind": "change",
+  "changeId": "personal-qr-camera-20261029",
+  "status": "needs-integration",
+  "source": {
+    "commit": "61fed55b84b52413476f2a2aba861177f94682ad",
+    "snapshot": "C:\\Reylumi-worktrees\\personal-qr-camera-20261029\\artifacts\\personal-qr-camera-20261029\\source"
+  },
+  "id": "85779a9e-64b8-47c3-bb00-5be0f159b095",
+  "recordedAt": "2026-10-30T04:22:07.493Z",
+  "worktree": "C:\\Reylumi-worktrees\\personal-qr-camera-20261029",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

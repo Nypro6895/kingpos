@@ -1,0 +1,29 @@
+{
+  "kind": "change",
+  "changeId": "ipad-role-switch-landscape-20261114",
+  "status": "working",
+  "summary": "Fix account switcher hidden at iPad landscape widths while its trigger remains visible; reproduced on physical iPad build 100.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/navigation-shell.tsx"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/ipad-role-switch-20261114",
+    "commit": "830f0a6ec3029177c94e88137a8165f784c47ae4"
+  },
+  "validation": [
+    {
+      "name": "Physical iPad build 100 landscape reproduction",
+      "result": "passed",
+      "evidence": "Mac /tmp/ReylumiPhysicaliPadAudit-20261110/role-20261114-land-menu.png"
+    }
+  ],
+  "id": "03678da5-1a6b-4423-9257-af439fe66193",
+  "recordedAt": "2026-11-15T01:37:15.971Z",
+  "worktree": "C:\\Reylumi-worktrees\\ipad-role-switch-20261114",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

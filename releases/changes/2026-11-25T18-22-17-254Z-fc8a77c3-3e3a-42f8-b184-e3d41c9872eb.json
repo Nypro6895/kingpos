@@ -1,0 +1,29 @@
+{
+  "kind": "change",
+  "changeId": "portable-paired-devices-20261125",
+  "status": "working",
+  "summary": "Unify staff Portable entry for web/iPad with persistent workstation-bound customer displays and bidirectional low-latency receipt/tip sync; preserve Windows and Owner iPhone",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "docs/portable-paired-devices-20261125.md"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/portable-paired-devices-20261125",
+    "commit": "23aad9f1e1ca38b2912adb7523878519bd55d5ce"
+  },
+  "validation": [
+    {
+      "name": "Implementation and local acceptance",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "fc8a77c3-3e3a-42f8-b184-e3d41c9872eb",
+  "recordedAt": "2026-11-25T18:22:17.254Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-paired-devices-20261125",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

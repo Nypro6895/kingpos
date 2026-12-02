@@ -1,0 +1,75 @@
+{
+  "kind": "change",
+  "changeId": "explore-unified-salon-search-20261016",
+  "status": "working",
+  "summary": "Read-only production audit and desktop/mobile design preview completed; implementation waits for owner approval of the illustrated flow, per item 6. No product edits or deployment.",
+  "channels": [
+    "web"
+  ],
+  "files": [],
+  "plannedFiles": [
+    "app/api/explore/search/route.ts",
+    "app/explore/explore-client.tsx",
+    "app/explore/explore-feed.tsx",
+    "app/explore/explore-salon-card.tsx",
+    "app/explore/explore-salon-card.module.css",
+    "app/explore/nail-inspiration.tsx",
+    "lib/explore-query-intent.ts",
+    "lib/explore-query-routing.ts",
+    "lib/explore-search.ts",
+    "lib/explore-search-rpc.ts",
+    "lib/explore-search-client.ts",
+    "lib/explore-search-context.ts",
+    "lib/explore-social-feed.ts",
+    "lib/explore-social-feed-ranking.ts",
+    "lib/nail-inspiration.ts",
+    "lib/default-nail-images.ts",
+    "types/explore.ts",
+    "supabase/migrations/20261009126031_explore_ranked_search.sql",
+    "supabase/migrations/20261009127031_explore_coordinate_validity.sql",
+    "supabase/migrations/202610140004_explore_look_salon_keywords.sql"
+  ],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\kingpos\\work\\explore-unified-search-20261016\\initial-source",
+    "commit": "252612d9d522a622a6ce8d8d8041e38581bae968",
+    "hashManifest": "work/explore-unified-search-20261016/initial-source-hashes.json"
+  },
+  "validation": [
+    {
+      "name": "Production DB target and SQL catalog verified read-only",
+      "result": "passed",
+      "evidence": "work/explore-unified-search-20261016/audit/production-readonly.json"
+    },
+    {
+      "name": "Existing client/routing/session regression baseline",
+      "result": "failed",
+      "evidence": "101/103 passed; two SSR harness failures missing exploreCommentIdentity mock. work/explore-unified-search-20261016/audit/client-query-tests.json"
+    },
+    {
+      "name": "Existing SQL fixture baseline",
+      "result": "passed",
+      "evidence": "12 tests; work/explore-unified-search-20261016/audit/production-readonly.json"
+    },
+    {
+      "name": "Mockup interaction and responsive layout",
+      "result": "passed",
+      "evidence": "work/explore-unified-search-20261016/audit/mockup-checks.json; work/explore-unified-search-20261016/audit/mockup-final-layout.json"
+    },
+    {
+      "name": "Owner approval of flow and mockup before product edits",
+      "result": "pending"
+    },
+    {
+      "name": "Unified implementation acceptance and local app preview",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "reviewArtifact": "work/explore-unified-search-20261016/design-review.txt",
+  "mockup": "C:/Users/giuse/.codex/visualizations/2026/10/16/01a145a5-afe8-72e1-bb34-68f5d8c97bd6/reylumi-explore-search-review.html",
+  "id": "a15efda4-2e1b-43d7-be6c-b115c83561da",
+  "recordedAt": "2026-10-16T20:11:46.359Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

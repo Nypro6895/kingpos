@@ -1,0 +1,101 @@
+{
+  "kind": "change",
+  "changeId": "mfa-verify-bounded-form-20261121",
+  "files": [
+    "app/(app)/api/auth/mfa/verify/route.ts",
+    "lib/request-body.ts",
+    "tests/mfa-auth-continuation.test.mjs",
+    "tests/security-request-body.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "mfa-access-enforcement-20261119"
+  ],
+  "originalEvents": [
+    "34790465-c394-4c6d-850b-4d6f590b8d27"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "34790465-c394-4c6d-850b-4d6f590b8d27",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": "Source-only input handling fix. Stream bound 16384 bytes/deadline10000ms; Origin remains first. No provider/SQL/full26/private-access bridge or RUN_ISOLATED_SUPABASE, credentials, production or publication action. Original MFA/backend provider and release gates remain pending. Frozen manifest SHA256 d496388ddf26e511cca7e134c90f9eff5606e85dbd8a7a781c448a3080b7d38a."
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-v2-native-accepted-20261202",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "not-in-this-web-only-scope",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence.",
+    "V2 preparation only until root review and explicit launch cue; V1 stopped safely at97, not160complete.",
+    "Prefix WEBready IDs retained. Prefix iOSready replaces pending provenance without illegal needs supersedes; future common source uses a single combined READY record.",
+    "Only source readiness is certified. Hosted DB/provider, signed upload, TestFlight/AppStore availability and physical APNs/sound/vibration/Focus/preview remain separate held acceptance."
+  ],
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Normalize audited intent into exact95eb845 source: MFA verification rejects malformed/unsupported, oversized and stalled forms before pending authentication; valid browser form and existing AAL2/application gates are preserved",
+  "supersedesEvents": [
+    "34790465-c394-4c6d-850b-4d6f590b8d27"
+  ],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json"
+    }
+  ],
+  "normalizationKey": "mfa-verify-bounded-form-20261121:web-ready",
+  "planUpdate": {
+    "v1Planned": 160,
+    "v1Actual": 97,
+    "v1Complete": false,
+    "retainedV1WebIds": true,
+    "rootAuthorizedAfterNativeGreen": true,
+    "cacheAdopted": false,
+    "mode": "future-web-ready",
+    "priorWebInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\mfa-verify-bounded-form-20261121.web-ready.json",
+      "sha256": "96f30a4976afa1e03913ac29580d9b0f86182f0fd136daabed8c2ec68165f130"
+    },
+    "priorIOSPreparedInput": null
+  },
+  "normalizationInputSha256": "27be4bcdd1be04dfd7931a2bf672d17a868f5f170a463cd52782275f24ddfe34",
+  "id": "a9995442-937a-475c-a190-3460e5911779",
+  "recordedAt": "2026-12-02T19:10:51.318Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/(app)/api/auth/mfa/verify/route.ts": "a2ed614de84246476044329c7f27b200b90ab15be2db0ddbc02484baa5a1f367",
+    "lib/request-body.ts": "ecbe961b711f8f86c96dd2f46c72f26f59f617d26159cbe8dffa79b4e8bbc1ac",
+    "tests/mfa-auth-continuation.test.mjs": "eb204cb569b336db7a409d8f0068f66f6c23637777b519d94989e8ca72df1bd6",
+    "tests/security-request-body.test.mjs": "65d94ecc91c436c51d2d26eb4137e01cde20637c30f35e9e051e6aab4cf5897d"
+  }
+}

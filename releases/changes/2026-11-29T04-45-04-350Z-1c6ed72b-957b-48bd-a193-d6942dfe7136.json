@@ -1,0 +1,53 @@
+{
+  "kind": "change",
+  "changeId": "service-create-options-20261128",
+  "status": "needs-integration",
+  "summary": "Immediate category dropdown/new category and online booking staff selection with guarded inline staff creation before saving a service",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/services/services-manager.tsx",
+    "app/services/actions.ts",
+    "app/services/services.css",
+    "lib/services.ts",
+    "types/service.ts",
+    "app/services/service-category-field.tsx",
+    "app/services/service-booking-staff-picker.tsx",
+    "tests/service-create-options-ui.test.mjs",
+    "tests/service-create-staff-action.test.mjs",
+    "tests/service-owned-addons-ui.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\services-addons-settings-20261128\\artifacts\\service-create-options-20261128\\frozen"
+  },
+  "validation": [
+    {
+      "name": "7 focused UI/action/regression tests",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\services-addons-settings-20261128\\artifacts\\service-create-options-20261128\\tests.log"
+    },
+    {
+      "name": "Final TypeScript noEmit",
+      "result": "passed"
+    },
+    {
+      "name": "Focused ESLint",
+      "result": "passed",
+      "evidence": "0 errors; 1 pre-existing services-manager translation dependency warning"
+    },
+    {
+      "name": "Full production build",
+      "result": "pending",
+      "evidence": "Inherited Today Quick Access settings route blocker from preceding task; not rerun"
+    }
+  ],
+  "dependencies": [
+    "services-addons-settings-20261128"
+  ],
+  "id": "1c6ed72b-957b-48bd-a193-d6942dfe7136",
+  "recordedAt": "2026-11-29T04:45:04.350Z",
+  "worktree": "C:\\Reylumi-worktrees\\services-addons-settings-20261128",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

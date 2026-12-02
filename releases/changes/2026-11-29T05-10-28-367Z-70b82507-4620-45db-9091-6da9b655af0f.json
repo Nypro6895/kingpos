@@ -1,0 +1,32 @@
+{
+  "kind": "change",
+  "changeId": "tab-resume-background-20261128",
+  "status": "needs-integration",
+  "summary": "Keep the current view visible while revalidating on browser tab resume",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "components/experience-scope.tsx",
+    "tests/experience-scope-ui.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi\\kingpos\\artifacts\\tab-resume-background-20261128\\source"
+  },
+  "validation": [
+    {
+      "name": "Chromium real React Activity scope + reload-loop tests including tab focus/visibility after 31 seconds and HTTP 503",
+      "result": "passed"
+    },
+    {
+      "name": "Production integration and live browser acceptance",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "70b82507-4620-45db-9091-6da9b655af0f",
+  "recordedAt": "2026-11-29T05:10:28.367Z",
+  "worktree": "C:\\Reylumi\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,127 @@
+{
+  "kind": "change",
+  "changeId": "explore-unified-salon-search-20261016",
+  "status": "needs-integration",
+  "summary": "Unified Explore salon search implemented and locally verified with public eligibility, intent/location ranking, same-salon current media, stable suggested images, ID deduplication and versioned pagination/cache. Existing CSS retained. Frozen source awaits integration against the current production baseline; broader preexisting regression limitations recorded. Not deployed.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/explore/page.tsx",
+    "app/api/explore/search/route.ts",
+    "app/explore/explore-client.tsx",
+    "app/explore/explore-salon-card.tsx",
+    "app/explore/explore-startup-shell.tsx",
+    "app/explore/nail-inspiration.tsx",
+    "lib/explore-query-intent.ts",
+    "lib/explore-query-routing.ts",
+    "lib/explore-search-client.ts",
+    "lib/explore-search-context.ts",
+    "lib/explore-search-media.ts",
+    "lib/explore-search-refresh.ts",
+    "lib/explore-search-suggestions.ts",
+    "lib/explore-search.ts",
+    "lib/explore-showcase-content.ts",
+    "lib/nail-inspiration.ts",
+    "lib/use-explore-search-media.ts",
+    "supabase/migrations/20261016010001_explore_unified_salon_search.sql",
+    "tests/explore-auto-load-runtime.test.mjs",
+    "tests/explore-gps-recovery-runtime.test.mjs",
+    "tests/explore-progressive-startup-ui.test.mjs",
+    "tests/explore-progressive-startup.test.mjs",
+    "tests/explore-query-intent.test.mjs",
+    "tests/explore-query-routing-runtime.test.mjs",
+    "tests/explore-query-ssr-runtime.test.mjs",
+    "tests/explore-query-ui-races-runtime.test.mjs",
+    "tests/explore-request-cancellation.test.mjs",
+    "tests/explore-search-context-runtime.test.mjs",
+    "tests/explore-search-context-ui-runtime.test.mjs",
+    "tests/explore-search-first-runtime.test.mjs",
+    "tests/explore-search-media-refresh-runtime.test.mjs",
+    "tests/explore-search-refresh-runtime.test.mjs",
+    "tests/explore-search-service-runtime.test.mjs",
+    "tests/explore-search-suggestions-runtime.test.mjs",
+    "tests/explore-unified-card-runtime.test.mjs",
+    "tests/explore-unified-search-api.test.mjs",
+    "tests/explore-unified-search-media.test.mjs",
+    "tests/explore-unified-search-scale.integration.test.mjs",
+    "tests/explore-unified-search.integration.test.mjs",
+    "tests/explore-unified-showcase-runtime.test.mjs",
+    "tests/fixtures/explore-unified-search-bootstrap.mjs",
+    "tests/nail-book-card-ui.test.mjs",
+    "tests/nail-discovery-runtime.test.mjs",
+    "tests/nail-inspiration.test.mjs",
+    "types/explore.ts"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\kingpos\\work\\explore-unified-search-20261016\\completed-source",
+    "hashManifest": "work/explore-unified-search-20261016/audit/completed-source-hashes.json",
+    "preimplementationSnapshot": "C:\\Users\\giuse\\kingpos\\work\\explore-unified-search-20261016\\preimplementation-source",
+    "buildSource": "C:\\Users\\giuse\\kingpos\\work\\explore-unified-search-20261016\\validation-source"
+  },
+  "validation": [
+    {
+      "name": "Production webpack build including TypeScript and222 prerendered pages",
+      "result": "passed",
+      "evidence": "work/explore-unified-search-20261016/audit/build-validation-r2.txt"
+    },
+    {
+      "name": "43 parser/API/routing/media tests",
+      "result": "passed",
+      "evidence": "work/explore-unified-search-20261016/audit/query-final-tests.txt"
+    },
+    {
+      "name": "54 focused UI/SSR/GPS/races/card tests plus additional runtime/browser checks",
+      "result": "passed",
+      "evidence": "work/explore-unified-search-20261016/audit/ui-final-validation.json"
+    },
+    {
+      "name": "27 cache/context/cancellation/media-refresh/showcase tests",
+      "result": "passed",
+      "evidence": "work/explore-unified-search-20261016/audit/cache-tests.txt"
+    },
+    {
+      "name": "Actual built Next HTTP to actual local SQL,10 acceptance families",
+      "result": "passed",
+      "evidence": "work/explore-unified-search-20261016/audit/local-api-checks.json"
+    },
+    {
+      "name": "Actual desktop1440/mobile390 browser,unique cards,12px normal label,nooverflow,noJSerrors",
+      "result": "passed",
+      "evidence": "work/explore-unified-search-20261016/audit/browser-preview.json"
+    },
+    {
+      "name": "Read-only production catalog/schema comparison",
+      "result": "passed",
+      "evidence": "work/explore-unified-search-20261016/audit/production-schema-readonly.json"
+    },
+    {
+      "name": "New query execution/performance on production",
+      "result": "pending",
+      "evidence": "Intentionally not executed or deployed. Only read-only production SELECT catalogs and aggregate evidence; local PGlite data does not establish production latency."
+    },
+    {
+      "name": "Broader legacy regression sweep",
+      "result": "failed",
+      "evidence": "work/explore-unified-search-20261016/audit/ui-final-validation.json;12 failures reproduced on frozen preimplementation source; separate unchanged-home timeout remains unresolved. Core changed search checks passed."
+    },
+    {
+      "name": "Actual SQL invariants and107414 salon scale fixture",
+      "result": "passed",
+      "evidence": "work/explore-unified-search-20261016/audit/unified-sql-validation.json"
+    },
+    {
+      "name": "Actual browser interactions",
+      "result": "passed",
+      "evidence": "work/explore-unified-search-20261016/audit/browser-interactions.json"
+    }
+  ],
+  "dependencies": [],
+  "nativeAssessment": "Web-compatible search/API/SQL only; no Swift, bundled native assets, permissions or bridge changes. No iOS binary required for this change.",
+  "integrationNotes": "Apply additive migration20261016010001 before the matching v3 web client. Existing v2 RPC cursors remain supported; frontend rejects stale old-format cached payloads. Future coordinator must merge these exact changes with current production source; do not publish the dirty checkout wholesale. See implementation-notes.txt for limitations.",
+  "id": "ccb319b8-6211-49ec-8043-336def22112e",
+  "recordedAt": "2026-10-16T20:55:52.362Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "supersedesEvents": []
+}

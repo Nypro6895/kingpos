@@ -1,0 +1,30 @@
+{
+  "kind": "change",
+  "changeId": "explore-unified-salon-search-20261016",
+  "status": "working",
+  "summary": "Correct verified Explore empty/exhausted-search dead end: retain canonical salon matching and restore relevant public salon recommendations after matches, real media before suggested references, explicit expanded-area labels, existing CSS. Owner correction; local preview only, no deploy.",
+  "channels": [
+    "web"
+  ],
+  "files": [],
+  "source": {
+    "snapshot": "work/explore-unified-search-20261016/completed-source",
+    "priorEvent": "ccb319b8-6211-49ec-8043-336def22112e"
+  },
+  "validation": [
+    {
+      "name": "Prior implementation had unreachable v3 recommendation fallback; code verified",
+      "result": "passed"
+    },
+    {
+      "name": "Continuous search acceptance",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "8184521a-6dbb-4eaf-b142-f7ebba1f3f63",
+  "recordedAt": "2026-10-16T21:52:28.112Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

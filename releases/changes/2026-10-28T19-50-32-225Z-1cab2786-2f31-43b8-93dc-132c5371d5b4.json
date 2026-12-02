@@ -1,0 +1,30 @@
+{
+  "kind": "change",
+  "changeId": "check-writer-wait-combined-deploy-20261028",
+  "summary": "Owner requested Check Writer wait for combined deployment; record validated scope and pending acceptance, no deployment",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "docs/check-writer-deploy-note.md"
+  ],
+  "dependencies": [
+    "check-writer-audit-price-20261028"
+  ],
+  "source": {
+    "snapshot": "C:/Projects/Reylumi Plugins/Check Writer/deploy-note-snapshot"
+  },
+  "validation": [
+    {
+      "name": "Documentation checked against audit handoff; no product code changes",
+      "result": "passed"
+    }
+  ],
+  "status": "needs-integration",
+  "id": "1cab2786-2f31-43b8-93dc-132c5371d5b4",
+  "recordedAt": "2026-10-28T19:50:32.225Z",
+  "worktree": "C:\\Reylumi-worktrees\\kingpos-check-writer-20261027",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

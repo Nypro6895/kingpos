@@ -1,0 +1,21 @@
+{
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "artifacts/market-published-qa/results.json"
+  ],
+  "validation": [],
+  "summary": "Owner-approved bounded authenticated QR lifecycle QA on existing disposable fixture",
+  "changeId": "market-published-qa-20261028",
+  "kind": "change",
+  "dependencies": [
+    "market-published-data-qr-20261028"
+  ],
+  "status": "working",
+  "id": "626932a3-85d2-4cc9-a0c3-c78f4c5a6193",
+  "recordedAt": "2026-10-28T21:01:27.149Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

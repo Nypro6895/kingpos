@@ -1,0 +1,47 @@
+{
+  "kind": "change",
+  "changeId": "market-qa-resource-gate-20261030",
+  "status": "needs-integration",
+  "summary": "EXCLUDED release. Owner relay approves A72h/$20 stop-review$10; one empty Vercel project created immediately by UI button and renamed reylumi-market-qa, ID prj_7jo20IrN1f8sggFeRpeUnJ1iOytm, no deployments/Git/keys. King team/Kingpos org Owner verified. Supabase Micro us-east-1 form prepared without password/submit. Exact next credential/security/handoff/monitor gates documented. Conservative deadline2026-11-02T07:06:15Z; no auto-monitor guarantee. No Supabase/Auth/keys/binding/SQL/deploy/production/push/merge/delete.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "docs/market-qa-resource-gate-20261030.md",
+    "artifacts/market-qa-resource-gate-20261030/freeze.mjs",
+    "artifacts/market-qa-resource-gate-20261030/start.json",
+    "artifacts/market-qa-resource-gate-20261030/supabase-before-password.png",
+    "artifacts/market-qa-resource-gate-20261030/vercel-project.png",
+    "artifacts/market-qa-resource-gate-20261030/manifest.json",
+    "artifacts/market-qa-resource-gate-20261030/source-evidence.zip"
+  ],
+  "source": {
+    "snapshot": "artifacts/market-qa-resource-gate-20261030/frozen",
+    "commit": "3c1043a"
+  },
+  "dependencies": [
+    "market-owner-review-final-20261030"
+  ],
+  "validation": [
+    {
+      "name": "Dashboard actual team/org Owner and Vercel renamed stable project ID; Supabase form password empty",
+      "result": "passed",
+      "evidence": "docs/market-qa-resource-gate-20261030.md"
+    },
+    {
+      "name": "Scoped docs whitespace and screenshot frozen hashes; no app code changes so no test/build rerun",
+      "result": "passed",
+      "evidence": "artifacts/market-qa-resource-gate-20261030/manifest.json"
+    },
+    {
+      "name": "Supabase new-credential user handoff, exact access configuration and manual cost/deadline responsibility",
+      "result": "pending",
+      "evidence": "docs/market-qa-resource-gate-20261030.md"
+    }
+  ],
+  "id": "88e91bf8-4105-4e05-8727-721fd791085d",
+  "recordedAt": "2026-10-30T07:10:07.416Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

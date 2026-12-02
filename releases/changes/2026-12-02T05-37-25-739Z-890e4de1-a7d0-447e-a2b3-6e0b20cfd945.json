@@ -1,0 +1,46 @@
+{
+  "kind": "change",
+  "changeId": "notification-channel-wording-20261201",
+  "status": "needs-integration",
+  "summary": "Changed channel labels to Trong ứng dụng / Thông báo đẩy and English Push notifications; no preference or delivery logic changes",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/settings/notification-preferences-panel.tsx",
+    "tests/notification-preferences-ui.test.mjs",
+    "ios/Reylumi/LocalAppBundle/app.js",
+    "ios/Reylumi/LocalAppBundle/manifest.json"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\notification-account-center-20261201\\artifacts\\notification-channel-wording-20261201\\frozen-source",
+    "commit": "69d3c9736ed4aa2d5444cf28806672e00eeed4df",
+    "hashes": "releases/evidence/notification-channel-wording-20261201.json"
+  },
+  "dependencies": [
+    "notification-account-center-20261201"
+  ],
+  "validation": [
+    {
+      "name": "Existing VI/EN settings component browser checks and scoped ESLint",
+      "result": "passed",
+      "evidence": "artifacts/notification-channel-wording-20261201/ui-check.txt; lint.txt"
+    },
+    {
+      "name": "Local app bundle regenerated with no missing adapters",
+      "result": "passed",
+      "evidence": "artifacts/notification-channel-wording-20261201/bundle-check.txt"
+    },
+    {
+      "name": "Native build/publication",
+      "result": "pending",
+      "evidence": "No release requested. This is a text-only change; no new native/device acceptance claimed."
+    }
+  ],
+  "id": "890e4de1-a7d0-447e-a2b3-6e0b20cfd945",
+  "recordedAt": "2026-12-02T05:37:25.739Z",
+  "worktree": "C:\\Reylumi-worktrees\\notification-account-center-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

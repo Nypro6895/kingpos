@@ -1,0 +1,34 @@
+{
+  "kind": "change",
+  "changeId": "reylumi-membership-design-20261102",
+  "status": "needs-integration",
+  "summary": "Completed design-only membership prototype awaiting owner design and commercial policy decisions; not a deployable product change",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "docs/membership-preview/index.html",
+    "docs/membership-preview/design.md"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/membership-preview-20261102/docs/membership-preview"
+  },
+  "validation": [
+    {
+      "name": "Standalone browser interactions and responsive layouts",
+      "result": "passed",
+      "evidence": "Edge headless: cycle/tier, four account states, transition, consent activation; 390/1440px no overflow; zero page errors"
+    },
+    {
+      "name": "Product/provider/device acceptance",
+      "result": "pending",
+      "evidence": "Design-only; no product integration or billing changes"
+    }
+  ],
+  "dependencies": [],
+  "id": "2b288e4d-bac1-4e79-a6f8-045b2bf7116a",
+  "recordedAt": "2026-11-02T22:45:53.681Z",
+  "worktree": "C:\\Reylumi-worktrees\\membership-preview-20261102",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

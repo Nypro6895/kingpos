@@ -1,0 +1,38 @@
+{
+  "summary": "Fix Explore comment keyboard visibility and synchronize actor-scoped Following without changing layout or search",
+  "changeId": "ipad-explore-two-confirmed-fixes-20261118",
+  "files": [
+    "components/content-viewer.tsx",
+    "components/explore-social.tsx",
+    "components/use-salon-follow-state.ts",
+    "lib/salon-follow-state.ts",
+    "app/salon-profile/salon-profile-view.tsx",
+    "tests/ipad-explore-two-fixes.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\ipad-role-switch-20261114",
+    "commit": "c891f34eccb215901b0407e6ce5c308b6e3e2c02"
+  },
+  "kind": "change",
+  "validation": [
+    {
+      "result": "passed",
+      "name": "Physical Explore audit build109",
+      "evidence": "C:/Reylumi/qa-evidence/ipad-explore-auth-20261118/audit.json"
+    },
+    {
+      "result": "pending",
+      "name": "Physical updated build auth and guest retest"
+    }
+  ],
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "status": "working",
+  "id": "6a6804dc-9e24-4158-b81d-cae16830ee70",
+  "recordedAt": "2026-11-19T03:09:28.077Z",
+  "worktree": "C:\\Reylumi-worktrees\\ipad-role-switch-20261114",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

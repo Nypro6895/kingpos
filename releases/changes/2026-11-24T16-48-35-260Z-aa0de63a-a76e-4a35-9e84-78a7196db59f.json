@@ -1,0 +1,60 @@
+{
+  "kind": "change",
+  "changeId": "store-shared-closing-client-unit-harness-20261124",
+  "status": "ready",
+  "summary": "Routine2type-only constructor casts: real targeted TypeScript passes and actual/mutant JS byte-identical to root-executed c4 with fixedbinding; retain6unitPASS/1expectednegative without browser rerun.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "tests/fixtures/closing-shared-client/build.mjs",
+    "tests/fixtures/closing-shared-client/harness.tsx",
+    "tests/fixtures/closing-shared-client/index.html",
+    "tests/fixtures/closing-shared-client/serve.mjs",
+    "tests/fixtures/closing-shared-client/style.css"
+  ],
+  "source": {
+    "commit": "8c956d583abaf718edcfc70c225efaebdf99da6f",
+    "snapshot": "C:\\Reylumi-worktrees\\store-closing-client-qa-20261124-r1\\artifacts\\closing-client-qa-r2\\frozen-source-8c956d583aba"
+  },
+  "dependencies": [
+    "store-payroll-ledger-tax-render-regression-20261124"
+  ],
+  "supersedesEvents": [
+    "d20143fc-751c-43c0-8570-d7d36c3532a2"
+  ],
+  "validation": [
+    {
+      "name": "Real TypeScript harness plus2runtime imports, strict/noEmit/skipLibCheckfalse",
+      "result": "passed",
+      "evidence": "artifacts/closing-client-qa-r2/TYPESCRIPT-RESULT.json"
+    },
+    {
+      "name": "Actual and mutant emitted JS byte-identical to exact CUA executed assets with fixedc4binding",
+      "result": "passed",
+      "evidence": "artifacts/closing-client-qa-r2/EQUIVALENCE-VERIFIED.json"
+    },
+    {
+      "name": "Exact2type assertion delta and frozen5file source; old ready/failedbuild histories preserved",
+      "result": "passed",
+      "evidence": "artifacts/closing-client-qa-r2/FROZEN-VERIFIED.json"
+    }
+  ],
+  "notes": [
+    "New revision supersedes d201 on web only; no runtime behavior, financial/Auth/security or configuration change.",
+    "CUA tests were executed on c4; accepted by exact emittedJS equivalence, not a new browser run or provider acceptance.",
+    "Targeted TypeScript resolves harness and actual sharedhook/input imports; full combined Next rebuild still required.",
+    "No product/native/provider/private/full26/WindowsAndroid/Privacy/S06/SSH/push/deploy/upload. Only owned server61230 stopped after root closed its tab."
+  ],
+  "id": "aa0de63a-a76e-4a35-9e84-78a7196db59f",
+  "recordedAt": "2026-11-24T16:48:35.260Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-closing-client-qa-20261124-r1",
+  "deletedFiles": [],
+  "fileHashes": {
+    "tests/fixtures/closing-shared-client/build.mjs": "77bb8da9244274c7b0579f40d2a62f71c37c193d8ce2ca431e9d0364c65096f6",
+    "tests/fixtures/closing-shared-client/harness.tsx": "ec6549d3fa020fa97b633e3ba15e2a4190e6c8ca144e72740f76cb62cc503892",
+    "tests/fixtures/closing-shared-client/index.html": "b5473a804e4dec5dcfec94ce8a3e4f5d03d5fcb51d3b97b11cdb0c2ed468cea1",
+    "tests/fixtures/closing-shared-client/serve.mjs": "77ced4cc9dbb626c6427dcd3eb5a96e6f81b055a20c56c44dccfa0718846790c",
+    "tests/fixtures/closing-shared-client/style.css": "edd66cbb0f836a2b021366fe924fd1f97ba20a6540ae2e4636d120fbf332b24c"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "kind": "change",
+  "changeId": "portable-privacy-retention-20261128-r2",
+  "status": "needs-integration",
+  "summary": "26-case validated Portable pending payload minimization and proved closed-preview cleanup; integrate with exact current candidate and retain operational privacy gates",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "supabase/migrations/202611280002_portable_workstation_closed_projection_privacy.sql",
+    "lib/portable-workstation-retention.ts",
+    "tests/portable-workstation-transient-privacy.integration.test.mjs",
+    "tests/portable-workstation-retention-worker.test.mjs",
+    "tests/portable-workstation-closed-projection.integration.test.mjs",
+    "tests/portable-workstation-ack-replay.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\portable-privacy-retention-20261128-r1\\artifacts\\portable-privacy-retention-r2\\frozen-source",
+    "commit": "6e5aa664157e9d07de8542617fd89d8f9cf70c32"
+  },
+  "fileHashes": {
+    "supabase/migrations/202611280002_portable_workstation_closed_projection_privacy.sql": "f8d2b835953b6562a712bee5eeec20816e675f66445c14b4a65982c108c41544",
+    "lib/portable-workstation-retention.ts": "d8fa9d21d9ff74c9d0ba7a93e703dc41e1ef521c0f93a23b6e9fbe58cee51538",
+    "tests/portable-workstation-transient-privacy.integration.test.mjs": "75045401207e33c9db49fe3137c434929e1d79b7cc024728285b10dc3f77abe7",
+    "tests/portable-workstation-retention-worker.test.mjs": "8ba1241a45f6c36d19fde210e1ba9c0c2b635211ad806ed9bd8b0c340ac57701",
+    "tests/portable-workstation-closed-projection.integration.test.mjs": "07252e6f0cf472a2a06a92714883f61699ffc747f2f609ac1a5ed558fe858528",
+    "tests/portable-workstation-ack-replay.test.mjs": "f2d6aa4c49661e64162aee17b5c3fb56905f6b8c5e66e810d0f2d9c34248bdde"
+  },
+  "dependencies": [
+    "portable-privacy-retention-20261128-r1"
+  ],
+  "validation": [
+    {
+      "name": "26 focused actual SQL, API/client, protocol and worker cases",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\portable-privacy-retention-20261128-r1\\artifacts\\portable-privacy-retention-r2\\RESULT.json"
+    },
+    {
+      "name": "Full TypeScript and changed-helper ESLint",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\portable-privacy-retention-20261128-r1\\artifacts\\portable-privacy-retention-r2\\RESULT.json"
+    }
+  ],
+  "scope": "Local source only. No live SQL, provider/customer operation, grants, cron, policy/labels, deploy/upload/Submit",
+  "remaining": "Future authorized migration apply and existing worker readback unperformed; Active/dirty/pending/busy/unacknowledged projections deliberately retained where no safe terminal proof exists; never treat logout as deletion; Pending tombstone/outcome resolution remains distinct from personal/business/financial retention; Final composed source/archive/physical/provider acceptance remains separate",
+  "id": "dc2592c1-093c-4ed7-9da5-a58c2c6c23ce",
+  "recordedAt": "2026-11-28T21:16:23.532Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-privacy-retention-20261128-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

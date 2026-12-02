@@ -1,0 +1,41 @@
+{
+  "kind": "change",
+  "changeId": "store-combined-deletion-client-qa-20261124",
+  "status": "working",
+  "summary": "Carry the type-safe client producer revision into partial13-input composite; preserve failed b57 receipt and rebuild exact revised source locally.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/account/account-deletion-panel.tsx",
+    "app/(legal)/deletion-status/[token]/page.tsx",
+    "lib/vietnamese-context-copy.json",
+    "tests/fixtures/closing-shared-client/build.mjs",
+    "tests/fixtures/closing-shared-client/harness.tsx",
+    "tests/fixtures/closing-shared-client/index.html",
+    "tests/fixtures/closing-shared-client/serve.mjs",
+    "tests/fixtures/closing-shared-client/style.css"
+  ],
+  "dependencies": [
+    "store-payroll-ledger-tax-render-regression-20261124",
+    "store-deletion-copy-alignment-20261124",
+    "store-shared-closing-client-unit-harness-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Exact revised frozen producer bytes, real targeted TypeScript/JS equivalence, independent review and fresh combined build",
+      "result": "pending"
+    }
+  ],
+  "notes": [
+    "Same13logical inputs; superseding client revision replaces d201 selection on web, history retained.",
+    "Only2type assertions change versus b57; no product/control/config/financial/Auth changes.",
+    "No unchangedtest/browser reruns, provider/private/full26/Privacy/S06/WindowsAndroid/SSH/native archive/sign/deploy/upload."
+  ],
+  "id": "2130ae3b-e224-451f-8b6f-8d1450d8c89c",
+  "recordedAt": "2026-11-24T16:50:29.147Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-combined-deletion-client-qa-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

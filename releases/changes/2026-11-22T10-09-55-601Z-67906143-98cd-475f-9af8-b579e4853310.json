@@ -1,0 +1,29 @@
+{
+  "kind": "change",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Focused local navigation render checks",
+      "result": "pending"
+    }
+  ],
+  "summary": "Preserve verified-format target salon and checkout return intent in the Market website continuation",
+  "status": "working",
+  "source": {
+    "commit": "84d8b03e7806d00d5427bf252ee7c70d09d542d4"
+  },
+  "files": [
+    "app/market/tax-payment-return-links.tsx",
+    "tests/market-website-return-target.test.mjs"
+  ],
+  "changeId": "store-s04-market-website-return-20261122",
+  "id": "67906143-98cd-475f-9af8-b579e4853310",
+  "recordedAt": "2026-11-22T10:09:55.601Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-s04-commerce-return-20261122-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

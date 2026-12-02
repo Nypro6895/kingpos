@@ -1,0 +1,39 @@
+{
+  "kind": "change",
+  "changeId": "ios-submission-status-103-20261120",
+  "status": "ready",
+  "summary": "Current build103 submission status and transparent paid-commerce Review Notes; preserve old Nov18 audit under historical notice",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "docs/ios-submission-status-20261120.md",
+    "docs/ios-commerce-store-next-20261118.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\ios-store-privacy-20261116\\artifacts\\combined-release-20261120-resume-r1\\store\\docs-snapshot",
+    "baseCommit": "1be7add70634ef2f3526dca8633e9e5748998b21"
+  },
+  "validation": [
+    {
+      "name": "independent commerce and hosted Back source review",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/combined-release-20261120-resume-r1/store/../ios-commerce-followup-r1/CURRENT-SOURCE-GAPS.md"
+    },
+    {
+      "name": "new links, exact1644-byte saved draft, unchanged historical body and actual SQL-result numbers",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/combined-release-20261120-resume-r1/store/DOCS-VALIDATION.json"
+    }
+  ],
+  "dependencies": [],
+  "id": "29c6767d-71bf-41c9-b229-9c8bf4b74440",
+  "recordedAt": "2026-11-20T20:49:41.462Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-followup-20261120-r1",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "docs/ios-submission-status-20261120.md": "c79e3ab0ea2e06bc9e321066a94db510f100494b1f7cc49761230a24ee9bbe71",
+    "docs/ios-commerce-store-next-20261118.md": "47db9c5330df707ebb812c2ccda8958aaa78e9ba1c797615ef6366e91ec02617"
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "kind": "change",
+  "changeId": "rights-evidence-operator-ui-20261118",
+  "files": [
+    "app/(app)/admin/post-safety/case-card.tsx",
+    "app/(app)/admin/post-safety/rights-evidence-actions.ts",
+    "app/(app)/admin/post-safety/rights-evidence-panel.module.css",
+    "app/(app)/admin/post-safety/rights-evidence-panel.tsx",
+    "lib/platform-admin/post-safety.ts",
+    "lib/platform-admin/rights-evidence.ts",
+    "lib/rights-evidence-intent.ts",
+    "tests/rights-evidence-operator-actions.test.mjs",
+    "tests/rights-evidence-operator-ui.browser.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "rights-evidence-runtime-20261118",
+    "rights-image-evidence-backend-20261118",
+    "rights-case-evidence-query-20261118"
+  ],
+  "originalEvents": [
+    "38d946e8-8e02-4899-adb4-022d5e5e48d1"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "38d946e8-8e02-4899-adb4-022d5e5e48d1",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": null
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "needs-integration",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Await actual final95 native QA/CI acceptance: rights-evidence-operator-ui-20261118",
+  "supersedesEvents": [],
+  "proposedReadySupersedesEvents": [
+    "38d946e8-8e02-4899-adb4-022d5e5e48d1"
+  ],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json"
+    },
+    {
+      "name": "Actual final95 authenticated role/lifecycle QA and CI acceptance",
+      "result": "pending"
+    }
+  ],
+  "normalizationKey": "rights-evidence-operator-ui-20261118:ios-pending",
+  "normalizationInputSha256": "b4d516323bd36dfdf9efa7804ec031ecd13367ecbc23428d5ad4680f03b79485",
+  "id": "3bec25b0-b271-4637-af08-1d981a7731fe",
+  "recordedAt": "2026-12-02T09:33:23.317Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201"
+}

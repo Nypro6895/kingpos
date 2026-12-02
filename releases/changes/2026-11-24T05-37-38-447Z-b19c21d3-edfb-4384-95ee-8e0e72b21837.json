@@ -1,0 +1,51 @@
+{
+  "kind": "change",
+  "changeId": "local-bundled-react-software-notices-20261123",
+  "status": "ready",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "summary": "Retain exact installed Meta MIT license for bundled React19.2.9,ReactDOM19.2.9,scheduler0.27.0 in static HTML and one fixed native-bundle copy; actual offline unactivated builder verified",
+  "files": [
+    "public/third-party-software-notices.html",
+    "scripts/build-app-local-bundle.mjs"
+  ],
+  "source": {
+    "commit": "b5e4833d557c9e0e6860fcb699f3b144e8854f24",
+    "snapshot": "C:\\Reylumi-worktrees\\store-software-notices-20261123-r1\\artifacts\\software-notices-r1\\frozen-source-b5e4833d"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "result": "passed",
+      "name": "Exact installed LICENSE equality, package-lock version and HTML pre text",
+      "evidence": "artifacts/software-notices-r1/STATIC-VERIFIED.json"
+    },
+    {
+      "result": "passed",
+      "name": "Actual offline unactivated builder output and MIME/manifest/source-byte equality",
+      "evidence": "artifacts/software-notices-r1/PACKAGING-VERIFIED.json"
+    },
+    {
+      "name": "Builder syntax and source/staged whitespace",
+      "result": "passed"
+    }
+  ],
+  "notes": [
+    "Only2productfiles. No new navigation, auth, provider, permission, policy dates or activation/configuration change.",
+    "Actual builder ran in fixture from gitarchiveb5e4833d, preserving authored tracked generated sources unchanged.",
+    "Package lock and existing installed versions match; three supplied Meta MIT LICENSE files are byte-identical; full license reproduced once.",
+    "Final configured bundle/distribution/archive/device/provider and complete third-party or Content Rights acceptance remain separate open gates.",
+    "No S1-S11 Privacy pinwriter, full26/provider/bridge probe or Windows/Android/Store image hold was retried. No push/deploy/upload."
+  ],
+  "id": "b19c21d3-edfb-4384-95ee-8e0e72b21837",
+  "recordedAt": "2026-11-24T05:37:38.447Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-software-notices-20261123-r1",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "public/third-party-software-notices.html": "080ee1a6979634fd17827fff05aa3be5f0a919b9579cc6dcfbc24c60dbb53840",
+    "scripts/build-app-local-bundle.mjs": "42ae4de748b663bdb0b24ff9066b84502c64ad7cd9b094e49486ae5bfbb398bb"
+  }
+}

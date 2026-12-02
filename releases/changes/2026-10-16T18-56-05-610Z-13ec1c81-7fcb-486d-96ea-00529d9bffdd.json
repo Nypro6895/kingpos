@@ -1,0 +1,49 @@
+{
+  "kind": "change",
+  "changeId": "nails-pilot-graph-runtime-20261016",
+  "status": "ready",
+  "summary": "Separate Nails Page Pilot Site: fixed Workers-incompatible redirect:error, refuse redirects explicitly, retain uncertain-write protection. Regression-tested on real local Workers runtime. Exclude from reylumi.com/iOS integration; native build not applicable.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "artifacts/facebook-nails-pilot-20261016/lib/service.ts",
+    "artifacts/facebook-nails-pilot-20261016/tests/graph-runtime.test.mjs",
+    "artifacts/facebook-nails-pilot-20261016/tests/workflow.test.mjs"
+  ],
+  "dependencies": [],
+  "source": {
+    "commit": "493d89003780ccc257f28cb25b2d2d18c17d6412",
+    "snapshot": "C:\\Users\\giuse\\kingpos\\artifacts\\nails-pilot-graph-runtime-frozen",
+    "archive": "artifacts/nails-pilot-graph-runtime-source.zip",
+    "sha256": "a1d97bd99d71f139431f6d0f3aedadbda01e6dfdc67f43c2084075928963bc10"
+  },
+  "validation": [
+    {
+      "name": "Real Workers regression failed before fix and passed after",
+      "result": "passed"
+    },
+    {
+      "name": "25 integration/runtime tests including credential redirect refusal and uncertain-write protection",
+      "result": "passed"
+    },
+    {
+      "name": "TypeScript",
+      "result": "passed"
+    },
+    {
+      "name": "Production build",
+      "result": "passed"
+    }
+  ],
+  "id": "13ec1c81-7fcb-486d-96ea-00529d9bffdd",
+  "recordedAt": "2026-10-16T18:56:05.610Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "artifacts/facebook-nails-pilot-20261016/lib/service.ts": "3225307e4cc642a7de8c0c29befbb38e59af75de30df538de0b9ec4a3385a14c",
+    "artifacts/facebook-nails-pilot-20261016/tests/graph-runtime.test.mjs": "2369852845cbbbc841fb8daf274d993cd9766389c2cf6d4285e8dd3432f030bc",
+    "artifacts/facebook-nails-pilot-20261016/tests/workflow.test.mjs": "6d439c0ada6b2b5e306be6a5f9714d02c2ee1017646f9674be93c3a07af1d5f6"
+  }
+}

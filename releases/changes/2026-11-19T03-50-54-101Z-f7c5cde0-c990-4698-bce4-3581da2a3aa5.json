@@ -1,0 +1,25 @@
+{
+  "kind": "change",
+  "changeId": "local-search-quality-20261118",
+  "status": "working",
+  "summary": "Local-first indexed salon search with keyword evidence, profile/post activity ranking and bounded large-data verification; no deployment",
+  "channels": [
+    "web"
+  ],
+  "files": [],
+  "source": {
+    "commit": "23e66abd5a197d66fd9d2e9fbb358b160af06307"
+  },
+  "validation": [
+    {
+      "name": "relevance and concurrent native scale verification",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "f7c5cde0-c990-4698-bce4-3581da2a3aa5",
+  "recordedAt": "2026-11-19T03:50:54.101Z",
+  "worktree": "C:\\Reylumi-worktrees\\local-search-quality-20261118",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

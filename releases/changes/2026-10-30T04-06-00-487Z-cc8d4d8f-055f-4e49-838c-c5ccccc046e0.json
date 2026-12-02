@@ -1,0 +1,25 @@
+{
+  "summary": "Basic account check-in QR independent of advanced Staff Scan, with verified Camera universal links and login continuation",
+  "validation": [
+    {
+      "name": "Real-device Camera and fresh-install continuation",
+      "result": "pending"
+    }
+  ],
+  "kind": "change",
+  "source": {
+    "commit": "9196c703195249a6f00c0fdfee2d9c61c86683e1"
+  },
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [],
+  "status": "working",
+  "changeId": "personal-qr-camera-20261029",
+  "id": "cc8d4d8f-055f-4e49-838c-c5ccccc046e0",
+  "recordedAt": "2026-10-30T04:06:00.487Z",
+  "worktree": "C:\\Reylumi-worktrees\\personal-qr-camera-20261029",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

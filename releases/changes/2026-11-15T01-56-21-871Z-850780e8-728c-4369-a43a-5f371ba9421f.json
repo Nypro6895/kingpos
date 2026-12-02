@@ -1,0 +1,76 @@
+{
+  "kind": "change",
+  "changeId": "owner-tax-readonly-mirror-20261114",
+  "status": "needs-integration",
+  "summary": "Owner Tax read-only mirror of published tax-reporting numbers; independent of Tax plugin activation; isolated from payroll calculations and compatible with installed clients.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/(app)/payroll/page.tsx",
+    "app/(app)/payroll/tax-company/page.tsx",
+    "app/(tax)/tax/qa/owner-report/route.ts",
+    "app/payroll/tax-company-live-report.tsx",
+    "app/tax/owner-tax-report.module.css",
+    "app/tax/owner-tax-report.tsx",
+    "docs/owner-tax-readonly-20261114.md",
+    "lib/app-local-owner-payroll-view.tsx",
+    "lib/app-local-payroll-tax-metadata.ts",
+    "lib/app-local-payroll-tax-registry.tsx",
+    "lib/app-local-payroll-tax-server.ts",
+    "lib/owner-tax-report-model.ts",
+    "lib/owner-tax-report.ts",
+    "lib/vietnamese-context-copy.json",
+    "tests/app-local-owner-tax-report.test.mjs",
+    "tests/owner-tax-report-browser.mjs",
+    "tests/owner-tax-report-model.test.mjs",
+    "tests/owner-tax-report-page.test.mjs",
+    "tests/owner-tax-report-source.test.mjs",
+    "tests/tax-personal-workspace.integration.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\owner-tax-readonly-20261114\\artifacts\\owner-tax-readonly-20261114\\frozen-source",
+    "commit": "3f9fbd1532447ed4120f9ffb5d3a9b01d3951e2c"
+  },
+  "validation": [
+    {
+      "name": "62 relevant source, access, DB, model, transport and translation tests",
+      "result": "passed"
+    },
+    {
+      "name": "8 actual Next/browser checks at 320,390,820,1440; matching tax professional numbers; no writes or runtime errors",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\owner-tax-readonly-20261114\\artifacts\\owner-tax-readonly-20261114\\browser\\result.json"
+    },
+    {
+      "name": "Production build, TypeScript and offline assets",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\owner-tax-readonly-20261114\\artifacts\\owner-tax-readonly-20261114\\build-final.log"
+    },
+    {
+      "name": "Scoped ESLint; no errors, 7 pre-existing unused-symbol warnings",
+      "result": "passed"
+    },
+    {
+      "name": "Production QA isolation with opt-in set; 404 QA entry and no sample disclosure",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\owner-tax-readonly-20261114\\artifacts\\owner-tax-readonly-20261114\\production-isolation.json"
+    },
+    {
+      "name": "Frozen 20-file source SHA256 verification",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\owner-tax-readonly-20261114\\artifacts\\owner-tax-readonly-20261114\\source-manifest.json"
+    },
+    {
+      "name": "Native signed bundle regeneration, build and distribution during authorized release",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "850780e8-728c-4369-a43a-5f371ba9421f",
+  "recordedAt": "2026-11-15T01:56:21.871Z",
+  "worktree": "C:\\Reylumi-worktrees\\owner-tax-readonly-20261114",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

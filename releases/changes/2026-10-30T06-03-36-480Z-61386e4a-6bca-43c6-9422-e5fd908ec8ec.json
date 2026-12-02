@@ -1,0 +1,115 @@
+{
+  "kind": "change",
+  "changeId": "market-profile-context-20261030",
+  "status": "needs-integration",
+  "summary": "EXCLUDED SHARED RELEASE: fresh15SQL canonical profile/current-context/lifecycle graph, full four projections, narrow self-profile writes and exact membership RLS/helpers. Eight tests run unchanged current-user/context/Owner actions with actual PGlite SQL, developer profile/review and Owner consent/install/open/revoke, stale/foreign salon, status, tombstone, provisioning/dependency/rollback gates.340 aggregate local passes,4skips,81-entry source-matching ZIP. Auth/recording/notification/booking/abuse/full app shell and provider gates remain; no fake success RPC or canonical Auth/policy bypass. No real account/password/key/grant/resource/provider/cloud/push/merge/deploy; finance loopback and staging unapproved.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "examples/market-qa-bootstrap/context-build.mjs",
+    "examples/market-qa-bootstrap/context-preflight.sql",
+    "examples/market-qa-bootstrap/context-fixtures.sql",
+    "examples/market-qa-bootstrap/CONTEXT.md",
+    "examples/market-qa-bootstrap/context-bundle/00-context-preflight.sql",
+    "examples/market-qa-bootstrap/context-bundle/01-context-tables.sql",
+    "examples/market-qa-bootstrap/context-bundle/02-context-helpers.sql",
+    "examples/market-qa-bootstrap/context-bundle/03-context-rls.sql",
+    "examples/market-qa-bootstrap/context-bundle/04-20261028043000_market_platform.sql",
+    "examples/market-qa-bootstrap/context-bundle/05-20261028050000_market_platform_commerce.sql",
+    "examples/market-qa-bootstrap/context-bundle/06-20261028060000_market_owner_connections.sql",
+    "examples/market-qa-bootstrap/context-bundle/07-20261028063000_market_developer_tools.sql",
+    "examples/market-qa-bootstrap/context-bundle/08-20261028070000_market_provider_accounting.sql",
+    "examples/market-qa-bootstrap/context-bundle/09-20261028210000_market_published_data.sql",
+    "examples/market-qa-bootstrap/context-bundle/10-20261030041500_market_platform_refund_intents.sql",
+    "examples/market-qa-bootstrap/context-bundle/11-qr-storage.sql",
+    "examples/market-qa-bootstrap/context-bundle/12-qr-role.sql",
+    "examples/market-qa-bootstrap/context-bundle/13-context-fixtures.sql",
+    "examples/market-qa-bootstrap/context-bundle/14-security-read-contract.sql",
+    "examples/market-qa-bootstrap/context-bundle/manifest.json",
+    "examples/market-qa-bootstrap/context-bundle/apply.psql",
+    "examples/market-qa-bootstrap/context-bundle/dependency-graph.json",
+    "tests/market-profile-context.test.mjs",
+    "tests/helpers/market-context-fixture.mjs",
+    "examples/market-qa-bootstrap/README.md",
+    "examples/qr-menu/HOSTED.md",
+    "public/developer/qr-menu-example.zip",
+    "docs/market-developer-platform-readiness.md",
+    "docs/market-local-checkpoint-20261028.md",
+    "docs/market-acceptance-checklist-20261028.md",
+    "docs/market-staging-decision-20261029.md",
+    "docs/market-staging-proposal-20261029.md",
+    "artifacts/market-profile-context-20261030/aggregate-tests.log",
+    "artifacts/market-profile-context-20261030/build.log",
+    "artifacts/market-profile-context-20261030/build.mjs",
+    "artifacts/market-profile-context-20261030/contract-evidence.json",
+    "artifacts/market-profile-context-20261030/final-checks.json",
+    "artifacts/market-profile-context-20261030/focused-initial.log",
+    "artifacts/market-profile-context-20261030/focused.log",
+    "artifacts/market-profile-context-20261030/freeze.mjs",
+    "artifacts/market-profile-context-20261030/inspect-contract.mjs",
+    "artifacts/market-profile-context-20261030/lint.log",
+    "artifacts/market-profile-context-20261030/package-evidence.json",
+    "artifacts/market-profile-context-20261030/package.ps1",
+    "artifacts/market-profile-context-20261030/report-vi.md",
+    "artifacts/market-profile-context-20261030/run-local-checks.mjs",
+    "artifacts/market-profile-context-20261030/source-files.json",
+    "artifacts/market-profile-context-20261030/source-whitespace-receipt.txt",
+    "artifacts/market-profile-context-20261030/start.json",
+    "artifacts/market-profile-context-20261030/test-run.json",
+    "artifacts/market-profile-context-20261030/verify-package.ps1",
+    "artifacts/market-profile-context-20261030/workflow-initial.log",
+    "artifacts/market-profile-context-20261030/manifest.json",
+    "artifacts/market-profile-context-20261030/source-evidence.zip"
+  ],
+  "source": {
+    "snapshot": "artifacts/market-profile-context-20261030/frozen",
+    "commit": "3c6f142d34ed24e91205d1231d980526b2e9f341"
+  },
+  "dependencies": [
+    "market-account-bootstrap-20261030",
+    "market-qr-mfa-20261030"
+  ],
+  "validation": [
+    {
+      "name": "Deterministic15SQL, canonical ten-table/nine-helper graph with anchors/raw/slice/executed hashes; four canonical projections ready",
+      "result": "passed",
+      "evidence": "artifacts/market-profile-context-20261030/contract-evidence.json"
+    },
+    {
+      "name": "Eight focused actual canonical current-user/context/Owner-action + SQL cases; consent/install/open/revoke, status/salon/subject/write denials, real personal provisioning, tombstone and dependency rollback negatives",
+      "result": "passed",
+      "evidence": "artifacts/market-profile-context-20261030/focused.log"
+    },
+    {
+      "name": "344 local tests:340pass/0fail/4 opt-in skips",
+      "result": "passed",
+      "evidence": "artifacts/market-profile-context-20261030/aggregate-tests.log"
+    },
+    {
+      "name": "Sanitized Next production build/TypeScript, scoped lint0errors/0warnings and32-file source whitespace",
+      "result": "passed",
+      "evidence": "artifacts/market-profile-context-20261030/final-checks.json"
+    },
+    {
+      "name": "81 archive entries match exact source; default target remains false",
+      "result": "passed",
+      "evidence": "artifacts/market-profile-context-20261030/package-evidence.json"
+    },
+    {
+      "name": "Full canonical Auth/recording/notification/booking/abuse, whole app layout and profile phone/avatar/deletion/transfer workflows",
+      "result": "pending",
+      "evidence": "examples/market-qa-bootstrap/CONTEXT.md"
+    },
+    {
+      "name": "Actual GoTrue/PostgREST/HTTPS/managed PostgreSQL/Storage/SMS and hosted Owner browser acceptance",
+      "result": "pending",
+      "evidence": "artifacts/market-profile-context-20261030/report-vi.md"
+    }
+  ],
+  "id": "61386e4a-6bca-43c6-9422-e5fd908ec8ec",
+  "recordedAt": "2026-10-30T06:03:36.480Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

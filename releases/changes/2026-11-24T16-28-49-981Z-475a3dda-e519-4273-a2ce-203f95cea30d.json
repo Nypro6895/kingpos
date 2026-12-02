@@ -1,0 +1,35 @@
+{
+  "kind": "change",
+  "changeId": "store-shared-closing-client-unit-harness-20261124",
+  "status": "working",
+  "summary": "Prepare isolated, labelled actual ReactDOM client unit harness for shared closing hook effects/timers with explicit controlled callbacks; root CUA execution pending.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "tests/fixtures/closing-shared-client/harness.tsx",
+    "tests/fixtures/closing-shared-client/index.html",
+    "tests/fixtures/closing-shared-client/style.css",
+    "tests/fixtures/closing-shared-client/build.mjs",
+    "tests/fixtures/closing-shared-client/serve.mjs"
+  ],
+  "dependencies": [
+    "store-payroll-ledger-tax-render-regression-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Strict graph/source preservation, code/scenario review and root-triggered actual client unit execution",
+      "result": "pending"
+    }
+  ],
+  "notes": [
+    "Test-only source; no financial/Auth/security runtime change. Root alone uses CUA; no worker browser driver.",
+    "Static localhost unit harness is not app/preview/native/provider acceptance; no Live Preview registration.",
+    "No DB/provider/full26, Windows/Android or held workflow retry. No package installation or deploy."
+  ],
+  "id": "475a3dda-e519-4273-a2ce-203f95cea30d",
+  "recordedAt": "2026-11-24T16:28:49.981Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-closing-client-qa-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

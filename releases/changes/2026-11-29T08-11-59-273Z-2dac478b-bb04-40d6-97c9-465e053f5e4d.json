@@ -1,0 +1,41 @@
+{
+  "files": [
+    "app/payroll/payroll-tax-item-fields.tsx",
+    "app/payroll/payroll-tax-item-fields.css",
+    "tests/payroll-tax-item-ui.test.mjs",
+    "docs/payroll-tax-mobile-layout-20261129.md"
+  ],
+  "validation": [
+    {
+      "result": "passed",
+      "evidence": "10/10 tests; artifacts/payroll-tax-layout screenshots; docs/payroll-tax-mobile-layout-20261129.md",
+      "name": "Chromium both editor fixtures at 320/390/430/820/1280 and unchanged tax behavior"
+    },
+    {
+      "name": "Scoped ESLint and git diff --check",
+      "result": "passed"
+    }
+  ],
+  "status": "ready",
+  "summary": "Shared Payroll tax controls: separate accessible Show, Apply tax and Rate rows; mobile layout verified in both editors",
+  "kind": "change",
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\payroll-tax-layout-20261129\\artifacts\\payroll-tax-layout\\frozen-ready",
+    "commit": "ae2050c"
+  },
+  "changeId": "payroll-tax-mobile-layout-20261129",
+  "channels": [
+    "web"
+  ],
+  "id": "2dac478b-bb04-40d6-97c9-465e053f5e4d",
+  "recordedAt": "2026-11-29T08:11:59.273Z",
+  "worktree": "C:\\Reylumi-worktrees\\payroll-tax-layout-20261129",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/payroll/payroll-tax-item-fields.tsx": "88be3f08bbd6e4828f86d98d91d119774458fb26917bc20a31ed6781f274a3b3",
+    "app/payroll/payroll-tax-item-fields.css": "8b2f14129e622099d3ee0e2f42e2d0c9e5c0643d3966c82b3d4507fcd6c29905",
+    "tests/payroll-tax-item-ui.test.mjs": "e3e62290a5a9f38e806e03571756746d2b64a323517639d37e3f5a4f52b382e0",
+    "docs/payroll-tax-mobile-layout-20261129.md": "679c67090236ae8c8c7062c8344724550572d9d17398ee1a2b6b799d475c693b"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "kind": "change",
+  "changeId": "market-refund-reconciliation-20261029",
+  "status": "working",
+  "summary": "EXCLUDED shared release: durable test-refund request intent and strict order/provider reconciliation, plus staging proposal only; no new refund/liability/commission policy, provider use, cloud resource/key or migration application",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/market-platform/commerce.ts",
+    "lib/market-platform/commerce-read-model.ts",
+    "supabase/migrations/20261030041500_market_platform_refund_intents.sql",
+    "docs/market-staging-proposal-20261029.md"
+  ],
+  "validation": [],
+  "id": "22b97351-4b41-45cd-9c94-a207fe91d1ba",
+  "recordedAt": "2026-10-30T04:17:35.539Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

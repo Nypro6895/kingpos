@@ -1,0 +1,72 @@
+{
+  "kind": "change",
+  "changeId": "store-combined-deletion-client-qa-20261124",
+  "status": "ready",
+  "summary": "Partial13-input local composite: approved3copy+5client-unit files exact; independent review, fresh actual unactivated bundle and isolated Next compile/typecheck pass.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/account/account-deletion-panel.tsx",
+    "app/(legal)/deletion-status/[token]/page.tsx",
+    "lib/vietnamese-context-copy.json",
+    "tests/fixtures/closing-shared-client/build.mjs",
+    "tests/fixtures/closing-shared-client/harness.tsx",
+    "tests/fixtures/closing-shared-client/index.html",
+    "tests/fixtures/closing-shared-client/serve.mjs",
+    "tests/fixtures/closing-shared-client/style.css"
+  ],
+  "source": {
+    "commit": "01a62647e124fc2da71666d430c288c7ecaf019e",
+    "snapshot": "C:\\Reylumi-worktrees\\store-combined-deletion-client-qa-20261124-r1\\artifacts\\deletion-client-combined-r2\\frozen-source-01a62647e124"
+  },
+  "dependencies": [
+    "store-payroll-ledger-tax-render-regression-20261124",
+    "store-deletion-copy-alignment-20261124",
+    "store-shared-closing-client-unit-harness-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Exact8frozen producer inputs/immutable journals, only3copy runtime deltas, prior11 and client9runtime/React preservation",
+      "result": "passed",
+      "evidence": "artifacts/deletion-client-combined-r1/INTEGRATION-VERIFIED.json"
+    },
+    {
+      "name": "Independent read-only combined source review",
+      "result": "passed",
+      "evidence": "artifacts/deletion-client-combined-r1/INDEPENDENT-REVIEW.json"
+    },
+    {
+      "name": "Fresh actual offline/unactivated bundle with EN/VI copy/old24hour-promise removal, preserved notices and correct graph",
+      "result": "passed",
+      "evidence": "artifacts/deletion-client-combined-r1/BUILD-RECEIPT.json"
+    },
+    {
+      "name": "Isolated Next webpack compile/typecheck/offline assets; authored source and cached dependencies unchanged",
+      "result": "passed",
+      "evidence": "artifacts/deletion-client-combined-r1/BUILD-RECEIPT.json"
+    }
+  ],
+  "notes": [
+    "Partial thirteen selected incremental inputs only; full216pending/current provider source closure remains unknown",
+    "Offline QA bundle unactivated, services pilotOff and empty public config; no approved final configuration or signed native artifact",
+    "Prior27booking/7SSR/6actual-client results remain distinct; no unchanged tests/browser/mutation reruns",
+    "No provider capture/publication lock/privateAuth/full26/Privacy pinwriter/S06/Windows/Android/SSH/nativearchive/sign/device/push/deploy/upload"
+  ],
+  "id": "c3792ffb-e8ff-464f-bc89-5561f9921ec1",
+  "recordedAt": "2026-11-24T16:53:45.039Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-combined-deletion-client-qa-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/account/account-deletion-panel.tsx": "212317ec69544f8e47345431ad0d7347464bd5caeb9c03f16612008853ee712c",
+    "app/(legal)/deletion-status/[token]/page.tsx": "b06378698d9613504bbfc4cea7dca8eaf95e43b0d14e12018928895f6cf0db5c",
+    "lib/vietnamese-context-copy.json": "e234a77b1a2bc10efc8d446fba2286a49024f4f212b4050edfea89170a453477",
+    "tests/fixtures/closing-shared-client/build.mjs": "77bb8da9244274c7b0579f40d2a62f71c37c193d8ce2ca431e9d0364c65096f6",
+    "tests/fixtures/closing-shared-client/harness.tsx": "ec6549d3fa020fa97b633e3ba15e2a4190e6c8ca144e72740f76cb62cc503892",
+    "tests/fixtures/closing-shared-client/index.html": "b5473a804e4dec5dcfec94ce8a3e4f5d03d5fcb51d3b97b11cdb0c2ed468cea1",
+    "tests/fixtures/closing-shared-client/serve.mjs": "77ced4cc9dbb626c6427dcd3eb5a96e6f81b055a20c56c44dccfa0718846790c",
+    "tests/fixtures/closing-shared-client/style.css": "edd66cbb0f836a2b021366fe924fd1f97ba20a6540ae2e4636d120fbf332b24c"
+  }
+}

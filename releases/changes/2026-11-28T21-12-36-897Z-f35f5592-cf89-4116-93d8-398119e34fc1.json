@@ -1,0 +1,36 @@
+{
+  "kind": "change",
+  "changeId": "portable-privacy-retention-20261128-r2",
+  "status": "working",
+  "summary": "Minimize only redundant server pending payload copies and proved stale closed preview while preserving pending identity/outcome, active cart, outbox and financial records",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "supabase/migrations/202611280002_portable_workstation_closed_projection_privacy.sql",
+    "lib/portable-workstation-retention.ts",
+    "tests/portable-workstation-transient-privacy.integration.test.mjs",
+    "tests/portable-workstation-retention-worker.test.mjs",
+    "tests/portable-workstation-closed-projection.integration.test.mjs",
+    "tests/portable-workstation-ack-replay.test.mjs"
+  ],
+  "source": {
+    "commit": "b2435e3f47690a4f930452414fe49db83fc45fb5"
+  },
+  "dependencies": [
+    "portable-privacy-retention-20261128-r1"
+  ],
+  "validation": [
+    {
+      "name": "Focused actual SQL, route/client, worker and static checks",
+      "result": "pending"
+    }
+  ],
+  "scope": "Local isolated source only; no live apply, provider access, policy/labels, deployment, upload or submission",
+  "id": "f35f5592-cf89-4116-93d8-398119e34fc1",
+  "recordedAt": "2026-11-28T21:12:36.897Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-privacy-retention-20261128-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

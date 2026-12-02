@@ -1,0 +1,31 @@
+{
+  "kind": "change",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Focused local navigation render checks",
+      "result": "pending"
+    }
+  ],
+  "summary": "Preserve validated salon and exact cancelled=1 navigation in app and website Market return producers; keep payment authority on server",
+  "status": "working",
+  "source": {
+    "commit": "84d8b03e7806d00d5427bf252ee7c70d09d542d4"
+  },
+  "files": [
+    "lib/market-target-url.ts",
+    "app/market/tax-payment-return-links.tsx",
+    "app/(legal)/market/payment-return/page.tsx",
+    "tests/market-website-return-target.test.mjs"
+  ],
+  "changeId": "store-s04-market-website-return-20261122",
+  "id": "98b87083-8759-44bd-921c-904345e23a04",
+  "recordedAt": "2026-11-23T01:22:38.678Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-s04-commerce-return-20261122-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

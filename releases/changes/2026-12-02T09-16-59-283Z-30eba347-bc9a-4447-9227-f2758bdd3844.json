@@ -1,0 +1,79 @@
+{
+  "kind": "change",
+  "changeId": "portable-id-compact-settings-20261201",
+  "files": [
+    "app/pos/settings/portable-pair-settings.tsx",
+    "tests/portable-pair-settings.browser.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "portable-id-owner-contract-20261201"
+  ],
+  "originalEvents": [
+    "3a74dd78-a1f0-48fb-8e45-ff5e70ec361c"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/selected-recent-scopes.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "3a74dd78-a1f0-48fb-8e45-ff5e70ec361c",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": null
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Normalize audited intent into exact95eb845 source: Approved compact Owner Portable ID UI completed locally for hosted and bundled sources: list/Create ID, one Manage button per ID, accessible action/confirmation sheets; unchanged session, lockout, retry and POS rules. Requires integration with prior ID contract and native bundle regeneration; no deployment.",
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/selected-recent-scopes.json"
+    }
+  ],
+  "normalizationKey": "portable-id-compact-settings-20261201:web",
+  "normalizationInputSha256": "0b2b79f4fc95d0129805cd8142e80e3d95c2edc269b460418a2c9238e7056487",
+  "id": "30eba347-bc9a-4447-9227-f2758bdd3844",
+  "recordedAt": "2026-12-02T09:16:59.283Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/pos/settings/portable-pair-settings.tsx": "42d6b3651dfe00065314604b85b8798691a09c97eb4a6b046f97e4a547349c62",
+    "tests/portable-pair-settings.browser.test.mjs": "6a6200e45ace2871605dccbb2ac68f57c705e74e98030ddf507bdbbf6de68e40"
+  }
+}

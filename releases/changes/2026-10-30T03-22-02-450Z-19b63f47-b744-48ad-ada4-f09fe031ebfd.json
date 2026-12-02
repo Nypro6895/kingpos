@@ -1,0 +1,28 @@
+{
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/pos/customer-display/customer-idle-screen.css",
+    "app/service-relay/customer-entry-qr.tsx"
+  ],
+  "kind": "change",
+  "changeId": "customer-display-qr-fallback-20261029",
+  "status": "working",
+  "validation": [
+    {
+      "result": "pending",
+      "name": "Wide and narrow display visual verification"
+    }
+  ],
+  "source": {
+    "commit": "484a74596358045c5c6fd4b18d933b758eeb5830"
+  },
+  "summary": "Correct Customer Display fallback layout when no live check-in QR is available; preserve feature entitlement and pairing guards.",
+  "id": "19b63f47-b744-48ad-ada4-f09fe031ebfd",
+  "recordedAt": "2026-10-30T03:22:02.450Z",
+  "worktree": "C:\\Reylumi-worktrees\\personal-audit-fixes-20261029",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

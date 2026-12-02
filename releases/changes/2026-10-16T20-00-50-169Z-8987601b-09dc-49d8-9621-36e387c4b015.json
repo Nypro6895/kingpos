@@ -1,0 +1,53 @@
+{
+  "kind": "change",
+  "changeId": "explore-unified-salon-search-20261016",
+  "status": "working",
+  "summary": "Audit and design checkpoint for unified salon-centered Explore search; product edits await user approval of flow and desktop/mobile mockup. No deployment authorized.",
+  "channels": [
+    "web"
+  ],
+  "files": [],
+  "plannedFiles": [
+    "app/api/explore/search/route.ts",
+    "app/explore/explore-client.tsx",
+    "app/explore/explore-feed.tsx",
+    "app/explore/explore-salon-card.tsx",
+    "app/explore/explore-salon-card.module.css",
+    "app/explore/nail-inspiration.tsx",
+    "lib/explore-query-intent.ts",
+    "lib/explore-query-routing.ts",
+    "lib/explore-search.ts",
+    "lib/explore-search-rpc.ts",
+    "lib/explore-search-client.ts",
+    "lib/explore-search-context.ts",
+    "lib/explore-social-feed.ts",
+    "lib/explore-social-feed-ranking.ts",
+    "lib/nail-inspiration.ts",
+    "lib/default-nail-images.ts",
+    "types/explore.ts",
+    "supabase/migrations/20261009126031_explore_ranked_search.sql",
+    "supabase/migrations/20261009127031_explore_coordinate_validity.sql",
+    "supabase/migrations/202610140004_explore_look_salon_keywords.sql"
+  ],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\kingpos\\work\\explore-unified-search-20261016\\initial-source",
+    "commit": "252612d9d522a622a6ce8d8d8041e38581bae968",
+    "hashManifest": "work/explore-unified-search-20261016/initial-source-hashes.json"
+  },
+  "validation": [
+    {
+      "name": "Design approval before product edits",
+      "result": "pending"
+    },
+    {
+      "name": "Read-only production query audit and local fixtures",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "8987601b-09dc-49d8-9621-36e387c4b015",
+  "recordedAt": "2026-10-16T20:00:50.169Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,67 @@
+{
+  "validation": [
+    {
+      "name": "8 SSR render/fault cases",
+      "result": "passed",
+      "evidence": "artifacts/market-p0-reproduction-plan/render-tests-final.log"
+    },
+    {
+      "name": "5 credential-free browser render captures; no action submitted",
+      "result": "passed",
+      "evidence": "artifacts/market-p0-reproduction-plan/visuals/delivery-manifest.json"
+    },
+    {
+      "name": "No product/resource/credential change; helper stopped",
+      "result": "passed",
+      "evidence": "artifacts/market-p0-reproduction-plan/closure.json"
+    },
+    {
+      "name": "Original real request root cause and post-fix authenticated acceptance",
+      "result": "pending",
+      "evidence": "artifacts/market-p0-reproduction-plan/plan-vi.md"
+    }
+  ],
+  "source": {
+    "archiveSha256": "8d63bc333a8935c3a8202fcbd73649a584e2a272aee63cb8cc545c1f8fc62382",
+    "productRevision": "df400285d3f2aa0b99fd030b0b08935f793c1d97",
+    "archive": "artifacts/market-p0-reproduction-plan/plan-evidence.zip",
+    "snapshot": "artifacts/market-p0-reproduction-plan/frozen",
+    "manifest": "artifacts/market-p0-reproduction-plan/manifest.json"
+  },
+  "status": "needs-integration",
+  "summary": "Minimal P0 reproduction plan:8 credential-free render tests and5 browser fixture captures; product unchanged, actual original root cause still unverified",
+  "files": [
+    "artifacts/market-p0-reproduction-plan/plan-vi.md",
+    "artifacts/market-p0-reproduction-plan/render-fixture.mjs",
+    "artifacts/market-p0-reproduction-plan/render-fixture.test.mjs",
+    "artifacts/market-p0-reproduction-plan/serve-render-fixture.mjs",
+    "artifacts/market-p0-reproduction-plan/browser-entry.tsx",
+    "artifacts/market-p0-reproduction-plan/browser-cases.json",
+    "artifacts/market-p0-reproduction-plan/fixture.js",
+    "artifacts/market-p0-reproduction-plan/render-evidence.json",
+    "artifacts/market-p0-reproduction-plan/render-tests-final.log",
+    "artifacts/market-p0-reproduction-plan/browser-launch.json",
+    "artifacts/market-p0-reproduction-plan/source-equivalence.json",
+    "artifacts/market-p0-reproduction-plan/closure.json",
+    "artifacts/market-p0-reproduction-plan/visuals/index.json",
+    "artifacts/market-p0-reproduction-plan/visuals/delivery-manifest.json",
+    "artifacts/market-p0-reproduction-plan/visuals/01-valid-query-four-scopes.jpg",
+    "artifacts/market-p0-reproduction-plan/visuals/02-valid-permissions-dialog.jpg",
+    "artifacts/market-p0-reproduction-plan/visuals/03-fault-native-settings.jpg",
+    "artifacts/market-p0-reproduction-plan/visuals/04-fault-owner-shape.jpg",
+    "artifacts/market-p0-reproduction-plan/visuals/05-fault-manifest-shape.jpg"
+  ],
+  "changeId": "market-p0-reproduction-plan-20261028",
+  "kind": "change",
+  "dependencies": [
+    "market-developer-read-recovery-20261028"
+  ],
+  "channels": [
+    "web"
+  ],
+  "id": "813ab0b0-6f04-44bf-9a0b-fb76fce59fb7",
+  "recordedAt": "2026-10-28T22:19:00.181Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

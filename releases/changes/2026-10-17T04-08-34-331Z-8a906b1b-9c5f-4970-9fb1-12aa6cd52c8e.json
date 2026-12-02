@@ -1,0 +1,49 @@
+{
+  "kind": "change",
+  "changeId": "explore-anywhere-search-20261017",
+  "status": "working",
+  "summary": "Integrate the final Anywhere/ZIP/style/location search revision onto the current release source, preserving shipped Explore optimizations. User authorized deployment of missing changes; shared coordinator lock is still owned by the 1.1.0 release, so this stage only prepares an isolated provisional overlay.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/explore/page.tsx",
+    "app/explore/explore-client.tsx",
+    "lib/explore-query-intent.ts",
+    "lib/explore-query-routing.ts",
+    "supabase/migrations/20261017030000_explore_anywhere_search.sql",
+    "tests/explore-address-search-flow.integration.test.mjs",
+    "tests/explore-anywhere-search.integration.test.mjs",
+    "tests/explore-anywhere-ui-runtime.test.mjs",
+    "tests/explore-gps-recovery-runtime.test.mjs",
+    "tests/explore-query-routing-runtime.test.mjs",
+    "tests/explore-query-ssr-runtime.test.mjs",
+    "tests/explore-query-ui-races-runtime.test.mjs",
+    "tests/explore-search-first-runtime.test.mjs",
+    "tests/explore-selected-area-ui-runtime.test.mjs",
+    "tests/fixtures/explore-unified-search-bootstrap.mjs"
+  ],
+  "dependencies": [
+    "explore-address-priority-20261016"
+  ],
+  "source": {
+    "snapshot": "work/explore-anywhere-release-20261017/provisional-overlay",
+    "inputEvent": "aa039e63-84b7-4225-a72a-d62f3c1fda22",
+    "provisionalCandidateCommit": "d302fc8c587e13850306ccb67da351e3109f7036"
+  },
+  "validation": [
+    {
+      "name": "Fresh production baseline capture after existing coordinator releases lock, merged-source build and live verification",
+      "result": "pending"
+    }
+  ],
+  "nativeAssessment": {
+    "required": false,
+    "reason": "Web search/UI and additive SQL only; no native asset, configuration, or bridge change"
+  },
+  "id": "8a906b1b-9c5f-4970-9fb1-12aa6cd52c8e",
+  "recordedAt": "2026-10-17T04:08:34.331Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

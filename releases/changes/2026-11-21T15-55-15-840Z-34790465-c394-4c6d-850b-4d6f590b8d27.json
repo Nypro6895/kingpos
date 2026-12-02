@@ -1,0 +1,53 @@
+{
+  "kind": "change",
+  "changeId": "mfa-verify-bounded-form-20261121",
+  "status": "ready",
+  "summary": "MFA verification rejects malformed/unsupported, oversized and stalled forms before pending authentication; valid browser form and existing AAL2/application gates are preserved",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/request-body.ts",
+    "app/(app)/api/auth/mfa/verify/route.ts",
+    "tests/security-request-body.test.mjs",
+    "tests/mfa-auth-continuation.test.mjs",
+    "docs/mfa-access-enforcement-20261119.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\mfa-verify-body-20261121-r1\\artifacts\\mfa-verify-body-r1\\frozen-source",
+    "commit": "a5c4720536f1e4339e1987da16e574ed334b4bf6"
+  },
+  "dependencies": [
+    "mfa-access-enforcement-20261119"
+  ],
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Baseline negative control: both new route regressions fail on unchanged route",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/mfa-verify-body-20261121-r1/artifacts/mfa-verify-body-r1/negative-receipt.json"
+    },
+    {
+      "name": "43 pure bounded-body/MFA continuation regressions, zero failures or skips",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/mfa-verify-body-20261121-r1/artifacts/mfa-verify-body-r1/positive-receipt.json"
+    },
+    {
+      "name": "Scoped ESLint and EOL-aware git diff whitespace check",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/mfa-verify-body-20261121-r1/artifacts/mfa-verify-body-r1/lint-receipt.json"
+    }
+  ],
+  "notes": "Source-only input handling fix. Stream bound 16384 bytes/deadline10000ms; Origin remains first. No provider/SQL/full26/private-access bridge or RUN_ISOLATED_SUPABASE, credentials, production or publication action. Original MFA/backend provider and release gates remain pending. Frozen manifest SHA256 d496388ddf26e511cca7e134c90f9eff5606e85dbd8a7a781c448a3080b7d38a.",
+  "id": "34790465-c394-4c6d-850b-4d6f590b8d27",
+  "recordedAt": "2026-11-21T15:55:15.840Z",
+  "worktree": "C:\\Reylumi-worktrees\\mfa-verify-body-20261121-r1",
+  "deletedFiles": [],
+  "fileHashes": {
+    "lib/request-body.ts": "ecbe961b711f8f86c96dd2f46c72f26f59f617d26159cbe8dffa79b4e8bbc1ac",
+    "app/(app)/api/auth/mfa/verify/route.ts": "a2ed614de84246476044329c7f27b200b90ab15be2db0ddbc02484baa5a1f367",
+    "tests/security-request-body.test.mjs": "65d94ecc91c436c51d2d26eb4137e01cde20637c30f35e9e051e6aab4cf5897d",
+    "tests/mfa-auth-continuation.test.mjs": "eb204cb569b336db7a409d8f0068f66f6c23637777b519d94989e8ca72df1bd6",
+    "docs/mfa-access-enforcement-20261119.md": "e7b888cc49aa0e2ff75dabccfbf33ba7d84923a941a01f0f5c24207906629292"
+  }
+}

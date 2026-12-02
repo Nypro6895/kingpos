@@ -1,0 +1,64 @@
+{
+  "kind": "change",
+  "changeId": "market-browser-timeout-investigation-20261023",
+  "status": "needs-integration",
+  "summary": "Measured real authenticated browser repeat completed; test-only async transport and timing observer validated. No product defect established or product patch. Default-off Market remains separate and excluded from release; remaining acceptance gaps documented.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "tests/helpers/isolated-supabase-fixture.mjs",
+    "tests/helpers/market-browser-fixture.mjs",
+    "tests/helpers/market-browser-transport.mjs",
+    "tests/helpers/market-next-timing.cjs",
+    "tests/market-browser-transport.test.mjs",
+    "tests/market-next-timing.test.mjs",
+    "tests/market-registry.browser-harness.mjs"
+  ],
+  "source": {
+    "commit": "d4d0cc5e5f64d5c781e56a5b6709827b993f831c",
+    "snapshot": "artifacts/market-private/browser-qa/2026-10-23T07-50-59-527Z/harness-source"
+  },
+  "validation": [
+    {
+      "name": "90 legacy and Market boundary/SQL tests",
+      "result": "passed",
+      "evidence": "../market-audit/timeout-investigation-product-tests.log"
+    },
+    {
+      "name": "26 transport/fixture tests and scoped lint",
+      "result": "passed",
+      "evidence": "../market-audit/timeout-investigation-transport-tests.json"
+    },
+    {
+      "name": "3 real HTTP timing-observer tests and lint",
+      "result": "passed",
+      "evidence": "../market-audit/timeout-investigation-next-timing-tests.json"
+    },
+    {
+      "name": "287 migrations, fresh production build, real authenticated repeat and measured timings",
+      "result": "passed",
+      "evidence": "artifacts/market-private/browser-qa/2026-10-23T07-50-59-527Z/timing-analysis.json"
+    },
+    {
+      "name": "Owned service cleanup, build restoration and product hashes",
+      "result": "passed",
+      "evidence": "artifacts/market-private/browser-qa/2026-10-23T07-50-59-527Z/runner-receipt.json"
+    },
+    {
+      "name": "Remaining original acceptance coverage and obsolete browser tab cleanup",
+      "result": "pending",
+      "evidence": "../market-audit/timeout-investigation.md"
+    }
+  ],
+  "releaseExcluded": true,
+  "dependencies": [
+    "market-private-metadata-review-20261022",
+    "market-authenticated-browser-qa-20261023"
+  ],
+  "id": "52577e6e-7f30-4838-b20a-e72b2d09eb50",
+  "recordedAt": "2026-10-23T08:09:43.275Z",
+  "worktree": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-22\\task\\market-private",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

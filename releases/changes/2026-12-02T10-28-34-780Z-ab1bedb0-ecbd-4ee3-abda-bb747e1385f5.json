@@ -1,0 +1,206 @@
+{
+  "kind": "change",
+  "changeId": "ios-pos-reward-qa-20261128-r32",
+  "files": [
+    "app/pos/customer-display/check-in-panels.tsx",
+    "app/pos/customer-display/customer-checkout.css",
+    "app/pos/customer-display/customer-checkout.tsx",
+    "app/pos/customer-display/customer-display-client.tsx",
+    "app/pos/customer-display/customer-idle-screen.css",
+    "app/pos/customer-display/customer-idle-screen.tsx",
+    "app/pos/customer-display/paired-customer-actions-context.tsx",
+    "app/pos/customer-display/paired-customer-display.tsx",
+    "components/gift-card/pos-gift-card.tsx",
+    "components/rewardlumi/visit-rewards.tsx",
+    "lib/portable-benefits-events.ts",
+    "lib/portable-workstation-client.ts",
+    "lib/portable-workstation-protocol.ts",
+    "lib/portable-workstation-server.ts",
+    "tests/helpers/portable-benefits-fixture.mjs",
+    "tests/helpers/portable-workstation-browser.mjs",
+    "tests/portable-benefits-events.browser.test.mjs",
+    "tests/portable-paired-rewards.ui.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [],
+  "originalEvents": [
+    "362e0d89-1fcd-4af0-add7-b46403b36cce"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/selected-recent-scopes.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "362e0d89-1fcd-4af0-add7-b46403b36cce",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": null
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-v2-native-accepted-20261202",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "passed-owned-installed-native-QA-and-CI-for-source-readiness",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved",
+    "archiveSigned": false,
+    "uploaded": false,
+    "actualProductionProviderAcceptance": false,
+    "hostedDatabaseApplication": "coordinator-approval-and-exact-writer-preflight-held",
+    "physicalAPNsSoundVibrationFocusPreview": "unverified"
+  },
+  "notes": [
+    "Source readiness uses exact95 canonical code plus actual installed native QA/CI evidence. Earlier checkpoint CI-pending fields remain historical; later ci-final-verification establishes successful287/287 and archive.",
+    "Only actual READY same-change priorIOS IDs may be superseded; pending predecessor IDs are provenance, not legal supersedes.",
+    "Signed upload, TestFlight availability, App Store publication, provider/DB acceptance, physical APNs delivery, sound/vibration/Focus/preview and Android are not inferred.",
+    "V2 preparation only until root review and explicit launch cue; V1 stopped safely at97, not160complete.",
+    "Prefix WEBready IDs retained. Prefix iOSready replaces pending provenance without illegal needs supersedes; future common source uses a single combined READY record.",
+    "Only source readiness is certified. Hosted DB/provider, signed upload, TestFlight/AppStore availability and physical APNs/sound/vibration/Focus/preview remain separate held acceptance."
+  ],
+  "status": "ready",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Normalize audited iOS source into final95eb845 after actual installed role/lifecycle QA and exact CI archive validation: ios-pos-reward-qa-20261128-r32",
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/selected-recent-scopes.json"
+    },
+    {
+      "name": "Actual installed final95 native package:9 authenticated role/lifecycle stages and2 OwnerTools draft/cancel journeys pass with no financial/provider mutations",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json"
+    },
+    {
+      "name": "Exact final95 CI:287 tests/16hosts plus unsigned archive pass;380 installed QA resource files equal officialCI bytes",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    },
+    {
+      "name": "Canonical source and declared Git-attribute representations match officialCI input",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    }
+  ],
+  "normalizationKey": "ios-pos-reward-qa-20261128-r32:prefix-ios-ready",
+  "sourcePendingInput": {
+    "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\ios-pos-reward-qa-20261128-r32.ios-needs-integration.json",
+    "recordedNeedsPredecessorId": "0f5452bd-ddda-4879-a8ce-259b8a4fcbea",
+    "boundAfterConfirmedV1Prefix": 97,
+    "prerequisite": "Exact V1 pending predecessor is already recorded and bound; no all160 completion requirement.",
+    "sha256": "16880635e224f0bd3bc27f1bc28e9009a0f47cf5f674716f1ba59d08fab632af"
+  },
+  "nativeEvidence": {
+    "qa": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json",
+      "sha256": "fa0614cb1cd5fa98782dc690f4013887d8e426aee0b469226098ff4264178e18",
+      "elapsedSeconds": 97.393,
+      "roleStages": [
+        "personal-start",
+        "personal-switcher",
+        "owner-body",
+        "owner-tools-return",
+        "staff-body",
+        "staff-resumed",
+        "owner-return",
+        "personal-return",
+        "cold-start"
+      ],
+      "ownerTools": [
+        {
+          "stage": "services-editor-protected-draft-cancel-discard-return",
+          "saved": false,
+          "financialMutation": false
+        },
+        {
+          "stage": "customer-create-keyboard-cancel-no-save",
+          "saved": false,
+          "financialMutation": false
+        }
+      ]
+    },
+    "ci": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json",
+      "sha256": "6c35ea5bbee20eb918d16696a31c5f13cd13218815bd3604fc86d59e57928c34",
+      "runId": 46849235413,
+      "runURL": "https://github.com/Nypro6895/kingpos/actions/runs/46849235413",
+      "tests": 287,
+      "hosts": 16
+    },
+    "package": {
+      "buildId": "0cb45fa4835ba13ae4c053840418a2ca41df2916b0c7d9bd6bec8831164e85b9",
+      "manifestSha256": "5c451b03df432e3cea7bcc0364c0c1104c9dd584f3263db8484440d8e0b73984",
+      "filesExact": 380,
+      "archiveUnsigned": true
+    },
+    "relevantFeatureEvidence": [
+      "artifacts/all-pending-release-20261201/selected-recent-scopes.json",
+      "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+    ]
+  },
+  "predecessorWebReadyId": "05cec71d-ee4a-4e8c-9e7d-ae70048d2fc5",
+  "replacesNeedsIntegrationEventId": "0f5452bd-ddda-4879-a8ce-259b8a4fcbea",
+  "planUpdate": {
+    "v1Planned": 160,
+    "v1Actual": 97,
+    "v1Complete": false,
+    "retainedV1WebIds": true,
+    "rootAuthorizedAfterNativeGreen": true,
+    "cacheAdopted": false,
+    "mode": "prefix-ios-ready",
+    "priorWebInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\ios-pos-reward-qa-20261128-r32.web-ready.json",
+      "sha256": "eb04535ffb4fcc1065585f67140768470020d05d5c4b4c1636abbb514bca7c24"
+    },
+    "priorIOSPreparedInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\ios-source-ready-prepared\\ios-pos-reward-qa-20261128-r32.ios-source-ready.json",
+      "sha256": "c16b5ca5693b7a225c26ee44a9730c0a2ac67f499daed2bd2f3f5ce0bc2233db"
+    }
+  },
+  "normalizationInputSha256": "8466a6c06a33cc56879c917ef472720e538bfdb9f89f79454af7e12be723df16",
+  "id": "ab1bedb0-ecbd-4ee3-abda-bb747e1385f5",
+  "recordedAt": "2026-12-02T10:28:34.780Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/pos/customer-display/check-in-panels.tsx": "63eb4cf15af41d0498d5064dc51aada5eca96c02fc95eec45878966d02ac8e2e",
+    "app/pos/customer-display/customer-checkout.css": "bd07089934c3dea693f05be4b3fbb319a12580b8b250ef03eac314ade9078757",
+    "app/pos/customer-display/customer-checkout.tsx": "f5bf766b9d8a25a347786f7419d6e1e4143496e3e800a313542012857aa513cb",
+    "app/pos/customer-display/customer-display-client.tsx": "dd6666a6e8084b44a2d50db9868bea22955d548c7b5218ce5f07e59915850ef9",
+    "app/pos/customer-display/customer-idle-screen.css": "e301d37f8d51c523433105058af692acb666eb6da8878e66ebfa479aaa7bd167",
+    "app/pos/customer-display/customer-idle-screen.tsx": "9be08ac24aaa5489609b33628aa943853cb672942ca52c14dfdf2d4b39ef7ca7",
+    "app/pos/customer-display/paired-customer-actions-context.tsx": "b7c6682312f202924f76310a1549616d78f97626230f6395c400f528bb28bc7d",
+    "app/pos/customer-display/paired-customer-display.tsx": "e25c1da2792c693d6da60da5bd5c29ebe494981c1cad368adff8346789991507",
+    "components/gift-card/pos-gift-card.tsx": "b5bb294fe4dc7a559d08c3e255df0e072c4f4f18c2aed56990355e139d8bd25e",
+    "components/rewardlumi/visit-rewards.tsx": "b795dce9c47ed6de675e4b0d49f6e2a69ff53782a1406482a95bc7a3a777fb5d",
+    "lib/portable-benefits-events.ts": "43d829c6f5bbc534ddbc9d10e0c179bcb75cd8903d56ddf19b140503764edf45",
+    "lib/portable-workstation-client.ts": "7cd2e2c3a59142ae5819e688a3560eebc63b5035c8e28a98c8b3d8417bcf710d",
+    "lib/portable-workstation-protocol.ts": "ffbea26c8c803163117509bfad7cc7fe554208d4d6858ddfe0357f234b164bc4",
+    "lib/portable-workstation-server.ts": "f7b8b9eb535a5bd17dd0037e32243ab650d5e29af2bdeb2384e62bbc9db0a712",
+    "tests/helpers/portable-benefits-fixture.mjs": "ab7d649b82063fa96d308b3c12a74827e38894395d8032d0c3a0c21cc94a7815",
+    "tests/helpers/portable-workstation-browser.mjs": "f2c02cf4c83a8859cc03c6d1a8a5e84e2e47f5fd3449f7cb0782b77a649c5af7",
+    "tests/portable-benefits-events.browser.test.mjs": "90d25d6f9c9a15f0de2c1a95c41d6317f91b5c73c558ad81c86c698960a13678",
+    "tests/portable-paired-rewards.ui.test.mjs": "6c4202017f9ab9282f690d340c58e5c9346a5f79f99f16ddad04995679bc7eab"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "kind": "change",
+  "changeId": "daily-closing-conflict-notice-20261021",
+  "status": "needs-integration",
+  "summary": "Fix false Daily Closing warnings on equivalent refreshes and clean drafts; preserve true conflicts, uncertain saves and scoped input with one compact notice.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/daily-closing-save.ts",
+    "app/reports/closing-save-notice.tsx",
+    "tests/daily-closing-conflicts.test.mjs"
+  ],
+  "source": {
+    "commit": "b1083c57dd4aca6c69a0d3f416d3db2aff3274ce",
+    "baseCommit": "d75cf764215adbd97b34a473929b480e9edf6528",
+    "snapshot": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-4\\snapshot"
+  },
+  "fileHashes": {
+    "lib/daily-closing-save.ts": "0eb92e827de320e9305c7993e752be1e69a5ad1dd2991d300814bf1439e41c38",
+    "app/reports/closing-save-notice.tsx": "9ef6488281c83dc0da7c6cc08b12a1621acded985ffd0e937370fd7d4fef48ff",
+    "tests/daily-closing-conflicts.test.mjs": "39ab5590455309821dffe816caa1bcc9125bf2cd435eb9aefa64820b2ea53807"
+  },
+  "validation": [
+    {
+      "name": "Browser regression: Chromium",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-4\\evidence\\daily-closing-after-chromium.log",
+      "cases": 24
+    },
+    {
+      "name": "Browser regression: WebKit",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-4\\evidence\\daily-closing-after-webkit.log",
+      "cases": 24
+    },
+    {
+      "name": "TypeScript full project noEmit",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-4\\evidence\\typecheck-final.log"
+    },
+    {
+      "name": "ESLint changed files",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-4\\evidence\\lint-final.log"
+    },
+    {
+      "name": "git diff --check",
+      "result": "passed"
+    }
+  ],
+  "dependencies": [],
+  "notes": "Integrate only the three listed files/targeted patch into the current release baseline. Main kingpos checkout has an older alternate controller and was preserved. No shared cache, payroll, financial formula, server action or native changes; no publication authorized by this task.",
+  "id": "a88bc104-8a6e-4cab-b465-99463332dec3",
+  "recordedAt": "2026-10-21T15:07:59.874Z",
+  "worktree": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-4\\candidate",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

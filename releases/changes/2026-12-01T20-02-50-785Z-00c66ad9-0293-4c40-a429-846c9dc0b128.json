@@ -1,0 +1,97 @@
+{
+  "kind": "change",
+  "changeId": "portable-pair-lock-escalation-reset-20261201",
+  "status": "needs-integration",
+  "summary": "Two shared five-PIN-failure rounds:15-minute sign-in lock then permanent pair revocation; Owner in-app security notices; explicit legacy multi-counter reset. POS history preserved. Local sources prepared only; not deployed.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/pos/portable-pairs-actions.ts",
+    "app/pos/settings/portable-pair-settings.tsx",
+    "docs/portable-pair-flow-20261201.md",
+    "supabase/migrations/20261201200000_pair_lock_escalation.sql",
+    "tests/helpers/portable-pair-flow-fixture.mjs",
+    "tests/portable-pair-flow-sql.test.mjs",
+    "tests/portable-pair-owner-action.test.mjs",
+    "tests/portable-pair-security-sql.test.mjs",
+    "tests/portable-pair-settings.browser.test.mjs",
+    "types/portable-pairs.ts"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\portable-pair-flow-20261201\\artifacts\\portable-pair-security-frozen\\c3143a7b7083875b8b3e32f4f605ffac782531f6",
+    "commit": "c3143a7b7083875b8b3e32f4f605ffac782531f6",
+    "fileHashes": {
+      "app/pos/portable-pairs-actions.ts": "a283485a673d160957c0adc0621260a11fef79e8aa82b6d826457ae7768806d0",
+      "app/pos/settings/portable-pair-settings.tsx": "3dde35649fd2d14a5ce7df278dd12bfe9fdcdc06ec60dd4663a2ae73f3b211da",
+      "docs/portable-pair-flow-20261201.md": "1d712d51e5d8f5677912b643b472483cbf551b1f1a87e1321c18fdc158fad41e",
+      "supabase/migrations/20261201200000_pair_lock_escalation.sql": "c243007dd01e54295891aa002e680cb29f351dca966b20e2596955948a9ed1c3",
+      "tests/helpers/portable-pair-flow-fixture.mjs": "ab0f71788dbc7ac911fe382b338fab8d8ab1dc257c336b8b3e6c406640f1f1a9",
+      "tests/portable-pair-flow-sql.test.mjs": "eb9036f43384f22ffb43c077fb5a923cfeeb3c40a7b0aea7061174abc7d0aed9",
+      "tests/portable-pair-owner-action.test.mjs": "ee95735b9253d971e82d82bf33ffed03255fd8abcb6c66eff53ebcc229bfe24f",
+      "tests/portable-pair-security-sql.test.mjs": "0b2be26eefa3a731e17e5dedb835e53d47cc065819f75928f838f9ccd46b20c0",
+      "tests/portable-pair-settings.browser.test.mjs": "45f9572b45dbf70e4dbd4c3ab76fdfa7d8d5735261942e5fde609c1b22d6c7ec",
+      "types/portable-pairs.ts": "35c6d4c2f4d3b94122bc1ad8c1985e1f3c16f5604fd5dc127ef1451964018834"
+    },
+    "platformSources": {
+      "web": {
+        "snapshot": "C:\\Reylumi-worktrees\\portable-pair-flow-20261201\\artifacts\\portable-pair-security-frozen\\c3143a7b7083875b8b3e32f4f605ffac782531f6",
+        "commit": "c3143a7b7083875b8b3e32f4f605ffac782531f6",
+        "fileHashes": {
+          "app/pos/portable-pairs-actions.ts": "a283485a673d160957c0adc0621260a11fef79e8aa82b6d826457ae7768806d0",
+          "app/pos/settings/portable-pair-settings.tsx": "3dde35649fd2d14a5ce7df278dd12bfe9fdcdc06ec60dd4663a2ae73f3b211da",
+          "docs/portable-pair-flow-20261201.md": "1d712d51e5d8f5677912b643b472483cbf551b1f1a87e1321c18fdc158fad41e",
+          "supabase/migrations/20261201200000_pair_lock_escalation.sql": "c243007dd01e54295891aa002e680cb29f351dca966b20e2596955948a9ed1c3",
+          "tests/helpers/portable-pair-flow-fixture.mjs": "ab0f71788dbc7ac911fe382b338fab8d8ab1dc257c336b8b3e6c406640f1f1a9",
+          "tests/portable-pair-flow-sql.test.mjs": "eb9036f43384f22ffb43c077fb5a923cfeeb3c40a7b0aea7061174abc7d0aed9",
+          "tests/portable-pair-owner-action.test.mjs": "ee95735b9253d971e82d82bf33ffed03255fd8abcb6c66eff53ebcc229bfe24f",
+          "tests/portable-pair-security-sql.test.mjs": "0b2be26eefa3a731e17e5dedb835e53d47cc065819f75928f838f9ccd46b20c0",
+          "tests/portable-pair-settings.browser.test.mjs": "45f9572b45dbf70e4dbd4c3ab76fdfa7d8d5735261942e5fde609c1b22d6c7ec",
+          "types/portable-pairs.ts": "35c6d4c2f4d3b94122bc1ad8c1985e1f3c16f5604fd5dc127ef1451964018834"
+        }
+      },
+      "ios": {
+        "snapshot": "C:\\Reylumi-worktrees\\portable-pair-flow-native-20261201\\artifacts\\portable-pair-security-frozen\\e6d6bfcbed4e070f3bd144fa8ef3e1648b59e5ec",
+        "commit": "e6d6bfcbed4e070f3bd144fa8ef3e1648b59e5ec",
+        "fileHashes": {
+          "app/pos/portable-pairs-actions.ts": "a283485a673d160957c0adc0621260a11fef79e8aa82b6d826457ae7768806d0",
+          "app/pos/settings/portable-pair-settings.tsx": "3dde35649fd2d14a5ce7df278dd12bfe9fdcdc06ec60dd4663a2ae73f3b211da",
+          "docs/portable-pair-flow-20261201.md": "1d712d51e5d8f5677912b643b472483cbf551b1f1a87e1321c18fdc158fad41e",
+          "supabase/migrations/20261201200000_pair_lock_escalation.sql": "c243007dd01e54295891aa002e680cb29f351dca966b20e2596955948a9ed1c3",
+          "tests/helpers/portable-pair-flow-fixture.mjs": "ab0f71788dbc7ac911fe382b338fab8d8ab1dc257c336b8b3e6c406640f1f1a9",
+          "tests/portable-pair-flow-sql.test.mjs": "eb9036f43384f22ffb43c077fb5a923cfeeb3c40a7b0aea7061174abc7d0aed9",
+          "tests/portable-pair-owner-action.test.mjs": "ee95735b9253d971e82d82bf33ffed03255fd8abcb6c66eff53ebcc229bfe24f",
+          "tests/portable-pair-security-sql.test.mjs": "0b2be26eefa3a731e17e5dedb835e53d47cc065819f75928f838f9ccd46b20c0",
+          "tests/portable-pair-settings.browser.test.mjs": "45f9572b45dbf70e4dbd4c3ab76fdfa7d8d5735261942e5fde609c1b22d6c7ec",
+          "types/portable-pairs.ts": "35c6d4c2f4d3b94122bc1ad8c1985e1f3c16f5604fd5dc127ef1451964018834"
+        }
+      }
+    }
+  },
+  "dependencies": [
+    "portable-pair-ids-simple-20261201",
+    "portable-pair-delete-confirm-20261201"
+  ],
+  "validation": [
+    {
+      "name": "Web SQL/browser/actions security regression33checks and production webpack+TypeScript+ESLint",
+      "result": "passed",
+      "evidence": "artifacts/portable-pair-flow/security-tests.log;security-build.log"
+    },
+    {
+      "name": "Native integrated41checks, TypeScript, Safari16 bundle409pins1132modules0unsupported, no assets written",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\portable-pair-flow-native-20261201\\artifacts\\portable-pair-flow-native\\security-all-tests.log"
+    },
+    {
+      "name": "Real PostgreSQL owning schema/concurrency; physical iPad; compatible native archive and publication",
+      "result": "pending"
+    }
+  ],
+  "id": "00c66ad9-0293-4c40-a429-846c9dc0b128",
+  "recordedAt": "2026-12-01T20:02:50.785Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-pair-flow-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

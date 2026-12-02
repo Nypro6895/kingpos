@@ -1,0 +1,105 @@
+{
+  "kind": "change",
+  "changeId": "market-developer-read-recovery-20261028",
+  "files": [
+    "app/(app)/market/page.tsx",
+    "app/market/developer-app-details.tsx",
+    "app/market/market-developer-recovery.module.css",
+    "app/market/market-developer-recovery.tsx",
+    "lib/market-experience-data.ts",
+    "lib/market-platform/owner-read-model.ts",
+    "lib/vietnamese-developer-market.json",
+    "tests/market-publisher-readonly-contract.test.mjs",
+    "tests/market-publisher-readonly.browser.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [],
+  "originalEvents": [
+    "b1a9039d-101a-41dc-963a-0e5f90ddb0d2"
+  ],
+  "scopeEvidence": [
+    "artifacts\\all-pending-release-20261201\\release-finalization\\residual31-market-semantic.json",
+    "artifacts\\all-pending-release-20261201\\market-readonly-SOURCE-READY.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "b1a9039d-101a-41dc-963a-0e5f90ddb0d2",
+      "boundaries": null,
+      "releaseGates": []
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-v2-native-accepted-20261202",
+  "authoredScopeProvenance": "additional4legacy-intents-exact-source-and-semantic-closure",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "not-in-this-web-only-scope",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence.",
+    "V2 preparation only until root review and explicit launch cue; V1 stopped safely at97, not160complete.",
+    "Prefix WEBready IDs retained. Prefix iOSready replaces pending provenance without illegal needs supersedes; future common source uses a single combined READY record.",
+    "Only source readiness is certified. Hosted DB/provider, signed upload, TestFlight/AppStore availability and physical APNs/sound/vibration/Focus/preview remain separate held acceptance."
+  ],
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Normalize audited intent into exact95eb845 source: Fresh independently scoped same-salon developer reads recover expected ordinary Market read failures, with payment/unknown-error and authority boundaries retained",
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\release-finalization\\residual31-market-semantic.json"
+    }
+  ],
+  "normalizationKey": "market-developer-read-recovery-20261028:web-ready",
+  "planUpdate": {
+    "v1Planned": 160,
+    "v1Actual": 97,
+    "v1Complete": false,
+    "retainedV1WebIds": true,
+    "rootAuthorizedAfterNativeGreen": true,
+    "cacheAdopted": false,
+    "mode": "future-web-ready",
+    "priorWebInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\market-developer-read-recovery-20261028.web-ready.json",
+      "sha256": "f8a19d38b8969be5296b1eec01b4b15692684e1647d86396eec73ea639e592b7"
+    },
+    "priorIOSPreparedInput": null
+  },
+  "normalizationInputSha256": "1320372388bf516e4176d5f0e8b54102b208a72de21cf9eb607fd8fce6a903fc",
+  "id": "efbc2f72-0c13-4bcd-903a-b2904d852414",
+  "recordedAt": "2026-12-02T19:19:31.084Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/(app)/market/page.tsx": "5a47d60ff758de45f5cac2f0c8d53177818e827aca0fb79dc9ce755246aa1d90",
+    "app/market/developer-app-details.tsx": "442868fc329ea8e783f7ad172f0aa6cb47a202fbf6bd124b10d6a84ef2feed5b",
+    "app/market/market-developer-recovery.module.css": "506c7c14af8824b6028cb254dee10fe45c93ca35ea977a1f252dae3258dc9393",
+    "app/market/market-developer-recovery.tsx": "6b425d6b316b023fd96a608addd8c89de34a689c9909b0352b122fda6bae1d03",
+    "lib/market-experience-data.ts": "e0774cbfb921619ec206e621b37e2748dff77f1245c27ecead5c899d3a218b71",
+    "lib/market-platform/owner-read-model.ts": "e39a7fecb2789403d0380774d40e7c65090c2574c2f7570dd8d196600f136ccb",
+    "lib/vietnamese-developer-market.json": "30e5fc12a56aaf4d317360930898b0788b4ff0c405fb09d25524feff25ad605f",
+    "tests/market-publisher-readonly-contract.test.mjs": "d1c68483716ea06be07f17cc8561491713409e8a291af9ec8c98a0e4cfc1a0ed",
+    "tests/market-publisher-readonly.browser.test.mjs": "39f1c3abeef3046a0d27c5b901a1d21b42127894d7a5db13fc64143d703ca301"
+  }
+}

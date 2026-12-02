@@ -1,0 +1,160 @@
+{
+  "kind": "change",
+  "changeId": "settings-compact-complete-20261201",
+  "files": [
+    "app/account/account-deletion-panel.tsx",
+    "app/account/account-profile-editor.tsx",
+    "app/booking-setup/booking-setup-editors.tsx",
+    "app/salon-profile/salon-profile-studio.tsx",
+    "app/settings/blocked-users-panel.tsx",
+    "app/settings/booking-deposit-settings.tsx",
+    "app/settings/booking-plugin-settings.tsx",
+    "app/settings/compact-settings-workspace.tsx",
+    "app/settings/connections-panel.tsx",
+    "app/settings/direct-settings-panel.tsx",
+    "app/settings/direct-settings-ui.tsx",
+    "app/settings/login-security/login-security-panel.tsx",
+    "app/settings/login-security/login-security-quick-editor.tsx",
+    "app/settings/notification-preferences-panel.tsx",
+    "app/settings/opening-hours-editor.css",
+    "app/settings/opening-hours-editor.tsx",
+    "app/settings/ownership-lifecycle-panels.tsx",
+    "app/settings/personal-public-profile-panel.tsx",
+    "app/settings/plugin-settings-row.tsx",
+    "app/settings/pos-settings-panel.tsx",
+    "app/settings/salon-profile-preferences-panel.tsx",
+    "app/settings/salon-settings-panels.tsx",
+    "app/settings/settings-child-pages.css",
+    "app/settings/settings-child-pages.tsx",
+    "app/settings/settings-compact-children.css",
+    "app/settings/settings-compact-complete.css",
+    "app/settings/settings-hub-client.tsx",
+    "app/settings/settings-personal-compact.css",
+    "app/settings/settings-reorder-list.tsx",
+    "app/settings/settings-salon-compact.css",
+    "app/settings/settings-team-compact.css",
+    "app/settings/shortcuts-settings-panel.tsx",
+    "app/settings/staff-hours-booking.tsx",
+    "app/settings/team-payroll-panels.tsx",
+    "components/salon-language-preferences.tsx",
+    "components/settings-style.css",
+    "lib/vietnamese-dictionary.ts",
+    "lib/vietnamese-settings-compact-complete.json",
+    "tests/settings-compact-shared-ui.test.mjs",
+    "tests/settings-personal-compact-ui.test.mjs",
+    "tests/settings-salon-compact-ui.test.mjs",
+    "tests/settings-team-compact-ui.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "services-compact-consistent-20261201"
+  ],
+  "originalEvents": [
+    "99f3afd5-781b-4725-befd-bc2d42f357c6"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/selected-recent-scopes.json",
+    "artifacts/all-pending-release-20261201/notification-product-integration.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "99f3afd5-781b-4725-befd-bc2d42f357c6",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": null
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Normalize audited intent into exact95eb845 source: Complete approved compact Settings UI through all listed pages and nested editors in both entry paths. Preserve actions, financial/booking rules, permissions, save boundaries and verification/destructive gates. Not deployed.",
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/selected-recent-scopes.json"
+    }
+  ],
+  "normalizationKey": "settings-compact-complete-20261201:web",
+  "normalizationInputSha256": "d91d8822d33bcacad9bfa2d756790bd1b50b24bfdebeae1de9fd797c85aa33b6",
+  "id": "0a4039bd-5295-4520-b931-a65e5e118088",
+  "recordedAt": "2026-12-02T09:17:00.181Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/account/account-deletion-panel.tsx": "9b4b621a033b73a1d90616ebe0a306fcbed0f413fba2b61ef31b36836ee17de9",
+    "app/account/account-profile-editor.tsx": "9b644f406f883542722eaa8d0925b6c1d9f0bc0c1d10765a0fc516e35fee4619",
+    "app/booking-setup/booking-setup-editors.tsx": "cd27b20a9812a21d3c5650f841ede6cfe8df0b73559c68dea3334514f1a756c7",
+    "app/salon-profile/salon-profile-studio.tsx": "0fe320668a6581535763b2f5db7dbde3423bab24ac534da9cb564451da7adc5f",
+    "app/settings/blocked-users-panel.tsx": "c970fc4ff01a9764e1fed9af85162177ad3c84eca87854c57414ea265120694d",
+    "app/settings/booking-deposit-settings.tsx": "45b631bb79196d142390db35464a842bbb02b8e2d1bdd832eb374719601317ab",
+    "app/settings/booking-plugin-settings.tsx": "ca8e690d369f3221a167a358fb23dba03d618c2324d3e5065eb97dbc926fa93b",
+    "app/settings/compact-settings-workspace.tsx": "fa85a94671656291bb40ab54f28d738fb25f3d424197eba6175c846546bddc2e",
+    "app/settings/connections-panel.tsx": "927b51bf73150a441bc072a5db945f73c117882fbd9be8bbdda2c99dc95be8ea",
+    "app/settings/direct-settings-panel.tsx": "3b18fb750889a7dc460b61449cceae3dd6ac9faa00b02cceabb4da0712ce8e7e",
+    "app/settings/direct-settings-ui.tsx": "a6f6ec4950e85dd4a2912cf8e170e2809e4fc9b38bb6213c430f3a608f0af9dc",
+    "app/settings/login-security/login-security-panel.tsx": "d17c4152bbdc7d9afd3b081fda4c1b08757a186389f63d047131f20bc02b4353",
+    "app/settings/login-security/login-security-quick-editor.tsx": "6c5d7216e81c8e61031f6fc8f4f025e115510175cf21e67377b61c41c7c62690",
+    "app/settings/notification-preferences-panel.tsx": "96a13376b05e9391bfa11a8bb0c48dbe9db7dd84afbcf5a181afd44576cf8afe",
+    "app/settings/opening-hours-editor.css": "b017841dfd9daa2b4bea8e8790ed758953bc2ec64bee286e715c4f5be14b7589",
+    "app/settings/opening-hours-editor.tsx": "39d84a2feb777bfddfc265b484aaf9db01306daf7b43a42c55eda1dc0ef2b1dc",
+    "app/settings/ownership-lifecycle-panels.tsx": "fe29f9a29e4df294329912b747fca1ec8509b81e9a418ca61dd2605ed95f4a6f",
+    "app/settings/personal-public-profile-panel.tsx": "bfd860fa79bd27ed55e4bd4daef793ef4397420233861fababc2cc3b0acbf80f",
+    "app/settings/plugin-settings-row.tsx": "f867690ef03c814fe018ae6852a843e8b391b3c0e32356b661d4d6708fd59143",
+    "app/settings/pos-settings-panel.tsx": "edb668e42dd5b6bc8b193425f70617ebaf0c0632b9ed5d24fad781472a2c30b7",
+    "app/settings/salon-profile-preferences-panel.tsx": "142fac15de8d1c9e6d4995a7ffac3eeb063230c8b532f1fc4379bb3d3591f177",
+    "app/settings/salon-settings-panels.tsx": "885a576f7f7da7d4447c09a8ddf2f79c89d50e5ef8f8e20bb8590903c0e7cc9e",
+    "app/settings/settings-child-pages.css": "68741ad8e5d457a045feca4f24fcd2cf42fac36ff13584cb4111b1f99031b8b4",
+    "app/settings/settings-child-pages.tsx": "ef489d45d146cf057e266824391e6164830c792f7b1ba21c333703ad0b72f567",
+    "app/settings/settings-compact-children.css": "b47248a4d6a83e3e5076aea1479188c8b20e8f388bd9b973a93b377884a6c91f",
+    "app/settings/settings-compact-complete.css": "c170742907f35d216052fa0f9c15f5c5e64a88a30e726f8e13d84e15ff600666",
+    "app/settings/settings-hub-client.tsx": "82e7a4a531109e49934bd4316a4fc1512b7f830cccf87504cf2a5dc8f720bca4",
+    "app/settings/settings-personal-compact.css": "d2be02f19d9f6afc8c4e40886cbb6bebffc4476dd89aa6f422aff14aa66f1d77",
+    "app/settings/settings-reorder-list.tsx": "5b006f9ce325b899db05a8a269440f89ff5324debe805ab4936d2b0d36369060",
+    "app/settings/settings-salon-compact.css": "7ade5c0dd0eca4a3a2c6502a4aedc1c80a00b9d944a976c13bfdd2644008e510",
+    "app/settings/settings-team-compact.css": "adbe08b00f8b7f0115cb6dfda6bc1c36794f3a84b50a8b9fc7d22ea458238cfe",
+    "app/settings/shortcuts-settings-panel.tsx": "8cb8094ceb0b99dd9daae8c2ff6a53da056287464f33829e38ff186ac1df7668",
+    "app/settings/staff-hours-booking.tsx": "fb71a2c39dcbca306aaafcbb29c90110343c84baab0c2b96903666971d5b5134",
+    "app/settings/team-payroll-panels.tsx": "9c09809bd90cf26fd1ba6663dff0a7d3eb5ef9e6f4dffd6c7862ef29a14f57dc",
+    "components/salon-language-preferences.tsx": "c9d47b24dfd6a7927b7b6cf0104b2933812909db0e3b67976b7dbc62cdab0a52",
+    "components/settings-style.css": "c6b5a2646606dffbc489335c0cd03bbe7d1367a3c27302d1429556d0199d553b",
+    "lib/vietnamese-dictionary.ts": "d3428da7797336917c2cd99b14fb8541f584a9c31b490bac92dfa4a5adec45d7",
+    "lib/vietnamese-settings-compact-complete.json": "d1f86c158da6a0ab5d605338e8b031b8df08feb83589529b0c1fad0b3af288ec",
+    "tests/settings-compact-shared-ui.test.mjs": "ac49fe5e79899c6e309d67e1e1ab1cce2754d203f43fbf7fbce770478baae9ec",
+    "tests/settings-personal-compact-ui.test.mjs": "838e99f46f5c245c451317117d0b888fa3e81507581de3189081c5dec6d585b7",
+    "tests/settings-salon-compact-ui.test.mjs": "b5ad8b64cd4ffa7c6b337c3d0176feb5a4320371c55aac16f002f40f5a5bf5ad",
+    "tests/settings-team-compact-ui.test.mjs": "72bd75db52faa31c1afb3c7675b39ca2cffc837739057287ee43f1d7e48e369b"
+  }
+}

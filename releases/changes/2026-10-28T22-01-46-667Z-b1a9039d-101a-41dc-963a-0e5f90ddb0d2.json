@@ -1,0 +1,70 @@
+{
+  "kind": "change",
+  "status": "needs-integration",
+  "channels": [
+    "web"
+  ],
+  "source": {
+    "snapshot": "artifacts/market-published-qa/replacement-1/frozen-source",
+    "manifest": "artifacts/market-published-qa/replacement-1/frozen-source-manifest.json",
+    "archive": "artifacts/market-published-qa/replacement-1/source-final.zip",
+    "archiveSha256": "27a5a0b1ba4f4f730a02a6a29703d038bca318c757bcf0a9ca4c37ae72d33261",
+    "evidenceArchive": "artifacts/market-published-qa/replacement-1/evidence-final.zip",
+    "evidenceArchiveSha256": "08d805c36d250d70c7c108517e18f95afc3797a51eee93dfe322360ee32dc4ff"
+  },
+  "dependencies": [
+    "market-published-data-qr-20261028"
+  ],
+  "validation": [
+    {
+      "name": "Final default aggregate172tests168pass0fail4skip",
+      "result": "passed",
+      "evidence": "artifacts/market-published-qa/replacement-1/terminal-source-tests.log"
+    },
+    {
+      "name": "Actual opt-in private-route entrypoint3pass, final isolated build",
+      "result": "passed",
+      "evidence": "artifacts/market-published-qa/replacement-1/private-routes-actual.log"
+    },
+    {
+      "name": "Scoped lint, Next TypeScript/build and offline assets",
+      "result": "passed",
+      "evidence": "artifacts/market-published-qa/replacement-1/source-final-build.log"
+    },
+    {
+      "name": "17 actual four-scope HTTP checks plus partial real browser UI",
+      "result": "passed",
+      "evidence": "artifacts/market-published-qa/replacement-1/results.json"
+    },
+    {
+      "name": "Exact cleanup and owned REST128MiB total/stopped",
+      "result": "passed",
+      "evidence": "artifacts/market-published-qa/replacement-1/final-cleanup-receipt.json"
+    },
+    {
+      "name": "Full-config Market browser after recovery and exact original exception",
+      "result": "pending",
+      "evidence": "artifacts/market-published-qa/replacement-1/report.md"
+    },
+    {
+      "name": "Actual expired service JWT HTTP401 after validator window",
+      "result": "pending",
+      "evidence": "artifacts/market-published-qa/replacement-1/report.md"
+    }
+  ],
+  "changeId": "market-developer-read-recovery-20261028",
+  "summary": "Expected composite read failure recovery uses fresh same-salon developer state; native billing not fabricated; post-fix authenticated browser still pending",
+  "files": [
+    "app/(app)/market/page.tsx",
+    "app/market/market-developer-recovery.tsx",
+    "app/market/market-developer-recovery.module.css",
+    "lib/vietnamese-developer-market.json",
+    "tests/market-developer-recovery.test.mjs",
+    "artifacts/market-published-qa/replacement-1/report.md"
+  ],
+  "id": "b1a9039d-101a-41dc-963a-0e5f90ddb0d2",
+  "recordedAt": "2026-10-28T22:01:46.667Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

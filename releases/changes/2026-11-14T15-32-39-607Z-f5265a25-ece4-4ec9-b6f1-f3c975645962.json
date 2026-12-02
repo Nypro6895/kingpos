@@ -1,0 +1,65 @@
+{
+  "kind": "change",
+  "changeId": "public-app-invite-20261114",
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\public-app-invite-20261114\\artifacts\\public-app-invite-20261114\\frozen",
+    "commit": "c43368e69c142a0f2d7c44a518ba05c87fc2b583"
+  },
+  "dependencies": [],
+  "status": "ready",
+  "summary": "Default-off mobile public app invitation with fixed store links, private/payment exclusions and persistent dismissal; local web checks passed.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    ".env.example",
+    "app/layout.tsx",
+    "app/check-in/[entry]/page.tsx",
+    "components/public-app-invite.tsx",
+    "components/public-app-invite.module.css",
+    "lib/public-app-invite.ts",
+    "lib/public-app-invite-config.ts",
+    "tests/public-app-invite.test.mjs",
+    "tests/personal-camera-landing.test.mjs",
+    "docs/public-app-invite.md"
+  ],
+  "validation": [
+    {
+      "name": "17 focused unit, camera landing and native bridge checks",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\public-app-invite-20261114\\artifacts\\public-app-invite-20261114\\verification.json"
+    },
+    {
+      "name": "Optimized Next production build and TypeScript",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\public-app-invite-20261114\\artifacts\\public-app-invite-20261114\\verification.json"
+    },
+    {
+      "name": "Actual local Next Chromium UI and production flag-off checks",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\public-app-invite-20261114\\artifacts\\public-app-invite-20261114\\verification.json"
+    },
+    {
+      "name": "Scoped ESLint and diff whitespace",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\public-app-invite-20261114\\artifacts\\public-app-invite-20261114\\verification.json"
+    }
+  ],
+  "id": "f5265a25-ece4-4ec9-b6f1-f3c975645962",
+  "recordedAt": "2026-11-14T15:32:39.607Z",
+  "worktree": "C:\\Reylumi-worktrees\\public-app-invite-20261114",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    ".env.example": "1ab82d1bcc11b42d205370f2881dc9aebb60c937810e8a84080c4444746fbd92",
+    "app/layout.tsx": "02160d4f2bd8e10757a6561ab34a50e40ee1f6ad40b3378edf83e30b81005f55",
+    "app/check-in/[entry]/page.tsx": "7572742da455180e5c4c472f4f30e2a9fff6b374fb61c8ae70e74461712da0c8",
+    "components/public-app-invite.tsx": "4a446d3c9123cc3784dbfaa3adc4eda70cea3e327219556eb2b78a1a4d65e6bc",
+    "components/public-app-invite.module.css": "3c65b4300f0c055b562c9b21cacf563ef51a28bb1636fc1198180d73a16436f6",
+    "lib/public-app-invite.ts": "f46ec6aa560c10df0d320f8862b66284ffae89351af82d7c590c6884e742e219",
+    "lib/public-app-invite-config.ts": "1eddf4f85b61c399fad96a9e6b105fc57742fcc91a15a5d1acab282ec5d3c276",
+    "tests/public-app-invite.test.mjs": "ccc1b1012d02c925b06ee9373ee6c7c74d1c8b9624a2dd0f76e507b85a9e959f",
+    "tests/personal-camera-landing.test.mjs": "d0564f15d9bd5391e6f675510c882af25cd1a95d8065671ee15559cfd2bfd22e",
+    "docs/public-app-invite.md": "f63bd83a90f9031ea6f77b552a97152070ca8d8650375535890a5415aa543ea2"
+  }
+}

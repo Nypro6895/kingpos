@@ -1,0 +1,41 @@
+{
+  "kind": "change",
+  "changeId": "ios-submission-status-103-20261120",
+  "status": "ready",
+  "summary": "Refresh build103 documentation for22 unpublished privacy categories, owner manual iPhone Back/Forward confirmation and Foundation-only QA logic; preserve signing/provider/Store boundaries",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "docs/ios-submission-status-20261120.md",
+    "docs/ios-commerce-store-next-20261118.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\ios-store-privacy-20261116\\artifacts\\combined-release-20261120-resume-r1\\store\\docs-r3\\snapshot",
+    "baseCommit": "b4d60bb9182d0ce244f102edc05daccc3349a019"
+  },
+  "validation": [
+    {
+      "name": "Frozen documentation snapshot, current bytes, unchanged historical audit and scoped formatting",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/combined-release-20261120-resume-r1/store/docs-r3/DOCS-VALIDATION.json"
+    },
+    {
+      "name": "Independent22-category draft, manual-versus-automation and Foundation/signing-boundary factual review",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/combined-release-20261120-resume-r1/store/focused-status-review-r1/REVIEW.json"
+    }
+  ],
+  "dependencies": [],
+  "supersedesEvents": [
+    "29c6767d-71bf-41c9-b229-9c8bf4b74440"
+  ],
+  "id": "a4d0f25c-de06-4583-ba4d-e9e4edf6b8e1",
+  "recordedAt": "2026-11-21T03:37:59.861Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-followup-20261120-r1",
+  "deletedFiles": [],
+  "fileHashes": {
+    "docs/ios-submission-status-20261120.md": "1d9c6f1805832e5e805be98dac2f3e5787497e936649bb8dd4bc63fc163ebc7c",
+    "docs/ios-commerce-store-next-20261118.md": "47db9c5330df707ebb812c2ccda8958aaa78e9ba1c797615ef6366e91ec02617"
+  }
+}

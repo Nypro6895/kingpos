@@ -1,0 +1,35 @@
+{
+  "kind": "change",
+  "changeId": "portable-id-owner-contract-20261201",
+  "status": "working",
+  "summary": "Implement approved ID-session management: Owner-only create/signout/passcode/delete; revoke all platforms and stale sessions without hardware binding; remove Browser/Windows classification and portable takeover controls. Preserve POS business logic and draft safety. Implementation only, no deployment.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/pos/portable-pairs-actions.ts",
+    "app/pos/settings/portable-pair-settings.tsx",
+    "types/portable-pairs.ts",
+    "app/pos/portable/actions.ts",
+    "app/pos/portable/portable-entry.tsx"
+  ],
+  "source": {
+    "commit": "a71386d28e4ba60db4f70aba2e576a974fdff492"
+  },
+  "dependencies": [
+    "portable-browser-bulk-revoke-20261201",
+    "portable-pair-transition-recovery-20261201"
+  ],
+  "validation": [
+    {
+      "name": "Focused SQL, Owner action, browser session/recovery and UI checks; web/native compilation",
+      "result": "pending"
+    }
+  ],
+  "id": "4a5b1e1d-0c47-4da5-8ba8-37c66ba71816",
+  "recordedAt": "2026-12-01T22:30:39.292Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-pair-flow-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

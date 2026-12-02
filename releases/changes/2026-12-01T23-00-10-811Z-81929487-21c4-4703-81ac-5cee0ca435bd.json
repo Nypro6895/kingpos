@@ -1,0 +1,70 @@
+{
+  "dependencies": [
+    "settings-services-booking-order-20261130",
+    "booking-compact-all-20261130",
+    "booking-primary-staff-20261130",
+    "booking-phone-links-20261201"
+  ],
+  "status": "needs-integration",
+  "validation": [
+    {
+      "name": "Production rebuild including TypeScript, 313 static pages and offline assets",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/staff-booking-links-20261201/artifacts/staff-booking-links/build-polished.log"
+    },
+    {
+      "name": "Two share browser tests at 320/390/1280 with stable copy bounds, QR decoding and clipboard recovery",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/staff-booking-links-20261201/tests/staff-booking-share-ui.test.mjs"
+    },
+    {
+      "name": "Scoped ESLint modified components, zero errors or warnings",
+      "result": "passed"
+    },
+    {
+      "name": "Frozen source hashes verified",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/staff-booking-links-20261201/artifacts/staff-booking-links/source-polished-receipt.json"
+    },
+    {
+      "name": "Prior unchanged booking functionality: 31 tests passed in implementation revision 1238fc8",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/staff-booking-links-20261201/artifacts/staff-booking-links/tests.log"
+    },
+    {
+      "name": "Production integration and hosted/physical-device acceptance",
+      "result": "pending",
+      "evidence": "Implementation only, no deployment"
+    }
+  ],
+  "changeId": "staff-personal-booking-links-20261201",
+  "summary": "Completed staff booking links with approved share layout: inline Copy/Copied, secondary QR/View page, one owner status; production build and layout checks passed",
+  "files": [
+    "app/book/[salonId]/booking-wizard.module.css",
+    "app/book/[salonId]/public-booking-client.tsx",
+    "app/settings/staff-hours-booking.tsx",
+    "app/staff/appointments/staff-schedule-view.tsx",
+    "components/booking-ui/staff-booking-link.module.css",
+    "components/booking-ui/staff-booking-link.tsx",
+    "docs/staff-booking-links-20261201.md",
+    "lib/public-booking.ts",
+    "lib/staff-booking-link.ts",
+    "tests/staff-booking-draft.test.mjs",
+    "tests/staff-booking-entry.test.mjs",
+    "tests/staff-booking-share-ui.test.mjs",
+    "tests/staff-booking-ui.test.mjs"
+  ],
+  "channels": [
+    "web"
+  ],
+  "kind": "change",
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\staff-booking-links-20261201-frozen-r2",
+    "commit": "1d0d0583ce174e2cd755bc8501c6a2b305daa71e"
+  },
+  "supersedesEvents": [],
+  "id": "81929487-21c4-4703-81ac-5cee0ca435bd",
+  "recordedAt": "2026-12-01T23:00:10.811Z",
+  "worktree": "C:\\Reylumi-worktrees\\staff-booking-links-20261201",
+  "deletedFiles": []
+}

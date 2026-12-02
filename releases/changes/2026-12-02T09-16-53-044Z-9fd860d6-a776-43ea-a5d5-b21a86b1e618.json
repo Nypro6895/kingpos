@@ -1,0 +1,129 @@
+{
+  "kind": "change",
+  "changeId": "portable-pair-ids-simple-20261201",
+  "files": [
+    "app/(app)/pos/settings/page.tsx",
+    "app/pos/customer-display/paired-customer-display.tsx",
+    "app/pos/portable-pairs-actions.ts",
+    "app/pos/portable/actions.ts",
+    "app/pos/portable/portable-entry.tsx",
+    "app/pos/portable/portable-login-form.tsx",
+    "app/pos/portable/portable-pair-session-guard.tsx",
+    "app/pos/portable/portable-workspace-state.tsx",
+    "app/pos/portable/workstation-devices.tsx",
+    "app/pos/settings/portable-pair-settings.tsx",
+    "app/settings/pos-settings-panel.tsx",
+    "components/app-local-pos-settings.tsx",
+    "docs/portable-pair-flow-20261201.md",
+    "lib/app-local-business-metadata.ts",
+    "lib/app-local-business-server.ts",
+    "lib/app-local-command-policy.json",
+    "lib/app-local-commands-server.generated.ts",
+    "lib/portable-workstation-server.ts",
+    "scripts/build-app-local-bundle.mjs",
+    "supabase/migrations/20261201180000_portable_pair_ids.sql",
+    "tests/helpers/portable-pair-flow-fixture.mjs",
+    "tests/portable-pair-client.browser.test.mjs",
+    "tests/portable-pair-flow-sql.test.mjs",
+    "tests/portable-pair-owner-action.test.mjs",
+    "tests/portable-pair-settings.browser.test.mjs",
+    "tests/portable-workstation-native-navigation.test.mjs",
+    "types/portable-pairs.ts",
+    "types/portable-workstation.ts"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [],
+  "originalEvents": [
+    "1420c906-7f18-4fb0-8517-b410c83707af"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/selected-recent-scopes.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "1420c906-7f18-4fb0-8517-b410c83707af",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": null
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Normalize audited intent into exact95eb845 source: Complete shared Pair ID+4digitPIN list and login across all Settings/native surfaces. OnePOS+oneCustomer; PINchange/delete revokesboth, offline/financialdata preserved and knownpendingwork blocksdelete. No deployment.",
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/selected-recent-scopes.json"
+    }
+  ],
+  "normalizationKey": "portable-pair-ids-simple-20261201:web",
+  "normalizationInputSha256": "cc647f0d6cd79a5fa9bb7763527972465a5d40458ab9ea8d7ad465ebb9fc9fb2",
+  "id": "9fd860d6-a776-43ea-a5d5-b21a86b1e618",
+  "recordedAt": "2026-12-02T09:16:53.044Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/(app)/pos/settings/page.tsx": "86accc535895370807a06d000a58cbc44e1b3c0fc35ab7abcb822e49248dfb23",
+    "app/pos/customer-display/paired-customer-display.tsx": "e25c1da2792c693d6da60da5bd5c29ebe494981c1cad368adff8346789991507",
+    "app/pos/portable-pairs-actions.ts": "aba541514f6802b7ce18ed38316ef606b4dd2577059c87f81f556dbd3bc63642",
+    "app/pos/portable/actions.ts": "562b8f5670479d9eba9bf27181d63f0ced00242c9b575ec70484e8ab68853cdf",
+    "app/pos/portable/portable-entry.tsx": "b4569732dc476ff892b815a5bb652316453f5a5c11e018d7cb2c19f637c38b23",
+    "app/pos/portable/portable-login-form.tsx": "695e807f18ebb6d40d97667a989a5e5114c3d15300f4fbbbaba69c3caa07d229",
+    "app/pos/portable/portable-pair-session-guard.tsx": "48404bd285dd0a7c92c8d968d8efa2a510ec5dc00756df8f09e25d4ced26adae",
+    "app/pos/portable/portable-workspace-state.tsx": "9f5c670d600495f8343c63202cf82679d948baf4c3055b4b5f06eebce29a80e8",
+    "app/pos/portable/workstation-devices.tsx": "d1ae6bcaa8193c5008eed4f5d4e4ade6f6e5d123b6a1fce27e12310df220ca41",
+    "app/pos/settings/portable-pair-settings.tsx": "42d6b3651dfe00065314604b85b8798691a09c97eb4a6b046f97e4a547349c62",
+    "app/settings/pos-settings-panel.tsx": "edb668e42dd5b6bc8b193425f70617ebaf0c0632b9ed5d24fad781472a2c30b7",
+    "components/app-local-pos-settings.tsx": "c46afd3dfd3f52839a9d7d905e6dfc993a4ca5b53602450b8eb0fad89833ccbf",
+    "docs/portable-pair-flow-20261201.md": "a184667d34ad4b2c72aaafcad072d2d34f1e44155424e07cc751d7ba72d03ab7",
+    "lib/app-local-business-metadata.ts": "7569e3b52c0359f8d47dcd648177b2d67a61ad20d084269dac1b3e3ac6e9f093",
+    "lib/app-local-business-server.ts": "0caf6146aef59a8bcab1cdf95daf37636599113ded76ac7c93044a4ce004f4fc",
+    "lib/app-local-command-policy.json": "2c108657901dadd05d52ca10defc42e51485ca8958827ee831b91e5926efd7fb",
+    "lib/app-local-commands-server.generated.ts": "51468de1c1ecd8e8f8e00ab3d0398ec782e0e776455da998494abea0addbaa2b",
+    "lib/portable-workstation-server.ts": "f7b8b9eb535a5bd17dd0037e32243ab650d5e29af2bdeb2384e62bbc9db0a712",
+    "scripts/build-app-local-bundle.mjs": "6b9c3769904b9b35a962e1ad03d38d7a42f2a6e396babe8e75d54633112e3033",
+    "supabase/migrations/20261201180000_portable_pair_ids.sql": "9036302a8d93c71952ae5862b1f9f7a2b0e108d17455e96f66568eb296086bab",
+    "tests/helpers/portable-pair-flow-fixture.mjs": "c3b7a3fb30050ba1158b257a771b5ee125a26b351740408ee243796fb64dcf0f",
+    "tests/portable-pair-client.browser.test.mjs": "a0ab1e4f962bada3439c6be25984f22bcc4893678e718d38a0ee7d12710c76f7",
+    "tests/portable-pair-flow-sql.test.mjs": "54d1ab7a3ce10c693764348534e2e5656697be683819fbc15e3d7444fd059b0d",
+    "tests/portable-pair-owner-action.test.mjs": "0a7f8534c920897973f6c436fb216e932465463b8349dc22cb032796a87baf9d",
+    "tests/portable-pair-settings.browser.test.mjs": "6a6200e45ace2871605dccbb2ac68f57c705e74e98030ddf507bdbbf6de68e40",
+    "tests/portable-workstation-native-navigation.test.mjs": "3a970da0b4afa2cd1686c1b475f58f805f2c49cdcd54259af328696588bff5fc",
+    "types/portable-pairs.ts": "31384b5e8c0d130ed16a24f6d1334b6fe35cbd61f6b420d6f4d7e19d5c95b7e0",
+    "types/portable-workstation.ts": "3f21556bf6c0cc05792e5835f6c40d103ca3c3308b545d1e6d82681a6f2e809f"
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "kind": "change",
+  "changeId": "ads-reporting-transparency-implementation-20261118",
+  "files": [
+    "app/(app)/admin/reports/report-case-view.tsx",
+    "app/(app)/admin/reports/report-evidence.tsx",
+    "app/(app)/layout.tsx",
+    "app/api/advertising/reports/route.ts",
+    "app/api/campaigns/delivery/route.ts",
+    "app/api/explore/advertising/route.ts",
+    "components/ad-disclosure-controls.tsx",
+    "components/explore-advertising.tsx",
+    "components/owner-sponsored-post.tsx",
+    "lib/ad-disclosure-ticket.ts",
+    "lib/ad-reporting.ts",
+    "lib/campaign-delivery-area.ts",
+    "lib/platform-admin/report-context.ts",
+    "supabase/migrations/20261119021000_owner_ad_disclosure_trace.sql",
+    "supabase/migrations/20261119022000_platform_ad_disclosure_trace.sql",
+    "tests/ad-disclosure-controls.test.mjs",
+    "tests/ad-disclosure-ticket.test.mjs",
+    "tests/ad-native-controller-transport.test.mjs",
+    "tests/ad-reporting.test.mjs",
+    "tests/owner-ad-disclosure-trace.test.mjs",
+    "tests/owner-campaign-post-layout.browser.test.mjs",
+    "tests/platform-ad-disclosure-trace.test.mjs",
+    "types/ad-disclosure.ts"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "ios-store-completion-20261118"
+  ],
+  "originalEvents": [
+    "28fed156-71bf-4791-9e92-ba4ff298519e"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "28fed156-71bf-4791-9e92-ba4ff298519e",
+      "scopeBoundaries": {
+        "productionProviderAcceptance": false,
+        "productionMigrationApplied": false,
+        "physicalDeviceAcceptance": false,
+        "testFlightOrStorePublication": false,
+        "externalGatesRemainPending": true
+      },
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": "Local authored implementation/source integration revision. Existing frozen historical authorities and overlap resolutions remain bound. Historical pending/failed provider, physical-device and publication checks are not converted into passes; those wider acceptance gates remain separately tracked."
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Normalize audited intent into exact95eb845 source: Local implementation/source integration only: Local authored implementation and reviewed final-source integration only",
+  "supersedesEvents": [
+    "28fed156-71bf-4791-9e92-ba4ff298519e"
+  ],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json"
+    }
+  ],
+  "normalizationKey": "ads-reporting-transparency-implementation-20261118:web",
+  "normalizationInputSha256": "ae5cc13664ee677e66600f1c28e7881668486dd8b920c77bb53e5831f3930199",
+  "id": "d6e4da6e-8a1f-4ef5-bb3e-f28f453f51d2",
+  "recordedAt": "2026-12-02T09:51:28.424Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/(app)/admin/reports/report-case-view.tsx": "66807a689e88755f0283aa26d322c263b5f2ed9bf27745a1d2c2ef0ca880065e",
+    "app/(app)/admin/reports/report-evidence.tsx": "a2c6541787ea3d1bf6578c42facd8cd48a3a40e30b59fff65d251d8b0c335981",
+    "app/(app)/layout.tsx": "b272ffdc1e0999b3c00b047c3b27cb541371019b71ec3d476148287bee8a4df7",
+    "app/api/advertising/reports/route.ts": "84ea7df677d818043c4db986c138d2d751fe377b42711d7f901ee6e26d5f09bc",
+    "app/api/campaigns/delivery/route.ts": "b7895339525e8155cabf6bbe198aa717daee47c2b8e51cfdeec823e2bac528f6",
+    "app/api/explore/advertising/route.ts": "89967f262aea2d4a8f9b39ad4550c32a1e3af7e37b9e9a39e7df54f664dcc1dd",
+    "components/ad-disclosure-controls.tsx": "a32e11176736442d81d1ce2049f346ba04f25e7b7bfdbd3080bc286bfdb88602",
+    "components/explore-advertising.tsx": "a98a578edffe1a1e2ca007c680aa5bdcf1917164c55561b15215ce2efa061b75",
+    "components/owner-sponsored-post.tsx": "dab93ecad0dee4e1fc93e958a3c917c3710edc4163bcb359db00beac697c9f14",
+    "lib/ad-disclosure-ticket.ts": "4965a2da0ec7af18c636bdd46de1f1b61ad0c1b3d5216085472a1db884ac0430",
+    "lib/ad-reporting.ts": "9d4b4b83053096a7b3a916a364a90db7f06562420dd8588fac3cb7261ab1ee23",
+    "lib/campaign-delivery-area.ts": "c9040e4a72a1b9168967cc6c71ae522bf92e519c6b0f617ed17dd9a668c25f78",
+    "lib/platform-admin/report-context.ts": "98d06d3ae4b103e5a949f97c15a10754d9e496553be08eb0f75e98806ac8afb3",
+    "supabase/migrations/20261119021000_owner_ad_disclosure_trace.sql": "9ef38d37e8966ff9781bd2aa79965b08cb8c5dec73f7d68cbfa0a65b70d0c396",
+    "supabase/migrations/20261119022000_platform_ad_disclosure_trace.sql": "b2e21c141864a6863b725d98a703cbce0d080451c7c11e4a6afdff13a79ba799",
+    "tests/ad-disclosure-controls.test.mjs": "e0086cdd5b0c3068bdac25ae20e2b2ba131c95dd85f4db09e15da0fa4c9075fb",
+    "tests/ad-disclosure-ticket.test.mjs": "44ad92b3f499dda3a642dc2700da2c40111145f9ef7ca1602d44df78a16e3721",
+    "tests/ad-native-controller-transport.test.mjs": "d1b62d3a55069f467989cbaf8e78a35a408f21525fe48b8d42c365d78d959a3a",
+    "tests/ad-reporting.test.mjs": "0cb482d97fd27d04666b83a5d562db4a54f329ad6f22ee3c904c1efa25dccbe8",
+    "tests/owner-ad-disclosure-trace.test.mjs": "38d745f73332d7837e9a75a06c60886fffd37a975831e1bcd300aae5a9e54a77",
+    "tests/owner-campaign-post-layout.browser.test.mjs": "32fb54b7688ea7c06aa5a04549b88174b3c2d43565cac56ec59b5191ccff7d57",
+    "tests/platform-ad-disclosure-trace.test.mjs": "a8c909d48860787f99a852b7903eb36ca09042c97f2bb962c429c3a45cef72e0",
+    "types/ad-disclosure.ts": "6f3db19b7fcda6195bd7d00e44e1e648d563abed5d8988d2113906311fd9ffb5"
+  }
+}

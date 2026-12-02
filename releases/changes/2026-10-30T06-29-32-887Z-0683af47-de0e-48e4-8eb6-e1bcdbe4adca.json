@@ -1,0 +1,120 @@
+{
+  "kind": "change",
+  "changeId": "market-staging-final-20261030",
+  "status": "needs-integration",
+  "summary": "EXCLUDED SHARED RELEASE: final finite source/readiness checkpoint. Fresh18SQL adds canonical login abuse5tables/3helpers with actual code/SQL fail-closed budgets/restrictions/ACL; strict optional context Auth binding, no provisioning. Source audit19hashes distinguishes mandatory admission, runtime-nonblocking recording/security-unaccepted state and still-closed nonfinancial QA HTTPS origin. Final3resource/72h/budget/credential/cleanup proposal remains unapproved.5focused/345aggregate passes,4skips,109-entry source-matching ZIP. Independent scoped preparation complete; next dependent work needs owner decisions. No fake success RPC, Auth/origin guard change, real resources/accounts/passwords/keys/grants/provider/cloud/cleanup/push/merge/deploy; finance loopback.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "examples/market-qa-bootstrap/login-build.mjs",
+    "examples/market-qa-bootstrap/login-preflight.sql",
+    "examples/market-qa-bootstrap/LOGIN.md",
+    "examples/market-qa-bootstrap/staging-plan.json",
+    "examples/market-qa-bootstrap/staging-readiness.mjs",
+    "examples/market-qa-bootstrap/bind-context-auth.sql",
+    "examples/market-qa-bootstrap/login-bundle/00-context-preflight.sql",
+    "examples/market-qa-bootstrap/login-bundle/01-context-tables.sql",
+    "examples/market-qa-bootstrap/login-bundle/02-context-helpers.sql",
+    "examples/market-qa-bootstrap/login-bundle/03-context-rls.sql",
+    "examples/market-qa-bootstrap/login-bundle/04-20261028043000_market_platform.sql",
+    "examples/market-qa-bootstrap/login-bundle/05-20261028050000_market_platform_commerce.sql",
+    "examples/market-qa-bootstrap/login-bundle/06-20261028060000_market_owner_connections.sql",
+    "examples/market-qa-bootstrap/login-bundle/07-20261028063000_market_developer_tools.sql",
+    "examples/market-qa-bootstrap/login-bundle/08-20261028070000_market_provider_accounting.sql",
+    "examples/market-qa-bootstrap/login-bundle/09-20261028210000_market_published_data.sql",
+    "examples/market-qa-bootstrap/login-bundle/10-20261030041500_market_platform_refund_intents.sql",
+    "examples/market-qa-bootstrap/login-bundle/11-qr-storage.sql",
+    "examples/market-qa-bootstrap/login-bundle/12-qr-role.sql",
+    "examples/market-qa-bootstrap/login-bundle/13-context-fixtures.sql",
+    "examples/market-qa-bootstrap/login-bundle/14-security-read-contract.sql",
+    "examples/market-qa-bootstrap/login-bundle/15-login-preflight.sql",
+    "examples/market-qa-bootstrap/login-bundle/16-login-abuse-tables.sql",
+    "examples/market-qa-bootstrap/login-bundle/17-login-abuse-helpers.sql",
+    "examples/market-qa-bootstrap/login-bundle/manifest.json",
+    "examples/market-qa-bootstrap/login-bundle/apply.psql",
+    "examples/market-qa-bootstrap/login-bundle/dependency-graph.json",
+    "tests/market-login-readiness.test.mjs",
+    "examples/market-qa-bootstrap/README.md",
+    "examples/market-qa-bootstrap/CONTEXT.md",
+    "examples/qr-menu/HOSTED.md",
+    "public/developer/qr-menu-example.zip",
+    "docs/market-staging-final-20261030.md",
+    "docs/market-staging-decision-20261029.md",
+    "docs/market-staging-proposal-20261029.md",
+    "docs/market-developer-platform-readiness.md",
+    "docs/market-local-checkpoint-20261028.md",
+    "docs/market-acceptance-checklist-20261028.md",
+    "artifacts/market-staging-final-20261030/aggregate-tests.log",
+    "artifacts/market-staging-final-20261030/build.log",
+    "artifacts/market-staging-final-20261030/build.mjs",
+    "artifacts/market-staging-final-20261030/final-checks.json",
+    "artifacts/market-staging-final-20261030/focused-initial.log",
+    "artifacts/market-staging-final-20261030/focused.log",
+    "artifacts/market-staging-final-20261030/freeze.mjs",
+    "artifacts/market-staging-final-20261030/lint.log",
+    "artifacts/market-staging-final-20261030/package-evidence.json",
+    "artifacts/market-staging-final-20261030/package.ps1",
+    "artifacts/market-staging-final-20261030/report-vi.md",
+    "artifacts/market-staging-final-20261030/research-sources.json",
+    "artifacts/market-staging-final-20261030/run-local-checks.mjs",
+    "artifacts/market-staging-final-20261030/source-files.json",
+    "artifacts/market-staging-final-20261030/source-whitespace-receipt.txt",
+    "artifacts/market-staging-final-20261030/staging-readiness.json",
+    "artifacts/market-staging-final-20261030/start.json",
+    "artifacts/market-staging-final-20261030/test-run.json",
+    "artifacts/market-staging-final-20261030/verify-package.ps1",
+    "artifacts/market-staging-final-20261030/manifest.json",
+    "artifacts/market-staging-final-20261030/source-evidence.zip"
+  ],
+  "source": {
+    "snapshot": "artifacts/market-staging-final-20261030/frozen",
+    "commit": "df4607209aa49c6b41961bdf78e3352115aac495"
+  },
+  "dependencies": [
+    "market-profile-context-20261030",
+    "market-qr-mfa-20261030"
+  ],
+  "validation": [
+    {
+      "name": "Five focused canonical login abuse/SQL admission/denial/role/rollback/strict binding cases and still-refused QA HTTPS Owner origin",
+      "result": "passed",
+      "evidence": "artifacts/market-staging-final-20261030/focused.log"
+    },
+    {
+      "name": "349 local tests:345pass/0fail/4 opt-in skips",
+      "result": "passed",
+      "evidence": "artifacts/market-staging-final-20261030/aggregate-tests.log"
+    },
+    {
+      "name": "Sanitized Next production build/TypeScript, scoped lint0warnings and38-file source whitespace",
+      "result": "passed",
+      "evidence": "artifacts/market-staging-final-20261030/final-checks.json"
+    },
+    {
+      "name": "109 archive entries match sources, target remains false;19 offline audit hashes match",
+      "result": "passed",
+      "evidence": "artifacts/market-staging-final-20261030/package-evidence.json"
+    },
+    {
+      "name": "Final exact resource/credential/TTL/cleanup/budget proposal, mandatory versus optional-runtime versus security-acceptance gaps; official public docs checked",
+      "result": "passed",
+      "evidence": "docs/market-staging-final-20261030.md"
+    },
+    {
+      "name": "QA exact-origin source decision, functional-only versus complete security scope, real resource/credentials/DDL/deploy/budget/cleanup approval",
+      "result": "pending",
+      "evidence": "artifacts/market-staging-final-20261030/staging-readiness.json"
+    },
+    {
+      "name": "Real GoTrue/PostgREST/HTTPS/PG/Owner browser and full session/signup/notification/booking/challenge acceptance",
+      "result": "pending",
+      "evidence": "artifacts/market-staging-final-20261030/report-vi.md"
+    }
+  ],
+  "id": "0683af47-de0e-48e4-8eb6-e1bcdbe4adca",
+  "recordedAt": "2026-10-30T06:29:32.887Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

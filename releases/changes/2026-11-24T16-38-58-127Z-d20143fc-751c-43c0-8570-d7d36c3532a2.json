@@ -1,0 +1,58 @@
+{
+  "kind": "change",
+  "changeId": "store-shared-closing-client-unit-harness-20261124",
+  "status": "ready",
+  "summary": "Test-only actual shared closing ReactDOM client6cases pass via rootCUA, real15second timer/zero I/O; tip comparison mutant fails1expectedcase. Product source unchanged.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "tests/fixtures/closing-shared-client/build.mjs",
+    "tests/fixtures/closing-shared-client/harness.tsx",
+    "tests/fixtures/closing-shared-client/index.html",
+    "tests/fixtures/closing-shared-client/serve.mjs",
+    "tests/fixtures/closing-shared-client/style.css"
+  ],
+  "source": {
+    "commit": "c4b39a2b9abd5d7c7fcbfa860664b1ef1b552bfa",
+    "snapshot": "C:\\Reylumi-worktrees\\store-closing-client-qa-20261124-r1\\artifacts\\closing-client-qa-r1\\frozen-source-c4b39a2b9abd"
+  },
+  "dependencies": [
+    "store-payroll-ledger-tax-render-regression-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Root reviewed actual harness/build/server; actual ReactDOM6cases pass with real effects/timers and zero I/O attempts",
+      "result": "passed",
+      "evidence": "artifacts/closing-client-qa-r1/VERIFIED.json"
+    },
+    {
+      "name": "In-memory tip comparison mutation fails exactly the targeted tip-only conflict case",
+      "result": "passed",
+      "evidence": "artifacts/closing-client-qa-r1/VERIFIED.json"
+    },
+    {
+      "name": "Exact Git/working/prepared/frozen5test-tool files;9unchanged runtime source files and original static asset hashes",
+      "result": "passed",
+      "evidence": "artifacts/closing-client-qa-r1/VERIFIED.json"
+    }
+  ],
+  "notes": [
+    "Root CUA execution bound to c4b39a2; c376 preparation never executed. Normal Run clicked once; transient locator-wait deadline was not test/app failure.",
+    "Pure local actual client unit scope only; controlled save/read/storage boundaries are not provider mocks accepted as real backend.",
+    "Canonical Owner receipt/request-ID authority unchanged and outside harness. No financial/Auth/security runtime edits or native binary required for this test-only patch.",
+    "No actual app/native/physical/Windows/Android/Privacy/full26/provider acceptance, package install, deploy or upload. Static owned session61230 retained until root requests cleanup."
+  ],
+  "id": "d20143fc-751c-43c0-8570-d7d36c3532a2",
+  "recordedAt": "2026-11-24T16:38:58.127Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-closing-client-qa-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "tests/fixtures/closing-shared-client/build.mjs": "77bb8da9244274c7b0579f40d2a62f71c37c193d8ce2ca431e9d0364c65096f6",
+    "tests/fixtures/closing-shared-client/harness.tsx": "73a081ff5fe3db48bc21761b4321c3ead7b97c83ddca92a28b4aa4517cc67138",
+    "tests/fixtures/closing-shared-client/index.html": "b5473a804e4dec5dcfec94ce8a3e4f5d03d5fcb51d3b97b11cdb0c2ed468cea1",
+    "tests/fixtures/closing-shared-client/serve.mjs": "77ced4cc9dbb626c6427dcd3eb5a96e6f81b055a20c56c44dccfa0718846790c",
+    "tests/fixtures/closing-shared-client/style.css": "edd66cbb0f836a2b021366fe924fd1f97ba20a6540ae2e4636d120fbf332b24c"
+  }
+}

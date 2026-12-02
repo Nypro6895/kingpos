@@ -1,0 +1,103 @@
+{
+  "kind": "change",
+  "changeId": "market-qr-durable-20261029",
+  "status": "needs-integration",
+  "summary": "EXCLUDED SHARED RELEASE: encrypted plugin-owned PostgreSQL QR state, fenced app/origin request lease, durable code consumption and crash-safe refresh; stable public menu IDs, principal/salon/version/generation checks; updated source ZIP and EN/VI recovery guide. Local synthetic proof only; no new actual credentials/keys/resources/schema/provider use or push/merge/deploy.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "examples/qr-menu/server.mjs",
+    "examples/qr-menu/postgres-store.mjs",
+    "examples/qr-menu/storage.sql",
+    "examples/qr-menu/STORAGE.md",
+    "examples/qr-menu/README.md",
+    "examples/qr-menu/package.json",
+    "examples/qr-menu/package-lock.json",
+    "examples/qr-menu/manifest.json",
+    "docs/market-published-data-contract.md",
+    "public/developer/qr-menu-example.zip",
+    "tests/qr-menu-durable.test.mjs",
+    "app/(market-platform)/developer-platform/guide/page.tsx",
+    "app/(market-platform)/developer-platform/recovery-guide.tsx",
+    "lib/vietnamese-developer-market.json",
+    "docs/market-local-checkpoint-20261028.md",
+    "artifacts/market-qr-durable-20261029/01-guide-vi.png",
+    "artifacts/market-qr-durable-20261029/02-qr-guide-vi.png",
+    "artifacts/market-qr-durable-20261029/03-qr-guide-phone-vi.png",
+    "artifacts/market-qr-durable-20261029/04-qr-guide-phone-en.png",
+    "artifacts/market-qr-durable-20261029/05-qr-recovery-desktop.png",
+    "artifacts/market-qr-durable-20261029/06-qr-recovery-phone.png",
+    "artifacts/market-qr-durable-20261029/aggregate-tests.log",
+    "artifacts/market-qr-durable-20261029/baseline-probe.log",
+    "artifacts/market-qr-durable-20261029/baseline-probe.mjs",
+    "artifacts/market-qr-durable-20261029/baseline-server.mjs",
+    "artifacts/market-qr-durable-20261029/build.log",
+    "artifacts/market-qr-durable-20261029/build.mjs",
+    "artifacts/market-qr-durable-20261029/entry.tsx",
+    "artifacts/market-qr-durable-20261029/evidence.json",
+    "artifacts/market-qr-durable-20261029/fixture.js",
+    "artifacts/market-qr-durable-20261029/focused.log",
+    "artifacts/market-qr-durable-20261029/freeze.mjs",
+    "artifacts/market-qr-durable-20261029/lint.log",
+    "artifacts/market-qr-durable-20261029/package-evidence.json",
+    "artifacts/market-qr-durable-20261029/package-preview.mjs",
+    "artifacts/market-qr-durable-20261029/preview.html",
+    "artifacts/market-qr-durable-20261029/report-vi.md",
+    "artifacts/market-qr-durable-20261029/run-local-checks.mjs",
+    "artifacts/market-qr-durable-20261029/serve-preview.mjs",
+    "artifacts/market-qr-durable-20261029/start.json",
+    "artifacts/market-qr-durable-20261029/test-run.json",
+    "artifacts/market-qr-durable-20261029/manifest.json",
+    "artifacts/market-qr-durable-20261029/source-evidence.zip"
+  ],
+  "source": {
+    "snapshot": "artifacts/market-qr-durable-20261029/frozen",
+    "commit": "6592d45bca21e27e4831427634b58e20632797ba"
+  },
+  "dependencies": [
+    "market-commerce-read-models-20261029"
+  ],
+  "validation": [
+    {
+      "name": "Baseline hosted startup negative control fails expected new assertion",
+      "result": "passed",
+      "evidence": "artifacts/market-qr-durable-20261029/baseline-probe.log"
+    },
+    {
+      "name": "7 actual SQL/HTTP adapter/restart/concurrency/fencing/crypto/outage cases",
+      "result": "passed",
+      "evidence": "artifacts/market-qr-durable-20261029/focused.log"
+    },
+    {
+      "name": "301 local tests:297pass/0fail/4 opt-in skips",
+      "result": "passed",
+      "evidence": "artifacts/market-qr-durable-20261029/aggregate-tests.log"
+    },
+    {
+      "name": "Scoped lint0warnings and sanitized Next production build",
+      "result": "passed",
+      "evidence": "artifacts/market-qr-durable-20261029/build.log"
+    },
+    {
+      "name": "Actual guide component EN/VI/reload/390px, synthetic preview only",
+      "result": "passed",
+      "evidence": "artifacts/market-qr-durable-20261029/evidence.json"
+    },
+    {
+      "name": "9 downloadable package entries match exact source hashes",
+      "result": "passed",
+      "evidence": "artifacts/market-qr-durable-20261029/package-evidence.json"
+    },
+    {
+      "name": "Real PostgreSQL multi-connection/serverless/HTTPS/app authentication/key manager/provider acceptance",
+      "result": "pending",
+      "evidence": "artifacts/market-qr-durable-20261029/report-vi.md"
+    }
+  ],
+  "id": "96ce9eb7-e8aa-4214-8c1d-111561e50189",
+  "recordedAt": "2026-10-30T04:09:27.897Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

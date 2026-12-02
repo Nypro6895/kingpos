@@ -1,0 +1,99 @@
+{
+  "kind": "change",
+  "changeId": "auth-session-missing-rejection-20261020",
+  "files": [
+    "lib/read-context-scope.ts",
+    "lib/supabase/auth-rejection.ts",
+    "lib/supabase/auth-rest.ts",
+    "lib/supabase/refresh-session.ts"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [],
+  "originalEvents": [
+    "ffcdf1d7-97dc-4bd3-b7aa-2b4896744d04"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/older-five-semantic-closure.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "ffcdf1d7-97dc-4bd3-b7aa-2b4896744d04",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": null
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-v2-native-accepted-20261202",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "not-in-this-web-only-scope",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence.",
+    "V2 preparation only until root review and explicit launch cue; V1 stopped safely at97, not160complete.",
+    "Prefix WEBready IDs retained. Prefix iOSready replaces pending provenance without illegal needs supersedes; future common source uses a single combined READY record.",
+    "Only source readiness is certified. Hosted DB/provider, signed upload, TestFlight/AppStore availability and physical APNs/sound/vibration/Focus/preview remain separate held acceptance."
+  ],
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Normalize audited intent into exact95eb845 source: Keep SDK-confirmed missing sessions unauthenticated instead of inventing an authentication503; unknown400 and real503 still fail closed. Focused implementation validation passed; assembled release build remains required before publication.",
+  "supersedesEvents": [
+    "ffcdf1d7-97dc-4bd3-b7aa-2b4896744d04"
+  ],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/older-five-semantic-closure.json"
+    }
+  ],
+  "normalizationKey": "auth-session-missing-rejection-20261020:web-ready",
+  "planUpdate": {
+    "v1Planned": 160,
+    "v1Actual": 97,
+    "v1Complete": false,
+    "retainedV1WebIds": true,
+    "rootAuthorizedAfterNativeGreen": true,
+    "cacheAdopted": false,
+    "mode": "future-web-ready",
+    "priorWebInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\auth-session-missing-rejection-20261020.web-ready.json",
+      "sha256": "ce73ad3e2ce4513f514e5586b179dbb39085b73355141a671cd466991d9c5ddd"
+    },
+    "priorIOSPreparedInput": null
+  },
+  "normalizationInputSha256": "bfae5ba1d82c0646d5583dd514609d702a420e17294663cf1325ee4380b83feb",
+  "id": "025748fe-11c0-4180-989e-0e2da21ffc8c",
+  "recordedAt": "2026-12-02T19:16:43.216Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "lib/read-context-scope.ts": "16064ea49ef866ad38c1058f05889defc36921261ac8ef0207d10c4a1842ba39",
+    "lib/supabase/auth-rejection.ts": "feaf459628625493783d6127263f573f8c8f4926bedc88b0934c4a9108302e2f",
+    "lib/supabase/auth-rest.ts": "ffe385f3875c0d9d23058898753e26872a3f903a80d257b3f67329c478341648",
+    "lib/supabase/refresh-session.ts": "61f119c8eb682a565c38270735079b1d6fda7cd2fe1c03564db36f7e7628ff18"
+  }
+}

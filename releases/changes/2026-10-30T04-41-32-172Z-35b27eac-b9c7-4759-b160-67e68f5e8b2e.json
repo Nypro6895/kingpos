@@ -1,0 +1,22 @@
+{
+  "kind": "change",
+  "changeId": "market-qr-serverless-20261029",
+  "status": "working",
+  "summary": "EXCLUDED shared release: finite QR serverless handler/private SQL/verified Auth session and deterministic QA bootstrap artifacts; synthetic local only, no DB/provider/cloud connection, resource/key/account creation or migration application",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "examples/qr-menu/server.mjs",
+    "examples/qr-menu/postgres-store.mjs",
+    "examples/qr-menu/api/index.mjs",
+    "examples/qr-menu/hosted-auth.mjs",
+    "examples/market-qa-bootstrap/README.md"
+  ],
+  "validation": [],
+  "id": "35b27eac-b9c7-4759-b160-67e68f5e8b2e",
+  "recordedAt": "2026-10-30T04:41:32.172Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

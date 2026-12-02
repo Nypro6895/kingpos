@@ -1,0 +1,65 @@
+{
+  "kind": "change",
+  "changeId": "portable-id-compact-settings-20261201",
+  "status": "needs-integration",
+  "summary": "Approved compact Owner Portable ID UI completed locally for hosted and bundled sources: list/Create ID, one Manage button per ID, accessible action/confirmation sheets; unchanged session, lockout, retry and POS rules. Requires integration with prior ID contract and native bundle regeneration; no deployment.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/pos/settings/portable-pair-settings.tsx",
+    "tests/portable-pair-settings.browser.test.mjs"
+  ],
+  "source": {
+    "commit": "555e1ae2e446965fed7bcbad0a4019768b84c625",
+    "snapshot": "C:\\Reylumi-worktrees\\portable-pair-flow-20261201\\artifacts\\portable-id-compact-settings\\frozen\\555e1ae2e446965fed7bcbad0a4019768b84c625",
+    "nativeCommit": "c85e85b90185f6fc1adbbf6ce0a3bf2557f627b1",
+    "nativeSnapshot": "C:\\Reylumi-worktrees\\portable-pair-flow-native-20261201\\artifacts\\portable-id-compact-settings\\frozen\\c85e85b90185f6fc1adbbf6ce0a3bf2557f627b1"
+  },
+  "fileHashes": {
+    "app/pos/settings/portable-pair-settings.tsx": "10fe74729bad3d894ff855686323d5bd3c63e378b14709297b3564aa337d36f8",
+    "tests/portable-pair-settings.browser.test.mjs": "8fcad0fcffeb51915ce9d253c72927480d3ddd4f4651549a3ac0c9e306fa9d20"
+  },
+  "validation": [
+    {
+      "name": "Owner UI, retries, lock status, modal focus, cancellation, pending action and salon switch: 11 passed",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-compact-settings/owner-ui-tests.json"
+    },
+    {
+      "name": "Web Owner/session contract regression: 22 passed",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-compact-settings/session-regression.log"
+    },
+    {
+      "name": "Full web build including offline assets, TypeScript and scoped ESLint",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-compact-settings/build-final.log; artifacts/portable-id-compact-settings/typecheck.log; artifacts/portable-id-compact-settings/lint-final.log"
+    },
+    {
+      "name": "Eight real component/CSS responsive scenarios: 320/390/820px, no horizontal overflow and min 48px controls",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-compact-settings/visual-qa.json"
+    },
+    {
+      "name": "Native mirror: 11 Owner UI and 20 focused tests, TypeScript, ESLint and Safari 16 verify-only",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\portable-pair-flow-native-20261201\\artifacts\\portable-id-compact-settings\\frozen-source-manifest.json"
+    },
+    {
+      "name": "Independent focused review of new UI state, navigation and permission races: no introduced blocker",
+      "result": "passed",
+      "evidence": "docs/portable-id-compact-settings-20261201.md"
+    }
+  ],
+  "dependencies": [
+    "portable-id-owner-contract-20261201"
+  ],
+  "evidence": "releases/evidence/portable-id-compact-settings-local-20261201.json",
+  "id": "3a74dd78-a1f0-48fb-8e45-ff5e70ec361c",
+  "recordedAt": "2026-12-01T23:42:01.343Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-pair-flow-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

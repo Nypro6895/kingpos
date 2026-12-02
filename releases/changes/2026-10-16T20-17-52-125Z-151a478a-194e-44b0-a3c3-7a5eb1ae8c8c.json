@@ -1,0 +1,31 @@
+{
+  "kind": "change",
+  "changeId": "explore-unified-salon-search-20261016",
+  "status": "working",
+  "summary": "Owner approved unified Explore logic; preserve existing CSS/layout and use a small readable nonbold Suggested image label. Implement and test locally; no deployment or production mutations.",
+  "channels": [
+    "web"
+  ],
+  "files": [],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\kingpos\\work\\explore-unified-search-20261016\\preimplementation-source",
+    "hashManifest": "work/explore-unified-search-20261016/preimplementation-hashes.json"
+  },
+  "validation": [
+    {
+      "name": "Owner approved logic and implementation",
+      "result": "passed",
+      "evidence": "User approval in this chat after mockup; CSS/layout preservation requested."
+    },
+    {
+      "name": "Unified search implementation and acceptance",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "151a478a-194e-44b0-a3c3-7a5eb1ae8c8c",
+  "recordedAt": "2026-10-16T20:17:52.125Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

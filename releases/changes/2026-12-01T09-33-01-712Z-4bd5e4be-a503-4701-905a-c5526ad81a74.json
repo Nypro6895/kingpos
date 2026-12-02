@@ -1,0 +1,89 @@
+{
+  "kind": "change",
+  "changeId": "booking-compact-all-20261130",
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Compact consistent customer booking UI across services, staff, time, review, confirmation, payment and embedded quick booking; frozen local source, not deployed. Physical iOS acceptance pending. Integrated and verified on final web source.",
+  "files": [
+    "app/book/[salonId]/public-booking-client.tsx",
+    "app/book/[salonId]/booking-service-row.tsx",
+    "app/book/[salonId]/booking-wizard.module.css",
+    "tests/booking-design-flow-ui.test.mjs",
+    "tests/booking-menu-images-ui.test.mjs",
+    "tests/booking-service-details-ui.test.mjs",
+    "tests/booking-compact-all-ui.test.mjs",
+    "docs/booking-compact-all-20261130.md"
+  ],
+  "source": {
+    "commit": "34b91378719ced76cf0a2e34655b65654bb2f6c8",
+    "snapshot": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\frozen-client-empty-r2-web-canonical",
+    "canonicalManifest": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\frozen-client-empty-r2-web-canonical.manifest.json",
+    "canonicalGitSourceSha256": "a3a812597b8964340f1a4aff16fc3e8918876ebcc3220feecdfc258c06727945",
+    "canonicalManifestSha256": "5bd900a882ce502e1588418757937de26bbef8945f794768e0efdae8b5f0acb1",
+    "canonicalGitFileCount": 4645,
+    "incorporatedSourceEvents": [
+      "c9256bbc-6049-41c9-acd9-8d959f183bd1"
+    ],
+    "candidateDeployment": "dpl_3hFGcGso1kruerR2pW7NU1qvKAom",
+    "uploadedSourceFiles": 4503,
+    "uploadedSourceAggregate": "e23f7e546d656222702f499191694b684e5642d949624024f16f2400fac0f8fc",
+    "baselineDeployment": "dpl_E9fqdajK5uWDfj5r3b2dgUx6tvuY",
+    "originalBaselineDeployment": "dpl_GqDdycUcu1D5m3iGserocXb7e8fS"
+  },
+  "dependencies": [],
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Current client generic-empty, explicit selection, staff, inspiration and ordinary/auth draft matrix: 14 Chromium/WebKit scenarios",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\booking-empty-client-20261201\\browser-results.json"
+    },
+    {
+      "name": "Current focused booking suite, TypeScript and changed-client lint; inherited warnings unchanged",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\booking-empty-client-20261201\\validation-summary.json"
+    },
+    {
+      "name": "Production/offline build of the assembled web product inputs; successful ancestor feature regressions retained",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\client-empty-r2-build\\result.json"
+    },
+    {
+      "name": "Actual R2 candidate: all4503 uploaded file names, sizes and SHA256 match final canonical34b913 source; no missing/unexpected/forbidden files",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\uploaded-source-r2-3hFGcGso1kruerR2pW7NU1qvKAom\\uploaded-source-verification.json"
+    },
+    {
+      "name": "Actual R2 candidate: seven main search/cursor cases pass, scoped results remain Wisconsin and Anywhere remains multistate",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\r2-candidate-search-smoke.json"
+    },
+    {
+      "name": "Actual R2 public booking SSR: eleven service checkboxes, none selected, Next disabled, zero booking writes",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\r2-booking-ssr\\receipt.json"
+    },
+    {
+      "name": "Five production migrations applied exactly once; schema, ACL, OID and ledger postflight pass",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\search-combined-live-20261130\\artifacts\\all-release-20261201-0726\\db-refresh\\PRODUCTION-DB-APPLIED.json"
+    }
+  ],
+  "notes": "Original source events remain immutable. This record covers the reviewed final channel projection and merged semantics, not byte identity with older feature snapshots. The same14 browser scenarios run in both worktrees; counts are not additive. Existing stored selections intentionally restore. Physical Safari/iPhone and keyboard IME acceptance has not been established. Native source readiness does not establish Apple processing or TestFlight availability. Historical privacy/security/pricing/legal holds remain closed. Actual candidate checks are read-only; no booking/provider/SMS/payment writes. Readiness applies to web delivery under the owner renewed deploy-all instruction. Original E9 partial history remains immutable; physical Safari/iPhone, keyboard IME and real app handoff remain unestablished. Native readiness and Apple availability are separate gates.",
+  "id": "4bd5e4be-a503-4701-905a-c5526ad81a74",
+  "recordedAt": "2026-12-01T09:33:01.712Z",
+  "worktree": "C:\\Reylumi-worktrees\\search-combined-live-20261130",
+  "deletedFiles": [],
+  "fileHashes": {
+    "app/book/[salonId]/public-booking-client.tsx": "b4e50df257800c4554a534e3e896178fe444534bfa69d3d4fa9feb767bd5379d",
+    "app/book/[salonId]/booking-service-row.tsx": "a184654f9a6baa44a802a2247db6019923b3813e66f46fd68ee6f8276e3ac73d",
+    "app/book/[salonId]/booking-wizard.module.css": "51561547743c7ae8b3e3da0636eb6a322b57feec68052c03ab0fa88fae705cf3",
+    "tests/booking-design-flow-ui.test.mjs": "85ad35c1f1f4830ce3706a0bbaa5cf82ebaac22b82a61fabebe59041584ff866",
+    "tests/booking-menu-images-ui.test.mjs": "2e8ce2b2e5a41c96f7441d0863df9cd02c42b27d58c516df42155e05f5c86433",
+    "tests/booking-service-details-ui.test.mjs": "1a6c75f47b78b2de2393cc869ad171a36e2d86ce846f73ab59aacf07f97432ae",
+    "tests/booking-compact-all-ui.test.mjs": "e71c8cd029bb0d3c3979581405094e3b54b1e40c8acb730fd9e6a3b761d16f7a",
+    "docs/booking-compact-all-20261130.md": "4894851585004deb0435de7d6683042a4ddba785a41529dfddc36d2be3ba7f63"
+  }
+}

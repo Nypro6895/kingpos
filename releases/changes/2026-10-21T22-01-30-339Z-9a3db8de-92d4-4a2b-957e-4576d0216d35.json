@@ -1,0 +1,32 @@
+{
+  "kind": "change",
+  "changeId": "claude-project-review-setup-20261021",
+  "status": "working",
+  "summary": "Set up local Claude Code and project-specific read-only review workflow; tooling only, no runtime or deployment change.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "CLAUDE.md",
+    ".claude/commands/review-project.md",
+    ".claude/review-settings.json",
+    "scripts/claude-review.ps1",
+    "docs/claude-review.md"
+  ],
+  "source": {
+    "snapshot": "artifacts/claude-review-setup-20261021/source"
+  },
+  "validation": [
+    {
+      "result": "pending",
+      "name": "Install CLI, validate review configuration and launcher without model access"
+    }
+  ],
+  "dependencies": [],
+  "releaseRequired": false,
+  "id": "9a3db8de-92d4-4a2b-957e-4576d0216d35",
+  "recordedAt": "2026-10-21T22:01:30.339Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

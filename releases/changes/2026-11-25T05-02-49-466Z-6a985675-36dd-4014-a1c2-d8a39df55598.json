@@ -1,0 +1,51 @@
+{
+  "kind": "change",
+  "changeId": "store-privacy-legal-clarity-20261124-r2",
+  "status": "ready",
+  "summary": "Ready-local9clause factual/legal clarity correction in one policy source; full four-policy AST review and focused checks passed, operational publication acceptance remains separate.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "lib/legal-policies.ts"
+  ],
+  "source": {
+    "commit": "6c6aebf66c44704008ce2d518249e5a92f8143ac",
+    "snapshot": "C:\\Reylumi-worktrees\\store-privacy-legal-clarity-20261124-r2\\artifacts\\privacy-legal-clarity-r2\\frozen-source-6c6aebf66c44"
+  },
+  "dependencies": [
+    "store-combined-source21-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Exact9literal replacements/inversefullbasebytes, TypeScript syntax, focused ESLint0warnings, CRLF-aware whitespace",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-privacy-legal-clarity-20261124-r2\\artifacts\\privacy-legal-clarity-r2\\VALIDATION.json"
+    },
+    {
+      "name": "Independent actualdiff review; full four-policy static AST export71sections287blocks/24listitems",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-privacy-legal-clarity-20261124-r2\\artifacts\\privacy-legal-clarity-r2\\INDEPENDENT-REVIEW.json"
+    },
+    {
+      "name": "One frozen product file exact working/Git/snapshot hash; inherited actual graph identifiesweb/iOSscope",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-privacy-legal-clarity-20261124-r2\\artifacts\\privacy-legal-clarity-r2\\SOURCE-FROZEN.json"
+    }
+  ],
+  "notes": [
+    "New logical22 input based exactcurrent21; all prior source/journals retained. No supersession of old source/frozen evidence.",
+    "Ready means scoped localsource integration only. Deletion text is a target obligation; actual backend account/UGC/files/retained records, provider/configured/native/Store/publication acceptance remain open.",
+    "No generic publisher question, new dates/retention periods/age gate/collection/permissions/fees/security/rights grant or functional code change.",
+    "No tests/fullbuild/provider/Auth/SQL/heldwriter/rootboard/ASC/deploy here. Root performs combined fresh bundle/build later. No exact safe preview server verified or started."
+  ],
+  "id": "6a985675-36dd-4014-a1c2-d8a39df55598",
+  "recordedAt": "2026-11-25T05:02:49.466Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-privacy-legal-clarity-20261124-r2",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "lib/legal-policies.ts": "6f75bf62f3c7e686a6720ab461762fbdd588020a917cbd60c3b9dbe8dd46dece"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "summary": "EXCLUDED shared release: developer navigation interruption/reload recovery, Owner version-change visibility and actual-loader diagnostic matrix; no expanded roles or hosted credentials",
+  "channels": [
+    "web"
+  ],
+  "validation": [],
+  "files": [
+    "app/(market-platform)/developer-platform/sections.tsx",
+    "app/market/developer-apps.tsx",
+    "lib/market-platform/owner-version-change.ts",
+    "lib/market-platform/developer-navigation.ts",
+    "docs/market-milestones-20261029.md"
+  ],
+  "status": "working",
+  "changeId": "market-navigation-update-diagnostics-20261029",
+  "kind": "change",
+  "id": "66756c30-618b-41df-abb5-428a7f3618dc",
+  "recordedAt": "2026-10-30T01:56:36.370Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

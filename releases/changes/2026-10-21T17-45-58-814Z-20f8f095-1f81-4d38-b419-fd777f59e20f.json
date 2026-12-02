@@ -1,0 +1,33 @@
+{
+  "channels": [
+    "web"
+  ],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-5\\candidate",
+    "commit": "0161782"
+  },
+  "files": [
+    "components/experience-scope.tsx",
+    "app/pos/portable/portable-offline-shell.tsx",
+    "lib/portable-offline-admission.ts",
+    "tests/portable-offline-admission-ui.test.mjs"
+  ],
+  "dependencies": [],
+  "releaseHold": true,
+  "changeId": "windows-portable-startup-offline-admission-20261021",
+  "summary": "Gate optional Portable offline authorization on an explicitly mounted authorized POS boundary; preserve required context and revocation recovery.",
+  "validation": [
+    {
+      "name": "Official 0.7.1 fresh-profile trace",
+      "evidence": "Parent captured expected offline-context401 -> context200 -> resource reload before POS sign-in.",
+      "result": "passed"
+    }
+  ],
+  "kind": "change",
+  "status": "working",
+  "id": "20f8f095-1f81-4d38-b419-fd777f59e20f",
+  "recordedAt": "2026-10-21T17:45:58.814Z",
+  "worktree": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-5\\candidate",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,51 @@
+{
+  "kind": "change",
+  "changeId": "local-bundled-maplibre-notice-20261123",
+  "status": "ready",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "summary": "Retain exact complete supplied MapLibre5.24.1 renderer and bundled-component LICENSE in existing software-notice page; preserve prior Meta MIT and builder; actual offline unactivated output verified",
+  "files": [
+    "public/third-party-software-notices.html"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\store-software-notices-20261123-r1\\artifacts\\software-notices-r1\\frozen-maplibre-bd2cf3e4",
+    "commit": "bd2cf3e45e6e20867f3df2897707fb9a11319ea6"
+  },
+  "dependencies": [
+    "local-bundled-react-software-notices-20261123"
+  ],
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "result": "passed",
+      "name": "Exact supplied installed/lock5.24.1 license text after HTML decode; existing MIT/style unchanged",
+      "evidence": "artifacts/software-notices-r1/MAPLIBRE-STATIC-VERIFIED.json"
+    },
+    {
+      "result": "passed",
+      "name": "Actual offline unactivated builder output/source/manifest/MIME and prior font notice preservation",
+      "evidence": "artifacts/software-notices-r1/MAPLIBRE-PACKAGING-VERIFIED.json"
+    },
+    {
+      "result": "passed",
+      "name": "One product file delta and whitespace"
+    }
+  ],
+  "notes": [
+    "Exact dependency ready event b19c21d3-edfb-4384-95ee-8e0e72b21837 remains immutable; separate changeId, no supersession.",
+    "Supplied MapLibre LICENSE is5984bytes; full renderer/component notices preserved, no generic BSD substitution.",
+    "No builder/runtime/auth/UI/config/security/provider or map attribution/data-service change. This does not clear map-data/style/service or full third-party rights.",
+    "Actual builder ran once for this changed notice in fresh gitarchive fixture, Node network-deny guard and empty QA public inputs; no activation or final archive/device/provider acceptance.",
+    "No held Privacy S1-S11 pinwriter or private provider/backend/Windows/Android/image retry. No push/deploy/upload."
+  ],
+  "id": "583a19b2-ebc0-4f02-bb7f-1d323864dc6d",
+  "recordedAt": "2026-11-24T05:40:17.260Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-software-notices-20261123-r1",
+  "deletedFiles": [],
+  "fileHashes": {
+    "public/third-party-software-notices.html": "655c0b78bcef0361a26e36cef5f8f602f3912829111d7da1e9709141faa2b145"
+  }
+}

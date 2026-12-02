@@ -1,0 +1,52 @@
+{
+  "kind": "change",
+  "changeId": "store-starter-svg-notice-20261124",
+  "status": "needs-integration",
+  "summary": "Completed scoped static MIT notice for five exact starter SVG assets; all17prior bodies preserved. Frozen one-file source awaits coordinated packaging/integration.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "public/third-party-software-notices.html"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\store-starter-svg-notice-20261124-r1\\artifacts\\starter-svg-notice-r1\\frozen-source-aea6f8099fd0",
+    "commit": "aea6f8099fd0a41e813f800e5844368ed42a4152"
+  },
+  "dependencies": [
+    "store-support-copy-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Five assets byte-exact to versioned primary template and MIT copyright/body exact",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-starter-svg-notice-20261124-r1\\artifacts\\starter-svg-notice-r1\\PRIMARY-SOURCE-PROOF.json"
+    },
+    {
+      "name": "Exact inverse preserves entire previous HTML; all17raw license bodies/hashes/order preserved; five SVGs unchanged",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-starter-svg-notice-20261124-r1\\artifacts\\starter-svg-notice-r1\\VERIFICATION.json"
+    },
+    {
+      "name": "Product diff and git whitespace check, one HTML product path only",
+      "result": "passed"
+    },
+    {
+      "name": "Final assembled configured web/native packaging and channel acceptance",
+      "result": "pending"
+    }
+  ],
+  "notes": [
+    "Static-notice source verification is complete. Event remains needs-integration because final assembled web/native packaging is pending; that check is not changed to passed.",
+    "A17 origin/license request closed for these exact5template files; no whole Next.js16/provider/trademark or endorsement grant inferred.",
+    "No program tests or Next/native rebuild: notice-only preservation verification is appropriate; coordinator merges and packages with final batch.",
+    "No deployment/upload/Apple/provider/Windows/Android/config/private-key or held privacy writer actions.",
+    "Initial READY journal request was refused by its validation guard; no event was created. This r2 keeps the pending check and uses needs-integration."
+  ],
+  "id": "5bc39615-860a-4a5a-992c-02a811c9eab4",
+  "recordedAt": "2026-11-25T04:32:43.847Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-starter-svg-notice-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

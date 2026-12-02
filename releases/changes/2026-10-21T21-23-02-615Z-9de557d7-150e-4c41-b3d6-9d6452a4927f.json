@@ -1,0 +1,60 @@
+{
+  "kind": "change",
+  "changeId": "ios-my-work-critical-path-20261021",
+  "status": "needs-integration",
+  "summary": "Completed narrow My Work scheduling fix and fixed caller spans on final-R5 baseline; concrete baseline failure reproduced,34 composed/related tests and production build pass. Preserve snapshot date, complete DTO, auth/scope/pay/ETag/deadline policy. Exact c701 frozen source/patch/bundle retained. Needs integration and real hosted/current-source iOS verification; release held, actual8.288s latency not accepted or fully attributed.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "lib/staff-my-work-resource-server.ts",
+    "lib/app-local-role-resources-server.ts",
+    "lib/read-request-timing.ts",
+    "tests/staff-my-work-critical-path.test.mjs",
+    "tests/live-workspace-experience.test.mjs"
+  ],
+  "dependencies": [
+    "unified-owner-guest-integration-20261021"
+  ],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\kingpos\\artifacts\\pc-ios-reliability-20261021\\common-source-transition\\private-native\\c701-20261021T2109-frozen\\Project",
+    "commit": "c7016e00d12b39a9cdbeb4bb67fdb380870acdf9",
+    "sourceSha256": "ec29dc50e86999f5fd488929252b645a41e09bbf3a0e01218a5ecbddf9229f9c"
+  },
+  "validation": [
+    {
+      "name": "Original source reproduces serial dependency and absent Staff caller span",
+      "result": "passed",
+      "evidence": "artifacts/pc-ios-reliability-20261021/staff-my-work-critical-path/baseline-20261021T205946810289Z"
+    },
+    {
+      "name": "34 composed/related tests,0skip; lint3productfiles",
+      "result": "passed",
+      "evidence": "artifacts/pc-ios-reliability-20261021/staff-my-work-critical-path/fixed-20261021T210459583286Z/validation.json"
+    },
+    {
+      "name": "Production build exact product inputs unchanged",
+      "result": "passed",
+      "evidence": "artifacts/pc-ios-reliability-20261021/staff-my-work-critical-path/production-build-20261021T210444616186Z/result.json"
+    },
+    {
+      "name": "Root rawGit3234/generated3235/native417/resources345 source binding",
+      "result": "passed",
+      "evidence": "artifacts/pc-ios-reliability-20261021/common-source-transition/private-native/c701-20261021T2109-frozen/root-independent-pack-review.json"
+    },
+    {
+      "name": "Real hosted-login and sourcec701 authenticated iOS journey",
+      "result": "pending"
+    },
+    {
+      "name": "Actual8138ms backend span decomposition and physical iPhone speed acceptance",
+      "result": "pending"
+    }
+  ],
+  "id": "9de557d7-150e-4c41-b3d6-9d6452a4927f",
+  "recordedAt": "2026-10-21T21:23:02.615Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

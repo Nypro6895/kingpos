@@ -1,0 +1,29 @@
+{
+  "kind": "change",
+  "changeId": "windows-local-publisher-reference-repair-20261120",
+  "status": "working",
+  "summary": "Remove the unavailable local publisher command and align Windows build instructions with the existing coordinated release policy; preserve the historical publisher deletion and all runtime/version/security behavior.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "desktop/package.json",
+    "desktop/README.md"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/windows-android-store-followup-20261120-r1",
+    "commit": "141918aa5b3451fbff121de52986f7f027c6565a"
+  },
+  "validation": [
+    {
+      "name": "Package references missing publish-local.cjs; historical deletion intent remains unknown, so no publisher is restored or executed",
+      "result": "passed"
+    }
+  ],
+  "dependencies": [],
+  "id": "c198c0f9-88c3-469d-9983-985163bdebac",
+  "recordedAt": "2026-11-21T05:05:17.664Z",
+  "worktree": "C:\\Reylumi-worktrees\\windows-android-store-followup-20261120-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

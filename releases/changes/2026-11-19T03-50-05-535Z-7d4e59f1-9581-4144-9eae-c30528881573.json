@@ -1,0 +1,55 @@
+{
+  "summary": "Fix two confirmed Explore defects: iPad keyboard composer visibility and account-scoped Following consistency; installed and accepted physical QA build112, existing layout and Vietnamese search retained",
+  "changeId": "ipad-explore-two-confirmed-fixes-20261118",
+  "files": [
+    "components/content-viewer.tsx",
+    "components/explore-social.tsx",
+    "components/use-salon-follow-state.ts",
+    "lib/salon-follow-state.ts",
+    "app/salon-profile/salon-profile-view.tsx",
+    "tests/ipad-explore-two-fixes.test.mjs",
+    "components/salon-post-preview.module.css"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\ipad-role-switch-20261114",
+    "commit": "69f91046be300b27fa04c4f057515a4e9fde16a3"
+  },
+  "kind": "change",
+  "validation": [
+    {
+      "evidence": "C:/Reylumi/qa-evidence/ipad-explore-fixed-20261118/acceptance112.json",
+      "name": "Physical iPad build112 authenticated and guest",
+      "result": "passed"
+    },
+    {
+      "evidence": "C:/Reylumi/qa-evidence/ipad-explore-fixed-20261118/final112-browser-results.json",
+      "name": "Actual viewer, navigation regression, panned visual viewport and actor follow race fixtures",
+      "result": "passed"
+    },
+    {
+      "evidence": "C:/Reylumi/qa-evidence/ipad-explore-fixed-20261118/final112-bundle-provenance.json",
+      "name": "Source-bound bundle and installed signed payload, 4018 source and 369 bundle files",
+      "result": "passed"
+    },
+    {
+      "evidence": "C:/Reylumi/qa-evidence/ipad-explore-fixed-20261118/explore112.log",
+      "name": "iPad controller completed with zero failures; own lease released",
+      "result": "passed"
+    },
+    {
+      "evidence": "Direct Debug build112 installed only; no public distribution requested",
+      "name": "Public web or distributed iOS integration",
+      "result": "pending"
+    }
+  ],
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "status": "needs-integration",
+  "id": "7d4e59f1-9581-4144-9eae-c30528881573",
+  "recordedAt": "2026-11-19T03:50:05.535Z",
+  "worktree": "C:\\Reylumi-worktrees\\ipad-role-switch-20261114",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

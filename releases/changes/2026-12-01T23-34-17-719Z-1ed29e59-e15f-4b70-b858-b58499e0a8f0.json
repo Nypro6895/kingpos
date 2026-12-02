@@ -1,0 +1,31 @@
+{
+  "kind": "change",
+  "changeId": "portable-id-compact-settings-20261201",
+  "status": "working",
+  "summary": "Implement approved compact Owner Portable ID list with Create and Manage sheets; preserve session, PIN, lockout and POS behavior.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/pos/settings/portable-pair-settings.tsx",
+    "tests/portable-pair-settings.browser.test.mjs"
+  ],
+  "source": {
+    "commit": "94bac43"
+  },
+  "validation": [
+    {
+      "name": "Compact list, small-screen sheets and existing Owner ID security flows",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [
+    "portable-id-owner-contract-20261201"
+  ],
+  "id": "1ed29e59-e15f-4b70-b858-b58499e0a8f0",
+  "recordedAt": "2026-12-01T23:34:17.719Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-pair-flow-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

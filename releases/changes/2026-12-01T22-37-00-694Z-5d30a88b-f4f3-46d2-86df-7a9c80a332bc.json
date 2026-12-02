@@ -1,0 +1,66 @@
+{
+  "kind": "change",
+  "changeId": "services-compact-consistent-20261201",
+  "status": "needs-integration",
+  "summary": "Complete approved compact Services settings UI consistently across list/create/edit/category/staff/photo/add-on/delete/preview surfaces, with purposeful bulk actions and pointer-following drag. No server or schema changes; not deployed. Frozen r2 contains exact committed bytes and the QA fixture dependency.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/services/delete-services-button.tsx",
+    "app/services/service-addon-picker.tsx",
+    "app/services/service-booking-staff-picker.tsx",
+    "app/services/service-category-field.tsx",
+    "app/services/service-photo-editor.tsx",
+    "app/services/services-compact.css",
+    "app/services/services-drag.css",
+    "app/services/services-editor-compact.css",
+    "app/services/services-manager.tsx",
+    "app/services/use-service-drag.tsx",
+    "components/settings-style.css",
+    "lib/vietnamese-dictionary.ts",
+    "lib/vietnamese-services-compact.json",
+    "tests/service-create-options-ui.test.mjs",
+    "tests/service-owned-addons-ui.test.mjs",
+    "tests/service-photo-pos-ui.test.mjs",
+    "tests/services-compact-browser.mjs",
+    "qa-evidence/services-compact/fixture.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\services-compact-consistent-20261201-frozen-r2",
+    "commit": "7c53d44f07976023be287d34aa96ffda6433acf6"
+  },
+  "validation": [
+    {
+      "name": "Production build: compile, TypeScript, 313/313 static pages and offline assets",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\services-compact-consistent-20261201-frozen-r2\\qa-evidence\\services-compact\\build-final.txt"
+    },
+    {
+      "name": "Actual-component local Chromium suite: 166 assertions (desktop/mobile touch, narrow/landscape)",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\services-compact-consistent-20261201-frozen-r2\\qa-evidence\\services-compact\\browser-report.md"
+    },
+    {
+      "name": "Business regressions 11/11 and existing UI regressions 3/3, no skips",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\services-compact-consistent-20261201-frozen-r2\\qa-evidence\\services-compact\\handoff.md"
+    },
+    {
+      "name": "Scoped ESLint and standalone TypeScript",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\services-compact-consistent-20261201-frozen-r2\\qa-evidence\\services-compact\\eslint.txt"
+    },
+    {
+      "name": "Authenticated hosted and physical/native acceptance; future release integration",
+      "result": "pending",
+      "evidence": "C:\\Reylumi-worktrees\\services-compact-consistent-20261201-frozen-r2\\qa-evidence\\services-compact\\handoff.md"
+    }
+  ],
+  "dependencies": [],
+  "id": "5d30a88b-f4f3-46d2-86df-7a9c80a332bc",
+  "recordedAt": "2026-12-01T22:37:00.694Z",
+  "worktree": "C:\\Reylumi-worktrees\\services-compact-consistent-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

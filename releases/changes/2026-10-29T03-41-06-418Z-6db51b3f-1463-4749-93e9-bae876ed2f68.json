@@ -1,0 +1,57 @@
+{
+  "kind": "change",
+  "changeId": "check-writer-release-gates-20261028",
+  "status": "needs-integration",
+  "summary": "Check Writer closed-sale release gates and readonly staging preflight; 74 focused/18 real PostgreSQL tests passed, external provider/native/device gates pending; no deploy or sales",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    ".env.example",
+    "app/market/card-payment-actions.ts",
+    "lib/check-writer-market.ts",
+    "lib/check-writer-readiness.ts",
+    "docs/check-writer.md",
+    "docs/check-writer-readiness.md",
+    "tests/check-writer.integration.test.mjs",
+    "tests/check-writer-sales-hold.test.mjs",
+    "tests/check-writer-preflight.test.mjs",
+    "tests/check-writer-provider-contract.test.mjs",
+    "scripts/check-writer-preflight.mjs",
+    "supabase/migrations/20261029040000_check_writer_sales_hold.sql"
+  ],
+  "source": {
+    "snapshot": "C:/Projects/Reylumi Plugins/Check Writer/readiness-20261028/source"
+  },
+  "dependencies": [
+    "check-writer-audit-price-20261028"
+  ],
+  "validation": [
+    {
+      "name": "74 focused tests, 18 real local PostgreSQL tests including concurrent sessions",
+      "result": "passed",
+      "evidence": "C:/Projects/Reylumi Plugins/Check Writer/readiness-20261028/review"
+    },
+    {
+      "name": "Production Next build, TypeScript and targeted ESLint",
+      "result": "passed",
+      "evidence": "C:/Projects/Reylumi Plugins/Check Writer/readiness-20261028/review"
+    },
+    {
+      "name": "Scoped patch reapply/hashes, unchanged core Payroll",
+      "result": "passed",
+      "evidence": "C:/Projects/Reylumi Plugins/Check Writer/readiness-20261028/manifest.json"
+    },
+    {
+      "name": "Actual staging Supabase, real provider acceptance, native compile and physical Windows/AirPrint",
+      "result": "pending",
+      "evidence": "C:/Projects/Reylumi Plugins/Check Writer/readiness-20261028/README.md"
+    }
+  ],
+  "id": "6db51b3f-1463-4749-93e9-bae876ed2f68",
+  "recordedAt": "2026-10-29T03:41:06.418Z",
+  "worktree": "C:\\Reylumi-worktrees\\kingpos-check-writer-20261027",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

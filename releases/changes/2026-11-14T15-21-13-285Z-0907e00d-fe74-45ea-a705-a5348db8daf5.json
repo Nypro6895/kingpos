@@ -1,0 +1,34 @@
+{
+  "kind": "change",
+  "changeId": "public-app-invite-20261114",
+  "status": "working",
+  "summary": "Prepare an optional mobile web app invitation for public QR and shared links, disabled until store distribution is ready.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/layout.tsx",
+    "components/public-app-invite.tsx",
+    "components/public-app-invite.module.css",
+    "lib/public-app-invite.ts",
+    "lib/public-app-invite-config.ts",
+    ".env.example",
+    "tests/public-app-invite.test.mjs",
+    "docs/public-app-invite.md"
+  ],
+  "source": {
+    "commit": "23e66ab"
+  },
+  "validation": [
+    {
+      "name": "Implementation and isolated verification",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "0907e00d-fe74-45ea-a705-a5348db8daf5",
+  "recordedAt": "2026-11-14T15:21:13.285Z",
+  "worktree": "C:\\Reylumi-worktrees\\public-app-invite-20261114",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

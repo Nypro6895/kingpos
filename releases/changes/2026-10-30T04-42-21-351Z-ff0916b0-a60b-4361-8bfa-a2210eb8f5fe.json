@@ -1,0 +1,37 @@
+{
+  "kind": "change",
+  "changeId": "personal-camera-qr-next-combined-20261029",
+  "status": "needs-integration",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "summary": "Owner explicitly queued existing frozen salon basic QR + Customer Display fallback for next authorized combined release; no deploy/schedule",
+  "files": [
+    "artifacts/combined-20261029/QR-NEXT-COMBINED-20261029.json"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\combined-journey-review-history-20261029\\artifacts\\combined-20261029",
+    "candidateCommit": "61fed55b84b52413476f2a2aba861177f94682ad"
+  },
+  "dependencies": [
+    "personal-qr-camera-20261029",
+    "customer-display-qr-fallback-20261029"
+  ],
+  "validation": [
+    {
+      "name": "Frozen handoff and actual Portable/API/read-only database audit recorded",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/portable-qr-qa-20261029/REPORT-vi.md"
+    },
+    {
+      "name": "Combined hosted/signed native/physical Camera release acceptance",
+      "result": "pending"
+    }
+  ],
+  "id": "ff0916b0-a60b-4361-8bfa-a2210eb8f5fe",
+  "recordedAt": "2026-10-30T04:42:21.351Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-journey-review-history-20261029",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

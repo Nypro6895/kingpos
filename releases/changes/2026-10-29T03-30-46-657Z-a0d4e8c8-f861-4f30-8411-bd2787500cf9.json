@@ -1,0 +1,67 @@
+{
+  "summary": "EXCLUDED FROM SHARED RELEASE: isolated Market consent form version/hash reset; before/after credential-free browser proof,13tests+lint+sanitized build passed; hosted/P0/provider gates pending",
+  "kind": "change",
+  "channels": [
+    "web"
+  ],
+  "validation": [
+    {
+      "result": "passed",
+      "evidence": "artifacts/market-consent-version-reset/evidence.json",
+      "name": "Actual-component consent before/after CUA synthetic UI, no submit"
+    },
+    {
+      "result": "passed",
+      "evidence": "artifacts/market-consent-version-reset/tests.log",
+      "name": "13 focused tests,0fail/skip"
+    },
+    {
+      "result": "passed",
+      "evidence": "artifacts/market-consent-version-reset/build.log",
+      "name": "Scoped lint and sanitized production build/TypeScript"
+    },
+    {
+      "name": "Full current hosted lifecycle and original render P0",
+      "result": "pending"
+    }
+  ],
+  "status": "needs-integration",
+  "files": [
+    "app/market/developer-apps.tsx",
+    "docs/market-acceptance-checklist-20261028.md",
+    "docs/market-developer-platform-readiness.md",
+    "docs/market-local-checkpoint-20261028.md",
+    "artifacts/market-consent-version-reset/entry.tsx",
+    "artifacts/market-consent-version-reset/serve.mjs",
+    "artifacts/market-consent-version-reset/build.mjs",
+    "artifacts/market-consent-version-reset/developer-apps-before.tsx",
+    "artifacts/market-consent-version-reset/state.json",
+    "artifacts/market-consent-version-reset/before.js",
+    "artifacts/market-consent-version-reset/after.js",
+    "artifacts/market-consent-version-reset/before.jpg",
+    "artifacts/market-consent-version-reset/after.jpg",
+    "artifacts/market-consent-version-reset/before-launch.json",
+    "artifacts/market-consent-version-reset/after-launch.json",
+    "artifacts/market-consent-version-reset/tests.log",
+    "artifacts/market-consent-version-reset/lint.log",
+    "artifacts/market-consent-version-reset/build.log",
+    "artifacts/market-consent-version-reset/report-vi.md",
+    "artifacts/market-consent-version-reset/evidence.json",
+    "artifacts/market-consent-version-reset/manifest.json",
+    "artifacts/market-consent-version-reset/source-evidence.zip"
+  ],
+  "changeId": "market-consent-version-reset-20261028",
+  "dependencies": [
+    "market-developer-read-recovery-20261028"
+  ],
+  "source": {
+    "snapshot": "artifacts\\market-consent-version-reset\\frozen",
+    "archive": "artifacts/market-consent-version-reset/source-evidence.zip",
+    "archiveSha256": "30c747bdabffc75308b92a3c1b4039cd0e370059401f6a8e78fc4b5a9eb141fb"
+  },
+  "id": "a0d4e8c8-f861-4f30-8411-bd2787500cf9",
+  "recordedAt": "2026-10-29T03:30:46.657Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

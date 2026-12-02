@@ -1,0 +1,28 @@
+{
+  "kind": "change",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "dependencies": [
+    "ticket-inline-compact-20261201"
+  ],
+  "source": {
+    "commit": "44d1826d4c67bc1a9a15b8a384234d94c0cff0d9"
+  },
+  "files": [],
+  "summary": "Implement approved person-wide notification inbox, compact preferences, owner Attention selection and native delivery lifecycle",
+  "validation": [
+    {
+      "result": "pending",
+      "name": "Implementation and provider/device acceptance"
+    }
+  ],
+  "status": "working",
+  "changeId": "notification-account-center-20261201",
+  "id": "3e6d136f-6d9e-443b-89d8-ca6f11618831",
+  "recordedAt": "2026-12-02T01:49:50.788Z",
+  "worktree": "C:\\Reylumi-worktrees\\notification-account-center-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

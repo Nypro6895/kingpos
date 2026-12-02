@@ -1,0 +1,69 @@
+{
+  "kind": "change",
+  "changeId": "settings-services-booking-order-20261130",
+  "status": "needs-integration",
+  "summary": "Implemented existing Services category/service moves and shared Booking order; 50 local regression tests pass; no deployment. Assembled build held by existing Staff Today route configuration.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/services/services-manager.tsx",
+    "app/services/services.css",
+    "app/services/actions.ts",
+    "app/book/[salonId]/public-booking-client.tsx",
+    "app/book/[salonId]/booking-wizard.module.css",
+    "lib/services.ts",
+    "lib/public-booking.ts",
+    "lib/service-order.ts",
+    "types/service.ts",
+    "lib/vietnamese-dictionary.ts",
+    "lib/vietnamese-service-order.json",
+    "supabase/migrations/20261130150000_service_booking_order.sql",
+    "tests/service-order.test.mjs",
+    "tests/service-booking-order-ui.test.mjs",
+    "tests/service-booking-order.integration.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/settings-services-order-20261130-frozen",
+    "commit": "f28632e61bd9a2e49299446d27139842c5a88ec1"
+  },
+  "validation": [
+    {
+      "name": "50 Services/public Booking/draft/online-control regressions",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\settings-services-order-20261130/qa-evidence/service-order/regression-all.txt"
+    },
+    {
+      "name": "TypeScript",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\settings-services-order-20261130/qa-evidence/service-order/typecheck.txt"
+    },
+    {
+      "name": "ESLint 0 errors; 3 pre-existing warnings",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\settings-services-order-20261130/qa-evidence/service-order/lint.txt"
+    },
+    {
+      "name": "Production compile and TypeScript",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\settings-services-order-20261130/qa-evidence/service-order/build.txt"
+    },
+    {
+      "name": "Complete production build: existing Staff Today missing settings quick-access route",
+      "result": "failed",
+      "evidence": "C:\\Reylumi-worktrees\\settings-services-order-20261130/qa-evidence/service-order/build-blocker.json"
+    },
+    {
+      "name": "Hosted migration and physical Safari/iOS acceptance (not deployed)",
+      "result": "pending",
+      "evidence": "C:\\Reylumi-worktrees\\settings-services-order-20261130/qa-evidence/service-order/report.md"
+    }
+  ],
+  "dependencies": [],
+  "id": "822e902c-6c15-4426-82e0-46dbd0089536",
+  "recordedAt": "2026-11-30T21:21:52.001Z",
+  "worktree": "C:\\Reylumi-worktrees\\settings-services-order-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

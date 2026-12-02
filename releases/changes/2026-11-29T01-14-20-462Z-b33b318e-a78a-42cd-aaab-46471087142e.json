@@ -1,0 +1,99 @@
+{
+  "kind": "change",
+  "changeId": "account-erasure-offline-source-mocks-20261128-r34",
+  "status": "needs-integration",
+  "summary": "Completed source dependency review and offline deletion/settings/handler/worker/logout mocks; E2E remains HOLD and no runtime product changes",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "artifacts/account-erasure-local-20261128-r34/run-offline-tests.cjs",
+    "tests/account-deletion-r34-handlers.test.mjs",
+    "tests/account-deletion-r34-logout.test.mjs",
+    "tests/account-deletion-r34-ui.test.mjs",
+    "tests/account-erasure-r34-worker.test.mjs",
+    "tests/fixtures/account-deletion-r34-handlers/107/app/(legal)/deletion-status/[token]/page.tsx.source.txt",
+    "tests/fixtures/account-deletion-r34-handlers/107/app/account/actions.ts.source.txt",
+    "tests/fixtures/account-deletion-r34-handlers/107/lib/account-deletion.ts.source.txt",
+    "tests/fixtures/account-deletion-r34-handlers/107/lib/account-retention-policy.ts.source.txt",
+    "tests/fixtures/account-deletion-r34-handlers/107/lib/salon-lifecycle-rules.ts.source.txt",
+    "tests/fixtures/account-deletion-r34-handlers/107/lib/salon-lifecycle.ts.source.txt",
+    "tests/fixtures/account-deletion-r34-handlers/source-manifest.json",
+    "tests/fixtures/account-deletion-r34-logout/107/app/(app)/api/auth/logout/route.ts.source.txt",
+    "tests/fixtures/account-deletion-r34-logout/107/app/account/logout-button.tsx.source.txt",
+    "tests/fixtures/account-deletion-r34-logout/source-manifest.json",
+    "tests/fixtures/account-deletion-r34-ui/frozen107/AccountDeletionPanel.source.txt",
+    "tests/fixtures/account-deletion-r34-ui/frozen107/DeferredPersonalSection.source.txt",
+    "tests/fixtures/account-deletion-r34-ui/frozen107/SOURCE.json",
+    "tests/fixtures/account-deletion-r34-ui/frozen107/SettingsHubClient.source.txt",
+    "tests/fixtures/account-deletion-r34-ui/frozen107/loadPersonalSettingsSection.source.txt",
+    "tests/fixtures/account-erasure-r34-worker/frozen107.ts.source.txt",
+    "tests/helpers/r34-offline-fence.cjs"
+  ],
+  "source": {
+    "commit": "8b18e269d3d16a3bae95c866112646446dfbb6c4",
+    "snapshot": "C:\\Reylumi-worktrees\\ios-store-privacy-20261116",
+    "runtimeReadBase": "906721ecc6a2dc1ce593a02912ea976d6427d9f7",
+    "signed107": "d6d9f4021eb9392a3e3ac012640914f44507e6c7"
+  },
+  "validation": [
+    {
+      "name": "existing local/mock 16/16",
+      "result": "passed",
+      "evidence": "artifacts/account-erasure-local-20261128-r34/existing-RUN.json"
+    },
+    {
+      "name": "ui local/mock 27/27",
+      "result": "passed",
+      "evidence": "artifacts/account-erasure-local-20261128-r34/ui-RUN.json"
+    },
+    {
+      "name": "handlers local/mock 29/29",
+      "result": "passed",
+      "evidence": "artifacts/account-erasure-local-20261128-r34/handlers-RUN.json"
+    },
+    {
+      "name": "worker local/mock 40/40",
+      "result": "passed",
+      "evidence": "artifacts/account-erasure-local-20261128-r34/worker-RUN.json"
+    },
+    {
+      "name": "logout local/mock 23/23",
+      "result": "passed",
+      "evidence": "artifacts/account-erasure-local-20261128-r34/logout-RUN.json"
+    },
+    {
+      "name": "Actual Settings/Auth/Storage/worker/notice synthetic E2E",
+      "result": "pending",
+      "evidence": "artifacts/account-erasure-local-20261128-r34/DEPENDENCY-MANIFEST.json"
+    }
+  ],
+  "dependencies": [
+    "store-ready-erasure-prerequisite-20261128-r33"
+  ],
+  "restrictions": {
+    "backend": false,
+    "network": false,
+    "realCredentials": false,
+    "migrationExecution": false,
+    "apple": false,
+    "deploy": false,
+    "originalHoldsLifted": false
+  },
+  "report": {
+    "path": "artifacts/account-erasure-local-20261128-r34/REPORT.md",
+    "sha256": "2a3fa006b3def0793603b4252357e5463a0249955ad4b5aedb03665e47dafcf9"
+  },
+  "dependencyManifest": {
+    "path": "artifacts/account-erasure-local-20261128-r34/DEPENDENCY-MANIFEST.json",
+    "sha256": "e55e52800987ba8da3be868593bfb1e2072a5c1e1779a3bc2ea9bff434cad652",
+    "executed": false,
+    "completeRuntimeClosureProven": false
+  },
+  "id": "b33b318e-a78a-42cd-aaab-46471087142e",
+  "recordedAt": "2026-11-29T01:14:20.462Z",
+  "worktree": "C:\\Reylumi-worktrees\\ios-store-privacy-20261116",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

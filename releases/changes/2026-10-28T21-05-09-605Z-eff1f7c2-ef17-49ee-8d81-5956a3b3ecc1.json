@@ -1,0 +1,54 @@
+{
+  "changeId": "market-published-qa-20261028",
+  "status": "needs-integration",
+  "source": {
+    "fileHashes": {
+      "artifacts/market-published-qa/run.mjs": "3dc7f08ea3de0864feb9cd647b85d41008ba99c9b722533552d0df075e9d3e8f",
+      "artifacts/market-published-qa/results.json": "bf02bad06babc2c0a9186c60d7bb73527bf6349f87245e016f25695ff9a60da0",
+      "artifacts/market-published-qa/report.md": "ecf2a0ac6f86a1cb6f0798ebeb6e9c17895ae9590e65e73e98ea0c23e98e5ba6"
+    },
+    "productCommit": "c3309e3ead4e07a82bd55446502191fd604628e2",
+    "snapshot": "artifacts\\market-published-qa\\frozen-report",
+    "note": "Final frozen report adds strict benchmark matrix; earlier completion report hash preceded this documentation addition. Preserve earlier immutable event as history."
+  },
+  "validation": [
+    {
+      "evidence": "artifacts/market-published-qa/results.json",
+      "result": "passed",
+      "name": "Eight real fixture setup/API checks"
+    },
+    {
+      "evidence": "artifacts/market-published-qa/report.md",
+      "result": "passed",
+      "name": "Exact row cleanup and REST rollback independently rechecked"
+    },
+    {
+      "evidence": "artifacts/market-published-qa/report.md",
+      "result": "pending",
+      "name": "Current browser and QR lifecycle"
+    },
+    {
+      "evidence": "artifacts/market-published-qa/report.md",
+      "result": "pending",
+      "name": "Actual expired service JWT rejection"
+    }
+  ],
+  "channels": [
+    "web"
+  ],
+  "dependencies": [
+    "market-published-data-qr-20261028"
+  ],
+  "summary": "Authenticated four-scope setup/API partial pass; driver stdin EOF caused exact cleanup before lifecycle; allocation consumed, replacement requires approval",
+  "files": [
+    "artifacts/market-published-qa/run.mjs",
+    "artifacts/market-published-qa/report.md",
+    "artifacts/market-published-qa/results.json"
+  ],
+  "kind": "change",
+  "id": "eff1f7c2-ef17-49ee-8d81-5956a3b3ecc1",
+  "recordedAt": "2026-10-28T21:05:09.605Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

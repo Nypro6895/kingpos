@@ -1,0 +1,43 @@
+{
+  "kind": "change",
+  "changeId": "ios-market-return-salon-20261122",
+  "status": "needs-integration",
+  "summary": "Preserve validated salon scope through native Market return; carry optional cancelled=1 as navigation intent only",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "ios/Reylumi/NavigationPolicy.swift",
+    "ios/Reylumi/ReylumiApp.swift",
+    "ios/Reylumi/ReylumiLocalAppViewController.swift",
+    "ios/Reylumi/ReylumiViewController.swift",
+    "ios/ReylumiTests/NavigationPolicyTests.swift",
+    "ios/ReylumiTests/LocalHostedReturnTests.swift"
+  ],
+  "source": {
+    "commit": "3155ba0eb3aeb8fae863d269cb9260be5816035f"
+  },
+  "validation": [
+    {
+      "name": "git diff --check and focused source review",
+      "result": "passed",
+      "evidence": "3155ba0eb3aeb8fae863d269cb9260be5816035f; S07 REPORT.md/RESULT.json"
+    },
+    {
+      "name": "Swift compile and targeted XCTest",
+      "result": "pending",
+      "evidence": "Mac SSH timed out and remote devices offline; Windows swift/swiftc absent"
+    },
+    {
+      "name": "physical Release/final return QA",
+      "result": "pending",
+      "evidence": "Needs assembled candidate/binary and authorized Mac/device surface; no unchanged104 rerun"
+    }
+  ],
+  "dependencies": [],
+  "id": "c6d13001-d752-41bc-a695-69d753037670",
+  "recordedAt": "2026-11-22T10:17:12.304Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-native-market-return-20261122",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

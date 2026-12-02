@@ -1,0 +1,27 @@
+{
+  "kind": "change",
+  "changeId": "check-writer-audit-price-20261028",
+  "status": "working",
+  "summary": "Audit and fix complete Check Writer issuance, security, batch output and iOS/Windows flows; align Market activation at owner-approved USD 4.90/month per salon; no deployment",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "docs/check-writer-audit-20261028.md"
+  ],
+  "dependencies": [
+    "check-writer-secure-addon-20261027"
+  ],
+  "validation": [
+    {
+      "name": "Adversarial workflow, security, concurrency and market lifecycle tests",
+      "result": "pending"
+    }
+  ],
+  "id": "23af6303-b9f1-48c4-bc6d-244e24560f3d",
+  "recordedAt": "2026-10-28T19:11:33.044Z",
+  "worktree": "C:\\Reylumi-worktrees\\kingpos-check-writer-20261027",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

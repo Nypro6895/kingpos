@@ -1,0 +1,34 @@
+{
+  "kind": "change",
+  "changeId": "store-privacy-legal-clarity-20261124-r2",
+  "status": "working",
+  "summary": "Clarify legal account-deletion retention target, historical Check Writer data, conditional seller duties and honest reviews in one policy source file.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "lib/legal-policies.ts"
+  ],
+  "source": {
+    "commit": "23aad9f1e1ca38b2912adb7523878519bd55d5ce"
+  },
+  "dependencies": [
+    "store-combined-source21-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Nine exact literal-only corrections, focused syntax/lint and full four-policy AST export with independent review",
+      "result": "pending"
+    }
+  ],
+  "notes": [
+    "Current21 exact handoff preserved; new logical22 input, not a Publisher substitution or operational acceptance.",
+    "Root-approved target obligations and factual clarity only; final actual record/UGC/file/dataflow/publication acceptance remains separate; dates unchanged."
+  ],
+  "id": "ec4b6a3e-c177-4685-96f7-421920cd9942",
+  "recordedAt": "2026-11-25T05:00:55.001Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-privacy-legal-clarity-20261124-r2",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

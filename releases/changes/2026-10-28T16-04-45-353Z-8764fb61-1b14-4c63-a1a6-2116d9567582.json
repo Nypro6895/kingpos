@@ -1,0 +1,69 @@
+{
+  "kind": "change",
+  "changeId": "market-developer-journey-20261028",
+  "status": "needs-integration",
+  "summary": "Developer journey overview with evidence-aware setup steps, safe unavailable profile state and ten-group acceptance checklist; local code/build validated, authenticated browser QA pending OOM recovery",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "docs/market-acceptance-checklist-20261028.md",
+    "lib/market-platform/journey.ts",
+    "app/(market-platform)/developer-platform/journey.tsx",
+    "app/(market-platform)/developer-platform/sections.tsx",
+    "app/(market-platform)/developer-platform/page.tsx",
+    "app/(market-platform)/developer-platform/platform.module.css",
+    "lib/vietnamese-developer-market.json",
+    "tests/market-developer-journey.test.mjs",
+    "tests/market-platform-browser.test.mjs"
+  ],
+  "dependencies": [
+    "market-owner-integration-20261028"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi\\market-real-20261028\\artifacts\\market-developer-journey\\frozen-source"
+  },
+  "fileHashes": {
+    "docs/market-acceptance-checklist-20261028.md": "e0a9ff0523c4032e8aa6767cd1fbad960a5a79e89b3af8a1dcf853c26205585e",
+    "lib/market-platform/journey.ts": "6b688ba7a962732c6efaf46e6f44e2fb5dfafe2a90ec67495c46c9adc25e7fcc",
+    "app/(market-platform)/developer-platform/journey.tsx": "426a13d99f7eb88b093fca0159a285ae93be15c3a9bf4e8c2454d89e5cc66922",
+    "app/(market-platform)/developer-platform/sections.tsx": "4592691496540bfbd78dbd525dcc9796d33c8c938c9bf6620f3244a3983f5142",
+    "app/(market-platform)/developer-platform/page.tsx": "dbf56a8eb6362e55a7ce73341971a122752a4490fdbb196941db9fd5da9a62a3",
+    "app/(market-platform)/developer-platform/platform.module.css": "5d77be22a2f3b779e7325006f3d29f6756a28e4dc21001934bc91734badef731",
+    "lib/vietnamese-developer-market.json": "2896e2f58acb4fff4ad2bbfd37b3770f306b176e4cc30c9517fbab0e8efb8059",
+    "tests/market-developer-journey.test.mjs": "fb0eae57067ea7905b964c179eed0eb9b0d1e9cca0b3203b01b2eefde31363fa",
+    "tests/market-platform-browser.test.mjs": "afbf00702d5b9ac134e7f87267ab54394a606f0fe7f4ac7b4066a2f51fbeb284"
+  },
+  "validation": [
+    {
+      "name": "9 targeted tests",
+      "result": "passed",
+      "evidence": "artifacts/market-developer-journey/validation.json"
+    },
+    {
+      "name": "TypeScript and scoped ESLint",
+      "result": "passed",
+      "evidence": "artifacts/market-developer-journey/validation.json"
+    },
+    {
+      "name": "Sanitized production build",
+      "result": "passed",
+      "evidence": "artifacts/market-developer-journey/build.log"
+    },
+    {
+      "name": "Authenticated browser acceptance for new Overview",
+      "result": "pending",
+      "evidence": "Owned REST OOM; no additional resource/credential actions authorized"
+    },
+    {
+      "name": "Commercial and provider acceptance",
+      "result": "pending",
+      "evidence": "docs/market-acceptance-checklist-20261028.md"
+    }
+  ],
+  "id": "8764fb61-1b14-4c63-a1a6-2116d9567582",
+  "recordedAt": "2026-10-28T16:04:45.353Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

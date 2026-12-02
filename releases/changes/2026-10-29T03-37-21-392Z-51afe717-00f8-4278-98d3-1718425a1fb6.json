@@ -1,0 +1,27 @@
+{
+  "dependencies": [
+    "check-writer-audit-price-20261028"
+  ],
+  "validation": [
+    {
+      "result": "pending",
+      "name": "PostgreSQL, checkout hold and native acceptance"
+    }
+  ],
+  "status": "working",
+  "summary": "Prepare closed-sale Check Writer release gates, real local PostgreSQL verification and operator acceptance; no deploy or paid sales",
+  "changeId": "check-writer-release-gates-20261028",
+  "kind": "change",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "docs/check-writer-readiness.md"
+  ],
+  "id": "51afe717-00f8-4278-98d3-1718425a1fb6",
+  "recordedAt": "2026-10-29T03:37:21.392Z",
+  "worktree": "C:\\Reylumi-worktrees\\kingpos-check-writer-20261027",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

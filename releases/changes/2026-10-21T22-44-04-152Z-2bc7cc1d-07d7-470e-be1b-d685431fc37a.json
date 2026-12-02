@@ -1,0 +1,56 @@
+{
+  "kind": "change",
+  "changeId": "claude-pc-mac-simulator-review-20261021",
+  "status": "ready",
+  "summary": "PC Claude can read local Reylumi source and inspect fresh screenshots plus recorded native test results from a dedicated Mac iPhone simulator. Verified actual image understanding and 19 passing native tests; tooling only, no release.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    ".gitignore",
+    "CLAUDE.md",
+    ".claude/commands/review-project.md",
+    "scripts/claude-simulator-evidence.ps1",
+    "scripts/claude-simulator-capture.sh",
+    "docs/claude-review.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\kingpos-release-snapshots\\claude-pc-mac-simulator-ready-20261021-174403",
+    "commit": "252612d9d522a622a6ce8d8d8041e38581bae968"
+  },
+  "validation": [
+    {
+      "name": "Native simulator build and existing tests",
+      "evidence": "19 passed, 0 failed; isolated iOS 27.0 simulator with recorded QA-only loopback origin",
+      "result": "passed"
+    },
+    {
+      "name": "PC screenshot/test evidence bridge and model image reading",
+      "evidence": "artifacts/claude-review-setup-20261021/simulator-connected-verification.json",
+      "result": "passed"
+    },
+    {
+      "name": "Source/app integrity and independent bridge review",
+      "evidence": "Native file inventory/hash matches; installed app bundle hashes verified before launch; final review clean",
+      "result": "passed"
+    }
+  ],
+  "dependencies": [
+    "claude-project-review-setup-20261021"
+  ],
+  "releaseRequired": false,
+  "integrationNotes": "For .gitignore integrate only the new local Claude simulator config/evidence ignore block; preserve unrelated existing work. Keep read-only permissions. Native application source was not modified; the offline Info.plist overlay exists only in the task-owned Mac QA build copy.",
+  "id": "2bc7cc1d-07d7-470e-be1b-d685431fc37a",
+  "recordedAt": "2026-10-21T22:44:04.152Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    ".gitignore": "724895bc74b2a733971718198a51f40d229cda7fbfbe047f7bd2be8c7100fa06",
+    "CLAUDE.md": "81b32ed3bfa5d467f42ac7bea201361fa032f4ac23db7a65cbd77a63f4fcb77b",
+    ".claude/commands/review-project.md": "9cd84e89ae47f9e20e48f7dcc4149d526bced004ee7b7d05c14ab01732dfc55a",
+    "scripts/claude-simulator-evidence.ps1": "2a5e2976f96efbadb4ec06c6909b89d6d8702047b6113270dd236e595a08f930",
+    "scripts/claude-simulator-capture.sh": "146769a72117e8be6008dd0d8699d6c2f501cda555403af1a25c086c3636a04c",
+    "docs/claude-review.md": "7a49e69e8b3336f836a32ba2829c877b8e9cb3f46d0ad180424841de9be1d7c2"
+  }
+}

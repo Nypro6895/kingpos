@@ -1,0 +1,52 @@
+{
+  "kind": "change",
+  "changeId": "store-combined-software-notices-20261123",
+  "status": "ready",
+  "summary": "Exact React MIT and MapLibre supplied license notices integrated into partial local Store source; inherited actual offline unactivated packaging verified.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "public/third-party-software-notices.html",
+    "scripts/build-app-local-bundle.mjs"
+  ],
+  "source": {
+    "commit": "46defd007eab5c2f5f682f6b528aa951196bf004",
+    "snapshot": "C:\\Reylumi-worktrees\\store-combined-software-notices-20261123-r1\\artifacts\\combined-software-notices-r1\\frozen-source-46defd007eab"
+  },
+  "dependencies": [
+    "local-bundled-react-software-notices-20261123",
+    "local-bundled-maplibre-notice-20261123"
+  ],
+  "validation": [
+    {
+      "name": "Exact producer frozen hashes, two-file delta and complete product equivalence",
+      "result": "passed",
+      "evidence": "artifacts/combined-software-notices-r1/INTEGRATION-VERIFIED.json"
+    },
+    {
+      "name": "Actual offline unactivated producer packaging receipt; source/output/MIME/manifest and font-notice preservation",
+      "result": "passed",
+      "evidence": "artifacts/combined-software-notices-r1/INTEGRATION-VERIFIED.json"
+    },
+    {
+      "name": "Builder syntax and whitespace",
+      "result": "passed"
+    }
+  ],
+  "notes": [
+    "Scoped local notice delivery only; not every pending revision or final production source.",
+    "No full app build repeated for notice-only change; prior compile/typecheck from9078 retained.",
+    "No approved release configuration, signed archive, physical/provider acceptance, full rights clearance, push, deploy or upload."
+  ],
+  "id": "2bb50332-8ce3-4e07-b27e-0ffead1004cb",
+  "recordedAt": "2026-11-24T05:41:49.096Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-combined-software-notices-20261123-r1",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "public/third-party-software-notices.html": "655c0b78bcef0361a26e36cef5f8f602f3912829111d7da1e9709141faa2b145",
+    "scripts/build-app-local-bundle.mjs": "42ae4de748b663bdb0b24ff9066b84502c64ad7cd9b094e49486ae5bfbb398bb"
+  }
+}

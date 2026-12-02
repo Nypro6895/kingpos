@@ -1,0 +1,28 @@
+{
+  "kind": "change",
+  "changeId": "tax-shared-figures-20261117",
+  "status": "working",
+  "summary": "Separate Tax report visibility from item withholding, preserve published snapshots, and implement shared compact Owner/Tax Company reconciliation tables",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [],
+  "source": {
+    "commit": "4d1e22d60d2203a557ec015a8cd7ea8529a9f590"
+  },
+  "dependencies": [
+    "owner-tax-readonly-20261114"
+  ],
+  "validation": [
+    {
+      "name": "Financial projection, scoped access, dense responsive UI and load behavior",
+      "result": "pending"
+    }
+  ],
+  "id": "32398593-d0b1-4a86-bb87-a320eca23602",
+  "recordedAt": "2026-11-17T13:24:52.944Z",
+  "worktree": "C:\\Reylumi-worktrees\\owner-tax-readonly-20261114",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

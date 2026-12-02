@@ -1,0 +1,111 @@
+{
+  "kind": "change",
+  "changeId": "payroll-loading-20261118",
+  "files": [
+    "ios/Reylumi/LocalAppBundle/app.css",
+    "ios/Reylumi/LocalAppBundle/app.js",
+    "ios/Reylumi/LocalAppBundle/manifest.json",
+    "lib/app-local-owner-page-registry.tsx",
+    "lib/app-local-payroll-read.ts",
+    "lib/app-local-prefetch.ts",
+    "lib/app-local-resource.ts",
+    "lib/payroll-read-args.ts",
+    "tests/payroll-read-args.test.mjs",
+    "tests/payroll-shared-loading.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "iphone-qa-approved-fixes-20261115"
+  ],
+  "originalEvents": [
+    "103f7e23-eeb9-42e5-9e6a-3e82a0e1b263",
+    "114b9836-2e12-4af5-b3ac-96da3577c547"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/notification-product-integration.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "103f7e23-eeb9-42e5-9e6a-3e82a0e1b263",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": null
+    },
+    {
+      "eventId": "114b9836-2e12-4af5-b3ac-96da3577c547",
+      "scopeBoundaries": {
+        "productionProviderAcceptance": false,
+        "productionMigrationApplied": false,
+        "physicalDeviceAcceptance": false,
+        "testFlightOrStorePublication": false,
+        "externalGatesRemainPending": true
+      },
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": "Local authored implementation/source integration revision. Existing frozen historical authorities and overlap resolutions remain bound. Historical pending/failed provider, physical-device and publication checks are not converted into passes; those wider acceptance gates remain separately tracked."
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Normalize audited intent into exact95eb845 source: Local implementation/source integration only: Shared web source dependency only; not Payroll calculation changes or iOS distribution",
+  "supersedesEvents": [
+    "114b9836-2e12-4af5-b3ac-96da3577c547"
+  ],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/notification-product-integration.json"
+    }
+  ],
+  "normalizationKey": "payroll-loading-20261118:web",
+  "normalizationInputSha256": "c77945d17f34682d92bb020019861df6b5f03c246593ad02c0743e12b6ff142c",
+  "id": "e27696fd-c5e8-4d0d-9551-bb18c767fe59",
+  "recordedAt": "2026-12-02T09:23:22.288Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "ios/Reylumi/LocalAppBundle/app.css": "1f0beeea88759a7021f04fbf382f63750a18f705cc78f6b2df224d011ff44e80",
+    "ios/Reylumi/LocalAppBundle/app.js": "9be0a216c05fb627707bb6fd9b03b180b8cb7968beac35cb65eee31b5e515a3d",
+    "ios/Reylumi/LocalAppBundle/manifest.json": "f9732bfd579d32f46c09800bf2dedf9daf2617c9128938d093633c91f6e58be6",
+    "lib/app-local-owner-page-registry.tsx": "1b7bcf48c3babcbfaca97b57b94f3cc0f70511a040bc40102b164145fa559cdf",
+    "lib/app-local-payroll-read.ts": "9f024d87d478c9d0f1f78a73e5304f17a40a9985d5764169938c1fc20acbc672",
+    "lib/app-local-prefetch.ts": "917f20e20858d7cfe8fbe24c5b71bd0c591a98a434b7df60816c20bd85e864fa",
+    "lib/app-local-resource.ts": "c89725358ef5256768c263aa2660cc77b932417b5c567d88ecc2003b60a3acca",
+    "lib/payroll-read-args.ts": "9fcf4fc41fc39d96f555c10811b7b35cdef661124bb6dd5c9ce30e6bdd273806",
+    "tests/payroll-read-args.test.mjs": "09a93b0a1f8f408ee6ad0e53342be2a5def679e98e8b8cab37ac1660b1dc23f0",
+    "tests/payroll-shared-loading.test.mjs": "139d886c16c40ef1afd33e4faa55c37ce9e1813b87fde92982e5c872bf78036d"
+  }
+}

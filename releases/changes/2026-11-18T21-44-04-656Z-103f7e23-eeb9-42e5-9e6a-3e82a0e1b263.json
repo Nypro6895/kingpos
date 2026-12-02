@@ -1,0 +1,79 @@
+{
+  "kind": "change",
+  "changeId": "payroll-loading-20261118",
+  "status": "ready",
+  "summary": "Native Payroll money tabs reuse identical authorized period reads without changing calculations, auth or other pages. Period rollover preserves the mounted draft; deny/reset withdraw it. 145 focused checks, production build and signed local QA110 physical acceptance passed within documented scope. No deployment.",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "lib/payroll-read-args.ts",
+    "lib/app-local-owner-page-registry.tsx",
+    "lib/app-local-resource.ts",
+    "lib/app-local-prefetch.ts",
+    "lib/app-local-payroll-read.ts",
+    "tests/payroll-read-args.test.mjs",
+    "tests/payroll-shared-loading.test.mjs",
+    "ios/Reylumi/LocalAppBundle/app.js",
+    "ios/Reylumi/LocalAppBundle/app.css",
+    "ios/Reylumi/LocalAppBundle/manifest.json",
+    "releases/payroll-loading-20261118.md"
+  ],
+  "source": {
+    "commit": "7c4f71d231f6b9e51792a048ec2b190b408638e5",
+    "snapshot": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115\\artifacts\\payroll-loading-20261118\\frozen110"
+  },
+  "dependencies": [
+    "iphone-qa-approved-fixes-20261115"
+  ],
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "145 focused tests including 12 real resource/Payroll registry browser regressions",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115\\artifacts\\payroll-loading-20261118\\focused-accepted-tests.txt"
+    },
+    {
+      "name": "Scoped ESLint",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115\\artifacts\\payroll-loading-20261118\\lint-final.txt"
+    },
+    {
+      "name": "Production build and offline assets",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115\\artifacts\\payroll-loading-20261118\\production-build-accepted.txt"
+    },
+    {
+      "name": "11 protected calculation/action/auth source files unchanged; frozen source and all 368 bundle files match installed QA110",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\qa-evidence\\payroll-loading-20261118\\source110-verification.json"
+    },
+    {
+      "name": "Signed local QA110 installed, codesign and physical acceptance verified; no distribution",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\qa-evidence\\payroll-loading-20261118\\candidate110-installed.json"
+    },
+    {
+      "name": "Physical warm-period comparison and Payroll/role regression within documented scope",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\qa-evidence\\payroll-loading-20261118\\REPORT.html"
+    }
+  ],
+  "id": "103f7e23-eeb9-42e5-9e6a-3e82a0e1b263",
+  "recordedAt": "2026-11-18T21:44:04.656Z",
+  "worktree": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115",
+  "deletedFiles": [],
+  "fileHashes": {
+    "lib/payroll-read-args.ts": "9fcf4fc41fc39d96f555c10811b7b35cdef661124bb6dd5c9ce30e6bdd273806",
+    "lib/app-local-owner-page-registry.tsx": "c500baf3d46fb58b05d994f18d212f1c87758393c85b9d733da2f9ef9d945b78",
+    "lib/app-local-resource.ts": "28938ccd56b02dd10709fb4ba2667e81bc07e7f47f32f4255b3e69e64d4c0760",
+    "lib/app-local-prefetch.ts": "917f20e20858d7cfe8fbe24c5b71bd0c591a98a434b7df60816c20bd85e864fa",
+    "lib/app-local-payroll-read.ts": "9f024d87d478c9d0f1f78a73e5304f17a40a9985d5764169938c1fc20acbc672",
+    "tests/payroll-read-args.test.mjs": "09a93b0a1f8f408ee6ad0e53342be2a5def679e98e8b8cab37ac1660b1dc23f0",
+    "tests/payroll-shared-loading.test.mjs": "139d886c16c40ef1afd33e4faa55c37ce9e1813b87fde92982e5c872bf78036d",
+    "ios/Reylumi/LocalAppBundle/app.js": "3806b98f6733f2e40f24a0e5dac16a17cc61640284b380100c3c7b8acc464078",
+    "ios/Reylumi/LocalAppBundle/app.css": "3f935d5b5ba28e2fb6db48a1101b3916094fc1bf3bf79a8ab56c1cb556618c57",
+    "ios/Reylumi/LocalAppBundle/manifest.json": "6538ad60e7f84fadd1424c3c7800a4da208902375afff6b35105a341f5d895b5",
+    "releases/payroll-loading-20261118.md": "ce7926504ed7cb7dea8a21840a99a90c51ea04fb1d18dcfac40913fdc0fde111"
+  }
+}

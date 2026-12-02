@@ -1,0 +1,41 @@
+{
+  "kind": "change",
+  "changeId": "ios-submission-status-103-20261120",
+  "status": "ready",
+  "summary": "Document user DUNS request acknowledgment and pending DunBradstreet followup without inferring original request date, number issuance, company verification or Apple Organization conversion",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "docs/ios-submission-status-20261120.md",
+    "docs/ios-commerce-store-next-20261118.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\ios-store-privacy-20261116\\artifacts\\combined-release-20261120-resume-r1\\store\\docs-r6\\snapshot",
+    "baseCommit": "4236b473bc797822afd89d64f0222c9ba0e18143"
+  },
+  "validation": [
+    {
+      "name": "Nonsensitive Apple request acknowledgment and one-bullet documentation fact review only",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/combined-release-20261120-resume-r1/store/docs-r6/DOCS-VALIDATION.json"
+    },
+    {
+      "name": "User-reported request with original date,requestID,number not shown and no duplicate agent submission",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/combined-release-20261120-resume-r1/store/duns-request-status-20261120-r1.json"
+    }
+  ],
+  "dependencies": [],
+  "supersedesEvents": [
+    "08babf30-4499-43e7-9f2b-4f5ef60a834a"
+  ],
+  "id": "d04ae66e-c579-4418-bd9b-cdf3b8f56da6",
+  "recordedAt": "2026-11-21T04:41:23.885Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-followup-20261120-r1",
+  "deletedFiles": [],
+  "fileHashes": {
+    "docs/ios-submission-status-20261120.md": "2478612cfbaafeea0a2a426e4c12e18757c214bac100ceb44d65a8226e0b77d5",
+    "docs/ios-commerce-store-next-20261118.md": "47db9c5330df707ebb812c2ccda8958aaa78e9ba1c797615ef6366e91ec02617"
+  }
+}

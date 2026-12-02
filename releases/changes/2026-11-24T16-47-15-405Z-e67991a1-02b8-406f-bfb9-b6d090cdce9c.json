@@ -1,0 +1,35 @@
+{
+  "kind": "change",
+  "changeId": "store-shared-closing-client-unit-harness-20261124",
+  "status": "working",
+  "summary": "Routine test-harness TypeScript correction: exactly two intentional denied-constructor assertions via unknown; emitted client behavior must remain byte-identical to CUA-tested c4.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "tests/fixtures/closing-shared-client/build.mjs",
+    "tests/fixtures/closing-shared-client/harness.tsx",
+    "tests/fixtures/closing-shared-client/index.html",
+    "tests/fixtures/closing-shared-client/serve.mjs",
+    "tests/fixtures/closing-shared-client/style.css"
+  ],
+  "dependencies": [
+    "store-payroll-ledger-tax-render-regression-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Real targeted TypeScript and actual/mutant emitted-JS equivalence with fixed c4 binding",
+      "result": "pending"
+    }
+  ],
+  "notes": [
+    "Do not overwrite earlier d201 history or failed combined b57 receipt.",
+    "Only WebSocket and EventSource as unknown as assertions; no runtime/control/product/financial/Auth change, skipLibCheck weakening or provider/browser rerun.",
+    "New ready revision may explicitly supersede d201 on web only after validation."
+  ],
+  "id": "e67991a1-02b8-406f-bfb9-b6d090cdce9c",
+  "recordedAt": "2026-11-24T16:47:15.405Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-closing-client-qa-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

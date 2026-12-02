@@ -1,0 +1,216 @@
+{
+  "kind": "change",
+  "changeId": "print-check-unavailable-font-deferred-20261124",
+  "files": [
+    ".vercelignore",
+    "app/(app)/payroll/page.tsx",
+    "app/api/check-writer/pdf/route.ts",
+    "app/api/check-writer/route.ts",
+    "app/check-writer/check-writer.tsx",
+    "app/market/card-checkout-panel.tsx",
+    "app/market/card-payment-actions.ts",
+    "app/market/check-writer-panel.tsx",
+    "app/market/market-client.tsx",
+    "app/market/sample-apps.ts",
+    "app/market/trial-actions.ts",
+    "ios/Reylumi/ReylumiViewController.swift",
+    "lib/app-local-owner-payroll-view.tsx",
+    "lib/check-writer-availability.ts",
+    "lib/check-writer-pdf.ts",
+    "lib/check-writer-readiness.ts",
+    "lib/check-writer-server.ts",
+    "lib/market-catalog-view.ts",
+    "lib/vietnamese-check-writer.json",
+    "next.config.ts",
+    "tests/check-writer-sales-hold.test.mjs",
+    "tests/check-writer-unavailable-api.test.mjs",
+    "tests/check-writer-unavailable-ui.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [],
+  "originalEvents": [
+    "0f8fc53d-a70d-4011-952b-17824aeb92ad"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/notification-product-integration.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "0f8fc53d-a70d-4011-952b-17824aeb92ad",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": null
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-v2-native-accepted-20261202",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "passed-owned-installed-native-QA-and-CI-for-source-readiness",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved",
+    "archiveSigned": false,
+    "uploaded": false,
+    "actualProductionProviderAcceptance": false,
+    "hostedDatabaseApplication": "coordinator-approval-and-exact-writer-preflight-held",
+    "physicalAPNsSoundVibrationFocusPreview": "unverified"
+  },
+  "notes": [
+    "Source readiness uses exact95 canonical code plus actual installed native QA/CI evidence. Earlier checkpoint CI-pending fields remain historical; later ci-final-verification establishes successful287/287 and archive.",
+    "Only actual READY same-change priorIOS IDs may be superseded; pending predecessor IDs are provenance, not legal supersedes.",
+    "Signed upload, TestFlight availability, App Store publication, provider/DB acceptance, physical APNs delivery, sound/vibration/Focus/preview and Android are not inferred.",
+    "V2 preparation only until root review and explicit launch cue; V1 stopped safely at97, not160complete.",
+    "Prefix WEBready IDs retained. Prefix iOSready replaces pending provenance without illegal needs supersedes; future common source uses a single combined READY record.",
+    "Only source readiness is certified. Hosted DB/provider, signed upload, TestFlight/AppStore availability and physical APNs/sound/vibration/Focus/preview remain separate held acceptance."
+  ],
+  "status": "ready",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Normalize audited iOS source into final95eb845 after actual installed role/lifecycle QA and exact CI archive validation: print-check-unavailable-font-deferred-20261124",
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/notification-product-integration.json"
+    },
+    {
+      "name": "Actual installed final95 native package:9 authenticated role/lifecycle stages and2 OwnerTools draft/cancel journeys pass with no financial/provider mutations",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json"
+    },
+    {
+      "name": "Exact final95 CI:287 tests/16hosts plus unsigned archive pass;380 installed QA resource files equal officialCI bytes",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    },
+    {
+      "name": "Canonical source and declared Git-attribute representations match officialCI input",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    }
+  ],
+  "normalizationKey": "print-check-unavailable-font-deferred-20261124:prefix-ios-ready",
+  "sourcePendingInput": {
+    "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\print-check-unavailable-font-deferred-20261124.ios-needs-integration.json",
+    "recordedNeedsPredecessorId": "0471356d-dba5-472c-bf2e-14f9d7e3db20",
+    "boundAfterConfirmedV1Prefix": 97,
+    "prerequisite": "Exact V1 pending predecessor is already recorded and bound; no all160 completion requirement.",
+    "sha256": "38d1605f0de0c19a63feb216870f107e5cb80f0ff30e3f1871c1a77db5b42859"
+  },
+  "nativeEvidence": {
+    "qa": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json",
+      "sha256": "fa0614cb1cd5fa98782dc690f4013887d8e426aee0b469226098ff4264178e18",
+      "elapsedSeconds": 97.393,
+      "roleStages": [
+        "personal-start",
+        "personal-switcher",
+        "owner-body",
+        "owner-tools-return",
+        "staff-body",
+        "staff-resumed",
+        "owner-return",
+        "personal-return",
+        "cold-start"
+      ],
+      "ownerTools": [
+        {
+          "stage": "services-editor-protected-draft-cancel-discard-return",
+          "saved": false,
+          "financialMutation": false
+        },
+        {
+          "stage": "customer-create-keyboard-cancel-no-save",
+          "saved": false,
+          "financialMutation": false
+        }
+      ]
+    },
+    "ci": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json",
+      "sha256": "6c35ea5bbee20eb918d16696a31c5f13cd13218815bd3604fc86d59e57928c34",
+      "runId": 46849235413,
+      "runURL": "https://github.com/Nypro6895/kingpos/actions/runs/46849235413",
+      "tests": 287,
+      "hosts": 16
+    },
+    "package": {
+      "buildId": "0cb45fa4835ba13ae4c053840418a2ca41df2916b0c7d9bd6bec8831164e85b9",
+      "manifestSha256": "5c451b03df432e3cea7bcc0364c0c1104c9dd584f3263db8484440d8e0b73984",
+      "filesExact": 380,
+      "archiveUnsigned": true
+    },
+    "relevantFeatureEvidence": [
+      "artifacts/all-pending-release-20261201/notification-product-integration.json",
+      "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+    ]
+  },
+  "predecessorWebReadyId": "e88dc717-7811-41ea-9992-c46e48d79085",
+  "replacesNeedsIntegrationEventId": "0471356d-dba5-472c-bf2e-14f9d7e3db20",
+  "planUpdate": {
+    "v1Planned": 160,
+    "v1Actual": 97,
+    "v1Complete": false,
+    "retainedV1WebIds": true,
+    "rootAuthorizedAfterNativeGreen": true,
+    "cacheAdopted": false,
+    "mode": "prefix-ios-ready",
+    "priorWebInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\print-check-unavailable-font-deferred-20261124.web-ready.json",
+      "sha256": "8118012ba1c884ba3086c5f8acf6a008e077191640fdf83e509ef4e2248497dc"
+    },
+    "priorIOSPreparedInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\ios-source-ready-prepared\\print-check-unavailable-font-deferred-20261124.ios-source-ready.json",
+      "sha256": "d1cde0b9ade8e4fd881ff71160ae9f27e1d79b0dfc5234530b438ba0171fa007"
+    }
+  },
+  "normalizationInputSha256": "256bb14580dd7e1ec8048062dd8462d7d53fd6927bbf9f9c51c6038c91813be3",
+  "id": "0e480920-5a5d-461b-acb2-3b28592b5654",
+  "recordedAt": "2026-12-02T10:28:38.892Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    ".vercelignore": "d05a48465b8d7d90d8cd2f89d7ce41c0c359881d2d1b6547e2f01fa32848fa01",
+    "app/(app)/payroll/page.tsx": "4e3324cadec820a7579cdaab304aba4a7c93b78f5652de9c1e7981c12ed88a06",
+    "app/api/check-writer/pdf/route.ts": "497dcfaa322f8811b5472a4d9fe43ae1ddb6609618c915a93182214fb0265b60",
+    "app/api/check-writer/route.ts": "6cbf5fd8922a6aa6b5e03fc974c3538e27101ff790faff056202400cad7e53f8",
+    "app/check-writer/check-writer.tsx": "f049f025b2c87cfab144d4a149162d3fc4edaa0337e282723592a6c378a29579",
+    "app/market/card-checkout-panel.tsx": "7d65e35942a36c8a01be996bd2f5c1da3d7067d82223f95a5c62e9c1023471d8",
+    "app/market/card-payment-actions.ts": "ac612d543f7d5aa3a95775f669a823a300f0e775ec21d462429ff93fbd95111e",
+    "app/market/check-writer-panel.tsx": "466dcb2db8dd23425c67943f64337216dc6ee334bf8c7bf59094dee3f054e5f7",
+    "app/market/market-client.tsx": "848bd6a86c23ccb23567fce6e9be4ca7cedb73bb7dc8be15b295980e380bf8e8",
+    "app/market/sample-apps.ts": "d8093c0d61fe1e6931fd2de313fc508c48758fd1b86c8fce526c277e1c3d0737",
+    "app/market/trial-actions.ts": "678fd3298fca27969a0200e62844b2a6c7b50442dd042efa9e1c65049fc09ad5",
+    "ios/Reylumi/ReylumiViewController.swift": "665c241893d7b2e88a8c2a52a107973a1982ac341a61f7797670cab32d99ed53",
+    "lib/app-local-owner-payroll-view.tsx": "e0586d50babb4802491686078d6c7f8c5eb42fab85a0f199ff0ee80e486d200d",
+    "lib/check-writer-availability.ts": "08427bc39b02b9ecc52109db013ffe05ac5e9a6721d90705d1033d96084874bb",
+    "lib/check-writer-pdf.ts": "c22ad26cf7df8b7d5a3cdd281f7767b76f01ddfb5f876d1c3ca7c818e411f948",
+    "lib/check-writer-readiness.ts": "b2e907675af07c5e97f09bc684b966be491955d263fc662f95883d250465d74d",
+    "lib/check-writer-server.ts": "53fe84e4ea06dac28d0e4e87320b61d28b12de85bac3cf68cf995eb27704a8bf",
+    "lib/market-catalog-view.ts": "907535409b9a38431059aed379930afb6b313e5dfdb3c4634ca543241d7ed1c8",
+    "lib/vietnamese-check-writer.json": "0dd1c1b5270d8265be593145f745015a196374d84b230ccfefc087dc42027641",
+    "next.config.ts": "50be7076f14cd0c760db8b99daf22262d70cefe9dfb16f5bb60eebd0fccaedd2",
+    "tests/check-writer-sales-hold.test.mjs": "3b61c6010950d0b02630a0198856a2b41f1e232fba5b7080a8124115ec5b388a",
+    "tests/check-writer-unavailable-api.test.mjs": "d30c8b1a1dd770f604ee87e067d1e74ea1171c65f397575727b091b080265ab8",
+    "tests/check-writer-unavailable-ui.test.mjs": "5bee90ca2c4c19b7a05159db88b87495d67f9d4f8df2760fd3609087eaee6dfd"
+  }
+}

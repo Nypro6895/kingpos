@@ -1,0 +1,64 @@
+{
+  "kind": "change",
+  "changeId": "market-first-slice-acceptance-closure-20261023",
+  "status": "needs-integration",
+  "summary": "Closed prioritized first-slice acceptance gaps locally: real review/withdraw contention in both orders, expired/revoked authority, immutable history, actual targeted erasure entrypoint, identity/capacity bounds and scoped legacy compatibility. Test/documentation changes only; product remains d4d0cc5. Market remains default off, isolated and excluded from release; no production/deploy or external transmission.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "tests/market-registry.integration.test.mjs",
+    "tests/market-registry.acceptance-fullstack.test.mjs",
+    "tests/helpers/market-erasure-acceptance.mjs",
+    "tests/helpers/isolated-supabase-fixture.mjs",
+    "tests/isolated-supabase-fixture.test.mjs",
+    "tests/market-registry-legacy-compatibility.test.mjs",
+    "docs/market-private-registry.md"
+  ],
+  "source": {
+    "commit": "d4d0cc5e5f64d5c781e56a5b6709827b993f831c",
+    "snapshot": "artifacts/market-private/acceptance-fullstack/2026-10-23T08-28-29-754Z-8d8bf297/closure-source"
+  },
+  "validation": [
+    {
+      "name": "287 migrations and nine real PostgreSQL/PostgREST acceptance gates",
+      "result": "passed",
+      "evidence": "artifacts/market-private/acceptance-fullstack/2026-10-23T08-28-29-754Z-8d8bf297/acceptance.json"
+    },
+    {
+      "name": "134 aggregate non-loopback checks passed; three observer checks initially blocked by sandbox EACCES",
+      "result": "passed",
+      "evidence": "../market-audit/acceptance-aggregate-20261023.log"
+    },
+    {
+      "name": "Targeted three local HTTP-observer checks rerun with loopback access",
+      "result": "passed",
+      "evidence": "../market-audit/acceptance-observer-loopback-20261023.log"
+    },
+    {
+      "name": "Scoped ESLint on six acceptance source files",
+      "result": "passed",
+      "evidence": "../market-audit/acceptance-lint-20261023.json"
+    },
+    {
+      "name": "Owned cleanup, preserved 11 existing containers, unchanged product and original 21 browser artifacts",
+      "result": "passed",
+      "evidence": "../market-audit/acceptance-closure-receipt.json"
+    },
+    {
+      "name": "Coverage limits: full-current-schema financial differential, browser refresh-cookie lifecycle, complete Auth/storage erasure worker and postimplementation Claude critique are not claimed",
+      "result": "pending",
+      "evidence": "../market-audit/acceptance-followup-20261023.md"
+    }
+  ],
+  "releaseExcluded": true,
+  "dependencies": [
+    "market-private-metadata-review-20261022",
+    "market-browser-timeout-investigation-20261023"
+  ],
+  "id": "d764f9b0-775e-40e1-8487-439ea9df0a9f",
+  "recordedAt": "2026-10-23T08:40:25.730Z",
+  "worktree": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-22\\task\\market-private",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

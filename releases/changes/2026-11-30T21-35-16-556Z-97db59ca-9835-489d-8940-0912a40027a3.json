@@ -1,0 +1,72 @@
+{
+  "kind": "change",
+  "changeId": "settings-services-booking-order-20261130",
+  "status": "needs-integration",
+  "summary": "Combined validated local revision: existing Settings Services order plus approved Booking photos, independent descriptions, desktop summary and iPhone layout. 52 tests pass; no deployment; existing Staff Today build hold remains.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/services/services-manager.tsx",
+    "app/services/services.css",
+    "app/services/actions.ts",
+    "app/book/[salonId]/public-booking-client.tsx",
+    "app/book/[salonId]/booking-wizard.module.css",
+    "lib/services.ts",
+    "lib/public-booking.ts",
+    "lib/service-order.ts",
+    "types/service.ts",
+    "lib/vietnamese-dictionary.ts",
+    "lib/vietnamese-service-order.json",
+    "supabase/migrations/20261130150000_service_booking_order.sql",
+    "tests/service-order.test.mjs",
+    "tests/service-booking-order-ui.test.mjs",
+    "tests/service-booking-order.integration.test.mjs",
+    "app/book/[salonId]/booking-service-row.tsx",
+    "tests/booking-service-details-ui.test.mjs",
+    "tests/booking-service-media.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/settings-services-order-20261130-frozen-r2",
+    "commit": "35730f08059f12254677b4f0b5432f931ceda9f7"
+  },
+  "validation": [
+    {
+      "name": "52 combined Services/Booking/media/details regressions; none skipped",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\settings-services-order-20261130/qa-evidence/booking-service-details/regression-all.txt"
+    },
+    {
+      "name": "TypeScript",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\settings-services-order-20261130/qa-evidence/booking-service-details/typecheck.txt"
+    },
+    {
+      "name": "ESLint 0 errors; 3 unchanged baseline warnings",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\settings-services-order-20261130/qa-evidence/booking-service-details/lint.txt"
+    },
+    {
+      "name": "Production compilation and TypeScript for final source",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\settings-services-order-20261130/qa-evidence/booking-service-details/build.txt"
+    },
+    {
+      "name": "Complete build page-data collection: pre-existing Staff Today settings route error",
+      "result": "failed",
+      "evidence": "C:\\Reylumi-worktrees\\settings-services-order-20261130/qa-evidence/booking-service-details/build-blocker.json"
+    },
+    {
+      "name": "Hosted migration/save/read and Safari/physical iOS acceptance; not deployed",
+      "result": "pending",
+      "evidence": "C:\\Reylumi-worktrees\\settings-services-order-20261130/qa-evidence/booking-service-details/report.md"
+    }
+  ],
+  "dependencies": [],
+  "id": "97db59ca-9835-489d-8940-0912a40027a3",
+  "recordedAt": "2026-11-30T21:35:16.556Z",
+  "worktree": "C:\\Reylumi-worktrees\\settings-services-order-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

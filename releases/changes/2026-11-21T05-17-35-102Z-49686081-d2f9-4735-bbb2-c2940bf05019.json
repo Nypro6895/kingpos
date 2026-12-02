@@ -1,0 +1,30 @@
+{
+  "kind": "change",
+  "changeId": "store-followup-dossier-20261120",
+  "status": "working",
+  "summary": "Reconcile integrated MFA and Windows source follow-ups, saved Apple metadata and bounded Store/privacy release gates",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "docs/ios-submission-status-20261120.md"
+  ],
+  "source": {
+    "baseCommit": "ab3c54081959f8f556c73bc5f9d131c320753af4"
+  },
+  "validation": [
+    {
+      "name": "Current UI/source/evidence reconciliation",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [
+    "mfa-refresh-inflight-followup-20261120",
+    "windows-local-publisher-reference-repair-20261120"
+  ],
+  "supersedesEvents": [],
+  "id": "49686081-d2f9-4735-bbb2-c2940bf05019",
+  "recordedAt": "2026-11-21T05:17:35.102Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-followup-20261120-r1",
+  "deletedFiles": []
+}

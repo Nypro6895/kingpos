@@ -1,0 +1,81 @@
+{
+  "kind": "change",
+  "changeId": "mfa-refresh-inflight-followup-20261120",
+  "files": [
+    "lib/supabase/refresh-session.ts",
+    "tests/session-policy-runtime.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "mfa-access-enforcement-20261119"
+  ],
+  "originalEvents": [
+    "82916b15-009f-4254-b5b8-ef6c1280b317"
+  ],
+  "scopeEvidence": [
+    "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json",
+    "artifacts\\all-pending-release-20261201\\release-finalization\\normalization-preflight.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "82916b15-009f-4254-b5b8-ef6c1280b317",
+      "scopeBoundaries": null,
+      "releaseGates": [],
+      "deploymentPrerequisites": [],
+      "notes": "Ready for source integration only. No real Auth/Storage/PostgREST/RPC/private-access bridge, provider/configuration change, SQL execution, credentials, production state, push or deployment. Full backend and all26 release acceptance remain unresolved under the original dependency; existing opt-in flag/barrier and blocked evidence are unchanged."
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-20261202-v1",
+  "authoredScopeProvenance": "prior63reviewed-template-rebound-to-final95",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "pending",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved"
+  },
+  "notes": [
+    "Only the audited named canonical source intent is normalized; older whole snapshots are not republished wholesale.",
+    "Web READY does not resolve iOS; immediate iOS needs-integration retains pending channel until actual final95 acceptance.",
+    "Final combined build/candidate/hosted publication and38migration application are coordinator-owned separate evidence."
+  ],
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Normalize audited intent into exact95eb845 source: Keep same-worker refresh joined through pending MFA assurance after retention expiry and include pure MFA continuation tests in normal security CI; source patch only",
+  "supersedesEvents": [
+    "82916b15-009f-4254-b5b8-ef6c1280b317"
+  ],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/privacy/final-rechecks/validation-index.json"
+    }
+  ],
+  "normalizationKey": "mfa-refresh-inflight-followup-20261120:web",
+  "normalizationInputSha256": "e7ba5b7e92fe6a0a07551a499d5a39bf540372d9e46e181d701b07c8219f1ee9",
+  "id": "ecd04d64-b7d8-430c-b87f-8f71a85932d9",
+  "recordedAt": "2026-12-02T10:04:17.759Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "lib/supabase/refresh-session.ts": "61f119c8eb682a565c38270735079b1d6fda7cd2fe1c03564db36f7e7628ff18",
+    "tests/session-policy-runtime.test.mjs": "ac81102ba97822816f80418389349a73561eb30745054eb0c07657e2a9741a35"
+  }
+}

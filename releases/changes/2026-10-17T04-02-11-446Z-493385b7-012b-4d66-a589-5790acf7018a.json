@@ -1,0 +1,64 @@
+{
+  "kind": "change",
+  "changeId": "explore-preview-logos-20261017",
+  "status": "ready",
+  "summary": "Completed LOCAL PREVIEW ONLY: existing captured public salon logos are hydrated and exact owned logo objects are served. King Nails avatar visibly restored. No application product, SQL, ranking or production changes; this harness correction does not require deployment.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "work/explore-anywhere-search-20261017/preview-gateway.mjs",
+    "work/explore-preview-logos-20261017/preview-public-logos.mjs",
+    "work/explore-preview-logos-20261017/check-preview-logos.mjs"
+  ],
+  "dependencies": [
+    "explore-anywhere-search-20261017"
+  ],
+  "dependencyEvents": [
+    "aa039e63-84b7-4225-a72a-d62f3c1fda22"
+  ],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\kingpos\\work\\explore-preview-logos-20261017\\completed-source",
+    "preimplementationSnapshot": "C:\\Users\\giuse\\kingpos\\work\\explore-preview-logos-20261017\\preimplementation-source"
+  },
+  "scope": {
+    "previewOnly": true,
+    "productionCodeChanged": false,
+    "deploymentRequired": false,
+    "doNotIntegrateIntoShippedApplication": true
+  },
+  "validation": [
+    {
+      "name": "API logo hydration, result parity, public visibility and image boundaries",
+      "result": "passed",
+      "evidence": "work/explore-preview-logos-20261017/audit/logo-validation.json"
+    },
+    {
+      "name": "Visible King Nails avatar restored in user local search page",
+      "result": "passed",
+      "evidence": "work/explore-preview-logos-20261017/audit/browser-validation.json"
+    },
+    {
+      "name": "Product and SQL unchanged; independent adapter review",
+      "result": "passed",
+      "evidence": "work/explore-preview-logos-20261017/audit/source-verification.json"
+    }
+  ],
+  "releaseNotes": {
+    "deployed": false,
+    "productionWrites": false,
+    "applicationBuildUnchanged": true,
+    "previewOrigin": "http://127.0.0.1:8880",
+    "purpose": "Local test harness only; exclude these work/ files from web/native release assembly."
+  },
+  "id": "493385b7-012b-4d66-a589-5790acf7018a",
+  "recordedAt": "2026-10-17T04:02:11.446Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "work/explore-anywhere-search-20261017/preview-gateway.mjs": "06dec2a5f3f704451e559c3bdcf81a85d2503dd02fed3e23ac8960cde0bff8a8",
+    "work/explore-preview-logos-20261017/preview-public-logos.mjs": "8203007be36e12560c33bc532c34c0561acabca9e18d3bcbd0643a848a6668ca",
+    "work/explore-preview-logos-20261017/check-preview-logos.mjs": "75c243b2d06ce423e93228f84b4068cf1b61ee8982a4e905f9e9cc60b565a338"
+  }
+}

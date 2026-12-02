@@ -1,0 +1,33 @@
+{
+  "source": {
+    "snapshot": "artifacts/campaign-run-again-20261023/before",
+    "commit": "252612d9d522a622a6ce8d8d8041e38581bae968"
+  },
+  "status": "working",
+  "validation": [
+    {
+      "result": "pending",
+      "name": "Implementation and regression checks"
+    }
+  ],
+  "changeId": "campaign-run-again-20261023",
+  "dependencies": [],
+  "channels": [
+    "web"
+  ],
+  "kind": "change",
+  "files": [
+    "app/campaigns/actions.ts",
+    "app/campaigns/campaign-workspace.tsx",
+    "components/owner-campaign-dialog.tsx",
+    "lib/owner-campaign-rules.ts",
+    "types/owner-campaign.ts",
+    "lib/vietnamese-campaign-copy.json"
+  ],
+  "summary": "Run expired approved campaigns again with preserved settings, editable duration and credit, inherited approval, and history logging.",
+  "id": "aaff8049-46a5-4d50-9736-4951d7bcba64",
+  "recordedAt": "2026-10-23T06:47:24.951Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

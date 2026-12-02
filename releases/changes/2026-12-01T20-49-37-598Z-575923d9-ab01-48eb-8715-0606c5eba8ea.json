@@ -1,0 +1,125 @@
+{
+  "kind": "change",
+  "changeId": "portable-browser-bulk-revoke-20261201",
+  "status": "needs-integration",
+  "summary": "Owner browser-only bulk signout/delete with replay-safe receipts; explicit protected Windows creation/classification and legacy opt-in; browser draft writer/storage generations avoid frozen-tab lock collisions while preserving scoped recovery and checkpoint lineage. No deployment or live device/data mutations.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/pos/portable-pairs-actions.ts",
+    "app/pos/portable/portable-pair-session-guard.tsx",
+    "app/pos/portable/use-portable-draft.ts",
+    "app/pos/settings/portable-pair-settings.tsx",
+    "docs/portable-pair-flow-20261201.md",
+    "lib/portable-recovery-key.ts",
+    "supabase/migrations/20261201220000_browser_pair_management.sql",
+    "tests/helpers/portable-pair-flow-fixture.mjs",
+    "tests/portable-browser-generation-recovery.browser.test.mjs",
+    "tests/portable-browser-management-sql.test.mjs",
+    "tests/portable-draft-registration-recovery.browser.test.mjs",
+    "tests/portable-pair-flow-sql.test.mjs",
+    "tests/portable-pair-owner-action.test.mjs",
+    "tests/portable-pair-security-sql.test.mjs",
+    "tests/portable-pair-settings.browser.test.mjs",
+    "types/portable-pairs.ts"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\portable-pair-flow-20261201\\artifacts\\portable-browser-bulk-frozen\\9a264c8ffc8c81e71fdfe4ffe70a3ffc75058fc8",
+    "commit": "9a264c8ffc8c81e71fdfe4ffe70a3ffc75058fc8",
+    "fileHashes": {
+      "app/pos/portable-pairs-actions.ts": "e7232debb8633b2c4b0eb77a9e65d2c8a3d5ef1067e17050603d6ac05bf9e2f5",
+      "app/pos/portable/portable-pair-session-guard.tsx": "48404bd285dd0a7c92c8d968d8efa2a510ec5dc00756df8f09e25d4ced26adae",
+      "app/pos/portable/use-portable-draft.ts": "006359f45483600d6e9d7bbae4b530774fd949b03df57d4bb104683f07e6ead8",
+      "app/pos/settings/portable-pair-settings.tsx": "4e651d7d01cd7659773e39d721492f5df18ea64101a1898ff22cb8bcb17c1499",
+      "docs/portable-pair-flow-20261201.md": "2e03b5f93c1cd180beae5fa40f9d13bbd03d7174bd1f3fb2e5b251cbd1b5fcce",
+      "lib/portable-recovery-key.ts": "6953f06d4a627edbcbfbf2a856495ea5248af26669ba178210ac38e9445b486b",
+      "supabase/migrations/20261201220000_browser_pair_management.sql": "f1bd689ea7035be4bce2531ee545120336667551d5b3ef1a84b11a8a57bf7b2a",
+      "tests/helpers/portable-pair-flow-fixture.mjs": "1d296b3f5eb9ed3bd07d9ec54c1f9a2b8303b7edf49e66523600a9a46915f56b",
+      "tests/portable-browser-generation-recovery.browser.test.mjs": "76dc8ee2f949736ee070ec6d93295311eff0f1b53751072aabe4b553deade06a",
+      "tests/portable-browser-management-sql.test.mjs": "60130acb90c4a0ce16210f9f9d8ce2649a08c6a4ec2e58a05bbb0fb89d65ff38",
+      "tests/portable-draft-registration-recovery.browser.test.mjs": "cbafdf906e156df2fda0fbeb112a5214dbec882606929de9c4a7c4350ffff388",
+      "tests/portable-pair-flow-sql.test.mjs": "660bb88635aecd38edc0dee13e46c5a2cea2da65aa54f0c3d64e8d15459bb42a",
+      "tests/portable-pair-owner-action.test.mjs": "9862b9680d51d45457e7edbf610d3002ea7481fbb84415d74d765d446603ae10",
+      "tests/portable-pair-security-sql.test.mjs": "8100268a3e2dedc8039cc5b210a4f7b17a1a8237e3597fed5fa02fd0d30451c2",
+      "tests/portable-pair-settings.browser.test.mjs": "dee36dc133e079f913c140372b638195708d6636b53175930c9bc6c9a8f8f2cf",
+      "types/portable-pairs.ts": "ecae4fd5dcc08a0ad2d9c862b334dbaa6d0e099450f7d1682d89fe82843a6e1e"
+    },
+    "platformSources": {
+      "web": {
+        "snapshot": "C:\\Reylumi-worktrees\\portable-pair-flow-20261201\\artifacts\\portable-browser-bulk-frozen\\9a264c8ffc8c81e71fdfe4ffe70a3ffc75058fc8",
+        "commit": "9a264c8ffc8c81e71fdfe4ffe70a3ffc75058fc8",
+        "fileHashes": {
+          "app/pos/portable-pairs-actions.ts": "e7232debb8633b2c4b0eb77a9e65d2c8a3d5ef1067e17050603d6ac05bf9e2f5",
+          "app/pos/portable/portable-pair-session-guard.tsx": "48404bd285dd0a7c92c8d968d8efa2a510ec5dc00756df8f09e25d4ced26adae",
+          "app/pos/portable/use-portable-draft.ts": "006359f45483600d6e9d7bbae4b530774fd949b03df57d4bb104683f07e6ead8",
+          "app/pos/settings/portable-pair-settings.tsx": "4e651d7d01cd7659773e39d721492f5df18ea64101a1898ff22cb8bcb17c1499",
+          "docs/portable-pair-flow-20261201.md": "2e03b5f93c1cd180beae5fa40f9d13bbd03d7174bd1f3fb2e5b251cbd1b5fcce",
+          "lib/portable-recovery-key.ts": "6953f06d4a627edbcbfbf2a856495ea5248af26669ba178210ac38e9445b486b",
+          "supabase/migrations/20261201220000_browser_pair_management.sql": "f1bd689ea7035be4bce2531ee545120336667551d5b3ef1a84b11a8a57bf7b2a",
+          "tests/helpers/portable-pair-flow-fixture.mjs": "1d296b3f5eb9ed3bd07d9ec54c1f9a2b8303b7edf49e66523600a9a46915f56b",
+          "tests/portable-browser-generation-recovery.browser.test.mjs": "76dc8ee2f949736ee070ec6d93295311eff0f1b53751072aabe4b553deade06a",
+          "tests/portable-browser-management-sql.test.mjs": "60130acb90c4a0ce16210f9f9d8ce2649a08c6a4ec2e58a05bbb0fb89d65ff38",
+          "tests/portable-draft-registration-recovery.browser.test.mjs": "cbafdf906e156df2fda0fbeb112a5214dbec882606929de9c4a7c4350ffff388",
+          "tests/portable-pair-flow-sql.test.mjs": "660bb88635aecd38edc0dee13e46c5a2cea2da65aa54f0c3d64e8d15459bb42a",
+          "tests/portable-pair-owner-action.test.mjs": "9862b9680d51d45457e7edbf610d3002ea7481fbb84415d74d765d446603ae10",
+          "tests/portable-pair-security-sql.test.mjs": "8100268a3e2dedc8039cc5b210a4f7b17a1a8237e3597fed5fa02fd0d30451c2",
+          "tests/portable-pair-settings.browser.test.mjs": "dee36dc133e079f913c140372b638195708d6636b53175930c9bc6c9a8f8f2cf",
+          "types/portable-pairs.ts": "ecae4fd5dcc08a0ad2d9c862b334dbaa6d0e099450f7d1682d89fe82843a6e1e"
+        }
+      },
+      "ios": {
+        "snapshot": "C:\\Reylumi-worktrees\\portable-pair-flow-native-20261201\\artifacts\\portable-browser-bulk-frozen\\80ce6f4a42199fe8ab90c89fa27002df725364fe",
+        "commit": "80ce6f4a42199fe8ab90c89fa27002df725364fe",
+        "fileHashes": {
+          "app/pos/portable-pairs-actions.ts": "e7232debb8633b2c4b0eb77a9e65d2c8a3d5ef1067e17050603d6ac05bf9e2f5",
+          "app/pos/portable/portable-pair-session-guard.tsx": "48404bd285dd0a7c92c8d968d8efa2a510ec5dc00756df8f09e25d4ced26adae",
+          "app/pos/portable/use-portable-draft.ts": "f9ba4343750ed28db7b4a8bbc107839ba7b285ff77a9d1f8afbfd010208d0f05",
+          "app/pos/settings/portable-pair-settings.tsx": "4e651d7d01cd7659773e39d721492f5df18ea64101a1898ff22cb8bcb17c1499",
+          "docs/portable-pair-flow-20261201.md": "2e03b5f93c1cd180beae5fa40f9d13bbd03d7174bd1f3fb2e5b251cbd1b5fcce",
+          "lib/portable-recovery-key.ts": "c9d051323fc3ffb32272c2457c7d8e159d5b4dd6bb7cc3399ce1e5c2fa851013",
+          "supabase/migrations/20261201220000_browser_pair_management.sql": "f1bd689ea7035be4bce2531ee545120336667551d5b3ef1a84b11a8a57bf7b2a",
+          "tests/helpers/portable-pair-flow-fixture.mjs": "1d296b3f5eb9ed3bd07d9ec54c1f9a2b8303b7edf49e66523600a9a46915f56b",
+          "tests/portable-browser-generation-recovery.browser.test.mjs": "76dc8ee2f949736ee070ec6d93295311eff0f1b53751072aabe4b553deade06a",
+          "tests/portable-browser-management-sql.test.mjs": "60130acb90c4a0ce16210f9f9d8ce2649a08c6a4ec2e58a05bbb0fb89d65ff38",
+          "tests/portable-draft-registration-recovery.browser.test.mjs": "aa41d0d1c6c27fb8b96d2c6b292948c6a9f2cbed354f6ae1e267e944f25a0521",
+          "tests/portable-pair-flow-sql.test.mjs": "660bb88635aecd38edc0dee13e46c5a2cea2da65aa54f0c3d64e8d15459bb42a",
+          "tests/portable-pair-owner-action.test.mjs": "9862b9680d51d45457e7edbf610d3002ea7481fbb84415d74d765d446603ae10",
+          "tests/portable-pair-security-sql.test.mjs": "8100268a3e2dedc8039cc5b210a4f7b17a1a8237e3597fed5fa02fd0d30451c2",
+          "tests/portable-pair-settings.browser.test.mjs": "dee36dc133e079f913c140372b638195708d6636b53175930c9bc6c9a8f8f2cf",
+          "types/portable-pairs.ts": "ecae4fd5dcc08a0ad2d9c862b334dbaa6d0e099450f7d1682d89fe82843a6e1e"
+        }
+      }
+    }
+  },
+  "dependencies": [
+    "portable-pair-transition-recovery-20261201"
+  ],
+  "validation": [
+    {
+      "name": "Web54 SQL/browser/actions checks incl browser bulk, immutable Windows/legacy state, receipt replay and frozen-tab/generation recovery",
+      "result": "passed",
+      "evidence": "artifacts/portable-pair-flow/browser-bulk-all-tests.log"
+    },
+    {
+      "name": "Web production webpack build TypeScript changed-source ESLint and UTF8/whitespace",
+      "result": "passed",
+      "evidence": "artifacts/portable-pair-flow/browser-bulk-build-final.log;browser-bulk-lint-final.log"
+    },
+    {
+      "name": "Native62 integrated checks, TypeScript ESLint Safari16 bundle409pins1133modules0unsupported assetsWrittenfalse",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\portable-pair-flow-native-20261201\\artifacts\\portable-pair-flow-native\\browser-bulk-all-tests.log"
+    },
+    {
+      "name": "Integrate then-current release baselines; actual PostgreSQL schema/concurrency; compatible native binary; physical iPad Safari/Home Screen lifecycle; Owner legacy classification and publication",
+      "result": "pending"
+    }
+  ],
+  "id": "575923d9-ab01-48eb-8715-0606c5eba8ea",
+  "recordedAt": "2026-12-01T20:49:37.598Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-pair-flow-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

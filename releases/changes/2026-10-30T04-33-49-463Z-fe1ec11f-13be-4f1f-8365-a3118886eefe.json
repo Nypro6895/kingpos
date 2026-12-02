@@ -1,0 +1,127 @@
+{
+  "kind": "change",
+  "changeId": "market-refund-reconciliation-20261029",
+  "status": "needs-integration",
+  "summary": "EXCLUDED SHARED RELEASE: immutable SQL test-refund intent and independent order/provider reconciliation, recovery without duplicate POST, stale/partial/unknown stop boundaries, charge-event pending-status catch-up and bilingual financial UI. Deterministic QR tamper fixture fix; disclosed prior whitespace/test failures. QA72h proposal only, no resource/key/credential/cloud migration/provider use, commercial policy or push/merge/deploy.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/market-platform/commerce.ts",
+    "lib/market-platform/commerce-read-model.ts",
+    "lib/market-platform/server.ts",
+    "app/(market-platform)/developer-platform/actions.ts",
+    "app/(market-platform)/developer-platform/page.tsx",
+    "app/(market-platform)/developer-platform/finance-refunds.tsx",
+    "lib/vietnamese-developer-market.json",
+    "supabase/migrations/20261030041500_market_platform_refund_intents.sql",
+    "tests/market-platform-commerce-boundary.test.mjs",
+    "tests/market-platform.integration.test.mjs",
+    "tests/market-platform-actions.test.mjs",
+    "tests/market-refund-intents.integration.test.mjs",
+    "tests/market-refund-ui.test.mjs",
+    "tests/qr-menu-durable.test.mjs",
+    "tests/market-single-owner-lifecycle.test.mjs",
+    "docs/market-staging-proposal-20261029.md",
+    "docs/market-local-checkpoint-20261028.md",
+    "docs/market-acceptance-checklist-20261028.md",
+    "docs/market-developer-platform-readiness.md",
+    "docs/market-staging-decision-20261029.md",
+    "artifacts/market-refund-reconciliation-20261029/01-refund-pending-vi.png",
+    "artifacts/market-refund-reconciliation-20261029/02-refund-failed-vi.png",
+    "artifacts/market-refund-reconciliation-20261029/03-refund-uncertain-vi.png",
+    "artifacts/market-refund-reconciliation-20261029/04-refund-phone-vi.png",
+    "artifacts/market-refund-reconciliation-20261029/05-refund-pending-en.png",
+    "artifacts/market-refund-reconciliation-20261029/aggregate-before-tamper-fixture-fix.log",
+    "artifacts/market-refund-reconciliation-20261029/aggregate-tests.log",
+    "artifacts/market-refund-reconciliation-20261029/baseline-calls.json",
+    "artifacts/market-refund-reconciliation-20261029/baseline-commerce.ts",
+    "artifacts/market-refund-reconciliation-20261029/baseline-probe.log",
+    "artifacts/market-refund-reconciliation-20261029/baseline-probe.mjs",
+    "artifacts/market-refund-reconciliation-20261029/build-before-final-ui.log",
+    "artifacts/market-refund-reconciliation-20261029/build.log",
+    "artifacts/market-refund-reconciliation-20261029/build.mjs",
+    "artifacts/market-refund-reconciliation-20261029/entry.tsx",
+    "artifacts/market-refund-reconciliation-20261029/evidence.json",
+    "artifacts/market-refund-reconciliation-20261029/final-checks.json",
+    "artifacts/market-refund-reconciliation-20261029/final-test-lint.log",
+    "artifacts/market-refund-reconciliation-20261029/fixture.js",
+    "artifacts/market-refund-reconciliation-20261029/focused.log",
+    "artifacts/market-refund-reconciliation-20261029/freeze.mjs",
+    "artifacts/market-refund-reconciliation-20261029/lint.log",
+    "artifacts/market-refund-reconciliation-20261029/package-preview.mjs",
+    "artifacts/market-refund-reconciliation-20261029/preview.html",
+    "artifacts/market-refund-reconciliation-20261029/prior-check-receipt.md",
+    "artifacts/market-refund-reconciliation-20261029/qr-tamper-fixed.log",
+    "artifacts/market-refund-reconciliation-20261029/report-vi.md",
+    "artifacts/market-refund-reconciliation-20261029/run-local-checks.mjs",
+    "artifacts/market-refund-reconciliation-20261029/serve-preview.mjs",
+    "artifacts/market-refund-reconciliation-20261029/seven-migrations.log",
+    "artifacts/market-refund-reconciliation-20261029/source-files.json",
+    "artifacts/market-refund-reconciliation-20261029/start.json",
+    "artifacts/market-refund-reconciliation-20261029/test-run.json",
+    "artifacts/market-refund-reconciliation-20261029/ui-tests.log",
+    "artifacts/market-refund-reconciliation-20261029/manifest.json",
+    "artifacts/market-refund-reconciliation-20261029/source-evidence.zip"
+  ],
+  "source": {
+    "snapshot": "artifacts/market-refund-reconciliation-20261029/frozen",
+    "commit": "4f88df3d26380403251bc6606cd863251fdaabb6"
+  },
+  "dependencies": [
+    "market-commerce-read-models-20261029",
+    "market-qr-durable-20261029"
+  ],
+  "validation": [
+    {
+      "name": "Baseline malformed refund quote reaches mock POST and fails new rejection assertion",
+      "result": "passed",
+      "evidence": "artifacts/market-refund-reconciliation-20261029/baseline-probe.log"
+    },
+    {
+      "name": "34 current financial action/adapter/SQL/UI checks; exact snapshot/authority/recovery/terminal behavior",
+      "result": "passed",
+      "evidence": "artifacts/market-refund-reconciliation-20261029/focused.log"
+    },
+    {
+      "name": "All seven Market migrations coexist in local lifecycle:7 tests",
+      "result": "passed",
+      "evidence": "artifacts/market-refund-reconciliation-20261029/seven-migrations.log"
+    },
+    {
+      "name": "310 local tests:306pass/0fail/4 opt-in skips after deterministic QR tamper fixture correction",
+      "result": "passed",
+      "evidence": "artifacts/market-refund-reconciliation-20261029/aggregate-tests.log"
+    },
+    {
+      "name": "Scoped lint0errors/0warnings and final sanitized Next build/TypeScript",
+      "result": "passed",
+      "evidence": "artifacts/market-refund-reconciliation-20261029/build.log"
+    },
+    {
+      "name": "Source-only whitespace check passes; generated artifact whitespace excluded, prior failures disclosed",
+      "result": "passed",
+      "evidence": "artifacts/market-refund-reconciliation-20261029/prior-check-receipt.md"
+    },
+    {
+      "name": "Actual financial component/PlatformForm synthetic CUA EN/VI/390px/recovery/no-form terminal states",
+      "result": "passed",
+      "evidence": "artifacts/market-refund-reconciliation-20261029/evidence.json"
+    },
+    {
+      "name": "Concrete QA resource/cost/credential/72h cleanup proposal only; roles/preparation/acceptance still pending",
+      "result": "pending",
+      "evidence": "docs/market-staging-decision-20261029.md"
+    },
+    {
+      "name": "Actual managed PostgreSQL/serverless/HTTPS/Auth/provider finance acceptance",
+      "result": "pending",
+      "evidence": "artifacts/market-refund-reconciliation-20261029/report-vi.md"
+    }
+  ],
+  "id": "fe1ec11f-13be-4f1f-8365-a3118886eefe",
+  "recordedAt": "2026-10-30T04:33:49.463Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

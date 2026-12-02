@@ -1,0 +1,54 @@
+{
+  "kind": "change",
+  "changeId": "ipad-four-confirmed-fixes-20261115",
+  "status": "needs-integration",
+  "summary": "Four confirmed iPad defects fixed in source: role drawer inherited plus POS rail clearance, staff actions and Analysis labels; local checks passed, native installation and physical retest pending Mac connectivity.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/pos/owner-notebook-menu.css",
+    "app/staff/staff-directory-editor.tsx",
+    "app/staff/my-work/staff-pay-analysis.tsx",
+    "app/staff/my-work/staff-pay-analysis.module.css",
+    "tests/ipad-four-layout-fixes.mjs",
+    "tests/ipad-role-switch-responsive.mjs"
+  ],
+  "dependencies": [
+    "ipad-role-switch-landscape-20261114"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\ipad-role-switch-20261114",
+    "commit": "dd27c381e621ee7c16325c2669f62addb0147122"
+  },
+  "validation": [
+    {
+      "name": "Scoped browser layout",
+      "result": "passed",
+      "evidence": "artifacts/ipad-four-fixes-20261115/layout-results.json",
+      "cases": 26
+    },
+    {
+      "name": "Role drawer before/after",
+      "result": "passed",
+      "evidence": "artifacts/ipad-role-switch/responsive-results.json",
+      "cases": 14
+    },
+    {
+      "name": "Native bundle Safari16 syntax/action gate",
+      "result": "passed",
+      "evidence": "verify-only: 403 pinned actions, 1033 modules, zero unsupported; no assets written"
+    },
+    {
+      "name": "Physical fixed build installation/retest",
+      "result": "pending",
+      "evidence": "Desktop Commander Mac.lan offline; direct SSH 192.168.1.6 timed out. User reports Mac online; connector mismatch unresolved."
+    }
+  ],
+  "id": "4fd6eaeb-a190-4f47-9abd-8bbb3a0a6021",
+  "recordedAt": "2026-11-16T04:56:13.806Z",
+  "worktree": "C:\\Reylumi-worktrees\\ipad-role-switch-20261114",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

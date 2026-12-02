@@ -1,0 +1,24 @@
+{
+  "kind": "change",
+  "changeId": "booking-primary-staff-20261130",
+  "status": "working",
+  "summary": "Remove separate add-on staff choices; inspect phone booking app links",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/book/[salonId]/public-booking-client.tsx",
+    "lib/public-booking.ts"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/booking-primary-staff-20261130",
+    "commit": "605ff3e"
+  },
+  "validation": [],
+  "dependencies": [],
+  "id": "da415238-8a18-45a3-bb47-a7c22e0ff4a2",
+  "recordedAt": "2026-12-01T05:00:06.733Z",
+  "worktree": "C:\\Reylumi-worktrees\\booking-primary-staff-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

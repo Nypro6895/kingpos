@@ -1,0 +1,60 @@
+{
+  "kind": "change",
+  "changeId": "portable-id-settings-audit-20261201",
+  "status": "needs-integration",
+  "summary": "Follow-up audit reproduced and fixed three UI issues: queued-close dismissal, retained Activity busy-state freeze, and native iPad width override. Expanded Owner UI17 and web contract22 tests passed; web build and native mirror/injected-CSS/lifecycle checks verified. No ID/POS policy change or deployment.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/pos/settings/portable-pair-settings.tsx",
+    "tests/portable-pair-settings.browser.test.mjs"
+  ],
+  "source": {
+    "commit": "9cd50b1fee18212da905481a8f622d1aab89b356",
+    "snapshot": "C:\\Reylumi-worktrees\\portable-pair-flow-20261201\\artifacts\\portable-id-compact-audit\\frozen\\9cd50b1fee18212da905481a8f622d1aab89b356",
+    "nativeCommit": "03311872f1cd8f4239150ef4c1520e480225a88b",
+    "nativeSnapshot": "C:\\Reylumi-worktrees\\portable-pair-flow-native-20261201\\artifacts\\portable-id-compact-audit\\frozen\\03311872f1cd8f4239150ef4c1520e480225a88b"
+  },
+  "fileHashes": {
+    "app/pos/settings/portable-pair-settings.tsx": "42d6b3651dfe00065314604b85b8798691a09c97eb4a6b046f97e4a547349c62",
+    "tests/portable-pair-settings.browser.test.mjs": "6a6200e45ace2871605dccbb2ac68f57c705e74e98030ddf507bdbbf6de68e40"
+  },
+  "validation": [
+    {
+      "name": "Original frozen source reproduces both lifecycle defects; current expanded Owner UI suite 17 passed",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-compact-audit/owner-ui-tests.json; artifacts/portable-id-compact-audit/frozen-pre-fix-reproduction.json; artifacts/portable-id-compact-audit/owner-ui-final-17.log"
+    },
+    {
+      "name": "Web Owner/session contract regression: 22 passed",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-compact-audit/session-regression.log"
+    },
+    {
+      "name": "Full web build including offline asset manifest, TypeScript, scoped ESLint and whitespace",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-compact-audit/build-final.log; artifacts/portable-id-compact-audit/lint-final.log"
+    },
+    {
+      "name": "Native mirror expanded UI tests, TypeScript, ESLint and Safari 16 verify-only",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\portable-pair-flow-native-20261201\\artifacts\\portable-id-compact-audit\\frozen-source-manifest.json"
+    },
+    {
+      "name": "Actual native AppViewport CSS, keyboard geometry and retained-page async before/after probes",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\portable-pair-flow-native-20261201\\artifacts\\portable-id-compact-native\\audit\\after\\native-overlay-probe.json; C:\\Reylumi-worktrees\\portable-pair-flow-native-20261201\\artifacts\\portable-id-compact-native\\audit\\after\\activity-pending-mutation.json"
+    }
+  ],
+  "dependencies": [
+    "portable-id-compact-settings-20261201"
+  ],
+  "evidence": "releases/evidence/portable-id-settings-audit-local-20261201.json",
+  "id": "13b5be05-0c5b-4dd1-902c-9711eed1d4a6",
+  "recordedAt": "2026-12-02T00:11:33.538Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-pair-flow-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

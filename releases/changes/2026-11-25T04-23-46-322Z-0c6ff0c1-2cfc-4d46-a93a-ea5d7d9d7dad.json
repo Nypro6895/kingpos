@@ -1,0 +1,77 @@
+{
+  "kind": "change",
+  "changeId": "store-membership-integration-20261124",
+  "status": "working",
+  "summary": "Source-only exact-base integration of completed Membership unit onto current18; preserve PrintCheck unavailable and approved financial/role/auto-top-up boundaries",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/(app)/admin/membership/actions.ts",
+    "app/(app)/admin/membership/membership.module.css",
+    "app/(app)/admin/membership/operations.tsx",
+    "app/(app)/layout.tsx",
+    "app/(app)/pos/portable/layout.tsx",
+    "app/campaigns/credit-actions.ts",
+    "app/campaigns/credit-panel.tsx",
+    "app/market/booksms-panel.tsx",
+    "app/market/market-client.tsx",
+    "app/settings/booking-plugin-settings.tsx",
+    "docs/membership/salon-search-and-entitlements-20261124.md",
+    "lib/app-local-shell-server.ts",
+    "lib/booking-deposit-market.ts",
+    "lib/booking-deposit.ts",
+    "lib/booking-notifications.ts",
+    "lib/booking-policy-subscription.ts",
+    "lib/booksms.ts",
+    "lib/check-writer-server.ts",
+    "lib/check-writer-subscription.ts",
+    "lib/checkin-receipt-subscription.ts",
+    "lib/market-experience-data.ts",
+    "lib/reylumi-membership-runtime.ts",
+    "lib/sms-segments.ts",
+    "lib/tax-company-subscription.ts",
+    "lib/vietnamese-plugin.ts",
+    "lib/workspace-language-server.ts",
+    "scripts/verify-membership-browser.mjs",
+    "scripts/verify-membership-salon-picker.mjs",
+    "supabase/migrations/202611240001_membership_salon_search.sql",
+    "supabase/migrations/202611240002_membership_entitlements.sql",
+    "tests/market-parallel-reads.test.mjs",
+    "tests/membership-campaign-wallet.test.mjs",
+    "tests/membership-entitlements.integration.test.mjs",
+    "tests/membership-market-ui.test.mjs",
+    "tests/membership-runtime.test.mjs",
+    "tests/membership-salon-search.integration.test.mjs",
+    "types/booksms.ts",
+    "types/owner-campaign.ts",
+    "types/reylumi-membership.ts",
+    "types/vietnamese-plugin.ts",
+    "docs/membership-sms-entitlement-20261124.txt"
+  ],
+  "dependencies": [
+    "store-support-copy-20261124",
+    "store-print-check-integration-20261124",
+    "admin-membership-salon-access-20261124"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/store-membership-integrated-20261124-r1",
+    "commit": "7cc31cacddd6913613f82bd66446a5f2261a39a5"
+  },
+  "validation": [
+    {
+      "name": "Exact40-file frozen upstream intake",
+      "result": "passed"
+    },
+    {
+      "name": "Three-way merge/source-only delta and scoped isolated tests",
+      "result": "pending"
+    }
+  ],
+  "id": "0c6ff0c1-2cfc-4d46-a93a-ea5d7d9d7dad",
+  "recordedAt": "2026-11-25T04:23:46.322Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-membership-integrated-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

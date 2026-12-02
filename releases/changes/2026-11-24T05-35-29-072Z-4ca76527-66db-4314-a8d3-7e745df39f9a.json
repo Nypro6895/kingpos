@@ -1,0 +1,29 @@
+{
+  "kind": "change",
+  "changeId": "local-bundled-react-software-notices-20261123",
+  "status": "working",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "summary": "Retain exact Meta MIT license text for shipped React, ReactDOM and scheduler through one static software-notice page and one fixed bundle copy; no UI or runtime behavior change",
+  "files": [
+    "public/third-party-software-notices.html",
+    "scripts/build-app-local-bundle.mjs"
+  ],
+  "source": {
+    "commit": "33bc0a16a79f1d6ebbd8e48cce7160abbb563d6a"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Exact installed license and lock version, source delta and actual offline unactivated notice packaging",
+      "result": "pending"
+    }
+  ],
+  "id": "4ca76527-66db-4314-a8d3-7e745df39f9a",
+  "recordedAt": "2026-11-24T05:35:29.072Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-software-notices-20261123-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

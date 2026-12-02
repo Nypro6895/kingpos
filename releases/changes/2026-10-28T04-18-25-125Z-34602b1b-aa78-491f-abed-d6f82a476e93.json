@@ -1,0 +1,25 @@
+{
+  "kind": "change",
+  "changeId": "market-real-developer-platform-20261028",
+  "status": "working",
+  "summary": "Self-service hosted developer marketplace; isolated local engineering, no live financial actions",
+  "channels": [
+    "web"
+  ],
+  "files": [],
+  "source": {
+    "commit": "d4d0cc5e5f64d5c781e56a5b6709827b993f831c"
+  },
+  "validation": [
+    {
+      "name": "Implementation",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "34602b1b-aa78-491f-abed-d6f82a476e93",
+  "recordedAt": "2026-10-28T04:18:25.125Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

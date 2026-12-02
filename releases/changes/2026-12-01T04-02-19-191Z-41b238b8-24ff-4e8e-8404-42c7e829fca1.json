@@ -1,0 +1,30 @@
+{
+  "kind": "change",
+  "changeId": "booking-compact-all-20261130",
+  "status": "working",
+  "summary": "Compact consistent customer booking presentation across services, staff, time, review, payment and embedded flow; preserve booking business logic.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/book/[salonId]/public-booking-client.tsx",
+    "app/book/[salonId]/booking-service-row.tsx",
+    "app/book/[salonId]/booking-wizard.module.css"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/booking-compact-all-20261130",
+    "commit": "6b3bf3c"
+  },
+  "validation": [
+    {
+      "name": "Responsive UI and booking regression",
+      "result": "pending"
+    }
+  ],
+  "id": "41b238b8-24ff-4e8e-8404-42c7e829fca1",
+  "recordedAt": "2026-12-01T04:02:19.191Z",
+  "worktree": "C:\\Reylumi-worktrees\\booking-compact-all-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

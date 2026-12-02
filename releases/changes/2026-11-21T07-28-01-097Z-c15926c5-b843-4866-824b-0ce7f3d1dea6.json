@@ -1,0 +1,40 @@
+{
+  "kind": "change",
+  "changeId": "pos-tablet-save-label-format-20261121",
+  "status": "ready",
+  "summary": "Keep tablet POS Save label on one line while preserving the action and minimum touch size; source integration only",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/pos/owner-pos.css"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\store-marketing-capture-20261121-r1\\artifacts\\store-marketing-r1\\pos-save-frozen-r1",
+    "commit": "5e30effb401b6af2fcc4e091b22fb4d198de2e30",
+    "baseCommit": "ee22f883dc1cca535d75f2904a8b5e736a89e37b"
+  },
+  "validation": [
+    {
+      "result": "passed",
+      "name": "Actual-source native WKWebView iPad portrait and landscape: single text line, 50.03 by 54.39 pt touch target, no toolbar overflow; simulator fixture only",
+      "evidence": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/store-marketing-20261121-r1/NATIVE-CAPTURE-FINAL-HANDOFF.json"
+    },
+    {
+      "result": "passed",
+      "name": "Peer review: tablet-only selector, three CSS lines, no actions, financial state or permissions changed",
+      "evidence": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/store-marketing-20261121-r1/css-review-r1/CSS-REVIEW.json"
+    }
+  ],
+  "dependencies": [],
+  "supersedesEvents": [],
+  "notes": "Ready only for local source integration. A fresh actual iOS bundled-assets build and final-binary parity are required before Store. No physical/full app/backend/production acceptance or deployment.",
+  "id": "c15926c5-b843-4866-824b-0ce7f3d1dea6",
+  "recordedAt": "2026-11-21T07:28:01.097Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-marketing-capture-20261121-r1",
+  "deletedFiles": [],
+  "fileHashes": {
+    "app/pos/owner-pos.css": "86c27c6acab8fcb42c3f8952b698bfb6f1f1d2bbb432a288230dc9882dcefa09"
+  }
+}

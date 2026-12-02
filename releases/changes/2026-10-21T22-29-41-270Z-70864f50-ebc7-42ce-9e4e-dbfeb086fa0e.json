@@ -1,0 +1,49 @@
+{
+  "kind": "change",
+  "changeId": "claude-project-review-setup-20261021",
+  "status": "ready",
+  "summary": "Claude Code Pro on Windows PC authenticated and verified by an actual read-only Vietnamese model check against the local Reylumi/KingPOS project; Desktop review launcher installed. Tooling only, no deployment required.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "CLAUDE.md",
+    ".claude/commands/review-project.md",
+    ".claude/review-settings.json",
+    "scripts/claude-review.ps1",
+    "scripts/claude-review.sh",
+    "docs/claude-review.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\kingpos-release-snapshots\\claude-project-review-pc-ready-20261021-172940",
+    "commit": "252612d9d522a622a6ce8d8d8041e38581bae968"
+  },
+  "validation": [
+    {
+      "result": "passed",
+      "name": "PC native CLI authentication and actual local model read",
+      "evidence": "artifacts/claude-review-setup-20261021/pc-connected-verification.json"
+    },
+    {
+      "result": "passed",
+      "name": "Restricted launcher configuration and independent review",
+      "evidence": "Read/Glob/Grep only; no shell/edit tools; DryRun and model output verified"
+    }
+  ],
+  "dependencies": [],
+  "releaseRequired": false,
+  "remainingScope": "Full project audit has not been requested or run; macOS authentication is outside the clarified PC target",
+  "id": "70864f50-ebc7-42ce-9e4e-dbfeb086fa0e",
+  "recordedAt": "2026-10-21T22:29:41.270Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "CLAUDE.md": "04160c4ef98fc432dbb48cb49c2c9de7a64d26ddc01a952c422b44824d476147",
+    ".claude/commands/review-project.md": "d24cbbfc9a732e3e0fa628cb98622a37f1b8e68897c170b4d3399909e01cdddb",
+    ".claude/review-settings.json": "49f2ab94929c0711530eb8dbbab710c12e836fa9901e8c3b76e6349a807208cc",
+    "scripts/claude-review.ps1": "33d15ffba5d5e979fd5e5ff3f8a09c15395d8eb6009542d46c669a2a6d9daeec",
+    "scripts/claude-review.sh": "a67b22360fb30dcecb9043998666ebadd55408026f8aed885c1824293fcf9e95",
+    "docs/claude-review.md": "257dcf23aca6f2538dac88d829c39e35e0a0466e7259d2e8c24103a8e1349a78"
+  }
+}

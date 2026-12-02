@@ -1,0 +1,24 @@
+{
+  "kind": "change",
+  "changeId": "market-published-data-qr-20261028",
+  "status": "working",
+  "summary": "Four separately consented published-data read contracts, Owner opt-in publication UI and self-hosted QR menu sample; synthetic local tests only",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "supabase/migrations/20261028210000_market_published_data.sql",
+    "lib/market-platform/published-contract.ts",
+    "docs/market-published-data-contract.md",
+    "examples/qr-menu/server.mjs"
+  ],
+  "dependencies": [
+    "market-self-hosted-design-20261028"
+  ],
+  "validation": [],
+  "id": "f2ec50b2-05ac-499e-b0df-42a41a131fe7",
+  "recordedAt": "2026-10-28T20:10:03.996Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

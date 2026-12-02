@@ -1,0 +1,19 @@
+{
+  "validation": [],
+  "summary": "EXCLUDED shared release: finite canonical profile/current-context/lifecycle SQL bootstrap and synthetic resolver contracts; no Auth route/policy bypass, provider/accounts/keys/cloud/push/merge/deploy",
+  "files": [
+    "examples/market-qa-bootstrap/context-build.mjs",
+    "tests/market-profile-context.test.mjs"
+  ],
+  "kind": "change",
+  "changeId": "market-profile-context-20261030",
+  "channels": [
+    "web"
+  ],
+  "status": "working",
+  "id": "d51f9ea6-3f65-42f1-8d07-882b23ddbb97",
+  "recordedAt": "2026-10-30T05:52:02.649Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

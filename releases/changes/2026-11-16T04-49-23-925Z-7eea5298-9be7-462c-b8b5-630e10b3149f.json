@@ -1,0 +1,34 @@
+{
+  "kind": "change",
+  "changeId": "iphone-qa-approved-fixes-20261115",
+  "status": "working",
+  "summary": "Fix physical iPhone QA defects in POS, Library, loading and approved scoped UI; preserve Today, business flows and authorization; no deployment",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/pos/owner-pos-client.tsx",
+    "lib/app-local-personal-registry.tsx",
+    "app/navigation-shell.tsx",
+    "components/session-expiry-prompt.tsx",
+    "components/role-more-content.tsx",
+    "app/bookings/booking-workspace-client.tsx",
+    "app/bookings/booking-workspace.css"
+  ],
+  "dependencies": [],
+  "source": {
+    "commit": "23e66abd5a197d66fd9d2e9fbb358b160af06307"
+  },
+  "validation": [
+    {
+      "result": "pending",
+      "name": "Focused checks and physical iPhone acceptance"
+    }
+  ],
+  "id": "7eea5298-9be7-462c-b8b5-630e10b3149f",
+  "recordedAt": "2026-11-16T04:49:23.925Z",
+  "worktree": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

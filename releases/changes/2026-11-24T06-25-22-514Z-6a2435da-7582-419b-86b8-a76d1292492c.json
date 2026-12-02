@@ -1,0 +1,57 @@
+{
+  "kind": "change",
+  "changeId": "booking-new-selected-calendar-date-20261124",
+  "status": "ready",
+  "summary": "Fresh Owner +New seeds selected calendar date using unchanged booking policy/timezone; actual-source14case regression suite and baseline5fail negative control verified.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/bookings/booking-workspace-client.tsx",
+    "tests/booking-new-calendar-date.test.cjs"
+  ],
+  "source": {
+    "commit": "e6110ebd11d73c9557c3fef899f2ebb5a8533fb3",
+    "snapshot": "C:\\Reylumi-worktrees\\store-booking-new-date-20261124-r1\\artifacts\\booking-new-date-r1\\frozen-source-e6110ebd11d7"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "14 actual JSX/handler/initializer/input/slot and real policy cases",
+      "result": "passed",
+      "evidence": "artifacts/booking-new-date-r1/TEST-RESULT.json"
+    },
+    {
+      "name": "Exact baseline46 fails5 selected-date regression cases as expected,9 preserving cases pass",
+      "result": "passed",
+      "evidence": "artifacts/booking-new-date-r1/NEGATIVE-CONTROL.txt"
+    },
+    {
+      "name": "TSX parse/Safari16 syntax, LF preservation, staged whitespace and unchanged drawer/manual/legacy functions",
+      "result": "passed",
+      "evidence": "artifacts/booking-new-date-r1/SOURCE-CHECKS.json"
+    },
+    {
+      "name": "Independent scoped source/test review bound to final bytes",
+      "result": "passed",
+      "evidence": "artifacts/booking-new-date-r1/INDEPENDENT-REVIEW.json"
+    }
+  ],
+  "notes": [
+    "Runtime delta is one owner component; one focused test file added. No provider/SQL/security/money/calendar-policy change.",
+    "Source component and time-policy helper appear in actual inherited native bundle graph; final native bundle required. No separate app-local mirror edit.",
+    "No sync effect or new discard/persistence semantics; active manual/slot state and explicit legacy starts retained.",
+    "Pure AST execution uses a minimal useState lifetime contract; it is not full ReactDOM/hosted/native/device acceptance.",
+    "No push/deploy/upload; coordinator combines once eligible."
+  ],
+  "id": "6a2435da-7582-419b-86b8-a76d1292492c",
+  "recordedAt": "2026-11-24T06:25:22.514Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-booking-new-date-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/bookings/booking-workspace-client.tsx": "2788a0442cf0f1845e72d63d66f537a76001750e24da5cffbb11cc08eea99c11",
+    "tests/booking-new-calendar-date.test.cjs": "5b82dc8bc321f31c6b249fd77190b9e7a8a88ae268cb69fd88d9fb5782f50169"
+  }
+}

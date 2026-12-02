@@ -1,0 +1,83 @@
+{
+  "kind": "change",
+  "changeId": "market-publishers-20261029",
+  "status": "needs-integration",
+  "summary": "Cumulative publisher identity/profile implementation: real Reylumi logo, shared Market styling, EN/VI About/benefits, organization-bound developer editing and owner preview; no deployment",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/market/publishers/[publisherId]/page.tsx",
+    "app/market/market-client.tsx",
+    "app/market/developer-apps.tsx",
+    "app/market/publisher-link.tsx",
+    "app/market/publisher-profile.tsx",
+    "app/market/publisher-profile.module.css",
+    "lib/market-publishers.ts",
+    "lib/market-publisher-server.ts",
+    "lib/market-platform/server.ts",
+    "lib/vietnamese-market-publishers.json",
+    "lib/vietnamese-dictionary.ts",
+    "supabase/migrations/20261029060000_market_publisher_profiles.sql",
+    "tests/market-publishers.test.mjs",
+    "lib/market-publisher-copy.ts",
+    "app/(market-platform)/developer-platform/account-panel.tsx",
+    "app/(market-platform)/developer-platform/actions.ts",
+    "lib/vietnamese-developer-market.json",
+    "supabase/migrations/20261029070000_market_publisher_profile_editor.sql",
+    "tests/market-platform-actions.test.mjs",
+    "artifacts/market-publisher-polish-20261029/build.log",
+    "artifacts/market-publisher-polish-20261029/build.mjs",
+    "artifacts/market-publisher-polish-20261029/external-desktop.png",
+    "artifacts/market-publisher-polish-20261029/external-mobile.png",
+    "artifacts/market-publisher-polish-20261029/finalize.mjs",
+    "artifacts/market-publisher-polish-20261029/HANDOFF.md",
+    "artifacts/market-publisher-polish-20261029/lint.log",
+    "artifacts/market-publisher-polish-20261029/preview.mjs",
+    "artifacts/market-publisher-polish-20261029/reylumi-desktop.png",
+    "artifacts/market-publisher-polish-20261029/reylumi-mobile-vi.png",
+    "artifacts/market-publisher-polish-20261029/reylumi-small.png",
+    "artifacts/market-publisher-polish-20261029/source-hashes.json",
+    "artifacts/market-publisher-polish-20261029/start.json",
+    "artifacts/market-publisher-polish-20261029/tests.log",
+    "artifacts/market-publisher-polish-20261029/visual-evidence.json"
+  ],
+  "source": {
+    "snapshot": "artifacts/market-publisher-polish-20261029/source",
+    "baseCommit": "949c8e2"
+  },
+  "dependencies": [
+    "market-account-owner-polish-20261028"
+  ],
+  "validation": [
+    {
+      "name": "25 focused UI/action/SQL/Owner regression tests",
+      "result": "passed",
+      "evidence": "artifacts/market-publisher-polish-20261029/tests.log"
+    },
+    {
+      "name": "Targeted ESLint",
+      "result": "passed",
+      "evidence": "artifacts/market-publisher-polish-20261029/lint.log"
+    },
+    {
+      "name": "Sanitized production Next build and TypeScript",
+      "result": "passed",
+      "evidence": "artifacts/market-publisher-polish-20261029/build.log"
+    },
+    {
+      "name": "Actual components/Market CSS and logo synthetic desktop/mobile previews, 320px overflow check",
+      "result": "passed",
+      "evidence": "artifacts/market-publisher-polish-20261029/visual-evidence.json"
+    },
+    {
+      "name": "Authenticated selected test backend migrations and full edit/save/navigation acceptance",
+      "result": "pending"
+    }
+  ],
+  "id": "bf6d2c9a-ed68-4ad2-8924-8be49e545f1e",
+  "recordedAt": "2026-10-29T06:11:34.536Z",
+  "worktree": "C:\\Reylumi-worktrees\\market-publishers-20261029",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

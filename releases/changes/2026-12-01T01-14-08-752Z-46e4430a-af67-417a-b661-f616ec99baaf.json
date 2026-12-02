@@ -1,0 +1,111 @@
+{
+  "kind": "change",
+  "changeId": "settings-services-booking-order-20261130",
+  "status": "ready",
+  "summary": "Services/Booking ordering and service-specific media integrated against latest live source, retaining current category deletion, shared inline add-ons, image upload guards and durable Booking behavior; guarded schema and browser flows verified.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/services/services-manager.tsx",
+    "app/services/services.css",
+    "app/services/actions.ts",
+    "app/book/[salonId]/public-booking-client.tsx",
+    "app/book/[salonId]/booking-wizard.module.css",
+    "lib/services.ts",
+    "lib/public-booking.ts",
+    "lib/service-order.ts",
+    "types/service.ts",
+    "lib/vietnamese-dictionary.ts",
+    "lib/vietnamese-service-order.json",
+    "supabase/migrations/20261130150000_service_booking_order.sql",
+    "tests/service-order.test.mjs",
+    "tests/service-booking-order-ui.test.mjs",
+    "tests/service-booking-order.integration.test.mjs",
+    "app/book/[salonId]/booking-service-row.tsx",
+    "tests/booking-service-details-ui.test.mjs",
+    "tests/booking-service-media.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\reviewed-all-release-20261130\\artifacts\\reviewed-all-20261130\\frozen-19f297f2d26c",
+    "commit": "19f297f2d26c6568d99707aa3901edfcd48faad6",
+    "baselineDeploymentId": "dpl_5ZzzfVeP8pEc4eGkGKXbkR1fWw5x",
+    "selectedEvents": [
+      "5010e0d3-79bc-4d90-b7b1-738dfc0202f4",
+      "cd44fcc7-5816-4513-b3f1-3b26e144b45a",
+      "97db59ca-9835-489d-8940-0912a40027a3",
+      "80138881-7399-4de3-998d-76748a44d705"
+    ],
+    "uploadedSourceSha256": "77cc85f0f7daf7cf167dd13174faaa96bf8b9fbbdc9a2d2c17974e4bb4d300fe",
+    "overlaySha256": "10bab96cb6e6ded69199dad5fd493da5386c20cdc564602f871a0bbdc80a6f26",
+    "integratedFromEvent": "97db59ca-9835-489d-8940-0912a40027a3"
+  },
+  "validation": [
+    {
+      "name": "Full production build, TypeScript and offline assets",
+      "result": "passed",
+      "evidence": "artifacts/reviewed-all-20261130/build-final.log"
+    },
+    {
+      "name": "16 account OTP, input focus, ordering and transactional SQL tests",
+      "result": "passed",
+      "evidence": "artifacts/reviewed-all-20261130/combined-tests.log"
+    },
+    {
+      "name": "Current integrated Services reorder, filter, cancel, save/retry and Booking browser flows",
+      "result": "passed",
+      "evidence": "artifacts/reviewed-all-20261130/service-order-ui-r5.log"
+    },
+    {
+      "name": "Description, independent selection and image fallback browser flows",
+      "result": "passed",
+      "evidence": "artifacts/reviewed-all-20261130/services-ui-tests-r2.log (Booking case passed)"
+    },
+    {
+      "name": "Chromium/WebKit 18 responsive selection widths",
+      "result": "passed",
+      "evidence": "artifacts/reviewed-all-20261130/services-ui-tests.log (selection case passed)"
+    },
+    {
+      "name": "Windows/iPad Portable, customer steps and phone/native exclusions",
+      "result": "passed",
+      "evidence": "artifacts/reviewed-all-20261130/tests.log (Portable cases passed)"
+    },
+    {
+      "name": "Two guarded migrations dry-run and rollback against current hosted schema",
+      "result": "passed",
+      "evidence": "artifacts/reviewed-all-20261130/schema-r2/dry-run.json"
+    },
+    {
+      "name": "Candidate uploaded-source archive exact hashes and preservation of4422 baseline files",
+      "result": "passed",
+      "evidence": "artifacts/reviewed-all-20261130/source-verification.json"
+    }
+  ],
+  "dependencies": [],
+  "id": "46e4430a-af67-417a-b661-f616ec99baaf",
+  "recordedAt": "2026-12-01T01:14:08.752Z",
+  "worktree": "C:\\Reylumi-worktrees\\reviewed-all-release-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/services/services-manager.tsx": "95a83688f1e776275eba6f40a4e85b09d45410d2ef461952deb468184953687f",
+    "app/services/services.css": "e0c8bc64e6d176bf30521e9b30ebe2a953ef50eb2ef3ec056c45b361d92bc2c9",
+    "app/services/actions.ts": "d8baf992bd0a1e084b8501c97440764e8568c4989eec04d6ba38e7117d00be6a",
+    "app/book/[salonId]/public-booking-client.tsx": "4e179b8db024cc39420a7e0abd1a0d01e23abf2369e7173b14eb6b5b59ee4a8e",
+    "app/book/[salonId]/booking-wizard.module.css": "8392b2c4ff4a81b8c4845579ec26b604546ac589b75d5d4a2f8bdadff8a270b5",
+    "lib/services.ts": "d54021d1c8cf94978302339c401c50f6b0bcafbef43c2cdcc7e15bed381414c1",
+    "lib/public-booking.ts": "7a96d4d4b94b3d95ac39818bd8142205384bb0e3d7cc17a2515cfc0939985480",
+    "lib/service-order.ts": "ed56bd176e1d44d3cda5c044dae974920c5c26abcb9fb14740a27fbdf7a00551",
+    "types/service.ts": "10c733e36a13b51e4c6a0ca06160650893e0e649bab779d98fcc899b6770948c",
+    "lib/vietnamese-dictionary.ts": "475ccc4bb1f253c6a7fa2587057ae31afc487d9bdc8852cba0c4d959db5ae9ce",
+    "lib/vietnamese-service-order.json": "95e32be81cca7d1efc6524612c713a84997903da33a9405c29bbc0d9e5effb03",
+    "supabase/migrations/20261130150000_service_booking_order.sql": "d53d87f165878babe8dc7182683ee68294cebe2eeeac93ac4f2b70fa958282a3",
+    "tests/service-order.test.mjs": "832a69fb833d493d3995dfb3a92de53524dd346c29c80024e7e77725b4080784",
+    "tests/service-booking-order-ui.test.mjs": "2f17583002472e11e0bba78203c16cde2217c7096e7c21006c01dd1265d68468",
+    "tests/service-booking-order.integration.test.mjs": "bb2b0c0869cbfcec1242af4a5e8cdeefd9bb0f7e1ac83a9d4a21aeca4712d8b4",
+    "app/book/[salonId]/booking-service-row.tsx": "28a9d00e05ed394fcbf02953916f3476280045d4092f3eee89e287cf45ac598f",
+    "tests/booking-service-details-ui.test.mjs": "e464b62066ed4fbd0987a1c78da8004cc7290a444286c21d712ce11e1bf7760a",
+    "tests/booking-service-media.test.mjs": "2a49a969a35dc1a7746fd73a47b42b51e821be7d7468d1cabd2f0162d3c6cf82"
+  }
+}

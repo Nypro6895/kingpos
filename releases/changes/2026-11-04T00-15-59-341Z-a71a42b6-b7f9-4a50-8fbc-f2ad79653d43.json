@@ -1,0 +1,22 @@
+{
+  "kind": "change",
+  "changeId": "market-v1-completion-20261103",
+  "status": "working",
+  "summary": "Complete Owner Market app lifecycle guidance and publication UX for QR V1; reconcile membership integration and hosted acceptance requirements",
+  "channels": [
+    "web"
+  ],
+  "files": [],
+  "source": {
+    "commit": "0124584"
+  },
+  "validation": [],
+  "dependencies": [
+    "market-owner-review-final-20261030"
+  ],
+  "id": "a71a42b6-b7f9-4a50-8fbc-f2ad79653d43",
+  "recordedAt": "2026-11-04T00:15:59.341Z",
+  "worktree": "C:\\Reylumi-worktrees\\market-v1-completion-20261103",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

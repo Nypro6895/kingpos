@@ -1,0 +1,27 @@
+{
+  "kind": "change",
+  "source": {
+    "commit": "9d2a93e"
+  },
+  "status": "working",
+  "summary": "Integrate approved developer apps into existing Owner Market and salon context with confidential PKCE connection handoff and provider-independent accounting",
+  "files": [],
+  "validation": [
+    {
+      "result": "pending",
+      "name": "Owner Market full workflow"
+    }
+  ],
+  "dependencies": [
+    "market-real-developer-platform-20261028"
+  ],
+  "channels": [
+    "web"
+  ],
+  "changeId": "market-owner-integration-20261028",
+  "id": "dc5128c8-42f1-4ebc-b78d-4cbfbdbed35d",
+  "recordedAt": "2026-10-28T05:16:47.560Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,47 @@
+{
+  "kind": "change",
+  "dependencies": [],
+  "status": "working",
+  "files": [
+    "lib/check-writer-availability.ts",
+    "lib/check-writer-readiness.ts",
+    "lib/check-writer-server.ts",
+    "lib/check-writer-pdf.ts",
+    "app/api/check-writer/route.ts",
+    "app/api/check-writer/pdf/route.ts",
+    "app/check-writer/check-writer.tsx",
+    "app/market/check-writer-panel.tsx",
+    "app/market/sample-apps.ts",
+    "lib/market-catalog-view.ts",
+    "app/market/market-client.tsx",
+    "app/(app)/payroll/page.tsx",
+    "lib/app-local-owner-payroll-view.tsx",
+    "lib/vietnamese-check-writer.json",
+    "next.config.ts",
+    ".vercelignore",
+    "ios/Reylumi/ReylumiViewController.swift",
+    "tests/check-writer-unavailable.test.mjs"
+  ],
+  "validation": [
+    {
+      "result": "pending",
+      "name": "Implementation underway;no backend/provider calls"
+    }
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\store-print-check-unavailable-20261124-r1",
+    "commit": "e98e12d0479a7fe36c01d01712dc745dc17aa743"
+  },
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "occurredAt": "2026-11-24T23:02:21.241Z",
+  "changeId": "print-check-unavailable-font-deferred-20261124",
+  "summary": "Owner defers font purchase and makes Print Check unavailable; block new issuance/PDF/activation, preserve history/billing safety,exclude unused font artifacts",
+  "id": "670b44fe-75c2-444b-a0a5-dba2f6841d91",
+  "recordedAt": "2026-11-24T23:02:21.460Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-print-check-unavailable-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

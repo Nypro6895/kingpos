@@ -1,0 +1,53 @@
+{
+  "kind": "change",
+  "changeId": "store-additional-software-notices-20261124",
+  "status": "ready",
+  "summary": "Public-facing additional software notice wrapper with all seventeen supplied license bodies preserved; exact one-file and unactivated packaging validation.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "public/third-party-software-notices.html"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\store-additional-software-notices-20261124-r1\\artifacts\\additional-software-notices-r2\\frozen-source-e98e12d0479a",
+    "commit": "e98e12d0479a7fe36c01d01712dc745dc17aa743"
+  },
+  "dependencies": [
+    "store-address-attribution-20261124"
+  ],
+  "supersedesEvents": [
+    "2de2b5c1-623b-4143-900b-452f7b037a03"
+  ],
+  "validation": [
+    {
+      "name": "Exact requested wrapper, seventeen raw license bodies and all baseline bytes outside appendix unchanged",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-additional-software-notices-20261124-r1\\artifacts\\additional-software-notices-r2\\SOURCE-VALIDATION.json"
+    },
+    {
+      "name": "Fresh permitted unactivated offline bundle; source/dependencies unchanged; no fresh Next/TypeScript run",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-additional-software-notices-20261124-r1\\artifacts\\additional-software-notices-r2\\BUILD-RECEIPT.json"
+    },
+    {
+      "name": "All370 physical outputs vs accepted15 and r1; only notice HTML and derived manifest change; r1 proofs preserved",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-additional-software-notices-20261124-r1\\artifacts\\additional-software-notices-r2\\PACKAGING-VERIFIED.json"
+    }
+  ],
+  "notes": [
+    "Supersedes only validated overlapping r1 notice ready event on web/ios. All prior snapshots, receipts and journals remain immutable; no broader logical input/source substitution.",
+    "Heading/intro and package labels are public-facing; all supplied copyright/license text remains exact, including jsqr{}.",
+    "New hostedReceiptSource label correctly limits evidence to retained source/inherited unchanged-runtime compile; no new Next/TSC/tests/provider/harness/native archive.",
+    "Final native/configured/channel delivery, full rights/privacy/legal/backend/MFA/held-tool/App Store acceptance remains separate; no coordinator/canonical/pins edits, activation or push/deploy/upload."
+  ],
+  "id": "7baf9232-f3dd-49d0-b726-69a2b803c299",
+  "recordedAt": "2026-11-24T21:49:06.075Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-additional-software-notices-20261124-r1",
+  "deletedFiles": [],
+  "fileHashes": {
+    "public/third-party-software-notices.html": "be5f7595da720ae3fcf43b225670152fec69eab7194a245626899a5a0d8ac7dc"
+  }
+}

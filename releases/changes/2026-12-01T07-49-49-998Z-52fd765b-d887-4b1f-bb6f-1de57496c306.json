@@ -1,0 +1,39 @@
+{
+  "kind": "change",
+  "changeId": "all-android-preview-booking-links-20261201",
+  "status": "working",
+  "summary": "Integrate only the reviewed four Android booking-link changes onto the source of the actual latest GitHub debug preview, preserving that preview baseline and existing debug distribution channel. Worktree-only journal change-channel compatibility accepts android; release/publication/lock guards remain unchanged.",
+  "channels": [
+    "android"
+  ],
+  "files": [
+    "android/app/src/main/AndroidManifest.xml",
+    "android/app/src/main/java/com/reylumi/android/MainActivity.java",
+    "android/app/src/main/java/com/reylumi/android/NavigationPolicy.java",
+    "android/app/src/test/java/com/reylumi/android/NavigationPolicyTest.java",
+    "scripts/release-journal.mjs"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/all-android-preview-20261201",
+    "baselineCommit": "0729d6a6c59cdf64fd6b3981f4753121d43bce03",
+    "featureBase": "38ad440878a66d2397fc912e47699de54cd9d996",
+    "reviewedFeatureCommit": "d345cc70c5cd07dad5d635176acde8fb3ad4044b"
+  },
+  "baselineDelivery": {
+    "channel": "GitHub Actions debug preview; not Google Play",
+    "runId": 46233626271,
+    "artifactId": 15298293846,
+    "artifactSha256": "df8073753ab4c6f396f79be846edf0274b103bc08a3a7fd010ddead7bf0e63be"
+  },
+  "limits": [
+    "No Play publication, release signing, new keystore or new application identity",
+    "No Portable experimental variants or ce44 Android experiment overlay",
+    "No push or workflow dispatch before coordinator approval of the frozen source",
+    "Only this worktree change-event channel validator adds android; release target/publication/supersede/ready/lock behavior remains unchanged"
+  ],
+  "id": "52fd765b-d887-4b1f-bb6f-1de57496c306",
+  "recordedAt": "2026-12-01T07:49:49.998Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-android-preview-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

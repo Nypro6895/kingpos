@@ -1,0 +1,25 @@
+{
+  "kind": "change",
+  "changeId": "service-create-options-20261128",
+  "status": "working",
+  "summary": "Select existing or new categories and booking staff before creating a service; inline booking staff creation",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/services/services-manager.tsx",
+    "app/services/actions.ts",
+    "app/services/services.css",
+    "lib/services.ts",
+    "types/service.ts"
+  ],
+  "validation": [],
+  "dependencies": [
+    "services-addons-settings-20261128"
+  ],
+  "id": "dcc08c78-3c67-4dde-b96c-531712b64933",
+  "recordedAt": "2026-11-29T04:39:54.643Z",
+  "worktree": "C:\\Reylumi-worktrees\\services-addons-settings-20261128",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

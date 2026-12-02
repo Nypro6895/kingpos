@@ -1,0 +1,25 @@
+{
+  "kind": "change",
+  "changeId": "portable-pair-transition-recovery-20261201",
+  "status": "working",
+  "summary": "Scope Portable window ownership by pair enrollment; retire revoked local writers after active operations settle; explicit sign-in escape for unavailable local storage; clear device states. No deployment.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [],
+  "dependencies": [
+    "portable-pair-lock-escalation-reset-20261201"
+  ],
+  "validation": [
+    {
+      "name": "Pair transition and writer isolation regression",
+      "result": "pending"
+    }
+  ],
+  "id": "2eaff186-4607-4edb-acb0-fdc2ad7716f4",
+  "recordedAt": "2026-12-01T20:10:48.189Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-pair-flow-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

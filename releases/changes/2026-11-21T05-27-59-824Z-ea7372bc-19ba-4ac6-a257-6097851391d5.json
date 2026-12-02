@@ -1,0 +1,45 @@
+{
+  "kind": "change",
+  "changeId": "store-followup-dossier-20261120",
+  "status": "ready",
+  "summary": "Frozen Store follow-up dossier: integrated MFA/Windows source, verified compile, saved Apple metadata and open platform gates",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "docs/ios-submission-status-20261120.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\ios-store-privacy-20261116\\artifacts\\combined-release-20261120-continuation-r1\\dossier-r1\\frozen-source",
+    "commit": "62e8b3e47ddeecbd28f9115a283608d39cea4342",
+    "compiledSourceCommit": "ab3c54081959f8f556c73bc5f9d131c320753af4"
+  },
+  "validation": [
+    {
+      "name": "Documentation reconciled with current Apple UI, exact integration receipts and bounded compile evidence; private contact/address omitted",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\ios-store-privacy-20261116\\artifacts\\combined-release-20261120-continuation-r1\\dossier-r1\\VALIDATION.json"
+    },
+    {
+      "name": "Whitespace and frozen documentation parity",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\ios-store-privacy-20261116\\artifacts\\combined-release-20261120-continuation-r1\\dossier-r1\\VALIDATION.json"
+    }
+  ],
+  "dependencies": [
+    "mfa-refresh-inflight-followup-20261120",
+    "windows-local-publisher-reference-repair-20261120"
+  ],
+  "supersedesEvents": [],
+  "limitations": [
+    "Documentation readiness only; does not mark any backend/provider/private/native/Store or production gate complete",
+    "No privacy Publish, App Review submission, push or production deployment"
+  ],
+  "id": "ea7372bc-19ba-4ac6-a257-6097851391d5",
+  "recordedAt": "2026-11-21T05:27:59.824Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-followup-20261120-r1",
+  "deletedFiles": [],
+  "fileHashes": {
+    "docs/ios-submission-status-20261120.md": "ba917a35b49dfcc448730817257e73b262cb065455add5f9dddee1d8b5b4ab4f"
+  }
+}

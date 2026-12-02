@@ -1,0 +1,111 @@
+{
+  "kind": "change",
+  "changeId": "iphone-qa-approved-fixes-20261115",
+  "status": "ready",
+  "summary": "Full approved iPhone QA patch plus Customer keyboard cleanup and safe Help origin return. Physical QA107 and signed local108 acceptance passed in the recorded scope, 36 focused tests and production build passed; Today and business/auth rules unchanged; no deployment.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/(app)/staff/page.tsx",
+    "app/bookings/booking-workspace-client.tsx",
+    "app/bookings/booking-workspace.css",
+    "app/customers/customer-form-actions.tsx",
+    "app/customers/customer-form.css",
+    "app/customers/customer-form.tsx",
+    "app/explore/explore-search-filters.tsx",
+    "app/navigation-shell.tsx",
+    "app/pos/owner-local-panels.tsx",
+    "app/pos/owner-pos-client.tsx",
+    "components/app-local-shell.tsx",
+    "components/role-more-content.css",
+    "components/role-more-content.tsx",
+    "ios/Reylumi/LocalAppBundle/app.css",
+    "ios/Reylumi/LocalAppBundle/app.js",
+    "ios/Reylumi/LocalAppBundle/manifest.json",
+    "lib/app-local-owner-page-registry.tsx",
+    "lib/app-local-owner-staff-view.tsx",
+    "releases/iphone-qa-approved-fixes-20261115.md",
+    "tests/app-local-help-return.test.mjs",
+    "tests/iphone-qa-book-loading.test.mjs",
+    "tests/iphone-qa-owner-service-price.test.mjs",
+    "tests/iphone-customer-keyboard-retention.test.mjs",
+    "releases/iphone-keyboard-nav-fix-20261117.md",
+    "app/local-app/entry.tsx",
+    "tests/iphone-help-return-origin.test.mjs",
+    "tests/app-local-session-reset-recovery.test.mjs",
+    "tests/ios-reopen-auth.test.mjs",
+    "releases/iphone-help-return-fix-20261118.md"
+  ],
+  "source": {
+    "commit": "a25ebec3a8ee807d39a5bb8af76472a5a577a869",
+    "snapshot": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115\\artifacts\\iphone-help-return-fix-20261118\\frozen108"
+  },
+  "dependencies": [],
+  "supersedesEvents": [
+    "8eb5c0bd-ff04-405f-8a6d-53a4bb31c0c6"
+  ],
+  "validation": [
+    {
+      "name": "36 focused native-entry, auth/session, keyboard, POS, Book and loading-read checks",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115\\artifacts\\iphone-help-return-fix-20261118\\focused-tests.txt"
+    },
+    {
+      "name": "Scoped lint and final production build/offline assets",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115\\artifacts\\iphone-help-return-fix-20261118\\production-build.txt"
+    },
+    {
+      "name": "Original Customer viewport/edit payload checks, unchanged layout in this revision",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115\\artifacts\\iphone-keyboard-nav-fix-20261117\\customer-form-checks.txt"
+    },
+    {
+      "name": "Signed local108, codesign, 368 bundled file hashes and installed version confirmed",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/iphone107-acceptance-20261118/candidate108-installed.json"
+    },
+    {
+      "name": "Physical QA107 regression and local108 Help/keyboard/POS/Book/roles/Library acceptance within documented scope",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/iphone107-acceptance-20261118/REPORT.html"
+    }
+  ],
+  "id": "a63bc8fe-20a0-4a43-891d-26e45fbc1e8a",
+  "recordedAt": "2026-11-18T21:08:57.987Z",
+  "worktree": "C:\\Reylumi-worktrees\\iphone-qa-approved-fixes-20261115",
+  "deletedFiles": [],
+  "fileHashes": {
+    "app/(app)/staff/page.tsx": "e01b09c2b2b3e1f19df5aae4b5913e433953bfbe5c6ea9050d7b2afe135bf567",
+    "app/bookings/booking-workspace-client.tsx": "4c6a296dfc79a95f428c85dc648cde492daf0b1f0e4300cac7cf6a9e68777ef9",
+    "app/bookings/booking-workspace.css": "1e746a23d015e7b3445d9373575b3a9a8df1ec7db7d262bd49deb355c2a980fd",
+    "app/customers/customer-form-actions.tsx": "6c03b8e28756347734f26fea1bdd9c2b29979ab7c186a23e5a252e26709a0c79",
+    "app/customers/customer-form.css": "8351140f79a2aea42184c0779cde8400f071597c9d7762daa3011369dfe70f64",
+    "app/customers/customer-form.tsx": "2c40399d0d1fe7a569cfcc6b5c4f82797fb71b3029a2ab1a8ff501284968a425",
+    "app/explore/explore-search-filters.tsx": "bc9317e7824f536070df322119d985424f4fb7dc4a487470f9b8a611845a3ff9",
+    "app/navigation-shell.tsx": "fc84c027cf91360cd8116e71c184f6b8440b06ff8601da499f6ada930d5a823f",
+    "app/pos/owner-local-panels.tsx": "1edd9c5c4709766afbd6ddaf747551641cdb83d4998f1adf89f41e4eecfac2f5",
+    "app/pos/owner-pos-client.tsx": "0b71976643ad6d1e0bd833a1b33734b3a5e99c29174ab1c482af60ea4c75f8ef",
+    "components/app-local-shell.tsx": "9bd26081983ffe75fe7116ed614f52b4bdf9232f203d5139bfb28ee350944e4b",
+    "components/role-more-content.css": "3d4b1272a92bffcc64ea936028aeabad3677c3fc28946a9e1c586da4eecfd980",
+    "components/role-more-content.tsx": "32b2e28e79fd493faf3a5c199bdaceaf3938be5af1dde40ccfc2218320eca84d",
+    "ios/Reylumi/LocalAppBundle/app.css": "3f935d5b5ba28e2fb6db48a1101b3916094fc1bf3bf79a8ab56c1cb556618c57",
+    "ios/Reylumi/LocalAppBundle/app.js": "727af212abbd34f08bd5c8a23a7dcc9bcd404cf36f713c0f0466daab7646ef87",
+    "ios/Reylumi/LocalAppBundle/manifest.json": "6bb445af954ca58593f9ecb2a7681c3d59f17e6bc31dc87e6c32641e92cf0ec4",
+    "lib/app-local-owner-page-registry.tsx": "9867ee1dab749dfc9ccedb1bd3e0bc2a4d0efe2bbb8c865efd82fc467000236f",
+    "lib/app-local-owner-staff-view.tsx": "dc43147a866a60700208f8892970186d2b9b64ee1563f2ed53a329485504e0b1",
+    "releases/iphone-qa-approved-fixes-20261115.md": "4d7c59e1272d360c55fb22b156df10c259d610ac39b3c6f7e4eea4281f38db47",
+    "tests/app-local-help-return.test.mjs": "17a68dc7c157271d4d96dea67cae7ce85adaf798cc9fbb839667e9b9d16b2097",
+    "tests/iphone-qa-book-loading.test.mjs": "bd14e0f667bdc9e09d74bbfe9f22c56782466a2d7bce14283421cd57ad219a91",
+    "tests/iphone-qa-owner-service-price.test.mjs": "1df741fe18b85793a0dc2c9710b8d91606f1b5e692a11ac44b22f3601349f174",
+    "tests/iphone-customer-keyboard-retention.test.mjs": "88364bc95672c886d1c92afc495b77fcec656605b5e2ed68674ed5a4a537c0d2",
+    "releases/iphone-keyboard-nav-fix-20261117.md": "70826fb54048b5cae93eb222d6f3c5493d73194fa32db7a111c9fbcad74b7687",
+    "app/local-app/entry.tsx": "3c42f546c2bb04f6b2de034423571db6e40706e8b84634cd5b46f1951fa67e80",
+    "tests/iphone-help-return-origin.test.mjs": "21695e52d6f7e2c8bd25425a91dc2444938df66a860df057983c98ccae7eb5de",
+    "tests/app-local-session-reset-recovery.test.mjs": "450c74411d0ff8f7109810ed172a3e6fb5d05afea638759ea54f9a64427a4afc",
+    "tests/ios-reopen-auth.test.mjs": "6e7003325ae26dd2182117fe2fa7f04042e9d6c140f077bd2a479b6b79e4bf74",
+    "releases/iphone-help-return-fix-20261118.md": "bc67481a085637fbff361518c32ba95ef33465360738ee3e94a7b451a7727a23"
+  }
+}

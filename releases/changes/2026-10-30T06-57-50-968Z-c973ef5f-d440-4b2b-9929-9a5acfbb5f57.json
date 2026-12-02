@@ -1,0 +1,19 @@
+{
+  "kind": "change",
+  "changeId": "market-owner-review-final-20261030",
+  "status": "working",
+  "summary": "EXCLUDED shared release: finite owner-review reconciliation against28222df; docs/hash/route evidence only, no activation or resources",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "docs/market-owner-review-final-20261030.md",
+    "docs/market-staging-final-20261030.md"
+  ],
+  "validation": [],
+  "id": "c973ef5f-d440-4b2b-9929-9a5acfbb5f57",
+  "recordedAt": "2026-10-30T06:57:50.968Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

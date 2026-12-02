@@ -1,0 +1,47 @@
+{
+  "kind": "change",
+  "changeId": "verified-session-app-storage-policy-scope-20261202",
+  "status": "ready",
+  "summary": "Source-ready session policy scope correction: all public RLS and app Storage objects/buckets retain restrictive session checks; provider internal tables remain untouched.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "supabase/migrations/20261119200000_verified_account_sessions.sql",
+    "tests/security-account-sessions.integration.test.mjs",
+    "tests/security-session-storage-policy-scope.integration.test.mjs",
+    "tests/fixtures/verified-session-storage-loop-original.sql"
+  ],
+  "validation": [
+    {
+      "name": "Verified account session behavior6of6 and genuine nonsuperuser full-schema provider Storage regression",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/db/storage-policy-scope-fix/full-fixture-r1/session-storage-policy-scope-acceptance.json"
+    },
+    {
+      "name": "Exactly reviewed policy comment/DO region changes; all source outside block preserved",
+      "result": "passed",
+      "evidence": "artifacts/all-pending-release-20261201/db/storage-policy-scope-fix/FROZEN-FIX-PROVENANCE.json"
+    }
+  ],
+  "boundaries": {
+    "sourceReadyOnly": true,
+    "productionRetryPerformed": false,
+    "full38RehearsalRequiredBeforeApply": true
+  },
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-696e467\\canonical-source",
+    "commit": "696e467261b5d62c6d7bc885351cf1c7f64b40d3"
+  },
+  "id": "a20b075f-3893-40cf-803f-7f58e0560bb8",
+  "recordedAt": "2026-12-02T18:30:32.046Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "supabase/migrations/20261119200000_verified_account_sessions.sql": "a7f43ea4319f3ca1863930857e8b5e39ea4f01f9bbf817131e94c1e4c517cd7c",
+    "tests/security-account-sessions.integration.test.mjs": "db17d2693a69c9c51662172b0100d82c80a3c0864534627f217b37d888c5adc3",
+    "tests/security-session-storage-policy-scope.integration.test.mjs": "2dd62a67fe254d636da71acf6ac071d0bbe0bc87d75dd7be31463c477541768c",
+    "tests/fixtures/verified-session-storage-loop-original.sql": "3e3888100931d45708bc7b9cd2969639fe3b5dea9e58064bf9b6912373f1e5f5"
+  }
+}

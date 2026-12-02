@@ -1,0 +1,73 @@
+{
+  "kind": "change",
+  "changeId": "nails-pilot-one-click-post-now-20261016",
+  "status": "ready",
+  "summary": "Independent Nails Page Pilot one-click automatic photo selection, real vision, American English caption/hashtags, immediate posting and duplicate protection. Excluded from reylumi.com and iOS.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "artifacts/facebook-nails-pilot-20261016/.env.example",
+    "artifacts/facebook-nails-pilot-20261016/POST-NOW.md",
+    "artifacts/facebook-nails-pilot-20261016/app/api/control/route.ts",
+    "artifacts/facebook-nails-pilot-20261016/app/dashboard.tsx",
+    "artifacts/facebook-nails-pilot-20261016/app/globals.css",
+    "artifacts/facebook-nails-pilot-20261016/app/mcp/route.ts",
+    "artifacts/facebook-nails-pilot-20261016/app/post-now.tsx",
+    "artifacts/facebook-nails-pilot-20261016/db/schema.ts",
+    "artifacts/facebook-nails-pilot-20261016/drizzle/0002_post_now.sql",
+    "artifacts/facebook-nails-pilot-20261016/drizzle/meta/0002_snapshot.json",
+    "artifacts/facebook-nails-pilot-20261016/drizzle/meta/_journal.json",
+    "artifacts/facebook-nails-pilot-20261016/lib/service.ts",
+    "artifacts/facebook-nails-pilot-20261016/lib/vision.ts",
+    "artifacts/facebook-nails-pilot-20261016/tests/workflow.test.mjs"
+  ],
+  "source": {
+    "commit": "5e731400d42b40fa18a5d550c3e46761d610ce78",
+    "snapshot": "C:\\Users\\giuse\\kingpos\\artifacts\\nails-post-now-frozen-5e73140"
+  },
+  "validation": [
+    {
+      "result": "passed",
+      "evidence": "42 tests passed; Facebook and AI mocked; no real post or paid AI usage",
+      "name": "Workflow and Workers runtime regression tests"
+    },
+    {
+      "result": "passed",
+      "evidence": "tsc --noEmit",
+      "name": "TypeScript"
+    },
+    {
+      "result": "passed",
+      "evidence": "Vinext build completed; Site workflow confirmed pushed source and packaged archive",
+      "name": "Production build and deployment archive"
+    }
+  ],
+  "dependencies": [],
+  "runtimePrerequisites": [
+    "Server AI connection requires approved OpenAI Developers setup",
+    "Reconnect King Nails 167280543129067; current saved identity is Ny Truong 28572492622372672; no real post tested"
+  ],
+  "siteProjectId": "appgprj_6ad25c26fd6c8191aa9c6cbdf2bd3e25",
+  "id": "482469b7-4009-48f1-a0af-13a6c6a26f88",
+  "recordedAt": "2026-10-17T01:26:51.010Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "artifacts/facebook-nails-pilot-20261016/.env.example": "23067724e430acc0d67f42b3a24871c53892ab8119172bd9c3729dd6eb67f3aa",
+    "artifacts/facebook-nails-pilot-20261016/POST-NOW.md": "408832fc7340c410b017943d35fc68c46f84e9b7d6e63cbb3476af77d9102b55",
+    "artifacts/facebook-nails-pilot-20261016/app/api/control/route.ts": "0b3852ddfd8014ff8b06ff27ac982dea0c319cc5dca2298555b9eaa2c4808c94",
+    "artifacts/facebook-nails-pilot-20261016/app/dashboard.tsx": "8cfc6c2c7d68ad47a48d91a15dec4bdbde3b8a216769747cf9289853e605933f",
+    "artifacts/facebook-nails-pilot-20261016/app/globals.css": "2849ec0c306e4809ac5368a438b66860f55ab081008b84e0b2e167717a559cca",
+    "artifacts/facebook-nails-pilot-20261016/app/mcp/route.ts": "61073999a4388fdac200f5dfebb359e805166816cbc9fb3f8ada1b18dde66b73",
+    "artifacts/facebook-nails-pilot-20261016/app/post-now.tsx": "24dbf32de1a54b094a69e0907680765cf0502c8727fa85bbbf546165a454c9b9",
+    "artifacts/facebook-nails-pilot-20261016/db/schema.ts": "d056186f76dde3a8bb72a269b46a7547c6fa011208d180a312127ca758e00c71",
+    "artifacts/facebook-nails-pilot-20261016/drizzle/0002_post_now.sql": "4d42700bb059a1ec7b9d34c6b5e1e4122cd04bdcd0199c3683533dcc6797c9e9",
+    "artifacts/facebook-nails-pilot-20261016/drizzle/meta/0002_snapshot.json": "91a536e10e42251543029ec80560063a6e2bdba8c9c77b60ece28e6fd250dd96",
+    "artifacts/facebook-nails-pilot-20261016/drizzle/meta/_journal.json": "2f992f2c195a378047b9ec85a35abcc854cb2c202f7611e8d63b11786f047eaa",
+    "artifacts/facebook-nails-pilot-20261016/lib/service.ts": "fa706790826ac9ab5792a0fef0ee5526e9d55f9db1728c3887c2d5c360c84b15",
+    "artifacts/facebook-nails-pilot-20261016/lib/vision.ts": "2fa152826db0b8452bb15d5d6ad5f3e6b40a9f2ec7259f0ee6f24279d91dd095",
+    "artifacts/facebook-nails-pilot-20261016/tests/workflow.test.mjs": "f568251a664dbcf39557a80f253af025414c11357eb8392271f2fd02f20c128c"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "kind": "change",
+  "changeId": "ios-production-path-qa-20261021",
+  "status": "working",
+  "summary": "LOCAL QA ONLY, excluded from product release: reuse guarded QA app/suite to execute real AppContainer hosted login-return and unchanged production bytes client through explicit private DEBUG/visibility overlays, with same-response numeric evidence and WK guard controls. Do not ship temporary QA overlays or credentials. Release hold retained.",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "ProductOverlay/ios/Reylumi/ReylumiLocalAppTransport.swift",
+    "ProductOverlay/ios/Reylumi/ReylumiViewController.swift",
+    "ProductOverlay/ios/Reylumi/ReylumiLocalAppViewController.swift",
+    "Harness/AuthQAApp.swift",
+    "Harness/AuthQAGuard.swift",
+    "Harness/AuthQAGuardTests.swift"
+  ],
+  "source": {
+    "snapshot": "C:/Users/giuse/kingpos/artifacts/pc-ios-reliability-20261021/session-restart/option-A-production-path-20261021",
+    "commit": "cf458316d827a4d765f1f0c27f1c13f101d8ca5c"
+  },
+  "dependencies": [
+    "unified-owner-guest-integration-20261021"
+  ],
+  "validation": [
+    {
+      "name": "Private overlay source/send/handoff parity and independent guard review",
+      "result": "pending"
+    },
+    {
+      "name": "Real WebKit synthetic positive/negative guard controls",
+      "result": "pending"
+    },
+    {
+      "name": "Hosted login and return, actual source/store/role data journey",
+      "result": "pending"
+    }
+  ],
+  "id": "a2210a7d-025e-405d-89e2-b1b3d64d9aa7",
+  "recordedAt": "2026-10-21T21:00:53.694Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

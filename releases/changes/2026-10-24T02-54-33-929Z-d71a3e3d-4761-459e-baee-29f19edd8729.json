@@ -1,0 +1,66 @@
+{
+  "kind": "change",
+  "changeId": "main-app-qa-20261024-task4",
+  "status": "ready",
+  "summary": "Main-app QA complete: uploaded build52 already has identical effective native runtime; fresh Apple audit confirms existing TestFlight availability. Financial harness/source safeguards are maintenance only; no new distribution required.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "tests/today-financial-read-reuse.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-23\\task-4\\frozen-overlay",
+    "commit": "80150117fcdfb7e7281382490b1974651c7ece5e"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Auth/session/role/Today regression 226/226",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-23\\task-4/regression-final.log"
+    },
+    {
+      "name": "Campaign isolated regression 244/244",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-23\\task-4/campaign-regression.log"
+    },
+    {
+      "name": "Integration controls 17/17",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-23\\task-4/integration-controls.log"
+    },
+    {
+      "name": "Web production build",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-23\\task-4/web-release-build.log"
+    },
+    {
+      "name": "Uploaded build52 effective runtime equivalence",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-23\\task-4/uploaded-runtime-equivalence.json"
+    },
+    {
+      "name": "Fresh Apple highest build and existing-group availability",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-23\\task-4/ci-audit/availability/testflight-availability.json"
+    }
+  ],
+  "manifest": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-23\\task-4/release-manifest.json",
+  "limitations": [
+    "No new source push, distribution upload or web promotion.",
+    "Ready covers the test-only patch; older source/tooling records are not marked published by inference.",
+    "Physical phone build50 update/benchmark is follow-up only."
+  ],
+  "supersedesEvents": [
+    "e685a338-efd5-41ea-84b3-f279579475b7"
+  ],
+  "id": "d71a3e3d-4761-459e-baee-29f19edd8729",
+  "recordedAt": "2026-10-24T02:54:33.929Z",
+  "worktree": "C:\\Reylumi\\kingpos",
+  "deletedFiles": [],
+  "fileHashes": {
+    "tests/today-financial-read-reuse.test.mjs": "9c2ce0a3b83146635be454d5f7c18b88b66c2cd862624037aa62ff442f6940da"
+  }
+}

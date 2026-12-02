@@ -1,0 +1,79 @@
+{
+  "kind": "change",
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-3\\frozen-payroll-final",
+    "baselineCommit": "2638cb272d3a13d872f9ea0bebbf2f0fba85ed2d",
+    "sourceSha256": "f58b99a61c40b3363cc17e7df53a28a1d06d01133d2fc16dc448cf7dc90cf736"
+  },
+  "validation": [
+    {
+      "name": "Full local production webpack and offline-assets build",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-3\\qa\\payroll-final\\local-production-build.json"
+    },
+    {
+      "name": "TypeScript, scoped lint, payroll14 and Daily Chromium24/WebKit24",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-3\\qa\\payroll-final\\final-regression-receipt.json"
+    },
+    {
+      "name": "Real component before/after pixels, responsive layout, control behavior and simulated safe-area",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-3\\qa\\payroll-final\\visual-summary.json"
+    },
+    {
+      "name": "Nonclass AST unchanged, protected payroll and Daily sources unchanged",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-3\\qa\\payroll-final\\scope-verification.json"
+    }
+  ],
+  "releaseHold": true,
+  "referenceProvenance": {
+    "libraryFileId": "libfile_57ad5185d2788191be7d395b56c2bcdd",
+    "parentReviewedPixels": true,
+    "pcMaterializedReference": false,
+    "localBeforeAfterPixelsReviewed": true
+  },
+  "limitations": [
+    "No authenticated live-route traversal or physical iPhone Safari/WKWebView verification.",
+    "Local production build uses no production credentials and disables background dispatch; live service configuration is not validated.",
+    "No push, deployment, iOS upload or production mutation."
+  ],
+  "changeId": "flat-section-canvas-20261021",
+  "summary": "Completed payroll More analytics and remaining owner/staff/app-local section flattening on preserved combined candidate; parent reference review and local before/after pixels verified. Clear previous image-materialization implementation blocker.",
+  "files": [
+    "app/(app)/payroll/page.tsx",
+    "app/(app)/payroll/tax-company/page.tsx",
+    "app/payroll/data-download-panel.tsx",
+    "app/payroll/payroll-ledger-panel.tsx",
+    "app/payroll/payroll-mobile.module.css",
+    "app/payroll/shop-income-daily-table.tsx",
+    "app/payroll/tax-company-table.tsx",
+    "components/app-local-payroll-tax.tsx",
+    "lib/app-local-owner-payroll-view.tsx"
+  ],
+  "dependencies": [
+    "payroll-hide-review-notices-20261021",
+    "daily-closing-conflict-notice-20261021"
+  ],
+  "id": "8f00e8c6-13c7-4ed8-a178-18c874b86e01",
+  "recordedAt": "2026-10-21T15:45:00.577Z",
+  "worktree": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-3\\payroll-final-candidate",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/(app)/payroll/page.tsx": "4aa78dac6fb2b40f7394e2390b9b8fb1a99d305327780c24fcfd0e9bda6bf81a",
+    "app/(app)/payroll/tax-company/page.tsx": "e32780360290e4b2619a2c7ba2832ae8178d32c73842b0baa456bf4e09107bdf",
+    "app/payroll/data-download-panel.tsx": "59e7c01b34da88df1525d75fcecffdea5804e48b7a286973391f69ce6bff2605",
+    "app/payroll/payroll-ledger-panel.tsx": "ebce97548b12ed101bf3d591271b0c35464b9bbc6860d80a9a7a65e3417cc2a7",
+    "app/payroll/payroll-mobile.module.css": "e388673af33b5d0e7ebd460cc8e0ee4fc0c3d281931bbd1d2e950aeb132b0e85",
+    "app/payroll/shop-income-daily-table.tsx": "74862dcb444c67eeebf501cf6f6270e08b2a9ac1002ee33b46f3bc23594e6f38",
+    "app/payroll/tax-company-table.tsx": "815d1dcae6dfc7129374a850171c9a0cb86afc8acd8145c54f66724cf8761628",
+    "components/app-local-payroll-tax.tsx": "b52c05c06a8b3628b10c3390fb1b1715a8044278440610d87d9bbe12d07f2ac2",
+    "lib/app-local-owner-payroll-view.tsx": "fe6a45f9416a6dc500157564be71185825c6e8fa68e63f03c3575a8e42ec1e5e"
+  }
+}

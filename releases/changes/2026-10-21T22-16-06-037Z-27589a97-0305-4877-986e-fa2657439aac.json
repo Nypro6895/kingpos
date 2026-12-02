@@ -1,0 +1,33 @@
+{
+  "kind": "change",
+  "changeId": "claude-project-review-setup-20261021",
+  "status": "working",
+  "summary": "Extend the local review setup to macOS and provision a separate sanitized Reylumi review source on the verified Mac mini; no product runtime or release change.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "CLAUDE.md",
+    ".claude/commands/review-project.md",
+    ".claude/review-settings.json",
+    "scripts/claude-review.ps1",
+    "scripts/claude-review.sh",
+    "docs/claude-review.md"
+  ],
+  "source": {
+    "snapshot": "pending macOS review setup snapshot"
+  },
+  "validation": [
+    {
+      "name": "macOS launcher, native CLI and source provenance validation",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "releaseRequired": false,
+  "id": "27589a97-0305-4877-986e-fa2657439aac",
+  "recordedAt": "2026-10-21T22:16:06.037Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

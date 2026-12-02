@@ -1,0 +1,82 @@
+{
+  "kind": "change",
+  "changeId": "explore-address-priority-20261016",
+  "status": "working",
+  "summary": "Implement owner-approved salon-address area priority, near-me and address interpretation, preserve search fields and salon-centered media, simplify empty suggestions. Local implementation only; no deployment or production writes.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/explore/page.tsx",
+    "app/api/explore/search/route.ts",
+    "app/explore/explore-client.tsx",
+    "app/explore/explore-salon-card.tsx",
+    "app/explore/explore-search-recommendations.tsx",
+    "app/explore/explore-startup-shell.tsx",
+    "app/explore/nail-inspiration.tsx",
+    "lib/explore-query-intent.ts",
+    "lib/explore-query-routing.ts",
+    "lib/explore-search-client.ts",
+    "lib/explore-search-context.ts",
+    "lib/explore-search-media.ts",
+    "lib/explore-search-recommendations.ts",
+    "lib/explore-search-refresh.ts",
+    "lib/explore-search-suggestions.ts",
+    "lib/explore-search.ts",
+    "lib/explore-showcase-content.ts",
+    "lib/nail-inspiration.ts",
+    "lib/use-explore-search-media.ts",
+    "supabase/migrations/20261016010001_explore_unified_salon_search.sql",
+    "tests/explore-auto-load-runtime.test.mjs",
+    "tests/explore-gps-recovery-runtime.test.mjs",
+    "tests/explore-progressive-startup-ui.test.mjs",
+    "tests/explore-progressive-startup.test.mjs",
+    "tests/explore-query-intent.test.mjs",
+    "tests/explore-query-routing-runtime.test.mjs",
+    "tests/explore-query-ssr-runtime.test.mjs",
+    "tests/explore-query-ui-races-runtime.test.mjs",
+    "tests/explore-request-cancellation.test.mjs",
+    "tests/explore-search-context-runtime.test.mjs",
+    "tests/explore-search-context-ui-runtime.test.mjs",
+    "tests/explore-search-first-runtime.test.mjs",
+    "tests/explore-search-media-refresh-runtime.test.mjs",
+    "tests/explore-search-recommendations-runtime.test.mjs",
+    "tests/explore-search-refresh-runtime.test.mjs",
+    "tests/explore-search-service-runtime.test.mjs",
+    "tests/explore-search-suggestions-runtime.test.mjs",
+    "tests/explore-unified-card-runtime.test.mjs",
+    "tests/explore-unified-search-api.test.mjs",
+    "tests/explore-unified-search-media.test.mjs",
+    "tests/explore-unified-search-scale.integration.test.mjs",
+    "tests/explore-unified-search.integration.test.mjs",
+    "tests/explore-unified-showcase-runtime.test.mjs",
+    "tests/fixtures/explore-query-production-entities-20261016.json",
+    "tests/fixtures/explore-unified-search-bootstrap.mjs",
+    "tests/nail-book-card-ui.test.mjs",
+    "tests/nail-discovery-runtime.test.mjs",
+    "tests/nail-inspiration.test.mjs",
+    "types/explore.ts",
+    "lib/location/explore-gps-area.ts",
+    "lib/location/explore-gps-area-client.ts",
+    "types/explore-gps-area.ts",
+    "app/api/explore/area/route.ts"
+  ],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\kingpos\\work\\explore-address-priority-20261016\\preimplementation-source",
+    "hashManifest": "work/explore-address-priority-20261016/preimplementation-hashes.json"
+  },
+  "dependencies": [
+    "explore-unified-salon-search-20261016"
+  ],
+  "validation": [
+    {
+      "name": "Implementation and local regression checks",
+      "result": "pending"
+    }
+  ],
+  "id": "a72b977b-e764-45f5-b2ef-b61c1ffbe069",
+  "recordedAt": "2026-10-17T01:57:12.301Z",
+  "worktree": "C:\\Users\\giuse\\kingpos",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

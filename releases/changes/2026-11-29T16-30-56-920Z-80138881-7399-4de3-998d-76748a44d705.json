@@ -1,0 +1,92 @@
+{
+  "kind": "change",
+  "changeId": "input-focus-20261129",
+  "status": "ready",
+  "summary": "Fix callback-driven focus loss in ten dialogs and correctly preflight/classify account phone OTP failures",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/admin/post-safety/case-card.tsx",
+    "app/account/account-profile-editor.tsx",
+    "app/account/actions.ts",
+    "app/action-dialog.tsx",
+    "app/my-bookings/[bookingId]/booking-detail-actions.tsx",
+    "app/quick-workspace-panel.tsx",
+    "app/salon-profile/salon-profile-studio.tsx",
+    "app/settings/all-settings-client.tsx",
+    "app/tax/tax-workspace.tsx",
+    "components/auth-intent-prompt.tsx",
+    "components/post-safety.tsx",
+    "lib/account-phone-availability.ts",
+    "lib/phone-otp.ts",
+    "lib/vietnamese-workspace-copy.json",
+    "supabase/migrations/20261129170000_account_phone_change_preflight.sql",
+    "tests/account-phone-preflight.integration.test.mjs",
+    "tests/account-phone-send-preflight.test.mjs",
+    "tests/input-focus-regression.test.mjs",
+    "tests/phone-otp-errors.test.mjs"
+  ],
+  "source": {
+    "commit": "c79814607d06455add00147456ed2d99cbf66cac",
+    "snapshot": "C:\\Reylumi-worktrees\\input-focus-20261129\\artifacts\\input-focus-20261129\\frozen-source"
+  },
+  "validation": [
+    {
+      "name": "11 browser, OTP action/provider and PostgreSQL regression tests",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\input-focus-20261129\\artifacts\\input-focus-20261129\\verified-tests.log"
+    },
+    {
+      "name": "Original OTP input bug reproduced (one digit retained) and corrected in Chromium/WebKit at 390/1440px",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\input-focus-20261129\\artifacts\\input-focus-20261129\\baseline-reproduction.log"
+    },
+    {
+      "name": "Production build and TypeScript",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\input-focus-20261129\\artifacts\\input-focus-20261129\\release-ready-build.log"
+    },
+    {
+      "name": "ESLint",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\input-focus-20261129\\artifacts\\input-focus-20261129\\lint.log"
+    },
+    {
+      "name": "Read-only live diagnosis and site input/focus audit",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\input-focus-20261129\\artifacts\\input-focus-20261129\\REPORT.md"
+    }
+  ],
+  "dependencies": [],
+  "deploymentPending": true,
+  "migrationPending": "20261129170000_account_phone_change_preflight.sql",
+  "nativeAssessment": "Compatible existing server actions; no native source or bridge contract changed",
+  "dataDisposition": "No changes to real account identity, phone reservations, OTP challenges or counters. Existing phone conflict requires the owner to use/recover the existing account or choose a different number.",
+  "id": "80138881-7399-4de3-998d-76748a44d705",
+  "recordedAt": "2026-11-29T16:30:56.920Z",
+  "worktree": "C:\\Reylumi-worktrees\\input-focus-20261129",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/(app)/admin/post-safety/case-card.tsx": "bfd9331f2678dae883388cdea46fcc914283b43fb16e4d17b0d04360c7bff073",
+    "app/account/account-profile-editor.tsx": "8393163e4377a2bdfa7787850bd834c6b19e3896ef5e0b241824952ee4ca0bb5",
+    "app/account/actions.ts": "54ad14ded9cb7442d72e1ae283dbbaef6eecf45f368e7bff15d8dc32fe897144",
+    "app/action-dialog.tsx": "c22e1d4cf5fcc994aa27b4e3b37afbfbdcd959aea691a2cc2966b881072eb4da",
+    "app/my-bookings/[bookingId]/booking-detail-actions.tsx": "dcc9e36f9d12e541b7b3e2106310f4b4f21ea1d7d0ec44b5bfdc1518226c2900",
+    "app/quick-workspace-panel.tsx": "5024de22d3933c68c8a297037fdf1241a29872a5636ceedb8fc43b5f270a41b9",
+    "app/salon-profile/salon-profile-studio.tsx": "95df00b1b1f039a1d8421f1a68a74c24fefbc02d72a3fc87334630f65a7d2f05",
+    "app/settings/all-settings-client.tsx": "f639cb97b3504dda172157497a6400f01a4dcd6ce6d840948c9d7136fdd5c0c9",
+    "app/tax/tax-workspace.tsx": "a4259a226b868351921db97edbe0f401acaac7f7cf2c83f73b8567311a896482",
+    "components/auth-intent-prompt.tsx": "8e2a19d68973ae3eadfb2b7b741bde7e02c8f3e99b542c4d92713e1c2a2c485c",
+    "components/post-safety.tsx": "567d43179065a968e9d7a1222cf6a4b248f4f0c35cfe88e3894a4b7fd9dff470",
+    "lib/account-phone-availability.ts": "a52dbcf4c81802befbc48b94a36708d7cf54c3d5f047dc0f540b018069aa5fe7",
+    "lib/phone-otp.ts": "4a2669ff5407229171bfb4a47751218520b43402a782e0d363218b2d2ff38bb7",
+    "lib/vietnamese-workspace-copy.json": "54a4a5f157a3c06bef37c42b9e843ab07f480c65ba9f04964db1f812cc2e9870",
+    "supabase/migrations/20261129170000_account_phone_change_preflight.sql": "25f85a5aab3bfdf9bbaea2c2444e2fc33d104510ac79ff59143140fdd45fd111",
+    "tests/account-phone-preflight.integration.test.mjs": "3a54c396ec7cf1bbcb02c3c3ab84a8df547e815d25a7aa2ff81f8fdc51a0fe5f",
+    "tests/account-phone-send-preflight.test.mjs": "f4bc6fd452cb70ee3558d8f39e790acebfe52bc9066d338172f6e6d508328f59",
+    "tests/input-focus-regression.test.mjs": "91ce9939ce579265db89dcf56df2c826e3c83ea1692b4b3296b567efe7644044",
+    "tests/phone-otp-errors.test.mjs": "90bb71bf1b68b9859c7136396f6de9eee90d5a9e855e1f05e8de3ff5248f04f1"
+  }
+}

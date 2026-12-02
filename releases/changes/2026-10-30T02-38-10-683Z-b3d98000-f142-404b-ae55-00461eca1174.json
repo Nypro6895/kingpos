@@ -1,0 +1,123 @@
+{
+  "kind": "change",
+  "changeId": "market-release-preflight-20261029",
+  "status": "needs-integration",
+  "summary": "EXCLUDED SHARED RELEASE: manifest preflight and declaration diff validated locally; current authenticated query catalog/detail4HTTP200 with0newcredentials and cleanup; team/ownership/domain/code policy proposals only; queryless/lifecycle/HTTPS/provider pending; no push/merge/deploy",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(market-platform)/developer-platform/actions.ts",
+    "app/(market-platform)/developer-platform/page.tsx",
+    "app/(market-platform)/developer-platform/platform.module.css",
+    "app/(market-platform)/developer-platform/manifest-upload.tsx",
+    "lib/market-platform/manifest-preflight.ts",
+    "lib/vietnamese-developer-market.json",
+    "tests/market-platform-actions.test.mjs",
+    "tests/market-manifest-preflight.test.mjs",
+    "tests/market-manifest-upload.test.mjs",
+    "docs/market-release-team-decisions-20261029.md",
+    "docs/market-opt-in-gates-20261029.md",
+    "docs/market-current-acceptance-proposal-20261029.md",
+    "docs/market-local-checkpoint-20261028.md",
+    "docs/market-developer-platform-readiness.md",
+    "docs/market-acceptance-checklist-20261028.md",
+    "artifacts/market-release-preflight-20261029/01-local-manifest-diff.jpg",
+    "artifacts/market-release-preflight-20261029/02-local-manifest-full.jpg",
+    "artifacts/market-release-preflight-20261029/03-local-manifest-error.jpg",
+    "artifacts/market-release-preflight-20261029/04-local-manifest-mobile.jpg",
+    "artifacts/market-release-preflight-20261029/aggregate-tests.log",
+    "artifacts/market-release-preflight-20261029/auth-cleanup.json",
+    "artifacts/market-release-preflight-20261029/auth-cleanup.mjs",
+    "artifacts/market-release-preflight-20261029/auth-precheck.json",
+    "artifacts/market-release-preflight-20261029/auth-precheck.mjs",
+    "artifacts/market-release-preflight-20261029/auth-render.mjs",
+    "artifacts/market-release-preflight-20261029/auth-run/01-current-owner-four-scope.jpg",
+    "artifacts/market-release-preflight-20261029/auth-run/02-current-owner-catalog.jpg",
+    "artifacts/market-release-preflight-20261029/auth-run/launch.json",
+    "artifacts/market-release-preflight-20261029/auth-run/next-errors-redacted.log",
+    "artifacts/market-release-preflight-20261029/auth-run/receipt.json",
+    "artifacts/market-release-preflight-20261029/auth-run/stop.txt",
+    "artifacts/market-release-preflight-20261029/build.log",
+    "artifacts/market-release-preflight-20261029/build.mjs",
+    "artifacts/market-release-preflight-20261029/copy-update.mjs",
+    "artifacts/market-release-preflight-20261029/entry.tsx",
+    "artifacts/market-release-preflight-20261029/evidence.json",
+    "artifacts/market-release-preflight-20261029/fixture.js",
+    "artifacts/market-release-preflight-20261029/focused-tests.log",
+    "artifacts/market-release-preflight-20261029/freeze.mjs",
+    "artifacts/market-release-preflight-20261029/launch.json",
+    "artifacts/market-release-preflight-20261029/lint.log",
+    "artifacts/market-release-preflight-20261029/loader-matrix.json",
+    "artifacts/market-release-preflight-20261029/package-preview.mjs",
+    "artifacts/market-release-preflight-20261029/permission-and-hosting-vi.md",
+    "artifacts/market-release-preflight-20261029/prepare-auth-render.mjs",
+    "artifacts/market-release-preflight-20261029/preview-state.mjs",
+    "artifacts/market-release-preflight-20261029/preview.html",
+    "artifacts/market-release-preflight-20261029/previous.json",
+    "artifacts/market-release-preflight-20261029/private-routes.log",
+    "artifacts/market-release-preflight-20261029/report-vi.md",
+    "artifacts/market-release-preflight-20261029/run-local-checks.mjs",
+    "artifacts/market-release-preflight-20261029/sample-invalid.json",
+    "artifacts/market-release-preflight-20261029/sample-version.json",
+    "artifacts/market-release-preflight-20261029/serve.mjs",
+    "artifacts/market-release-preflight-20261029/start.json",
+    "artifacts/market-release-preflight-20261029/test-run.json",
+    "artifacts/market-release-preflight-20261029/update-docs.mjs",
+    "artifacts/market-release-preflight-20261029/validate-evidence.mjs",
+    "artifacts/market-release-preflight-20261029/validation.json",
+    "artifacts/market-release-preflight-20261029/vercel-projects.log",
+    "artifacts/market-release-preflight-20261029/vercel-teams.log",
+    "artifacts/market-release-preflight-20261029/manifest.json",
+    "artifacts/market-release-preflight-20261029/source-evidence.zip"
+  ],
+  "source": {
+    "snapshot": "artifacts/market-release-preflight-20261029/frozen",
+    "commit": "768f0ecc1fa05f853869a4f1952643e1e6854718"
+  },
+  "dependencies": [
+    "market-navigation-update-diagnostics-20261029"
+  ],
+  "validation": [
+    {
+      "name": "262 local tests:258 pass,0 fail,4 named opt-in skips",
+      "result": "passed",
+      "evidence": "artifacts/market-release-preflight-20261029/aggregate-tests.log"
+    },
+    {
+      "name": "Actual SQL validator differential cases and client asynchronous-file recovery",
+      "result": "passed",
+      "evidence": "artifacts/market-release-preflight-20261029/focused-tests.log"
+    },
+    {
+      "name": "Final sanitized production build/TypeScript and scoped lint",
+      "result": "passed",
+      "evidence": "artifacts/market-release-preflight-20261029/build.log"
+    },
+    {
+      "name": "Built private unauthenticated routes:3 pass",
+      "result": "passed",
+      "evidence": "artifacts/market-release-preflight-20261029/private-routes.log"
+    },
+    {
+      "name": "CUA manifest preflight/diff/error/retry synthetic component desktop/mobile",
+      "result": "passed",
+      "evidence": "artifacts/market-release-preflight-20261029/evidence.json"
+    },
+    {
+      "name": "Current authenticated query catalog/detail:4 completedHTTP200 with existing synthetic sessions,0newcredentials,cleanup independently verified",
+      "result": "passed",
+      "evidence": "artifacts/market-release-preflight-20261029/validation.json"
+    },
+    {
+      "name": "Queryless render, authenticated lifecycle/Open, hosted HTTPS and provider acceptance",
+      "result": "pending",
+      "evidence": "artifacts/market-release-preflight-20261029/permission-and-hosting-vi.md"
+    }
+  ],
+  "id": "b3d98000-f142-404b-ae55-00461eca1174",
+  "recordedAt": "2026-10-30T02:38:10.683Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

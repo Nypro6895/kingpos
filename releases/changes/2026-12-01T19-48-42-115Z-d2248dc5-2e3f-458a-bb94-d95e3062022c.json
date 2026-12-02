@@ -1,0 +1,53 @@
+{
+  "kind": "change",
+  "changeId": "portable-pair-delete-confirm-20261201",
+  "status": "needs-integration",
+  "summary": "Owner-approved delete warning and confirmation replaces pending-work veto; unsynced saved work becomes unrecoverable through deletedID; synced history unchanged. Web/native aligned; no deployment.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/pos/settings/portable-pair-settings.tsx",
+    "docs/portable-pair-flow-20261201.md",
+    "supabase/migrations/20261201180000_portable_pair_ids.sql",
+    "tests/portable-pair-flow-sql.test.mjs",
+    "tests/portable-pair-settings.browser.test.mjs"
+  ],
+  "source": {
+    "commit": "b06bdaddba85f7e3a22fa948f5f55ed8d3de503c",
+    "snapshot": "C:\\Reylumi-worktrees\\portable-pair-flow-20261201\\artifacts\\portable-pair-flow\\delete-confirm-frozen",
+    "nativeCommit": "36100c9c6211bf879a9f47df5ccebeb23313c99c"
+  },
+  "fileHashes": {
+    "app/pos/settings/portable-pair-settings.tsx": "e98cdab922363c1478b64e5fa1f0ac598171f5be9d91b03058ea44681a147770",
+    "docs/portable-pair-flow-20261201.md": "bcaf5438b2968182ee7b5df2df99618a67bbc310b41311ae0ef36e9a4228cf49",
+    "supabase/migrations/20261201180000_portable_pair_ids.sql": "c01a88a653b3b6d7d33c4ab5ff1939ba8d7b024073ff11ff71456c68787d26dc",
+    "tests/portable-pair-flow-sql.test.mjs": "fe3f4a10675514a7a0a2b5d47e439ee03d2e95060e9fc2a17d7bdd88d29e929e",
+    "tests/portable-pair-settings.browser.test.mjs": "520a2836094f1f966894e52c29f26abf8fb7ac57c9a772d2b354f5726d4e8069"
+  },
+  "validation": [
+    {
+      "name": "19 SQL/UI tests including dirty/pending deletion and warning confirmation",
+      "result": "passed",
+      "evidence": "artifacts/portable-pair-flow/delete-confirm-tests.log"
+    },
+    {
+      "name": "Changed UI lint and native Safari16bundleverify",
+      "result": "passed",
+      "evidence": "artifacts/portable-pair-flow-native/delete-confirm-bundle.log"
+    },
+    {
+      "name": "Production migration/integration and native publication",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [
+    "portable-pair-ids-simple-20261201"
+  ],
+  "id": "d2248dc5-2e3f-458a-bb94-d95e3062022c",
+  "recordedAt": "2026-12-01T19:48:42.115Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-pair-flow-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

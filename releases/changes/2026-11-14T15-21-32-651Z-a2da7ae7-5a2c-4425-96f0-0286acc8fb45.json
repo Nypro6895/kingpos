@@ -1,0 +1,98 @@
+{
+  "kind": "change",
+  "changeId": "ticket-detail-professional-20261114",
+  "status": "needs-integration",
+  "summary": "Professional ticket detail and edit layout approved by owner; existing daily ticket cards preserved and all normal entry links return to the focused daily list.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/pos-tickets/[ticketId]/page.tsx",
+    "app/(app)/pos-tickets/page.tsx",
+    "app/(app)/customers/[customerId]/page.tsx",
+    "app/pos-tickets/closed-ticket-correction-form.tsx",
+    "app/pos-tickets/owner-live-tickets.tsx",
+    "app/pos-tickets/ticket-filters.tsx",
+    "app/pos-tickets/ticket-detail-view.tsx",
+    "app/pos-tickets/ticket-detail-view.module.css",
+    "app/bookings/booking-workspace-client.tsx",
+    "lib/customers.ts",
+    "lib/pos-ticket-navigation.ts",
+    "lib/vietnamese-dictionary.ts",
+    "lib/vietnamese-ticket-detail.json",
+    "tests/pos-ticket-navigation.test.mjs",
+    "tests/ticket-detail-professional-browser.mjs",
+    "tests/fixtures/ticket-detail-professional-data.mjs",
+    "tests/fixtures/ticket-detail-professional-preview.mjs",
+    "scripts/ticket-detail-preview.mjs",
+    "scripts/ticket-detail-preview-check.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\ticket-detail-professional-20261114\\artifacts\\ticket-detail-professional\\frozen-2026-11-14T15-21-32-285Z\\source",
+    "patch": "C:\\Reylumi-worktrees\\ticket-detail-professional-20261114\\artifacts\\ticket-detail-professional\\frozen-2026-11-14T15-21-32-285Z\\scoped.patch",
+    "patchSha256": "6e1f5c041b96e39822889a63e4d5ecec0774e3dc6b9371566fdea57e6b2e8d16",
+    "fileHashes": {
+      "app/(app)/pos-tickets/[ticketId]/page.tsx": "b015dd6f62aaf40af1fe758157422186bdf94ef55531abd2da5355fb550f861c",
+      "app/(app)/pos-tickets/page.tsx": "c0bea1d1aaa1a48cf07101c2b53bff8cc42425b3c95a5f285d87a0e8902fbef6",
+      "app/(app)/customers/[customerId]/page.tsx": "1b2f9b59af84edcbf89abf452c15ea32d567bef02ed9c2a3acc977a94ff85508",
+      "app/pos-tickets/closed-ticket-correction-form.tsx": "ea0a4c61c7ae64aa651307ad879e737cfdd21a6d0ec2ff20696bdc2fb4aadbca",
+      "app/pos-tickets/owner-live-tickets.tsx": "3af722d77161b2bafdb556f2a0f3449cf1af697feabb339c95399a33d94ff3e4",
+      "app/pos-tickets/ticket-filters.tsx": "c9c484791a4bee936918a747ef537c594a5d2bbc5720ae152b1b76834451386c",
+      "app/pos-tickets/ticket-detail-view.tsx": "7e9450b1c8c6b81bb17dc9fc540edfe70d25c825981b62994887a48ec5735e3f",
+      "app/pos-tickets/ticket-detail-view.module.css": "f1987b105d352b8dcb0fb296654e6f48b266e878e6b527f06bddf768076d9887",
+      "app/bookings/booking-workspace-client.tsx": "55ddf95257aac849b26ff56c0a25dc8a46ee957b06ec53395cbb0eb6fc45cb46",
+      "lib/customers.ts": "d37a7649d0c68a9e16eab1b1256250cffaac8e5bfab723de358272ced9ad1688",
+      "lib/pos-ticket-navigation.ts": "d959bcd5dd5b0d4d3952eb5f5f71297b0a0d539d0850fb52540b0ccec4f24941",
+      "lib/vietnamese-dictionary.ts": "42cd9918ecbad79415945f2e0d37353052bf62266392f0926108c4d4c1ceaa46",
+      "lib/vietnamese-ticket-detail.json": "31eab544b4f1738eba2845b5e7c03ac1743b8aeb232b14840c7a9cf04aaa5afc",
+      "tests/pos-ticket-navigation.test.mjs": "c70c373d6b7ed4bb808955ae51b3bdd78a626b71af3931a69dc66b150cb5b225",
+      "tests/ticket-detail-professional-browser.mjs": "0135cc4599102b57f050432ba82cea100bf4c0bb464a8308bb54ef319b2f55df",
+      "tests/fixtures/ticket-detail-professional-data.mjs": "72c2bf90005ab3610f71e6367b019dbd1084adefc8620d2abce2f7d51757daf7",
+      "tests/fixtures/ticket-detail-professional-preview.mjs": "431424b40e8fbcedc7e846cb3efb1a0b6452da5b370f044cde523a0b8de4af70",
+      "scripts/ticket-detail-preview.mjs": "3ec3db7f7874936e21c911be988a881e29375d8c66edcbbef352c9abbb2e025d",
+      "scripts/ticket-detail-preview-check.mjs": "f3dc48dd955433e0557d082d2a6303416b508132a7eb8ed7bfec8df249f8e266"
+    }
+  },
+  "validation": [
+    {
+      "name": "TypeScript",
+      "result": "passed"
+    },
+    {
+      "name": "Scoped lint 16 files",
+      "result": "passed",
+      "evidence": "artifacts/ticket-detail-professional/scoped-lint.json"
+    },
+    {
+      "name": "Focused runtime and existing contracts",
+      "result": "passed",
+      "evidence": "13 passed; optional Portable live-sync test skipped by existing runner"
+    },
+    {
+      "name": "Synthetic actual-component browser matrix",
+      "result": "passed",
+      "evidence": "artifacts/ticket-detail-professional/browser/verification.json"
+    },
+    {
+      "name": "Latest UI labels and interactions",
+      "result": "passed",
+      "evidence": "artifacts/ticket-detail-professional/browser/verification-final-labels.json"
+    },
+    {
+      "name": "Full application build",
+      "result": "failed",
+      "evidence": "artifacts/ticket-detail-professional/baseline-build-blocker.json - independently reproduced pre-existing Today settings route error"
+    }
+  ],
+  "dependencies": [],
+  "notes": [
+    "Existing repeated-staff correction constraint retained; separate backend/manual-tip compatibility decision pending.",
+    "No deployment, schema change, actual payment, provider request, or device acceptance.",
+    "Apply only scoped patch against current production source; whole source overlay is not release scope."
+  ],
+  "id": "a2da7ae7-5a2c-4425-96f0-0286acc8fb45",
+  "recordedAt": "2026-11-14T15:21:32.651Z",
+  "worktree": "C:\\Reylumi-worktrees\\ticket-detail-professional-20261114",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

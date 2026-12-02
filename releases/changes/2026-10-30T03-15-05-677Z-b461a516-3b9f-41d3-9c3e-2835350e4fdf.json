@@ -1,0 +1,21 @@
+{
+  "kind": "change",
+  "changeId": "market-mutation-contracts-20261029",
+  "status": "working",
+  "summary": "EXCLUDED shared release: validate remaining developer/Owner mutation acknowledgements and post-observation targets; classify uncertain transport outcomes without automatic retry; no grants/credentials/resources/provider calls",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(market-platform)/developer-platform/actions.ts",
+    "app/market/developer-app-actions.ts",
+    "lib/market-platform/server.ts",
+    "lib/market-platform/mutation-confirmation.ts"
+  ],
+  "validation": [],
+  "id": "b461a516-3b9f-41d3-9c3e-2835350e4fdf",
+  "recordedAt": "2026-10-30T03:15:05.677Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,114 @@
+{
+  "kind": "change",
+  "changeId": "market-account-bootstrap-20261030",
+  "status": "needs-integration",
+  "summary": "EXCLUDED SHARED RELEASE:14 canonical account/security/Owner route dependency inventory with source/hash provenance; alternative fresh14SQL read-only companion selects seven canonical security tables/six self-read policies, narrow projections, atomic rollback and reapply/dirty-fixture denial.7 focused and332 aggregate local passes,4skips;59-entry source-matching ZIP. Full profile/context/recording/abuse/Owner shell and hosted acceptance remain explicit gaps; no fake success RPC or canonical Auth/policy changes. No resources/keys/accounts/MFA enrollment/provider/cloud apply/push/merge/deploy; finance remains loopback, staging72h unapproved.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "examples/market-qa-bootstrap/security-build.mjs",
+    "examples/market-qa-bootstrap/12-security-preflight.sql",
+    "examples/market-qa-bootstrap/DEPENDENCIES.md",
+    "examples/market-qa-bootstrap/dependency-plan.json",
+    "examples/market-qa-bootstrap/README.md",
+    "examples/market-qa-bootstrap/security-bundle/00-00-preflight.sql",
+    "examples/market-qa-bootstrap/security-bundle/01-01-foundation.sql",
+    "examples/market-qa-bootstrap/security-bundle/02-20261028043000_market_platform.sql",
+    "examples/market-qa-bootstrap/security-bundle/03-20261028050000_market_platform_commerce.sql",
+    "examples/market-qa-bootstrap/security-bundle/04-20261028060000_market_owner_connections.sql",
+    "examples/market-qa-bootstrap/security-bundle/05-20261028063000_market_developer_tools.sql",
+    "examples/market-qa-bootstrap/security-bundle/06-20261028070000_market_provider_accounting.sql",
+    "examples/market-qa-bootstrap/security-bundle/07-20261028210000_market_published_data.sql",
+    "examples/market-qa-bootstrap/security-bundle/08-20261030041500_market_platform_refund_intents.sql",
+    "examples/market-qa-bootstrap/security-bundle/09-storage.sql",
+    "examples/market-qa-bootstrap/security-bundle/10-80-qr-role.sql",
+    "examples/market-qa-bootstrap/security-bundle/11-90-synthetic-fixtures.sql",
+    "examples/market-qa-bootstrap/security-bundle/12-security-preflight.sql",
+    "examples/market-qa-bootstrap/security-bundle/13-security-read-contract.sql",
+    "examples/market-qa-bootstrap/security-bundle/manifest.json",
+    "examples/market-qa-bootstrap/security-bundle/apply.psql",
+    "examples/market-qa-bootstrap/security-bundle/dependency-inventory.json",
+    "examples/qr-menu/HOSTED.md",
+    "tests/market-account-bootstrap.test.mjs",
+    "public/developer/qr-menu-example.zip",
+    "docs/market-developer-platform-readiness.md",
+    "docs/market-local-checkpoint-20261028.md",
+    "docs/market-acceptance-checklist-20261028.md",
+    "docs/market-staging-decision-20261029.md",
+    "docs/market-staging-proposal-20261029.md",
+    "artifacts/market-account-bootstrap-20261030/aggregate-tests.log",
+    "artifacts/market-account-bootstrap-20261030/build.log",
+    "artifacts/market-account-bootstrap-20261030/build.mjs",
+    "artifacts/market-account-bootstrap-20261030/contract-evidence.json",
+    "artifacts/market-account-bootstrap-20261030/final-checks.json",
+    "artifacts/market-account-bootstrap-20261030/focused-initial.log",
+    "artifacts/market-account-bootstrap-20261030/focused.log",
+    "artifacts/market-account-bootstrap-20261030/freeze.mjs",
+    "artifacts/market-account-bootstrap-20261030/inspect-contract.mjs",
+    "artifacts/market-account-bootstrap-20261030/lint-initial.log",
+    "artifacts/market-account-bootstrap-20261030/lint.log",
+    "artifacts/market-account-bootstrap-20261030/package-evidence.json",
+    "artifacts/market-account-bootstrap-20261030/package.ps1",
+    "artifacts/market-account-bootstrap-20261030/report-vi.md",
+    "artifacts/market-account-bootstrap-20261030/run-local-checks.mjs",
+    "artifacts/market-account-bootstrap-20261030/source-files.json",
+    "artifacts/market-account-bootstrap-20261030/source-whitespace-initial.txt",
+    "artifacts/market-account-bootstrap-20261030/source-whitespace-receipt.txt",
+    "artifacts/market-account-bootstrap-20261030/start.json",
+    "artifacts/market-account-bootstrap-20261030/test-run.json",
+    "artifacts/market-account-bootstrap-20261030/verify-package.ps1",
+    "artifacts/market-account-bootstrap-20261030/manifest.json",
+    "artifacts/market-account-bootstrap-20261030/source-evidence.zip"
+  ],
+  "source": {
+    "snapshot": "artifacts/market-account-bootstrap-20261030/frozen",
+    "commit": "1f6812ff158b212578d53eaedfe0a121e34e6a0d"
+  },
+  "dependencies": [
+    "market-qr-mfa-20261030",
+    "market-qr-serverless-20261029"
+  ],
+  "validation": [
+    {
+      "name": "14 route/action dependency rows, explicit source hashes and canonical SQL slice anchors/hashes",
+      "result": "passed",
+      "evidence": "examples/market-qa-bootstrap/DEPENDENCIES.md"
+    },
+    {
+      "name": "Seven focused PGlite/canonical platformRpc boundary cases, self projections, foreign-role/subject/write denials, defaultoff, rollback/reapply and missing full projection negative controls",
+      "result": "passed",
+      "evidence": "artifacts/market-account-bootstrap-20261030/focused.log"
+    },
+    {
+      "name": "336 local tests:332pass/0fail/4 opt-in skips",
+      "result": "passed",
+      "evidence": "artifacts/market-account-bootstrap-20261030/aggregate-tests.log"
+    },
+    {
+      "name": "Sanitized Next production build/TypeScript and scoped lint zero warnings/errors",
+      "result": "passed",
+      "evidence": "artifacts/market-account-bootstrap-20261030/final-checks.json"
+    },
+    {
+      "name": "59 archive entries match exact sources, reviewed target false;30 source whitespace paths pass",
+      "result": "passed",
+      "evidence": "artifacts/market-account-bootstrap-20261030/package-evidence.json"
+    },
+    {
+      "name": "Full account profile/context/notification/booking/abuse/security mutation and Owner app-shell bootstrap",
+      "result": "pending",
+      "evidence": "artifacts/market-account-bootstrap-20261030/contract-evidence.json"
+    },
+    {
+      "name": "Real GoTrue/PostgREST/HTTPS/managed PostgreSQL/Storage/SMS and Owner hosted browser lifecycle",
+      "result": "pending",
+      "evidence": "artifacts/market-account-bootstrap-20261030/report-vi.md"
+    }
+  ],
+  "id": "1484c573-84bb-4bd1-94bf-2ee635e52a77",
+  "recordedAt": "2026-10-30T05:49:12.797Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,45 @@
+{
+  "kind": "change",
+  "changeId": "today-empty-chart-column-20261121",
+  "status": "ready",
+  "summary": "Use the existing Today metric card width when chart points are absent; preserve phone DOM and chart-present layout; source integration only",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/staff/today/today-dashboard-view.tsx"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\store-marketing-capture-20261121-r1\\artifacts\\store-marketing-r1\\today-format-frozen-r1",
+    "commit": "f83ac92ed016b7ab71b09dffff0a0bc8f19b6393",
+    "baseCommit": "5e30effb401b6af2fcc4e091b22fb4d198de2e30"
+  },
+  "validation": [
+    {
+      "name": "Peer exact Git source review: value, financial authority, original wrapper and compact spacing preserved",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/store-marketing-20261121-r1/today-format-review-r1/REVIEW.json"
+    },
+    {
+      "name": "Scoped ESLint and actual-component fixture build, then native iPad R4 six-scene batch and final visual Today review",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/store-marketing-20261121-r1/native-landscape-batch-r4/R4-FINAL-HANDOFF-R2.json"
+    },
+    {
+      "name": "Root Chromium DOM: no-chart metric single 216.25px column and one-line $420.00; genuine native image also one-line",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/store-marketing-20261121-r1/native-landscape-batch-r4/ROOT-DOM-R4.json"
+    }
+  ],
+  "dependencies": [],
+  "supersedesEvents": [],
+  "notes": "Scope is the chart-absent layout only. Chart-present long-number wrapping still requires separate QA. New actual iOS bundled-assets build and final installed-binary parity remain required; no full-app/physical/provider/backend/Store acceptance or deployment.",
+  "id": "94e1990f-86b8-4b2c-8eaf-ae9e5970b824",
+  "recordedAt": "2026-11-21T07:42:38.900Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-marketing-capture-20261121-r1",
+  "deletedFiles": [],
+  "fileHashes": {
+    "app/staff/today/today-dashboard-view.tsx": "5d56aaf9fcabbfb5aac8262a9f304277b539754fb5acf1e1adb7f350c5ab925a"
+  }
+}

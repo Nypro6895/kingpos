@@ -1,0 +1,56 @@
+{
+  "kind": "change",
+  "status": "needs-integration",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\ipad-role-switch-20261114",
+    "commit": "56c6d9c0d4d10c434f45d8767540e163715a32b8"
+  },
+  "validation": [
+    {
+      "name": "QA109 physical iPad four-issue retest",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/ipad-fixed-20261118/acceptance.json"
+    },
+    {
+      "name": "Actual installed 1.0.0(109), signed bundle 368 file hashes",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/ipad-fixed-20261118/candidate109-accepted.json"
+    },
+    {
+      "name": "Physical geometry and screenshots",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/ipad-fixed-20261118/geometry-checks.json"
+    },
+    {
+      "name": "XCTest physical controller",
+      "result": "passed",
+      "evidence": "C:/Reylumi/qa-evidence/ipad-fixed-20261118/controller109-final.log"
+    },
+    {
+      "name": "Public web/TestFlight integration",
+      "result": "pending",
+      "evidence": "Local device QA only; no public deployment or upload requested"
+    }
+  ],
+  "changeId": "ipad-approved-optimizations-20261115",
+  "summary": "Approved compact Services and Personal sidebar-only identity physically verified on QA109; corrected gear icon after QA108 inspection and tested Settings navigation. Public integration remains pending.",
+  "files": [
+    "app/navigation-shell.tsx",
+    "app/services/services-manager.tsx",
+    "app/services/services.css",
+    "tests/services-loading-runtime.test.mjs",
+    "tests/ipad-personal-header-compact.mjs"
+  ],
+  "dependencies": [
+    "ipad-four-confirmed-fixes-20261115"
+  ],
+  "id": "a25e1b95-cc25-4f4b-a21b-92047b4fd489",
+  "recordedAt": "2026-11-18T21:06:27.201Z",
+  "worktree": "C:\\Reylumi-worktrees\\ipad-role-switch-20261114",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

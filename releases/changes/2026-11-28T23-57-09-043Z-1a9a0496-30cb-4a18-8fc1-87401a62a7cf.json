@@ -1,0 +1,40 @@
+{
+  "kind": "change",
+  "changeId": "store-ready-erasure-prerequisite-20261128-r33",
+  "status": "working",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "summary": "Restore exact missing Tax erasure migration prerequisite with NULL-strict guard; source only, no schema or data execution",
+  "files": [
+    "supabase/migrations/20261116210000_tax_profile_account_erasure.sql"
+  ],
+  "source": {
+    "commit": "15e25132cfd6c408fc645d79ecedcb065e560705"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Independent exact prior source/dependency/authority review and scalar three-valued guard",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/store-ready-followthrough-20261128-r33/TAX-PREREQUISITE-REVIEW.json"
+    },
+    {
+      "name": "Actual migration and Settings erasure E2E",
+      "result": "pending"
+    }
+  ],
+  "restrictions": {
+    "backendStartup": false,
+    "migrationApply": false,
+    "customerMutation": false,
+    "productionDeploy": false,
+    "appleUpload": false
+  },
+  "id": "1a9a0496-30cb-4a18-8fc1-87401a62a7cf",
+  "recordedAt": "2026-11-28T23:57:09.043Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-ready-gates-20261128-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

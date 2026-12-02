@@ -1,0 +1,27 @@
+{
+  "kind": "change",
+  "changeId": "flat-section-canvas-20261021",
+  "status": "working",
+  "summary": "Flatten explicit owner, staff and customer section wrappers; widen page canvas while preserving controls, safe areas and business logic. Payroll reference-dependent work blocked pending image materialization.",
+  "channels": [
+    "web"
+  ],
+  "files": [],
+  "source": {
+    "snapshot": "C:/Users/giuse/Documents/Codex/2026-10-21/task-3/baseline",
+    "commit": "252612d9d522a622a6ce8d8d8041e38581bae968"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "2476 local baseline files captured and SHA256 verified before edits",
+      "result": "passed",
+      "evidence": "../baseline-hashes.json"
+    }
+  ],
+  "id": "c84b2e3b-e1c1-463d-9ea2-22e9baa10e16",
+  "recordedAt": "2026-10-21T14:56:14.214Z",
+  "worktree": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-21\\task-3\\candidate",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

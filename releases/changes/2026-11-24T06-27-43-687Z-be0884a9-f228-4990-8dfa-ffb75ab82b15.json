@@ -1,0 +1,37 @@
+{
+  "kind": "change",
+  "changeId": "store-combined-booking-qa-20261124",
+  "status": "working",
+  "summary": "Integrate three frozen booking fixes into prior partial seven-input Store candidate and validate only the resulting local source.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "lib/booking-domain/errors.ts",
+    "tests/booking-time-policy-errors.test.mjs",
+    "app/bookings/booking-workspace-client.tsx",
+    "tests/booking-new-calendar-date.test.cjs",
+    "app/bookings/booking-workspace.css"
+  ],
+  "dependencies": [
+    "booking-time-policy-error-copy-20261124",
+    "booking-new-selected-calendar-date-20261124",
+    "booking-modal-ad-layer-priority-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Exact frozen five-file integration, focused tests, actual offline bundle and isolated compile/typecheck",
+      "result": "pending"
+    }
+  ],
+  "notes": [
+    "Base handoff79ea4b/source46defd contains seven selected inputs; resulting ten-input source remains partial, not all pending work or final production source.",
+    "No provider/full26/native archive/sign/device/Windows/Android/S06/privacy writer, installation, push, deploy or upload."
+  ],
+  "id": "be0884a9-f228-4990-8dfa-ffb75ab82b15",
+  "recordedAt": "2026-11-24T06:27:43.687Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-combined-booking-qa-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

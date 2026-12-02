@@ -1,0 +1,37 @@
+{
+  "kind": "change",
+  "changeId": "portable-privacy-retention-20261128-r1",
+  "status": "working",
+  "summary": "Prepare local-only Portable ACK payload minimization, durable outcome replay and expired transient cleanup without changing active drafts or financial records",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "supabase/migrations/202611280001_portable_workstation_transient_privacy.sql",
+    "lib/portable-workstation-server.ts",
+    "lib/portable-workstation-retention.ts",
+    "lib/account-erasure-worker.ts",
+    "tests/helpers/portable-workstation-fixture.mjs",
+    "tests/portable-workstation-transient-privacy.integration.test.mjs",
+    "tests/portable-workstation-ack-replay.test.mjs",
+    "tests/portable-workstation-retention-worker.test.mjs"
+  ],
+  "source": {
+    "commit": "a29b4b95546f77b6b809edf2558294cd27950516"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Scoped SQL/client/worker regression and compatibility",
+      "result": "pending"
+    }
+  ],
+  "scope": "Preparation only; no provider/production SQL, deployment, archive/upload, labels/policy publication, new grants or automation",
+  "remaining": "Latest preview retention/subject lifecycle needs a separately proved safe policy; no complete privacy readiness claim",
+  "id": "abc24241-4cb2-4de8-bc30-b072ed402fd0",
+  "recordedAt": "2026-11-28T20:42:19.206Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-privacy-retention-20261128-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

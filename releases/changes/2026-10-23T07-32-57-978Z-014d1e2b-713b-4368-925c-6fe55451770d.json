@@ -1,0 +1,53 @@
+{
+  "kind": "change",
+  "changeId": "market-authenticated-browser-qa-20261023",
+  "status": "needs-integration",
+  "summary": "Real authenticated Chrome/Next/Supabase private Market workflow and isolation checks passed with recovered transient read timeouts. Exact app commit preserved; test harness only; EXCLUDED from current release.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "tests/helpers/isolated-supabase-fixture.mjs",
+    "tests/helpers/market-browser-fixture.mjs",
+    "tests/market-registry.browser-harness.mjs"
+  ],
+  "source": {
+    "commit": "d4d0cc5e5f64d5c781e56a5b6709827b993f831c"
+  },
+  "validation": [
+    {
+      "name": "Real authenticated browser workflow, immutable revision/review history, role/publisher isolation, logout/back and unprivileged denial",
+      "result": "pass with recovered transient read timeouts; no auth/session/persistence mocks"
+    },
+    {
+      "name": "Full 287 migration replay and production Next build",
+      "result": "pass"
+    },
+    {
+      "name": "Existing mocked fixture regression tests",
+      "result": "14 pass, separate from browser evidence"
+    },
+    {
+      "name": "Scoped test-infrastructure lint and syntax",
+      "result": "pass"
+    },
+    {
+      "name": "Owned cleanup, prior workload identities, original build restoration and unchanged product hashes",
+      "result": "pass"
+    },
+    {
+      "name": "Production latency/reliability, realtime and browser-level concurrency",
+      "result": "unverified; not inferred from this fixture"
+    }
+  ],
+  "releaseExcluded": true,
+  "dependencies": [
+    "market-private-metadata-review-20261022"
+  ],
+  "evidence": "artifacts/market-private/browser-qa/2026-10-23T06-56-19-440Z/runner-receipt.json",
+  "id": "014d1e2b-713b-4368-925c-6fe55451770d",
+  "recordedAt": "2026-10-23T07:32:57.978Z",
+  "worktree": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-22\\task\\market-private",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

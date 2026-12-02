@@ -1,0 +1,68 @@
+{
+  "kind": "change",
+  "changeId": "store-combined-source21-20261124",
+  "status": "needs-integration",
+  "summary": "Current21 logical inputs locally assembled with exact A17notice. Fresh rawGit/font-free source, Nextwebpack/TypeScript/offline assets and370-file empty-config unactivated bundle passed. Final configured/runtime/native/Store and publisher gates remain.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "public/third-party-software-notices.html"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\store-combined-source21-20261124-r1\\artifacts\\combined-source21-r1\\frozen-source-d7aa38513379",
+    "commit": "d7aa38513379648a37a533b57debac813f940c9e"
+  },
+  "dependencies": [
+    "store-privacy-clarity-20261124",
+    "store-starter-svg-notice-20261124",
+    "store-membership-integration-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Exact one-file A17 source63ff and selected immutable working/completion journals on clean Privacy/Membership ancestry; all42Membership blobs retained",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-combined-source21-20261124-r1\\artifacts\\combined-source21-r1\\SOURCE-FROZEN.json"
+    },
+    {
+      "name": "6031rawGit blob inputs, font/env/artifact/cache-free local source archive and unchanged named dependencies",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-combined-source21-20261124-r1\\artifacts\\combined-source21-r1\\SOURCE-ARCHIVE-FILES.json"
+    },
+    {
+      "name": "Fresh source21 Next webpack compilation/TypeScript and offline assets",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-combined-source21-20261124-r1\\artifacts\\combined-source21-r1\\BUILD-RECEIPT.json"
+    },
+    {
+      "name": "Fresh empty-public-config unactivated nativeJS bundle;370physical output sizes/hashes, exact A17notice, no CheckWriter fonts",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-combined-source21-20261124-r1\\artifacts\\combined-source21-r1\\BUNDLE-RECEIPT.json"
+    },
+    {
+      "name": "Final configured web/runtime/provider/migration, signed native/device/hosted parity, publisher policy decision and Store acceptance",
+      "result": "pending"
+    }
+  ],
+  "integrationRequirements": {
+    "logicalSelectedInputs": 21,
+    "notAllRecentFinal": true,
+    "basePrivacyHandoff": "08beb2d62deb5f20cf39021422f08fdf5eac2821",
+    "a17Source": "aea6f8099fd0a41e813f800e5844368ed42a4152",
+    "a17CompletionEvent": "5bc39615-860a-4a5a-992c-02a811c9eab4",
+    "privacyReadyEvent": "059249e8-8109-4683-a11e-daa2946b3561",
+    "membershipHandoff": "c65f21d6e84454a5bd4ab3337c6414fbef38aae0",
+    "publisherApprovalPending": true,
+    "printCheckUnavailable": true,
+    "iosAutoTopupSetupStillDeferred": true,
+    "developerMarketStillDeferred": true,
+    "noPriorHoldResolved": true,
+    "productionChanged": false
+  },
+  "id": "d9cd39c9-b151-411c-a04a-533466898ffd",
+  "recordedAt": "2026-11-25T04:49:36.197Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-combined-source21-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,32 @@
+{
+  "kind": "change",
+  "changeId": "store-combined-software-notices-20261123",
+  "status": "working",
+  "summary": "Integrate exact React MIT and supplied MapLibre BSD notices into the partial local Store candidate; no publication.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "public/third-party-software-notices.html",
+    "scripts/build-app-local-bundle.mjs"
+  ],
+  "source": {
+    "commit": "267b2d968dcb8509f07b26543d159390ec133004"
+  },
+  "dependencies": [
+    "local-bundled-react-software-notices-20261123",
+    "local-bundled-maplibre-notice-20261123"
+  ],
+  "validation": [
+    {
+      "name": "Exact producer files and offline packaging proof",
+      "result": "pending"
+    }
+  ],
+  "id": "84968733-791d-41d3-b5a6-8e058cbc4d22",
+  "recordedAt": "2026-11-24T05:40:55.917Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-combined-software-notices-20261123-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,49 @@
+{
+  "kind": "change",
+  "changeId": "selection-layout-audit-20261130",
+  "status": "ready",
+  "summary": "Fix add-on and service creation staff text placed in 34px avatar column; wrap complete names/prices and stack groups by container width. Browser responsive audit passed. Not published.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/services/services.css",
+    "app/services/services-manager.tsx",
+    "tests/selection-row-responsive.test.mjs",
+    "docs/selection-layout-audit-20261130.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\selection-layout-audit-20261130\\artifacts\\selection-layout-audit-20261130\\frozen-source",
+    "baseCommit": "9716d20b0fd41ff98d41f9af3f4d4a08c1a08325"
+  },
+  "validation": [
+    {
+      "name": "33 component/browser tests; Chromium/WebKit selector matrix 18 widths each, enlarged text and related Settings/booking/POS flows",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\selection-layout-audit-20261130\\artifacts\\selection-layout-audit-20261130\\final-tests.log"
+    },
+    {
+      "name": "Production build, TypeScript and offline assets",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\selection-layout-audit-20261130\\artifacts\\selection-layout-audit-20261130\\build.log"
+    },
+    {
+      "name": "ESLint no errors (one existing hook warning); git diff --check",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\selection-layout-audit-20261130\\artifacts\\selection-layout-audit-20261130\\lint.log"
+    }
+  ],
+  "dependencies": [],
+  "id": "cd44fcc7-5816-4513-b3f1-3b26e144b45a",
+  "recordedAt": "2026-11-30T20:03:11.084Z",
+  "worktree": "C:\\Reylumi-worktrees\\selection-layout-audit-20261130",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/services/services.css": "45a96fe31639fb2de7d0645cc25c3965c27b880081dbe6ddfc1c263f9ea37f4c",
+    "app/services/services-manager.tsx": "855e403eaa741839582762e991c04768cf34be4e5fdc70060ad95646466066c2",
+    "tests/selection-row-responsive.test.mjs": "d57773e573fbebb858f4395331e5a519f4dbd22a2adf876637eb7181f23bf171",
+    "docs/selection-layout-audit-20261130.md": "ee7cab20d76618af08ddc5c35166892c47295d7a7e0eee86689b7ce1a4dc0b2a"
+  }
+}

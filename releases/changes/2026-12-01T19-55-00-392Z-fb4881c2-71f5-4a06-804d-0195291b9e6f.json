@@ -1,0 +1,26 @@
+{
+  "kind": "change",
+  "changeId": "portable-pair-lock-escalation-reset-20261201",
+  "status": "working",
+  "summary": "Implement two-round PIN lockout with Owner in-app alerts, permanent revoke after second5failures, and explicit legacy multi-counter connection reset. Preserve POS history; no deployment.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [],
+  "validation": [
+    {
+      "name": "Lockout notifications, irreversible second lock and legacy reset",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [
+    "portable-pair-ids-simple-20261201",
+    "portable-pair-delete-confirm-20261201"
+  ],
+  "id": "fb4881c2-71f5-4a06-804d-0195291b9e6f",
+  "recordedAt": "2026-12-01T19:55:00.392Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-pair-flow-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

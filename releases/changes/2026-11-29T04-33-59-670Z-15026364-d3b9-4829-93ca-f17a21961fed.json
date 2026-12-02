@@ -1,0 +1,55 @@
+{
+  "kind": "change",
+  "changeId": "services-addons-settings-20261128",
+  "status": "needs-integration",
+  "summary": "Shared Add-ons category and ID selection, persisted POS visibility in desktop/mobile pickers, conventional Settings controls",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "components/settings-style.css",
+    "app/services/services-manager.tsx",
+    "app/services/service-addon-picker.tsx",
+    "lib/service-addons.ts",
+    "lib/services.ts",
+    "lib/public-booking.ts",
+    "lib/pos-desk.ts",
+    "lib/pos-tickets.ts",
+    "lib/pos-workspace-preferences.ts",
+    "types/pos-desk.ts",
+    "app/pos/service-catalog.tsx",
+    "app/pos/pos-rapid-mobile-bridge.tsx",
+    "app/settings/pos-settings-panel.tsx",
+    "app/(app)/pos/settings/page.tsx",
+    "app/pos/settings/actions.ts",
+    "supabase/migrations/20261128233000_shared_category_addons.sql",
+    "tests/service-owned-addons-ui.test.mjs",
+    "tests/service-addon-scheduling.test.mjs",
+    "tests/shared-category-addons.integration.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\services-addons-settings-20261128\\artifacts\\services-addons-settings-20261128\\frozen"
+  },
+  "validation": [
+    {
+      "name": "15 focused functional/database/browser tests",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\services-addons-settings-20261128\\artifacts\\services-addons-settings-20261128\\tests.log"
+    },
+    {
+      "name": "Final TypeScript noEmit",
+      "result": "passed"
+    },
+    {
+      "name": "Production build",
+      "result": "failed",
+      "evidence": "C:\\Reylumi-worktrees\\services-addons-settings-20261128\\artifacts\\services-addons-settings-20261128\\build-blocker.json"
+    }
+  ],
+  "dependencies": [],
+  "id": "15026364-d3b9-4829-93ca-f17a21961fed",
+  "recordedAt": "2026-11-29T04:33:59.670Z",
+  "worktree": "C:\\Reylumi-worktrees\\services-addons-settings-20261128",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

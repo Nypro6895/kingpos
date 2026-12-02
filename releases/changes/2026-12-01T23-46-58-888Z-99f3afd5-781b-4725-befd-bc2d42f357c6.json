@@ -1,0 +1,97 @@
+{
+  "kind": "change",
+  "changeId": "settings-compact-complete-20261201",
+  "status": "needs-integration",
+  "summary": "Complete approved compact Settings UI through all listed pages and nested editors in both entry paths. Preserve actions, financial/booking rules, permissions, save boundaries and verification/destructive gates. Not deployed.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/account/account-deletion-panel.tsx",
+    "app/account/account-profile-editor.tsx",
+    "app/booking-setup/booking-setup-editors.tsx",
+    "app/salon-profile/salon-profile-studio.tsx",
+    "app/settings/blocked-users-panel.tsx",
+    "app/settings/booking-deposit-settings.tsx",
+    "app/settings/booking-plugin-settings.tsx",
+    "app/settings/compact-settings-workspace.tsx",
+    "app/settings/connections-panel.tsx",
+    "app/settings/direct-settings-panel.tsx",
+    "app/settings/direct-settings-ui.tsx",
+    "app/settings/login-security/login-security-panel.tsx",
+    "app/settings/login-security/login-security-quick-editor.tsx",
+    "app/settings/notification-preferences-panel.tsx",
+    "app/settings/opening-hours-editor.css",
+    "app/settings/opening-hours-editor.tsx",
+    "app/settings/ownership-lifecycle-panels.tsx",
+    "app/settings/personal-public-profile-panel.tsx",
+    "app/settings/plugin-settings-row.tsx",
+    "app/settings/pos-settings-panel.tsx",
+    "app/settings/salon-profile-preferences-panel.tsx",
+    "app/settings/salon-settings-panels.tsx",
+    "app/settings/settings-child-pages.css",
+    "app/settings/settings-child-pages.tsx",
+    "app/settings/settings-compact-children.css",
+    "app/settings/settings-compact-complete.css",
+    "app/settings/settings-hub-client.tsx",
+    "app/settings/settings-personal-compact.css",
+    "app/settings/settings-reorder-list.tsx",
+    "app/settings/settings-salon-compact.css",
+    "app/settings/settings-team-compact.css",
+    "app/settings/shortcuts-settings-panel.tsx",
+    "app/settings/staff-hours-booking.tsx",
+    "app/settings/team-payroll-panels.tsx",
+    "components/salon-language-preferences.tsx",
+    "components/settings-style.css",
+    "lib/vietnamese-dictionary.ts",
+    "lib/vietnamese-settings-compact-complete.json",
+    "tests/settings-compact-shared-ui.test.mjs",
+    "tests/settings-personal-compact-ui.test.mjs",
+    "tests/settings-salon-compact-ui.test.mjs",
+    "tests/settings-team-compact-ui.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\settings-compact-complete-20261201-frozen",
+    "commit": "8f4541a5f91da37507601a53cf46419ce184b5d0"
+  },
+  "dependencies": [
+    "services-compact-consistent-20261201"
+  ],
+  "validation": [
+    {
+      "name": "Final optimized production build, TypeScript, 313/313 pages and offline assets",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\settings-compact-complete-20261201-frozen\\qa-evidence\\settings-compact-complete\\build-release.txt"
+    },
+    {
+      "name": "Eight actual-component browser regression tests desktop/mobile/narrow/landscape; zero skips",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\settings-compact-complete-20261201-frozen\\qa-evidence\\settings-compact-complete\\ui-final.txt"
+    },
+    {
+      "name": "Eleven business regressions, zero skips",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\settings-compact-complete-20261201-frozen\\qa-evidence\\settings-compact-complete\\business-final.txt"
+    },
+    {
+      "name": "Protected source boundary audit: 1333 files unchanged and nine critical hashes",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\settings-compact-complete-20261201-frozen\\qa-evidence\\settings-compact-complete\\business-boundary-audit.json"
+    },
+    {
+      "name": "Scoped ESLint zero errors, one existing warning; bilingual copy preserved",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\settings-compact-complete-20261201-frozen\\qa-evidence\\settings-compact-complete\\handoff.md"
+    },
+    {
+      "name": "Authenticated hosted, Safari/native/physical and hardware acceptance; future release integration",
+      "result": "pending",
+      "evidence": "C:\\Reylumi-worktrees\\settings-compact-complete-20261201-frozen\\qa-evidence\\settings-compact-complete\\handoff.md"
+    }
+  ],
+  "id": "99f3afd5-781b-4725-befd-bc2d42f357c6",
+  "recordedAt": "2026-12-01T23:46:58.888Z",
+  "worktree": "C:\\Reylumi-worktrees\\settings-compact-complete-20261201",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

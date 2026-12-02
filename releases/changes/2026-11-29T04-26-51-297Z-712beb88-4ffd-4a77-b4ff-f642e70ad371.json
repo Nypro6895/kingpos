@@ -1,0 +1,16 @@
+{
+  "kind": "change",
+  "changeId": "services-addons-settings-20261128",
+  "status": "working",
+  "summary": "Shared category add-ons, POS visibility and conventional Settings inputs",
+  "channels": [
+    "web"
+  ],
+  "files": [],
+  "validation": [],
+  "id": "712beb88-4ffd-4a77-b4ff-f642e70ad371",
+  "recordedAt": "2026-11-29T04:26:51.297Z",
+  "worktree": "C:\\Reylumi-worktrees\\services-addons-settings-20261128",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

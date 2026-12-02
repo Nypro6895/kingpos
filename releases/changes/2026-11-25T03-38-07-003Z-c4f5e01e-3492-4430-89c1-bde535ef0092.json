@@ -1,0 +1,54 @@
+{
+  "kind": "change",
+  "changeId": "store-print-check-integration-20261124",
+  "status": "working",
+  "summary": "Integrate approved unavailable Print Check scope onto accepted16 preserving ready16 journal; no publication",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    ".vercelignore",
+    "app/(app)/payroll/page.tsx",
+    "app/api/check-writer/pdf/route.ts",
+    "app/api/check-writer/route.ts",
+    "app/check-writer/check-writer.tsx",
+    "app/market/card-checkout-panel.tsx",
+    "app/market/card-payment-actions.ts",
+    "app/market/check-writer-panel.tsx",
+    "app/market/market-client.tsx",
+    "app/market/sample-apps.ts",
+    "app/market/trial-actions.ts",
+    "ios/Reylumi/ReylumiViewController.swift",
+    "lib/app-local-owner-payroll-view.tsx",
+    "lib/check-writer-pdf.ts",
+    "lib/check-writer-readiness.ts",
+    "lib/check-writer-server.ts",
+    "lib/market-catalog-view.ts",
+    "lib/vietnamese-check-writer.json",
+    "next.config.ts",
+    "tests/check-writer-sales-hold.test.mjs",
+    "lib/check-writer-availability.ts",
+    "tests/check-writer-unavailable-api.test.mjs",
+    "tests/check-writer-unavailable-ui.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/store-print-check-integrated-20261124-r1",
+    "commit": "7bfcc8bc44450d78459862875c3685299a3def5a"
+  },
+  "dependencies": [
+    "store-additional-software-notices-20261124",
+    "print-check-unavailable-font-deferred-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Exact integration and source equivalence in progress",
+      "result": "pending"
+    }
+  ],
+  "id": "c4f5e01e-3492-4430-89c1-bde535ef0092",
+  "recordedAt": "2026-11-25T03:38:07.003Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-print-check-integrated-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

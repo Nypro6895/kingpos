@@ -1,0 +1,48 @@
+{
+  "kind": "change",
+  "changeId": "combined-font-notices-integration-20261123",
+  "status": "ready",
+  "summary": "Integrate exact verified Geist/Manrope notice delivery into five-input partial local source; no final/native/provider/publication acceptance.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "public/third-party-font-notices.html",
+    "scripts/build-app-local-bundle.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\store-combined-font-notices-20261123-r1\\artifacts\\combined-font-notices-r1\\frozen-source-33bc0a16a79f",
+    "commit": "33bc0a16a79f1d6ebbd8e48cce7160abbb563d6a"
+  },
+  "validation": [
+    {
+      "name": "Exact producer Git and frozen bytes; only two product files changed from9078",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-combined-font-notices-20261123-r1\\artifacts\\combined-font-notices-r1\\INTEGRATION-VERIFIED.json"
+    },
+    {
+      "name": "Builder syntax, whitespace and clean source",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-combined-font-notices-20261123-r1\\artifacts\\combined-font-notices-r1\\INTEGRATION-VERIFIED.json"
+    },
+    {
+      "name": "Actual unchanged builder packaging proof inherited from287a657; offline/unactivated only",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-font-notices-20261123-r1\\artifacts\\font-notices-r1\\PACKAGING-VERIFIED.json"
+    }
+  ],
+  "dependencies": [
+    "local-bundled-font-notices-20261123",
+    "store-combined-market-return-integration-20261123"
+  ],
+  "id": "3b57c1c6-77a7-40aa-acbd-30a88fdc4709",
+  "recordedAt": "2026-11-24T04:17:56.382Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-combined-font-notices-20261123-r1",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "public/third-party-font-notices.html": "42124e277d530f45c43a3ce3c1d2b95680579cfb2efccd4cda63a13e9c0e8f9a",
+    "scripts/build-app-local-bundle.mjs": "1ce5cdf3282572bf471c4e3132285c439142a580f87c07943f47666169a77071"
+  }
+}

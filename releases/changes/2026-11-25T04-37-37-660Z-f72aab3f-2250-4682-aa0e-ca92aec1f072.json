@@ -1,0 +1,34 @@
+{
+  "kind": "change",
+  "changeId": "store-privacy-clarity-20261124",
+  "status": "working",
+  "summary": "Align Privacy disclosure with unavailable Print Check and existing search, sponsored-content creative and campaign-attribution source semantics.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "lib/legal-policies.ts"
+  ],
+  "source": {
+    "commit": "c65f21d6e84454a5bd4ab3337c6414fbef38aae0"
+  },
+  "dependencies": [
+    "store-membership-integration-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Exact source-only copy diff, syntax/lint and complete four-policy review export",
+      "result": "pending"
+    }
+  ],
+  "notes": [
+    "No policy date change or new consent/data-use/retention/rights grant; publisher decision follows exact review copy.",
+    "Root authorizes ordinary source copy preparation only; runtime/provider, coordinated bundle/native and publication remain separate."
+  ],
+  "id": "f72aab3f-2250-4682-aa0e-ca92aec1f072",
+  "recordedAt": "2026-11-25T04:37:37.660Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-privacy-clarity-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,21 @@
+{
+  "kind": "change",
+  "changeId": "market-release-preflight-20261029",
+  "status": "working",
+  "summary": "EXCLUDED shared release: local manifest validation/change preview and explicit team/domain/code-control proposal; no new grants, runtime upload, resources or provider calls",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/market-platform/manifest-preflight.ts",
+    "app/(market-platform)/developer-platform/manifest-upload.tsx",
+    "app/(market-platform)/developer-platform/page.tsx",
+    "app/(market-platform)/developer-platform/actions.ts"
+  ],
+  "validation": [],
+  "id": "732b5be0-6a4b-49a8-aa20-3145d40acb4a",
+  "recordedAt": "2026-10-30T02:28:24.852Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,52 @@
+{
+  "kind": "change",
+  "changeId": "store-privacy-clarity-20261124",
+  "status": "ready",
+  "summary": "Ready-local exact one-file Privacy disclosure clarification with full four-policy review copy; no publication, provider or final-binary attestation.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "lib/legal-policies.ts"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\store-privacy-clarity-20261124-r1\\artifacts\\privacy-clarity-r1\\frozen-source-6a94764a1deb",
+    "commit": "6a94764a1deb603888f6af20e75196b71d26a5f8"
+  },
+  "dependencies": [
+    "store-membership-integration-20261124"
+  ],
+  "validation": [
+    {
+      "name": "TypeScript syntax, focused ESLint zero warnings, CRLF-aware whitespace and exact inverse diff",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-privacy-clarity-20261124-r1\\artifacts\\privacy-clarity-r1\\VALIDATION.json"
+    },
+    {
+      "name": "Four source policies AST-exported; other three documents/date config unchanged; independent five-paragraph copy review",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-privacy-clarity-20261124-r1\\artifacts\\privacy-clarity-r1\\INDEPENDENT-REVIEW.json"
+    },
+    {
+      "name": "Frozen one-file source matches working/Git and existing native graph classifies web/iOS scope",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-privacy-clarity-20261124-r1\\artifacts\\privacy-clarity-r1\\SOURCE-FROZEN.json"
+    }
+  ],
+  "notes": [
+    "This ready status covers exact local source-copy integration only, not policy publication, data-flow/provider acceptance, label/Content Rights attestation, native binary/device acceptance or deployment.",
+    "D01-D04 clarify existing prepared source semantics conditionally; no new purpose/consent/data-sharing grant, permission, retention period or security behavior.",
+    "Retained date constants are not approved actual effective/publication dates. Bind revision to actual coordinated publication and any required notice/assent; no backdating.",
+    "One publisher approval question is in exact full review copy. Existing team/inbox, owner-designed branding and ChatGPT/OpenAI artwork/no outside references are scoped owner facts; no blanket rights clearance.",
+    "No full build/tests/provider/Auth/SQL/private env/held writers/checklist/canonical/ASC/live/deploy operation; no safe exact-source preview server verified or started."
+  ],
+  "id": "059249e8-8109-4683-a11e-daa2946b3561",
+  "recordedAt": "2026-11-25T04:40:36.329Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-privacy-clarity-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "lib/legal-policies.ts": "72e696a53ce021e5c75e9483fbb54f4e150f68474710e601fb18ef24bf677547"
+  }
+}

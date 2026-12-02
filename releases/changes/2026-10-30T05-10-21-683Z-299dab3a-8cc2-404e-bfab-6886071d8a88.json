@@ -1,0 +1,159 @@
+{
+  "kind": "change",
+  "changeId": "market-qr-serverless-20261029",
+  "status": "needs-integration",
+  "summary": "EXCLUDED SHARED RELEASE: QR Node22-target serverless factory with bounded per-request pool cleanup, verified QA Auth opaque/encrypted/revocable session and CSRF/rate/MFA denial, private qualified SQL, deterministic12-file contract bootstrap/NOLOGIN role plus optional Auth binding. Updated ZIP/guide/preview. Target disabled; full canonical Market Auth/bootstrap and QR MFA challenge/financial HTTPS remain code gaps; no actual resource/key/credential/account/cloud apply/provider use or push/merge/deploy.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "examples/qr-menu/api/index.mjs",
+    "examples/qr-menu/hosted-auth.mjs",
+    "examples/qr-menu/hosted-config.mjs",
+    "examples/qr-menu/HOSTED.md",
+    "examples/qr-menu/local.mjs",
+    "examples/qr-menu/manifest.json",
+    "examples/qr-menu/package-lock.json",
+    "examples/qr-menu/package.json",
+    "examples/qr-menu/postgres-store.mjs",
+    "examples/qr-menu/qa-targets.json",
+    "examples/qr-menu/README.md",
+    "examples/qr-menu/server.mjs",
+    "examples/qr-menu/serverless.mjs",
+    "examples/qr-menu/STORAGE.md",
+    "examples/qr-menu/storage.sql",
+    "examples/qr-menu/vercel.json",
+    "examples/market-qa-bootstrap/00-preflight.sql",
+    "examples/market-qa-bootstrap/01-foundation.sql",
+    "examples/market-qa-bootstrap/80-qr-role.sql",
+    "examples/market-qa-bootstrap/90-synthetic-fixtures.sql",
+    "examples/market-qa-bootstrap/bind-approved-auth.sql",
+    "examples/market-qa-bootstrap/build.mjs",
+    "examples/market-qa-bootstrap/bundle/00-00-preflight.sql",
+    "examples/market-qa-bootstrap/bundle/01-01-foundation.sql",
+    "examples/market-qa-bootstrap/bundle/02-20261028043000_market_platform.sql",
+    "examples/market-qa-bootstrap/bundle/03-20261028050000_market_platform_commerce.sql",
+    "examples/market-qa-bootstrap/bundle/04-20261028060000_market_owner_connections.sql",
+    "examples/market-qa-bootstrap/bundle/05-20261028063000_market_developer_tools.sql",
+    "examples/market-qa-bootstrap/bundle/06-20261028070000_market_provider_accounting.sql",
+    "examples/market-qa-bootstrap/bundle/07-20261028210000_market_published_data.sql",
+    "examples/market-qa-bootstrap/bundle/08-20261030041500_market_platform_refund_intents.sql",
+    "examples/market-qa-bootstrap/bundle/09-storage.sql",
+    "examples/market-qa-bootstrap/bundle/10-80-qr-role.sql",
+    "examples/market-qa-bootstrap/bundle/11-90-synthetic-fixtures.sql",
+    "examples/market-qa-bootstrap/bundle/apply.psql",
+    "examples/market-qa-bootstrap/bundle/manifest.json",
+    "examples/market-qa-bootstrap/FINANCE-HTTPS-DESIGN.md",
+    "examples/market-qa-bootstrap/README.md",
+    "tests/qr-menu-durable.test.mjs",
+    "tests/qr-menu-serverless.test.mjs",
+    "tests/market-qa-bootstrap.test.mjs",
+    "app/(market-platform)/developer-platform/guide/page.tsx",
+    "app/(market-platform)/developer-platform/recovery-guide.tsx",
+    "lib/vietnamese-developer-market.json",
+    "public/developer/qr-menu-example.zip",
+    "docs/market-staging-proposal-20261029.md",
+    "docs/market-staging-decision-20261029.md",
+    "docs/market-local-checkpoint-20261028.md",
+    "docs/market-acceptance-checklist-20261028.md",
+    "docs/market-developer-platform-readiness.md",
+    "artifacts/market-qr-serverless-20261029/01-login-desktop.png",
+    "artifacts/market-qr-serverless-20261029/02-login-phone.png",
+    "artifacts/market-qr-serverless-20261029/03-signout-phone.png",
+    "artifacts/market-qr-serverless-20261029/aggregate-tests.log",
+    "artifacts/market-qr-serverless-20261029/baseline-probe.log",
+    "artifacts/market-qr-serverless-20261029/baseline-probe.mjs",
+    "artifacts/market-qr-serverless-20261029/baseline-store.mjs",
+    "artifacts/market-qr-serverless-20261029/bootstrap-tests.log",
+    "artifacts/market-qr-serverless-20261029/build-entrypoint.mjs",
+    "artifacts/market-qr-serverless-20261029/build.log",
+    "artifacts/market-qr-serverless-20261029/build.mjs",
+    "artifacts/market-qr-serverless-20261029/entrypoint-build.log",
+    "artifacts/market-qr-serverless-20261029/entrypoint-inputs.json",
+    "artifacts/market-qr-serverless-20261029/entrypoint.mjs",
+    "artifacts/market-qr-serverless-20261029/evidence.json",
+    "artifacts/market-qr-serverless-20261029/existing-qr.log",
+    "artifacts/market-qr-serverless-20261029/final-checks.json",
+    "artifacts/market-qr-serverless-20261029/focused.log",
+    "artifacts/market-qr-serverless-20261029/freeze.mjs",
+    "artifacts/market-qr-serverless-20261029/lint.log",
+    "artifacts/market-qr-serverless-20261029/package-evidence.json",
+    "artifacts/market-qr-serverless-20261029/preview.html",
+    "artifacts/market-qr-serverless-20261029/report-vi.md",
+    "artifacts/market-qr-serverless-20261029/run-local-checks.mjs",
+    "artifacts/market-qr-serverless-20261029/serve-preview.mjs",
+    "artifacts/market-qr-serverless-20261029/serverless-tests.log",
+    "artifacts/market-qr-serverless-20261029/source-files.json",
+    "artifacts/market-qr-serverless-20261029/source-whitespace-receipt.txt",
+    "artifacts/market-qr-serverless-20261029/start.json",
+    "artifacts/market-qr-serverless-20261029/test-run.json",
+    "artifacts/market-qr-serverless-20261029/verify-package.ps1",
+    "artifacts/market-qr-serverless-20261029/manifest.json",
+    "artifacts/market-qr-serverless-20261029/source-evidence.zip"
+  ],
+  "source": {
+    "snapshot": "artifacts/market-qr-serverless-20261029/frozen",
+    "commit": "17e69205b32fae396b9fc7408289332976e72ab3"
+  },
+  "dependencies": [
+    "market-qr-durable-20261029",
+    "market-refund-reconciliation-20261029"
+  ],
+  "validation": [
+    {
+      "name": "Baseline unqualified store fails the new private-schema contract with relation-not-found",
+      "result": "passed",
+      "evidence": "artifacts/market-qr-serverless-20261029/baseline-probe.log"
+    },
+    {
+      "name": "23 focused actual HTTP/SQL/QR/Auth/bootstrap cases; no external provider calls",
+      "result": "passed",
+      "evidence": "artifacts/market-qr-serverless-20261029/focused.log"
+    },
+    {
+      "name": "318 local tests:314pass/0fail/4 opt-in skips",
+      "result": "passed",
+      "evidence": "artifacts/market-qr-serverless-20261029/aggregate-tests.log"
+    },
+    {
+      "name": "Node22-target entrypoint compile and disabled smoke on local Node24.22.1; CLI excluded",
+      "result": "passed",
+      "evidence": "artifacts/market-qr-serverless-20261029/entrypoint-inputs.json"
+    },
+    {
+      "name": "Scoped lint0warnings/0errors and sanitized Next production build/TypeScript",
+      "result": "passed",
+      "evidence": "artifacts/market-qr-serverless-20261029/build.log"
+    },
+    {
+      "name": "50-file source whitespace check, includes normalized generated SQL; raw evidence excluded; initial failure disclosed",
+      "result": "passed",
+      "evidence": "artifacts/market-qr-serverless-20261029/source-whitespace-receipt.txt"
+    },
+    {
+      "name": "35 package entries match exact source; default target remains disabled",
+      "result": "passed",
+      "evidence": "artifacts/market-qr-serverless-20261029/package-evidence.json"
+    },
+    {
+      "name": "Actual login/signout views on390px via CUA with SQL/Auth disabled",
+      "result": "passed",
+      "evidence": "artifacts/market-qr-serverless-20261029/evidence.json"
+    },
+    {
+      "name": "Full canonical Next/Auth-security/bootstrap, QR MFA challenge and reviewed HTTPS financial config",
+      "result": "pending",
+      "evidence": "examples/market-qa-bootstrap/README.md"
+    },
+    {
+      "name": "Actual Vercel/Node22, managed PG multi-connection/TLS/pooler/restore, GoTrue and signed-in hosted Owner browser acceptance",
+      "result": "pending",
+      "evidence": "artifacts/market-qr-serverless-20261029/report-vi.md"
+    }
+  ],
+  "id": "299dab3a-8cc2-404e-bfab-6886071d8a88",
+  "recordedAt": "2026-10-30T05:10:21.683Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

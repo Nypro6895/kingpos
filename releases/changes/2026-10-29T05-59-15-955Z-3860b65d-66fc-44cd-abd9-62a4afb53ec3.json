@@ -1,0 +1,22 @@
+{
+  "kind": "change",
+  "source": {
+    "commit": "2126963"
+  },
+  "validation": [],
+  "status": "working",
+  "dependencies": [
+    "market-account-owner-polish-20261028"
+  ],
+  "summary": "Implement Reylumi publisher identity and Market publisher profiles for internal modules and external developers; no deployment",
+  "files": [],
+  "changeId": "market-publishers-20261029",
+  "channels": [
+    "web"
+  ],
+  "id": "3860b65d-66fc-44cd-abd9-62a4afb53ec3",
+  "recordedAt": "2026-10-29T05:59:15.955Z",
+  "worktree": "C:\\Reylumi-worktrees\\market-publishers-20261029",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

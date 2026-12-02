@@ -1,0 +1,66 @@
+{
+  "changeId": "market-qa-controller-repair-20261028",
+  "dependencies": [
+    "market-published-qa-20261028"
+  ],
+  "kind": "change",
+  "files": [
+    "artifacts/market-published-qa/run.mjs",
+    "artifacts/market-published-qa/controller.mjs",
+    "artifacts/market-published-qa/controller-child.mjs",
+    "artifacts/market-published-qa/observe-expiry.mjs",
+    "artifacts/market-published-qa/launcher-dry-run-report.md",
+    "artifacts/market-published-qa/official-benchmark.md",
+    "artifacts/market-published-qa/controller-dry-run-final.log",
+    "tests/market-qa-controller.test.mjs",
+    "artifacts/market-published-qa/results.json",
+    "artifacts/market-published-qa/report.md",
+    "artifacts/market-published-qa/expiry-receipt.json",
+    "artifacts/market-published-qa/final-receipt-summary.md"
+  ],
+  "status": "needs-integration",
+  "channels": [
+    "web"
+  ],
+  "source": {
+    "snapshot": "artifacts/market-published-qa/frozen-closeout",
+    "manifest": "artifacts/market-published-qa/closeout-manifest.json",
+    "fileHashes": {
+      "artifacts/market-published-qa/observe-expiry.mjs": "bfaa41478cc6c0fe37b9ef3949df1915436c861aa8c3027087c4ff15af46b8ac",
+      "artifacts/market-published-qa/run.mjs": "b424be051827d5ecd9788d7cef91b0f35821e0addb92a7426fd11efe7201e352",
+      "tests/market-qa-controller.test.mjs": "fb2aac85b89d058c9772a7bac27d82bb90920348a630f57f51ec0931d47e0e35",
+      "artifacts/market-published-qa/final-receipt-summary.md": "94f4f40cbe9c6eea548068bc4b8e62eec29b3891d83e6a31095ba54c42813198",
+      "artifacts/market-published-qa/controller.mjs": "c6e784c429c15eb2cac61435d6ddeadf6d34c211ee0ef344dd9a5f406c73b910",
+      "artifacts/market-published-qa/expiry-receipt.json": "0b7ccea08d56fab232bdb531d44bffa9fc6435b12ee44748d1a37ed805f9bb2d",
+      "artifacts/market-published-qa/controller-dry-run-final.log": "bbf4ce99c97d40271b0a29698723f1b5f6ff7879362f58c6cffe23948192c7a4",
+      "artifacts/market-published-qa/official-benchmark.md": "93e50cf70ef9b5eb58cfca08e462f76d8da5b5d1e0bd791f799067293838f737",
+      "artifacts/market-published-qa/results.json": "bf02bad06babc2c0a9186c60d7bb73527bf6349f87245e016f25695ff9a60da0",
+      "artifacts/market-published-qa/report.md": "ecf2a0ac6f86a1cb6f0798ebeb6e9c17895ae9590e65e73e98ea0c23e98e5ba6",
+      "artifacts/market-published-qa/controller-child.mjs": "6d717ea779d21625da4ecfdea9c0faec17385de937556ed0d33f1541a41156c8",
+      "artifacts/market-published-qa/launcher-dry-run-report.md": "45294294ec0eb21c780ea2151f1bac30b62746df21b8ebbb1957c6647638c610"
+    }
+  },
+  "summary": "Close consumed QA evidence: launcher root cause reproduced, repaired controller9/9 credential-free tests, past-expiry clock/REST receipt; actual expired-token HTTP401 and browser lifecycle remain unverified",
+  "validation": [
+    {
+      "name": "Credential-free final launcher dry run9/9",
+      "evidence": "artifacts/market-published-qa/controller-dry-run-final.log",
+      "result": "passed"
+    },
+    {
+      "name": "Observed clock past recorded old JWT expiry and REST128/stopped",
+      "evidence": "artifacts/market-published-qa/expiry-receipt.json",
+      "result": "passed"
+    },
+    {
+      "name": "Actual expired-token HTTP401 and current browser lifecycle",
+      "evidence": "artifacts/market-published-qa/final-receipt-summary.md",
+      "result": "pending"
+    }
+  ],
+  "id": "98110f68-e929-4630-83de-e4bceca6c10e",
+  "recordedAt": "2026-10-28T21:18:26.303Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

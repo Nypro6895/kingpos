@@ -1,0 +1,28 @@
+{
+  "kind": "change",
+  "changeId": "today-empty-chart-column-20261121",
+  "status": "working",
+  "summary": "Let Today metrics without a chart use their existing card width instead of reserving an empty chart column",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/staff/today/today-dashboard-view.tsx"
+  ],
+  "source": {
+    "baseCommit": "5e30effb401b6af2fcc4e091b22fb4d198de2e30"
+  },
+  "validation": [
+    {
+      "name": "Source review, lint and actual UI render with null charts",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "supersedesEvents": [],
+  "id": "11bab795-6aa7-4e19-a32b-e8618b55e714",
+  "recordedAt": "2026-11-21T07:30:55.750Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-marketing-capture-20261121-r1",
+  "deletedFiles": []
+}

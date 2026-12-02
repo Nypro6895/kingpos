@@ -1,0 +1,107 @@
+{
+  "kind": "change",
+  "changeId": "market-commerce-read-models-20261029",
+  "status": "needs-integration",
+  "summary": "EXCLUDED SHARED RELEASE: bind purchase quote to approved manifest and persisted order, seller org/provider identities, guard malformed timestamps/session replies; add EN/VI reject/resubmit/recovery guide; no pricing/terms/grants/credentials/provider execution or push/merge/deploy",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/market-platform/commerce.ts",
+    "lib/market-platform/commerce-read-model.ts",
+    "lib/vietnamese-developer-market.json",
+    "app/(market-platform)/developer-platform/recovery-guide.tsx",
+    "app/(market-platform)/developer-platform/guide/page.tsx",
+    "app/(market-platform)/developer-platform/guide/recovery/page.tsx",
+    "tests/market-platform-commerce-boundary.test.mjs",
+    "tests/market-platform.integration.test.mjs",
+    "tests/market-developer-recovery-guide.test.mjs",
+    "docs/market-local-checkpoint-20261028.md",
+    "docs/market-acceptance-checklist-20261028.md",
+    "docs/market-developer-platform-readiness.md",
+    "artifacts/market-commerce-read-models-20261029/01-recovery-guide-vi.jpg",
+    "artifacts/market-commerce-read-models-20261029/02-recovery-guide-en.jpg",
+    "artifacts/market-commerce-read-models-20261029/03-recovery-guide-mobile-vi.jpg",
+    "artifacts/market-commerce-read-models-20261029/aggregate-tests.log",
+    "artifacts/market-commerce-read-models-20261029/baseline-commerce.ts",
+    "artifacts/market-commerce-read-models-20261029/baseline-probe.log",
+    "artifacts/market-commerce-read-models-20261029/baseline-probe.test.mjs",
+    "artifacts/market-commerce-read-models-20261029/before.log",
+    "artifacts/market-commerce-read-models-20261029/build-intermediate.log",
+    "artifacts/market-commerce-read-models-20261029/build.log",
+    "artifacts/market-commerce-read-models-20261029/build.mjs",
+    "artifacts/market-commerce-read-models-20261029/copy-update.mjs",
+    "artifacts/market-commerce-read-models-20261029/entry.tsx",
+    "artifacts/market-commerce-read-models-20261029/evidence.json",
+    "artifacts/market-commerce-read-models-20261029/fixture.js",
+    "artifacts/market-commerce-read-models-20261029/focused-initial.log",
+    "artifacts/market-commerce-read-models-20261029/focused.log",
+    "artifacts/market-commerce-read-models-20261029/freeze.mjs",
+    "artifacts/market-commerce-read-models-20261029/guide-tests.log",
+    "artifacts/market-commerce-read-models-20261029/launch.json",
+    "artifacts/market-commerce-read-models-20261029/lint.log",
+    "artifacts/market-commerce-read-models-20261029/package-preview.mjs",
+    "artifacts/market-commerce-read-models-20261029/prepare-baseline.mjs",
+    "artifacts/market-commerce-read-models-20261029/preview.html",
+    "artifacts/market-commerce-read-models-20261029/report-vi.md",
+    "artifacts/market-commerce-read-models-20261029/run-local-checks.mjs",
+    "artifacts/market-commerce-read-models-20261029/serve.mjs",
+    "artifacts/market-commerce-read-models-20261029/start.json",
+    "artifacts/market-commerce-read-models-20261029/test-run.json",
+    "artifacts/market-commerce-read-models-20261029/update-docs.mjs",
+    "artifacts/market-commerce-read-models-20261029/update-fixtures.mjs",
+    "artifacts/market-commerce-read-models-20261029/validate-evidence.mjs",
+    "artifacts/market-commerce-read-models-20261029/validation.json",
+    "artifacts/market-commerce-read-models-20261029/manifest.json",
+    "artifacts/market-commerce-read-models-20261029/source-evidence.zip"
+  ],
+  "source": {
+    "snapshot": "artifacts/market-commerce-read-models-20261029/frozen",
+    "commit": "2f494acf12b4f03757f40f39bc5108589b9756ba"
+  },
+  "dependencies": [
+    "market-mutation-contracts-20261029"
+  ],
+  "validation": [
+    {
+      "name": "Baseline malformed-timestamp negative control reaches mock checkout before fix and fails expected rejection",
+      "result": "passed",
+      "evidence": "artifacts/market-commerce-read-models-20261029/baseline-probe.log"
+    },
+    {
+      "name": "Actual SQL seller/quote/stored order read-model compatibility and adapter faults:15 focused tests",
+      "result": "passed",
+      "evidence": "artifacts/market-commerce-read-models-20261029/focused.log"
+    },
+    {
+      "name": "Actual guide SSR EN/VI and translation checks:2 tests",
+      "result": "passed",
+      "evidence": "artifacts/market-commerce-read-models-20261029/guide-tests.log"
+    },
+    {
+      "name": "294 local tests:290pass/0fail/4 named opt-in skips",
+      "result": "passed",
+      "evidence": "artifacts/market-commerce-read-models-20261029/aggregate-tests.log"
+    },
+    {
+      "name": "Scoped lint and final sanitized production build/TypeScript",
+      "result": "passed",
+      "evidence": "artifacts/market-commerce-read-models-20261029/build.log"
+    },
+    {
+      "name": "CUA read-only guide components EN/VI/reload/390px",
+      "result": "passed",
+      "evidence": "artifacts/market-commerce-read-models-20261029/evidence.json"
+    },
+    {
+      "name": "Current hosted HTTPS lifecycle and real provider acceptance",
+      "result": "pending",
+      "evidence": "artifacts/market-commerce-read-models-20261029/report-vi.md"
+    }
+  ],
+  "id": "391def0c-5b2d-45bf-9f93-32b51f5460a3",
+  "recordedAt": "2026-10-30T03:49:24.282Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

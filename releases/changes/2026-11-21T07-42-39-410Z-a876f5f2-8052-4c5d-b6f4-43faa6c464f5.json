@@ -1,0 +1,47 @@
+{
+  "kind": "change",
+  "changeId": "store-marketing-assets-20261121",
+  "status": "ready",
+  "summary": "Document the completed twelve-image owner-review package and beauty-only intended-content facts; final binary parity and Store upload remain pending",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "docs/store-marketing-20261121.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\store-marketing-capture-20261121-r1\\artifacts\\store-marketing-r1\\marketing-doc-frozen-r1",
+    "commit": "f83ac92ed016b7ab71b09dffff0a0bc8f19b6393"
+  },
+  "validation": [
+    {
+      "name": "Twelve selected opaque RGB PNGs: six iPhone R2 and six iPad R4; dimensions, exact hashes and owner-review gallery checked",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-marketing-capture-20261121-r1\\artifacts\\store-marketing-r1\\deliverables\\manifest-combined-r2.json"
+    },
+    {
+      "name": "Native raw provenance and lossless RGB/orientation normalization; visible logo/Today/POS review; simulator cleanup",
+      "result": "passed",
+      "evidence": "C:/Reylumi-worktrees/ios-store-privacy-20261116/artifacts/store-marketing-20261121-r1/native-landscape-batch-r4/R4-FINAL-HANDOFF-R2.json"
+    },
+    {
+      "name": "ZIP exactly fifteen entries: twelve PNGs byte-matching public manifest plus README/PROMPTS/manifest, no private raw records",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-marketing-capture-20261121-r1\\artifacts\\store-marketing-r1\\deliverables\\Reylumi-Store-Review-20261121-r2.zip"
+    }
+  ],
+  "dependencies": [
+    "store-followup-dossier-20261120",
+    "pos-tablet-save-label-format-20261121",
+    "today-empty-chart-column-20261121"
+  ],
+  "supersedesEvents": [],
+  "notes": "Ready for local documentation/source integration and owner image review only. Public manifest SHA193a2b9dd84c164b53c8c25c6283fb2dd578b37795a288bad85260c476e72341; ZIP SHAb54cc20adf11fae5347bbd3368a02aebeae961c0c637c45937eca4e7565fb46b. No Apple asset replacement/upload, Privacy Publish, review submission, push or production deployment. Final real app build/parity, actual UGC age/risk, rights/privacy/commerce/reviewer access, D-U-N-S and all earlier release holds remain separate.",
+  "id": "a876f5f2-8052-4c5d-b6f4-43faa6c464f5",
+  "recordedAt": "2026-11-21T07:42:39.410Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-marketing-capture-20261121-r1",
+  "deletedFiles": [],
+  "fileHashes": {
+    "docs/store-marketing-20261121.md": "76e8db34a0e26d044e73d7163b9c96af03e1075e3e4318a746123daba477d46c"
+  }
+}

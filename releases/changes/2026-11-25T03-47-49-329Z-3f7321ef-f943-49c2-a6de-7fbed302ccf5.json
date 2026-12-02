@@ -1,0 +1,53 @@
+{
+  "kind": "change",
+  "changeId": "store-support-copy-20261124",
+  "status": "needs-integration",
+  "summary": "Completed two minor public support-copy corrections with matching Vietnamese entries; focused syntax/lint/JSON checks passed.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/(legal)/contact-support/contact-form.tsx",
+    "lib/vietnamese-workspace-copy.json"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\store-support-copy-20261124-r1\\artifacts\\support-copy-r1\\frozen-source-ba2070aae7b1",
+    "commit": "ba2070aae7b14b0c231404e3c9a66d9f25dbc699"
+  },
+  "dependencies": [
+    "store-print-check-integration-20261124"
+  ],
+  "validation": [
+    {
+      "name": "TSX syntax, focused ESLint zero warnings, JSON parse and whitespace",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-support-copy-20261124-r1\\artifacts\\support-copy-r1\\VALIDATION.json"
+    },
+    {
+      "name": "Only two form copy replacements and two Vietnamese additions; exact inverse restores baseline bytes and all existing dictionary values",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-support-copy-20261124-r1\\artifacts\\support-copy-r1\\EDIT-SCOPE.json"
+    },
+    {
+      "name": "Existing root17 native import graph includes both changed files; channels classified without new build",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\store-support-copy-20261124-r1\\artifacts\\support-copy-r1\\CHANNEL-SCOPE.json"
+    },
+    {
+      "name": "Coordinator fresh bundled-copy binding and final native/configuration/device/channel acceptance",
+      "result": "pending"
+    }
+  ],
+  "notes": [
+    "Exact root17 handoff1d741ea/baseproduct98f2; its completion3d70b51e is needs-integration, not an asserted ready registration. All accepted16/PrintCheck journals and source preserved.",
+    "Form limits4980/5000, submit/network/callback/state/drafts/permissions/controls are unchanged; original normal5000 text remains.",
+    "No program tests/mirrored harness, whole build/Next/provider/native/Windows/Android/held-path or live/UI acceptance; no safe matching preview server was verified/started.",
+    "No product in another worktree, root checklist/canonical, deployment or upload modified."
+  ],
+  "id": "3f7321ef-f943-49c2-a6de-7fbed302ccf5",
+  "recordedAt": "2026-11-25T03:47:49.329Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-support-copy-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

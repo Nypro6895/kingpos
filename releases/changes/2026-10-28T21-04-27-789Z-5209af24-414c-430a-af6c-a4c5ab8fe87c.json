@@ -1,0 +1,52 @@
+{
+  "changeId": "market-published-qa-20261028",
+  "status": "needs-integration",
+  "source": {
+    "productCommit": "c3309e3ead4e07a82bd55446502191fd604628e2",
+    "fileHashes": {
+      "artifacts/market-published-qa/results.json": "bf02bad06babc2c0a9186c60d7bb73527bf6349f87245e016f25695ff9a60da0",
+      "artifacts/market-published-qa/run.mjs": "3dc7f08ea3de0864feb9cd647b85d41008ba99c9b722533552d0df075e9d3e8f",
+      "artifacts/market-published-qa/report.md": "a6e1c6e38b7680407705e67add2bae134bcbdab6aefdbeecbf19a837dcbf1230"
+    }
+  },
+  "validation": [
+    {
+      "evidence": "artifacts/market-published-qa/results.json",
+      "result": "passed",
+      "name": "Eight real fixture setup/API checks"
+    },
+    {
+      "evidence": "artifacts/market-published-qa/report.md",
+      "result": "passed",
+      "name": "Exact row cleanup and REST rollback independently rechecked"
+    },
+    {
+      "evidence": "artifacts/market-published-qa/report.md",
+      "result": "pending",
+      "name": "Current browser and QR lifecycle"
+    },
+    {
+      "evidence": "artifacts/market-published-qa/report.md",
+      "result": "pending",
+      "name": "Actual expired service JWT rejection"
+    }
+  ],
+  "channels": [
+    "web"
+  ],
+  "dependencies": [
+    "market-published-data-qr-20261028"
+  ],
+  "summary": "Authenticated four-scope setup/API partial pass; driver stdin EOF caused exact cleanup before lifecycle; allocation consumed, replacement requires approval",
+  "files": [
+    "artifacts/market-published-qa/run.mjs",
+    "artifacts/market-published-qa/report.md",
+    "artifacts/market-published-qa/results.json"
+  ],
+  "kind": "change",
+  "id": "5209af24-414c-430a-af6c-a4c5ab8fe87c",
+  "recordedAt": "2026-10-28T21:04:27.789Z",
+  "worktree": "C:\\Reylumi\\market-real-20261028",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

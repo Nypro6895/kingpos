@@ -1,0 +1,60 @@
+{
+  "kind": "change",
+  "changeId": "pc-ios-explicit-guest-continuation-20261021",
+  "status": "needs-integration",
+  "summary": "One explicit Guest choice now acknowledges the session expiry presentation across the entry and shell; real later expiration still prompts, private authority remains withdrawn",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/local-app/entry.tsx",
+    "components/app-local-shell.tsx",
+    "tests/app-local-expiry-guest-continuation-ui.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\kingpos\\artifacts\\pc-ios-reliability-20261021\\guest-continuation\\frozen\\2026-10-21T16-23-54-954Z\\source",
+    "commit": "4d6c100c4545034230808ff794dbaf66321d51bd",
+    "manifestSha256": "f9399e550db86e6978f1883aaf8975f1af1aacca6311bcccab4c2e7bba112620"
+  },
+  "validation": [
+    {
+      "name": "realentry-shell-expiry-regression-Chromium-WebKit",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\kingpos\\artifacts\\pc-ios-reliability-20261021\\session-restart\\guest-continuation-validation.json"
+    },
+    {
+      "name": "baseline2intendedREDand2controlPASSperengine",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\kingpos\\artifacts\\pc-ios-reliability-20261021\\session-restart\\guest-continuation-validation.json"
+    },
+    {
+      "name": "existing-session-Guest-entry-recovery-20perengine",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\kingpos\\artifacts\\pc-ios-reliability-20261021\\guest-continuation\\validation"
+    },
+    {
+      "name": "production-build-and-TypeScript",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\kingpos\\artifacts\\pc-ios-reliability-20261021\\guest-continuation\\validation\\production-build-result.json"
+    },
+    {
+      "name": "ESLint",
+      "result": "passed",
+      "evidence": "exit0; one nonblocking unused-import warning in regression fixture"
+    },
+    {
+      "name": "exact-common-composite-native-Guest-and-session-QA",
+      "result": "pending",
+      "evidence": "Not yet built/installed; current native remains6ed and backendf07"
+    }
+  ],
+  "dependencies": [
+    "pc-ios-causal-contracts-20261021"
+  ],
+  "id": "23ccd32b-8260-4b62-8016-44d4a25832b8",
+  "recordedAt": "2026-10-21T16:25:32.132Z",
+  "worktree": "C:\\Users\\giuse\\kingpos-pc-reliability-20261021",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

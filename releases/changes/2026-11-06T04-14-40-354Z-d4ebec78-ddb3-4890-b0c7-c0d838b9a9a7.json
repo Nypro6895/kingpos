@@ -1,0 +1,84 @@
+{
+  "kind": "change",
+  "changeId": "android-ipad-store-20261105",
+  "status": "needs-integration",
+  "summary": "Frozen Android preview and iPad/store handoff v2, with Gradle wrapper line-ending attributes. No upload or submission.",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    ".github/workflows/reylumi-android-check.yml",
+    ".github/workflows/reylumi-ipad-check.yml",
+    "android/.gitignore",
+    "android/README.md",
+    "android/app/build.gradle",
+    "android/app/src/main/AndroidManifest.xml",
+    "android/app/src/main/java/com/reylumi/android/MainActivity.java",
+    "android/app/src/main/java/com/reylumi/android/NavigationPolicy.java",
+    "android/app/src/main/res/drawable-nodpi/reylumi_brand.png",
+    "android/app/src/main/res/mipmap-anydpi/ic_launcher.xml",
+    "android/app/src/main/res/values-vi/strings.xml",
+    "android/app/src/main/res/values/strings.xml",
+    "android/app/src/main/res/values/styles.xml",
+    "android/app/src/main/res/xml/data_extraction_rules.xml",
+    "android/app/src/test/java/com/reylumi/android/NavigationPolicyTest.java",
+    "android/build.gradle",
+    "android/gradle.properties",
+    "android/gradle/wrapper/gradle-wrapper.jar",
+    "android/gradle/wrapper/gradle-wrapper.properties",
+    "android/gradlew",
+    "android/gradlew.bat",
+    "android/settings.gradle",
+    "artifacts/.gitignore",
+    "docs/android-ipad-store-preparation-20261105.md",
+    "android/.gitattributes"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\android-ipad-store-20261105\\artifacts\\mobile-store-handoff\\source-v2",
+    "fileHashes": {
+      ".github/workflows/reylumi-android-check.yml": "81e51b51f7871fe90d8728658a996d0f323c441dd6b89141c41bafed9e870507",
+      ".github/workflows/reylumi-ipad-check.yml": "d76c766e915ae407f5e7c366ed3909b475ede926a0fc87d767b72713bf6fbb02",
+      "android/.gitignore": "76bbf877c87000883b47bd677e72fd554ef3077bd394c2051a61850a06a937de",
+      "android/README.md": "079850d66baee648b80cec4e9ea12ed5ee06a4edd2b65da2761faf92ef8f9652",
+      "android/app/build.gradle": "e703bbd670d99462b375730ced58b355557a2b0730269546bfcff4e8c00b894d",
+      "android/app/src/main/AndroidManifest.xml": "7844f8e77db3be32688717d4a2322a0948f0ff9b33723cdf094f91f626377fa7",
+      "android/app/src/main/java/com/reylumi/android/MainActivity.java": "466adcb24a3ce90c1daac71933f48b8f56ad83d8864918ab40e84b543edc3a11",
+      "android/app/src/main/java/com/reylumi/android/NavigationPolicy.java": "1d6fdc137b35bdab42bb6127f5a3dae1f91978655fcd3b33a132efa6245e729b",
+      "android/app/src/main/res/drawable-nodpi/reylumi_brand.png": "9053aa25c99045b16929ad8b49e02e42d8bbc5941ebd0ce9a79a84db79de3db4",
+      "android/app/src/main/res/mipmap-anydpi/ic_launcher.xml": "b03adf8699e2b5e7751e479ba2307546be67d93572e883d65582732e8b482a65",
+      "android/app/src/main/res/values-vi/strings.xml": "aa7dc187b123c2bb197680f728e06d41aef977cbdc6efbbc9ec63a6b37c03106",
+      "android/app/src/main/res/values/strings.xml": "261e77b1393863dfa9720df91ebb69cc65c143fcb2b5eac89e6be277109b519c",
+      "android/app/src/main/res/values/styles.xml": "4e0b60b9e130ff0c1b76ea373d9a492832983b13861fdc76a8e440d80ce2dafe",
+      "android/app/src/main/res/xml/data_extraction_rules.xml": "b0e88f2e1ffb1c8de5783db430a938f0bb86987ded7aca3b5cf77590247ae09d",
+      "android/app/src/test/java/com/reylumi/android/NavigationPolicyTest.java": "571c5f0b1e0ddb26530b3afeaec77a6fe33446e907cb6adbebb33731de1f7727",
+      "android/build.gradle": "96a33edb21d173da2c36f5312f50cdfb9f71d9f5078c081c81f2d029547f6cb9",
+      "android/gradle.properties": "4d4c82226865844bdc85391d907a383da4a35d3a3f5348985d5ec3997ab932fe",
+      "android/gradle/wrapper/gradle-wrapper.jar": "81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f",
+      "android/gradle/wrapper/gradle-wrapper.properties": "f55ea33a3d46631639251549d10df4302261d5bc2dcd16484e10bda4dfdbd5e3",
+      "android/gradlew": "734b3879d3501dce471cf0522d3bcbafe76873d9fc5129345b67fb43bd15e933",
+      "android/gradlew.bat": "57931b17dd228e5c24dac90e815d0bf82477e831a4618dfab4136f5446b42a9f",
+      "android/settings.gradle": "753c31d854f9932386c4a3413d9801d07ff3fed360d5082da2fcc5f2374ae78c",
+      "artifacts/.gitignore": "1d2c3471402972234b5d20379e5165cdb5092cd1172c06a4bd62c81ba8283ce0",
+      "docs/android-ipad-store-preparation-20261105.md": "80b5ffa5b77a329df10846302d3bb7c13368338a1490f7c2b0930a9f390b0d3a",
+      "android/.gitattributes": "535f7e37c97547e7d1ad90a330646affd6adc1f32f0cc4bb1040b83aba210799"
+    }
+  },
+  "validation": [
+    {
+      "name": "Android build/tests/lint and release signing guard",
+      "result": "passed",
+      "evidence": "artifacts/mobile-store-handoff/manifest-v2.json"
+    },
+    {
+      "name": "Device acceptance and store submission prerequisites",
+      "result": "pending",
+      "evidence": "docs/android-ipad-store-preparation-20261105.md"
+    }
+  ],
+  "dependencies": [],
+  "id": "d4ebec78-ddb3-4890-b0c7-c0d838b9a9a7",
+  "recordedAt": "2026-11-06T04:14:40.354Z",
+  "worktree": "C:\\Reylumi-worktrees\\android-ipad-store-20261105",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,34 @@
+{
+  "kind": "change",
+  "changeId": "pc-ios-explicit-guest-continuation-20261021",
+  "status": "working",
+  "summary": "Investigate and fix repeated session expiry presentation after an explicit Guest choice; preserve authentication authority, cookies and business permissions",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/local-app/entry.tsx",
+    "components/app-local-shell.tsx",
+    "tests/app-local-expiry-guest-continuation-ui.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Users\\giuse\\kingpos\\artifacts\\pc-ios-reliability-20261021\\guest-continuation\\start-2026-10-21T16-16-47-558Z\\source",
+    "commit": "2ce3f67c4579f3712347fff7b53d4d73713cb56c"
+  },
+  "validation": [
+    {
+      "name": "actual6ednativeGuestcheckpoint",
+      "result": "failed",
+      "evidence": "C:/Users/giuse/kingpos/artifacts/pc-ios-reliability-20261021/session-restart/qa-build-r4/guest-continue-warm/20261021T160951692662Z/actual/verification.json"
+    }
+  ],
+  "dependencies": [
+    "pc-ios-causal-contracts-20261021"
+  ],
+  "id": "d43b6655-211b-40de-a679-c49b22cacff2",
+  "recordedAt": "2026-10-21T16:16:51.898Z",
+  "worktree": "C:\\Users\\giuse\\kingpos-pc-reliability-20261021",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

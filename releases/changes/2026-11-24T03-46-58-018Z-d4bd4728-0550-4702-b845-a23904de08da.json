@@ -1,0 +1,51 @@
+{
+  "kind": "change",
+  "changeId": "local-bundled-font-notices-20261123",
+  "status": "ready",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "summary": "Retain fullGeist/ManropeOFL documentation alongsidebundledfonts via existingHTML MIME andonefixedcopy;actualunactivatedpackager verified,fontbytesunchanged,independentreviewpassed",
+  "files": [
+    "public/third-party-font-notices.html",
+    "scripts/build-app-local-bundle.mjs"
+  ],
+  "source": {
+    "commit": "287a657ccd740139f8d9fc4487d6a113b807cf19",
+    "snapshot": "C:\\Reylumi-worktrees\\store-font-notices-20261123-r1\\artifacts\\font-notices-r1\\frozen-source-287a657c"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "FullcanonicalOFLbody equality afterHTMLdecode andEOLnormalization",
+      "result": "passed",
+      "evidence": "artifacts/font-notices-r1/SOURCE-PIN.json"
+    },
+    {
+      "name": "Actualexistinglocalbundleproducer,notice/MIME/hash/fontbytes checks",
+      "result": "passed",
+      "evidence": "artifacts/font-notices-r1/PACKAGING-VERIFIED.json"
+    },
+    {
+      "name": "JavaScriptsyntax,stagedwhitespace andindependentsource review",
+      "result": "passed"
+    }
+  ],
+  "notes": [
+    "HTML hasnoJS/externalresources;onlyexistingfontlicenses,notMICR/completeapplicenseattestation.",
+    "No newnavigation UI,permission,MIME,CSP,API,processor,financialdata orpolicyretentiondates change.",
+    "Builderrewrite oftrackedgeneratedbundle was preserved separately;exactpinnedtrackedsource restoredinownedworktree. Licensepatch touchesonly2productfiles;buildscript EOLnormalized.",
+    "UnactivatedQA packaging usedemptypublicconfig andofflineguard. Finalconfigurednative/webdelivery,noticeaccessibility andallotherlicense/privacy/provider/deviceacceptance remainpending.",
+    "NoS1-S11Privacywriter,privatebridge/WindowsAndroidworkflow orS06ZIP/RESULTwrite wasperformed."
+  ],
+  "id": "d4bd4728-0550-4702-b845-a23904de08da",
+  "recordedAt": "2026-11-24T03:46:58.018Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-font-notices-20261123-r1",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "public/third-party-font-notices.html": "42124e277d530f45c43a3ce3c1d2b95680579cfb2efccd4cda63a13e9c0e8f9a",
+    "scripts/build-app-local-bundle.mjs": "1ce5cdf3282572bf471c4e3132285c439142a580f87c07943f47666169a77071"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "kind": "change",
+  "changeId": "booking-modal-ad-layer-priority-20261124",
+  "status": "ready",
+  "summary": "Restore Owner Booking modal/backdrop z-index110 above floating promotion100 while preserving ticker85, booking popover2000 and all ad/booking controls.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/bookings/booking-workspace.css"
+  ],
+  "source": {
+    "commit": "5309f2889f25cfbb18537cdaf08e03b2031c02ca",
+    "snapshot": "C:\\Reylumi-worktrees\\store-booking-ad-layer-20261124-r1\\artifacts\\booking-ad-layer-r1\\frozen-source-5309f2889f25"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Exact one CSS declaration90to110; all other product bytes unchanged",
+      "result": "passed",
+      "evidence": "artifacts/booking-ad-layer-r1/CSS-VERIFIED.json"
+    },
+    {
+      "name": "PostCSS parse of actual before/after styles and actual ad/ticker/popover layer ordering",
+      "result": "passed",
+      "evidence": "artifacts/booking-ad-layer-r1/CSS-VERIFIED.json"
+    },
+    {
+      "name": "Whitespace and exact Git/worktree/frozen CSS bytes",
+      "result": "passed",
+      "evidence": "artifacts/booking-ad-layer-r1/CSS-VERIFIED.json"
+    }
+  ],
+  "notes": [
+    "Routine repair of screenshot-confirmed modal hit-target obstruction; no new UI workflow or ads disable.",
+    "Current partial46 and liveF5 source both had modal90/ad100; live four target UI files bound to captured providerUIDs.",
+    "Existing modal Activity/scroll/focus/dismissal hooks and booking actions untouched; Close/WhyThisAd/ReportAd/promotion selection/billing untouched.",
+    "CSS is an actual native-bundle input; bothweb/ios channels retained. No new configured bundle/archive/native/device acceptance performed.",
+    "Only scoped source/CSS evidence is ready; actual browser/physical acceptance remains for final combined release. No push/deploy/upload."
+  ],
+  "id": "051c52ca-f4c8-4588-aca5-f1c130c44149",
+  "recordedAt": "2026-11-24T06:22:42.282Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-booking-ad-layer-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/bookings/booking-workspace.css": "f62e33dbb08c48d06c3fe14cef5b51ab378bb60cab6ed48f775913db84664768"
+  }
+}

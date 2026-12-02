@@ -1,0 +1,131 @@
+{
+  "kind": "change",
+  "changeId": "market-private-metadata-review-20261022",
+  "status": "blocked",
+  "summary": "Private Market metadata draft/submission/review implemented in isolated branch; local tests/build pass, full Supabase migration/concurrency gate blocked by Docker backend. EXCLUDED from current release; no deployment.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(market-private)/actions.ts",
+    "app/(market-private)/developers/market/page.tsx",
+    "app/(market-private)/layout.tsx",
+    "app/(market-private)/market-review/page.tsx",
+    "components/market-registry/action-form.tsx",
+    "components/market-registry/developer-workspace.tsx",
+    "components/market-registry/registry-shell.tsx",
+    "components/market-registry/registry.module.css",
+    "components/market-registry/review-workspace.tsx",
+    "components/market-registry/version-details.tsx",
+    "docs/market-private-registry.md",
+    "lib/market-registry/manifest.ts",
+    "lib/market-registry/server.ts",
+    "supabase/migrations/20261022180001_market_private_registry.sql",
+    "tests/helpers/isolated-supabase-fixture.mjs",
+    "tests/market-automatic-tax.integration.test.mjs",
+    "tests/market-bank-billing.integration.test.mjs",
+    "tests/market-bank-external-catalog.test.mjs",
+    "tests/market-card-provider.test.mjs",
+    "tests/market-card-system.integration.test.mjs",
+    "tests/market-commerce.test.mjs",
+    "tests/market-ranking.test.mjs",
+    "tests/market-registry-boundary.test.mjs",
+    "tests/market-registry-routes.test.mjs",
+    "tests/market-registry-ui.test.mjs",
+    "tests/market-registry.fullstack.test.mjs",
+    "tests/market-registry.integration.test.mjs",
+    "types/market-registry.ts"
+  ],
+  "fileHashes": {
+    "app/(market-private)/actions.ts": "79da713d743f9c31f19236f36be9d047c4db55ef52a089c2f841d5025a30b4a0",
+    "app/(market-private)/developers/market/page.tsx": "bbbcb0f87651398608857e4c51d1e1ffdf0cbcc43cbca1191396652629d16b57",
+    "app/(market-private)/layout.tsx": "988bbd93624074f346512d587a75d0761e8b452d158e6beee36c05545210c0fd",
+    "app/(market-private)/market-review/page.tsx": "ff622b940d8422efaeaa62991c65f5fe5d1f5e6f855cdc3bb7d5c9e3360f3cc1",
+    "components/market-registry/action-form.tsx": "cc31c0f96a5c86c10d7223eb81dfa9d0888d0ef836a005508704476647872019",
+    "components/market-registry/developer-workspace.tsx": "0b17713c967e4990e3fc62eee2f978781ddd5ea79e0dfd127b5e9cb1723abf08",
+    "components/market-registry/registry-shell.tsx": "64751589574ac0e7d1bcecca3c320bf7fcf87d76d4d59782e54b6d0964c2c4ab",
+    "components/market-registry/registry.module.css": "12fa999f341954804eba75cb1c1486c7ac6b2399644d05755382b78e5e56584c",
+    "components/market-registry/review-workspace.tsx": "7b8e54a3a3bb904133d46669ef255501a98eb4e88d76b8a1638a38b6684580b8",
+    "components/market-registry/version-details.tsx": "d353f2b2db1898b2708f3920fc82dbe903e30e1741bcc60646035fa81a3d3b3f",
+    "docs/market-private-registry.md": "00990d82129b3881bfc714f7d6ddcc386b1bc3dab79fd128a0946ac1c9eb1ff2",
+    "lib/market-registry/manifest.ts": "8e4cd4f351b05bed002b1909a136f6d248dc7f12cbf12bb7cc8734ca40920218",
+    "lib/market-registry/server.ts": "332dc05f2eb3d5810f0f5f9d6b01afe2226ae56243d755a6a8fec9a65f08235d",
+    "supabase/migrations/20261022180001_market_private_registry.sql": "dc89729d2401f736824452d0f940327c044eeab4fc4e208616221b51b0f857aa",
+    "tests/helpers/isolated-supabase-fixture.mjs": "625eea3b591a4642d9084b95084feab941843dfdec1bd9a72f53d78c62dec849",
+    "tests/market-automatic-tax.integration.test.mjs": "f7c933dc9b48e576cf2e3cf3557c1c0b3ea3bb016a0a5490b6ec9cf6f87f0a12",
+    "tests/market-bank-billing.integration.test.mjs": "ced7cfab08438c82ae975e0b0443d35c8716b6970c6e93dad2b00f60578a6620",
+    "tests/market-bank-external-catalog.test.mjs": "cf020424999fe98ac9ecb095e07a0b237449ddb8069e27d2ab3c2c12ebc5465a",
+    "tests/market-card-provider.test.mjs": "e57082863a03315d0b6d29fc64f42c2e047e8468641c0c49de4716030a0530fd",
+    "tests/market-card-system.integration.test.mjs": "8c94efe436dc8bdbf43b7769d122d89b5d530bb43a4416e2f672e89aa7a94789",
+    "tests/market-commerce.test.mjs": "8acc80a4765dd873b97059c643e55d20101e3cd134d72e5097b24f229b4bb92b",
+    "tests/market-ranking.test.mjs": "a56953215f8dbcc192dafef32a719646421ddce349e268ec04f44b53606d18b9",
+    "tests/market-registry-boundary.test.mjs": "53ca3f39ca8fa6b87de6c5225844b303f10d753e653a95ccd69f5d2eb90cab03",
+    "tests/market-registry-routes.test.mjs": "0f7c59c6a272195174d3fed033f6b40d7502f23678733355ccad0027d06a82d9",
+    "tests/market-registry-ui.test.mjs": "5da3a0a1c249e71904c9a29e03db3b180f826f5fb4b2b393ad1f40d2c6bce83b",
+    "tests/market-registry.fullstack.test.mjs": "a5817ae8dfe5dfb33cc8ff4552e87323d732a6b90c1c62c019a43a0d7d948010",
+    "tests/market-registry.integration.test.mjs": "eb6e45dd8e303d4d80c7164e18216e7885d3484f6b7bea3261e2544d04cbb50b",
+    "types/market-registry.ts": "0fde5c059e394256a2e8e01cb02bcac53fdaf21c9cd315b13879799dd42df131"
+  },
+  "source": {
+    "commit": "2638cb272d3a13d872f9ea0bebbf2f0fba85ed2d",
+    "snapshot": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-22\\task\\market-audit\\implementation-snapshot"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Legacy parity",
+      "result": "passed",
+      "tests": 60,
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-22\\task\\market-audit\\parity-60-receipt.json"
+    },
+    {
+      "name": "Manifest/DAL/actions/offline boundary and SQL role/erasure/financial regression",
+      "result": "passed",
+      "tests": 30,
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-22\\task\\market-private\\artifacts\\market-private\\registry-tests.log"
+    },
+    {
+      "name": "Real-component Edge browser workflow with synthetic persistence",
+      "result": "passed",
+      "tests": 1,
+      "evidence": "runtime_audit agent execution; screenshots in artifacts/market-registry-ui; not authenticated Next end-to-end"
+    },
+    {
+      "name": "Built Next loopback routes, both flag values, signed-out forms and private/no-store headers",
+      "result": "passed",
+      "tests": 3,
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-22\\task\\market-private\\artifacts\\market-private\\routes-test.log"
+    },
+    {
+      "name": "Scoped ESLint",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-22\\task\\market-private\\artifacts\\market-private\\eslint.log"
+    },
+    {
+      "name": "TypeScript and frozen product-source Next production build",
+      "result": "passed",
+      "evidence": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-22\\task\\market-private\\artifacts\\market-private\\build-final.log"
+    },
+    {
+      "name": "Offline asset generation after final build",
+      "result": "passed",
+      "assets": 435,
+      "bytes": 8502528,
+      "version": "b83f53a48ad60c40752d123f2902b900b44be7a18b744a76e0b9791a9c55751b"
+    },
+    {
+      "name": "Complete migration chain, real GoTrue/PostgREST authentication and overlapping review transactions",
+      "result": "blocked",
+      "migrationCount": 287,
+      "reason": "Docker Desktop frontend reports running, but its Linux backend pipe was initially absent and a bounded unsandboxed docker info query timed out after 20 seconds. No fullstack test containers were created. Test remains opt-in and unexecuted."
+    }
+  ],
+  "releaseExcluded": true,
+  "authorization": "User approval relayed 2026-10-22 17:57:55 UTC, first private metadata slice only; separate from current release.",
+  "receipt": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-22\\task\\market-audit\\implementation-receipt.json",
+  "id": "7368220a-8111-4035-a638-a99cb477a6be",
+  "recordedAt": "2026-10-22T18:28:54.811Z",
+  "worktree": "C:\\Users\\giuse\\Documents\\Codex\\2026-10-22\\task\\market-private",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

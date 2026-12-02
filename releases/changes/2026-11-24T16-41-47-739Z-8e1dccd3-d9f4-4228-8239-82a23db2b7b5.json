@@ -1,0 +1,41 @@
+{
+  "kind": "change",
+  "changeId": "store-combined-deletion-client-qa-20261124",
+  "status": "working",
+  "summary": "Integrate approved three-file deletion wording and five-file actual client unit harness onto prior eleven-input partial source; rebuild locally only.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/account/account-deletion-panel.tsx",
+    "app/(legal)/deletion-status/[token]/page.tsx",
+    "lib/vietnamese-context-copy.json",
+    "tests/fixtures/closing-shared-client/build.mjs",
+    "tests/fixtures/closing-shared-client/harness.tsx",
+    "tests/fixtures/closing-shared-client/index.html",
+    "tests/fixtures/closing-shared-client/serve.mjs",
+    "tests/fixtures/closing-shared-client/style.css"
+  ],
+  "dependencies": [
+    "store-payroll-ledger-tax-render-regression-20261124",
+    "store-deletion-copy-alignment-20261124",
+    "store-shared-closing-client-unit-harness-20261124"
+  ],
+  "validation": [
+    {
+      "name": "Exact frozen input/source preservation, copy-only delta, fresh isolated actual bundle and Next compile/typecheck",
+      "result": "pending"
+    }
+  ],
+  "notes": [
+    "Local partial thirteen selected inputs, not all216pending/current production source or final release configuration.",
+    "No unchanged27booking/7SSR/6client test reruns; existing receipts remain distinct.",
+    "No provider/full26/Privacy hash-pin/S06/Windows/Android/native archive/sign/SSH/push/deploy/upload. No publication lock or provider capture."
+  ],
+  "id": "8e1dccd3-d9f4-4228-8239-82a23db2b7b5",
+  "recordedAt": "2026-11-24T16:41:47.739Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-combined-deletion-client-qa-20261124-r1",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

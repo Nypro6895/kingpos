@@ -1,0 +1,265 @@
+{
+  "kind": "change",
+  "changeId": "residual-portable-privacy-tax-guards-20261202",
+  "files": [
+    "app/(legal)/contact-support/contact-form.tsx",
+    "app/(legal)/contact-support/page.tsx",
+    "app/(legal)/market/payment-return/page.tsx",
+    "app/bookings/booking-workspace-client.tsx",
+    "app/bookings/booking-workspace.css",
+    "app/market/tax-payment-return-links.tsx",
+    "app/my-place/actions.ts",
+    "app/pos/owner-local-panels.tsx",
+    "app/pos/owner-pos.css",
+    "components/app-local-payroll-tax.tsx",
+    "components/app-local-portable-report.tsx",
+    "components/experience-page-boundary.tsx",
+    "components/navigation-form.tsx",
+    "components/public-support-landing.tsx",
+    "lib/account-erasure-worker.ts",
+    "lib/app-local-link-navigation.ts",
+    "lib/app-local-owner-page-registry.tsx",
+    "lib/app-local-page-registry.tsx",
+    "lib/app-local-prefetch-plan.ts",
+    "lib/app-local-resource.ts",
+    "lib/app-local-search-navigation.ts",
+    "lib/booking-domain/errors.ts",
+    "lib/legal-policies.ts",
+    "lib/market-target-url.ts",
+    "lib/owner-local-workspace.ts",
+    "lib/owner-staff-read-args.ts",
+    "lib/portable-workstation-retention.ts",
+    "lib/portable-workstation-server.ts",
+    "lib/vietnamese-workspace-copy.json",
+    "supabase/migrations/20261202110000_portable_transient_privacy.sql",
+    "supabase/migrations/20261202120000_tax_delivered_file_guards.sql",
+    "tests/app-local-global-search-navigation.test.mjs",
+    "tests/app-local-readonly-filter-navigation.test.mjs",
+    "tests/approved-retention-copy-boundaries.test.mjs",
+    "tests/booking-new-calendar-date.test.cjs",
+    "tests/booking-time-policy-errors.test.mjs",
+    "tests/experience-page-scroll-target.test.mjs",
+    "tests/fixtures/approved-retention-copy-boundaries-20261128.json",
+    "tests/helpers/isolated-tax-storage-bytes.mjs",
+    "tests/market-website-return-target.test.mjs",
+    "tests/my-place-staff-accept-result.test.mjs",
+    "tests/native-library-services-loading.test.mjs",
+    "tests/owner-book-shared-loading.test.mjs",
+    "tests/owner-staff-shared-loading.test.mjs",
+    "tests/portable-transient-modern.test.mjs",
+    "tests/portable-workstation-retention-worker.test.mjs",
+    "tests/tax-delivered-file-guards.integration.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\all-pending-release-20261201\\artifacts\\candidate-preparation\\runtime-95eb845\\canonical-source",
+    "commit": "95eb8458386e08ad9fe8a2cbf356a9fd7eb0bfce",
+    "canonicalManifest": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json",
+    "canonicalManifestSha256": "f145f1b2002a312aa168bfaf26f661a44723d654cb561d9e319e5c1d5ec33041",
+    "aggregateSha256": "4d49f5ff241ea99826cdd0c29a289f715a0a50168d3e1589e16961feb61b1bf2"
+  },
+  "dependencies": [
+    "portable-id-settings-audit-20261201",
+    "all-pending-privacy-integration-20261202"
+  ],
+  "originalEvents": [
+    "390c3e58-3a6d-4a59-ade8-31999f527bd9"
+  ],
+  "scopeEvidence": [
+    "artifacts\\all-pending-release-20261201\\residual-runtime-audit\\owned-final-cutoff.json"
+  ],
+  "historicalBoundaries": [
+    {
+      "eventId": "390c3e58-3a6d-4a59-ade8-31999f527bd9",
+      "boundaries": {
+        "providerWrites": false,
+        "financialMutation": false,
+        "productionMigrationApplied": false,
+        "webPublicationInferred": false,
+        "nativeBundledAcceptance": false,
+        "physicalDeviceAcceptance": false,
+        "appStorePublication": false
+      }
+    }
+  ],
+  "normalizationBatchId": "final95-source-normalization-v2-native-accepted-20261202",
+  "authoredScopeProvenance": "integration-source-snapshot-rebound-after-shared-merges",
+  "boundaries": {
+    "sourceReadinessOnly": true,
+    "finalHostedPublicationInferred": false,
+    "requiredActual95IosAcceptance": "passed-owned-installed-native-QA-and-CI-for-source-readiness",
+    "providerActivation": "not-inferred",
+    "physicalDeviceAcceptance": false,
+    "appStorePublication": false,
+    "separateAndroidSdkExamples": "not-certified",
+    "checkWriter": "unavailable; deferred font exclusions preserved",
+    "archiveSigned": false,
+    "uploaded": false,
+    "actualProductionProviderAcceptance": false,
+    "hostedDatabaseApplication": "coordinator-approval-and-exact-writer-preflight-held",
+    "physicalAPNsSoundVibrationFocusPreview": "unverified"
+  },
+  "notes": [
+    "Source readiness uses exact95 canonical code plus actual installed native QA/CI evidence. Earlier checkpoint CI-pending fields remain historical; later ci-final-verification establishes successful287/287 and archive.",
+    "Only actual READY same-change priorIOS IDs may be superseded; pending predecessor IDs are provenance, not legal supersedes.",
+    "Signed upload, TestFlight availability, App Store publication, provider/DB acceptance, physical APNs delivery, sound/vibration/Focus/preview and Android are not inferred.",
+    "V2 preparation only until root review and explicit launch cue; V1 stopped safely at97, not160complete.",
+    "Prefix WEBready IDs retained. Prefix iOSready replaces pending provenance without illegal needs supersedes; future common source uses a single combined READY record.",
+    "Only source readiness is certified. Hosted DB/provider, signed upload, TestFlight/AppStore availability and physical APNs/sound/vibration/Focus/preview remain separate held acceptance."
+  ],
+  "status": "ready",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "summary": "Normalize audited WEB and iOS source into exact95eb845 after actual simulator QA and287-test CI: residual-portable-privacy-tax-guards-20261202",
+  "supersedesEvents": [
+    "390c3e58-3a6d-4a59-ade8-31999f527bd9"
+  ],
+  "validation": [
+    {
+      "name": "Audited named intent integrated or preserved in immutable final95 source; every declared file hash equals verified canonical5464 map",
+      "result": "passed",
+      "evidence": "artifacts/candidate-preparation/runtime-95eb845/canonical-manifest.json"
+    },
+    {
+      "name": "Named source semantic and focused validation evidence retained; final hosted/provider/device acceptance is not inferred",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\residual-runtime-audit\\owned-final-cutoff.json"
+    },
+    {
+      "name": "Actual installed final95 native package:9 authenticated role/lifecycle stages and2 OwnerTools draft/cancel journeys pass with no financial/provider mutations",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json"
+    },
+    {
+      "name": "Exact final95 CI:287 tests/16hosts plus unsigned archive pass;380 installed QA resource files equal officialCI bytes",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    },
+    {
+      "name": "Canonical source and declared Git-attribute representations match officialCI input",
+      "result": "passed",
+      "evidence": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json"
+    }
+  ],
+  "normalizationKey": "residual-portable-privacy-tax-guards-20261202:combined-web-ios-ready",
+  "nativeEvidence": {
+    "qa": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\native-final-95eb845-checkpoint.json",
+      "sha256": "fa0614cb1cd5fa98782dc690f4013887d8e426aee0b469226098ff4264178e18",
+      "elapsedSeconds": 97.393,
+      "roleStages": [
+        "personal-start",
+        "personal-switcher",
+        "owner-body",
+        "owner-tools-return",
+        "staff-body",
+        "staff-resumed",
+        "owner-return",
+        "personal-return",
+        "cold-start"
+      ],
+      "ownerTools": [
+        {
+          "stage": "services-editor-protected-draft-cancel-discard-return",
+          "saved": false,
+          "financialMutation": false
+        },
+        {
+          "stage": "customer-create-keyboard-cancel-no-save",
+          "saved": false,
+          "financialMutation": false
+        }
+      ]
+    },
+    "ci": {
+      "path": "artifacts\\all-pending-release-20261201\\native-integration\\final-95eb845\\ci-final-verification.json",
+      "sha256": "6c35ea5bbee20eb918d16696a31c5f13cd13218815bd3604fc86d59e57928c34",
+      "runId": 46849235413,
+      "runURL": "https://github.com/Nypro6895/kingpos/actions/runs/46849235413",
+      "tests": 287,
+      "hosts": 16
+    },
+    "package": {
+      "buildId": "0cb45fa4835ba13ae4c053840418a2ca41df2916b0c7d9bd6bec8831164e85b9",
+      "manifestSha256": "5c451b03df432e3cea7bcc0364c0c1104c9dd584f3263db8484440d8e0b73984",
+      "filesExact": 380,
+      "archiveUnsigned": true
+    },
+    "relevantFeatureEvidence": [
+      "artifacts\\all-pending-release-20261201\\residual-runtime-audit\\owned-final-cutoff.json"
+    ]
+  },
+  "combinesFutureChannelsWithoutIntermediateNeedsRecord": true,
+  "planUpdate": {
+    "v1Planned": 160,
+    "v1Actual": 97,
+    "v1Complete": false,
+    "retainedV1WebIds": true,
+    "rootAuthorizedAfterNativeGreen": true,
+    "cacheAdopted": false,
+    "mode": "future-combined-ready",
+    "priorWebInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\manifests\\residual-portable-privacy-tax-guards-20261202.web-ready.json",
+      "sha256": "84a7a65f78367a32d80c00faee4b85ab6f30984ac86c291fb2bd060471319b17"
+    },
+    "priorIOSPreparedInput": {
+      "path": "artifacts\\all-pending-release-20261201\\release-finalization\\final95-normalization\\ios-source-ready-prepared\\residual-portable-privacy-tax-guards-20261202.ios-source-ready.json",
+      "sha256": "f37117d1c21750150060e333f9b811bcdbd88feebe74c137befbc03d161d72f9"
+    }
+  },
+  "normalizationInputSha256": "ea15bb02802fbb351aa787f66a5f01e4256978deff1aa9cc86f749becaea76e0",
+  "id": "9c00d6d1-a85b-4090-861a-4b064071c700",
+  "recordedAt": "2026-12-02T19:40:11.397Z",
+  "worktree": "C:\\Reylumi-worktrees\\all-pending-release-20261201",
+  "fileHashes": {
+    "app/(legal)/contact-support/contact-form.tsx": "07f302ab7599fb8d10322b0028c1840c60273bf85faab37880f0f675c1ca7ef0",
+    "app/(legal)/contact-support/page.tsx": "4802d11d746a36ea95349d382eadeb0dcdcb40f29dec70c19216a6cec435bef2",
+    "app/(legal)/market/payment-return/page.tsx": "f0871a42697698b21d383c96ba2fbdf9c54820da68f2cea0f04d8323c49c5c3f",
+    "app/bookings/booking-workspace-client.tsx": "29fc7452f7bcc5ced0024311c7dc7cca7bc50f269a0745cb516a4b9813dc5db4",
+    "app/bookings/booking-workspace.css": "7a6f3b995d33eb6c93c393334a5ee0b0b57744c2e07f52ebbb71fe01281586be",
+    "app/market/tax-payment-return-links.tsx": "6ce3393e6a3488dd409380d8ffa6fa9886042cec9694d3789bd57fe1383f6660",
+    "app/my-place/actions.ts": "e7b4f01ecda0d84901f3e3b4c1e70d172e03a776f497a1a4cbafeb7e4f7ba03c",
+    "app/pos/owner-local-panels.tsx": "4288e32dc66380aa328cf976bf19a95dd1981f89a3ff93a4a7834371f2d1e37e",
+    "app/pos/owner-pos.css": "86c27c6acab8fcb42c3f8952b698bfb6f1f1d2bbb432a288230dc9882dcefa09",
+    "components/app-local-payroll-tax.tsx": "ae1c6ed3960749b201e1179b64c15276a81dd505f2db96bb897427f799911f59",
+    "components/app-local-portable-report.tsx": "470da77ff63e71533ff1793f671986e4c074ffa8e572e07bb93ccd2de3422146",
+    "components/experience-page-boundary.tsx": "a4d7ba60794ff08a2eb1cc38b7c8ad8295748958cb84bec5b33510eded593884",
+    "components/navigation-form.tsx": "ee0bb8baa9364f45c9a7abde7b8197eef3d95f8fde118c8a721896b29874b8ab",
+    "components/public-support-landing.tsx": "cefc1d510d08a1650a5e5a1e1687d5257bb660fc593ca585305d31f306a3215b",
+    "lib/account-erasure-worker.ts": "cce1164632894ad7a3acfabd4df64b94a79dd518826447801273d4d098d51c43",
+    "lib/app-local-link-navigation.ts": "4e6dd63a7285843ad50e4e138a79be3c41201b7b840bb2669e149b9437633971",
+    "lib/app-local-owner-page-registry.tsx": "1b7bcf48c3babcbfaca97b57b94f3cc0f70511a040bc40102b164145fa559cdf",
+    "lib/app-local-page-registry.tsx": "e06aeb1de3128666afeceafeb9f066ee4bec3a73a897cad137be6e801281e365",
+    "lib/app-local-prefetch-plan.ts": "aa474714914f61d842a334cb1a87b7c4d4605ac986648e8175b409f60ddf0fa2",
+    "lib/app-local-resource.ts": "c89725358ef5256768c263aa2660cc77b932417b5c567d88ecc2003b60a3acca",
+    "lib/app-local-search-navigation.ts": "e3761f6229e351cb3b27dc30ad4f096c00a33f9b6958e910bf4d7b8eb92a030e",
+    "lib/booking-domain/errors.ts": "1a4c13273b533245d7d18366484780194a93b1991a831113f2e578aeedef5367",
+    "lib/legal-policies.ts": "cf4049155ecda5aa75e3c6b436f7a57c46af91b73bcd10af5eb9d412e75a4cd9",
+    "lib/market-target-url.ts": "17000327e4bc3db5fcc68fb4cc1c3eb6cc8eec2d9da7d0a81b82f687c996b768",
+    "lib/owner-local-workspace.ts": "e3497f2a3ed4ea2963032c8cf9fbaf1af728dd4d2d5b7b871f1980fd69db59d7",
+    "lib/owner-staff-read-args.ts": "e16f896f3df6f5f762481825e657de2a9f9494466d7c7cef99e9eb9e7af8df1c",
+    "lib/portable-workstation-retention.ts": "d8fa9d21d9ff74c9d0ba7a93e703dc41e1ef521c0f93a23b6e9fbe58cee51538",
+    "lib/portable-workstation-server.ts": "f7b8b9eb535a5bd17dd0037e32243ab650d5e29af2bdeb2384e62bbc9db0a712",
+    "lib/vietnamese-workspace-copy.json": "603593d2d3dcab986106ea955637ead82997629784d0a09eb069dad8b98c83b3",
+    "supabase/migrations/20261202110000_portable_transient_privacy.sql": "5f47252cb571bf35b4d21bf8a83ec54dacd55a833e3eb7920e679265d6eaa884",
+    "supabase/migrations/20261202120000_tax_delivered_file_guards.sql": "2cb8edb836598f57b35495271029bc346da61e85ca559ee1d5c39789c7e3f56d",
+    "tests/app-local-global-search-navigation.test.mjs": "38ea9cd7ded015af57bfc9a42d92c5c9db659e068fe7fd9abd06697ad992bba6",
+    "tests/app-local-readonly-filter-navigation.test.mjs": "4542400e97900077309ad9f8464b7273126a7907ef0c71c38a172f4c2221b33d",
+    "tests/approved-retention-copy-boundaries.test.mjs": "5912095c9bfdea04c0397c4be3176b32dec2ad2dd0f7cd0b1d141978f93e90b5",
+    "tests/booking-new-calendar-date.test.cjs": "5b82dc8bc321f31c6b249fd77190b9e7a8a88ae268cb69fd88d9fb5782f50169",
+    "tests/booking-time-policy-errors.test.mjs": "b2a2d09950052c4b7fa4c356bb3da0fa706132b3b9e8bcb4b1b41007e93c7d39",
+    "tests/experience-page-scroll-target.test.mjs": "383e3d3662ea499d674b865e64b18b9480f1a1561d5cc6a9194a55e2dfbef2c3",
+    "tests/fixtures/approved-retention-copy-boundaries-20261128.json": "90ea1741468f00b692aa82247a7284ef7a88f2e87ddeb0e64ef8e2b8e1838b73",
+    "tests/helpers/isolated-tax-storage-bytes.mjs": "aa2b8c693d73b0e248e9ce533598e5b85173829c5b3fbfc9f47c4f35c95816ba",
+    "tests/market-website-return-target.test.mjs": "ee0d457c17d59e43abfbcf770a2c831b6e0b942ff26317c1e2b49e7a94743df3",
+    "tests/my-place-staff-accept-result.test.mjs": "0029417d7860d1bfdeb3141a7deb5dd3ecf86273c262e6bb58d4c42a20d80f99",
+    "tests/native-library-services-loading.test.mjs": "913381a0ec6e8e1f1fc4a70a9073a0004fec04d050a958e3769679a2ab64c0ae",
+    "tests/owner-book-shared-loading.test.mjs": "99e1e6168ac01e11aa02ea63aa3541f3eff1bb22d6db51ee039ab765227ba90d",
+    "tests/owner-staff-shared-loading.test.mjs": "2fc631f5bde562707e4c6ecff1e6e5164c91cb367a4d360f52efa9c2a1f9dd1e",
+    "tests/portable-transient-modern.test.mjs": "721114415f7a12ce2e0c257b43448ed935909e05f00ad06180201133d10cf5cc",
+    "tests/portable-workstation-retention-worker.test.mjs": "8ba1241a45f6c36d19fde210e1ba9c0c2b635211ad806ed9bd8b0c340ac57701",
+    "tests/tax-delivered-file-guards.integration.test.mjs": "38341a702dcb2b31fdf8897a1b2044616bc299eb8f43f3f366e4f39a1723bae0"
+  }
+}
