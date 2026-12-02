@@ -50,7 +50,6 @@ async function command(request: Request, trace: AppLocalCommandTrace) {
   };
   const origin = effectiveRequestOrigin(request);
   if (!isSameOriginMutation(request) || !request.headers.get("content-type")?.startsWith("application/json")) return failure(403, "Please open the form again.");
-  if ((await trace.measure("auth", () => headers())).get("x-reylumi-auth-unavailable") === "1") return failure(503, "Please reconnect and try again.", trace.proxyUnavailable ? "proxy_refresh_unavailable" : "auth_unavailable", trace.proxyUnavailable ? "proxy_refresh" : "auth");
   try {
     if (Number(request.headers.get("content-length") ?? 0) > 262144) return failure(413, "Open the online page to attach a larger file.");
     const reader = request.body?.getReader(); let length = 0; const chunks: Uint8Array[] = [];
@@ -60,6 +59,16 @@ async function command(request: Request, trace: AppLocalCommandTrace) {
     const input = JSON.parse(new TextDecoder().decode(bytes));
     if (!input || typeof input.name !== "string" || !/^[a-z][a-z0-9.-]{0,79}$/.test(input.name) || !/^[a-f0-9-]{36}$/i.test(input.requestId ?? "") || !isAppLocalScopeId(input.scope) || !input.args || typeof input.args !== "object" || Array.isArray(input.args)) return failure(400, "Invalid form.");
     trace.setCommand(input.name);
+    // Ending this request's own session needs no live workspace authority.
+    // The original handler retains origin, session and device cleanup gates;
+    // no other command can bypass the ordinary auth/scope checks below.
+    if (input.name === "shell.logout") {
+      if (Object.keys(input.args).length) return failure(400, "Invalid sign-out request.");
+      const shell = await trace.measure("handler", () => runAppLocalShellCommand(input.name, input.args, request, input.scope));
+      if (!shell.handled) return failure(400, "Invalid sign-out request.");
+      return Response.json({ ok: true, data: shell.data }, { headers: responseHeaders });
+    }
+    if ((await trace.measure("auth", () => headers())).get("x-reylumi-auth-unavailable") === "1") return failure(503, "Please reconnect and try again.", trace.proxyUnavailable ? "proxy_refresh_unavailable" : "auth_unavailable", trace.proxyUnavailable ? "proxy_refresh" : "auth");
     if (input.name === "portable.workstation") {
       await requireAppLocalPortableScope(input.scope);
       if (Object.keys(input.args).some(key => !["method", "input", "role", "expectedCustomer", "expectedStaff"].includes(key)) || !["GET", "POST"].includes(input.args.method)) return failure(400, "Invalid counter request.");

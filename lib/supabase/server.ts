@@ -390,18 +390,22 @@ async function isAccessTokenAllowedForAppSession(
   }
 
   const statusRead = readPublicUserProfileForAuthIdentity(supabase, accessToken, authData.user.id);
-  const sessionRead = isAppLoginSessionCookieAllowed(config, accessToken, authData.user.id, throwOnUnavailable, throwOnRejected);
-  const [{ data: userStatus, error: userStatusError }, sessionAllowed] = throwOnRejected ? await (async () => {
+  // Internally retain conclusive denials from either parallel read. Only the
+  // caller's final policy converts a denial to optional-null or a typed401/403.
+  const sessionRead = isAppLoginSessionCookieAllowed(config, accessToken, authData.user.id, throwOnUnavailable, true);
+  const validation = await (async () => {
     // An unavailable sibling must not hide a successful, conclusive denial.
     // A proven denial need not wait for that sibling's remaining read budget.
     const denial = new Promise<never>((_resolve, reject) => {
       void statusRead.then(({ data, error }) => {
+        if (error && isConfirmedAuthRejection(error)) reject(new AuthRejectionError(error.code === "PT403" ? 403 : 401));
         if (!error && data?.status && isDeniedKingUserStatus(data.status)) reject(new AuthRejectionError(403));
       }, () => {});
       void sessionRead.catch(error => { if (error instanceof AuthRejectionError) reject(error); });
     });
     const settled = Promise.allSettled([statusRead, sessionRead]).then(([status, session]) => {
       if (session.status === "rejected" && session.reason instanceof AuthRejectionError) throw session.reason;
+      if (status.status === "fulfilled" && status.value.error && isConfirmedAuthRejection(status.value.error)) throw new AuthRejectionError(status.value.error.code === "PT403" ? 403 : 401);
       if (status.status === "fulfilled" && !status.value.error && status.value.data?.status && isDeniedKingUserStatus(status.value.data.status)) throw new AuthRejectionError(403);
       if (status.status === "rejected") throw status.reason;
       if (session.status === "rejected") throw session.reason;
@@ -410,9 +414,20 @@ async function isAccessTokenAllowedForAppSession(
     // Both promises retain handlers after the race; a late unknown failure is
     // consumed without another decision, replay, or cancelling another reader.
     return Promise.race([denial, settled]);
-  })() : await Promise.all([statusRead, sessionRead]);
+  })().catch(error => {
+    if (error instanceof AuthRejectionError && !throwOnRejected) return null;
+    throw error;
+  });
+  if (!validation) return false;
+  const [{ data: userStatus, error: userStatusError }, sessionAllowed] = validation;
 
   if (userStatusError) {
+    // The pre-request session guard can reject the profile GET itself. This
+    // is a confirmed denial, even when the SDK result has no HTTP status.
+    if (isConfirmedAuthRejection(userStatusError)) {
+      if (throwOnRejected) throw new AuthRejectionError(userStatusError.code === "PT403" ? 403 : 401);
+      return false;
+    }
     if (throwOnUnavailable) throw new AuthAvailabilityError("Account status");
     console.error("Unable to verify public user status for app session", {
       authUserId: authData.user.id,
@@ -439,6 +454,10 @@ async function isAccessTokenAllowedForAppSession(
     }));
 
   if (authIdentityDeletedError) {
+    if (isConfirmedAuthRejection(authIdentityDeletedError)) {
+      if (throwOnRejected) throw new AuthRejectionError(authIdentityDeletedError.code === "PT403" ? 403 : 401);
+      return false;
+    }
     if (throwOnUnavailable && authIdentityDeletedError.code !== "42883" && authIdentityDeletedError.code !== "42P01") {
       throw new AuthAvailabilityError("Account status");
     }

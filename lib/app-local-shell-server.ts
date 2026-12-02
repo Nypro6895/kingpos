@@ -176,6 +176,17 @@ export async function readAppLocalShellResource(name: string, args: Record<strin
 export async function runAppLocalShellCommand(name: string, args: Record<string, unknown>, request: Request, scope: string, prewriteBusiness?: Awaited<ReturnType<typeof getRequestBusinessContext>>): Promise<{ handled: boolean; data?: unknown }> {
   if (!["shell.switch-workspace", "shell.logout", "http.shell.advertising-event", "http.shell.campaign-event", "http.shell.advertising-report"].includes(name)) return { handled: false };
   if (!isSameOriginMutation(request)) fail(403, "Please open this page again.");
+  if (name === "shell.logout") {
+    if (Object.keys(args).length) fail(400, "Invalid sign-out request.");
+    const current = await headers(), origin = effectiveRequestOrigin(request);
+    const outgoing = forwarded(current, origin);
+    // The installation is an identifier only. The original logout handler
+    // binds removal to the provider-verified session, never this header alone.
+    const installation = current.get("x-reylumi-notification-installation");
+    if (installation && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(installation)) outgoing.set("x-reylumi-notification-installation", installation);
+    const logoutRequest = new Request(new URL("/api/auth/logout", origin), { method: "POST", headers: outgoing });
+    return { handled: true, data: await wire(await logoutPOST(logoutRequest)) };
+  }
   // Only the workspace selector can reuse the command route's fresh prewrite
   // context. Never retain it or let another command borrow it after a write.
   const { context, business, current } = await authorized(scope, name === "shell.switch-workspace" ? prewriteBusiness : undefined), origin = effectiveRequestOrigin(request);
@@ -187,11 +198,6 @@ export async function runAppLocalShellCommand(name: string, args: Record<string,
     if (!result.ok) return fail(result.status, result.error);
     const target = result.destination;
     return { handled: true, data: { path: target.pathname + target.search + target.hash } };
-  }
-  if (name === "shell.logout") {
-    if (Object.keys(args).length) fail(400, "Invalid sign-out request.");
-    const logoutRequest = new Request(new URL("/api/auth/logout", origin), { method: "POST", headers: forwarded(current, origin) });
-    return { handled: true, data: await wire(await logoutPOST(logoutRequest)) };
   }
   const input=args.input;
   const largeAdmission=name==='http.shell.advertising-event'&&isAppLocalAdProofReservation(input);
@@ -209,7 +215,7 @@ export async function runAppLocalShellCommand(name: string, args: Record<string,
     const next = new NextRequest(new URL("/api/campaigns/delivery",origin),{method:"POST",headers,body:JSON.stringify(event)});
     return {handled:true,data:await wire(await campaignPOST(next))};
   }
-  const headers=forwarded(current,origin);headers.set('content-type','application/json');
-  const next = new NextRequest(new URL("/api/explore/advertising", origin), { method: "POST", headers, body: JSON.stringify(input) });
+  const eventHeaders=forwarded(current,origin);eventHeaders.set('content-type','application/json');
+  const next = new NextRequest(new URL("/api/explore/advertising", origin), { method: "POST", headers: eventHeaders, body: JSON.stringify(input) });
   return { handled: true, data: await wire(await advertisingPOST(next)) };
 }

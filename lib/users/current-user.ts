@@ -10,6 +10,7 @@ import { isDeniedKingUserStatus } from "@/lib/users/account-status";
 import type { KingUser } from "@/types/user";
 import type { User as SupabaseAuthUser } from "@supabase/supabase-js";
 import { assertAuthAvailable, AuthAvailabilityError } from "@/lib/supabase/auth-rest";
+import { AuthRejectionError, isConfirmedAuthRejection } from "@/lib/supabase/auth-rejection";
 
 import { USER_SELECT } from "./user-select";
 
@@ -112,6 +113,7 @@ async function authIdentityWasFinalized(
   });
 
   if (error) {
+    if (isConfirmedAuthRejection(error)) throw new AuthRejectionError(error.code === "PT403" ? 403 : 401);
     if (error.code !== "42883" && error.code !== "42P01") assertAuthAvailable(error, undefined, "Account status");
     if (error.code !== "42883" && error.code !== "42P01") {
       console.error("Unable to check deleted auth identity tombstone", {
@@ -144,6 +146,9 @@ export async function getKingUserForAuthUser(
   const { data, error } = await readPublicUserProfileForAuthIdentity(supabase, accessToken ?? "", authUser.id);
 
   if (error) {
+    // The session may be revoked after identity validation but before this
+    // profile read. Never turn that denial into503 or create a fallback user.
+    if (isConfirmedAuthRejection(error)) throw new AuthRejectionError(error.code === "PT403" ? 403 : 401);
     console.error("Unable to load public.users record for auth user", {
       authUserId: authUser.id,
       code: error.code,

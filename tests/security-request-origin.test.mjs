@@ -146,10 +146,11 @@ test("same-origin login completes and writes its existing cookies for web and na
 
 test("native/cookie logout still revokes and clears its existing session", async () => {
   const changes = [];
+  const access = 'fixture.' + Buffer.from(JSON.stringify({ session_id: uid })).toString('base64url') + '.fixture';
   const api = load("app/(app)/api/auth/logout/route.ts", {
     "next/headers": { headers: async () => new Headers(), cookies: async () => ({ get: () => ({ value: "fixture-refresh" }), getAll: () => [{ name: "access" }] }) },
     "@/lib/account-security": { recordCurrentAccountSessionLogout: async () => changes.push("record") },
-    "@/lib/supabase/server": { REFRESH_TOKEN_COOKIE: "refresh", createSupabaseServerClient: () => ({ auth: { refreshSession: async () => ({ data: { session: {} } }), signOut: async () => changes.push("revoke") } }), clearSupabaseSessionCookieWriter: jar => jar.delete("access") },
+    "@/lib/supabase/server": { getSupabaseSessionTokensFromRequest: async () => ({ accessToken: access, refreshToken: "fixture-refresh" }), createSupabaseServerClient: () => ({ auth: { refreshSession: async () => ({ data: { session: { access_token: access } } }), signOut: async () => { changes.push("revoke"); return { error: null }; } } }), clearSupabaseSessionCookieWriter: jar => jar.delete("access") },
     "@/lib/current-context": { clearWorkspaceContextCookies: jar => jar.delete("workspace") },
     "@/lib/account-security-shared": { ACCOUNT_LOGIN_SESSION_COOKIE: "login-session" },
   });

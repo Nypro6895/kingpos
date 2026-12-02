@@ -1,0 +1,31 @@
+{
+  "kind": "change",
+  "changeId": "session-logout-recovery-20261202",
+  "status": "working",
+  "summary": "Recover rejected account sessions without retry loops and allow safe logout after session denial",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/supabase/auth-rejection.ts",
+    "lib/supabase/server.ts",
+    "lib/users/current-user.ts",
+    "app/(app)/api/auth/logout/route.ts"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/session-logout-recovery-20261202",
+    "commit": "32d64f5f556c319eb1d8625dc4a91178eb5d45c4"
+  },
+  "validation": [
+    {
+      "name": "production incident audit PT401 converted to503 and logout notification cleanup blocks cookie removal",
+      "result": "passed"
+    }
+  ],
+  "dependencies": [],
+  "id": "82ba3ecd-7702-4c61-a19c-a4e5a8dec597",
+  "recordedAt": "2026-12-02T21:47:34.601Z",
+  "worktree": "C:\\Reylumi-worktrees\\session-logout-recovery-20261202",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

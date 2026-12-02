@@ -6,7 +6,7 @@ import ts from "typescript";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const scopes = { getReadAbortSignal: () => undefined, getReadRequestTiming: () => undefined, memoizeReadValidation: (_key, _authority, read) => read() };
-const rejection = { AuthRejectionError: class extends Error {}, isConfirmedAuthRejection: (error, status) => [401,403].includes(status ?? error?.status) };
+const rejection = load("lib/supabase/auth-rejection.ts", { "@supabase/supabase-js": require("@supabase/supabase-js") });
 const trace = { measureAppLocalCommandBackend: (_kind, read) => read(), observeAppLocalCommandBackendStatus() {} };
 const authDependencies = { "@/lib/app-local-command-trace": trace, "@/lib/read-context-scope": scopes, "./auth-rejection": rejection };
 
@@ -21,17 +21,17 @@ function load(file, dependencies = {}, globals = {}) {
 const reads = load("lib/bounded-get.ts");
 const auth = load("lib/supabase/auth-rest.ts", { "@/lib/bounded-get": reads, ...authDependencies });
 
-function fixture({ authError, profileError, sessionError } = {}) {
+function fixture({ authError, profileError, sessionError, profileRead, sessionRead, tombstoneError, profileMissing = false } = {}) {
   let inserts = 0;
   const client = {
     auth: { getUser: async () => ({ data: { user: authError ? null : { id: "auth-one" } }, error: authError ?? null }) },
     from: table => {
-      const query = { select: () => query, eq: () => query, insert: () => { inserts++; return query; }, maybeSingle: async () => ({ data: table === "users" ? { id: "user-one", status: "active" } : { revoked_at: null }, error: table === "users" ? profileError ?? null : sessionError ?? null }) };
+      const query = { select: () => query, eq: () => query, insert: () => { inserts++; return query; }, maybeSingle: async () => profileRead ? profileRead() : ({ data: table === "users" ? profileMissing ? null : { id: "user-one", status: "active" } : { revoked_at: null }, error: table === "users" ? profileError ?? null : sessionError ?? null }) };
       return query;
     },
     rpc: async name => name === "reylumi_account_session_state"
-      ? ({ data: { allowed: true, session_id: "session-one" }, error: sessionError ?? null })
-      : ({ data: false, error: null }),
+      ? sessionRead ? sessionRead() : ({ data: { allowed: true, session_id: "session-one" }, error: sessionError ?? null })
+      : ({ data: false, error: tombstoneError ?? null }),
   };
   const server = load("lib/supabase/server.ts", {
     "@/lib/abuse-context": { safetyRequestHeaders: async () => ({}) },
@@ -45,6 +45,7 @@ function fixture({ authError, profileError, sessionError } = {}) {
   });
   const user = load("lib/users/current-user.ts", {
     react: { cache: fn => fn }, "@/lib/supabase/server": server, "@/lib/supabase/auth-rest": auth,
+    "@/lib/supabase/auth-rejection": rejection,
     "@/lib/users/account-status": { isDeniedKingUserStatus: () => false },
     "./user-select": { USER_SELECT: "*" },
   });
@@ -83,6 +84,60 @@ test("fully verified reads still return the authenticated client and matching us
   const f = fixture();
   assert.ok(await f.server.createAuthenticatedSupabaseServerClient({ throwOnUnavailable: true }));
   assert.equal((await f.user.getCurrentKingUser()).id, "user-one");
+});
+
+test("provider session denials without an SDK HTTP status are recognized; outages and permission faults are not", () => {
+  for (const code of ["PT401", "PT403"]) {
+    assert.equal(rejection.isConfirmedAuthRejection({ code }), true);
+    assert.equal(auth.isAuthTemporarilyUnavailable({ code }), false);
+  }
+  for (const code of ["42501", "08006", "PGRST202", "PT503"]) assert.equal(rejection.isConfirmedAuthRejection({ code }), false);
+});
+
+test("a denied profile GET is not an outage even when its sibling session read fails", async () => {
+  for (const [code, status] of [["PT401", 401], ["PT403", 403]]) {
+    const f = fixture({ profileError: { code }, sessionError: { code: "08006" } });
+    await assert.rejects(f.server.createAuthenticatedSupabaseServerClient({ throwOnUnavailable: true, throwOnRejected: true }), error => error instanceof rejection.AuthRejectionError && error.status === status);
+    assert.equal(await f.server.createAuthenticatedSupabaseServerClient({ throwOnUnavailable: true }), null);
+    const optional = fixture({ profileError: { code } });
+    assert.equal(await optional.server.createAuthenticatedSupabaseServerClient({ throwOnUnavailable: true }), null);
+    assert.equal(optional.inserts(), 0);
+  }
+});
+
+test("a denied profile GET reaches strict callers before the sibling read finishes", async () => {
+  let releaseSession;
+  const session = new Promise(resolve => { releaseSession = resolve; });
+  const f = fixture({ profileError: { code: "PT401" }, sessionRead: () => session });
+  let finished = false;
+  const read = f.server.createAuthenticatedSupabaseServerClient({ throwOnUnavailable: true, throwOnRejected: true });
+  const checked = assert.rejects(read, error => error instanceof rejection.AuthRejectionError && error.status === 401).then(() => { finished = true; });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(finished, true);
+  releaseSession({ data: null, error: { code: "08006" } });
+  await checked;
+});
+
+test("profile revocation after a verified session returns401 and never creates a fallback account", async () => {
+  const f = fixture({ profileError: { code: "PT401" } });
+  await assert.rejects(f.user.getKingUserForAuthUser({ id: "auth-one" }, "test"), error => error instanceof rejection.AuthRejectionError && error.status === 401);
+  assert.equal(f.inserts(), 0);
+});
+
+test("a denied tombstone check cannot be treated as a missing profile", async () => {
+  const f = fixture({ profileMissing: true, tombstoneError: { code: "PT401" } });
+  assert.equal(await f.server.createAuthenticatedSupabaseServerClient({ throwOnUnavailable: true }), null);
+  await assert.rejects(f.server.createAuthenticatedSupabaseServerClient({ throwOnUnavailable: true, throwOnRejected: true }), rejection.AuthRejectionError);
+  await assert.rejects(f.user.getKingUserForAuthUser({ id: "auth-one" }, "test"), rejection.AuthRejectionError);
+  assert.equal(f.inserts(), 0);
+});
+
+test("a conclusive session denial also wins over a failing profile read for optional callers", async () => {
+  for (const sessionRead of [() => ({ data: null, error: { code: "PT401" } }), () => ({ data: { allowed: false }, error: null })]) {
+    const f = fixture({ profileError: { code: "08006" }, sessionRead });
+    assert.equal(await f.server.createAuthenticatedSupabaseServerClient({ throwOnUnavailable: true }), null);
+    await assert.rejects(f.server.createAuthenticatedSupabaseServerClient({ throwOnUnavailable: true, throwOnRejected: true }), rejection.AuthRejectionError);
+  }
 });
 
 test("the Supabase deadline wrapper bounds only auth/REST reads and preserves transactional and Storage transport", async () => {

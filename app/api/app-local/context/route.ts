@@ -13,6 +13,7 @@ import { runWithReadContext } from "@/lib/read-context-scope";
 import { createReadRequestTiming, type ReadRequestTiming } from "@/lib/read-request-timing";
 import { getStaffOnlineOnlyAccess } from "@/lib/staff-online-access-server";
 import { newReadRequestId } from "@/lib/read-request-trace-protocol";
+import { getAccessTokenFromRequest, getSupabaseConfig } from "@/lib/supabase/server";
 
 export async function GET(request: Request) {
   const timing = createReadRequestTiming(undefined,newReadRequestId(request.headers));
@@ -42,6 +43,14 @@ async function readContext(request: Request, timing: ReadRequestTiming) {
       if(device)return json(device,{headers:responseHeaders});
     }
     const business = await timing.measure("auth", () => getRequestBusinessContext());
+    // A rejected existing identity must reach the installed app's HTTP401
+    // reset path. A guest DTO would withdraw display access but leave the old
+    // native login and notification binding intact. Unknown auth failures
+    // still throw503 above; ordinary callers without a token remain guests.
+    if (!business.user && await getAccessTokenFromRequest()) {
+      if (!getSupabaseConfig()) return json({ error: "Please try again" }, { status: 503, headers: responseHeaders });
+      return json({ error: "Please sign in again" }, { status: 401, headers: responseHeaders });
+    }
     const requested = getExperienceOfflinePath(url.searchParams.get("path") ?? "/market", url.origin);
     // These are display leases from the existing authorization endpoint. They
     // never grant new permissions or substitute for a fresh command check.
