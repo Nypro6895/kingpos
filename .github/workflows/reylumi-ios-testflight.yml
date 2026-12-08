@@ -1,6 +1,11 @@
-name: Reylumi TestFlight
+name: Reylumi TestFlight Portable recovery 33ab47f
 on:
   workflow_dispatch:
+    inputs:
+      release_source_commit:
+        description: Exact app source commit for this release
+        type: string
+        required: true
   push:
     branches: [codex/reylumi-ios-webview]
     paths:
@@ -13,12 +18,18 @@ concurrency:
   cancel-in-progress: false
 jobs:
   upload:
-    runs-on: macos-15
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release/portable-session-recovery-intel-r2-20261208' && inputs.release_source_commit == '33ab47f35c33054a5677a73cc5d2236513f26dbd'
+    runs-on: macos-15-intel
     timeout-minutes: 45
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 33ab47f35c33054a5677a73cc5d2236513f26dbd
+      - name: Verify pinned release source
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "33ab47f35c33054a5677a73cc5d2236513f26dbd"
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
