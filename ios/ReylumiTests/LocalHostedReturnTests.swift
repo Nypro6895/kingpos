@@ -90,18 +90,19 @@ final class LocalHostedReturnTests: XCTestCase {
 
     @MainActor
     func testHostedSPAWaitsForNewRouteReadinessAndRejectsStaleNonce() async throws {
-        let server = try HostedReturnServer(); try await server.start(); defer { server.stop() }
+        let server = try HostedReturnServer(controlledFrames: true); try await server.start(); defer { server.stop() }
         let origin = try XCTUnwrap(server.origin), controller = ReylumiViewController(origin: origin, initialURL: origin.appendingPathComponent("login"))
         let window = makeWindow(controller); defer { window.isHidden = true; window.rootViewController = nil }
         var returned: [URL] = []; controller.onUsableDestination = { returned.append($0) }
         controller.initializeWebContentIfNeeded()
         let web = try XCTUnwrap(controller.view.subviews.compactMap { $0 as? WKWebView }.first)
         try await wait("document.getElementById('route') != null", in: web)
-        for _ in 0..<100 { if returned.contains(where: { $0.path == "/login" }) { break }; try await Task.sleep(nanoseconds: 10_000_000) }
+        for _ in 0..<100 { if returned.contains(where: { $0.path == "/login" }) { break }; try await paintFixtureFrame(in: web); try await Task.sleep(nanoseconds: 10_000_000) }
         _ = try await web.evaluateJavaScript("history.pushState({},'', '/help');window.webkit.messageHandlers.reylumi.postMessage({action:'route-ready',nonce:'stale',generation:1,path:'/help'});true")
         try await Task.sleep(nanoseconds: 150_000_000)
         XCTAssertFalse(returned.contains { $0.path == "/help" }, "Changing history or an old nonce cannot dismiss authentication")
         _ = try await web.evaluateJavaScript("window.dispatchEvent(new Event('reylumi:screen-ready'));true")
+        try await paintFixtureFrame(in: web); try await paintFixtureFrame(in: web)
         for _ in 0..<150 { if returned.contains(where: { $0.path == "/help" }) { break }; try await Task.sleep(nanoseconds: 10_000_000) }
         if returned.filter({ $0.path == "/help" }).count != 1 {
             let state = try? await web.evaluateJavaScript("JSON.stringify({visibility:document.visibilityState,readyState:document.readyState,path:location.pathname,focused:document.hasFocus(),startupBridge:!!window.__reylumiStartup})")
@@ -109,6 +110,7 @@ final class LocalHostedReturnTests: XCTestCase {
         }
         XCTAssertEqual(returned.filter { $0.path == "/help" }.count, 1)
         _ = try await web.evaluateJavaScript("window.dispatchEvent(new Event('reylumi:screen-ready'));true")
+        try await paintFixtureFrame(in: web); try await paintFixtureFrame(in: web)
         try await Task.sleep(nanoseconds: 100_000_000)
         XCTAssertEqual(returned.filter { $0.path == "/help" }.count, 1, "A ready route is acknowledged once")
     }
@@ -116,7 +118,7 @@ final class LocalHostedReturnTests: XCTestCase {
     @MainActor
     func testHostedViewStaysUsableUntilFreshContextAndItsInstalledFrameAreReady() async throws {
         let (bundle, directory) = try readyBundle(); defer { try? FileManager.default.removeItem(at: directory) }
-        let server = try HostedReturnServer(); try await server.start(); defer { server.stop() }
+        let server = try HostedReturnServer(controlledFrames: true); try await server.start(); defer { server.stop() }
         let origin = try XCTUnwrap(server.origin), http = HostedReturnHTTP()
         let transport = ReylumiLocalAppTransport(origin: origin, manifest: bundle.manifest, store: ReylumiLocalReadStore(origin: origin, directory: directory, service: "reylumi.tests.handoff." + UUID().uuidString), client: http, defaults: UserDefaults(suiteName: "reylumi.tests.handoff." + UUID().uuidString)!, cookies: { [] })
         let container = ReylumiAppContainer(origin: origin, bundle: bundle, transport: transport)
@@ -133,9 +135,10 @@ final class LocalHostedReturnTests: XCTestCase {
         hosted.initializeWebContentIfNeeded()
         let web = try XCTUnwrap(hosted.view.subviews.compactMap { $0 as? WKWebView }.first)
         try await wait("document.getElementById('route') != null", in: web)
-        for _ in 0..<250 { if destinations.contains("/login"), !navigation.isBeingPresented { break }; try await Task.sleep(nanoseconds: 10_000_000) }
+        for _ in 0..<250 { if destinations.contains("/login"), !navigation.isBeingPresented { break }; try await paintFixtureFrame(in: web); try await Task.sleep(nanoseconds: 10_000_000) }
         XCTAssertTrue(destinations.contains("/login"), "Wait for the actual hosted native usable callback before simulating user input")
         _ = try await web.evaluateJavaScript("document.getElementById('draft').value='Unsent login';document.getElementById('route').click();true")
+        try await paintFixtureFrame(in: web); try await paintFixtureFrame(in: web)
         for _ in 0..<150 { if await http.isHeld() { break }; try await Task.sleep(nanoseconds: 10_000_000) }
         let held = await http.isHeld(); XCTAssertTrue(held, "Automatic return must validate context; callbacks=\(destinations), current=\(hosted.hostedNavigationIdentity)"); XCTAssertTrue(container.presentedViewController === navigation)
         await http.releaseFailure()
@@ -165,6 +168,35 @@ final class LocalHostedReturnTests: XCTestCase {
         let retained = try await installed.evaluateJavaScript("window.acceptedPath==='/help' && window.returnedPath==='/help' && window.retainedDraft.isConnected && window.retainedDraft.value==='44.25'") as? Bool
         XCTAssertEqual(retained, true)
         await transport.reset()
+    }
+
+    @MainActor
+    func testHiddenHostedFixtureWaitsForVisiblePaintFramesBeforeReturning() async throws {
+        let server = try HostedReturnServer(controlledFrames: true); try await server.start(); defer { server.stop() }
+        let origin = try XCTUnwrap(server.origin), controller = ReylumiViewController(origin: origin, initialURL: origin.appendingPathComponent("login"))
+        let window = makeWindow(controller); defer { window.isHidden = true; window.rootViewController = nil }
+        var returned: [URL] = []; controller.onUsableDestination = { returned.append($0) }
+        controller.initializeWebContentIfNeeded()
+        let web = try XCTUnwrap(controller.view.subviews.compactMap { $0 as? WKWebView }.first)
+        try await wait("document.getElementById('route') != null", in: web)
+        for _ in 0..<100 { if returned.contains(where: { $0.path == "/login" }) { break }; try await paintFixtureFrame(in: web); try await Task.sleep(nanoseconds: 10_000_000) }
+        XCTAssertTrue(returned.contains { $0.path == "/login" }, "The actual bridge must acknowledge the initial fixture")
+        _ = try await web.evaluateJavaScript("window.hostedFixtureVisibility='hidden';history.pushState({},'', '/help');window.webkit.messageHandlers.reylumi.postMessage({action:'route-ready',nonce:'stale',generation:1,path:'/help'});window.dispatchEvent(new Event('reylumi:screen-ready'));true")
+        try await paintFixtureFrame(in: web); try await paintFixtureFrame(in: web)
+        try await Task.sleep(nanoseconds: 150_000_000)
+        XCTAssertFalse(returned.contains { $0.path == "/help" }, "Hidden pages and stale nonces cannot return to the installed app")
+        _ = try await web.evaluateJavaScript("window.hostedFixtureVisibility='visible';window.dispatchEvent(new Event('reylumi:screen-ready'));true")
+        XCTAssertFalse(returned.contains { $0.path == "/help" }, "A ready event alone is not a painted route")
+        try await paintFixtureFrame(in: web)
+        try await Task.sleep(nanoseconds: 150_000_000)
+        XCTAssertFalse(returned.contains { $0.path == "/help" }, "The first frame cannot bypass the double-frame readiness gate")
+        try await paintFixtureFrame(in: web)
+        for _ in 0..<150 { if returned.contains(where: { $0.path == "/help" }) { break }; try await Task.sleep(nanoseconds: 10_000_000) }
+        XCTAssertEqual(returned.filter { $0.path == "/help" }.count, 1)
+        _ = try await web.evaluateJavaScript("window.dispatchEvent(new Event('reylumi:screen-ready'));true")
+        try await paintFixtureFrame(in: web); try await paintFixtureFrame(in: web)
+        try await Task.sleep(nanoseconds: 150_000_000)
+        XCTAssertEqual(returned.filter { $0.path == "/help" }.count, 1, "Repeated painted readiness still acknowledges this route once")
     }
 
     @MainActor
@@ -415,14 +447,21 @@ final class LocalHostedReturnTests: XCTestCase {
         for _ in 0..<Int(timeout * 50) { if (try? await web.evaluateJavaScript(expression)) as? Bool == true { return }; try await Task.sleep(nanoseconds: 20_000_000) }
         XCTFail("Hosted handoff fixture did not become ready: \(expression)"); throw URLError(.timedOut)
     }
+    @MainActor private func paintFixtureFrame(in web: WKWebView) async throws {
+        _ = try await web.evaluateJavaScript("window.paintHostedFixtureFrame();true")
+        // A frame callback may post a native message or enqueue the next frame.
+        // Drain one fixture frame only; never synthesize a readiness/nonce ACK.
+        try await Task.sleep(nanoseconds: 10_000_000)
+    }
 }
 
 /// Loopback-only interactive HTML; no accounts, providers or real writes.
 private final class HostedReturnServer {
     private let listener: NWListener
+    private let controlledFrames: Bool
     private let queue = DispatchQueue(label: "reylumi.tests.hosted-return")
     var origin: URL? { listener.port.flatMap { URL(string: "http://localhost:\($0.rawValue)") } }
-    init() throws { let parameters = NWParameters.tcp; parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(IPv4Address("127.0.0.1")!), port: .any); listener = try NWListener(using: parameters) }
+    init(controlledFrames: Bool = false) throws { self.controlledFrames = controlledFrames; let parameters = NWParameters.tcp; parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(IPv4Address("127.0.0.1")!), port: .any); listener = try NWListener(using: parameters) }
     func start() async throws {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             let completion = HostedReturnStart(continuation)
@@ -432,10 +471,15 @@ private final class HostedReturnServer {
     }
     func stop() { listener.cancel() }
     private func serve(_ connection: NWConnection) {
+        let controlledFrames = self.controlledFrames
         connection.start(queue: queue)
         connection.receive(minimumIncompleteLength: 1, maximumLength: 32768) { data, _, _, _ in
             guard data != nil else { connection.cancel(); return }
-            let html = "<!doctype html><html><head><meta name='viewport' content='width=device-width'></head><body><h1>Hosted sign in</h1><input id='draft'><button id='route' onclick=\"history.pushState({},'','/help');window.dispatchEvent(new Event('reylumi:screen-ready'))\">Continue</button></body></html>"
+            // Only these three bridge tests model browser paint delivery. A key
+            // UIWindow does not guarantee headless WebKit will deliver RAFs.
+            // Production bridge readiness, visibility and nonce checks stay real.
+            let frameClock = controlledFrames ? "<script>window.hostedFixtureVisibility='visible';Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>window.hostedFixtureVisibility});const hostedFrames=new Map();let hostedFrameID=0;window.requestAnimationFrame=callback=>{const id=++hostedFrameID;hostedFrames.set(id,callback);return id};window.cancelAnimationFrame=id=>hostedFrames.delete(id);window.paintHostedFixtureFrame=()=>{const batch=Array.from(hostedFrames.values());hostedFrames.clear();for(const callback of batch)callback(performance.now());return batch.length};</script>" : ""
+            let html = "<!doctype html><html><head><meta name='viewport' content='width=device-width'>\(frameClock)</head><body><h1>Hosted sign in</h1><input id='draft'><button id='route' onclick=\"history.pushState({},'','/help');window.dispatchEvent(new Event('reylumi:screen-ready'))\">Continue</button></body></html>"
             let bytes = Data(html.utf8), headers = Data("HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: \(bytes.count)\r\nConnection: close\r\n\r\n".utf8)
             connection.send(content: headers + bytes, completion: .contentProcessed { _ in connection.cancel() })
         }

@@ -1,0 +1,23 @@
+{
+  "kind": "change",
+  "changeId": "portable-session-recovery-20261208",
+  "status": "working",
+  "summary": "Native-only CI fixture correction: reproduce nondeterministic hosted-return frame delivery in two unchanged tests; retain all product readiness/visibility/nonce gates and add deterministic positive/negative fixture frame control. Web33ab is already published and unchanged.",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "ios/ReylumiTests/LocalHostedReturnTests.swift"
+  ],
+  "source": {
+    "commit": "33ab47f35c33054a5677a73cc5d2236513f26dbd"
+  },
+  "validation": [
+    {
+      "name": "Focused deterministic hosted-return tests with hidden/paused-frame/stale-nonce rejection",
+      "result": "pending",
+      "evidence": "R2 285/287; same two tests passed in actual uploaded112; no Portable modules in fixture pages"
+    }
+  ],
+  "dependencies": []
+}
