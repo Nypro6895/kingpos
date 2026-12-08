@@ -8,6 +8,15 @@ import { revalidatePath } from "next/cache";
 import type { PortablePairInput, PortablePairResult } from "@/types/portable-pairs";
 
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+const UNKNOWN_RESULT = "The result could not be confirmed. Refresh the ID list or retry this same action to check its result.";
+
+/** Bound this ID-management flow only; a timeout never resubmits a mutation. */
+function withinOwnerDeadline<T>(operation: PromiseLike<T>, milliseconds: number): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(Error(UNKNOWN_RESULT)), milliseconds);
+    Promise.resolve(operation).then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+}
 
 /** ID administration requires the Owner workspace, never Portable credentials. */
 export async function managePortablePairAction(salonId: string, input: PortablePairInput): Promise<PortablePairResult> {
@@ -44,20 +53,25 @@ export async function managePortablePairAction(salonId: string, input: PortableP
       }
       // Capture the old stream before revocation; only notify after success.
       const notify = perKey
-        ? await import("@/lib/portable-workstation-server")
-          .then(module => module.prepareOwnerConnectionNotification(input.keyId!)).catch(() => async () => {})
+        ? await withinOwnerDeadline(import("@/lib/portable-workstation-server")
+          .then(module => module.prepareOwnerConnectionNotification(input.keyId!)), 8000).catch(() => async () => {})
         : async () => {};
-      const { data, error } = await client.rpc("manage_portable_id", {
-        p_action: input.action, p_salon: salonId, p_key: input.keyId ?? null,
-        p_access_id: accessId ?? null, p_passcode: input.passcode ?? null,
-        p_request: mutating ? input.requestId : null,
-      });
+      let result;
+      try {
+        result = await withinOwnerDeadline(client.rpc("manage_portable_id", {
+          p_action: input.action, p_salon: salonId, p_key: input.keyId ?? null,
+          p_access_id: accessId ?? null, p_passcode: input.passcode ?? null,
+          p_request: mutating ? input.requestId : null,
+        }).abortSignal(AbortSignal.timeout(12000)), 12000);
+      } catch { return { error: UNKNOWN_RESULT }; }
+      const { data, error } = result;
+      if (error && result.status === 0) return { error: UNKNOWN_RESULT };
       if (error) throw Error(error.code === "23505" ? "That ID is already in use." : error.message);
       if (data?.error) throw Error(String(data.error));
       if (!Array.isArray(data?.pairs)) throw Error("ID settings could not load.");
       if (mutating) {
         // A lost-response retry must not fence a fresh session created afterwards.
-        if (!data.replayed) await notify().catch(() => {});
+        if (!data.replayed) await withinOwnerDeadline(Promise.resolve().then(notify), 5000).catch(() => {});
         revalidatePath("/settings"); revalidatePath("/pos/settings"); revalidatePath("/pos/portable");
       }
       return { pairs: data.pairs, ...(mutating ? { replayed: data.replayed === true } : {}) };

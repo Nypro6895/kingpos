@@ -1,0 +1,26 @@
+{
+  "kind": "change",
+  "changeId": "portable-session-recovery-20261208",
+  "status": "needs-integration",
+  "summary": "Final native composition review found uncovered Portable native-storage recovery reentry and same-ID generation boundary paths. Hold c5 candidate before promotion; own TestFlight run cancelled before signing/upload. Complete focused native fix and freeze a new revision.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "components/app-local-portable-workspace.tsx",
+    "app/pos/portable/portable-native-storage-boundary.tsx"
+  ],
+  "source": {
+    "commit": "c5c4357c660dcc8f78034681e9557aa91226aa2b",
+    "candidateDeploymentId": "dpl_88u971xhjcxge6WLeDQfXCfk4pyk"
+  },
+  "validation": [
+    {
+      "name": "Actual bundled Portable same-ID generation handover and storage recovery",
+      "result": "pending",
+      "evidence": "Native runtime composition must be verified before replacing ready0f1ff888-c3be-466e-a032-cc9ad8a6112f"
+    }
+  ],
+  "dependencies": []
+}

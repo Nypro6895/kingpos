@@ -86,7 +86,7 @@ export default async function PortablePosLayout({
 }) {
   // Customer enrollment has its own cookie and never requires a staff login.
   // Keep this route inside the same installable Portable application scope.
-  if ((await headers()).get("x-reylumi-pos-path") === "/pos/portable/display") return <>{children}</>;
+  if ((await headers()).get("x-reylumi-pos-path") === "/pos/portable/display") return <><PortableReentryMarker />{children}</>;
   const session = await getCurrentPortablePosSession();
   // This server response timestamp bounds replay against the cached HTML snapshot.
   // eslint-disable-next-line react-hooks/purity
@@ -161,7 +161,7 @@ export default async function PortablePosLayout({
       data-receipt-local-scope={`${session.salon_id}:${session.key_id}`}
       data-receipt-local-commands={offlineEnabled && session.capabilities.includes(PORTABLE_POS_CAPABILITIES.posUse) ? "true" : "false"}
     >
-      <PortableNativeStorageBoundary key={sessionIdentity} nativeExpected={portableNativePlatform((await headers()).get("user-agent")) ?? false} scope={`${session.salon_id}:${session.key_id}`}><SalonIdentityContext salonId={session.salon_id}><WorkspaceLanguageProvider portableSession enabled={vietnamese} portableEnabled={vietnamese} expiresAt={languageExpiry ?? null}><PortableWorkspaceStateProvider legacyDraftTokens={session.legacy_draft_tokens} enrollmentGeneration={session.enrollment_generation} deviceId={session.device_id} timezone={session.salon_timezone} preparedAt={preparedAt} offlineEnabled={process.env.KINGPOS_PORTABLE_DRAFT_OUTBOX === "1"} scope={`${session.salon_id}:${session.key_id}`}>
+      <PortableNativeStorageBoundary key={sessionIdentity} nativeExpected={portableNativePlatform((await headers()).get("user-agent")) ?? false} scope={`${session.salon_id}:${session.key_id}`} generation={session.enrollment_generation} preparedAt={preparedAt}><SalonIdentityContext salonId={session.salon_id}><WorkspaceLanguageProvider portableSession enabled={vietnamese} portableEnabled={vietnamese} expiresAt={languageExpiry ?? null}><PortableWorkspaceStateProvider legacyDraftTokens={session.legacy_draft_tokens} enrollmentGeneration={session.enrollment_generation} deviceId={session.device_id} timezone={session.salon_timezone} preparedAt={preparedAt} offlineEnabled={process.env.KINGPOS_PORTABLE_DRAFT_OUTBOX === "1"} scope={`${session.salon_id}:${session.key_id}`}>
         <ReceiptContextProvider scope={`${session.salon_id}:${session.key_id}`} brand={receiptBrand} timezone={session.salon_timezone}>
         <PortableWorkspaceTabs
           canConfirmBookings={session.capabilities.includes(PORTABLE_POS_CAPABILITIES.bookCreate)}

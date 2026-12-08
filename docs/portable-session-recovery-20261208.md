@@ -16,6 +16,8 @@ The composed regression reproduces the original defect on the shipped lifecycle 
 
 Native verification found two more paths: the new cookie readiness GET needed an additive scoped HTTP read mapping, and native hosted reentry also needed the one-use URL marker to avoid an old controlling worker's prepared HTML.
 
+Final native composition review found that the packaged workspace can receive a new enrollment generation without changing the host generation or outer retained-page key. Its storage boundary therefore also needs the session handover coordinator and an identity key. The first candidate was held, and its TestFlight run was cancelled during simulator tests with signing/upload skipped. No production alias changed. Native storage recovery now uses the same checkpoint and one-use reentry path. An explicit expired-session return can request a new vault admission after newer validated context; ordinary metadata refresh never unlocks it, and a locked generation stays locked.
+
 ## Implementation
 
 - A scoped Guard coordinates fencing and writer retirement. The Bridge only signals loss. A revoked tab stays fenced until explicit reentry; it never silently navigates into another session.
@@ -25,6 +27,7 @@ Native verification found two more paths: the new cookie readiness GET needed an
 - Both hosted browser and native reentry use a one-use document URL with no offline fallback. The marker is removed only after a fresh document mounts.
 - Preparation checks existing cookies before waiting for a shared lock, bounds the entire wait and verifies cookies after POST. Unsupported clients are rejected before occupying an ID; uncertain enrollment requires explicit retry with the original device proof. Read timeouts do not abandon POS mutations.
 - The native device-read mapping preserves current-scope validation, returns a boolean only and leaves existing POST/native clients compatible.
+- Owner Portable ID RPCs have a 12-second deadline and preserve the caller's request UUID. An uncertain response never claims success or automatically resubmits. Capturing old notification channels and delivering the post-commit signal are bounded separately; a notification delay cannot turn a confirmed revocation into a failed result. A late capture is discarded. The SQL replay test proves that retrying a committed-but-lost sign-out cannot revoke a newer session.
 
 ## Verification and limits
 
@@ -32,10 +35,13 @@ Evidence is in `artifacts/portable-session-recovery-20261208/`; exact commands, 
 
 | Check | Result |
 | --- | --- |
-| Actual Guard/Bridge/Boundary/window/draft lifecycle and generation recovery aggregate | 32/32 |
+| Actual Guard/Bridge/Boundary/window/draft lifecycle, generation recovery, native composition and registration aggregate | 41/41 |
 | Unchanged Owner browser-window handoff | 1/1 |
 | Composed Chromium Owner/login/reset/pairing journeys and modern API/SQL acceptance | 9/9 |
 | Same seven composed journeys on desktop WebKit | 7/7 |
+| Actual packaged Portable workspace, native storage, Guard, provider and draft composition | 5/5; first four fail on the previous candidate source |
+| Owner action permissions, bounded RPC/notification waits and actual SQL lost-response replay | 11/11 |
+| Contract, security, native transport, signatures and existing business-handler regressions | 89/89 |
 | Preparation, real-worker cache reentry, native GET adapter, terminal enrollment-loss and recovery regressions | 45/45 |
 | Existing Windows desktop runtime regressions | 31/31 |
 | Actual MobileSafari on the dedicated iPad Simulator: production preparation/cache helper/worker | 14/14 |

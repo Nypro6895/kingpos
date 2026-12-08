@@ -59,7 +59,7 @@ export function PortableEntry({ rememberedAccessId = "", initialRole = "staff" }
       completeCustomerPair();
       try { localStorage.setItem(ROLE_KEY, "customer"); } catch { /* Cookie stores enrollment. */ }
       const host = getAppLocalHost();
-      if (host.isNative) await host.openOnline("/pos/portable/display");
+      if (host.isNative) await reopenPortableSession("/pos/portable/display");
       else { router.replace("/pos/portable/display"); router.refresh(); }
     } catch (cause) { setError(cause instanceof Error ? cause.message : "The display could not be connected."); setRequiresReload((cause as {status?:number;requiresReload?:boolean})?.status===426||(cause as {requiresReload?:boolean})?.requiresReload===true); }
     finally { setBusy(false); }

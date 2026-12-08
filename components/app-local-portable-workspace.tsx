@@ -13,6 +13,8 @@ import { PortableWorkspaceWindow } from "@/app/pos/portable/portable-workspace-w
 import { PrepareWorkspaceDevice } from "@/app/pos/portable/prepare-workspace-device";
 import { ReceiptContextProvider } from "@/components/receipt-print-context";
 import { PortableNativeStorageBoundary } from "@/app/pos/portable/portable-native-storage-boundary";
+import { PortableSessionBoundary } from "@/app/pos/portable/portable-session-boundary";
+import { portableSessionIdentity } from "@/lib/portable-session-lifecycle";
 import { PortableNativePreparation } from "@/app/pos/portable/portable-native-preparation";
 import { DeskRelay } from "@/app/service-relay/desk-relay";
 import { AppLocalPortableReport } from "./app-local-portable-report";
@@ -21,7 +23,7 @@ import { PORTABLE_POS_ROUTE_LINKS } from "@/lib/pos-portable-routes";
 import { PORTABLE_POS_CAPABILITIES } from "@/lib/pos-portable-capabilities";
 import type { PortablePosCapability } from "@/lib/pos-portable-capabilities";
 import { useAppLocalResource } from "@/lib/app-local-resource";
-import { getAppLocalHost } from "@/lib/app-local-host";
+import { reopenPortableSession } from "@/lib/portable-session-reentry";
 import type { AppLocalPageProps } from "@/lib/app-local-page-registry";
 import type { AppLocalPortableContext, AppLocalPortableWorkspaceData, AppLocalPortableCheckInData, AppLocalPortableBookData, AppLocalPortableTicketData, AppLocalPortableReportData } from "@/lib/app-local-portable-metadata";
 import {
@@ -54,15 +56,15 @@ export function AppLocalPortableWorkspace(props: AppLocalPageProps) {
   const active: Area = pathname === "/pos/portable" ? "pos" : pathname.endsWith("/today") ? "ticket" : pathname.split("/").at(-1) as Area;
   const [visited, setVisited] = useState<Partial<Record<Area, string>>>({ [active]: props.path });
   if (visited[active] !== props.path) setVisited({ ...visited, [active]: props.path });
-  if (!context || !descriptor || context.grant?.kind !== "portable" || context.context.scope !== descriptor.scope || context.grant.scope !== descriptor.scope) return <main className="grid h-full place-items-center p-6"><div><h1 className="text-2xl font-semibold">Portable POS</h1><p className="mt-3">Open this POS with its POS ID and passcode.</p><button className="mt-4 rounded border px-4 py-2" onClick={() => void (props.host ?? getAppLocalHost()).openOnline("/pos/portable")}>Open Portable POS</button></div></main>;
+  if (!context || !descriptor || context.grant?.kind !== "portable" || context.context.scope !== descriptor.scope || context.grant.scope !== descriptor.scope) return <main className="grid h-full place-items-center p-6"><div><h1 className="text-2xl font-semibold">Portable POS</h1><p className="mt-3">Open this POS with its POS ID and passcode.</p><button className="mt-4 rounded border px-4 py-2" onClick={() => void reopenPortableSession()}>Open Portable POS</button></div></main>;
   // Cached legacy admission may be valid during prepare. Do not mount providers
   // or writable panels until a fresh, explicit registration supplies authority.
   // This branch does not clear cookies, checkpoints, vaults or queued operations.
-  if (!descriptor.enrollmentGeneration || !descriptor.deviceId) return <main className="grid h-full place-items-center p-6"><div className="max-w-md"><h1 className="text-2xl font-semibold">Sign in to this ID</h1><p className="mt-3">Connect and sign in again with the same ID and its current passcode. Saved tickets stay on this device and can be reviewed after sign-in.</p><button className="mt-5 min-h-12 rounded-xl border px-5 py-3 font-semibold" onClick={() => void (props.host ?? getAppLocalHost()).openOnline("/pos/portable")}>Sign in</button></div></main>;
+  if (!descriptor.enrollmentGeneration || !descriptor.deviceId) return <main className="grid h-full place-items-center p-6"><div className="max-w-md"><h1 className="text-2xl font-semibold">Sign in to this ID</h1><p className="mt-3">Connect and sign in again with the same ID and its current passcode. Saved tickets stay on this device and can be reviewed after sign-in.</p><button className="mt-5 min-h-12 rounded-xl border px-5 py-3 font-semibold" onClick={() => void reopenPortableSession()}>Sign in</button></div></main>;
   const allowed = (Object.keys(capability) as Area[]).filter(area => descriptor.capabilities.includes(capability[area]));
   const links = PORTABLE_POS_ROUTE_LINKS.filter(link => allowed.some(area => areaPath(area) === link.href));
-  return <main className="portable-kiosk-surface relative flex h-dvh w-full flex-col overflow-hidden bg-zinc-100 text-zinc-950" data-portable-pos-shell data-portable-shell data-pos-persistent-workspace>
-    <PortableNativeStorageBoundary scope={descriptor.scope}><PortableWorkspaceStateProvider enrollmentGeneration={descriptor.enrollmentGeneration} deviceId={descriptor.deviceId} legacyDraftTokens={descriptor.legacyDraftTokens} key={descriptor.scope} scope={descriptor.scope} offlineEnabled={descriptor.offlineEnabled} preparedAt={descriptor.preparedAt} timezone={descriptor.timeZone}>
+  return <PortableSessionBoundary scope={descriptor.scope} generation={descriptor.enrollmentGeneration} deviceId={descriptor.deviceId}><main className="portable-kiosk-surface relative flex h-dvh w-full flex-col overflow-hidden bg-zinc-100 text-zinc-950" data-portable-pos-shell data-portable-session-generation={descriptor.enrollmentGeneration} data-portable-shell data-pos-persistent-workspace>
+    <PortableNativeStorageBoundary key={portableSessionIdentity(descriptor.scope,descriptor.enrollmentGeneration,descriptor.deviceId)} scope={descriptor.scope} generation={descriptor.enrollmentGeneration} preparedAt={descriptor.preparedAt}><PortableWorkspaceStateProvider enrollmentGeneration={descriptor.enrollmentGeneration} deviceId={descriptor.deviceId} legacyDraftTokens={descriptor.legacyDraftTokens} key={descriptor.scope} scope={descriptor.scope} offlineEnabled={descriptor.offlineEnabled} preparedAt={descriptor.preparedAt} timezone={descriptor.timeZone}>
       <ReceiptContextProvider scope={descriptor.scope} brand={descriptor.receiptBrand ?? { salonName: descriptor.salonName, logoUrl: descriptor.salonLogoUrl }} timezone={descriptor.timeZone}>
       {descriptor.offlineEnabled && <PortableNativePreparation scope={descriptor.scope} capabilities={descriptor.capabilities} />}
       <PortableWorkspaceTabs localPanels items={links} salonId={descriptor.salonId} salonLogoUrl={descriptor.salonLogoUrl} salonName={descriptor.salonName} salonTimezone={descriptor.timeZone} canConfirmBookings={descriptor.capabilities.includes(PORTABLE_POS_CAPABILITIES.bookCreate)} />
@@ -77,5 +79,5 @@ export function AppLocalPortableWorkspace(props: AppLocalPageProps) {
       <PortableTouchKeyboard enabled={descriptor.touchKeyboardEnabled} />
       </ReceiptContextProvider>
     </PortableWorkspaceStateProvider></PortableNativeStorageBoundary>
-  </main>;
+  </main></PortableSessionBoundary>;
 }

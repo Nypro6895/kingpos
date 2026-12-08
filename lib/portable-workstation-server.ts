@@ -540,7 +540,7 @@ export async function getPortableWorkstationSession(request?:Request,role?:"staf
 }
 export async function handlePortableWorkstationRequest(request:Request,input:RecordValue):Promise<unknown>{const value=await runPortableWorkstationRequest(request,input);return isRecord(value)?{...value,serverNow:Date.now(),protocolVersion:PORTABLE_SESSION_CLIENT_PROTOCOL}:value;}
 export async function prepareOwnerConnectionNotification(keyId:string){
- const {data,error}=await serviceClient().from('portable_workstations').select('*').eq('key_id',keyId);
+ const {data,error}=await serviceClient().from('portable_workstations').select('*').eq('key_id',keyId).abortSignal(AbortSignal.timeout(8000));
  if(error)throw new PortableWorkstationError('Could not prepare device management.',503);
  return async()=>{for(const station of data??[])await notifyRetiredChannel(station as Station,'revoked').catch(()=>{});};
 }

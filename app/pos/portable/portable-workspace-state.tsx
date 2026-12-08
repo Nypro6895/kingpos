@@ -22,6 +22,7 @@ import type { PosDeskStaff } from "@/types/pos-desk";
 import { listPortableOperations, PORTABLE_OPERATIONS_CHANGED } from "@/lib/portable-operations";
 import {registerOperationAuthority} from '@/lib/portable-operation-generation';
 import {portableSessionIdentity} from '@/lib/portable-session-lifecycle';
+import {reopenPortableSession} from '@/lib/portable-session-reentry';
 
 export type PortableAttendanceState = {
   leaveCohortStaffIds?: string[];
@@ -189,7 +190,7 @@ function ScopedPortableWorkspaceStateProvider({
   if (locked) return <section className="grid h-full place-items-center bg-zinc-100 p-6 text-center" role="dialog" aria-label={__vt("POS locked")}>
     <div className="rounded-xl border bg-white p-8 shadow-sm"><h1 className="text-xl font-semibold"><WorkspaceText text="POS locked" /></h1>
       <button type="button" className="mt-5 rounded-lg bg-zinc-950 px-6 py-3 font-semibold text-white" onClick={() => {
-        if (navigator.onLine) window.location.reload(); else setUnlockMessage("Connect to sign in.");
+        if (navigator.onLine) void reopenPortableSession().catch(() => setUnlockMessage("Connect to sign in.")); else setUnlockMessage("Connect to sign in.");
       }}><WorkspaceText text="Sign in" /></button>
       {unlockMessage ? <p className="mt-3 text-sm text-zinc-600"><WorkspaceText text={unlockMessage} /></p> : null}
     </div>
