@@ -1,0 +1,133 @@
+{
+  "kind": "change",
+  "changeId": "portable-session-recovery-20261208",
+  "status": "ready",
+  "summary": "Complete Portable ID session recovery across browser/PWA/Windows and bundled native workspace; single generation coordinator, fresh reentry, retained pending work and bounded Owner session controls. POS financial behavior unchanged.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/(app)/pos/portable/layout.tsx",
+    "app/api/pos/portable/device/route.ts",
+    "app/pos/customer-display/paired-customer-display.tsx",
+    "app/pos/portable-pairs-actions.ts",
+    "app/pos/portable/actions.ts",
+    "app/pos/portable/paired-workstation-bridge.tsx",
+    "app/pos/portable/portable-entry.tsx",
+    "app/pos/portable/portable-login-form.tsx",
+    "app/pos/portable/portable-native-storage-boundary.tsx",
+    "app/pos/portable/portable-offline-shell.tsx",
+    "app/pos/portable/portable-pair-session-guard.tsx",
+    "app/pos/portable/portable-panels.tsx",
+    "app/pos/portable/portable-reentry-marker.tsx",
+    "app/pos/portable/portable-session-boundary.tsx",
+    "app/pos/portable/portable-workspace-state.tsx",
+    "app/pos/portable/portable-workspace-window.tsx",
+    "app/pos/portable/prepare-workspace-device.tsx",
+    "app/pos/portable/use-portable-draft.ts",
+    "app/pos/portable/workstation-devices.tsx",
+    "app/pos/pos-desk-client.tsx",
+    "app/pos/single-workspace-window.tsx",
+    "components/app-local-portable-workspace.tsx",
+    "docs/portable-session-recovery-20261208.md",
+    "lib/app-local-portable-http-metadata.ts",
+    "lib/app-local-portable-http-server.ts",
+    "lib/portable-device-preparation.ts",
+    "lib/portable-session-cache.ts",
+    "lib/portable-session-lifecycle.ts",
+    "lib/portable-session-protocol.ts",
+    "lib/portable-session-reentry.ts",
+    "lib/portable-workstation-client.ts",
+    "lib/portable-workstation-server.ts",
+    "public/experience-offline-worker.js",
+    "tests/helpers/portable-reset-composed-boundaries.md",
+    "tests/helpers/portable-reset-composed-entry.tsx",
+    "tests/helpers/portable-reset-composed-server.mjs",
+    "tests/helpers/portable-test-browser.mjs",
+    "tests/helpers/portable-workstation-browser.mjs",
+    "tests/portable-connection-hardening-runtime.test.mjs",
+    "tests/portable-device-preparation.browser.test.mjs",
+    "tests/portable-id-server-session.test.mjs",
+    "tests/portable-id-session-journey.browser.test.mjs",
+    "tests/portable-modern-registration-gate.test.mjs",
+    "tests/portable-native-device-preparation.test.mjs",
+    "tests/portable-native-workspace-lifecycle.browser.test.mjs",
+    "tests/portable-offline-session-reentry.test.mjs",
+    "tests/portable-owner-session-controls.browser.test.mjs",
+    "tests/portable-pair-client.browser.test.mjs",
+    "tests/portable-pair-owner-action.test.mjs",
+    "tests/portable-pair-signin-transition.test.mjs",
+    "tests/portable-paired-rewards.ui.test.mjs",
+    "tests/portable-reset-composed.browser.test.mjs",
+    "tests/portable-session-lifecycle-composition.browser.test.mjs",
+    "tests/portable-session-recovery-admission-sql.test.mjs",
+    "tests/portable-session-reentry.test.mjs",
+    "tests/portable-staff-session-fence.test.mjs",
+    "tests/portable-workstation-enrollment-loss.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\portable-session-recovery-20261208\\artifacts\\portable-session-recovery-20261208\\snapshot-33ab47f",
+    "commit": "33ab47f35c33054a5677a73cc5d2236513f26dbd",
+    "baselineDeploymentId": "dpl_1kqFogyXKL3YPWZPa3JEU3NqsaVr"
+  },
+  "validation": [
+    {
+      "name": "Final contracts, security, signatures, native transport and existing business handlers",
+      "result": "passed",
+      "evidence": "artifacts/portable-session-recovery-20261208/root-contract-native-r2-final.log:89/89"
+    },
+    {
+      "name": "Preparation, worker reentry, native adapters and enrollment loss",
+      "result": "passed",
+      "evidence": "artifacts/portable-session-recovery-20261208/root-final-recovery-tests.log:45/45; new native/web reentry2/2"
+    },
+    {
+      "name": "Actual lifecycle, native workspace, generation recovery, registration and fresh reentry",
+      "result": "passed",
+      "evidence": "artifacts/portable-session-recovery-20261208/root-native-r2-final-lifecycle.log:41/41; native-workspace-before.log:old4/4fail/new5/5pass; Owner handoff1/1"
+    },
+    {
+      "name": "Actual Owner button/SQL/browser reset and pairing journeys on final source",
+      "result": "passed",
+      "evidence": "Final Chromium composed7/7 plus registration2/2; artifacts/portable-session-recovery-20261208/webkit-composed-final-r2.log:7/7"
+    },
+    {
+      "name": "Windows runtime and actual iPad Simulator MobileSafari",
+      "result": "passed",
+      "evidence": "Windows31/31; iPad Safari14/14; platform-inventory.json"
+    },
+    {
+      "name": "Final Safari16 bundle, TypeScript and scoped lint",
+      "result": "passed",
+      "evidence": "artifacts/portable-session-recovery-20261208/safari16-bundle-final-r2.log:414actions/1176modules/0unsupported; typecheck-native-r2-final.log; runtime-lint-native-r2-final.log"
+    },
+    {
+      "name": "Exact final assembled production build and all uploaded source bytes",
+      "result": "passed",
+      "evidence": "artifacts/portable-session-recovery-20261208/release-preparation/stage-final-r2-33ab47f/production-build-receipt.json; cli-dry-verification.json:5128files"
+    },
+    {
+      "name": "Bounded Owner ID RPC/notification phases, actual SQL lost-response replay and composed Owner buttons",
+      "result": "passed",
+      "evidence": "Owner11/11 and composed7/7; root-contract-native-r2-final.log; Owner request UUID preserved"
+    }
+  ],
+  "dependencies": [],
+  "acceptanceGaps": [
+    {
+      "name": "Physical Safari/Home Screen and installed new iOS build acceptance",
+      "result": "pending",
+      "evidence": "physical-ipad-metadata-20261208.json: installed106; secure isolated physical harness unavailable; production app untouched"
+    }
+  ],
+  "supersedesEvents": [
+    "0f1ff888-c3be-466e-a032-cc9ad8a6112f"
+  ],
+  "heldRevision": {
+    "source": "c5c4357c660dcc8f78034681e9557aa91226aa2b",
+    "candidate": "dpl_88u971xhjcxge6WLeDQfXCfk4pyk",
+    "published": false,
+    "nativeUpload": false
+  }
+}
