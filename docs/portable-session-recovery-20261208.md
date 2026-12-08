@@ -28,6 +28,7 @@ Final native composition review found that the packaged workspace can receive a 
 - Preparation checks existing cookies before waiting for a shared lock, bounds the entire wait and verifies cookies after POST. Unsupported clients are rejected before occupying an ID; uncertain enrollment requires explicit retry with the original device proof. Read timeouts do not abandon POS mutations.
 - The native device-read mapping preserves current-scope validation, returns a boolean only and leaves existing POST/native clients compatible.
 - Owner Portable ID RPCs have a 12-second deadline and preserve the caller's request UUID. An uncertain response never claims success or automatically resubmits. Capturing old notification channels and delivering the post-commit signal are bounded separately; a notification delay cannot turn a confirmed revocation into a failed result. A late capture is discarded. The SQL replay test proves that retrying a committed-but-lost sign-out cannot revoke a newer session.
+- A confirmed revocation is persisted by exact ID scope and enrollment generation before writer retirement. Cold offline boot and Activity reveal cannot readmit that generation. 503 and update-required responses never create a permanent denial. Worker preparation binds the ID enrollment separately from the global device generation and requires a denial-aware client. G1 tombstones survive worker restart without clearing G2, Owner pages, assets or financial drafts. Staff-admission responses are returned unchanged. When an old worker cannot update, legacy HTML is invalidated only with exact scope/enrollment evidence, including JSON-only Flight-props parsing; that fallback never overwrites shared metadata.
 
 ## Verification and limits
 
@@ -42,6 +43,8 @@ Evidence is in `artifacts/portable-session-recovery-20261208/`; exact commands, 
 | Actual packaged Portable workspace, native storage, Guard, provider and draft composition | 5/5; first four fail on the previous candidate source |
 | Owner action permissions, bounded RPC/notification waits and actual SQL lost-response replay | 11/11 |
 | Contract, security, native transport, signatures and existing business-handler regressions | 89/89 |
+| Known-denial cold boot/Activity/native admission and unaffected-generation checks | 29/29 scoped aggregate |
+| Worker/helper denial binding, restart, old-worker migration and fresh reentry | 34/34 |
 | Preparation, real-worker cache reentry, native GET adapter, terminal enrollment-loss and recovery regressions | 45/45 |
 | Existing Windows desktop runtime regressions | 31/31 |
 | Actual MobileSafari on the dedicated iPad Simulator: production preparation/cache helper/worker | 14/14 |

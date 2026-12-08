@@ -7,6 +7,7 @@ import type { PortableNativePlatform } from "@/lib/portable-native-platform";
 import { preparePortableNativeStorage } from "@/lib/portable-native-client";
 import { reopenPortableSession } from "@/lib/portable-session-reentry";
 import { checkpointPortableSession } from "@/lib/portable-session-lifecycle";
+import { readPortableSessionDenial, portableSessionDenialKey, PORTABLE_SESSION_DENIED, type PortableSessionDenied } from "@/lib/portable-session-denial";
 
 type State = "checking" | "ready" | "failed" | "locked" | "expired";
 
@@ -14,8 +15,9 @@ type State = "checking" | "ready" | "failed" | "locked" | "expired";
 export function PortableNativeStorageBoundary({ scope, generation, preparedAt = 0, children, nativeExpected = false }: { scope: string; generation?: string; preparedAt?: number; children: ReactNode; nativeExpected?: boolean | PortableNativePlatform }) {
   const expected = nativeExpected || expectedPortableNativePlatform() || false;
   const needsAdmission = Boolean(expected || nativePortableDevice());
-  const [result, setResult] = useState<{ scope: string; state: State }>({ scope, state: needsAdmission ? "checking" : "ready" });
-  const [openedScope, setOpenedScope] = useState<string | null>(needsAdmission ? null : scope);
+  const denial=readPortableSessionDenial(scope,generation),denied=denial==="denied",unreadable=denial==="unavailable";
+  const [result, setResult] = useState<{ scope: string; state: State }>({ scope, state: denied ? "locked" : unreadable ? "failed" : needsAdmission ? "checking" : "ready" });
+  const [openedScope, setOpenedScope] = useState<string | null>(needsAdmission||denied||unreadable ? null : scope);
   const [attempt, setAttempt] = useState(0);
   const [message,setMessage] = useState("");
   const [confirmLeave,setConfirmLeave] = useState(false);
@@ -30,13 +32,21 @@ export function PortableNativeStorageBoundary({ scope, generation, preparedAt = 
     const lock = () => { lockedScope.current = scope; revoked = true; publish("locked"); };
     const fail = (event: Event) => { const failedScope = (event as CustomEvent<{ scope?: string }>).detail?.scope; if (failedScope && failedScope !== scope) return; revoked = true; publish("failed"); };
     const reset = () => { if (lockedScope.current === scope) return; revoked = true; publish("checking"); setAttempt(value => value + 1); };
+    const denialChanged=(event:Event)=>{
+      if(event.type==="storage"){if((event as StorageEvent).key!==portableSessionDenialKey(scope,generation)||readPortableSessionDenial(scope,generation)!=="denied")return;}
+      else{const detail=(event as CustomEvent<PortableSessionDenied>).detail;if(detail?.scope!==scope||detail.generation!==generation)return;}
+      lock();
+    };
     window.addEventListener("kingpos:portable-lock", lock);
     window.addEventListener("kingpos:native-portable-lock", lock);
     window.addEventListener("reylumi:app-local-reset", reset);
     window.addEventListener("kingpos:native-writer-reset", reset);
     window.addEventListener(PORTABLE_NATIVE_STORAGE_FAILED, fail);
     window.addEventListener(PORTABLE_NATIVE_HOST_READY, reset);
-    if (lockedScope.current === scope) publish("locked");
+    window.addEventListener(PORTABLE_SESSION_DENIED,denialChanged);window.addEventListener("storage",denialChanged);
+    const denial=readPortableSessionDenial(scope,generation);
+    if (lockedScope.current === scope||denial==="denied") {lockedScope.current=scope;publish("locked");}
+    else if(denial==="unavailable")publish("failed");
     else {
       if (needsAdmission) publish("checking");
       void preparePortableNativeStorage(scope, expected).then(readiness => {
@@ -46,8 +56,8 @@ export function PortableNativeStorageBoundary({ scope, generation, preparedAt = 
         if (readiness) expiry = setTimeout(() => publish("expired"), Math.max(0, Math.min(2_147_483_647, Date.parse(readiness.expiresAt) - Date.now())));
       }).catch(() => { if (!revoked) publish("failed"); });
     }
-    return () => { active = false; admissionChanged("checking"); clearTimeout(expiry); window.removeEventListener("kingpos:portable-lock", lock); window.removeEventListener("kingpos:native-portable-lock", lock); window.removeEventListener("reylumi:app-local-reset", reset); window.removeEventListener("kingpos:native-writer-reset", reset); window.removeEventListener(PORTABLE_NATIVE_STORAGE_FAILED, fail); window.removeEventListener(PORTABLE_NATIVE_HOST_READY, reset); };
-  }, [scope, attempt, expected, needsAdmission]);
+    return () => { active = false; admissionChanged("checking"); clearTimeout(expiry); window.removeEventListener("kingpos:portable-lock", lock); window.removeEventListener("kingpos:native-portable-lock", lock); window.removeEventListener("reylumi:app-local-reset", reset); window.removeEventListener("kingpos:native-writer-reset", reset); window.removeEventListener(PORTABLE_NATIVE_STORAGE_FAILED, fail); window.removeEventListener(PORTABLE_NATIVE_HOST_READY, reset);window.removeEventListener(PORTABLE_SESSION_DENIED,denialChanged);window.removeEventListener("storage",denialChanged); };
+  }, [scope, generation, attempt, expected, needsAdmission]);
   const state = result.scope === scope ? result.state : "checking";
   useEffect(()=>{
     // A hosted return may refresh props without replacing this WebView. Only

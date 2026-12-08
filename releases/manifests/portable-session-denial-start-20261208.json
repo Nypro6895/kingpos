@@ -1,0 +1,29 @@
+{
+  "kind": "change",
+  "changeId": "portable-session-recovery-20261208",
+  "status": "working",
+  "summary": "Close confirmed known-revocation offline restart gap with exact ID/enrollment denial, scoped cache binding and old-worker migration; preserve fresh G2, Owner and financial drafts.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "lib/portable-session-denial.ts",
+    "app/pos/portable/portable-pair-session-guard.tsx",
+    "app/pos/portable/portable-native-storage-boundary.tsx",
+    "app/pos/portable/portable-offline-shell.tsx",
+    "lib/portable-session-cache.ts",
+    "public/experience-offline-worker.js"
+  ],
+  "source": {
+    "commit": "ad0008a28339c2eada0d18f0d9676237ed7af162"
+  },
+  "validation": [
+    {
+      "name": "Known-denied G1 cold offline restart and legacy worker migration while G2 remains usable",
+      "result": "pending",
+      "evidence": "known-revocation offline/worker probes reproduced; final scoped suite being integrated"
+    }
+  ],
+  "dependencies": []
+}

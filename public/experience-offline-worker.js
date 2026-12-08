@@ -5,7 +5,7 @@ self.installExperienceOfflineShell = function () {
   const META = new URL('/__experience-offline__/' + realm, self.location.origin).href;
   const ASSETS = 'reylumi-offline-assets-v1-', DAY = 86400000, MAX_BYTES = 48 * 1024 * 1024;
   const ASSET_BINDING = new URL('/__experience-offline__/verified-assets', self.location.origin).href;
-  let epoch = 0, portableEpoch = 0, portableTransition = false, locked = false, pending = Promise.resolve(), indexPending = Promise.resolve();
+  let epoch = 0, portableEpoch = 0, resumeSequence = 0, acceptedResumeSequence = 0, portableTransition = false, locked = false, pending = Promise.resolve(), indexPending = Promise.resolve();
   function indexMutation(run) { const next = indexPending.catch(() => {}).then(run); indexPending = next.catch(() => {}); return next; }
   const secret = /^(?:token|access_token|refresh_token|code|secret|signature|session|session_id|password|client_secret|payment|bookingStripe|checkout|payment_intent|payment_intent_client_secret|setup_intent|setup_intent_client_secret|redirect_status|key|invite|next|return_to)$/i;
   function pathKey(value) {
@@ -39,6 +39,13 @@ self.installExperienceOfflineShell = function () {
   const portablePath = value => /^\/pos\/portable(?:[/?]|$)/.test(value || '');
   const portableEntry = (path, row) => row?.grant?.kind === 'portable' || portablePath(path);
   const grantIdentity = grant => JSON.stringify([grant.viewerId, grant.scope, grant.generation]);
+  // The offline grant generation is the browser/device epoch. Portable ID
+  // enrollment is a separate authority and must never be inferred from it.
+  const sessionBinding = value => value && typeof value.scope === 'string' && value.scope.length > 0 && value.scope.length <= 8192 && typeof value.generation === 'string' && value.generation.length > 0 && value.generation.length <= 128 ? { scope: value.scope, generation: value.generation } : null;
+  const sameSession = (left, right) => Boolean(left && right && left.scope === right.scope && left.generation === right.generation);
+  const sessionKey = value => JSON.stringify([value.scope, value.generation]);
+  const sessionDenied = (meta, binding) => Boolean(binding && meta.portableRevoked?.[sessionKey(binding)]);
+  const acceptedSession = (meta, binding) => meta.portableAccepted?.denialProtocol === 1 && sameSession(meta.portableAccepted, binding) && !sessionDenied(meta, binding);
   async function metadata() {
     try {
       const meta = await (await (await caches.open(INDEX)).match(META))?.json() || { entries: {} };
@@ -55,18 +62,35 @@ self.installExperienceOfflineShell = function () {
   }
   async function save(value) { await (await caches.open(INDEX)).put(META, new Response(JSON.stringify(value), { headers: { 'Content-Type': 'application/json' } })); }
   async function clear() { await indexMutation(async () => { for (const name of await caches.keys()) if (name.startsWith(PREFIX) || name === 'kingpos-portable-shell-v1') await caches.delete(name); }); }
-  async function clearPortable(current = () => true, expected, transition = false) {
+  async function clearPortable(current = () => true, expected, transition = false, authority) {
     return indexMutation(async () => {
-      const meta = await metadata(); if (!current()) return false;
+      const meta = await metadata(); if (!current() || authority && !acceptedSession(meta, authority)) return false;
       const remove = (path, row) => portableEntry(path, row) && (!expected || row.grant?.generation === expected.generation && (!expected.scope || row.grant?.scopes?.includes(expected.scope)));
       const removed = Object.entries(meta.entries || {}).filter(([path, row]) => remove(path, row));
       const entries = Object.fromEntries(Object.entries(meta.entries || {}).filter(([path, row]) => !remove(path, row)));
       const revisions = { ...(meta.revisions || {}) };
       if (!Object.entries(entries).some(([path, row]) => portableEntry(path, row))) { delete revisions.portable; delete meta.portableIdentity; }
+      if (transition) delete meta.portableAccepted;
       await save({ ...meta, ...(transition ? { portableTransition: true } : {}), revisions, entries });
       const retained = new Set(Object.values(entries).map(row => row.cache));
       for (const [, row] of removed) if (row.cache && !retained.has(row.cache)) await caches.delete(row.cache);
       await caches.delete('kingpos-portable-shell-v1');
+      return true;
+    });
+  }
+  async function revokePortable(binding) {
+    return indexMutation(async () => {
+      const meta = await metadata();
+      const newerSameId = meta.portableAccepted?.scope === binding.scope && !sameSession(meta.portableAccepted, binding);
+      const remove = (path, row) => portableEntry(path, row) && (sameSession(row.portableSession, binding) || !row.portableSession && !newerSameId && row.grant?.scope === binding.scope);
+      const removed = Object.entries(meta.entries || {}).filter(([path, row]) => remove(path, row));
+      const entries = Object.fromEntries(Object.entries(meta.entries || {}).filter(([path, row]) => !remove(path, row)));
+      const revisions = { ...(meta.revisions || {}) };
+      if (!Object.entries(entries).some(([path, row]) => portableEntry(path, row))) { delete revisions.portable; delete meta.portableIdentity; }
+      if (sameSession(meta.portableAccepted, binding)) delete meta.portableAccepted;
+      await save({ ...meta, entries, revisions, portableRevoked: { ...meta.portableRevoked, [sessionKey(binding)]: true } });
+      const retained = new Set(Object.values(entries).map(row => row.cache));
+      for (const [, row] of removed) if (row.cache && !retained.has(row.cache)) await caches.delete(row.cache);
       return true;
     });
   }
@@ -107,11 +131,13 @@ self.installExperienceOfflineShell = function () {
     if (portable && new URL(path, self.location.origin).searchParams.has('portable_reentry')) return null;
     if (!current()) return null;
     if (!path || typeof input.generation !== 'string' || !/^[\w-]{16,100}$/.test(input.generation)) return null;
-    if ((portable && (await metadata()).portableTransition) || !current()) return null;
+    const initialMeta = await metadata(), binding = portable ? sessionBinding(initialMeta.portableAccepted) : null;
+    if (portable && (initialMeta.portableTransition || !binding || !acceptedSession(initialMeta, binding) || input.scope && input.scope !== binding.scope) || !current()) return null;
     const response = await read('/api/experience/offline-context?path=' + encodeURIComponent(authorityPath) + '&generation=' + encodeURIComponent(input.generation));
     if (!current()) return null;
+    if (portable && !acceptedSession(await metadata(), binding)) return null;
     if (response.status === 401 || response.status === 403) {
-      if (portable) await clearPortable(current, { scope: input.scope, generation: input.generation });
+      if (portable) await revokePortable(binding);
       else { await lock(); await broadcastClear(input.scope, response.status); }
       return null;
     }
@@ -127,23 +153,24 @@ self.installExperienceOfflineShell = function () {
     if (!valid(grant, authorityPath, input.generation) || !current()) return null;
     if (grant.kind === 'portable' && grant.localCommands !== true) return null;
     if (input.scope && !grant.scopes.includes(input.scope)) {
-      if (portable) await clearPortable(current, { scope: input.scope, generation: input.generation });
+      if (portable) await revokePortable(binding);
       else { await lock(); await broadcastClear(input.scope, 409); }
       return null;
     }
     let meta = await metadata(); if (!current()) return null;
+    if (portable && (!acceptedSession(meta, binding) || !grant.scopes.includes(binding.scope))) return null;
     const identity = grantIdentity(grant), identityKey = portable ? 'portableIdentity' : 'identity', authority = grant.kind === 'staff' ? 'staff' : portable ? 'portable' : 'base';
     let revisions = { ...(meta.revisions || {}) };
     if (meta[identityKey] && meta[identityKey] !== identity || revisions[authority] && revisions[authority] !== grant.grantRevision) {
       if (!portable) { await lock(); await broadcastClear(undefined, 409); return null; }
       // A legitimate new ID/generation replaces only the old Portable snapshot.
       // The live document guard, not an old cache refresh, owns session expiry.
-      await clearPortable(current); if (!current()) return null;
+      await clearPortable(current, undefined, false, binding); if (!current()) return null;
       meta = await metadata(); revisions = { ...(meta.revisions || {}) };
     }
     revisions[authority] = grant.grantRevision;
     const previous = meta.entries[path];
-    if (previous && Date.now() - previous.preparedAt < 60000 && await completeEntry(previous, path, input.generation)) return current() ? previous.grant : null;
+    if (previous && (!portable || sameSession(previous.portableSession, binding)) && Date.now() - previous.preparedAt < 60000 && await completeEntry(previous, path, input.generation)) return current() ? previous.grant : null;
     const [page, manifestResponse] = await Promise.all([read(path, 30000), read('/api/experience/offline-assets?path=' + encodeURIComponent(path))]);
     if (!current() || !page.ok || !manifestResponse.ok || page.redirected && (display ? displayKey(page.url) : pathKey(page.url)) !== path) return null;
     const html = await page.text();
@@ -191,9 +218,9 @@ self.installExperienceOfflineShell = function () {
       await (await caches.open(pageName)).put(path, new Response(guardedHtml, { headers: pageHeaders }));
       if (!current()) { await caches.delete(pageName); return null; }
       const published = await indexMutation(async () => {
-        meta = await metadata(); if (!current()) return false;
+        meta = await metadata(); if (!current() || portable && !acceptedSession(meta, binding)) return false;
         const entries = Object.fromEntries(Object.entries(meta.entries || {}).filter(([key, row]) => valid(row.grant, row.authorityPath || row.grant.path, portableEntry(key, row) === portable ? input.generation : undefined)));
-        entries[path] = { cache: pageName, assetCache: assetName, grant, authorityPath, deploymentId: manifest.deploymentId, assets: [...assets, ...(manifest.deploymentId ? [ASSET_BINDING] : [])], preparedAt: Date.now(), bytes: html.length * 2 };
+        entries[path] = { cache: pageName, assetCache: assetName, grant, authorityPath, ...(portable ? { portableSession: binding } : {}), deploymentId: manifest.deploymentId, assets: [...assets, ...(manifest.deploymentId ? [ASSET_BINDING] : [])], preparedAt: Date.now(), bytes: html.length * 2 };
         const ordered = Object.entries(entries).sort((a, b) => b[1].preparedAt - a[1].preparedAt);
         let htmlBytes = ordered.reduce((sum, [, row]) => sum + (row.bytes || 0), 0);
         while (ordered.length > 1 && (ordered.length > 16 || htmlBytes > 32 * 1024 * 1024)) htmlBytes -= ordered.pop()[1].bytes || 0;
@@ -212,36 +239,45 @@ self.installExperienceOfflineShell = function () {
   async function prepared(path, generation) {
     if (locked) return null;
     const meta = await metadata(), entry = meta.entries[path];
-    if (portableEntry(path, entry) && (portableTransition || meta.portableTransition)) return null;
+    if (portableEntry(path, entry) && (portableTransition || meta.portableTransition || !acceptedSession(meta, entry?.portableSession))) return null;
     return await completeEntry(entry, path, generation) ? entry : null;
   }
   self.addEventListener('message', event => {
     const data = event.data || {}, port = event.ports?.[0];
     const reply = value => { try { port?.postMessage(value); } catch { /* The page may have closed. */ } };
+    if (data.kind === 'portable-session-revoke') {
+      const binding = sessionBinding(data);
+      event.waitUntil((binding ? revokePortable(binding) : Promise.resolve(false)).then(ok => reply({ ok, portableSessionRevoke: true, denialProtocol: 1 })).catch(() => reply({ ok: false, portableSessionRevoke: true, denialProtocol: 1 })));
+      return;
+    }
     if (data.kind === 'portable-session-resume') {
+      const sequence = ++resumeSequence;
       const started = epoch, portableStarted = portableEpoch;
       const current = () => started === epoch && portableStarted === portableEpoch;
       event.waitUntil((async () => {
         const meta = await metadata(); if (!current()) return false;
-        if (!portableTransition && !meta.portableTransition) return true;
-        if (typeof data.scope !== 'string' || !data.scope || data.scope.length > 8192 || typeof data.generation !== 'string' || !data.generation || data.generation.length > 128) return false;
+        const binding = sessionBinding(data);
+        if (data.denialProtocol !== 1 || !binding || sessionDenied(meta, binding)) return false;
         // This is a read-only admission check, never a slot enrollment or a POS command.
         const response = await fetch('/api/pos/workstation', { method: 'POST', cache: 'no-store', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'staffAdmission', scope: data.scope, generation: data.generation }), signal: AbortSignal.timeout(7500) });
-        if (!response.ok || !current() || (await response.json()).authorized !== true) return false;
+        if (!current()) return false;
+        if ([401, 403, 409].includes(response.status)) { await revokePortable(binding); return false; }
+        if (!response.ok || (await response.json()).authorized !== true) return false;
         return indexMutation(async () => {
-          const latest = await metadata(); if (!current()) return false;
-          delete latest.portableTransition; await save(latest);
+          const latest = await metadata(); if (!current() || sequence < acceptedResumeSequence || sessionDenied(latest, binding)) return false;
+          acceptedResumeSequence = sequence;
+          delete latest.portableTransition; latest.portableAccepted = { ...binding, denialProtocol: 1 }; await save(latest);
           if (!current()) return false;
           portableTransition = false; return true;
         });
-      })().then(ok => reply({ ok, portableSessionResume: true })).catch(() => reply({ ok: false, portableSessionResume: true })));
+      })().then(ok => reply({ ok, portableSessionResume: true, denialProtocol: 1 })).catch(() => reply({ ok: false, portableSessionResume: true, denialProtocol: 1 })));
       return;
     }
     if (data.kind === 'portable-session-transition') {
       portableEpoch++; portableTransition = true;
       const started = epoch, portableStarted = portableEpoch;
       event.waitUntil(clearPortable(() => started === epoch && portableStarted === portableEpoch, undefined, true)
-        .then(ok => reply({ ok, portableSessionTransition: true })).catch(() => reply({ ok: false, portableSessionTransition: true })));
+        .then(ok => reply({ ok, portableSessionTransition: true, denialProtocol: 1 })).catch(() => reply({ ok: false, portableSessionTransition: true, denialProtocol: 1 })));
       return;
     }
     if (data.kind === 'portable-lock' || data.kind === 'experience-offline-lock') { event.waitUntil(lock().then(async () => { if ([401, 403, 409].includes(data.status)) await broadcastClear(undefined, data.status); reply({ ok: true }); })); return; }
@@ -256,6 +292,17 @@ self.installExperienceOfflineShell = function () {
   self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
   self.addEventListener('fetch', event => {
     const request = event.request, url = new URL(request.url);
+    // Old prepared HTML has no scoped-revocation helper. Observe only this
+    // read-only admission response; financial/command APIs stay untouched.
+    if (request.method === 'POST' && url.origin === self.location.origin && url.pathname === '/api/pos/workstation') {
+      event.respondWith((async () => {
+        const body = request.clone().json().catch(() => null), response = await fetch(request), input = await body;
+        const binding = input?.action === 'staffAdmission' ? sessionBinding(input) : null;
+        if (binding && [401, 403, 409].includes(response.status)) await revokePortable(binding).catch(() => {});
+        return response;
+      })());
+      return;
+    }
     if (request.method !== 'GET' || url.origin !== self.location.origin || request.headers.has('rsc') || url.searchParams.has('_rsc')) return;
     const portableNavigation = request.mode === 'navigate' && portablePath(url.pathname), reentry = portableNavigation && url.searchParams.has('portable_reentry');
     // Retire preparation started by an older Portable document before fetching
