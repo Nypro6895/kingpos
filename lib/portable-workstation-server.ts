@@ -1,4 +1,5 @@
 import "server-only";
+import { PORTABLE_SESSION_CLIENT_PROTOCOL, PORTABLE_SESSION_UPGRADE_MESSAGE, supportsPortableSessionProtocol } from "@/lib/portable-session-protocol";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { createHash, createHmac, createPrivateKey, createPublicKey, randomBytes, randomUUID, sign, timingSafeEqual } from "node:crypto";
@@ -72,10 +73,10 @@ async function staffContext(request?: Request, expected?: unknown): Promise<Staf
   if (!keyId || !signature || store.get("kingpos-portable-local-lock")?.value === "1") throw new PortableWorkstationError("Sign in with a Portable POS ID first.", 401);
   const client = createSupabaseServerClient();
   if (!client) throw new PortableWorkstationError("Portable POS is temporarily unavailable.", 503);
-  const { data, error } = await client.rpc("get_pos_portable_access_context", { p_key_id: keyId, p_session_signature: signature });
+  const { data, error } = await client.rpc("get_pos_portable_access_context", { p_key_id: keyId, p_session_signature: signature }).abortSignal(AbortSignal.timeout(10000));
   if (error) throw new PortableWorkstationError("Portable POS is temporarily unavailable.", 503);
   if (!data || data.key_id !== keyId || !data.salon_id || !Array.isArray(data.capabilities) || !data.capabilities.includes("portable.pos.use")) throw new PortableWorkstationError("Portable POS access is unavailable. Sign in again.", 401);
-  const admission=await client.rpc('get_portable_device_admission',{p_key:keyId,p_signature:signature});
+  const admission=await client.rpc('get_portable_device_admission',{p_key:keyId,p_signature:signature}).abortSignal(AbortSignal.timeout(10000));
   if(admission.error)throw new PortableWorkstationError('Could not confirm this device registration.',503);
   if (expected !== undefined && (!isRecord(expected) || typeof expected.keyId !== "string" || !UUID.test(expected.keyId) ||
     typeof expected.generation !== "string" || !UUID.test(expected.generation) || expected.keyId !== keyId || expected.generation !== admission.data?.generation)) {
@@ -386,6 +387,9 @@ async function runPortableWorkstationRequest(request: Request, input: RecordValu
   }
   const store = await cookies();
   if(action==='pairCredentials'){
+    if (!supportsPortableSessionProtocol(input.clientProtocol)) {
+      throw new PortableWorkstationError(PORTABLE_SESSION_UPGRADE_MESSAGE, 426);
+    }
     const accessId=typeof input.accessId==='string'?input.accessId.trim():'';
     if(!/^[a-zA-Z0-9._-]{3,48}$/.test(accessId)||typeof input.passcode!=='string'||!/^\d{4}$/.test(input.passcode))throw new PortableWorkstationError('Enter the pair ID and 4-digit passcode.',400);
     if(typeof input.requestId!=='string'||!UUID.test(input.requestId)||typeof input.secret!=='string'||!/^[a-f0-9]{64}$/.test(input.secret))throw new PortableWorkstationError('Reconnect and try again.',400);
@@ -405,6 +409,11 @@ async function runPortableWorkstationRequest(request: Request, input: RecordValu
     return {authorized:true};
   }
   if (action === "pair") {
+    // Legacy workstation pairing also reserves a Customer slot. Reject its
+    // cached transport before it creates a grant it cannot subsequently use.
+    if (!supportsPortableSessionProtocol(input.clientProtocol)) {
+      throw new PortableWorkstationError(PORTABLE_SESSION_UPGRADE_MESSAGE, 426);
+    }
     if (typeof input.code !== "string" || !/^\d{8}$/.test(input.code.replace(/\s/g, ""))) throw new PortableWorkstationError("Enter the eight-digit pairing code.", 400);
     const attemptSecret = store.get(ATTEMPT_COOKIE)?.value ?? randomBytes(32).toString("hex");
     store.set(ATTEMPT_COOKIE, attemptSecret, cookieOptions(request));
@@ -527,9 +536,9 @@ export async function getPortableWorkstationSession(request?:Request,role?:"staf
    ?{workstationId:params.get('expectedWorkstationId'),generation:params.get('expectedGeneration')!==null&&/^\d+$/.test(params.get('expectedGeneration')!)?Number(params.get('expectedGeneration')):null}:undefined;
  const expectedStaff=params&&(params.has('expectedKeyId')||params.has('expectedStaffGeneration'))
    ?{keyId:params.get('expectedKeyId'),generation:params.get('expectedStaffGeneration')}:undefined;
- return {...await readPortableWorkstationSession(request,role,expected,expectedStaff),serverNow:Date.now(),protocolVersion:2};
+ return {...await readPortableWorkstationSession(request,role,expected,expectedStaff),serverNow:Date.now(),protocolVersion:PORTABLE_SESSION_CLIENT_PROTOCOL};
 }
-export async function handlePortableWorkstationRequest(request:Request,input:RecordValue):Promise<unknown>{const value=await runPortableWorkstationRequest(request,input);return isRecord(value)?{...value,serverNow:Date.now(),protocolVersion:2}:value;}
+export async function handlePortableWorkstationRequest(request:Request,input:RecordValue):Promise<unknown>{const value=await runPortableWorkstationRequest(request,input);return isRecord(value)?{...value,serverNow:Date.now(),protocolVersion:PORTABLE_SESSION_CLIENT_PROTOCOL}:value;}
 export async function prepareOwnerConnectionNotification(keyId:string){
  const {data,error}=await serviceClient().from('portable_workstations').select('*').eq('key_id',keyId);
  if(error)throw new PortableWorkstationError('Could not prepare device management.',503);

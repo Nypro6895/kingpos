@@ -5,6 +5,7 @@ import { workstationChanged, workstationRequest } from "@/lib/portable-workstati
 import type { PortableWorkstationSession } from "@/types/portable-workstation";
 import {usePortableWorkspaceState} from './portable-workspace-state';
 import {WorkspaceText} from '@/components/workspace-language';
+import {boundedPortableRead,signalPortableSessionLoss} from '@/lib/portable-session-lifecycle';
 
 /** Session lifecycle only. The desk owns its original durable cart and callbacks. */
 export function PairedWorkstationBridge() {
@@ -14,24 +15,22 @@ export function PairedWorkstationBridge() {
     if(!scope||!generation)return;
     const expectedStaff={keyId:scope.split(':')[1],generation};
     let active=true,checking=false,denied=false;
-    const retire=()=>{
+    const retire=(reason:'revoked'|'update-required'='revoked')=>{
       if(!active||denied)return;
       denied=true;
-      window.dispatchEvent(new Event('kingpos:portable-lock'));
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      window.location.assign('/pos/portable');
+      // The Guard owns fencing, pending-work preservation and explicit reentry.
+      signalPortableSessionLoss({scope,generation,reason});
     };
     const check=async()=>{
       if(!active||denied||checking||!navigator.onLine||document.visibilityState!=="visible")return;
       checking=true;
       try{
-        const state=await workstationRequest<PortableWorkstationSession>(undefined,"staff",undefined,expectedStaff);
+        const state=await boundedPortableRead(workstationRequest<PortableWorkstationSession>(undefined,"staff",undefined,expectedStaff));
         if(active&&(state.role!=="staff"||!state.current||state.idSession?.keyId!==expectedStaff.keyId||state.idSession.generation!==expectedStaff.generation)){
-          // Revocation removes authority, never local pending receipts.
-          // A full reload also drops retained authenticated panels and workers.
+          // A stale bridge cannot navigate away from an in-flight ticket.
           retire();
         }
-      }catch(error){if((error as {status?:number}).status===401)retire();/* A network failure keeps offline work on its original device. */}
+      }catch(error){const status=(error as {status?:number}).status;if([401,403,409,426].includes(status??0))retire(status===426?'update-required':'revoked');/* Failed/timed-out reads keep offline work on its original device. */}
       finally{checking=false;}
     };
     const lock = () => { if(!denied)void workstationRequest({ action: "heartbeat", online: false },'staff',undefined,expectedStaff).catch(() => {}); };

@@ -1,4 +1,5 @@
 "use server";
+import { PORTABLE_SESSION_UPGRADE_MESSAGE, supportsPortableSessionProtocol } from "@/lib/portable-session-protocol";
 import { sharedPosLines } from "@/lib/pos-shared-line-ids";
 import {operationNeedsRecovery,OPERATION_RECOVERY_MESSAGE,type RecoverableOperation} from '@/lib/portable-operation-generation';
 import {authorizeOperationRecovery,verifyOperationRecovery} from '@/lib/portable-operation-recovery.server';
@@ -296,6 +297,8 @@ type WaitingVisitActionResult =
 
 export type PortablePosLoginState = {
   error: string | null;
+  requiresReload?: boolean;
+  retryable?: boolean;
 };
 
 export type PortablePosSession = {
@@ -1574,6 +1577,11 @@ export async function signInPortablePosAction(
   _state: PortablePosLoginState,
   formData: FormData,
 ): Promise<PortablePosLoginState> {
+  // Reject cached clients before they can reserve an ID and then fail its
+  // authority-bound writer protocol. Existing admitted sessions are unchanged.
+  if (!supportsPortableSessionProtocol(formData.get("client_protocol"))) {
+    return { error: PORTABLE_SESSION_UPGRADE_MESSAGE, requiresReload: true };
+  }
   const accessId = readString(formData, "access_id");
   const passcode = readString(formData, "passcode");
   const rememberId = formData.get("remember_id") === "on";
@@ -1598,14 +1606,21 @@ export async function signInPortablePosAction(
   if(!deviceId||!deviceSecret)return{error:'Reconnect and try signing in again.'};
   const deviceLabel = readString(formData, "device_label").trim() || accessId;
   if (!deviceLabel || deviceLabel.length > 64) return { error: "Enter a device name (1–64 characters)." };
-  const { data, error } = await supabase.rpc("enroll_pos_portable_device", {
-    p_access_id: accessId,
-    p_passcode: passcode,
-    p_device: deviceId, p_secret: deviceSecret, p_label: deviceLabel,
-    p_user_agent: requestHeaders.get("user-agent") ?? "",
-  });
+  let enrollment;
+  try {
+    enrollment = await supabase.rpc("enroll_pos_portable_device", {
+      p_access_id: accessId,
+      p_passcode: passcode,
+      p_device: deviceId, p_secret: deviceSecret, p_label: deviceLabel,
+      p_user_agent: requestHeaders.get("user-agent") ?? "",
+    }).abortSignal(AbortSignal.timeout(12000));
+  } catch {
+    return { error: "The sign-in result could not be confirmed. Reconnect and retry with the same ID and passcode.", retryable: true };
+  }
+  const { data, error } = enrollment;
 
   if (error) {
+    if (enrollment.status === 0) return { error: "The sign-in result could not be confirmed. Reconnect and retry with the same ID and passcode.", retryable: true };
     return { error: error.message };
   }
 

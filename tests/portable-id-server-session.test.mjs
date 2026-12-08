@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
 import ts from 'typescript';
+const protocol={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('lib/portable-session-protocol.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:protocol});
 const stationId='00000000-0000-4000-8000-000000000001',keyId='00000000-0000-4000-8000-000000000002';
 function fixture(options={}){
  const exports={},calls=[];let revoked=false;
@@ -13,7 +14,7 @@ function fixture(options={}){
  const modules={
   'server-only':{},'@supabase/supabase-js':{createClient:()=>client},'next/headers':{cookies:async()=>({get:name=>jar.has(name)?{value:jar.get(name)}:undefined,set:(name,value)=>jar.set(name,value),getAll:()=>[],delete:name=>jar.delete(name)})},
   'node:crypto':crypto,'@/lib/supabase/server':{createSupabaseServerClient:()=>null},
-  '@/lib/portable-workstation-protocol':{},
+  '@/lib/portable-workstation-protocol':{},'@/lib/portable-session-protocol':protocol,
   '@/lib/pos-settings':{getPublicPosDisplaySettingsByToken:async()=>{if(options.revokeDuringRead)revoked=true;return{label:'Fixture'};}},
   '@/app/pos/actions':{getCustomerDisplayServiceCatalog:async()=>({services:[]})},
  };
@@ -54,4 +55,17 @@ test('cached POS logout is rejected and forgetting the remembered ID never relea
  vm.runInNewContext(ts.transpileModule(functions,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports,PORTABLE_POS_REMEMBERED_ID_COOKIE:'remembered',cookies:async()=>({delete:key=>jar.delete(key)}),redirect:()=>{throw Error('REDIRECT');}});
  await assert.rejects(exports.logoutPortablePosAction(),/Owner app/);assert.equal(jar.size,3);
  await assert.rejects(exports.forgetPortablePosAccessIdAction(),/REDIRECT/);assert.equal(jar.get('remembered'),undefined);assert.equal(jar.get('key'),'active-key');assert.equal(jar.get('signature'),'active-signature');
+});
+
+
+test('unsupported Customer admission is rejected before any grant or cookie mutation',async()=>{
+ for(const clientProtocol of [undefined,0,2,'2','03','3 ',null])for(const action of ['pairCredentials','pair']){
+  const f=fixture(),before=[...f.jar];await assert.rejects(f.exports.handlePortableWorkstationRequest(new Request('http://local/api/pos/workstation'),{action,code:'12345678',accessId:'fixture-id',passcode:'0012',requestId:keyId,secret:'b'.repeat(64),clientProtocol}),error=>error.status===426&&/No new session/.test(error.message));
+  assert.equal(f.calls.length,0);assert.deepEqual([...f.jar],before);
+ }
+});
+test('compatible Customer admission creates its grant and current snapshot sessions continue without re-enrollment',async()=>{
+ const f=fixture();const paired=await f.exports.handlePortableWorkstationRequest(new Request('http://local/api/pos/workstation'),{action:'pairCredentials',accessId:'fixture-id',passcode:'0012',requestId:keyId,secret:'b'.repeat(64),clientProtocol:protocol.PORTABLE_SESSION_CLIENT_PROTOCOL});
+ assert.equal(paired.role,'customer');assert.equal(paired.protocolVersion,protocol.PORTABLE_SESSION_CLIENT_PROTOCOL);assert.equal(f.calls.filter(c=>c.name==='enroll_portable_pair_customer').length,1);
+ const current=await f.exports.handlePortableWorkstationRequest(new Request('http://local/api/pos/workstation'),{action:'customerAdmission',expectedCustomer:{workstationId:stationId,generation:7}});assert.equal(current.current.generation,7);assert.equal(current.protocolVersion,protocol.PORTABLE_SESSION_CLIENT_PROTOCOL);
 });

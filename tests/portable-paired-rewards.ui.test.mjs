@@ -40,7 +40,7 @@ async function rewardsUI(label, run, viewport = { width: 1194, height: 834 }) {
   const page = await context.newPage(); page.setDefaultTimeout(8000); page.on('pageerror', error => errors.push(error.message));
   const preview = (customer, revision = 'selected-1', amount = 0) => ({ cartId: 'reward-fixture-cart', revision, payload: { customer: customer ? { id: customer.id, name: customer.name, phone: customer.phone, visitId: customer.visitId } : null, selectedStaffId: null, staffLines: amount ? [{ id: 'line-fixture', staffId: '00000000-0000-4000-8000-000000000500', staffName: 'Anna', label: 'Manicure', serviceName: 'Manicure', amount }] : [], subtotal: amount, total: amount, totalBeforeTip: amount, tax: 0, discount: 0, tip: 0 } });
   try {
-    const paired = await post(context, { action: 'pairCredentials', accessId: 'reward-fixture-counter', passcode: '0012', requestId: randomUUID(), secret: 'b'.repeat(64) });
+    const paired = await post(context, { action: 'pairCredentials', clientProtocol:3, accessId: 'reward-fixture-counter', passcode: '0012', requestId: randomUUID(), secret: 'b'.repeat(64) });
     const expectedCustomer = { workstationId: paired.current.id, generation: paired.current.generation };
     await post(staff, { action: 'heartbeat', dirty: false, pending: false, cartId: null, revision: null });
     await page.goto(server.origin + '/pos/customer-display');

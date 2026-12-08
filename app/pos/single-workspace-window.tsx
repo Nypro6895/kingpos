@@ -1,19 +1,35 @@
 "use client";
 import {WorkspaceText} from '@/components/workspace-language';
-import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
+import {useCallback,useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
 import {flushSync} from 'react-dom';
+import {recordPortableWindowOwnership,signalPortableDraftReadmission} from '@/lib/portable-session-lifecycle';
 
 export type WorkspaceCheckpoint={saved:boolean;busy:boolean};
 export function SingleWorkspaceWindow({id,children,active:visible=true,checkpoint,onAcquired,ownershipScope,allowHandoff=true}:{id:string;children:ReactNode;active?:boolean;checkpoint?:()=>WorkspaceCheckpoint;onAcquired?:()=>void;ownershipScope?:string;allowHandoff?:boolean}){
  const portable=id==='portable-pos';
+ const retainPortable=portable&&!allowHandoff;
  const lockId=portable&&ownershipScope?id+':'+ownershipScope:id;
  const [state,setState]=useState<'opening'|'ready'|'occupied'|'unsupported'>('opening');
+ const [openedOnce,setOpenedOnce]=useState(false);
+ const everAcquired=useRef(false),ownsWindow=useRef(false),portableBody=useRef<HTMLDivElement>(null);
+ const ownership=useCallback((owned:boolean)=>{
+  if(!retainPortable)return;
+  ownsWindow.current=owned;
+  if(!owned&&portableBody.current){portableBody.current.inert=true;portableBody.current.hidden=true;portableBody.current.style.display='none';}
+  if(ownershipScope&&everAcquired.current)recordPortableWindowOwnership(ownershipScope,owned);
+ },[retainPortable,ownershipScope]);
  const [message,setMessage]=useState(''),[confirmed,setConfirmed]=useState(false);
  const visibleRef=useRef(visible),checkpointRef=useRef(checkpoint),acquiredRef=useRef(onAcquired),commands=useRef<{request:(transfer:boolean)=>void;visibility:()=>void}|null>(null);
  useLayoutEffect(()=>{visibleRef.current=visible;checkpointRef.current=checkpoint;acquiredRef.current=onAcquired;},[visible,checkpoint,onAcquired]);
+ useLayoutEffect(()=>{
+  if(!retainPortable)return;
+  // Activity may reconnect effects before the previous Web Lock is reacquired.
+  if(everAcquired.current&&!ownsWindow.current)setState('opening');
+  return()=>ownership(false);
+ },[retainPortable,ownership]);
  useEffect(()=>{
   let mounted=true,release:(()=>void)|undefined,checking=false,epoch=0,requestId='',answered=false,hiddenTimer:ReturnType<typeof setInterval>|undefined,retired=false;
-  const retire=(event:Event)=>{if(!portable||!ownershipScope||(event as CustomEvent).detail?.ownershipScope!==ownershipScope)return;retired=true;epoch++;release?.();release=undefined;};
+  const retire=(event:Event)=>{if(!portable||!ownershipScope||(event as CustomEvent).detail?.ownershipScope!==ownershipScope)return;retired=true;epoch++;ownership(false);if(retainPortable)setState('occupied');release?.();release=undefined;};
   window.addEventListener('kingpos:pair-writer-retired',retire);
   const channel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('kingpos:window-handoff:'+lockId):null;
   const snapshot=():WorkspaceCheckpoint=>{
@@ -28,7 +44,7 @@ export function SingleWorkspaceWindow({id,children,active:visible=true,checkpoin
   const pause=()=>{
    const saved=snapshot();if(saved.busy)return 'The other window is still processing. Wait for it to finish.';
    if(!saved.saved)return 'The other window could not save its work. Keep it open and restore device storage.';
-   flushSync(()=>setState('occupied'));release?.();release=undefined;return null;
+   ownership(false);flushSync(()=>setState('occupied'));release?.();release=undefined;return null;
   };
   const onMessage=(event:MessageEvent)=>{
    const data=event.data;if(!mounted||retired||!data)return;
@@ -53,6 +69,7 @@ export function SingleWorkspaceWindow({id,children,active:visible=true,checkpoin
      const acquired=await new Promise<boolean>((resolve,reject)=>{
       void navigator.locks.request('kingpos:workspace-window:'+lockId,{ifAvailable:true},async lock=>{
        if(!mounted||retired||!visibleRef.current||ticket!==epoch||!lock){resolve(false);return;}
+       if(retainPortable){const reacquired=everAcquired.current;everAcquired.current=true;ownership(true);setOpenedOnce(true);if(reacquired&&ownershipScope)signalPortableDraftReadmission(ownershipScope);}
        acquiredRef.current?.();checking=false;setState('ready');setMessage('');
        const held=new Promise<void>(done=>{release=done;});resolve(true);await held;
       }).catch(reject);
@@ -78,12 +95,14 @@ export function SingleWorkspaceWindow({id,children,active:visible=true,checkpoin
   const pagehide=()=>{if(release)pause();};
   window.addEventListener('focus',resume);window.addEventListener('pageshow',resume);window.addEventListener('pagehide',pagehide);document.addEventListener('visibilitychange',resume);
   void request(false);
-  return()=>{window.removeEventListener('kingpos:pair-writer-retired',retire);mounted=false;epoch++;release?.();if(hiddenTimer)clearInterval(hiddenTimer);commands.current=null;channel?.close();window.removeEventListener('focus',resume);window.removeEventListener('pageshow',resume);window.removeEventListener('pagehide',pagehide);document.removeEventListener('visibilitychange',resume);};
- },[lockId,portable,ownershipScope,allowHandoff]);
+  return()=>{window.removeEventListener('kingpos:pair-writer-retired',retire);mounted=false;epoch++;ownership(false);release?.();if(hiddenTimer)clearInterval(hiddenTimer);commands.current=null;channel?.close();window.removeEventListener('focus',resume);window.removeEventListener('pageshow',resume);window.removeEventListener('pagehide',pagehide);document.removeEventListener('visibilitychange',resume);};
+ },[lockId,portable,retainPortable,ownershipScope,allowHandoff,ownership]);
  useEffect(()=>{commands.current?.visibility();},[visible]);
- if(state==='ready')return children;
- if(!visible)return null;
- return <section className="grid min-h-64 place-items-center p-6 text-center"><div className="max-w-xl"><h2 className="text-lg font-semibold"><WorkspaceText text={state==='opening'?'Opening POS…':state==='occupied'?(confirmed?'Another POS window responded':'POS could not confirm window access'):'Open POS in a supported browser'}/></h2>
+ if(!retainPortable&&state==='ready')return children;
+ if(!retainPortable&&!visible)return null;
+ const status=<section className="grid min-h-64 place-items-center p-6 text-center"><div className="max-w-xl"><h2 className="text-lg font-semibold"><WorkspaceText text={state==='opening'?'Opening POS…':state==='occupied'?(confirmed?'Another POS window responded':'POS could not confirm window access'):'Open POS in a supported browser'}/></h2>
  {state==='occupied'&&<><p className="mt-2 text-sm text-zinc-600"><WorkspaceText text={allowHandoff?"This is a saved-work lock in this browser or app, separate from your POS ID registration. Your saved work stays on this device.":"POS is open in another window of this session. Continue there or close that window, then check again. To end this ID's session, use the Owner app."}/></p>{message&&<p role="status" className="mt-3 text-sm"><WorkspaceText text={message}/></p>}<div className="mt-4 flex flex-wrap justify-center gap-3">{allowHandoff&&<button className="min-h-12 rounded-xl bg-orange-600 px-5 font-semibold text-white" onClick={()=>commands.current?.request(true)}><WorkspaceText text="Use POS here"/></button>}<button className="min-h-12 rounded-xl border px-5" onClick={()=>commands.current?.request(false)}><WorkspaceText text="Check again"/></button></div></>}
  </div></section>;
+ if(retainPortable){const admitted=state==='ready'&&visible;return <>{openedOnce&&<div ref={portableBody} style={{display:admitted?'contents':'none'}} hidden={!admitted} inert={!admitted}>{children}</div>}{state!=='ready'&&visible?status:null}</>;}
+ return status;
 }

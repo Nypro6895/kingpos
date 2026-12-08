@@ -7,6 +7,8 @@ import type { PortableStaffSessionSnapshot, PortableWorkstationDescriptor, Porta
 import { validWorkstationPreview, workstationSignedBody, type WorkstationAck, type WorkstationIntent, type WorkstationPreview } from "./portable-workstation-protocol";
 import { verifyPortableWorkstationSignature } from "./portable-workstation-signature";
 import { notifyPortableBenefitsChanged, subscribePortableBenefitsChanged } from "./portable-benefits-events";
+import { PORTABLE_SESSION_CLIENT_PROTOCOL } from "./portable-session-protocol";
+import { signalPortableSessionLoss, type PortableSessionLoss } from "./portable-session-lifecycle";
 
 export const PORTABLE_WORKSTATION_CHANGED = "kingpos:workstation-changed";
 export type PortableWorkstationAction = Record<string, unknown>;
@@ -25,11 +27,12 @@ export async function pendingCustomerPair(code:string){
   const secret=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
   const attempt={code,requestId:appLocalRequestId(),secret};localStorage.setItem(key,JSON.stringify(attempt));return attempt;
  };
- return typeof navigator!=='undefined'&&navigator.locks?navigator.locks.request('kingpos:pending-customer-pair',create):create();
+ return typeof navigator!=='undefined'&&navigator.locks?navigator.locks.request('kingpos:pending-customer-pair',{signal:AbortSignal.timeout(10000)},create):create();
 }
 export function completeCustomerPair(){try{localStorage.removeItem('reylumi:pending-customer-pair:v2');}catch{/* The acknowledged HttpOnly enrollment already exists; cleanup must not turn success into a retry. */}}
 export async function workstationRequest<T = PortableWorkstationSession>(input?: PortableWorkstationAction, role?: "staff" | "customer", expectedCustomer?:PortableCustomerSessionSnapshot, expectedStaff?:PortableStaffSessionSnapshot): Promise<T> {
   input=withWindow(input);
+  if(input&&['pair','pairCredentials'].includes(String(input.action)))input={...input,clientProtocol:PORTABLE_SESSION_CLIENT_PROTOCOL};
   if(input&&expectedCustomer)input={...input,expectedCustomer};
   if(input&&expectedStaff)input={...input,expectedStaff};
   const host = getAppLocalHost();
@@ -60,9 +63,10 @@ export async function workstationRevision(revision: string) {
 
 export type WorkstationCallbacks = {
   role?: "staff" | "customer";
+  authorityScope?: string;
   expectedCustomer?:PortableCustomerSessionSnapshot;
   expectedStaff?:PortableStaffSessionSnapshot;
-  enrollmentLost?: () => void;
+  enrollmentLost?: (reason?:PortableSessionLoss["reason"]) => void;
   session?: (session: PortableWorkstationSession) => void;
   event?: (envelope: PortableWorkstationEnvelope) => void | Promise<void>;
   status?: (status: "connected" | "connecting" | "reconnecting" | "waiting") => void;
@@ -76,13 +80,13 @@ export function connectWorkstation(callbacks: WorkstationCallbacks) {
   let chain = Promise.resolve(), retry: ReturnType<typeof setTimeout> | null = null;
   const seen = new Set<string>(), lastSequence = new Map<string, number>();
   const supabase = createSupabaseBrowserClient();
-  const loseEnrollment = () => {
+  const loseEnrollment = (reason:PortableSessionLoss["reason"]="revoked") => {
     if(enrollmentLost)return;
     enrollmentLost = true; epoch++; descriptor = null;
     if (retry) { clearTimeout(retry); retry = null; }
     if (channel && supabase) { void supabase.removeChannel(channel); channel = null; }
-    callbacks.status?.("waiting"); callbacks.enrollmentLost?.();
-    if(callbacks.role==='staff')window.dispatchEvent(new Event('kingpos:portable-lock'));
+    callbacks.status?.("waiting"); callbacks.enrollmentLost?.(reason);
+    if(callbacks.role==='staff'&&callbacks.authorityScope&&staffSnapshot)signalPortableSessionLoss({scope:callbacks.authorityScope,generation:staffSnapshot.generation,reason});
   };
   const acceptSession=(session:PortableWorkstationSession)=>{
     if(callbacks.role==='staff'){
@@ -134,7 +138,7 @@ export function connectWorkstation(callbacks: WorkstationCallbacks) {
           void workstationRequest<PortableWorkstationSession>(undefined, callbacks.role, customerSnapshot, staffSnapshot).then(session => {
             if(!active||ticket!==epoch||!acceptSession(session))return;
             if (active && ticket === epoch && session.current?.id === expected.id && session.current.generation === expected.generation && session.current.latestEnvelope) ingest(session.current.latestEnvelope, expected, ticket);
-          }).catch(error => { if (active && ticket === epoch && error?.status === 401) loseEnrollment(); });
+          }).catch(error => { if (active && ticket === epoch && [401,426].includes(error?.status)) loseEnrollment(error.status===426?'update-required':'revoked'); });
         }
         if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
           callbacks.status?.("reconnecting");
@@ -142,7 +146,7 @@ export function connectWorkstation(callbacks: WorkstationCallbacks) {
         }
       });
     } catch (error) { if (active && ticket === epoch) {
-      if ((error as { status?: number })?.status === 401) { loseEnrollment(); return; }
+      if ([401,426].includes((error as { status?: number })?.status??0)) { loseEnrollment((error as {status:number}).status===426?'update-required':'revoked'); return; }
       callbacks.status?.("reconnecting"); retry = setTimeout(() => { retry = null; void refresh(); }, 5000);
     } }
   }
@@ -154,7 +158,7 @@ export function connectWorkstation(callbacks: WorkstationCallbacks) {
     if(callbacks.role==='staff'&&!staffSnapshot)throw Object.assign(new Error('Confirm this POS session before continuing.'),{status:426});
     if(callbacks.role==='customer'&&!customerSnapshot)throw Object.assign(new Error('Confirm this customer session before continuing.'),{status:401});
     try{return await workstationRequest<T>(input,callbacks.role,customerSnapshot,staffSnapshot);}
-    catch(error){if((error as {status?:number}).status===401)loseEnrollment();throw error;}
+    catch(error){if([401,426].includes((error as {status?:number}).status??0))loseEnrollment((error as {status:number}).status===426?'update-required':'revoked');throw error;}
   };
   return {
     current: () => descriptor,
@@ -180,10 +184,10 @@ export type StaffReceiptCallbacks = {
   state?(): { dirty: boolean; pending: boolean; busy?: boolean };
 };
 /** The existing durable draft callbacks run before an acknowledgement can be sent. */
-export function connectPairedStaffReceipt(callbacks: StaffReceiptCallbacks, expectedStaff?:PortableStaffSessionSnapshot) {
+export function connectPairedStaffReceipt(callbacks: StaffReceiptCallbacks, expectedStaff?:PortableStaffSessionSnapshot, authorityScope?:string) {
   let latest: LocalReceiptPreview | null = null, wireRevision = "", version = 0, sent = "", sentState = "", sending = false, closed = false, benefitsRevision = 0;
   const acknowledgements = new Map<string, WorkstationAck>();
-  const connection = connectWorkstation({ role: "staff", expectedStaff, enrollmentLost:()=>{closed=true;}, session: () => { sent = ""; queueMicrotask(() => void publishLatest()); }, status: status => { if (status === "connected") { sent = ""; void publishLatest(); } }, event: async envelope => {
+  const connection = connectWorkstation({ role: "staff", expectedStaff, authorityScope, enrollmentLost:()=>{closed=true;}, session: () => { sent = ""; queueMicrotask(() => void publishLatest()); }, status: status => { if (status === "connected") { sent = ""; void publishLatest(); } }, event: async envelope => {
     if (envelope.kind !== "intent" || connection.current()?.role !== "staff") return;
     const intent = envelope.payload as WorkstationIntent;
     if (!intent || typeof intent.id !== "string") return;
@@ -245,7 +249,7 @@ export type PairedDisplayTransport = {
   subscribeBenefits(listener: () => void): () => void;
   getScopeKey(): string;
 };
-export function createPairedDisplayTransport(id: string, onEnrollmentLost?: () => void, onPermission?: (allowed: boolean,reason?:'another-window'|'view-only'|'reconnecting') => void, initialGeneration?:number): PairedDisplayTransport {
+export function createPairedDisplayTransport(id: string, onEnrollmentLost?: (reason?:PortableSessionLoss["reason"]) => void, onPermission?: (allowed: boolean,reason?:'another-window'|'view-only'|'reconnecting') => void, initialGeneration?:number): PairedDisplayTransport {
   let connection: ReturnType<typeof connectWorkstation> | null = null;
   let expectedCustomer:PortableCustomerSessionSnapshot|undefined=initialGeneration===undefined?undefined:{workstationId:id,generation:initialGeneration};
   let enrollmentLost=false,clearPreview:(()=>void)|undefined;
@@ -258,7 +262,7 @@ export function createPairedDisplayTransport(id: string, onEnrollmentLost?: () =
   const changed = () => { for (const listener of benefitListeners) listener(); };
   const pending = new Map<string, { resolve(value: boolean): void; timer: ReturnType<typeof setTimeout> }>();
   const failPending = () => { for (const value of pending.values()) { clearTimeout(value.timer); value.resolve(false); } pending.clear(); };
-  const loseEnrollment=()=>{if(enrollmentLost)return;enrollmentLost=true;windowAllowed=false;preview=null;failPending();clearPreview?.();changed();connection?.close();onPermission?.(false,'reconnecting');onEnrollmentLost?.();};
+  const loseEnrollment=(reason:PortableSessionLoss['reason']='revoked')=>{if(enrollmentLost)return;enrollmentLost=true;windowAllowed=false;preview=null;failPending();clearPreview?.();changed();connection?.close();onPermission?.(false,'reconnecting');onEnrollmentLost?.(reason);};
   const requireSnapshot=()=>{if(enrollmentLost||!expectedCustomer)throw Object.assign(new Error('This customer session changed. Connect this screen again.'),{status:401});return expectedCustomer;};
   const acceptCustomerSession=(session:PortableWorkstationSession)=>{if(session.role!=='customer'||!session.current||session.current.id!==id||expectedCustomer&&session.current.generation!==expectedCustomer.generation){loseEnrollment();return false;}expectedCustomer??={workstationId:id,generation:session.current.generation};return true;};
   async function intent(value: Omit<WorkstationIntent, "id">): Promise<boolean> {
@@ -282,7 +286,7 @@ export function createPairedDisplayTransport(id: string, onEnrollmentLost?: () =
       // Reconcile enrollment even when a removal broadcast was missed. A removed
       // viewer must stop receiving bills and must never silently enroll again.
       let admitting=false,closed=false;
-      const admit=async()=>{if(closed||enrollmentLost||!expectedCustomer||admitting||document.visibilityState==='hidden')return;admitting=true;try{const s=await workstationRequest<{current:Pick<PortableWorkstationDescriptor,"generation"|"canInteract">&{waitForWindow?:boolean}}>({action:"customerAdmission"},undefined,requireSnapshot());if(closed||enrollmentLost)return;if(s.current.generation!==expectedCustomer.generation){loseEnrollment();return;}windowAllowed=s.current.canInteract===true;onPermission?.(windowAllowed,s.current.waitForWindow?"another-window":"view-only");}catch(error){windowAllowed=false;onPermission?.(false,"reconnecting");if((error as {status?:number}).status===401)loseEnrollment();}finally{admitting=false;}};
+      const admit=async()=>{if(closed||enrollmentLost||!expectedCustomer||admitting||document.visibilityState==='hidden')return;admitting=true;try{const s=await workstationRequest<{current:Pick<PortableWorkstationDescriptor,"generation"|"canInteract">&{waitForWindow?:boolean}}>({action:"customerAdmission"},undefined,requireSnapshot());if(closed||enrollmentLost)return;if(s.current.generation!==expectedCustomer.generation){loseEnrollment();return;}windowAllowed=s.current.canInteract===true;onPermission?.(windowAllowed,s.current.waitForWindow?"another-window":"view-only");}catch(error){if(closed||enrollmentLost)return;windowAllowed=false;onPermission?.(false,"reconnecting");if([401,426].includes((error as {status?:number}).status??0))loseEnrollment((error as {status:number}).status===426?'update-required':'revoked');}finally{admitting=false;}};
       void admit();const admission=setInterval(()=>void admit(),10000);
       const release=()=>{windowAllowed=false;onPermission?.(false,"reconnecting");if(!enrollmentLost&&expectedCustomer)void workstationRequest({action:'releaseCustomerWindow'},undefined,expectedCustomer).catch(error=>{if(error?.status===401)loseEnrollment();});};
       const visibility=()=>{if(document.visibilityState==='hidden')release();else void admit();};
@@ -316,7 +320,7 @@ export function createPairedDisplayTransport(id: string, onEnrollmentLost?: () =
           await new Promise(resolve => setTimeout(resolve, 150));
         }
       }
-      }catch(error){if((error as {status?:number}).status===401)loseEnrollment();throw error;}
+      }catch(error){if([401,426].includes((error as {status?:number}).status??0))loseEnrollment((error as {status:number}).status===426?'update-required':'revoked');throw error;}
     },
   };
 }

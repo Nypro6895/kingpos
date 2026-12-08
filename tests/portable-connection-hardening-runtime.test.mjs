@@ -9,17 +9,24 @@ function load(file,require=()=>({}),extra={}){
  const exports={};const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
  vm.runInNewContext(code,{exports,require,console,Buffer,Response,Request,Headers,URL,AbortSignal,TextEncoder,Uint8Array,Date,Map,Set,Event,Promise,JSON,crypto:nodeCrypto.webcrypto,structuredClone,atob,btoa,queueMicrotask,setTimeout,clearTimeout,...extra});return exports;
 }
+const requestOrigin=load('lib/request-origin.ts');
 function clientFixture(){
  let generation=1,monotonic=1000,stamp=Date.now()-600000;
  const subscriptions=[],intervals=[],requests=[],storage=new Map();
  const surface={addEventListener(){},removeEventListener(){},dispatchEvent(){}};
+ const benefits=load('lib/portable-benefits-events.ts',undefined,{window:surface});
+ const protocol=load('lib/portable-session-protocol.ts');
+ const lifecycle=load('lib/portable-session-lifecycle.ts',undefined,{window:surface});
  const descriptor=()=>({id:'00000000-0000-4000-8000-000000000500',role:'staff',generation,label:'Counter',topic:'topic-'+generation,staffOnline:true,customerPaired:true,canHandover:false,verificationKey:'fixture'});
  const client=load('lib/portable-workstation-client.ts',name=>name.endsWith('app-local-host')?{getAppLocalHost:()=>({isNative:false}),appLocalRequestId:()=>nodeCrypto.randomUUID()}
  :name.endsWith('supabase/browser')?{createSupabaseBrowserClient:()=>({channel(topic){subscriptions.push(topic);return{on(){return this;},subscribe(){return this;}};},removeChannel(){}})}
  :name.endsWith('portable-workstation-signature')?{verifyPortableWorkstationSignature:async()=>true}
+ :name.endsWith('portable-benefits-events')?benefits
+ :name.endsWith('portable-session-protocol')?protocol
+ :name.endsWith('portable-session-lifecycle')?lifecycle
  :{workstationSignedBody:()=>'',validWorkstationPreview:()=>true},
  {window:surface,document:{...surface,visibilityState:'visible'},performance:{now:()=>monotonic},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},
-  fetch:async(url,opts)=>{const input=opts?.body?JSON.parse(opts.body):null;requests.push({url,input});return Response.json(input?{current:descriptor(),serverNow:stamp}:{role:'staff',current:descriptor(),serverNow:stamp});},
+  fetch:async(url,opts)=>{const input=opts?.body?JSON.parse(opts.body):null;requests.push({url,input});return Response.json({role:'staff',idSession:{keyId:'00000000-0000-4000-8000-000000000010',generation:'00000000-0000-4000-8000-000000000900'},current:descriptor(),serverNow:stamp});},
   setInterval:(callback,delay)=>{intervals.push({callback,delay});return intervals.length;},clearInterval(){}});
  return{client,subscriptions,intervals,requests,storage,descriptor,setGeneration:n=>generation=n,setMonotonic:n=>monotonic=n,setStamp:n=>stamp=n};
 }
@@ -103,7 +110,7 @@ test('DraftOutbox adds authority to new requests without rewriting a retained in
 });
 test('device identity is acknowledged before enrollment and remains stable on retry; preparation rejects other origins',async()=>{
  const jar=new Map();class Reply extends Response{constructor(body,init){super(body,init);this.issued=[];this.cookies={set:(name,value,options)=>this.issued.push({name,value,options})};}static json(value,init){return new Reply(JSON.stringify(value),init);}}
- const route=load('app/api/pos/portable/device/route.ts',name=>name==='next/server'?{NextResponse:Reply}:name==='next/headers'?{cookies:async()=>({get:name=>jar.has(name)?{value:jar.get(name)}:undefined})}:nodeCrypto);
+ const route=load('app/api/pos/portable/device/route.ts',name=>name==='next/server'?{NextResponse:Reply}:name==='next/headers'?{cookies:async()=>({get:name=>jar.has(name)?{value:jar.get(name)}:undefined})}:name.endsWith('request-origin')?requestOrigin:nodeCrypto);
  const request=()=>new Request('https://fixture.example/api/pos/portable/device',{method:'POST',headers:{origin:'https://fixture.example'}});
  const first=await route.POST(request());assert.equal(first.status,200);assert.equal(first.issued.length,2);assert.deepEqual(await first.json(),{ok:true});
  for(const cookie of first.issued){assert.equal(cookie.options.httpOnly,true);assert.equal(cookie.options.secure,true);jar.set(cookie.name,cookie.value);}
@@ -112,7 +119,8 @@ test('device identity is acknowledged before enrollment and remains stable on re
 });
 test('old iOS binaries receive an update requirement before migrating or writing newer authority metadata',async()=>{
  let protocol=undefined,migrations=0;const surface={dispatchEvent(){}};
- const native=load('lib/portable-native-client.ts',name=>name.endsWith('portable-device-storage')?{iosPortableDevice:()=>({request:async()=>({ok:true,scope:'salon:key',prepared:true,storage:'native',expiresAt:new Date(Date.now()+600000).toISOString(),connectionProtocol:protocol})})}:{migratePortableOperationsToNative:async()=>{migrations++;}},{window:surface});
+ const device={version:1,platform:'ios',storage:{get:()=>null,set(){},remove(){}},request:async()=>({ok:true,scope:'salon:key',prepared:true,offlineReady:true,storage:'native',expiresAt:new Date(Date.now()+600000).toISOString(),connectionProtocol:protocol})};
+ const native=load('lib/portable-native-client.ts',name=>name.endsWith('portable-device-storage')?{nativePortableDevice:()=>device,expectedPortableNativePlatform:()=>'ios'}:{migratePortableOperationsToNative:async()=>{migrations++;}},{window:surface});
  await assert.rejects(()=>native.preparePortableNativeStorage('salon:key'),/Install the latest Reylumi update/);assert.equal(migrations,0);
  protocol=2;await native.preparePortableNativeStorage('salon:key');assert.equal(migrations,1);
 });
@@ -120,9 +128,9 @@ test('the bundled Portable gateway carries both identity cookies privately and r
  const jar=new Map(),scope='00000000-0000-4000-8000-000000000001:00000000-0000-4000-8000-000000000010';let scopeChecks=0;
  class Reply extends Response{constructor(body,init){super(body,init);const issued=new Map();this.cookies={set:(name,value,options)=>issued.set(name,{name,value,...options}),get:name=>issued.get(name)};}static json(value,init){return new Reply(JSON.stringify(value),init);}}
  const nextHeaders={cookies:async()=>({get:name=>jar.get(name),set:cookie=>jar.set(cookie.name,cookie)}),headers:async()=>new Headers()};
- const prepare=load('app/api/pos/portable/device/route.ts',name=>name==='next/server'?{NextResponse:Reply}:name==='next/headers'?nextHeaders:nodeCrypto);
+ const prepare=load('app/api/pos/portable/device/route.ts',name=>name==='next/server'?{NextResponse:Reply}:name==='next/headers'?nextHeaders:name.endsWith('request-origin')?requestOrigin:nodeCrypto);
  const metadata=load('lib/app-local-portable-http-metadata.ts');
- const server=load('lib/app-local-portable-http-server.ts',name=>name==='server-only'?{}:name==='node:crypto'?nodeCrypto:name==='next/server'?{NextResponse:Reply,NextRequest:Request}:name==='next/headers'?nextHeaders:name.endsWith('app-local-portable-context-server')?{requireAppLocalPortableScope:async value=>{scopeChecks++;if(value!==scope)throw Error('scope mismatch');}}:name.endsWith('app-local-portable-http-metadata')?metadata:name.endsWith('/api/pos/portable/device/route')?prepare:{});
+ const server=load('lib/app-local-portable-http-server.ts',name=>name==='server-only'?{}:name==='node:crypto'?nodeCrypto:name==='next/server'?{NextResponse:Reply,NextRequest:Request}:name==='next/headers'?nextHeaders:name.endsWith('request-origin')?requestOrigin:name.endsWith('app-local-portable-context-server')?{requireAppLocalPortableScope:async value=>{scopeChecks++;if(value!==scope)throw Error('scope mismatch');}}:name.endsWith('app-local-portable-http-metadata')?metadata:name.endsWith('/api/pos/portable/device/route')?prepare:{});
  const request=new Request('https://fixture.example/api/app-local/command',{method:'POST',headers:{origin:'https://fixture.example'}});
  const result=await server.runAppLocalPortableHttpCommand('portable.http.prepare-device',{input:{}},request,scope);
  assert.equal(result.status,200);assert.equal(scopeChecks,1);assert.equal(jar.size,2);assert.equal(jar.get('reylumi-portable-device-secret').httpOnly,true);
@@ -134,7 +142,9 @@ test('bundled Portable bootstrap retains the generation, device and eligible leg
  const session={salon_id:salon,key_id:key,salon_name:'Fixture salon',salon_timezone:'America/Chicago',capabilities:['portable.pos.use'],enrollment_generation:'generation-v2',device_id:'fixture-device',legacy_draft_tokens:['retired-fixture-token']};
  const jar=new Map([['kingpos-portable-pos-key-id',key],['kingpos-portable-pos-session','fixture-signature'],['kingpos-workspace-device','fixture-device']]);
  const grant={kind:'portable',salonId:salon,workspaceId:key,scope,grantRevision:'fixture-revision',localCommands:true};
- const context=load('lib/app-local-portable-context-server.ts',name=>name==='server-only'?{}:name==='next/headers'?{cookies:async()=>({get:k=>jar.has(k)?{value:jar.get(k)}:undefined}),headers:async()=>new Headers()}:name.endsWith('/pos/portable/actions')?{getCurrentPortablePosSession:async()=>session}:name.endsWith('/api/experience/offline-context/route')?{GET:async()=>Response.json(grant)}:name.endsWith('experience-offline-policy')?{getExperienceOfflinePath:path=>path,isExperienceOfflineGrant:()=>true}:name.endsWith('app-local-portable-metadata')?metadata:{runReadWithDeadline:async value=>value});
+ // Exercise the real brand loader; only its optional external contact lookup is unavailable.
+ const receiptBrand=load('lib/receipt-brand-server.ts',name=>name==='server-only'?{}:{marketServiceClient:()=>({from(){throw Error('Optional contact lookup unavailable in this fixture.');}})});
+ const context=load('lib/app-local-portable-context-server.ts',name=>name==='server-only'?{}:name==='next/headers'?{cookies:async()=>({get:k=>jar.has(k)?{value:jar.get(k)}:undefined}),headers:async()=>new Headers()}:name.endsWith('/pos/portable/actions')?{getCurrentPortablePosSession:async()=>session}:name.endsWith('/api/experience/offline-context/route')?{GET:async()=>Response.json(grant)}:name.endsWith('experience-offline-policy')?{getExperienceOfflinePath:path=>path,isExperienceOfflineGrant:()=>true}:name.endsWith('app-local-portable-metadata')?metadata:name.endsWith('receipt-brand-server')?receiptBrand:{runReadWithDeadline:async value=>value});
  const data=await context.readAppLocalPortableContext('/pos/portable','fixture-bundle-generation-0001',new Headers());
  assert.equal(data.portable.enrollmentGeneration,session.enrollment_generation);assert.equal(data.portable.deviceId,session.device_id);assert.equal(data.portable.legacyDraftTokens[0],'retired-fixture-token');
 });

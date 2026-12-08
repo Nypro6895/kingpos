@@ -23,7 +23,14 @@ async function acceptance(run,{customerJourney=false}={}){
   const staffContext=await browser.newContext(),customerContext=await browser.newContext(),errors=[];
   for(const context of [staffContext,customerContext]){await context.route('**/*',route=>new URL(route.request().url()).origin===server.origin?route.continue():route.abort('blockedbyclient'));context.on('page',page=>{page.setDefaultTimeout(10000);page.on('pageerror',error=>errors.push(error.message));});}
   await staffContext.addCookies(server.staffCookies());const staff=await staffContext.newPage(),customer=await customerContext.newPage();await Promise.all([staff.goto(server.origin),customer.goto(server.origin)]);
-  const pairing={action:'pairCredentials',accessId:'journey-front',passcode:'0012',requestId:randomUUID(),secret:'b'.repeat(64)};
+  const pairing={action:'pairCredentials',clientProtocol:3,accessId:'journey-front',passcode:'0012',requestId:randomUUID(),secret:'b'.repeat(64)};
+  const counts=async()=>({connections:(await f.db.query('select count(*) as n from portable_customer_connections')).rows[0].n,receipts:(await f.db.query('select count(*) as n from portable_pair_credential_receipts')).rows[0].n});
+  const beforeUnsupported=await counts();
+  for(const action of ['pairCredentials','pair']){
+   const unsupported=await customer.evaluate(async input=>{const response=await fetch('/api/pos/workstation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)});return{status:response.status,data:await response.json()};},{...pairing,action,code:'12345678',clientProtocol:2});
+   assert.equal(unsupported.status,426);assert.match(unsupported.data.error,/No new session/);assert.deepEqual(await counts(),beforeUnsupported,'an incompatible cached client cannot occupy the Customer slot');
+  }
+  assert.equal((await customerContext.cookies()).some(c=>c.name==='reylumi-customer-workstation'),false);
   const paired=await call(customer,pairing);assert.equal(paired.status,200,paired.error);assert.equal(paired.data.role,'customer');
   const expected={workstationId:paired.data.current.id,generation:paired.data.current.generation};
   const privateToken=(await f.db.query('select token from pos_live_drafts where id=$1',[server.staffSession.station.draft_id])).rows[0].token;assert.ok(!JSON.stringify(paired.data).includes(privateToken),'paired response never exposes the private bearer');

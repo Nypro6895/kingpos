@@ -15,6 +15,7 @@ export function WorkstationDevices(){
  {error&&<p role="alert">{t(error)}</p>}
  {session?.current&&<><p><WorkspaceText text="Pair ID"/>: {session.pairId??session.current.label}</p><p><WorkspaceText text="POS session in use"/></p><p><WorkspaceText text={session.current.connections?.length?'Customer screen connected':'No customer screen connected'}/></p></>}
  <p><WorkspaceText text="On the customer device, choose Customer screen and enter the same pair ID and 4-digit passcode."/></p>
+ <a className={styles.secondary} href="/pos/portable/display"><WorkspaceText text="Use this device as customer screen"/></a>
  <p><WorkspaceText text="Manage this ID in the Owner app. Sign out the ID, change its passcode or delete it to disconnect all its POS and customer sessions. Create another ID for another pair."/></p>
  <button type="button" className={styles.secondary} disabled={busy} onClick={()=>void refresh()}><WorkspaceText text={busy?'Checking…':'Refresh status'}/></button>
  </div></dialog></>;

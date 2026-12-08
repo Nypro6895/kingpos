@@ -5,7 +5,8 @@ self.installExperienceOfflineShell = function () {
   const META = new URL('/__experience-offline__/' + realm, self.location.origin).href;
   const ASSETS = 'reylumi-offline-assets-v1-', DAY = 86400000, MAX_BYTES = 48 * 1024 * 1024;
   const ASSET_BINDING = new URL('/__experience-offline__/verified-assets', self.location.origin).href;
-  let epoch = 0, locked = false, pending = Promise.resolve();
+  let epoch = 0, portableEpoch = 0, portableTransition = false, locked = false, pending = Promise.resolve(), indexPending = Promise.resolve();
+  function indexMutation(run) { const next = indexPending.catch(() => {}).then(run); indexPending = next.catch(() => {}); return next; }
   const secret = /^(?:token|access_token|refresh_token|code|secret|signature|session|session_id|password|client_secret|payment|bookingStripe|checkout|payment_intent|payment_intent_client_secret|setup_intent|setup_intent_client_secret|redirect_status|key|invite|next|return_to)$/i;
   function pathKey(value) {
     try {
@@ -35,10 +36,41 @@ self.installExperienceOfflineShell = function () {
       && Number.isFinite(grant.issuedAt) && Number.isFinite(grant.expiresAt) && grant.issuedAt <= Date.now() + 60000
       && grant.expiresAt > Date.now() && grant.expiresAt > grant.issuedAt && grant.expiresAt - grant.issuedAt <= DAY;
   }
-  async function metadata() { try { return await (await (await caches.open(INDEX)).match(META))?.json() || { entries: {} }; } catch { return { entries: {} }; } }
+  const portablePath = value => /^\/pos\/portable(?:[/?]|$)/.test(value || '');
+  const portableEntry = (path, row) => row?.grant?.kind === 'portable' || portablePath(path);
+  const grantIdentity = grant => JSON.stringify([grant.viewerId, grant.scope, grant.generation]);
+  async function metadata() {
+    try {
+      const meta = await (await (await caches.open(INDEX)).match(META))?.json() || { entries: {} };
+      // Older workers used one identity for both Portable and Owner pages.
+      // Migrate that marker without deleting either private document family.
+      const rows = Object.entries(meta.entries || {});
+      const inherited = rows.some(([path, row]) => portableEntry(path, row) && grantIdentity(row.grant) === meta.identity);
+      if (inherited) {
+        meta.portableIdentity ||= meta.identity;
+        if (!rows.some(([path, row]) => !portableEntry(path, row) && grantIdentity(row.grant) === meta.identity)) delete meta.identity;
+      }
+      return meta;
+    } catch { return { entries: {} }; }
+  }
   async function save(value) { await (await caches.open(INDEX)).put(META, new Response(JSON.stringify(value), { headers: { 'Content-Type': 'application/json' } })); }
-  async function clear() { for (const name of await caches.keys()) if (name.startsWith(PREFIX) || name === 'kingpos-portable-shell-v1') await caches.delete(name); }
-  async function lock() { epoch++; locked = true; await clear(); }
+  async function clear() { await indexMutation(async () => { for (const name of await caches.keys()) if (name.startsWith(PREFIX) || name === 'kingpos-portable-shell-v1') await caches.delete(name); }); }
+  async function clearPortable(current = () => true, expected, transition = false) {
+    return indexMutation(async () => {
+      const meta = await metadata(); if (!current()) return false;
+      const remove = (path, row) => portableEntry(path, row) && (!expected || row.grant?.generation === expected.generation && (!expected.scope || row.grant?.scopes?.includes(expected.scope)));
+      const removed = Object.entries(meta.entries || {}).filter(([path, row]) => remove(path, row));
+      const entries = Object.fromEntries(Object.entries(meta.entries || {}).filter(([path, row]) => !remove(path, row)));
+      const revisions = { ...(meta.revisions || {}) };
+      if (!Object.entries(entries).some(([path, row]) => portableEntry(path, row))) { delete revisions.portable; delete meta.portableIdentity; }
+      await save({ ...meta, ...(transition ? { portableTransition: true } : {}), revisions, entries });
+      const retained = new Set(Object.values(entries).map(row => row.cache));
+      for (const [, row] of removed) if (row.cache && !retained.has(row.cache)) await caches.delete(row.cache);
+      await caches.delete('kingpos-portable-shell-v1');
+      return true;
+    });
+  }
+  async function lock() { epoch++; portableEpoch++; locked = true; await clear(); }
   async function broadcastClear(scope, status) { for (const client of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) client.postMessage({ kind: 'experience-offline-cleared', scope, status }); }
   const read = (url, timeout = 15000) => fetch(url, { cache: 'no-store', credentials: 'same-origin', signal: AbortSignal.timeout(timeout), priority: 'low' });
   const htmlAttribute = value => String(value).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll("'", '&#x27;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
@@ -68,30 +100,52 @@ self.installExperienceOfflineShell = function () {
     const display = input.displayPath ? displayKey(input.displayPath) : null;
     if (input.displayPath && !display) return null;
     const path = display || pathKey(input.path || '/pos/portable'), authorityPath = display ? '/pos/portable' : path, started = input.epoch ?? epoch;
-    if (started !== epoch) return null;
+    let portable = portablePath(authorityPath);
+    const portableStarted = input.portableEpoch ?? portableEpoch;
+    const current = () => started === epoch && (!portable || !portableTransition && portableStarted === portableEpoch);
+    // A recovery URL is a one-use online document, never an offline snapshot.
+    if (portable && new URL(path, self.location.origin).searchParams.has('portable_reentry')) return null;
+    if (!current()) return null;
     if (!path || typeof input.generation !== 'string' || !/^[\w-]{16,100}$/.test(input.generation)) return null;
+    if ((portable && (await metadata()).portableTransition) || !current()) return null;
     const response = await read('/api/experience/offline-context?path=' + encodeURIComponent(authorityPath) + '&generation=' + encodeURIComponent(input.generation));
-    if (response.status === 401 || response.status === 403) { await lock(); await broadcastClear(input.scope, response.status); return null; }
+    if (!current()) return null;
+    if (response.status === 401 || response.status === 403) {
+      if (portable) await clearPortable(current, { scope: input.scope, generation: input.generation });
+      else { await lock(); await broadcastClear(input.scope, response.status); }
+      return null;
+    }
     if (!response.ok) {
       if (response.status === 503) {
         const unavailable = await response.json().catch(() => null), old = await metadata();
-        if (started === epoch && unavailable?.offlineState === 'unconfirmed' && Object.values(old.entries).some(row => row.grant?.kind === 'staff' && row.grant.scopes.includes(unavailable.scope))) { await lock(); await broadcastClear(undefined, 409); }
+        if (current() && unavailable?.offlineState === 'unconfirmed' && Object.values(old.entries).some(row => row.grant?.kind === 'staff' && row.grant.scopes.includes(unavailable.scope))) { await lock(); await broadcastClear(undefined, 409); }
       }
       return null;
     }
     const grant = await response.json();
-    if (!valid(grant, authorityPath, input.generation) || started !== epoch) return null;
+    portable ||= grant.kind === 'portable';
+    if (!valid(grant, authorityPath, input.generation) || !current()) return null;
     if (grant.kind === 'portable' && grant.localCommands !== true) return null;
-    if (input.scope && !grant.scopes.includes(input.scope)) { await lock(); await broadcastClear(input.scope, 409); return null; }
-    let meta = await metadata();
-    const identity = JSON.stringify([grant.viewerId, grant.scope, grant.generation]), authority = grant.kind === 'staff' ? 'staff' : grant.kind === 'portable' ? 'portable' : 'base';
-    const revisions = { ...(meta.revisions || {}) };
-    if (meta.identity && meta.identity !== identity || revisions[authority] && revisions[authority] !== grant.grantRevision) { await lock(); await broadcastClear(undefined, 409); return null; }
+    if (input.scope && !grant.scopes.includes(input.scope)) {
+      if (portable) await clearPortable(current, { scope: input.scope, generation: input.generation });
+      else { await lock(); await broadcastClear(input.scope, 409); }
+      return null;
+    }
+    let meta = await metadata(); if (!current()) return null;
+    const identity = grantIdentity(grant), identityKey = portable ? 'portableIdentity' : 'identity', authority = grant.kind === 'staff' ? 'staff' : portable ? 'portable' : 'base';
+    let revisions = { ...(meta.revisions || {}) };
+    if (meta[identityKey] && meta[identityKey] !== identity || revisions[authority] && revisions[authority] !== grant.grantRevision) {
+      if (!portable) { await lock(); await broadcastClear(undefined, 409); return null; }
+      // A legitimate new ID/generation replaces only the old Portable snapshot.
+      // The live document guard, not an old cache refresh, owns session expiry.
+      await clearPortable(current); if (!current()) return null;
+      meta = await metadata(); revisions = { ...(meta.revisions || {}) };
+    }
     revisions[authority] = grant.grantRevision;
     const previous = meta.entries[path];
-    if (previous && Date.now() - previous.preparedAt < 60000 && await completeEntry(previous, path, input.generation)) return previous.grant;
+    if (previous && Date.now() - previous.preparedAt < 60000 && await completeEntry(previous, path, input.generation)) return current() ? previous.grant : null;
     const [page, manifestResponse] = await Promise.all([read(path, 30000), read('/api/experience/offline-assets?path=' + encodeURIComponent(path))]);
-    if (started !== epoch || !page.ok || !manifestResponse.ok || page.redirected && (display ? displayKey(page.url) : pathKey(page.url)) !== path) return null;
+    if (!current() || !page.ok || !manifestResponse.ok || page.redirected && (display ? displayKey(page.url) : pathKey(page.url)) !== path) return null;
     const html = await page.text();
     if (html.length * 2 > 8 * 1024 * 1024 || !html.includes(display ? 'data-customer-display-shell' : 'data-experience-offline-scope="' + htmlAttribute(grant.scope) + '"')) return null;
     const manifest = await manifestResponse.json();
@@ -107,7 +161,7 @@ self.installExperienceOfflineShell = function () {
     let cursor = 0, bytes = 0;
     await Promise.all(Array.from({ length: Math.min(2, queue.length) }, async () => {
       while (cursor < queue.length) {
-        const url = queue[cursor++]; if (started !== epoch) throw new Error('Preparation superseded');
+        const url = queue[cursor++]; if (!current()) throw new Error('Preparation superseded');
         const expected = files.get(new URL(url).pathname); if (!expected) throw new Error('Required asset is outside this build');
         const existing = await assetCache.match(url);
         if (existing && existing.headers.get('x-reylumi-sha256') === expected.sha256 && Number(existing.headers.get('x-reylumi-bytes')) === expected.bytes) { bytes += expected.bytes; if (bytes > MAX_BYTES) throw new Error('Asset budget exceeded'); continue; }
@@ -115,13 +169,13 @@ self.installExperienceOfflineShell = function () {
         const received = await file.arrayBuffer(), body = originalAsset(received, expected, new URL(url).pathname, manifest.deploymentId); bytes += body.byteLength; if (bytes > MAX_BYTES) throw new Error('Asset budget exceeded');
         const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', body))].map(value => value.toString(16).padStart(2, '0')).join('');
         if (body.byteLength !== expected.bytes || digest !== expected.sha256) throw new Error('Required asset does not match the verified build');
-        if (started !== epoch) throw new Error('Preparation superseded');
+        if (!current()) throw new Error('Preparation superseded');
         const fileHeaders = new Headers(file.headers); fileHeaders.delete('content-encoding'); fileHeaders.delete('content-length'); fileHeaders.set('x-reylumi-bytes', String(body.byteLength)); fileHeaders.set('x-reylumi-sha256', digest);
         if (body !== received) fileHeaders.delete('etag');
         await assetCache.put(url, new Response(body, { status: 200, headers: fileHeaders }));
       }
     }));
-    if (started !== epoch || !valid(grant, authorityPath, input.generation)) return null;
+    if (!current() || !valid(grant, authorityPath, input.generation)) return null;
     // Public build authority survives replacing a private page's snapshot.
     // Write it only after every required asset passed its byte/hash check.
     if (manifest.deploymentId) await assetCache.put(ASSET_BINDING, new Response(JSON.stringify({ version: 1, manifestVersion: manifest.version, deploymentId: manifest.deploymentId }), { headers: { 'Content-Type': 'application/json' } }));
@@ -135,16 +189,20 @@ self.installExperienceOfflineShell = function () {
       const pageHeaders = new Headers(page.headers); pageHeaders.delete('content-length'); pageHeaders.delete('content-encoding'); pageHeaders.set('Content-Type', 'text/html; charset=utf-8'); pageHeaders.set('Cache-Control', 'private, no-store');
       const guardedHtml = html.replace(placeholder, (_, before, after) => before + bootJson + after).replace(/<style\b[^>]*\bid=["']reylumi-offline-guard["'][^>]*>/, tag => /\bmedia=/.test(tag) ? tag.replace(/\bmedia=["'][^"']*["']/, 'media="all"') : tag.replace('>', ' media="all">'));
       await (await caches.open(pageName)).put(path, new Response(guardedHtml, { headers: pageHeaders }));
-      if (started !== epoch) { await caches.delete(pageName); return null; }
-      meta = await metadata(); if (started !== epoch) { await caches.delete(pageName); return null; }
-      const entries = Object.fromEntries(Object.entries(meta.entries || {}).filter(([, row]) => valid(row.grant, row.grant.path, input.generation)));
-      entries[path] = { cache: pageName, assetCache: assetName, grant, authorityPath, deploymentId: manifest.deploymentId, assets: [...assets, ...(manifest.deploymentId ? [ASSET_BINDING] : [])], preparedAt: Date.now(), bytes: html.length * 2 };
-      const ordered = Object.entries(entries).sort((a, b) => b[1].preparedAt - a[1].preparedAt);
-      let htmlBytes = ordered.reduce((sum, [, row]) => sum + (row.bytes || 0), 0);
-      while (ordered.length > 1 && (ordered.length > 16 || htmlBytes > 32 * 1024 * 1024)) htmlBytes -= ordered.pop()[1].bytes || 0;
-      await save({ identity, revisions, entries: Object.fromEntries(ordered.slice(0, 16)) }); locked = false;
-      const retained = new Set(ordered.slice(0, 16).map(([, row]) => row.cache));
-      for (const name of await caches.keys()) if (name.startsWith(PREFIX + 'page-') && !retained.has(name)) await caches.delete(name);
+      if (!current()) { await caches.delete(pageName); return null; }
+      const published = await indexMutation(async () => {
+        meta = await metadata(); if (!current()) return false;
+        const entries = Object.fromEntries(Object.entries(meta.entries || {}).filter(([key, row]) => valid(row.grant, row.authorityPath || row.grant.path, portableEntry(key, row) === portable ? input.generation : undefined)));
+        entries[path] = { cache: pageName, assetCache: assetName, grant, authorityPath, deploymentId: manifest.deploymentId, assets: [...assets, ...(manifest.deploymentId ? [ASSET_BINDING] : [])], preparedAt: Date.now(), bytes: html.length * 2 };
+        const ordered = Object.entries(entries).sort((a, b) => b[1].preparedAt - a[1].preparedAt);
+        let htmlBytes = ordered.reduce((sum, [, row]) => sum + (row.bytes || 0), 0);
+        while (ordered.length > 1 && (ordered.length > 16 || htmlBytes > 32 * 1024 * 1024)) htmlBytes -= ordered.pop()[1].bytes || 0;
+        await save({ ...meta, [identityKey]: identity, revisions, entries: Object.fromEntries(ordered.slice(0, 16)) }); locked = false;
+        const retained = new Set(ordered.slice(0, 16).map(([, row]) => row.cache));
+        for (const name of await caches.keys()) if (name.startsWith(PREFIX + 'page-') && !retained.has(name)) await caches.delete(name);
+        return current();
+      });
+      if (!published) { await caches.delete(pageName); return null; }
       // Static code is public. Keep at most two complete build generations.
       const assetCaches = (await caches.keys()).filter(name => name.startsWith(ASSETS));
       for (const name of assetCaches.slice(0, Math.max(0, assetCaches.length - 2))) if (name !== assetName) await caches.delete(name);
@@ -153,17 +211,44 @@ self.installExperienceOfflineShell = function () {
   }
   async function prepared(path, generation) {
     if (locked) return null;
-    const entry = (await metadata()).entries[path];
+    const meta = await metadata(), entry = meta.entries[path];
+    if (portableEntry(path, entry) && (portableTransition || meta.portableTransition)) return null;
     return await completeEntry(entry, path, generation) ? entry : null;
   }
   self.addEventListener('message', event => {
     const data = event.data || {}, port = event.ports?.[0];
     const reply = value => { try { port?.postMessage(value); } catch { /* The page may have closed. */ } };
+    if (data.kind === 'portable-session-resume') {
+      const started = epoch, portableStarted = portableEpoch;
+      const current = () => started === epoch && portableStarted === portableEpoch;
+      event.waitUntil((async () => {
+        const meta = await metadata(); if (!current()) return false;
+        if (!portableTransition && !meta.portableTransition) return true;
+        if (typeof data.scope !== 'string' || !data.scope || data.scope.length > 8192 || typeof data.generation !== 'string' || !data.generation || data.generation.length > 128) return false;
+        // This is a read-only admission check, never a slot enrollment or a POS command.
+        const response = await fetch('/api/pos/workstation', { method: 'POST', cache: 'no-store', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'staffAdmission', scope: data.scope, generation: data.generation }), signal: AbortSignal.timeout(7500) });
+        if (!response.ok || !current() || (await response.json()).authorized !== true) return false;
+        return indexMutation(async () => {
+          const latest = await metadata(); if (!current()) return false;
+          delete latest.portableTransition; await save(latest);
+          if (!current()) return false;
+          portableTransition = false; return true;
+        });
+      })().then(ok => reply({ ok, portableSessionResume: true })).catch(() => reply({ ok: false, portableSessionResume: true })));
+      return;
+    }
+    if (data.kind === 'portable-session-transition') {
+      portableEpoch++; portableTransition = true;
+      const started = epoch, portableStarted = portableEpoch;
+      event.waitUntil(clearPortable(() => started === epoch && portableStarted === portableEpoch, undefined, true)
+        .then(ok => reply({ ok, portableSessionTransition: true })).catch(() => reply({ ok: false, portableSessionTransition: true })));
+      return;
+    }
     if (data.kind === 'portable-lock' || data.kind === 'experience-offline-lock') { event.waitUntil(lock().then(async () => { if ([401, 403, 409].includes(data.status)) await broadcastClear(undefined, data.status); reply({ ok: true }); })); return; }
     if (data.kind === 'experience-offline-has') { const path = pathKey(data.path); event.waitUntil((path ? prepared(path, data.generation) : Promise.resolve(null)).then(entry => reply({ ok: Boolean(entry), grant: entry?.grant }))); return; }
     if (data.kind === 'portable-prepare' || data.kind === 'experience-offline-prepare') {
-      const messageEpoch = epoch;
-      const run = pending.catch(() => {}).then(() => prepare({ ...data, epoch: messageEpoch })); pending = run.catch(() => {});
+      const messageEpoch = epoch, messagePortableEpoch = portableEpoch;
+      const run = pending.catch(() => {}).then(() => prepare({ ...data, epoch: messageEpoch, portableEpoch: messagePortableEpoch })); pending = run.catch(() => {});
       event.waitUntil(run.then(grant => reply({ ok: Boolean(grant), grant })).catch(() => reply({ ok: false })));
     }
   });
@@ -172,6 +257,11 @@ self.installExperienceOfflineShell = function () {
   self.addEventListener('fetch', event => {
     const request = event.request, url = new URL(request.url);
     if (request.method !== 'GET' || url.origin !== self.location.origin || request.headers.has('rsc') || url.searchParams.has('_rsc')) return;
+    const portableNavigation = request.mode === 'navigate' && portablePath(url.pathname), reentry = portableNavigation && url.searchParams.has('portable_reentry');
+    // Retire preparation started by an older Portable document before fetching
+    // the new cookie authority, including Customer's network-only entry route.
+    if (portableNavigation && (self.navigator.onLine !== false || reentry)) portableEpoch++;
+    const navigationEpoch = portableEpoch, navigationGlobalEpoch = epoch;
     const path = request.mode === 'navigate' ? pathKey(url.href) || displayKey(url.href) : null, asset = assetUrl(url.href);
     if (!path && !asset) return;
     let finishBackground;
@@ -192,13 +282,15 @@ self.installExperienceOfflineShell = function () {
         }
         return self.navigator.onLine === false ? Response.error() : fetch(request);
       }
-      const local = await prepared(path);
+      // Portable must read current server cookies first. Cache-first HTML can
+      // otherwise resurrect the previous ID after Owner reset and a new login.
+      const local = portableNavigation ? null : await prepared(path);
       if (local) {
         // A valid display lease renders immediately. Fresh server authority and
         // future complete HTML reconcile silently without replacing this DOM.
         if (self.navigator.onLine !== false) {
-          const started = epoch;
-          const run = pending.catch(() => {}).then(() => prepare({ path, displayPath: local.authorityPath !== path ? path : undefined, generation: local.grant.generation, scope: local.grant.scope, epoch: started }));
+          const started = epoch, portableStarted = portableEpoch;
+          const run = pending.catch(() => {}).then(() => prepare({ path, displayPath: local.authorityPath !== path ? path : undefined, generation: local.grant.generation, scope: local.grant.scope, epoch: started, portableEpoch: portableStarted }));
           pending = run.catch(() => {});
           const finish = finishBackground; finishBackground = null;
           void run.catch(() => {}).finally(finish);
@@ -209,10 +301,18 @@ self.installExperienceOfflineShell = function () {
         if (self.navigator.onLine === false) throw new Error('Offline');
         const response = await fetch(request, { signal: AbortSignal.timeout(30000) });
         if (response.status >= 500) throw new Error('Unavailable');
-        if (response.status === 401 || response.status === 403 || response.redirected && /\/(?:login|signup)(?:\?|$)/.test(response.url)) { await lock(); await broadcastClear(); }
+        if (response.status === 401 || response.status === 403 || response.redirected && /\/(?:login|signup)(?:\?|$)/.test(response.url)) {
+          if (portableNavigation) {
+            const reset = pending.catch(() => {}).then(() => clearPortable(() => navigationEpoch === portableEpoch && navigationGlobalEpoch === epoch));
+            pending = reset.catch(() => {}); await reset;
+          }
+          else { await lock(); await broadcastClear(); }
+        }
         return response;
       } catch {
-        const entry = await prepared(path);
+        // Recovery must remain closed while offline; the previous prepared ID
+        // is never a fallback for an explicit sign-in/reset document boundary.
+        const entry = reentry ? null : await prepared(path);
         if (entry) return await (await caches.open(entry.cache)).match(path) || Response.error();
         return new Response('<!doctype html><html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reylumi</title><body style="font:16px system-ui;padding:32px"><h1>Reylumi</h1><p>Please connect to continue.</p><button onclick="location.reload()">Try again</button></body></html>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
       }

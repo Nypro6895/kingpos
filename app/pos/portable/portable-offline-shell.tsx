@@ -4,6 +4,7 @@ import { lockExperienceOffline, prepareExperienceOfflinePath } from "@/lib/exper
 import { registerPortableOfflineAdmission } from "@/lib/portable-offline-admission";
 import { useEffect, useRef } from "react";
 import { usePortableWorkspaceState } from "./portable-workspace-state";
+import { resumePortablePreparedSession } from "@/lib/portable-session-cache";
 
 export function PortableOfflineShell() {
   const workspace = usePortableWorkspaceState();
@@ -21,6 +22,7 @@ export function PortableOfflineShell() {
     return () => { window.removeEventListener("kingpos:portable-lock", revoke); release(); };
   }, [admissionScope]);
   const scope = workspace?.offlineEnabled ? workspace.scope : undefined;
+  const generation = workspace?.enrollmentGeneration;
   useEffect(() => {
     if (!scope) return;
     if (admissionState.current?.scope === scope && admissionState.current.revoked) return;
@@ -34,6 +36,9 @@ export function PortableOfflineShell() {
           await native.prepare(scope, performance.getEntriesByType("resource").map(entry => entry.name));
           return;
         }
+        if (!generation) return;
+        await resumePortablePreparedSession(scope, generation);
+        if (!active) return;
         await prepareExperienceOfflinePath(location.pathname + location.search, { scope });
       } catch { /* Local commands still work if shell caching is unavailable. */ }
       finally { running = false; }
@@ -48,6 +53,6 @@ export function PortableOfflineShell() {
     window.addEventListener("online", prepare);
     window.addEventListener("kingpos:portable-lock", lock);
     return () => { active = false; clearTimeout(timer); clearInterval(retry); window.removeEventListener("online", prepare); window.removeEventListener("kingpos:portable-lock", lock); };
-  }, [scope]);
+  }, [scope,generation]);
   return scope ? <span hidden data-experience-offline-scope={scope} /> : null;
 }

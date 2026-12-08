@@ -10,6 +10,7 @@ import { desktopDevice, nativePortableDevice, portableDevice, portableDeviceStor
 import { publishLocalDisplaySnapshot } from "@/lib/pos-local-display";
 import type { PosLiveDraftCustomer, PosLiveDraftReceiptLine } from "@/types/pos-desk";
 import { acquirePortableRecoveryWriter, isNativePortableDevice, portableRecoveryStorageKey, portableRecoveryGenerationSources, portableRecoveryGenerationPointer } from "@/lib/portable-recovery-key";
+import {PORTABLE_DRAFT_READMISSION} from '@/lib/portable-session-lifecycle';
 
 export type PortableDraftPayload = {
   token: string; selectedStaffId: string | null; staffLines: PosLiveDraftReceiptLine[];
@@ -76,7 +77,7 @@ export function usePortableDraft<Recovery>({ scope, operationScope, version, rec
     let releaseWriter: (() => void) | null = null;
     const durableNative = Boolean(nativePortableDevice() && portableDevice());
     const lockScope=registrationGeneration?scope+':'+registrationGeneration:scope;
-    let initialSetup = true;
+    let initialSetup = true, initialWriterBlocked = false;
     let writerNeedsReadmission = false, readmitting = false, readmissionRequested = false, writerEpoch = 0, locked = lockedScope.current === lockScope;
     const lock = (event: Event) => {
       if (event.type === "kingpos:native-portable-lock" && !durableNative) return;
@@ -93,6 +94,13 @@ export function usePortableDraft<Recovery>({ scope, operationScope, version, rec
       if((event as CustomEvent).detail?.ownershipScope!==operationScope+':'+registrationGeneration)return;
       lock(event);releaseWriter?.();releaseWriter=null;
     };
+    const retryInitialWriter=(event:Event)=>{
+      if((event as CustomEvent).detail?.ownershipScope!==operationScope+':'+registrationGeneration)return;
+      if(!active||locked||!initialSetup||!initialWriterBlocked)return;
+      initialWriterBlocked=false;
+      setInitializationRevision(value=>value+1);
+    };
+    window.addEventListener(PORTABLE_DRAFT_READMISSION,retryInitialWriter);
     window.addEventListener('kingpos:pair-writer-retired',retirePairWriter);
     window.addEventListener("kingpos:portable-lock", lock);
     window.addEventListener("kingpos:native-portable-lock", lock);
@@ -102,6 +110,7 @@ export function usePortableDraft<Recovery>({ scope, operationScope, version, rec
     window.addEventListener(PORTABLE_NATIVE_HOST_READY, invalidateWriter);
     window.addEventListener(PORTABLE_NATIVE_READY_CHANGED, retryInitialization);
     const releaseInitialListeners = () => {
+      window.removeEventListener(PORTABLE_DRAFT_READMISSION,retryInitialWriter);
       window.removeEventListener('kingpos:pair-writer-retired',retirePairWriter);
       window.removeEventListener("reylumi:app-local-reset", invalidateWriter);
       window.removeEventListener("kingpos:native-writer-reset", invalidateWriter);
@@ -161,7 +170,7 @@ export function usePortableDraft<Recovery>({ scope, operationScope, version, rec
           if (active && !locked && initializationEpoch===writerEpoch) releaseWriter=await acquirePortableRecoveryWriter(key);
         }
         if (!active || locked || initializationEpoch !== writerEpoch) { releaseWriter?.(); releaseWriter = null; return; }
-        if (!releaseWriter) { setReady(false); setStatus("POS is already open in another window. Continue there or close it first."); setNeedsReview(true); return; }
+        if (!releaseWriter) { initialWriterBlocked=true;setReady(false); setStatus("POS is already open in another window. Continue there or close it first."); setNeedsReview(true); return; }
       }
       if(durableGeneration&&operationScope)recoveryKeys=portableRecoveryGenerationSources({operationScope,desktop:Boolean(desktopDevice()),storage:sourceStorage});
       if (durableNative && operationScope && portableDeviceStorage.getItem(key) === null) {

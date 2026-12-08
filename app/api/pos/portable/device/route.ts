@@ -2,6 +2,12 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import {randomBytes} from 'node:crypto';
 import { isSameOriginMutation } from '@/lib/request-origin';
+export async function GET() {
+  const store=await cookies();
+  const device=store.get('kingpos-workspace-device')?.value;
+  const secret=store.get('reylumi-portable-device-secret')?.value;
+  return NextResponse.json({ok:Boolean(device&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(device)&&secret&&/^[a-f0-9]{64}$/.test(secret))},{headers:{'Cache-Control':'private, no-store'}});
+}
 export async function POST(request: Request) {
   const url=new URL(request.url);
   if(!isSameOriginMutation(request))return new NextResponse(null,{status:403});

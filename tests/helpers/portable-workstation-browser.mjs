@@ -38,7 +38,7 @@ function selectedCheckinActions() {
 }
 
 /** Actual API route and SQL with only existing Auth/catalog and delivery boundary adapters. */
-export async function workstationBrowserServer(f, { actualUI = false, customerJourney = false, benefitsJourney = false, modern = false, staffSession = null } = {}) {
+export async function workstationBrowserServer(f, { actualUI = false, customerJourney = false, benefitsJourney = false, modern = false, staffSession = null, browserEntryPath = null, browserActionModules = {}, browserPlugins = [], testRoutes = null } = {}) {
   customerJourney ||= benefitsJourney;
   if (modern && (!f.sql || !staffSession?.admission?.signature)) throw Error('Modern acceptance requires a real pairFlowFixture enrollment/session.');
   if (modern) {
@@ -178,7 +178,7 @@ export async function workstationBrowserServer(f, { actualUI = false, customerJo
     },
   };
   globalThis.__portableWorkstationFixture = fixture;
-  const serverBundle = await build({ ...(benefitsJourney ? { stdin: { resolveDir: process.cwd(), loader: 'ts', contents: `export {GET,POST} from '@/app/api/pos/workstation/route'; export {POST as rewardsPOST} from '@/app/api/rewards/route';` } } : { entryPoints: ['app/api/pos/workstation/route.ts'] }), bundle: true, write: false, format: 'cjs', platform: 'node', plugins: [baselinePlugin, { name: 'isolated-api-boundaries', setup(builder) {
+  const serverBundle = await build({ ...(benefitsJourney || browserEntryPath ? { stdin: { resolveDir: process.cwd(), loader: 'ts', contents: `export {GET,POST} from '@/app/api/pos/workstation/route';${benefitsJourney ? "export {POST as rewardsPOST} from '@/app/api/rewards/route';" : ""}${browserEntryPath ? "export {getPortableWorkstationSession,handlePortableWorkstationRequest} from '@/lib/portable-workstation-server';" : ""}` } } : { entryPoints: ['app/api/pos/workstation/route.ts'] }), bundle: true, write: false, format: 'cjs', platform: 'node', plugins: [baselinePlugin, { name: 'isolated-api-boundaries', setup(builder) {
     builder.onResolve({ filter: /^(server-only|next\/headers|next\/server|@supabase\/supabase-js|@\/lib\/supabase\/server|@\/lib\/market-payments|@\/lib\/pos-settings|@\/app\/pos\/actions|@\/lib\/portable-workstation-customer-actions|@\/app\/service-relay\/actions|@\/lib\/gift-display-appearance|@\/lib\/pos-staff-realtime-server|@\/lib\/current-context|@\/lib\/market-plugins|@\/lib\/platform-admin\/auth|@\/lib\/platform-admin\/permissions)$/ }, args => customerJourney && args.path === '@/lib/portable-workstation-customer-actions' ? undefined : ({ path: args.path, namespace: 'workstation-server-fixture' }));
     builder.onLoad({ filter: /.*/, namespace: 'workstation-server-fixture' }, args => ({ contents: customerJourney && args.path === '@/app/pos/actions' ? selectedCheckinActions() : {
       'server-only': '',
@@ -201,7 +201,7 @@ export async function workstationBrowserServer(f, { actualUI = false, customerJo
   } }] });
   const api = { exports: {} };
   new Function('module', 'exports', 'require', serverBundle.outputFiles[0].text)(api, api.exports, require);
-  const browserBundle = await build({ ...(actualUI ? { entryPoints: ['tests/helpers/portable-workstation-ui-entry.tsx'], outdir: 'fixture-ui', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"', 'process.env': '{}' } } : { stdin: { resolveDir: process.cwd(), loader: 'ts', contents: (modern ? 'window.__fixtureModern=true;\n' : '') + browserEntry } }), bundle: true, write: false, format: 'iife', platform: 'browser', loader: { '.svg': 'dataurl' }, plugins: [baselinePlugin, { name: 'loopback-realtime-adapter', setup(builder) {
+  const browserBundle = await build({ ...(actualUI ? { entryPoints: [browserEntryPath ?? 'tests/helpers/portable-workstation-ui-entry.tsx'], outdir: 'fixture-ui', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"', 'process.env': '{}' } } : { stdin: { resolveDir: process.cwd(), loader: 'ts', contents: (modern ? 'window.__fixtureModern=true;\n' : '') + browserEntry } }), bundle: true, write: false, format: 'iife', platform: 'browser', loader: { '.svg': 'dataurl' }, plugins: [...browserPlugins, baselinePlugin, { name: 'loopback-realtime-adapter', setup(builder) {
     builder.onResolve({ filter: /^(?:@\/lib\/supabase\/browser|@\/lib\/app-local-host)$/ }, args => ({ path: args.path, namespace: 'workstation-browser-fixture' }));
     builder.onLoad({ filter: /.*/, namespace: 'workstation-browser-fixture' }, args => ({ contents: args.path.endsWith('app-local-host') ? 'export const getAppLocalHost=()=>({isNative:false});export const appLocalRequestId=()=>crypto.randomUUID();' : browserRealtime }));
   } }, ...(actualUI ? [{ name: 'actual-ui-unrelated-server-boundaries', setup(builder) {
@@ -210,6 +210,8 @@ export async function workstationBrowserServer(f, { actualUI = false, customerJo
     builder.onLoad({ filter: /\.tsx?$/ }, ({ path: filename }) => {
       const source = fs.readFileSync(filename, 'utf8');
       if (!/^\s*['"]use server['"]/.test(source)) return;
+      const override = browserActionModules[path.relative(process.cwd(), filename).replaceAll('\\', '/')];
+      if (override !== undefined) return { contents: override, loader: 'ts' };
       const names = [...source.matchAll(/export\s+(?:async\s+)?function\s+(\w+)/g)].map(match => match[1]);
       return { contents: names.map(name => name === 'getPosLiveDraft' ? 'export async function getPosLiveDraft(){return {ok:true,data:await fetch("/__fixture/draft").then(response=>response.json())}}' : name === 'getCustomerDisplayLiveDraftTipOptions' ? 'export async function getCustomerDisplayLiveDraftTipOptions(){return {ok:true,data:[]}}' : `export async function ${name}(){return {ok:false,error:"This unrelated service is unavailable in isolated workstation acceptance."}}`).join('\n'), loader: 'js' };
     });
@@ -234,6 +236,7 @@ export async function workstationBrowserServer(f, { actualUI = false, customerJo
   const server = createServer(async (request, response) => {
     try {
       const url = new URL(request.url, 'http://127.0.0.1');
+      if (testRoutes && await testRoutes({ request, response, url, origin, fixture, scope, api })) return;
       if (url.pathname === '/__fixture/draft') { response.setHeader('Content-Type', 'application/json'); response.end(JSON.stringify(await draftSnapshot())); return; }
       if (url.pathname === '/api/pos/portable/draft') {
         let raw = ''; for await (const chunk of request) raw += chunk;
@@ -277,7 +280,7 @@ export async function workstationBrowserServer(f, { actualUI = false, customerJo
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
   const origin = 'http://127.0.0.1:' + server.address().port;
   process.env.NEXT_PUBLIC_SUPABASE_URL = origin;
-  return { origin, trace, frames, streams, deliver, journey, benefits, staffSession, seedDraft(payload) { draftPayload = payload; }, async close() {
+  return { origin, trace, frames, streams, deliver, journey, benefits, staffSession, testContext: {fixture,scope,api}, seedDraft(payload) { draftPayload = payload; }, async close() {
     for (const response of allStreams) response.end();
     await new Promise(resolve => server.close(resolve));
     for (const name of envKeys) if (priorEnv[name] === undefined) delete process.env[name]; else process.env[name] = priorEnv[name];

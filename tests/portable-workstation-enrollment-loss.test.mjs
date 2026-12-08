@@ -5,7 +5,7 @@ import vm from "node:vm";
 import ts from "typescript";
 
 function clientFixture(status) {
-  const exports = {}, listeners = new Map(), retries = [], events = [];
+  const exports = {}, listeners = new Map(), retries = [], events = [], lossReasons = [];
   let requests = 0;
   const surface = { addEventListener(name, callback) { listeners.set(name, callback); }, removeEventListener(name) { listeners.delete(name); } };
   const compiled = ts.transpileModule(fs.readFileSync("lib/portable-workstation-client.ts", "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
@@ -18,8 +18,8 @@ function clientFixture(status) {
     setTimeout: (callback, delay) => { const entry = { callback, delay }; retries.push(entry); return entry; },
     clearTimeout: entry => { entry.cleared = true; },
   });
-  const connection = exports.connectWorkstation({ role: "customer", status: value => events.push(value), enrollmentLost: () => events.push("enrollment-lost") });
-  return { connection, listeners, retries, events, requests: () => requests };
+  const connection = exports.connectWorkstation({ role: "customer", status: value => events.push(value), enrollmentLost: reason => { events.push("enrollment-lost"); lossReasons.push(reason); } });
+  return { connection, listeners, retries, events, lossReasons, requests: () => requests };
 }
 const settled = () => new Promise(resolve => setImmediate(resolve));
 
@@ -33,6 +33,19 @@ test("explicit customer 401 withdraws enrollment once, never reloads or retries 
   await settled();
   assert.equal(fixture.requests(), 1);
   assert.equal(fixture.events.filter(value => value === "enrollment-lost").length, 1);
+  fixture.connection.close();
+});
+test("outdated customer client stops on 426 and requires an explicit update without reconnecting", async () => {
+  const fixture = clientFixture(426);
+  await settled();
+  assert.deepEqual(fixture.events, ["connecting", "waiting", "enrollment-lost"]);
+  assert.deepEqual(fixture.lossReasons, ["update-required"]);
+  assert.equal(fixture.connection.current(), null);
+  assert.equal(fixture.retries.length, 0);
+  fixture.listeners.get("online")?.(); fixture.listeners.get("visibilitychange")?.();
+  await settled();
+  assert.equal(fixture.requests(), 1);
+  assert.equal(fixture.lossReasons.length, 1);
   fixture.connection.close();
 });
 test("temporary network/provider failure preserves enrollment and offers reconnection", async () => {

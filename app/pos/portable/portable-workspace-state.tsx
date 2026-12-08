@@ -21,6 +21,7 @@ import { DEFAULT_WORKSPACE_PREFERENCES, type PosWorkspacePreferences } from "@/l
 import type { PosDeskStaff } from "@/types/pos-desk";
 import { listPortableOperations, PORTABLE_OPERATIONS_CHANGED } from "@/lib/portable-operations";
 import {registerOperationAuthority} from '@/lib/portable-operation-generation';
+import {portableSessionIdentity} from '@/lib/portable-session-lifecycle';
 
 export type PortableAttendanceState = {
   leaveCohortStaffIds?: string[];
@@ -53,21 +54,23 @@ type PortableWorkspaceStateValue = {
 const PortableWorkspaceStateContext =
   createContext<PortableWorkspaceStateValue | null>(null);
 
-export function PortableWorkspaceStateProvider({
+type PortableWorkspaceStateProviderProps = {
+  offlineEnabled: boolean; preparedAt?: number; timezone?: string; scope: string; children: ReactNode;
+  enrollmentGeneration?:string;deviceId?:string;legacyDraftTokens?:string[];
+};
+
+export function PortableWorkspaceStateProvider(props: PortableWorkspaceStateProviderProps) {
+  return <ScopedPortableWorkspaceStateProvider key={portableSessionIdentity(props.scope,props.enrollmentGeneration,props.deviceId)} {...props}/>;
+}
+
+function ScopedPortableWorkspaceStateProvider({
   scope,
   offlineEnabled,
   preparedAt = 0,
   timezone = "America/Chicago",
   children,
   enrollmentGeneration,deviceId,legacyDraftTokens,
-}: {
-  offlineEnabled: boolean;
-  preparedAt?: number;
-  timezone?: string;
-  scope: string;
-  children: ReactNode;
-  enrollmentGeneration?:string;deviceId?:string;legacyDraftTokens?:string[];
-}) {
+}: PortableWorkspaceStateProviderProps) {
   const __vt = useWorkspaceTranslation();
   useLayoutEffect(()=>registerOperationAuthority(scope,enrollmentGeneration,deviceId),[scope,enrollmentGeneration,deviceId]);
 

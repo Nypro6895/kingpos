@@ -29,6 +29,8 @@ import { marketServiceClient } from "@/lib/market-payments";
 import { membershipPluginActive, reylumiMembershipRuntime } from "@/lib/reylumi-membership-runtime";
 import { ReceiptContextProvider } from "@/components/receipt-print-context";
 import { loadPortableReceiptBrand } from "@/lib/receipt-brand-server";
+import { PortableReentryMarker } from "@/app/pos/portable/portable-reentry-marker";
+import { PortableSessionBoundary } from "@/app/pos/portable/portable-session-boundary";
 
 // Available in the initial server HTML, including login and every Portable tab.
 export const metadata: Metadata = {
@@ -67,7 +69,7 @@ async function PortableLoginScreen({ registrationId }: { registrationId?: string
 
   return (
     <main data-portable-login-page className="grid h-dvh place-items-center overflow-hidden bg-zinc-100 px-4 py-8 text-zinc-950">
-      <div className="grid max-h-full w-full justify-items-center gap-6 overflow-y-auto">
+      <PortableReentryMarker /><div className="grid max-h-full w-full justify-items-center gap-6 overflow-y-auto">
         <ReylumiLogo />
         {registrationId ? <><div className="max-w-sm rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm" role="status"><h1 className="font-semibold"><WorkspaceText text="Sign in to this ID"/></h1><p className="mt-2"><WorkspaceText text="Sign in again with this ID and its current passcode to start a session. Saved tickets stay on this device and can be reviewed after sign-in."/></p></div><PortablePosLoginForm rememberedAccessId={rememberedAccessId}/></> : <PortableEntry rememberedAccessId={rememberedAccessId} />}
       </div>
@@ -99,6 +101,7 @@ export default async function PortablePosLayout({
   if (!session.enrollment_generation || !session.device_id) {
     return <><PortableGlassTheme /><PortableLoginScreen registrationId={session.access_id}/></>;
   }
+  const sessionIdentity=JSON.stringify([session.salon_id,session.key_id,session.enrollment_generation,session.device_id]);
   const receiptBrand = await loadPortableReceiptBrand(session);
   // Portable uses its own authenticated device session, rather than owner cookies.
   const language = await Promise.resolve().then(async () => {
@@ -149,15 +152,16 @@ export default async function PortablePosLayout({
 
 
   return (
-    <><PortableGlassTheme /><main
+    <><PortableGlassTheme /><PortableReentryMarker /><PortableSessionBoundary scope={`${session.salon_id}:${session.key_id}`} generation={session.enrollment_generation} deviceId={session.device_id}><main
       className="portable-kiosk-surface relative flex h-dvh w-dvw flex-col overflow-hidden bg-zinc-100 text-zinc-950"
       data-portable-pos-shell
+      data-portable-session-generation={session.enrollment_generation}
       data-portable-shell
       data-pos-persistent-workspace
       data-receipt-local-scope={`${session.salon_id}:${session.key_id}`}
       data-receipt-local-commands={offlineEnabled && session.capabilities.includes(PORTABLE_POS_CAPABILITIES.posUse) ? "true" : "false"}
     >
-      <PortableNativeStorageBoundary nativeExpected={portableNativePlatform((await headers()).get("user-agent")) ?? false} scope={`${session.salon_id}:${session.key_id}`}><SalonIdentityContext salonId={session.salon_id}><WorkspaceLanguageProvider portableSession enabled={vietnamese} portableEnabled={vietnamese} expiresAt={languageExpiry ?? null}><PortableWorkspaceStateProvider legacyDraftTokens={session.legacy_draft_tokens} enrollmentGeneration={session.enrollment_generation} deviceId={session.device_id} timezone={session.salon_timezone} preparedAt={preparedAt} offlineEnabled={process.env.KINGPOS_PORTABLE_DRAFT_OUTBOX === "1"} scope={`${session.salon_id}:${session.key_id}`}>
+      <PortableNativeStorageBoundary key={sessionIdentity} nativeExpected={portableNativePlatform((await headers()).get("user-agent")) ?? false} scope={`${session.salon_id}:${session.key_id}`}><SalonIdentityContext salonId={session.salon_id}><WorkspaceLanguageProvider portableSession enabled={vietnamese} portableEnabled={vietnamese} expiresAt={languageExpiry ?? null}><PortableWorkspaceStateProvider legacyDraftTokens={session.legacy_draft_tokens} enrollmentGeneration={session.enrollment_generation} deviceId={session.device_id} timezone={session.salon_timezone} preparedAt={preparedAt} offlineEnabled={process.env.KINGPOS_PORTABLE_DRAFT_OUTBOX === "1"} scope={`${session.salon_id}:${session.key_id}`}>
         <ReceiptContextProvider scope={`${session.salon_id}:${session.key_id}`} brand={receiptBrand} timezone={session.salon_timezone}>
         <PortableWorkspaceTabs
           canConfirmBookings={session.capabilities.includes(PORTABLE_POS_CAPABILITIES.bookCreate)}
@@ -176,6 +180,6 @@ export default async function PortablePosLayout({
         <PortableTouchKeyboard />
         </ReceiptContextProvider>
       </PortableWorkspaceStateProvider></WorkspaceLanguageProvider></SalonIdentityContext></PortableNativeStorageBoundary>
-    </main></>
+    </main></PortableSessionBoundary></>
   );
 }

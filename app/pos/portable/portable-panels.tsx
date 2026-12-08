@@ -7,6 +7,8 @@ import { useEffect, useState, useRef, useMemo, type ReactNode } from "react";
 import { PosTabPlaceholder } from "@/app/pos/pos-tab-placeholder";
 import { PORTABLE_POS_ROUTE_LINKS } from "@/lib/pos-portable-routes";
 import { usePortableWorkspaceState } from "./portable-workspace-state";
+import {boundedPortableRead,portableSessionIdentity} from '@/lib/portable-session-lifecycle';
+import {PORTABLE_REENTRY_PARAMETER} from '@/lib/portable-session-reentry';
 
 type PortablePanelsProps = {
   allowedPaths: string[];
@@ -17,21 +19,22 @@ type PortablePanelsProps = {
 // The server supplies only panels permitted by the current device session.
 // Keep them mounted: changing a tab must not discard a cart or await an action.
 export function PortablePanels(props: PortablePanelsProps) {
-  const scope = usePortableWorkspaceState()?.scope ?? "";
+  const workspace = usePortableWorkspaceState();
   // A different device session or permission set must not inherit cached panels.
-  const identity = JSON.stringify([scope, [...props.allowedPaths].sort()]);
+  const identity = JSON.stringify([portableSessionIdentity(workspace?.scope??"",workspace?.enrollmentGeneration,workspace?.deviceId), [...props.allowedPaths].sort()]);
   return <ScopedPortablePanels key={identity} {...props} />;
 }
 
 function ScopedPortablePanels({ panels, children, allowedPaths }: PortablePanelsProps) {
   const pathname = usePathname();
   const search = useSearchParams();
-  const [loaded,setLoaded] = useState<Record<string,ReactNode>>(() => search.size === 0 && allowedPaths.includes(pathname) ? {[pathname]:children} : {});
+  const panelSearch = [...search.keys()].every(key => key === PORTABLE_REENTRY_PARAMETER);
+  const [loaded,setLoaded] = useState<Record<string,ReactNode>>(() => panelSearch && allowedPaths.includes(pathname) ? {[pathname]:children} : {});
   const [failures,setFailures] = useState<Record<string,boolean>>({});
   const requests = useRef(new Map<string,Promise<ReactNode>>());
   const lifetime = useRef({ active: false, generation: 0 });
   const available = useMemo(()=>({...loaded,...panels}),[loaded,panels]);
-  const panelRoute = search.size === 0 && allowedPaths.includes(pathname);
+  const panelRoute = panelSearch && allowedPaths.includes(pathname);
   const failure = failures[pathname] === true;
   const tab = PORTABLE_POS_ROUTE_LINKS.find(link => link.href === pathname)?.id;
   useEffect(() => {
@@ -48,7 +51,7 @@ function ScopedPortablePanels({ panels, children, allowedPaths }: PortablePanels
     const generation = state.generation;
     const current = () => state.active && state.generation === generation;
     const pending = requests.current;
-    const request = Promise.resolve().then(() => current() ? loadPortablePanel(pathname) : null);
+    const request = boundedPortableRead(Promise.resolve().then(() => current() ? loadPortablePanel(pathname) : null));
     pending.set(pathname,request);
     void request.then(panel=>{
       // A local tab switch hides its DOM, but the authorized read stays useful.

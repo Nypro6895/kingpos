@@ -2,7 +2,11 @@
 
 import { WorkspaceText } from "@/components/workspace-language";
 import { SubmitButton } from "@/components/submit-button";
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { preparePortableDevice } from "@/lib/portable-device-preparation";
+import { reopenPortableSession } from "@/lib/portable-session-reentry";
+import { PORTABLE_SESSION_CLIENT_PROTOCOL } from "@/lib/portable-session-protocol";
+import { resetPortablePreparedSession } from "@/lib/portable-session-cache";
 import { PortableTouchKeyboard } from "./touch-keyboard";
 import { PortableFullscreenButton } from "./portable-fullscreen-button";
 import { PortableInstallHelp } from "./portable-install-help";
@@ -27,15 +31,18 @@ export function PortablePosLoginForm({
   returnTo?: "/pos/customer-display" | "/pos/portable";
   submitLabel?: string;
 }) {
+  const [slow, setSlow] = useState(false);
   const [state, formAction, pending] = useActionState(
     async(previous:PortablePosLoginState,form:FormData)=>{
-      try{const prepare=()=>fetch('/api/pos/portable/device',{method:'POST',credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(10000)});const prepared=await(navigator.locks?navigator.locks.request('kingpos:prepare-portable-device',prepare):prepare());if(!prepared.ok)return{error:'This device could not be prepared. Connect and try again.'};}
-      catch{return{error:'Connect to prepare this device. No registration was attempted.'};}
+      setSlow(false);
+      try{await preparePortableDevice();await resetPortablePreparedSession();}
+      catch(cause){return{error:cause instanceof Error?cause.message:'Connect to prepare this device. No registration was attempted.',requiresReload:(cause as {requiresReload?:boolean})?.requiresReload===true};}
       // Identity cookies have been received before the enrollment can commit.
       return signInPortablePosAction(previous,form);
     },
     initialState,
   );
+  useEffect(() => { if (!pending) return; const timer = setTimeout(() => setSlow(true), 20000); return () => clearTimeout(timer); }, [pending]);
   const hasRememberedId = Boolean(rememberedAccessId);
 
   return (
@@ -51,6 +58,8 @@ export function PortablePosLoginForm({
             <WorkspaceText text={state.error} />
           </p>
         ) : null}
+        {state.requiresReload && <button type="button" className="min-h-12 rounded-lg border px-4" onClick={() => void reopenPortableSession(returnTo === "/pos/portable" ? returnTo : "/pos/portable")}><WorkspaceText text="Reload sign-in" /></button>}
+        {pending && slow && <div role="status" className="text-sm text-zinc-700"><p><WorkspaceText text="The connection is taking longer than expected. Reload to check the sign-in result before trying again." /></p><button type="button" className="min-h-12 underline" onClick={() => void reopenPortableSession()}><WorkspaceText text="Reload sign-in" /></button></div>}
 
         {hasRememberedId ? (
           <div className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2">
@@ -70,6 +79,7 @@ export function PortablePosLoginForm({
               className="mt-2 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-950 outline-none focus:border-zinc-950"
               name="access_id"
               required
+              disabled={pending}
             />
           </label>
         )}
@@ -82,6 +92,7 @@ export function PortablePosLoginForm({
             className="mt-2 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-950 outline-none focus:border-zinc-950"
             name="passcode"
             required
+            disabled={pending}
             type="password"
           />
         </label>
@@ -93,6 +104,7 @@ export function PortablePosLoginForm({
               defaultChecked
               name="remember_id"
               type="checkbox"
+              disabled={pending}
             />
             <WorkspaceText text="Save POS ID" />
           </label>
@@ -100,6 +112,7 @@ export function PortablePosLoginForm({
           <input name="remember_id" type="hidden" value="on" />
         )}
         <input name="return_to" type="hidden" value={returnTo} />
+        <input name="client_protocol" type="hidden" value={PORTABLE_SESSION_CLIENT_PROTOCOL} />
 
         <button
           className="min-h-11 rounded-md bg-zinc-950 px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-zinc-300"

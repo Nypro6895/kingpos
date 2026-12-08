@@ -1626,7 +1626,7 @@ export function PosDeskClient({
     const expectedStaff = portableWorkspaceState?.scope && portableWorkspaceState.enrollmentGeneration
       ? {keyId:portableWorkspaceState.scope.split(':')[1],generation:portableWorkspaceState.enrollmentGeneration}
       : undefined;
-    const paired = pairedWorkstation && expectedStaff ? connectPairedStaffReceipt(callbacks, expectedStaff) : null;
+    const paired = pairedWorkstation && expectedStaff ? connectPairedStaffReceipt(callbacks, expectedStaff, portableWorkspaceState?.scope) : null;
     let pairedCompletionTimer: ReturnType<typeof setTimeout> | null = null;
     const checkInServices = () => ({ ...readCheckInServiceOptions(), addOnIds: [...new Set([...services.filter(isCheckInAddOn).map(service=>service.id), ...services.flatMap(checkInExtraIds)])] });
     const pairedPublish = () => {
