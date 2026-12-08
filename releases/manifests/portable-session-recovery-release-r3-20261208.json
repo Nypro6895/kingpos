@@ -1,0 +1,129 @@
+{
+  "kind": "release",
+  "summary": "Portable ID session recovery and persisted scoped revocation across browser/PWA, hosted Windows and bundled iOS; unrelated POS behavior preserved.",
+  "changes": [
+    "1f1dc1a6-3b9c-433f-b91c-6a438361c3de"
+  ],
+  "source": {
+    "commit": "a65b13e22a5394c0a2d3a10b101faaa3082227f0",
+    "metadataCommit": "902c06887001588155da4ded6698c9625e8a4cf6",
+    "baselineDeploymentId": "dpl_4SFdVxdRtadRKZs8KbuVQ1n4KMcz",
+    "originalBaselineDeploymentId": "dpl_1kqFogyXKL3YPWZPa3JEU3NqsaVr",
+    "originalBaselineCommit": "360c19cff947606c4af2e85d5e50139703378cf3",
+    "sourceFiles": 5129,
+    "incrementalRuntimeFiles": 6,
+    "cumulativeRuntimeFiles": 33,
+    "unchangedCurrentBaselineFiles": 5123
+  },
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "baselineDeploymentId": "dpl_4SFdVxdRtadRKZs8KbuVQ1n4KMcz",
+      "deploymentId": "dpl_Bxizqy3u1yemJF6PqcpcASHPRynK",
+      "sourceSha256": "0e05f0c2becd8e1fab55d8680a289fa28c3b869f8c3a4ce8fee11ff1c234bdfd",
+      "overlaySha256": "f59899547ef3903f7748f3f846f2eb183eef3d76caab037754f1013a1b04c7d4",
+      "evidence": "artifacts/portable-session-recovery-20261208/web-live-alias-verification-r3.json; artifacts/portable-session-recovery-20261208/release-preparation/stage-r3-a65b13e/candidate-readback/verification.json; artifacts/portable-session-recovery-20261208/public-final-smoke-r3/smoke-result.json"
+    },
+    "ios": {
+      "status": "testflight-available",
+      "verified": true,
+      "version": "1.0.1",
+      "build": "113",
+      "commit": "a65b13e22a5394c0a2d3a10b101faaa3082227f0",
+      "runId": 48156804375,
+      "evidence": "artifacts/portable-session-recovery-20261208/native-release/r3/native-upload-verification.json; native-availability-verification.json"
+    }
+  },
+  "checks": {
+    "finalLifecycleWorkerGenerationAndRegistration": "76/76",
+    "finalActualOwnerControlsNativeHTTPAndComposedJourneys": "37/37",
+    "durableDenialWorkerAndLegacyMigration": "34/34",
+    "durableDenialActualBrowserNativeComposition": "29/29",
+    "contractsSecurityAndExistingBusinessHandlers": "89/89",
+    "finalWebKitOwnerAndPairing": "7/7",
+    "windowsDesktopRuntime": "31/31",
+    "safari16Bundle": "414 pinned actions,1178 modules,zero unsupported actions",
+    "typeScriptScopedLintDiff": "passed",
+    "focusedNativeReadinessFixture": "16/16,zero skipped,70 original assertions preserved",
+    "finalActualIPadSimulatorMobileSafariDenial": "8/8,28 actual modules hash-bound to frozen source; worker restart remains separately covered by Chromium worker suite",
+    "independentScopeReview": "R3-SCOPE-PRESERVATION-REVIEW.json:33 cumulative runtime files,6 incremental,98/99 action functions unchanged,all native product and canonical financial/outbox modules preserved",
+    "counting": "Per-suite evidence overlaps; no unique additive total is claimed.",
+    "fullNativeSimulator": {
+      "passed": 288,
+      "expected": 288,
+      "failures": 0,
+      "hostInvocations": 16,
+      "coverageVerified": true
+    },
+    "nativeSignedArchiveAndApple": "Accepted upload; Apple VALID; existing group availability verified",
+    "publicLiveAnonymousSmoke": "17/17",
+    "candidateCliSmoke": "14/14",
+    "exactAssembledSourceBuild": "passed; all5129 source files unchanged;5123 current-baseline files retained"
+  },
+  "boundaries": [
+    "No real ID/PIN submission, transaction, account logout or production database mutation is used for public smoke.",
+    "Physical iPad metadata read earlier established iPadOS17.7.11 and app1.0.1(106). Physical Safari/Home Screen partitions and installation of the new binary remain separate acceptance gaps; no physical app was replaced.",
+    "An offline/suspended device learns remote revocation on reconnect. That generation's denial persists across document/worker restart after successful durable storage or worker acknowledgement. Explicit persistence failure keeps the current editor fenced with a warning; restart persistence is not claimed if all storage writes fail. New enrollment generations remain usable.",
+    "Windows0.7.10 update/download metadata is preserved byte-for-byte; no new Windows binary is required for this hosted Portable repair.",
+    "No SQL migration, ticket calculation, payment handler, operation UUID, outbox order, Owner-account Security policy or unrelated source was changed.",
+    "The only native Swift diff is a deterministic test fixture. Native product sources remain identical to actually uploaded112; shared bundled Portable JavaScript requires a new binary."
+  ],
+  "priorRevisions": [
+    {
+      "commit": "c5c4357c660dcc8f78034681e9557aa91226aa2b",
+      "published": false,
+      "nativeRun": 48137256530,
+      "nativeUpload": "skipped"
+    },
+    {
+      "commit": "33ab47f35c33054a5677a73cc5d2236513f26dbd",
+      "readyEvent": "38602982-9f6c-476a-b3a7-8eec25da0a44",
+      "webDeployment": "dpl_4SFdVxdRtadRKZs8KbuVQ1n4KMcz",
+      "webPublished": true,
+      "sourceSha256": "763203c4691ecde8cf73a984e68705e772eeaf0826f40cd60897085b07fa6ec6",
+      "overlaySha256": "747181ec2d9c2404b68ce960f94ceafd16fbc6b975c6f7bcf98e0c2a49e5bd73",
+      "nativeRun": 48143120375,
+      "nativeUpload": "skipped"
+    }
+  ],
+  "rollback": {
+    "previousDeploymentId": "dpl_4SFdVxdRtadRKZs8KbuVQ1n4KMcz",
+    "guard": "Only roll back this publication while the alias still identifies this exact release; preserve any external newer release."
+  },
+  "completedAt": "2026-12-08T21:27:24.019Z",
+  "nativeDistribution": {
+    "checkedAt": "2026-12-08T21:27:09.102Z",
+    "verified": true,
+    "sourceEventId": "1f1dc1a6-3b9c-433f-b91c-6a438361c3de",
+    "changeEventId": "1f1dc1a6-3b9c-433f-b91c-6a438361c3de",
+    "appSource": "a65b13e22a5394c0a2d3a10b101faaa3082227f0",
+    "orchestrationCommit": "5a2a009569aa7588d996893a2a722c183c1a7b61",
+    "version": "1.0.1",
+    "build": "113",
+    "appleBuildId": "165e235c-8eba-4926-8bd9-480f8a269703",
+    "appleProcessing": "VALID",
+    "internalBuildState": "IN_BETA_TESTING",
+    "availableToExistingInternalGroup": true,
+    "availableExistingInternalGroups": [
+      {
+        "id": "afe80011-9371-4a4c-afda-025b624f3275",
+        "name": "Reylumi Internal"
+      },
+      {
+        "id": "d94e3e47-4837-485a-abbd-3681b6dfe3bc",
+        "name": "Reylumi support"
+      }
+    ],
+    "groupNames": [
+      "Reylumi Internal",
+      "Reylumi support"
+    ],
+    "readOnlyAppleOperation": true,
+    "availabilityRunId": 48165221510,
+    "rawAppleReport": "availability-evidence/testflight-availability.json",
+    "sourceVerified": true,
+    "signedBundleMatchesSourceBoundPreparation": true,
+    "testerGroupsInvitesOrStoreReleaseChanged": false
+  }
+}
