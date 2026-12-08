@@ -1,0 +1,113 @@
+{
+  "kind": "change",
+  "changeId": "portable-session-recovery-20261208",
+  "status": "ready",
+  "summary": "Portable ID recovery across shared/isolated browser containers, retained generations, window/draft readmission, scoped cache transitions and bounded preparation; native compatibility fixes. POS financial behavior unchanged.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/pos/portable/portable-reentry-marker.tsx",
+    "app/pos/portable/portable-session-boundary.tsx",
+    "docs/portable-session-recovery-20261208.md",
+    "lib/portable-device-preparation.ts",
+    "lib/portable-session-cache.ts",
+    "lib/portable-session-lifecycle.ts",
+    "lib/portable-session-protocol.ts",
+    "lib/portable-session-reentry.ts",
+    "tests/helpers/portable-reset-composed-boundaries.md",
+    "tests/helpers/portable-reset-composed-entry.tsx",
+    "tests/helpers/portable-reset-composed-server.mjs",
+    "tests/helpers/portable-test-browser.mjs",
+    "tests/portable-device-preparation.browser.test.mjs",
+    "tests/portable-native-device-preparation.test.mjs",
+    "tests/portable-offline-session-reentry.test.mjs",
+    "tests/portable-reset-composed.browser.test.mjs",
+    "tests/portable-session-lifecycle-composition.browser.test.mjs",
+    "tests/portable-session-recovery-admission-sql.test.mjs",
+    "tests/portable-session-reentry.test.mjs",
+    "app/(app)/pos/portable/layout.tsx",
+    "app/api/pos/portable/device/route.ts",
+    "app/pos/customer-display/paired-customer-display.tsx",
+    "app/pos/portable/actions.ts",
+    "app/pos/portable/paired-workstation-bridge.tsx",
+    "app/pos/portable/portable-entry.tsx",
+    "app/pos/portable/portable-login-form.tsx",
+    "app/pos/portable/portable-offline-shell.tsx",
+    "app/pos/portable/portable-pair-session-guard.tsx",
+    "app/pos/portable/portable-panels.tsx",
+    "app/pos/portable/portable-workspace-state.tsx",
+    "app/pos/portable/portable-workspace-window.tsx",
+    "app/pos/portable/prepare-workspace-device.tsx",
+    "app/pos/portable/use-portable-draft.ts",
+    "app/pos/portable/workstation-devices.tsx",
+    "app/pos/pos-desk-client.tsx",
+    "app/pos/single-workspace-window.tsx",
+    "lib/app-local-portable-http-metadata.ts",
+    "lib/app-local-portable-http-server.ts",
+    "lib/portable-workstation-client.ts",
+    "lib/portable-workstation-server.ts",
+    "public/experience-offline-worker.js",
+    "tests/helpers/portable-workstation-browser.mjs",
+    "tests/portable-connection-hardening-runtime.test.mjs",
+    "tests/portable-id-server-session.test.mjs",
+    "tests/portable-id-session-journey.browser.test.mjs",
+    "tests/portable-owner-session-controls.browser.test.mjs",
+    "tests/portable-pair-client.browser.test.mjs",
+    "tests/portable-pair-signin-transition.test.mjs",
+    "tests/portable-paired-rewards.ui.test.mjs",
+    "tests/portable-staff-session-fence.test.mjs",
+    "tests/portable-workstation-enrollment-loss.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\portable-session-recovery-20261208\\artifacts\\portable-session-recovery-20261208\\snapshot-c5c4357",
+    "commit": "c5c4357c660dcc8f78034681e9557aa91226aa2b",
+    "baselineDeploymentId": "dpl_1kqFogyXKL3YPWZPa3JEU3NqsaVr"
+  },
+  "validation": [
+    {
+      "name": "Contract, security, native transport and business-handler regressions",
+      "result": "passed",
+      "evidence": "artifacts/portable-session-recovery-20261208/root-final-contract-tests-r2.log:84/84"
+    },
+    {
+      "name": "Preparation, worker reentry, native adapters and enrollment loss",
+      "result": "passed",
+      "evidence": "artifacts/portable-session-recovery-20261208/root-final-recovery-tests.log:45/45; new native/web reentry2/2"
+    },
+    {
+      "name": "Actual lifecycle composition and generation/draft recovery",
+      "result": "passed",
+      "evidence": "artifacts/portable-session-recovery-20261208/lifecycle-final-tests.log:32/32; Owner handoff1/1"
+    },
+    {
+      "name": "Real Owner buttons, SQL, browser session reset and customer pairing",
+      "result": "passed",
+      "evidence": "Chromium9/9; desktop WebKit7/7; tests/helpers/portable-reset-composed-boundaries.md"
+    },
+    {
+      "name": "Windows runtime and actual iPad Simulator MobileSafari",
+      "result": "passed",
+      "evidence": "Windows31/31; iPad Safari14/14; platform-inventory.json"
+    },
+    {
+      "name": "Full Safari16 bundle, TypeScript and runtime lint",
+      "result": "passed",
+      "evidence": "Safari16:414 actions/1175 modules/0 unsupported; typecheck-final.log; root-runtime-lint-final.log"
+    },
+    {
+      "name": "Exact assembled live-baseline source production build and byte preservation",
+      "result": "passed",
+      "evidence": "artifacts/portable-session-recovery-20261208/release-preparation/stage-final-c5c4357/production-build-receipt.json:exit0/sourceUnchanged; CLI5128 verified"
+    }
+  ],
+  "dependencies": [],
+  "acceptanceGaps": [
+    {
+      "name": "Physical Safari/Home Screen and installed new iOS build acceptance",
+      "result": "pending",
+      "evidence": "physical-ipad-metadata-20261208.json: installed106; secure isolated physical harness unavailable; production app untouched"
+    }
+  ]
+}
