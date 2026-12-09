@@ -26,7 +26,41 @@ private actor HostedReturnHTTP: ReylumiLocalHTTPClient {
     func allow() { shouldHold = false }
 }
 
+@MainActor
+private final class HostedFixtureMessageRecorder: NSObject, WKScriptMessageHandler {
+    weak var controller: ReylumiViewController?
+    private var sequence = 0
+    private var activeMessage: Int?
+    private var callbacks = 0
+    private var entries: [[String: Any]] = []
+    init(_ controller: ReylumiViewController) { self.controller = controller }
+    private func record(_ entry: [String: Any]) {
+        entries.append(entry); if entries.count > 64 { entries.removeFirst() }
+        if let data = try? JSONSerialization.data(withJSONObject: entry, options: [.sortedKeys]), let json = String(data: data, encoding: .utf8) { print("REYLUMI_HOSTED_NATIVE_TRACE \(json)") }
+    }
+    func didUseDestination(_ url: URL) {
+        callbacks += 1
+        record(["kind": "callback", "message": activeMessage.map { $0 as Any } ?? NSNull(), "path": url.path, "callbackCount": callbacks, "native": controller?.hostedNavigationIdentity ?? "nil"])
+    }
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let controller else { return }
+        let body = message.body as? [String: Any], action = body?["action"] as? String
+        let observed = action == "screen-ready" || action == "route-ready"
+        sequence += 1; let identifier = sequence, previous = activeMessage
+        if observed {
+            record(["kind": "before-forward", "message": identifier, "action": action ?? "nil", "nonce": body?["nonce"] ?? NSNull(), "generation": body?["generation"] ?? NSNull(), "path": body?["path"] ?? NSNull(), "mainFrame": message.frameInfo.isMainFrame, "frameURL": message.frameInfo.request.url?.absoluteString ?? "nil", "native": controller.hostedNavigationIdentity, "time": Date().timeIntervalSince1970])
+        }
+        activeMessage = identifier
+        // Forward the original message object exactly once to the actual handler.
+        controller.userContentController(userContentController, didReceive: message)
+        activeMessage = previous
+        if observed { record(["kind": "after-forward", "message": identifier, "native": controller.hostedNavigationIdentity, "callbackCount": callbacks]) }
+    }
+    func summary() -> [[String: Any]] { entries }
+}
+
 final class LocalHostedReturnTests: XCTestCase {
+    @MainActor private var fixtureRecorders: [ObjectIdentifier: HostedFixtureMessageRecorder] = [:]
     @MainActor
     func testOrdinaryAndAuthPagesHaveNoTaskChromeAndStandaloneTasksUseTextExit() async throws {
         let (bundle, directory) = try readyBundle(); defer { try? FileManager.default.removeItem(at: directory) }
@@ -93,7 +127,8 @@ final class LocalHostedReturnTests: XCTestCase {
         let server = try HostedReturnServer(); try await server.start(); defer { server.stop() }
         let origin = try XCTUnwrap(server.origin), controller = ReylumiViewController(origin: origin, initialURL: origin.appendingPathComponent("login"))
         let window = makeWindow(controller); defer { window.isHidden = true; window.rootViewController = nil }
-        var returned: [URL] = []; controller.onUsableDestination = { returned.append($0) }
+        let recorderKey = ObjectIdentifier(controller)
+        var returned: [URL] = []; controller.onUsableDestination = { [weak self] url in returned.append(url); self?.fixtureRecorders[recorderKey]?.didUseDestination(url) }
         let web = try controlledHostedWeb(controller, initialURL: origin.appendingPathComponent("login"))
         try await wait("document.getElementById('route') != null", in: web)
         for _ in 0..<100 { if returned.contains(where: { $0.path == "/login" }) { break }; try await paintFixtureFrame(in: web); try await Task.sleep(nanoseconds: 10_000_000) }
@@ -131,7 +166,8 @@ final class LocalHostedReturnTests: XCTestCase {
         let navigation = try XCTUnwrap(container.presentedViewController as? UINavigationController), hosted = try XCTUnwrap(navigation.viewControllers.first as? ReylumiViewController)
         var destinations: [String] = []
         let originalDestination = hosted.onUsableDestination
-        hosted.onUsableDestination = { url in destinations.append(url.path); originalDestination?(url) }
+        let recorderKey = ObjectIdentifier(hosted)
+        hosted.onUsableDestination = { [weak self] url in destinations.append(url.path); self?.fixtureRecorders[recorderKey]?.didUseDestination(url); originalDestination?(url) }
         let web = try controlledHostedWeb(hosted, initialURL: origin.appendingPathComponent("login"))
         try await wait("document.getElementById('route') != null", in: web)
         for _ in 0..<250 { if destinations.contains("/login"), !navigation.isBeingPresented { break }; try await paintFixtureFrame(in: web); try await Task.sleep(nanoseconds: 10_000_000) }
@@ -157,6 +193,9 @@ final class LocalHostedReturnTests: XCTestCase {
         container.returnToInstalledApp(path: "/help", from: hosted)
         for _ in 0..<150 { if await http.isHeld() { break }; try await Task.sleep(nanoseconds: 10_000_000) }
         _ = try await web.evaluateJavaScript("document.getElementById('draft').focus();true")
+        do { try await wait("document.activeElement===document.getElementById('draft') && document.activeElement.getBoundingClientRect().width>0 && document.activeElement.getBoundingClientRect().height>0", in: web) }
+        catch { await diagnoseFixture(in: web, controller: hosted, reason: "Actual editable focus was not established before context release"); throw error }
+        await diagnoseFixture(in: web, controller: hosted, reason: "Verified editable focus before context release")
         try await http.releaseSuccess()
         try await Task.sleep(nanoseconds: 150_000_000)
         XCTAssertTrue(container.presentedViewController === navigation, "Typing started during the context check must not be dismissed")
@@ -177,7 +216,8 @@ final class LocalHostedReturnTests: XCTestCase {
         let server = try HostedReturnServer(); try await server.start(); defer { server.stop() }
         let origin = try XCTUnwrap(server.origin), controller = ReylumiViewController(origin: origin, initialURL: origin.appendingPathComponent("login"))
         let window = makeWindow(controller); defer { window.isHidden = true; window.rootViewController = nil }
-        var returned: [URL] = []; controller.onUsableDestination = { returned.append($0) }
+        let recorderKey = ObjectIdentifier(controller)
+        var returned: [URL] = []; controller.onUsableDestination = { [weak self] url in returned.append(url); self?.fixtureRecorders[recorderKey]?.didUseDestination(url) }
         let web = try controlledHostedWeb(controller, initialURL: origin.appendingPathComponent("login"))
         try await wait("document.getElementById('route') != null", in: web)
         for _ in 0..<100 { if returned.contains(where: { $0.path == "/login" }) { break }; try await paintFixtureFrame(in: web); try await Task.sleep(nanoseconds: 10_000_000) }
@@ -464,10 +504,22 @@ final class LocalHostedReturnTests: XCTestCase {
         window.hostedFixtureVisibility='visible';
         Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>window.hostedFixtureVisibility});
         const hostedFrames=new Map();let hostedFrameID=0,paintedHostedFrames=0;
+        const hostedContexts=[];let hostedStartup;
+        const recordHostedContext=value=>{hostedContexts.push(value);if(hostedContexts.length>32)hostedContexts.shift()};
+        Object.defineProperty(window,'__reylumiStartup',{configurable:true,enumerable:true,get:()=>hostedStartup,set:value=>{
+          if(typeof value?.setNavigationContext!=='function'){hostedStartup=value;return}
+          const original=value.setNavigationContext,descriptors=Object.getOwnPropertyDescriptors(value);
+          descriptors.setNavigationContext={...descriptors.setNavigationContext,value:function(...args){
+            const context=args[0];
+            const observation={nonce:context?.nonce,generation:context?.generation,origin:context?.origin,debugOrigin:window.__reylumiDebugLocalOrigin,locationOrigin:location.origin,path:location.pathname,visibility:document.visibilityState,time:performance.now(),queued:hostedFrames.size,painted:paintedHostedFrames};
+            try{const result=Reflect.apply(original,this===hostedStartup?value:this,args);recordHostedContext({...observation,result});return result}
+            catch(error){recordHostedContext({...observation,error:String(error)});throw error}
+          }};hostedStartup=Object.freeze(Object.defineProperties({},descriptors));
+        }});
         window.requestAnimationFrame=callback=>{const id=++hostedFrameID;hostedFrames.set(id,callback);return id};
         window.cancelAnimationFrame=id=>hostedFrames.delete(id);
         window.paintHostedFixtureFrame=()=>{const batch=Array.from(hostedFrames.values());hostedFrames.clear();paintedHostedFrames++;for(const callback of batch)callback(performance.now());return batch.length};
-        window.hostedFixtureFrameState=()=>({installedAt:'document-start',queued:hostedFrames.size,painted:paintedHostedFrames,readyState:document.readyState});
+        window.hostedFixtureFrameState=()=>({installedAt:'document-start',queued:hostedFrames.size,painted:paintedHostedFrames,readyState:document.readyState,contexts:hostedContexts.slice()});
         """
         content.removeAllUserScripts()
         content.addUserScript(WKUserScript(source: clock, injectionTime: .atDocumentStart, forMainFrameOnly: true))
@@ -478,12 +530,16 @@ final class LocalHostedReturnTests: XCTestCase {
         }
         XCTAssertEqual(content.userScripts.count, originalScripts.count + 1)
         XCTAssertEqual(content.userScripts.dropFirst().map { $0.source }, originalScripts.map { $0.source })
+        let recorder = HostedFixtureMessageRecorder(controller)
+        fixtureRecorders[ObjectIdentifier(controller)] = recorder
+        content.removeScriptMessageHandler(forName: "reylumi")
+        content.add(recorder, name: "reylumi")
         XCTAssertNotNil(web.load(URLRequest(url: initialURL)))
         return web
     }
     @MainActor private func diagnoseFixture(in web: WKWebView, controller: ReylumiViewController, reason: String) async {
-        let state = try? await web.evaluateJavaScript("JSON.stringify({visibility:document.visibilityState,readyState:document.readyState,path:location.pathname,focused:document.hasFocus(),startupBridge:!!window.__reylumiStartup,clock:window.hostedFixtureFrameState?.()})")
-        print("REYLUMI_HOSTED_HANDOFF_DIAGNOSTIC reason=\(reason) native=\(controller.hostedNavigationIdentity) state=\(String(describing: state))")
+        let state = try? await web.evaluateJavaScript("JSON.stringify({visibility:document.visibilityState,readyState:document.readyState,path:location.pathname,focused:document.hasFocus(),activeTag:document.activeElement?.tagName,activeId:document.activeElement?.id,activeRect:document.activeElement?{width:document.activeElement.getBoundingClientRect().width,height:document.activeElement.getBoundingClientRect().height}:null,startupBridge:!!window.__reylumiStartup,clock:window.hostedFixtureFrameState?.()})")
+        print("REYLUMI_HOSTED_HANDOFF_DIAGNOSTIC reason=\(reason) native=\(controller.hostedNavigationIdentity) key=\(controller.view.window?.isKeyWindow ?? false) scene=\(String(describing: controller.view.window?.windowScene?.activationState)) application=\(UIApplication.shared.applicationState.rawValue) state=\(String(describing: state)) trace=\(String(describing: fixtureRecorders[ObjectIdentifier(controller)]?.summary()))")
     }
     @MainActor private func waitNativeRoute(_ path: String, in web: WKWebView, controller: ReylumiViewController) async throws {
         for _ in 0..<250 {

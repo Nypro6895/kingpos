@@ -1,0 +1,12 @@
+{
+  "kind": "change",
+  "changeId": "portable-deleted-id-name-reuse-20261208",
+  "status": "working",
+  "summary": "Investigate two HostedReturn failures on Intel/Xcode26.3 after source-identical Mac27.1 focused16 passed. Prepare transparent test-only message/context/focus diagnostics and a no-upload focused CI26.3 run; production Swift/JS and published web/database remain unchanged.",
+  "channels": ["ios"],
+  "files": ["ios/ReylumiTests/LocalHostedReturnTests.swift"],
+  "source": {"commit": "d60c2dc8ebfed9dff89adac5d4055c897cd63fde"},
+  "validation": [{"name": "Exact frozen source/bundle and complete prior run evidence captured", "result": "passed", "evidence": "artifacts/portable-id-name-reuse-20261208/native-release/114-r2/native-failure-cases.json"}, {"name": "Exact CI26.3 transparent diagnostics and final complete shipping gates", "result": "pending"}],
+  "priorNativeRun": {"runId": 48258210750, "uniqueCases": 288, "passed": 286, "failed": 2, "archive": "not-executed", "upload": "skipped"},
+  "scope": "Do not infer a production defect from incomplete diagnostics; do not skip tests, reduce assertions, synthesize readiness/focus or weaken authorization/paint/nonce gates. Any proposed unrelated production behavior change requires the user's confirmation."
+}
