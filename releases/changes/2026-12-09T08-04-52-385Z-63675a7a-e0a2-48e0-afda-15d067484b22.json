@@ -1,0 +1,145 @@
+{
+  "kind": "change",
+  "changeId": "portable-deleted-id-name-reuse-20261208",
+  "status": "ready",
+  "summary": "Native-only revision keeps all published Portable runtime bytes unchanged and stabilizes controlled WKWebView XCTest clock/URL setup. Preserve every original assertion and all288 shipping gates; no production Swift/JS change.",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "app/(app)/pos/portable/display/page.tsx",
+    "app/(app)/pos/portable/layout.tsx",
+    "app/pos/customer-display/paired-customer-display.tsx",
+    "app/pos/portable/actions.ts",
+    "app/pos/portable/device-settings-panel.tsx",
+    "app/pos/portable/paired-workstation-bridge.tsx",
+    "app/pos/portable/portable-browser-pin-gate.tsx",
+    "app/pos/portable/portable-entry.tsx",
+    "app/pos/portable/portable-login-form.tsx",
+    "app/pos/portable/portable-reentry-marker.tsx",
+    "docs/portable-id-name-reuse-20261208.md",
+    "lib/portable-browser-entry.ts",
+    "lib/portable-native-platform.ts",
+    "lib/portable-session-cache.ts",
+    "lib/portable-session-reentry.ts",
+    "lib/portable-workstation-client.ts",
+    "lib/portable-workstation-server.ts",
+    "public/experience-offline-worker.js",
+    "supabase/migrations/20261209053000_portable_id_name_reuse.sql",
+    "supabase/migrations/20261209060000_portable_role_transfer.sql",
+    "tests/helpers/portable-pair-flow-fixture.mjs",
+    "tests/portable-browser-role-entry.browser.test.mjs",
+    "tests/portable-durable-presentation.test.mjs",
+    "tests/portable-id-name-reuse-sql.test.mjs",
+    "tests/portable-offline-session-reentry.test.mjs",
+    "tests/portable-pair-flow-sql.test.mjs",
+    "tests/portable-pair-name-reuse-client.browser.test.mjs",
+    "tests/portable-pair-security-sql.test.mjs",
+    "tests/portable-pair-signin-transition.test.mjs",
+    "tests/portable-role-admission-server.test.mjs",
+    "tests/portable-role-transfer-sql.test.mjs",
+    "tests/portable-staff-session-fence.test.mjs",
+    "types/portable-workstation.ts",
+    "ios/ReylumiTests/LocalHostedReturnTests.swift"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\portable-id-name-reuse-20261208\\artifacts\\portable-id-name-reuse-20261208\\native-r2-snapshot-d60c2dc",
+    "commit": "d60c2dc8ebfed9dff89adac5d4055c897cd63fde",
+    "parentWebCommit": "07b4a747269353bab8cb5e01e0636e8f6c1b216e"
+  },
+  "supersedesEvents": [
+    "e6a8fb21-b26d-4d80-b12a-40fad1e1fcb0"
+  ],
+  "dependencies": [
+    "portable-session-recovery-20261208"
+  ],
+  "validation": [
+    {
+      "name": "Exact native test-only scope and byte-equal published Portable runtime",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-name-reuse-20261208/native-r2-source-review-d60c2dc.json:34 frozen paths;18 runtime byte-equal07b; ios diff only LocalHostedReturnTests.swift"
+    },
+    {
+      "name": "Independent actual NativeBridge controlled-clock and native-URL interleaving probes",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-name-reuse-20261208/native-release/114/hosted-return-frame-clock-probe.json; controlled-frame-native-url-probe.json"
+    },
+    {
+      "name": "Retain original16 XCTest names and77 assertions, add6 fixture integrity assertions",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-name-reuse-20261208/native-release/114/fixture-fix-scope-proof.json; final d60c2dc test-only diff; original native authorization, hidden/paint/nonce/context/focus/draft gates unchanged"
+    },
+    {
+      "name": "Actual focused Mac full HostedReturn class, source-bound bundle, signing and cleanup",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-name-reuse-20261208/native-release/114-r3-focused/focused-acceptance-verification.json:16/16,0fail/skip; Xcode27.1; dedicated simulator shut down/lease released"
+    },
+    {
+      "name": "Preserved completed web/database/browser/physical validation",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-name-reuse-20261208/combined-web-live-verification.json; combined-database-verification-receipt.json; role-transfer-client-qa.json; boundary-gate-composition-freeze.json; artifacts/portable-browser-cold-pin/physical-new-flow/physical-new-flow-verification.json; runtime code identical07b"
+    }
+  ],
+  "acceptanceGaps": [
+    {
+      "name": "Complete Intel/Xcode26.3 release verification",
+      "result": "pending",
+      "evidence": "Requires all288 cases exactly once, unsigned archive, signed source-bound package, AppleVALID and existing two TestFlight groups"
+    },
+    {
+      "name": "Physical native install and production-PIN acceptance",
+      "result": "pending",
+      "evidence": "Source-equal Safari synthetic-flow9groups passed; production PIN manually entered by user and native114 physical install are separate acceptance"
+    }
+  ],
+  "nativeTestOnlyDelta": [
+    "ios/ReylumiTests/LocalHostedReturnTests.swift"
+  ],
+  "priorNativeFailure": {
+    "runId": 48249587886,
+    "passed": 286,
+    "failed": 2,
+    "upload": "skipped",
+    "evidence": "artifacts/portable-id-name-reuse-20261208/native-release/114/native-failure-cases.json"
+  },
+  "id": "63675a7a-e0a2-48e0-afda-15d067484b22",
+  "recordedAt": "2026-12-09T08:04:52.385Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-id-name-reuse-20261208",
+  "deletedFiles": [],
+  "fileHashes": {
+    "app/(app)/pos/portable/display/page.tsx": "6de66085667ee7a62348c9e2eb4afde3c44a989c1f693ab1e2b79ed1643e03bb",
+    "app/(app)/pos/portable/layout.tsx": "656686c05af4bdd53227ca96cba63b17037d7868e9e767336d3130ab377666a1",
+    "app/pos/customer-display/paired-customer-display.tsx": "89ce31e22d7ef7c69b9f066171de8da468b9cf80739c8185efe618240fa8ce9e",
+    "app/pos/portable/actions.ts": "9455f0a367268b6439ba0574c1c312e1b637b7c22346255d91f5ddaed209c27e",
+    "app/pos/portable/device-settings-panel.tsx": "56241d064667ed13984e2f13da653861a0e9b7a9510887524f1936ac7d0c2dea",
+    "app/pos/portable/paired-workstation-bridge.tsx": "a4368b1167f61ccdd93ae3d21cc6a92e55f7f5b55c58be718bb8d2ab0c03d642",
+    "app/pos/portable/portable-browser-pin-gate.tsx": "fafecdfe3333fef421c42f07a445b3349b4754aa6c5b980daeeef3d46516db20",
+    "app/pos/portable/portable-entry.tsx": "96e70e5e5924adb40d2d4b29634a9c6177d3d52a2e8fec5f407ba9fd174d6f8b",
+    "app/pos/portable/portable-login-form.tsx": "cbfee8a507ebac35e0c00591fc760ff962cdda8bf90c69a54e4525049c03fc00",
+    "app/pos/portable/portable-reentry-marker.tsx": "8a3fbe23223a7e5e79ee5f05b48f069a7d306a0ff6a706e71c068dfbf8265b9e",
+    "docs/portable-id-name-reuse-20261208.md": "43a81fb58c07d3a445d05c19c14089a9777eee6ec337bf888f918f6f1e51ff4d",
+    "lib/portable-browser-entry.ts": "378c79552d691403e07ae3739028c80070539ef5d1352550307854bd844595d4",
+    "lib/portable-native-platform.ts": "17107c7b18e8fafc9a36c805e72dbf778b8478d642e82942155e32b3f576990f",
+    "lib/portable-session-cache.ts": "ed3bed5fc3be0dfcb3966835e1cfe58f9b704c8b64e8caac7151dfde25d5bdb0",
+    "lib/portable-session-reentry.ts": "e637cf90147f19fa14a45ebcfa29c676cd3be1665ae46fb9db10e0a46458b71b",
+    "lib/portable-workstation-client.ts": "7247aa00e4e4871ef4db176a8a472081bb86845f9c49cba665ed941b9b8c05b7",
+    "lib/portable-workstation-server.ts": "7e2e444f6ac918cf81f813134aa5e0fa2ba903dc407f0b795224728f2cb1ed68",
+    "public/experience-offline-worker.js": "495a1eeca0c50045bd8b4f9d86a4e145bab64cd20ddf4bd0bea5a58a82dc5ec7",
+    "supabase/migrations/20261209053000_portable_id_name_reuse.sql": "50e6d3f7a9b616692d389b18dfb50ccdbc48b04d29b3e8be31940bb14cd60152",
+    "supabase/migrations/20261209060000_portable_role_transfer.sql": "e5c77038cd9d617d2d4c273a082d0418aa3f89613e40362652657e83589432b9",
+    "tests/helpers/portable-pair-flow-fixture.mjs": "679c7fd4e9a30fe681a20e4c83114959f6a63bb18c2b2aaa3472a18217c76994",
+    "tests/portable-browser-role-entry.browser.test.mjs": "a3968bab77037760d8b1d6cd151e94c0f7c1c46921ec41d937068e9f169c9e97",
+    "tests/portable-durable-presentation.test.mjs": "bebf5d27714ed77876532cd60b583fee79bca036222051ff53c07d618e221b3a",
+    "tests/portable-id-name-reuse-sql.test.mjs": "4c6923bd769ed13a46a5f0bb945407d1c13de848a9cc0e3acec52e3011b56ad1",
+    "tests/portable-offline-session-reentry.test.mjs": "a9367e93ad0526c292a28464665e505fb4cd953f8abc16df1151a9a0b17914a9",
+    "tests/portable-pair-flow-sql.test.mjs": "3c35a781180a35f73863c8396969f3941c00d4a925c5f19ed48dee8305ac6001",
+    "tests/portable-pair-name-reuse-client.browser.test.mjs": "9ecb78c755c0a013df2aa6c77416483c2de99284aac4a3cca8bd8d37ae0dc9ed",
+    "tests/portable-pair-security-sql.test.mjs": "01e13d201d628f674634ca599a867ac882276344139c88f26e71b62c356e61e9",
+    "tests/portable-pair-signin-transition.test.mjs": "d83064eaed0fe8dc26254334f6d9634befc33a93bbf1d8f0b606affcdf79ba54",
+    "tests/portable-role-admission-server.test.mjs": "279b09dbc0bf41b0b22a71d184dc11bf70b16218a6249755e89536d2300fe4e7",
+    "tests/portable-role-transfer-sql.test.mjs": "068c1caf7e992e84be84e9b3ec3dbbf862a1e73eb5907de1adc38464429b95fb",
+    "tests/portable-staff-session-fence.test.mjs": "a8a73dc82e8001c9a7aeb90f209e13310eff7fe00e07acba3b92c62a9e27e1da",
+    "types/portable-workstation.ts": "1a854c700189427584d7dee5e314572b02a4e8602532c2c56c536b6989cc28c1",
+    "ios/ReylumiTests/LocalHostedReturnTests.swift": "a60d2709527733aa55e60db6742aba5c108d5ee5832417c0ecd2698d97b3fd5a"
+  }
+}

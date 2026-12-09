@@ -1,0 +1,105 @@
+{
+  "kind": "change",
+  "changeId": "portable-deleted-id-name-reuse-20261208",
+  "status": "ready",
+  "summary": "Native-only revision keeps all published Portable runtime bytes unchanged and stabilizes controlled WKWebView XCTest clock/URL setup. Preserve every original assertion and all288 shipping gates; no production Swift/JS change.",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "app/(app)/pos/portable/display/page.tsx",
+    "app/(app)/pos/portable/layout.tsx",
+    "app/pos/customer-display/paired-customer-display.tsx",
+    "app/pos/portable/actions.ts",
+    "app/pos/portable/device-settings-panel.tsx",
+    "app/pos/portable/paired-workstation-bridge.tsx",
+    "app/pos/portable/portable-browser-pin-gate.tsx",
+    "app/pos/portable/portable-entry.tsx",
+    "app/pos/portable/portable-login-form.tsx",
+    "app/pos/portable/portable-reentry-marker.tsx",
+    "docs/portable-id-name-reuse-20261208.md",
+    "lib/portable-browser-entry.ts",
+    "lib/portable-native-platform.ts",
+    "lib/portable-session-cache.ts",
+    "lib/portable-session-reentry.ts",
+    "lib/portable-workstation-client.ts",
+    "lib/portable-workstation-server.ts",
+    "public/experience-offline-worker.js",
+    "supabase/migrations/20261209053000_portable_id_name_reuse.sql",
+    "supabase/migrations/20261209060000_portable_role_transfer.sql",
+    "tests/helpers/portable-pair-flow-fixture.mjs",
+    "tests/portable-browser-role-entry.browser.test.mjs",
+    "tests/portable-durable-presentation.test.mjs",
+    "tests/portable-id-name-reuse-sql.test.mjs",
+    "tests/portable-offline-session-reentry.test.mjs",
+    "tests/portable-pair-flow-sql.test.mjs",
+    "tests/portable-pair-name-reuse-client.browser.test.mjs",
+    "tests/portable-pair-security-sql.test.mjs",
+    "tests/portable-pair-signin-transition.test.mjs",
+    "tests/portable-role-admission-server.test.mjs",
+    "tests/portable-role-transfer-sql.test.mjs",
+    "tests/portable-staff-session-fence.test.mjs",
+    "types/portable-workstation.ts",
+    "ios/ReylumiTests/LocalHostedReturnTests.swift"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\portable-id-name-reuse-20261208\\artifacts\\portable-id-name-reuse-20261208\\native-r2-snapshot-d60c2dc",
+    "commit": "d60c2dc8ebfed9dff89adac5d4055c897cd63fde",
+    "parentWebCommit": "07b4a747269353bab8cb5e01e0636e8f6c1b216e"
+  },
+  "supersedesEvents": [
+    "e6a8fb21-b26d-4d80-b12a-40fad1e1fcb0"
+  ],
+  "dependencies": [
+    "portable-session-recovery-20261208"
+  ],
+  "validation": [
+    {
+      "name": "Exact native test-only scope and byte-equal published Portable runtime",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-name-reuse-20261208/native-r2-source-review-d60c2dc.json:34 frozen paths;18 runtime byte-equal07b; ios diff only LocalHostedReturnTests.swift"
+    },
+    {
+      "name": "Independent actual NativeBridge controlled-clock and native-URL interleaving probes",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-name-reuse-20261208/native-release/114/hosted-return-frame-clock-probe.json; controlled-frame-native-url-probe.json"
+    },
+    {
+      "name": "Retain original16 XCTest names and77 assertions, add6 fixture integrity assertions",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-name-reuse-20261208/native-release/114/fixture-fix-scope-proof.json; final d60c2dc test-only diff; original native authorization, hidden/paint/nonce/context/focus/draft gates unchanged"
+    },
+    {
+      "name": "Actual focused Mac full HostedReturn class, source-bound bundle, signing and cleanup",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-name-reuse-20261208/native-release/114-r3-focused/focused-acceptance-verification.json:16/16,0fail/skip; Xcode27.1; dedicated simulator shut down/lease released"
+    },
+    {
+      "name": "Preserved completed web/database/browser/physical validation",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-name-reuse-20261208/combined-web-live-verification.json; combined-database-verification-receipt.json; role-transfer-client-qa.json; boundary-gate-composition-freeze.json; artifacts/portable-browser-cold-pin/physical-new-flow/physical-new-flow-verification.json; runtime code identical07b"
+    }
+  ],
+  "acceptanceGaps": [
+    {
+      "name": "Complete Intel/Xcode26.3 release verification",
+      "result": "pending",
+      "evidence": "Requires all288 cases exactly once, unsigned archive, signed source-bound package, AppleVALID and existing two TestFlight groups"
+    },
+    {
+      "name": "Physical native install and production-PIN acceptance",
+      "result": "pending",
+      "evidence": "Source-equal Safari synthetic-flow9groups passed; production PIN manually entered by user and native114 physical install are separate acceptance"
+    }
+  ],
+  "nativeTestOnlyDelta": [
+    "ios/ReylumiTests/LocalHostedReturnTests.swift"
+  ],
+  "priorNativeFailure": {
+    "runId": 48249587886,
+    "passed": 286,
+    "failed": 2,
+    "upload": "skipped",
+    "evidence": "artifacts/portable-id-name-reuse-20261208/native-release/114/native-failure-cases.json"
+  }
+}
