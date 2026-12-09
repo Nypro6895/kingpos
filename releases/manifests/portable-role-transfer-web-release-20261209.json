@@ -1,0 +1,62 @@
+{
+  "kind": "release",
+  "summary": "Published Portable independent deleted-name reuse, PIN-confirmed role transfer and browser document admission/own-exit; preserve idle/background/offline sessions and unrelated POS logic.",
+  "changes": [
+    "e6a8fb21-b26d-4d80-b12a-40fad1e1fcb0"
+  ],
+  "source": {
+    "commit": "07b4a747269353bab8cb5e01e0636e8f6c1b216e"
+  },
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_GL3KYg7vRqvuj4Kvy2V5uAA6JdPd",
+      "baselineDeploymentId": "dpl_Bxizqy3u1yemJF6PqcpcASHPRynK",
+      "sourceSha256": "5740067228eedd736aa61038d5bf4fb3c7e400002449cd665fa06a2ae957ce12",
+      "overlaySha256": "7c2f0b7f8e6bcee05d8c7eee30bc8c9904fdc75501653bced4b0ce874c8d3bac",
+      "evidence": "artifacts/portable-id-name-reuse-20261208/combined-web-live-verification.json; live-combined-smoke/result.json; candidate-combined-smoke-v2/result.json"
+    }
+  },
+  "database": {
+    "status": "applied-and-verified",
+    "migrations": [
+      {
+        "name": "portable_id_name_reuse",
+        "source_sha256": "50e6d3f7a9b616692d389b18dfb50ccdbc48b04d29b3e8be31940bb14cd60152",
+        "version": "20261209053000"
+      },
+      {
+        "name": "portable_role_transfer",
+        "source_sha256": "e5c77038cd9d617d2d4c273a082d0418aa3f89613e40362652657e83589432b9",
+        "version": "20261209060000"
+      }
+    ],
+    "all14FunctionBodiesMatch": true,
+    "identityRowsUnchanged": true,
+    "existingAclOwnerSecurityUnchanged": true,
+    "hostedSyntheticNameReuseSmoke": "passed; complete rollback; no operational state created",
+    "evidence": "artifacts/portable-id-name-reuse-20261208/combined-database-verification-receipt.json"
+  },
+  "preservation": {
+    "unrelatedBaselineFiles": 5113,
+    "sourceFiles": 5133,
+    "windowsVersion": "0.7.10",
+    "oldNativeProtocolCompatibility": "Legacy admission does not auto-transfer; ios product/test tree unchanged from uploaded113",
+    "outOfScopePendingEvents": 192,
+    "reason": "User restricts work to Portable identity/session lifecycle; preserve unrelated production and unshipped work"
+  },
+  "nativePending": {
+    "status": "in-progress-not-yet-uploaded",
+    "version": "1.0.1",
+    "build": "114",
+    "runId": 48249587886,
+    "source": "07b4a747269353bab8cb5e01e0636e8f6c1b216e",
+    "evidence": "artifacts/portable-id-name-reuse-20261208/native-release/114/testflight-dispatch.json"
+  },
+  "acceptanceBoundaries": [
+    "HTTP14/14 live and14/14 protected own-project candidate passed",
+    "Physical isolated Safari fake-data test is separate from production ID/PIN and Home Screen/native acceptance",
+    "Previously offline installations must reconnect to download new worker/source policy"
+  ]
+}
