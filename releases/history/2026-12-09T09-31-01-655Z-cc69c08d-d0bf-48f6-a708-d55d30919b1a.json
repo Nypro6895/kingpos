@@ -1,0 +1,96 @@
+{
+  "kind": "release",
+  "summary": "Published the Portable passive-response cookie fix: delayed reads, admission checks and receipt events cannot restore stale role/device cookies after a newer login. Existing POS business behavior and explicit grants are preserved. Native114 remains held and unpublished.",
+  "changes": [
+    "ded16883-ba2b-4850-9936-8189d8cdc055"
+  ],
+  "source": {
+    "commit": "5d24e043278fb005a95feb6af69a3b580f55c037"
+  },
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_EVpAL74jr1MV3RTUXqurVuAZMCL3",
+      "baselineDeploymentId": "dpl_GL3KYg7vRqvuj4Kvy2V5uAA6JdPd",
+      "sourceSha256": "69181258300b7ccd7251666c0dcf055da04df3808d281358e5fc54e48cc1de4a",
+      "overlaySha256": "7992540e9c505faf62042bb97911963b53b769854e2a09165db55fc5041cc6e4",
+      "evidence": "artifacts/portable-id-name-reuse-20261208/release-preparation/followup-passive-cookie/stage-cookie-5d24e04-v3/web-live-verification.json; artifacts/portable-id-name-reuse-20261208/release-preparation/followup-passive-cookie/stage-cookie-5d24e04-v3/candidate-readback/verification.json; artifacts/portable-id-name-reuse-20261208/release-preparation/followup-passive-cookie/stage-cookie-5d24e04-v3/live-smoke/result.json; artifacts/portable-id-name-reuse-20261208/release-preparation/followup-passive-cookie/stage-cookie-5d24e04-v3/candidate-smoke/result.json; artifacts/portable-id-name-reuse-20261208/release-preparation/followup-passive-cookie/stage-cookie-5d24e04-v3/production-build-receipt.json; artifacts/portable-id-name-reuse-20261208/release-preparation/followup-passive-cookie/stage-cookie-5d24e04-v3/cli-dry-verification.json"
+    },
+    "ios": {
+      "status": "partial",
+      "verified": false,
+      "version": "1.0.1",
+      "build": "114",
+      "commit": "d60c2dc8ebfed9dff89adac5d4055c897cd63fde",
+      "evidence": "artifacts/portable-id-name-reuse-20261208/native-release/114-ci26-diagnostics/evidence/hosted-return-diagnostic-receipt.json; artifacts/portable-id-name-reuse-20261208/native-release/114-r2/native-failure-cases.json; artifacts/portable-id-name-reuse-20261208/native-release/114-ci26-diagnostics/proposal/proposal-v2-receipt.json",
+      "reason": "Not uploaded. Required native release gate has not passed; proposed shared-native context delivery fix is unapplied pending separate user approval."
+    }
+  },
+  "database": {
+    "status": "previously-applied-no-reapply",
+    "source": "07b4a747269353bab8cb5e01e0636e8f6c1b216e",
+    "migrations": [
+      {
+        "name": "portable_id_name_reuse",
+        "source_sha256": "50e6d3f7a9b616692d389b18dfb50ccdbc48b04d29b3e8be31940bb14cd60152",
+        "version": "20261209053000"
+      },
+      {
+        "name": "portable_role_transfer",
+        "source_sha256": "e5c77038cd9d617d2d4c273a082d0418aa3f89613e40362652657e83589432b9",
+        "version": "20261209060000"
+      }
+    ],
+    "all14FunctionBodiesMatch": true,
+    "evidence": "artifacts/portable-id-name-reuse-20261208/combined-database-verification-receipt.json"
+  },
+  "preservation": {
+    "sourceFiles": 5133,
+    "unchangedBaselineFiles": 5132,
+    "baselineDeploymentId": "dpl_GL3KYg7vRqvuj4Kvy2V5uAA6JdPd",
+    "windowsVersion": "0.7.10",
+    "workerSha256": "495a1eeca0c50045bd8b4f9d86a4e145bab64cd20ddf4bd0bea5a58a82dc5ec7",
+    "workerUnchanged": true,
+    "runtimeUploadPaths": [
+      "lib/portable-workstation-server.ts"
+    ],
+    "verificationOnlyPaths": [
+      "tests/portable-role-admission-server.test.mjs"
+    ],
+    "unrelatedPosBusinessBehaviorUnchanged": true
+  },
+  "nativeHold": {
+    "status": "held-not-uploaded",
+    "notPublishedReadyEvents": [
+      "63675a7a-e0a2-48e0-afda-15d067484b22"
+    ],
+    "latestDiagnostic": {
+      "source": "66abdaabd9d6cd48f1fb5653cc51efe3a3f8ab34",
+      "passed": 15,
+      "expected": 16,
+      "failed": [
+        "LocalHostedReturnTests/testHostedSPAWaitsForNewRouteReadinessAndRejectsStaleNonce"
+      ],
+      "archiveSignUpload": false
+    },
+    "proposal": {
+      "applied": false,
+      "approval": "pending-outside-Portable-scope",
+      "targets": [
+        "ios/Reylumi/ReylumiViewController.swift",
+        "ios/Reylumi/NativeBridge.js"
+      ],
+      "patchSha256": "f6bc6df553c1b98acb186a9e296fb453a8b9509b9c9f48c9cbd1afa82cd3e403"
+    },
+    "oldReadyEventRetained": true
+  },
+  "acceptanceBoundaries": [
+    "Web anonymous smoke and exact provider source readback do not establish production ID/PIN or physical Home Screen acceptance.",
+    "Native diagnostics do not replace the full288/archive/sign/upload/Apple and existing-group availability gates.",
+    "No new database execution, native publication, Windows release, tester/group/invite/store change is recorded by this follow-up."
+  ],
+  "id": "cc69c08d-d0bf-48f6-a708-d55d30919b1a",
+  "recordedAt": "2026-12-09T09:31:01.655Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-id-name-reuse-20261208"
+}
