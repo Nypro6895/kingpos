@@ -1,0 +1,50 @@
+{
+  "kind": "change",
+  "changeId": "portable-screen-settings-fullscreen-20261209",
+  "status": "needs-integration",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Web UI validated; native bundled Settings/fullscreen UI awaits integration with the pending Portable native update. Shared-native V2 fix remains unapplied awaiting user approval, so no native build or publication is claimed.",
+  "files": [
+    "app/pos/customer-display/customer-appearance-button.tsx",
+    "app/pos/customer-display/customer-display-client.tsx",
+    "app/pos/customer-display/paired-customer-display.tsx",
+    "app/pos/portable/device-settings-panel.tsx",
+    "app/pos/portable/portable-display-mode-settings.tsx",
+    "app/pos/portable/portable-fullscreen-button.tsx",
+    "lib/portable-fullscreen.ts",
+    "lib/portable-install-environment.ts",
+    "tests/portable-customer-settings.browser.test.mjs",
+    "tests/portable-fullscreen-policy.test.mjs"
+  ],
+  "source": {
+    "commit": "9541ce9501f4ccb8d7301015d024784b03b97a16",
+    "snapshot": "C:\\Reylumi-worktrees\\portable-id-name-reuse-20261208\\artifacts\\portable-screen-settings-20261209\\frozen-ready-9541ce9"
+  },
+  "validation": [
+    {
+      "name": "8 Chromium and7 desktop WebKit actual-component UI cases, Settings reachability, input retention, busy/save/retry and44px targets",
+      "result": "passed",
+      "evidence": "artifacts/portable-screen-settings-20261209/customer-settings-qa.json"
+    },
+    {
+      "name": "37 actual fullscreen policy/control cases and2 existing install compatibility checks",
+      "result": "passed",
+      "evidence": "artifacts/portable-screen-settings-20261209/fullscreen-policy.log; artifacts/portable-screen-settings-20261209/install-compatibility.log"
+    },
+    {
+      "name": "Source-bound native package, actual CI26/full native gate, signing/upload/Apple availability",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [
+    "portable-deleted-id-name-reuse-20261208"
+  ],
+  "nativeScope": {
+    "newSwiftOrNativeBridgeChanges": false,
+    "sharedNativeProposalApplied": false,
+    "userScopeApprovalPending": true,
+    "uploaded": false
+  }
+}

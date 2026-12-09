@@ -1,0 +1,68 @@
+{
+  "kind": "change",
+  "changeId": "portable-screen-settings-fullscreen-20261209",
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Place Customer self sign-out and connection details inside reachable local Settings; keep POS Settings-only sign-out. Avoid iPad/iPhone DOM fullscreen, guide Home Screen app view, preserve supported desktop/native window controls and all business/session authority.",
+  "files": [
+    "app/pos/customer-display/customer-appearance-button.tsx",
+    "app/pos/customer-display/customer-display-client.tsx",
+    "app/pos/customer-display/paired-customer-display.tsx",
+    "app/pos/portable/device-settings-panel.tsx",
+    "app/pos/portable/portable-display-mode-settings.tsx",
+    "app/pos/portable/portable-fullscreen-button.tsx",
+    "lib/portable-fullscreen.ts",
+    "lib/portable-install-environment.ts",
+    "tests/portable-customer-settings.browser.test.mjs",
+    "tests/portable-fullscreen-policy.test.mjs"
+  ],
+  "source": {
+    "commit": "9541ce9501f4ccb8d7301015d024784b03b97a16",
+    "snapshot": "C:\\Reylumi-worktrees\\portable-id-name-reuse-20261208\\artifacts\\portable-screen-settings-20261209\\frozen-ready-9541ce9"
+  },
+  "validation": [
+    {
+      "name": "8 Chromium and7 desktop WebKit actual-component UI cases, Settings reachability, input retention, busy/save/retry and44px targets",
+      "result": "passed",
+      "evidence": "artifacts/portable-screen-settings-20261209/customer-settings-qa.json"
+    },
+    {
+      "name": "37 actual fullscreen policy/control cases and2 existing install compatibility checks",
+      "result": "passed",
+      "evidence": "artifacts/portable-screen-settings-20261209/fullscreen-policy.log; artifacts/portable-screen-settings-20261209/install-compatibility.log"
+    },
+    {
+      "name": "TypeScript, ESLint, static80 callable-body preservation and unchanged auth/SQL/native/POS actions",
+      "result": "passed",
+      "evidence": "artifacts/portable-screen-settings-20261209/typescript.log; artifacts/portable-screen-settings-20261209/eslint.log; artifacts/portable-screen-settings-20261209/business-preservation.json"
+    },
+    {
+      "name": "Exact current-baseline production build plus post-build CLI source inventory;5127 unrelated files preserved",
+      "result": "passed",
+      "evidence": "artifacts/portable-screen-settings-20261209/release-preparation/portable-screen-settings-fullscreen/stage-portable-screen-settings-fullscreen-9541ce9-r1/production-build-receipt.json; artifacts/portable-screen-settings-20261209/release-preparation/portable-screen-settings-fullscreen/stage-portable-screen-settings-fullscreen-9541ce9-r1/cli-dry-verification.json"
+    }
+  ],
+  "dependencies": [
+    "portable-deleted-id-name-reuse-20261208"
+  ],
+  "releaseScope": {
+    "uploadRuntimePaths": [
+      "app/pos/customer-display/customer-appearance-button.tsx",
+      "app/pos/customer-display/customer-display-client.tsx",
+      "app/pos/customer-display/paired-customer-display.tsx",
+      "app/pos/portable/device-settings-panel.tsx",
+      "app/pos/portable/portable-display-mode-settings.tsx",
+      "app/pos/portable/portable-fullscreen-button.tsx",
+      "lib/portable-fullscreen.ts",
+      "lib/portable-install-environment.ts"
+    ],
+    "verificationOnlyPaths": [
+      "tests/portable-customer-settings.browser.test.mjs",
+      "tests/portable-fullscreen-policy.test.mjs"
+    ],
+    "native": "Not included; bundled UI integration remains pending separately",
+    "physicalAcceptance": "Desktop browser fixtures only; not physical iPad/Safari acceptance"
+  }
+}
