@@ -1,0 +1,30 @@
+{
+  "kind": "change",
+  "changeId": "portable-deleted-id-name-reuse-20261208",
+  "status": "working",
+  "summary": "Prevent delayed passive Portable reads from overwriting the cookie of a newly admitted role. Reproduced old Customer GET returning401 yet carrying G1 Set-Cookie after G2 admission. Preserve explicit credential grants, legacy bootstrap compatibility, all financial behavior, and published SQL.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "lib/portable-workstation-server.ts",
+    "tests/portable-role-admission-server.test.mjs"
+  ],
+  "source": {
+    "commit": "66abdaabd9d6cd48f1fb5653cc51efe3a3f8ab34"
+  },
+  "validation": [
+    {
+      "result": "passed",
+      "evidence": "artifacts/portable-id-name-reuse-20261208/stale-customer-get-cookie-proof.json",
+      "name": "Actual server/GET/installed Next mutable-cookie oldG1 late401 reproducer"
+    },
+    {
+      "name": "Passive read no-cookie regression, preserved explicit grant/bootstrap, relevant server suite and assembled production build",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "scope": "Authorized Portable session isolation fix only. No database/native production/financial changes. Frozen diagnostic66 run remains diagnostic-only."
+}

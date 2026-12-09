@@ -80,7 +80,7 @@ export async function admitPortablePosRole(input: {
   if (!result.error && isRecord(result.data) && result.data.kind === "ready") await notifyRoleRetired(result.data);
   return result;
 }
-async function staffContext(request?: Request, expected?: unknown): Promise<StaffContext> {
+async function staffContext(request?: Request, expected?: unknown, readOnly = false): Promise<StaffContext> {
   const store = await cookies();
   const keyId = store.get("kingpos-portable-pos-key-id")?.value;
   const signature = store.get("kingpos-portable-pos-session")?.value;
@@ -100,8 +100,16 @@ async function staffContext(request?: Request, expected?: unknown): Promise<Staf
   const secret = enrolled?.secret ?? randomBytes(32).toString("hex");
   let deviceId = store.get("kingpos-workspace-device")?.value ?? "";
   if (!UUID.test(deviceId)) {
-    if (!request) throw new PortableWorkstationError("Prepare this POS device first.", 409);
-    deviceId = randomUUID(); store.set("kingpos-workspace-device", deviceId, cookieOptions(request));
+    if (readOnly) {
+      // A passive response must not overwrite cookies from a newer login.
+      // The signed admission already identifies an enrolled device. Legacy
+      // listing needs a UUID only; explicit create/select persists its device.
+      const enrolledDevice = admission.data?.deviceId;
+      deviceId = typeof enrolledDevice === "string" && UUID.test(enrolledDevice) ? enrolledDevice : randomUUID();
+    } else {
+      if (!request) throw new PortableWorkstationError("Prepare this POS device first.", 409);
+      deviceId = randomUUID(); store.set("kingpos-workspace-device", deviceId, cookieOptions(request));
+    }
   }
   return { secret, signature, deviceId, accessId:data.access_id, actor: { role: "staff", keyId, salonId: data.salon_id, deviceId, credentialHash: hash(secret),enrollmentGeneration:admission.data?.generation, ...(enrolled ? { workstationId: enrolled.id } : {}) } };
 }
@@ -250,14 +258,13 @@ async function readPortableWorkstationSession(request?: Request, explicitRole?: 
   const requestedRole = explicitRole ?? (request ? new URL(request.url).searchParams.get("role") : null);
   const useCustomer = requestedRole === "customer" || requestedRole !== "staff" && !store.get("kingpos-portable-pos-session")?.value && !!store.get(PORTABLE_WORKSTATION_CUSTOMER_COOKIE)?.value;
   if (useCustomer) {
-    const { station, enrolled } = await customerContext(undefined, expectedCustomer);
-    if (request) store.set(PORTABLE_WORKSTATION_CUSTOMER_COOKIE, `${enrolled.id}.${enrolled.secret}`, cookieOptions(request));
+    const { station } = await customerContext(undefined, expectedCustomer);
     const session = await customerSession(station);
     await customerContext(undefined, expectedCustomer);
     return session;
   }
   let context: StaffContext;
-  try { context = await staffContext(request, expectedStaff); } catch (error) {
+  try { context = await staffContext(request, expectedStaff, true); } catch (error) {
     if (expectedStaff === undefined && error instanceof PortableWorkstationError && error.status === 401) return { role: null, current: null };
     throw error;
   }
@@ -266,10 +273,6 @@ async function readPortableWorkstationSession(request?: Request, explicitRole?: 
   if (!context.actor.workstationId) return { role: "staff", current: null, workstations, idSession };
   try {
     const station = await command<Station>("current", context.actor);
-    if (request) {
-      store.set(PORTABLE_WORKSTATION_STAFF_COOKIE, `${station.id}.${context.secret}`, cookieOptions(request));
-      store.set("kingpos-workspace-device", context.deviceId, cookieOptions(request));
-    }
     return { role: "staff", current: descriptor(station, "staff"), workstations,pairId:context.accessId, idSession };
   } catch (error) {
     if (error instanceof PortableWorkstationError && [403, 404, 409].includes(error.status)) return { role: "staff", current: null, workstations, attention: error.message, idSession };
@@ -544,7 +547,7 @@ async function runPortableWorkstationRequest(request: Request, input: RecordValu
     return customerSession(data as Station);
   }
   if(action==='staffAdmission'){
-    const {actor}=await staffContext(request);
+    const {actor}=await staffContext(request, undefined, true);
     if(input.scope!==actor.salonId+':'+actor.keyId||input.generation!==actor.enrollmentGeneration)throw new PortableWorkstationError('This pair session changed. Sign in again.',409);
     return {authorized:true};
   }
@@ -583,7 +586,13 @@ async function runPortableWorkstationRequest(request: Request, input: RecordValu
   if(action==="releaseCustomerWindow"){
     const {actor}=await customerContext(input.windowId,input.expectedCustomer);return command("releaseWindow",actor);
   }
-  const context = await staffContext(request,input.expectedStaff);
+  if (action === "list" || action === "current") {
+    // Retain the POST's staff proof and supplied generation fence before its
+    // existing read path; only cookie side effects are suppressed.
+    await staffContext(request, input.expectedStaff, true);
+    return getPortableWorkstationSession(request);
+  }
+  const context = await staffContext(request,input.expectedStaff, action !== "create" && action !== "select");
   if (action === "create" || action === "select") {
     let station: Station;
     if (action === "create") {
@@ -603,7 +612,6 @@ async function runPortableWorkstationRequest(request: Request, input: RecordValu
     store.set(PORTABLE_WORKSTATION_STAFF_COOKIE, `${station.id}.${context.secret}`, cookieOptions(request));
     return { role: "staff", current: descriptor(station, "staff"), workstations: await command("list", context.actor) };
   }
-  if (action === "list" || action === "current") return getPortableWorkstationSession(request);
   if (!context.actor.workstationId) throw new PortableWorkstationError("Create or select a workstation first.", 409);
   if (action === "heartbeat") {
     const station = await command<Station>(input.online === false ? "logout" : "heartbeat", context.actor, input);

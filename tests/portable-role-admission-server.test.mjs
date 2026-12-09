@@ -3,7 +3,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
+import {createRequire} from 'node:module';
 import ts from 'typescript';
+const localRequire=createRequire(import.meta.url);
+const {MutableRequestCookiesAdapter,appendMutableCookies}=localRequire('next/dist/server/web/spec-extension/adapters/request-cookies');
+const {RequestCookies}=localRequire('next/dist/compiled/@edge-runtime/cookies');
+const {NextResponse}=localRequire('next/server');
 const ids={key:'00000000-0000-4000-8000-000000000001',salon:'00000000-0000-4000-8000-000000000002',station:'00000000-0000-4000-8000-000000000003',g1:'00000000-0000-4000-8000-000000000004',g2:'00000000-0000-4000-8000-000000000005',device:'00000000-0000-4000-8000-000000000006',connection:'00000000-0000-4000-8000-000000000007',request:'00000000-0000-4000-8000-000000000008',document:'00000000-0000-4000-8000-000000000009'};
 const signature='a'.repeat(64),customerSecret='b'.repeat(64),deviceSecret='c'.repeat(64),nonce='d'.repeat(64),oldTopic='portable-workstation:'+'e'.repeat(64),newTopic='portable-workstation:'+'f'.repeat(64);
 const protocol={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('lib/portable-session-protocol.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:protocol});
@@ -11,13 +16,21 @@ function deferred(){let resolve;const promise=new Promise(r=>resolve=r);return{p
 function fixture(options={}){
  const exports={},calls=[],rawCalls=[],writes=[],notifications=[];
  const jar=new Map([['kingpos-portable-pos-key-id',ids.key],['kingpos-portable-pos-session',signature],['kingpos-workspace-device',ids.device],['reylumi-portable-device-secret',deviceSecret],['reylumi-portable-workstation',ids.station+'.'+'1'.repeat(64)],['reylumi-customer-workstation',ids.station+'.'+customerSecret],['owner-cookie','independent-owner']]);
- const cookieStore={get:key=>jar.has(key)?{value:jar.get(key)}:undefined,getAll:()=>[...jar].map(([name,value])=>({name,value})),set:(key,value)=>{writes.push(['set',key,value]);jar.set(key,value)},delete:key=>{writes.push(['delete',key]);jar.delete(key)}};
+ const cookieStore=options.cookieStore??{get:key=>jar.has(key)?{value:jar.get(key)}:undefined,getAll:()=>[...jar].map(([name,value])=>({name,value})),set:(key,value)=>{writes.push(['set',key,value]);jar.set(key,value)},delete:key=>{writes.push(['delete',key]);jar.delete(key)}};
  const station={id:ids.station,salon_id:ids.salon,key_id:ids.key,draft_id:ids.key,label:'Synthetic counter',generation:7,event_sequence:8,topic:newTopic,writer_hash:'fixture',writer_device:ids.device,lease_until:null,heartbeat_at:null,dirty:false,pending:false,customer_hash:crypto.createHash('sha256').update(customerSecret).digest('hex'),latest_envelope:null,cart_id:null,revision:null,can_interact:true,connections:[],...options.station};
- const client={rpc(name,args){calls.push({name,args});return{async abortSignal(signal){assert.ok(signal instanceof AbortSignal);const result=options.rpc?await options.rpc(name,args):undefined;return result===undefined?{data:name==='portable_workstation_command'?station:{ok:true,role:args.p_role??(name.includes('customer')?'customer':'staff'),replayed:false},error:null}:{data:result,error:null};}}},from(table){const chain={select(){return chain},eq(){return chain},async single(){return{data:{token:'private-fixture-draft-token',status:'draft',reset_at:null},error:null}},async maybeSingle(){if(options.hangNotification)return new Promise(()=>{});return{data:{topic:options.currentTopic??newTopic},error:null}},abortSignal(){return chain}};return chain},channel(topic){return{async httpSend(event,envelope){notifications.push({topic,event,envelope});if(options.hangSend)return new Promise(()=>{});return{status:'ok'}}}},async removeChannel(){}};
- const raw={rpc(name,args){rawCalls.push({name,args});return{async abortSignal(){return{data:name==='get_portable_device_admission'?{generation:options.staffGeneration??ids.g1}:{key_id:ids.key,salon_id:ids.salon,capabilities:['portable.pos.use'],access_id:'synthetic-counter'},error:null}}}}};
+ const client={rpc(name,args){calls.push({name,args});return{async abortSignal(signal){assert.ok(signal instanceof AbortSignal);const result=options.rpc?await options.rpc(name,args):undefined;return result===undefined?{data:name==='portable_workstation_command'?station:{ok:true,role:args.p_role??(name.includes('customer')?'customer':'staff'),replayed:false},error:null}:{data:result,error:null};}}},from(table){const chain={select(){return chain},eq(){return chain},async single(){if(options.holdDraft)await options.holdDraft();return{data:{token:'private-fixture-draft-token',status:'draft',reset_at:null},error:null}},async maybeSingle(){if(options.hangNotification)return new Promise(()=>{});return{data:{topic:options.currentTopic??newTopic},error:null}},abortSignal(){return chain}};return chain},channel(topic){return{async httpSend(event,envelope){notifications.push({topic,event,envelope});if(options.hangSend)return new Promise(()=>{});return{status:'ok'}}}},async removeChannel(){}};
+ const raw={rpc(name,args){rawCalls.push({name,args});return{async abortSignal(){return{data:name==='get_portable_device_admission'?(Object.hasOwn(options,'admission')?options.admission:{generation:options.staffGeneration??ids.g1,deviceId:ids.device}):{key_id:ids.key,salon_id:ids.salon,capabilities:['portable.pos.use'],access_id:'synthetic-counter'},error:null}}}}};
  const modules={'server-only':{},'@supabase/supabase-js':{createClient:()=>client},'next/headers':{cookies:async()=>cookieStore},'node:crypto':crypto,'@/lib/supabase/server':{createSupabaseServerClient:()=>raw},'@/lib/portable-session-protocol':protocol,'@/lib/portable-workstation-protocol':{validWorkstationPreview:()=>true,portableWorkstationSigningPayload:value=>JSON.stringify(value)},'@/lib/pos-settings':{getPublicPosDisplaySettingsByToken:async()=>({label:'Synthetic public settings'})},'@/app/pos/actions':{getCustomerDisplayServiceCatalog:async()=>({services:[]}),getPosLiveDraft:async()=>({ok:true,data:{token:'private-fixture-draft-token'}})}};
  vm.runInNewContext(ts.transpileModule(fs.readFileSync('lib/portable-workstation-server.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports,require:name=>{assert.ok(name in modules,'Unexpected module '+name);return modules[name]},process:{env:{NEXT_PUBLIC_SUPABASE_URL:'https://synthetic.invalid',SUPABASE_SERVICE_ROLE_KEY:'synthetic-service-fixture',PORTABLE_WORKSTATION_SIGNING_KEY:'synthetic-signing-fixture'}},Buffer,AbortSignal,URL,Request,Headers,Date,Uint8Array,TextEncoder,setTimeout,clearTimeout});
  return{exports,calls,rawCalls,writes,jar,station,notifications,cookieStore,request:input=>exports.handlePortableWorkstationRequest(new Request('https://synthetic.invalid/api/pos/workstation',{headers:{'x-forwarded-for':'198.51.100.1'}}),input)};
+}
+function actualRouteFixture(options={}){
+ const initial=new Map([['kingpos-portable-pos-key-id',ids.key],['kingpos-portable-pos-session',signature],['kingpos-workspace-device',ids.device],['reylumi-portable-device-secret',deviceSecret],['reylumi-portable-workstation',ids.station+'.'+'1'.repeat(64)],['reylumi-customer-workstation',ids.station+'.'+customerSecret],['owner-cookie','independent-owner']]);
+ for(const name of options.omitCookies??[])initial.delete(name);
+ const cookieStore=MutableRequestCookiesAdapter.wrap(new RequestCookies(new Headers({cookie:[...initial].map(([name,value])=>name+'='+value).join('; ')}))),f=fixture({...options,cookieStore}),route={};
+ const modules={'next/server':{NextResponse},'@/lib/request-origin':{isSameOriginMutation:request=>request.headers.get('origin')===new URL(request.url).origin},'@/lib/portable-workstation-server':f.exports};
+ vm.runInNewContext(ts.transpileModule(fs.readFileSync('app/api/pos/workstation/route.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:route,require:name=>modules[name],Response,JSON});
+ return{...f,initial,async run({method='GET',query='',input}={}){const request=new Request('https://synthetic.invalid/api/pos/workstation'+query,{method,headers:{Origin:'https://synthetic.invalid'},...(input?{body:JSON.stringify(input)}:{})}),response=await route[method](request),headers=new Headers(response.headers);appendMutableCookies(headers,cookieStore);return{status:response.status,body:await response.json(),cookies:headers.getSetCookie()};}};
 }
 const modernPair=(extra={})=>({action:'pairCredentials',accessId:'synthetic-counter',passcode:'0012',requestId:ids.request,secret:customerSecret,clientProtocol:3,roleAdmissionVersion:1,...extra});
 const staffExit=(extra={})=>({action:'ownExit',role:'staff',requestId:ids.request,expectedStaff:{keyId:ids.key,generation:ids.g1},...extra});
@@ -98,4 +111,64 @@ test('actual browser ownExit helper reaches exact server role RPC with stable re
  const f=fixture(),entry={},modules={'@/lib/app-local-host':{appLocalRequestId:crypto.randomUUID,getAppLocalHost:()=>({isNative:false})},'@/lib/portable-device-storage':{desktopDevice:()=>null},'@/lib/portable-native-platform':{portableNativePlatform:()=>null},'@/lib/portable-workstation-client':{workstationRequest:input=>f.request(input)},'@/lib/portable-session-reentry':{PORTABLE_REENTRY_PARAMETER:'portable_reentry'},'@/lib/portable-session-cache':{resetPortablePreparedSession:async()=>{}}};
  vm.runInNewContext(ts.transpileModule(fs.readFileSync('lib/portable-browser-entry.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:entry,require:name=>{assert.ok(name in modules);return modules[name]},URL,Map,Set,Promise,Error});
  const authority={role:'staff',scope:ids.salon+':'+ids.key,expectedStaff:{keyId:ids.key,generation:ids.g1}};await entry.exitPortableBrowserRole(authority);await entry.exitPortableBrowserRole(authority);assert.equal(f.calls.length,2);assert.ok(f.calls.every(c=>c.name==='exit_portable_pos_role'));assert.equal(f.calls[0].args.p_request,f.calls[1].args.p_request);assert.equal(f.calls[0].args.p_signature,signature);assert.equal(f.calls[0].args.p_generation,ids.g1);assert.deepEqual(f.writes,[]);
+});
+
+test('an old Customer GET returning401 after a replacement cannot merge stale role cookies into the newer browser session',async()=>{
+ const started=deferred(),release=deferred();const f=actualRouteFixture({holdDraft:async()=>{started.resolve();await release.promise;}});
+ const pending=f.run({query:'?role=customer&expectedWorkstationId='+ids.station+'&expectedGeneration=7'});await started.promise;
+ const newerCookie=ids.station+'.'+'9'.repeat(64);f.station.generation=8;release.resolve();const response=await pending;
+ assert.equal(response.status,401);assert.deepEqual(response.cookies,[],'Next merges mutable cookies even on caught failure, so passive reads must not mutate them');
+ const browser=new Map(f.initial);browser.set('reylumi-customer-workstation',newerCookie);for(const cookie of response.cookies){const[name,value]=cookie.split(';')[0].split('=');browser.set(name,value);}assert.equal(browser.get('reylumi-customer-workstation'),newerCookie);assert.equal(browser.get('owner-cookie'),'independent-owner');
+});
+
+test('delayed successful Customer and Staff reads emit no cookies that can restore an old ID or device',async()=>{
+ for(const role of ['customer','staff']){
+  const f=actualRouteFixture(),query=role==='customer'?'?role=customer&expectedWorkstationId='+ids.station+'&expectedGeneration=7':'?role=staff&expectedKeyId='+ids.key+'&expectedStaffGeneration='+ids.g1;
+  const response=await f.run({query});assert.equal(response.status,200);assert.equal(response.body.role,role);assert.deepEqual(response.cookies,[]);
+  // Delivery can occur after a later login has committed, even if the read
+  // completed successfully before that login. HTTP arrival order is arbitrary.
+  const browser=new Map(f.initial),fresh=[['reylumi-customer-workstation',ids.station+'.'+'9'.repeat(64)],['reylumi-portable-workstation',ids.station+'.'+'8'.repeat(64)],['kingpos-workspace-device',ids.document]];
+  for(const[name,value]of fresh)browser.set(name,value);for(const cookie of response.cookies){const[name,value]=cookie.split(';')[0].split('=');browser.set(name,value);}for(const[name,value]of fresh)assert.equal(browser.get(name),value);
+ }
+});
+
+test('passive GET and POST list/current never bootstrap missing device cookies; signed device identity stays server-derived',async()=>{
+ for(const method of ['GET','POST'])for(const action of method==='POST'?['list','current']:['GET'])for(const admission of [{generation:ids.g1,deviceId:ids.device},null]){
+  const f=actualRouteFixture({omitCookies:['kingpos-workspace-device',...(admission?[]:['reylumi-portable-workstation'])],admission});
+  const response=await f.run({method,query:'?role=staff',...(method==='POST'?{input:{action}}:{})});assert.equal(response.status,200);assert.equal(response.body.role,'staff');assert.deepEqual(response.cookies,[]);
+  const commands=f.calls.filter(call=>call.name==='portable_workstation_command');assert.ok(commands.length);assert.ok(commands.every(call=>/^[a-f0-9-]{36}$/.test(call.args.p_actor.deviceId)));if(admission)assert.ok(commands.every(call=>call.args.p_actor.deviceId===ids.device),'read-only device comes from signature-verified admission');
+ }
+});
+
+test('POST list/current retains its staff-auth requirement and body generation fence without cookie side effects',async()=>{
+ for(const action of ['list','current']){
+  const stale=actualRouteFixture({staffGeneration:ids.g2}),rejected=await stale.run({method:'POST',input:{action,expectedStaff:{keyId:ids.key,generation:ids.g1}}});assert.equal(rejected.status,401);assert.deepEqual(rejected.cookies,[]);assert.equal(stale.calls.length,0,'Stale body snapshot is rejected before any workstation command');
+  const customerOnly=actualRouteFixture({omitCookies:['kingpos-portable-pos-key-id','kingpos-portable-pos-session']}),denied=await customerOnly.run({method:'POST',input:{action}});assert.equal(denied.status,401);assert.deepEqual(denied.cookies,[]);assert.equal(customerOnly.calls.length,0,'A Customer cookie cannot adopt the staff read action');
+ }
+});
+
+test('missing-device status and receipt-event requests cannot write session cookies or bypass the expected staff generation',async()=>{
+ const expectedStaff={keyId:ids.key,generation:ids.g1},inputs=[
+  {action:'staffAdmission',scope:ids.salon+':'+ids.key,generation:ids.g1},
+  {action:'heartbeat',expectedStaff,dirty:false,pending:false},
+  {action:'preview',expectedStaff,payload:{cartId:'existing-cart',revision:'same-operation',payload:{total:25}}},
+  {action:'ack',expectedStaff,payload:{id:ids.request,cartId:'existing-cart',revision:'same-operation',accepted:true}},
+ ];
+ for(const input of inputs){
+  const f=actualRouteFixture({omitCookies:['kingpos-workspace-device']}),result=await f.run({method:'POST',input});assert.equal(result.status,200,input.action);assert.deepEqual(result.cookies,[],input.action);assert.ok(f.calls.every(call=>call.args.p_actor?.deviceId===ids.device),'Server signature admission supplies the device; no new registration is created');
+  const stale=actualRouteFixture({omitCookies:['kingpos-workspace-device'],staffGeneration:ids.g2}),denied=await stale.run({method:'POST',input});assert.equal(denied.status,input.action==='staffAdmission'?409:401,input.action);assert.deepEqual(denied.cookies,[]);assert.equal(stale.calls.length,0,'A stale generation cannot publish an event using replacement cookies');
+ }
+});
+
+test('explicit legacy select still creates persistent device and writer cookies after a read-only bootstrap',async()=>{
+ const f=actualRouteFixture({omitCookies:['kingpos-workspace-device','reylumi-portable-workstation'],admission:null});
+ const read=await f.run({query:'?role=staff'});assert.equal(read.status,200);assert.equal(read.body.current,null);assert.deepEqual(read.cookies,[]);
+ const selected=await f.run({method:'POST',input:{action:'select',workstationId:ids.station}});assert.equal(selected.status,200);assert.equal(selected.body.current.id,ids.station);
+ assert.equal(selected.cookies.length,2);assert.ok(selected.cookies.some(cookie=>cookie.startsWith('kingpos-workspace-device=')));assert.ok(selected.cookies.some(cookie=>cookie.startsWith('reylumi-portable-workstation='+ids.station+'.')));
+ const selectedDevice=f.cookieStore.get('kingpos-workspace-device').value,command=f.calls.find(call=>call.args.p_action==='select');assert.equal(command.args.p_actor.deviceId,selectedDevice);assert.equal(f.cookieStore.get('owner-cookie').value,'independent-owner');assert.equal(f.cookieStore.get('reylumi-customer-workstation').value,ids.station+'.'+customerSecret);
+});
+
+test('explicit correct-PIN Customer admission still sends its initial HttpOnly role cookie',async()=>{
+ let f;f=actualRouteFixture({omitCookies:['reylumi-customer-workstation'],rpc:name=>name==='admit_portable_customer_role'?{kind:'ready',role:'customer',data:{...f.station},handoffNonce:nonce,replayed:false}:undefined});
+ const response=await f.run({method:'POST',input:modernPair()});assert.equal(response.status,200);assert.equal(response.body.kind,'ready');assert.equal(response.cookies.length,1);assert.ok(response.cookies[0].startsWith('reylumi-customer-workstation='+ids.station+'.'+customerSecret+';'));assert.match(response.cookies[0],/HttpOnly/);
 });
