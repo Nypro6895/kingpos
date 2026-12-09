@@ -1,0 +1,63 @@
+{
+  "kind": "change",
+  "changeId": "portable-deleted-id-name-reuse-20261208",
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Prevent late Portable read/poll/admission/event responses from restoring stale role/device cookies after a newer ID/PIN login. Keep explicit grants, legacy bootstrap, body generation fences, POS business behavior and published SQL unchanged.",
+  "files": [
+    "lib/portable-workstation-server.ts",
+    "tests/portable-role-admission-server.test.mjs"
+  ],
+  "source": {
+    "commit": "5d24e043278fb005a95feb6af69a3b580f55c037",
+    "snapshot": "C:\\Reylumi-worktrees\\portable-id-name-reuse-20261208\\artifacts\\portable-id-name-reuse-20261208\\release-preparation\\followup-passive-cookie\\frozen-web-ready-5d24e04"
+  },
+  "supersedesEvents": [
+    "e6a8fb21-b26d-4d80-b12a-40fad1e1fcb0"
+  ],
+  "validation": [
+    {
+      "name": "Actual installed Next mutable-cookie stale-response reproducer: three pre-fix failures; fixed version passes",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-name-reuse-20261208/passive-cookie-fix-verification.json"
+    },
+    {
+      "name": "54 server/staff/customer/sign-in/completion regressions, TypeScript and ESLint",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-name-reuse-20261208/passive-cookie-fix-verification.json"
+    },
+    {
+      "name": "Production build of exact live baseline plus one runtime overlay; all5132 unrelated files preserved",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-name-reuse-20261208/release-preparation/followup-passive-cookie/stage-cookie-5d24e04-v3/production-build-receipt.json"
+    },
+    {
+      "name": "Actual CLI upload inventory and all source names/sizes/hashes, post-build",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-name-reuse-20261208/release-preparation/followup-passive-cookie/stage-cookie-5d24e04-v3/cli-dry-verification.json"
+    }
+  ],
+  "releaseScope": {
+    "runtimeUploadPaths": [
+      "lib/portable-workstation-server.ts"
+    ],
+    "verificationOnlyPaths": [
+      "tests/portable-role-admission-server.test.mjs"
+    ],
+    "sourceFiles": 5133,
+    "unchangedBaselineFiles": 5132,
+    "unchangedBaselineTestsIgnore": true,
+    "sql": "already published; no reapply",
+    "native": "not included; shared native proposal remains unapplied awaiting user approval"
+  },
+  "id": "ded16883-ba2b-4850-9936-8189d8cdc055",
+  "recordedAt": "2026-12-09T09:22:02.364Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-id-name-reuse-20261208",
+  "deletedFiles": [],
+  "fileHashes": {
+    "lib/portable-workstation-server.ts": "bd1fa9118c7289c52b12352500db03bacb436cba9aa4cb3976b2054f6f36b8c7",
+    "tests/portable-role-admission-server.test.mjs": "fbc73b4a850e38f6075d6da6c71fc8ab3e3bb642eba824d4ce40cbd314fc283c"
+  }
+}
