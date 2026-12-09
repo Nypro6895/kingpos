@@ -23,7 +23,7 @@ function fixture(workerSource=fs.readFileSync('public/experience-offline-worker.
  const stores=new Map(),listeners=new Map(),messages=[],requests=[];
  const caches={async open(name){if(!stores.has(name))stores.set(name,new Map());const rows=stores.get(name);return{async match(key){return rows.get(absolute(key))?.clone();},async put(key,response){rows.set(absolute(key),response.clone());},async keys(){return[...rows.keys()].map(url=>({url}));}};},async keys(){return[...stores.keys()];},async delete(name){return stores.delete(name);}};
  let handle=async url=>{if(url.pathname==='/api/experience/offline-context')return new Response('',{status:503});return new Response('fresh online document');};
- const self={registration:{scope:ORIGIN+'/pos/'},location:{origin:ORIGIN},navigator:{onLine:true},clients:{async matchAll(){return[{postMessage:value=>messages.push(value)}];},async claim(){}},async skipWaiting(){},addEventListener:(name,listener)=>listeners.set(name,listener)};
+ const self={registration:{scope:ORIGIN+'/pos/'},location:{origin:ORIGIN},navigator:{onLine:true,userAgent:'Mozilla/5.0 Electron/44.4.5'},clients:{async matchAll(){return[{postMessage:value=>messages.push(value)}];},async claim(){}},async skipWaiting(){},addEventListener:(name,listener)=>listeners.set(name,listener)};
  const context={self,caches,URL,Response,Headers,Request,AbortSignal,TextEncoder,crypto:webcrypto,fetch:async (input,init)=>{const url=new URL(absolute(input));requests.push(url.href);return handle(url,input,init);}};
  vm.runInNewContext(workerSource,context);self.installExperienceOfflineShell();
  async function writeMeta(value){await(await caches.open(INDEX)).put(META,Response.json(value));}
@@ -55,9 +55,34 @@ test('online Portable navigation reads current cookies from the server instead o
  assert.deepEqual(f.requests,[absolute('/pos/portable')]);assert.deepEqual(f.messages,[]);
 });
 
-test('regular Portable offline/recoverable-network fallback keeps the complete prepared document',async()=>{
+test('durable Portable offline/recoverable-network fallback keeps the complete prepared document',async()=>{
  for(const offline of [true,false]){const f=fixture();await f.seed('/pos/portable',grant());f.self.navigator.onLine=!offline;f.setFetch(async()=>{throw Error('network unavailable');});
   const result=await f.request('/pos/portable');assert.match(await result.response.text(),/old prepared document/);assert.equal(result.response.status,200);assert.deepEqual(f.messages,[]);
+ }
+});
+
+test('fresh ordinary browser documents cannot revive old no-PIN Portable HTML while durable presentations keep fallback',async()=>{
+ const browsers=['','Mozilla/5.0 Version/18.0 Mobile Safari/605.1.15','Mozilla/5.0 Chrome/144.0.0.0 Safari/537.36','Mozilla/5.0 ReylumiAndroid/1.0','Mozilla/5.0 ReylumiAndroidPOS/1.0','Mozilla/5.0 FakeElectron/44.4.5','Mozilla/5.0 Electron/not-a-version'];
+ const durable=['Mozilla/5.0 Electron/44.4.5','Mozilla/5.0 ReylumiIOS/1.0','Mozilla/5.0 ReylumiAndroid/1.0 ReylumiAndroidPOS/1.0'];
+ for(const userAgent of [...browsers,...durable])for(const failure of ['offline','error',503]){
+  const f=fixture();f.self.navigator.userAgent=userAgent;await f.seed('/pos/portable',grant(),'old06 HTML without a BrowserPinGate');const before=JSON.stringify(await f.meta());f.self.navigator.onLine=failure!=='offline';f.setFetch(async()=>{if(failure===503)return new Response('server unavailable',{status:503});throw Error('network unavailable');});
+  const result=await f.request('/pos/portable');assert.equal(result.response.status,durable.includes(userAgent)?200:503,userAgent+' '+failure);
+  const body=await result.response.text();assert.equal(body.includes('old06 HTML'),durable.includes(userAgent));assert.equal(JSON.stringify(await f.meta()),before,'navigation policy must not erase prepared data');assert.deepEqual(f.messages,[]);
+ }
+});
+
+test('navigation Request UA takes precedence over worker UA and message flags cannot grant durable fallback',async()=>{
+ for(const [workerAgent,requestAgent,expected] of [['Mozilla/5.0 Electron/44.4.5','Mozilla/5.0 Safari/605.1.15',503],['Mozilla/5.0 Safari/605.1.15','Mozilla/5.0 ReylumiIOS/1.0',200]]){
+  const f=fixture();f.self.navigator.userAgent=workerAgent;await f.seed('/pos/portable',grant());f.self.navigator.onLine=false;f.setFetch(async()=>{throw Error('offline');});await f.message({kind:'portable-durable-presentation',durable:true});const result=await f.request('/pos/portable',{headers:{'user-agent':requestAgent}});assert.equal(result.response.status,expected);
+ }
+ const f=fixture();f.self.navigator.userAgent='Mozilla/5.0 Safari/605.1.15';await f.seed('/pos/portable',grant());f.self.navigator.onLine=false;f.setFetch(async()=>{throw Error('offline');});await f.message({kind:'portable-durable-presentation',durable:true});assert.equal((await f.request('/pos/portable')).response.status,503);
+});
+
+test('one-use PIN handoff and reentry are network-only and cannot prepare on browser or durable presentations',async()=>{
+ for(const userAgent of ['Mozilla/5.0 Safari/605.1.15','Mozilla/5.0 Electron/44.4.5','Mozilla/5.0 ReylumiIOS/1.0'])for(const key of ['portable_handoff','portable_reentry']){
+  const f=fixture(),path='/pos/portable?'+key+'='+'a'.repeat(64);f.self.navigator.userAgent=userAgent;await f.seed('/pos/portable',grant());await f.seed(path,grant(path),'exact old handoff HTML');const before=JSON.stringify(await f.meta());f.self.navigator.onLine=false;f.setFetch(async()=>{throw Error('offline');});
+  const result=await f.request(path);assert.equal(result.response.status,503);assert.doesNotMatch(await result.response.text(),/exact old handoff/);const reads=f.requests.length;
+  assert.equal((await f.message({kind:'experience-offline-prepare',path,generation:oldGeneration,scope:'salon:old-id'})).ok,false);assert.equal(f.requests.length,reads);assert.equal(JSON.stringify(await f.meta()),before);
  }
 });
 
@@ -167,8 +192,8 @@ test(`${portableTestBrowserEngine} actual worker and reset helper prevent old ID
   },{portable,owner,asset:ASSET,body:ASSET_BODY,hash:HASH,assetCache:ASSET_CACHE,prefix:PREFIX});
   await page.goto(origin+'/pos/portable');assert.equal(await page.locator('body').innerText(),'fresh server cookie none');
   await page.goto(origin+'/pos/book');assert.equal(await page.locator('body').innerText(),'Owner private prepared HTML');
-  // Before any new admission, the current prepared session still works offline.
-  await context.setOffline(true);await page.goto(origin+'/pos/portable');assert.equal(await page.locator('body').innerText(),'old Portable ID prepared HTML');await context.setOffline(false);
+  // The already-open browser DOM survives offline; a new document requires PIN/network.
+  await page.goto(origin+'/pos/portable');await page.evaluate(()=>window.openDocument=document.body);await context.setOffline(true);assert.equal(await page.evaluate(()=>window.openDocument===document.body),true);assert.equal((await page.goto(origin+'/pos/portable')).status(),503);assert.doesNotMatch(await page.locator('body').innerText(),/old Portable ID prepared HTML/);await context.setOffline(false);
   await page.goto(origin+'/pos/worker-test');await page.evaluate(async()=>{await(await import('/portable-cache-test.mjs')).resetPortablePreparedSession();});
   // Simulate the caller admitting a new ID only after the real reset ACK.
   await context.addCookies([{name:'portable-fixture-id',value:'new-id',url:origin}]);await page.goto(origin+'/pos/portable?portable_reentry=00000000-0000-4000-8000-000000000003');assert.match(await page.locator('body').innerText(),/fresh server cookie portable-fixture-id=new-id/);
@@ -184,6 +209,51 @@ function cacheHelper(f,navigator={},isNative=false){
  const exports={},source=ts.transpileModule(fs.readFileSync('lib/portable-session-cache.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
  vm.runInNewContext(source,{exports,require:name=>{assert.equal(name,'@/lib/app-local-host');return{getAppLocalHost:()=>({isNative})};},URL,Response,location:{origin:ORIGIN},navigator,caches:f.caches,MessageChannel,setTimeout,clearTimeout,Date});return exports;
 }
+
+test(`${portableTestBrowserEngine} an online old06 worker update blocks browser cold offline HTML without changing open DOM or durable caches`,{timeout:60000},async()=>{
+ const oldSource=execFileSync('git',['show','06c99dc0f6aa5c67c07ac0242fc736e406eb12c4:public/experience-offline-worker.js'],{encoding:'utf8'}),currentSource=fs.readFileSync('public/experience-offline-worker.js','utf8');
+ let workerRevision=0;
+ const server=createServer((req,res)=>{
+  const url=new URL(req.url,'http://127.0.0.1');res.setHeader('Cache-Control','no-store');
+  if(url.pathname==='/portable-sw.js'){res.setHeader('Content-Type','application/javascript');res.end('// worker revision '+workerRevision+'\nimportScripts("/experience-offline-worker.js");self.installExperienceOfflineShell();');return;}
+  if(url.pathname==='/experience-offline-worker.js'){res.setHeader('Content-Type','application/javascript');res.end(workerRevision?currentSource:oldSource);return;}
+  if(url.pathname.startsWith('/api/')){res.statusCode=503;res.setHeader('Content-Type','application/json');res.end('{}');return;}
+  res.setHeader('Content-Type','text/html');res.end('<!doctype html><html><body>current online PIN document</body></html>');
+ });
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;let browser;
+ try{
+  browser=await launchPortableTestBrowser();
+  for(const userAgent of [null,'Mozilla/5.0 Electron/44.4.5','Mozilla/5.0 ReylumiIOS/1.0','Mozilla/5.0 ReylumiAndroid/1.0 ReylumiAndroidPOS/1.0']){
+   workerRevision=0;const context=await browser.newContext(userAgent?{userAgent}:{}),page=await context.newPage();
+   try{
+    await page.goto(origin+'/pos/browser-migration');
+    await page.evaluate(async()=>{await navigator.serviceWorker.register('/portable-sw.js',{scope:'/pos/',updateViaCache:'none'});await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));});
+    const portable=grant(),owner=grant('/pos/book',{kind:'owner',scope:'owner-scope',scopes:['owner-scope'],viewerId:'owner',workspaceId:'owner'});
+    await page.evaluate(async({portable,owner,asset,assetBody,assetHash,assetCache,prefix})=>{
+     const entries={};await(await caches.open(assetCache)).put(asset,new Response(assetBody,{headers:{'x-reylumi-sha256':assetHash,'x-reylumi-bytes':String(assetBody.length)}}));
+     for(const [path,value,label] of [['/pos/portable',portable,'old06 prepared Portable HTML without PIN gate'],['/pos/book',owner,'unchanged Owner HTML']]){
+      const cache=prefix+'page-'+value.kind;await(await caches.open(cache)).put(path,new Response('<!doctype html><html><body>'+label+'</body></html>',{headers:{'Content-Type':'text/html'}}));entries[path]={cache,assetCache,assets:[new URL(asset,location.origin).href],grant:value,authorityPath:path,...(value.kind==='portable'?{portableSession:{scope:value.scope,generation:'id-enrollment-'+value.workspaceId}}:{}),preparedAt:Date.now(),bytes:200};
+     }
+     await(await caches.open(prefix+'index')).put('/__experience-offline__/pos',Response.json({identity:JSON.stringify([owner.viewerId,owner.scope,owner.generation]),portableIdentity:JSON.stringify([portable.viewerId,portable.scope,portable.generation]),portableAccepted:{scope:portable.scope,generation:'id-enrollment-'+portable.workspaceId,denialProtocol:1},revisions:{base:owner.grantRevision,portable:portable.grantRevision},entries}));localStorage.setItem('synthetic-draft-operation','unchanged-operation-uuid-and-bytes');
+    },{portable,owner,asset:ASSET,assetBody:ASSET_BODY,assetHash:HASH,assetCache:ASSET_CACHE,prefix:PREFIX});
+    // The old controller cannot learn a policy that has not downloaded online.
+    await context.setOffline(true);assert.equal((await page.goto(origin+'/pos/portable')).status(),200);assert.match(await page.locator('body').innerText(),/old06 prepared Portable HTML/);
+    await context.setOffline(false);await page.goto(origin+'/pos/browser-migration');
+    await page.evaluate(()=>{window.openDocument=document.body;window.stillOpenOperation={id:'inflight-synthetic-operation'};});
+    workerRevision=1;
+    await page.evaluate(async()=>{
+     const registration=await navigator.serviceWorker.getRegistration('/pos/'),changed=new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('worker controller did not update')),15000);navigator.serviceWorker.addEventListener('controllerchange',()=>{clearTimeout(timer);resolve();},{once:true});});await registration.update();await changed;
+    });
+    // Installing/claiming the policy must not unload an already-open offline POS.
+    await context.setOffline(true);assert.deepEqual(await page.evaluate(()=>({sameDocument:window.openDocument===document.body,operation:window.stillOpenOperation.id,draft:localStorage.getItem('synthetic-draft-operation')})),{sameDocument:true,operation:'inflight-synthetic-operation',draft:'unchanged-operation-uuid-and-bytes'});
+    const cold=await page.goto(origin+'/pos/portable');assert.equal(cold.status(),userAgent?200:503,userAgent||'ordinary browser');assert.equal((await page.locator('body').innerText()).includes('old06 prepared Portable HTML'),Boolean(userAgent));
+    const preserved=await page.evaluate(async({prefix,assetCache,asset})=>({draft:localStorage.getItem('synthetic-draft-operation'),portable:await(await(await caches.open(prefix+'page-portable')).match('/pos/portable')).text(),asset:await(await(await caches.open(assetCache)).match(asset)).text()}),{prefix:PREFIX,assetCache:ASSET_CACHE,asset:ASSET});assert.equal(preserved.draft,'unchanged-operation-uuid-and-bytes');assert.match(preserved.portable,/old06 prepared Portable HTML/);assert.equal(preserved.asset,ASSET_BODY);
+    assert.equal((await page.goto(origin+'/pos/book')).status(),200);assert.equal(await page.locator('body').innerText(),'unchanged Owner HTML');
+    for(const key of ['portable_handoff','portable_reentry']){const response=await page.goto(origin+'/pos/portable?'+key+'='+'a'.repeat(64));assert.equal(response.status(),503);assert.doesNotMatch(await page.locator('body').innerText(),/old06 prepared Portable HTML/);}
+   }finally{await context.close();}
+  }
+ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
+});
 function workerFor(f,{supported=true,state='activated'}={}){const listeners=new Set();return{scriptURL:ORIGIN+'/portable-sw.js',state,addEventListener:(event,fn)=>listeners.add(fn),removeEventListener:(event,fn)=>listeners.delete(fn),activate(){this.state='activated';for(const fn of listeners)fn();},postMessage(data,ports){if(supported)void f.message(data).then(value=>ports[0].postMessage(value));}};}
 
 test('transition ACK retires old in-flight prepare without waiting, pauses across worker restart, and verified RSC resume opens the new ID',async()=>{
@@ -354,7 +424,7 @@ test(`${portableTestBrowserEngine} R3 known loss under actual old33ab worker can
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
 });
 
-test(`${portableTestBrowserEngine} actual worker persists old-client admission loss and permits clean same-ID G2 offline preparation`,{timeout:30000},async()=>{
+test(`${portableTestBrowserEngine} durable worker persists old-client admission loss and permits clean same-ID G2 offline preparation`,{timeout:30000},async()=>{
  const helper=await build({entryPoints:['lib/portable-session-cache.ts'],bundle:true,write:false,format:'esm',plugins:[{name:'native-host-fixture',setup(builder){builder.onResolve({filter:/^@\/lib\/app-local-host$/},()=>({path:'native-host',namespace:'fixture'}));builder.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:'export const getAppLocalHost=()=>({isNative:false});',loader:'js'}));}}]});
  const old=grant(),g1=enrollment(old),g2={scope:old.scope,generation:'actual-browser-new-enrollment'},owner=grant('/pos/book',{kind:'owner',scope:'owner-scope',scopes:['owner-scope'],viewerId:'owner'});
  let current=g1;
@@ -371,7 +441,7 @@ test(`${portableTestBrowserEngine} actual worker persists old-client admission l
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;let browser;
  try{
-  browser=await launchPortableTestBrowser();const context=await browser.newContext(),page=await context.newPage();await page.goto(origin+'/pos/portable');
+  browser=await launchPortableTestBrowser();const context=await browser.newContext({userAgent:'Mozilla/5.0 Electron/44.4.5'}),page=await context.newPage();await page.goto(origin+'/pos/portable');
   await page.evaluate(async()=>{await navigator.serviceWorker.register('/portable-sw.js',{scope:'/pos/',updateViaCache:'none'});await navigator.serviceWorker.ready;if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));});
   const prepare=async binding=>page.evaluate(async({binding,globalGeneration})=>{
    await(await import('/portable-cache-test.mjs')).resumePortablePreparedSession(binding.scope,binding.generation);

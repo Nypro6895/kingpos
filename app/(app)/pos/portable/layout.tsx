@@ -4,7 +4,7 @@ import { SalonIdentityContext } from "@/components/salon-member-badge";
 import { PortableOfflineShell } from "@/app/pos/portable/portable-offline-shell";
 import { PortableNativeStorageBoundary } from "@/app/pos/portable/portable-native-storage-boundary";
 import { headers } from "next/headers";
-import { portableNativePlatform } from "@/lib/portable-native-platform";
+import { portableDurablePresentation, portableNativePlatform } from "@/lib/portable-native-platform";
 import Image from "next/image";
 import { Suspense } from "react";
 import { PortablePanels } from "@/app/pos/portable/portable-panels";
@@ -31,6 +31,7 @@ import { ReceiptContextProvider } from "@/components/receipt-print-context";
 import { loadPortableReceiptBrand } from "@/lib/receipt-brand-server";
 import { PortableReentryMarker } from "@/app/pos/portable/portable-reentry-marker";
 import { PortableSessionBoundary } from "@/app/pos/portable/portable-session-boundary";
+import { PortableBrowserPinGate } from "@/app/pos/portable/portable-browser-pin-gate";
 
 // Available in the initial server HTML, including login and every Portable tab.
 export const metadata: Metadata = {
@@ -86,7 +87,7 @@ export default async function PortablePosLayout({
 }) {
   // Customer enrollment has its own cookie and never requires a staff login.
   // Keep this route inside the same installable Portable application scope.
-  if ((await headers()).get("x-reylumi-pos-path") === "/pos/portable/display") return <><PortableReentryMarker />{children}</>;
+  if ((await headers()).get("x-reylumi-pos-path") === "/pos/portable/display") return <>{children}</>;
   const session = await getCurrentPortablePosSession();
   // This server response timestamp bounds replay against the cached HTML snapshot.
   // eslint-disable-next-line react-hooks/purity
@@ -152,7 +153,7 @@ export default async function PortablePosLayout({
 
 
   return (
-    <><PortableGlassTheme /><PortableReentryMarker /><PortableSessionBoundary scope={`${session.salon_id}:${session.key_id}`} generation={session.enrollment_generation} deviceId={session.device_id}><main
+    <><PortableGlassTheme /><PortableReentryMarker deferToBrowserPinGate /><PortableSessionBoundary scope={`${session.salon_id}:${session.key_id}`} generation={session.enrollment_generation} deviceId={session.device_id}><PortableBrowserPinGate role="staff" scope={`${session.salon_id}:${session.key_id}`} accessId={session.access_id} expectedStaff={{keyId:session.key_id,generation:session.enrollment_generation}} nativeExpected={portableDurablePresentation((await headers()).get("user-agent"))}><main
       className="portable-kiosk-surface relative flex h-dvh w-dvw flex-col overflow-hidden bg-zinc-100 text-zinc-950"
       data-portable-pos-shell
       data-portable-session-generation={session.enrollment_generation}
@@ -180,6 +181,6 @@ export default async function PortablePosLayout({
         <PortableTouchKeyboard />
         </ReceiptContextProvider>
       </PortableWorkspaceStateProvider></WorkspaceLanguageProvider></SalonIdentityContext></PortableNativeStorageBoundary>
-    </main></PortableSessionBoundary></>
+    </main></PortableBrowserPinGate></PortableSessionBoundary></>
   );
 }

@@ -37,6 +37,13 @@ self.installExperienceOfflineShell = function () {
       && grant.expiresAt > Date.now() && grant.expiresAt > grant.issuedAt && grant.expiresAt - grant.issuedAt <= DAY;
   }
   const portablePath = value => /^\/pos\/portable(?:[/?]|$)/.test(value || '');
+  // Presentation compatibility only: the app/Windows retain their existing
+  // durable boot. This never authenticates a document or grants a mutation.
+  function durablePortableNavigation(request) {
+    const agent = request.headers.get('user-agent') || self.navigator.userAgent || '';
+    return /(?:^|\s)(?:ReylumiIOS|Electron)\/\d+(?:\.\d+)*(?:\s|$)/.test(agent)
+      || /(?:^|\s)ReylumiAndroid\/\d+(?:\.\d+)*(?:\s|$)/.test(agent) && /(?:^|\s)ReylumiAndroidPOS\/\d+(?:\.\d+)*(?:\s|$)/.test(agent);
+  }
   const portableEntry = (path, row) => row?.grant?.kind === 'portable' || portablePath(path);
   const grantIdentity = grant => JSON.stringify([grant.viewerId, grant.scope, grant.generation]);
   // The offline grant generation is the browser/device epoch. Portable ID
@@ -128,7 +135,7 @@ self.installExperienceOfflineShell = function () {
     const portableStarted = input.portableEpoch ?? portableEpoch;
     const current = () => started === epoch && (!portable || !portableTransition && portableStarted === portableEpoch);
     // A recovery URL is a one-use online document, never an offline snapshot.
-    if (portable && new URL(path, self.location.origin).searchParams.has('portable_reentry')) return null;
+    if (portable && ['portable_reentry', 'portable_handoff'].some(key => new URL(path, self.location.origin).searchParams.has(key))) return null;
     if (!current()) return null;
     if (!path || typeof input.generation !== 'string' || !/^[\w-]{16,100}$/.test(input.generation)) return null;
     const initialMeta = await metadata(), binding = portable ? sessionBinding(initialMeta.portableAccepted) : null;
@@ -304,7 +311,7 @@ self.installExperienceOfflineShell = function () {
       return;
     }
     if (request.method !== 'GET' || url.origin !== self.location.origin || request.headers.has('rsc') || url.searchParams.has('_rsc')) return;
-    const portableNavigation = request.mode === 'navigate' && portablePath(url.pathname), reentry = portableNavigation && url.searchParams.has('portable_reentry');
+    const portableNavigation = request.mode === 'navigate' && portablePath(url.pathname), reentry = portableNavigation && ['portable_reentry', 'portable_handoff'].some(key => url.searchParams.has(key));
     // Retire preparation started by an older Portable document before fetching
     // the new cookie authority, including Customer's network-only entry route.
     if (portableNavigation && (self.navigator.onLine !== false || reentry)) portableEpoch++;
@@ -359,7 +366,10 @@ self.installExperienceOfflineShell = function () {
       } catch {
         // Recovery must remain closed while offline; the previous prepared ID
         // is never a fallback for an explicit sign-in/reset document boundary.
-        const entry = reentry ? null : await prepared(path);
+        // A new ordinary browser document must reach the current PIN entry,
+        // even when old prepared HTML predates its BrowserPinGate. An already
+        // open offline DOM/BFCache is not a navigation and remains untouched.
+        const entry = reentry || portableNavigation && !durablePortableNavigation(request) ? null : await prepared(path);
         if (entry) return await (await caches.open(entry.cache)).match(path) || Response.error();
         return new Response('<!doctype html><html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reylumi</title><body style="font:16px system-ui;padding:32px"><h1>Reylumi</h1><p>Please connect to continue.</p><button onclick="location.reload()">Try again</button></body></html>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
       }

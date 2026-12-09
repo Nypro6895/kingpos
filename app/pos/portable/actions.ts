@@ -1,5 +1,6 @@
 "use server";
 import { PORTABLE_SESSION_UPGRADE_MESSAGE, supportsPortableSessionProtocol } from "@/lib/portable-session-protocol";
+import type { PortableRoleAdmission } from "@/types/portable-workstation";
 import { sharedPosLines } from "@/lib/pos-shared-line-ids";
 import {operationNeedsRecovery,OPERATION_RECOVERY_MESSAGE,type RecoverableOperation} from '@/lib/portable-operation-generation';
 import {authorizeOperationRecovery,verifyOperationRecovery} from '@/lib/portable-operation-recovery.server';
@@ -212,6 +213,7 @@ import {
   pbkdf2,
   privateDecrypt,
   constants as cryptoConstants,
+  randomUUID,
 } from "node:crypto";
 import { getPosLiveDraft } from "@/app/pos/actions";
 import { withPortableServiceAddOns } from "@/lib/pos-service-catalog-server";
@@ -299,6 +301,8 @@ export type PortablePosLoginState = {
   error: string | null;
   requiresReload?: boolean;
   retryable?: boolean;
+  admission?: PortableRoleAdmission;
+  transferRequestId?: string;
 };
 
 export type PortablePosSession = {
@@ -1586,6 +1590,14 @@ export async function signInPortablePosAction(
   const passcode = readString(formData, "passcode");
   const rememberId = formData.get("remember_id") === "on";
   const returnTo = readPortableReturnTo(formData);
+  const transferRequestId = readString(formData, "transfer_request_id").trim();
+  const modernAdmission = formData.has("transfer_request_id");
+  const transferConfirm = formData.get("transfer_confirm") === "yes";
+  const expectedGeneration = readString(formData, "transfer_expected_generation").trim();
+  const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+  if ((modernAdmission && !uuid.test(transferRequestId)) || (transferConfirm && (!modernAdmission || !uuid.test(expectedGeneration)))) {
+    return { error: "Reconnect and confirm this POS sign-in again." };
+  }
 
   if (!accessId || !/^\d{4}$/.test(passcode)) {
     return { error: "Enter the pair ID and 4-digit passcode." };
@@ -1608,33 +1620,51 @@ export async function signInPortablePosAction(
   if (!deviceLabel || deviceLabel.length > 64) return { error: "Enter a device name (1–64 characters)." };
   let enrollment;
   try {
-    enrollment = await supabase.rpc("enroll_pos_portable_device", {
-      p_access_id: accessId,
-      p_passcode: passcode,
-      p_device: deviceId, p_secret: deviceSecret, p_label: deviceLabel,
-      p_user_agent: requestHeaders.get("user-agent") ?? "",
-    }).abortSignal(AbortSignal.timeout(12000));
+    const { admitPortablePosRole } = await import("@/lib/portable-workstation-server");
+    enrollment = await admitPortablePosRole({
+      accessId, passcode, deviceId, deviceSecret, label: deviceLabel,
+      userAgent: requestHeaders.get("user-agent") ?? "",
+      requestId: modernAdmission ? transferRequestId : randomUUID(),
+      confirm: transferConfirm, expectedGeneration: transferConfirm ? expectedGeneration : undefined,
+      legacyResume: !modernAdmission,
+    });
   } catch {
     return { error: "The sign-in result could not be confirmed. Reconnect and retry with the same ID and passcode.", retryable: true };
   }
-  const { data, error } = enrollment;
+  const { data: admission, error } = enrollment;
 
   if (error) {
     if (enrollment.status === 0) return { error: "The sign-in result could not be confirmed. Reconnect and retry with the same ID and passcode.", retryable: true };
     return { error: error.message };
   }
 
-  if (!data) {
+  if (!admission) {
     return { error: "POS ID or passcode is incorrect." };
   }
 
-  if (data.error) {
-    const message = String(data.error);
+  if (admission.error) {
+    const message = String(admission.error);
     return { error: message.startsWith("This POS ID is registered to ")
       ? "This ID is already in use. Open the Owner app to sign out this ID or create another ID."
       : message };
   }
 
+  if (admission.kind === "transfer_required") {
+    if (admission.role !== "staff" || !uuid.test(String(admission.expectedGeneration ?? ""))) {
+      return { error: "The POS transfer could not be confirmed. Reconnect and try again." };
+    }
+    if (!modernAdmission) return { error: "This ID is already in use. Open the Owner app to sign out this ID or create another ID." };
+    return { error: null, transferRequestId, admission: {
+      kind: "transfer_required", role: "staff", expectedGeneration: admission.expectedGeneration,
+      ...(typeof admission.deviceLabel === "string" ? { deviceLabel: admission.deviceLabel.slice(0, 64) } : {}),
+    } };
+  }
+  const data = admission.data;
+  if (admission.kind !== "ready" || admission.role !== "staff" || !data ||
+    !uuid.test(String(data.key_id ?? "")) || typeof data.signature !== "string" || !data.signature ||
+    typeof data.access_id !== "string" || !/^[a-f0-9]{64}$/.test(String(admission.handoffNonce ?? ""))) {
+    return { error: "The sign-in result could not be confirmed. Reconnect and retry with the same ID and passcode.", retryable: true };
+  }
   const result = data as PortablePosSignInResult;
   const cookieStore = await cookies();
   // A new ID or authority generation cannot reuse the revoked writer cookie.
@@ -1675,7 +1705,11 @@ export async function signInPortablePosAction(
   } catch (cause) {
     return { error: cause instanceof Error ? cause.message : "Reconnect to finish registering this POS." };
   }
-  redirect(returnTo);
+  // Only a real successful PIN submission may mint a document handoff. Its
+  // private session signature stays in HttpOnly cookies, never action state.
+  // Redirect from the cookie-writing action itself. A returned client effect
+  // can be unmounted by Next's cookie-triggered Server Component refresh.
+  redirect(returnTo + "?" + new URLSearchParams({ portable_reentry: randomUUID(), portable_handoff: admission.handoffNonce }));
 }
 
 export async function logoutPortablePosAction() {

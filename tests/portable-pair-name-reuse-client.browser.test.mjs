@@ -99,3 +99,11 @@ test(`${portableTestBrowserEngine} cleanup storage failure cannot turn an acknow
   assert.equal(await page.getByRole('alert').count(),0);
  });
 });
+
+test(`${portableTestBrowserEngine} rejected completed receipt cannot loop when storage removal fails but replacement is available`,{timeout:30000},async()=>{
+ await fixture((input,index)=>({status:index===1?401:200,body:index===1?{error:'Enter the PIN again for a fresh sign-in.'}:connected}),async({page,requests})=>{
+  await page.evaluate(key=>{const remove=Storage.prototype.removeItem;Storage.prototype.removeItem=function(name){if(name===key)throw Error('Removal unavailable');return remove.call(this,name);};},PENDING);
+  await fill(page);await connect(page);await page.getByRole('alert').getByText('Enter the PIN again for a fresh sign-in.',{exact:true}).waitFor();assert.equal(requests.length,1);const stale=await pending(page);assert.equal(stale.requestId,requests[0].requestId);
+  await connect(page);await page.waitForFunction(()=>window.fixture.routes.includes('/pos/portable/display'));assert.equal(requests.length,2);assert.notEqual(requests[1].requestId,requests[0].requestId);assert.notEqual(requests[1].secret,requests[0].secret);assert.equal(await page.evaluate(()=>localStorage.getItem('fixture-saved-ticket')),'preserved draft');
+ });
+});

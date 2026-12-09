@@ -15,6 +15,7 @@ export function PairedWorkstationBridge() {
     if(!scope||!generation)return;
     const expectedStaff={keyId:scope.split(':')[1],generation};
     let active=true,checking=false,denied=false;
+    let currentTopic:string|undefined;
     const retire=(reason:'revoked'|'update-required'='revoked')=>{
       if(!active||denied)return;
       denied=true;
@@ -26,9 +27,18 @@ export function PairedWorkstationBridge() {
       checking=true;
       try{
         const state=await boundedPortableRead(workstationRequest<PortableWorkstationSession>(undefined,"staff",undefined,expectedStaff));
-        if(active&&(state.role!=="staff"||!state.current||state.idSession?.keyId!==expectedStaff.keyId||state.idSession.generation!==expectedStaff.generation)){
+        if(!active||denied)return;
+        if(state.role!=="staff"||!state.current||state.idSession?.keyId!==expectedStaff.keyId||state.idSession.generation!==expectedStaff.generation){
           // A stale bridge cannot navigate away from an in-flight ticket.
           retire();
+          return;
+        }
+        if(typeof state.current.topic==="string"){
+          const changed=currentTopic!==undefined&&currentTopic!==state.current.topic;
+          currentTopic=state.current.topic;
+          // A missed transfer notification must not strand the unchanged role
+          // on its old private channel. Ordinary reads do not refetch the desk.
+          if(changed)workstationChanged();
         }
       }catch(error){const status=(error as {status?:number}).status;if([401,403,409,426].includes(status??0))retire(status===426?'update-required':'revoked');/* Failed/timed-out reads keep offline work on its original device. */}
       finally{checking=false;}

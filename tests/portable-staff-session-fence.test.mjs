@@ -82,3 +82,21 @@ test('Portable lifecycle bridge fences its own GET and lock heartbeat, then sign
  replaced=true;window.dispatchEvent(new Event('online'));await settled();assert.deepEqual(redirects,[]);assert.equal(locks.length,1);assert.deepEqual(losses,[{scope:'salon:'+keyId,generation,reason:'revoked'}]);
  const before=calls.length;window.dispatchEvent(new Event('online'));window.dispatchEvent(new Event('kingpos:portable-lock'));await settled();assert.equal(calls.length,before,'retired bridge does not release replacement session');cleanup();
 });
+
+test('staff bridge recovers a changed private topic after a missed notification without changing its enrollment',async()=>{
+ const source=ts.createSourceFile('bridge.tsx',fs.readFileSync('app/pos/portable/paired-workstation-bridge.tsx','utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
+ let effect;function visit(node){if(ts.isCallExpression(node)&&node.expression.getText(source)==='useEffect')effect=node.arguments[0];ts.forEachChild(node,visit);}visit(source);assert.ok(effect);
+ const exports={},timers=[],losses=[];let topic='first-topic',auth={...initial},changes=0,calls=0;
+ const listeners=new Map();
+ const window={addEventListener(name,fn){listeners.set(name,fn);},removeEventListener(name){listeners.delete(name);}};
+ vm.runInNewContext(ts.transpileModule(`export const mount=${effect.getText(source)}`,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{
+  exports,scope:'salon:'+keyId,generation,window,navigator:{onLine:true},document:{visibilityState:'visible',addEventListener(){},removeEventListener(){}},
+  setInterval(fn){timers.push(fn);return fn;},clearInterval(){},workstationChanged(){changes++;},boundedPortableRead:async read=>read,signalPortableSessionLoss:loss=>losses.push(loss),
+  async workstationRequest(_input,_role,_customer,expected){calls++;assert.equal(expected.generation,generation);return{role:'staff',idSession:auth,current:{id:'counter',generation:7,topic}};},
+ });
+ const cleanup=exports.mount();await settled();assert.equal(changes,0);
+ topic='replacement-topic';timers[0]();await settled();assert.equal(changes,1);assert.equal(losses.length,0,'the other role transfer does not revoke this staff authority');
+ timers[0]();await settled();assert.equal(changes,1,'unchanged topic does not create an admission/refetch loop');
+ auth={keyId,generation:nextGeneration};topic='new-staff-topic';timers[0]();await settled();assert.equal(changes,1);assert.equal(losses.length,1,'replaced staff authority is fenced instead of adopting the new topic');
+ const stopped=calls;timers[0]();await settled();assert.equal(calls,stopped);cleanup();
+});

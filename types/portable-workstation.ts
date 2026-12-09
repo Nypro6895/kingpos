@@ -2,6 +2,15 @@ import type { PosLiveDraftView } from "@/types/pos-desk";
 
 export type PortableWorkstationRole = "staff" | "customer";
 export type PortableStaffSessionSnapshot = {keyId:string;generation:string};
+export type PortableRoleAdmission =
+  | { kind: "transfer_required"; role: "staff"; expectedGeneration: string; deviceLabel?: string }
+  | { kind: "transfer_required"; role: "customer"; expectedConnection: string; expectedWorkstation: string; expectedGeneration: number; deviceLabel?: string }
+  | { kind: "ready"; role: PortableWorkstationRole; entryHandoff: { nonce: string }; data?: PortableWorkstationSession };
+export type PortableRoleExitResult = { ok: true; role: PortableWorkstationRole; replayed: boolean };
+export type PortableOwnExitRequest =
+  | { action: "ownExit"; role: "staff"; requestId: string; expectedStaff: PortableStaffSessionSnapshot; documentId?: string }
+  | { action: "ownExit"; role: "customer"; requestId: string; expectedCustomer: { workstationId: string; generation: number }; documentId?: string };
+export type PortableEntryAdmissionResult = { authorized: true; role: PortableWorkstationRole; scope: string; generation: string | number };
 export type PortableWorkstationEventKind = "preview" | "intent" | "ack" | "presence" | "revoked";
 export type PortableWorkstationEnvelope = {
   version: 1;

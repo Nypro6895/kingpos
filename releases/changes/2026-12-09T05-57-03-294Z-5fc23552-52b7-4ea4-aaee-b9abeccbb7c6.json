@@ -1,0 +1,33 @@
+{
+  "kind": "change",
+  "changeId": "portable-deleted-id-name-reuse-20261208",
+  "status": "working",
+  "summary": "Combine deleted-name reuse with user-approved explicit PIN-confirmed role transfer and own-screen exit. Idle, background and offline sessions do not expire automatically. Preserve unrelated POS behavior and data.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [],
+  "source": {
+    "commit": "06c99dc0f6aa5c67c07ac0242fc736e406eb12c4"
+  },
+  "validation": [
+    {
+      "name": "Combined role isolation, replay, PIN gating and data-preservation regressions",
+      "result": "pending"
+    }
+  ],
+  "approvedDecision": "The user approved allowing a correct-ID/PIN holder to explicitly confirm moving that role to this device, ending the old role's authority. Owner retains create, passcode change, delete and all-session sign-out.",
+  "heldRevision": {
+    "commit": "06c99dc0f6aa5c67c07ac0242fc736e406eb12c4",
+    "readyRecorded": false,
+    "published": false,
+    "native114Dispatched": false
+  },
+  "scope": "Portable identity and screen-session lifecycle only. No automatic idle/background/offline timeout; no financial calculations, payment behavior, operation UUID or business-history changes.",
+  "id": "5fc23552-52b7-4ea4-aaee-b9abeccbb7c6",
+  "recordedAt": "2026-12-09T05:57:03.294Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-id-name-reuse-20261208",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

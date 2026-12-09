@@ -10,6 +10,7 @@ import { WorkspaceText } from "@/components/workspace-language";
 import styles from "@/app/pos/portable/portable-devices.module.css";
 import { PortableGlassTheme } from "@/components/portable-glass-theme";
 import { reopenPortableSession } from "@/lib/portable-session-reentry";
+import { PortableOwnRoleExit } from "@/app/pos/portable/portable-browser-pin-gate";
 
 /** Retains the existing customer checkout UI; its authority is the pairing cookie. */
 export function PairedCustomerDisplay({ session }: { session: PortableWorkstationSession }) {
@@ -31,7 +32,7 @@ function ScopedPairedCustomerDisplay({ session }: { session: PortableWorkstation
     <p><WorkspaceText text="Sign in on the POS first. Then enter its pair ID and current 4-digit passcode here. If the old ID was deleted or permanently locked, ask the owner for a new ID." /></p>
     <button type="button" className={styles.primary} onClick={()=>void reopenPortableSession('/pos/portable/display')}><WorkspaceText text={requiresReload?"Reload customer screen":"Connect this screen"} /></button>
   </section></main></>;
-  return <PairedCustomerActionsProvider value={actions}><div className="fixed left-2 top-2 z-50 max-w-[calc(100vw-1rem)] rounded bg-white px-3 py-1 text-sm text-zinc-900">{session.current?.label} — <WorkspaceText text={canInteract ? "Interactive" : permissionState==='another-window' ? "Customer controls are active in another window. Close that window; this screen will reconnect automatically." : permissionState==='reconnecting' ? "Connecting customer controls…" : "View only"}/></div><div inert={!canInteract} className="h-full"><CustomerDisplayClient
+  return <PairedCustomerActionsProvider value={actions}><div className="fixed left-2 top-2 z-50 flex max-w-[calc(100vw-1rem)] flex-wrap items-center gap-x-4 rounded bg-white px-3 py-1 text-sm text-zinc-900"><span>{session.current?.label} — <WorkspaceText text={canInteract ? "Interactive" : permissionState==='another-window' ? "Customer controls are active in another window. Close that window; this screen will reconnect automatically." : permissionState==='reconnecting' ? "Connecting customer controls…" : "View only"}/></span><PortableOwnRoleExit /></div><div inert={!canInteract} className="h-full"><CustomerDisplayClient
     token={"workstation:" + id}
     settings={session.settings as CustomerDisplaySettings}
     serviceCatalog={session.serviceCatalog as CustomerVisitRequestedService[]}

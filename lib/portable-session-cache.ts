@@ -161,7 +161,11 @@ export async function revokePortablePreparedSession(scope: string, enrollmentGen
   }
 }
 let resetting: Promise<void> | null = null;
-/** Clear prepared HTML before enrolling a different Portable authority; drafts and Owner data stay intact. */
+/** Clear prepared HTML before enrolling a different Portable authority, or once
+ * before PIN entry in a fresh browser document. Open DOM, drafts, Owner data and
+ * native/Windows durable stores stay intact; this creates no idle/expiry timer.
+ * An old controlling worker cannot gain the new policy until an online update.
+ */
 export function resetPortablePreparedSession(): Promise<void> {
   if (resetting) return resetting;
   const deadline = Date.now() + TOTAL_WAIT;

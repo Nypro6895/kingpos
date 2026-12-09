@@ -9,3 +9,9 @@ export function portableNativePlatform(userAgent: string | null | undefined): Po
   return /(?:^|\s)ReylumiAndroid\/\d+(?:\.\d+)*(?:\s|$)/.test(agent) &&
     /(?:^|\s)ReylumiAndroidPOS\/\d+(?:\.\d+)*(?:\s|$)/.test(agent) ? "android" : null;
 }
+
+/** Presentation only: preserve packaged app/Windows offline HTML. This never
+ * authenticates a request or supplies a device/session authority. */
+export function portableDurablePresentation(userAgent: string | null | undefined): boolean {
+  return Boolean(portableNativePlatform(userAgent)) || /(?:^|\s)Electron\/\d+(?:\.\d+)*(?:\s|$)/.test(userAgent ?? "");
+}

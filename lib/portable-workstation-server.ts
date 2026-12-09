@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { createHash, createHmac, createPrivateKey, createPublicKey, randomBytes, randomUUID, sign, timingSafeEqual } from "node:crypto";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { portableWorkstationSigningPayload, validWorkstationPreview, type WorkstationAck } from "@/lib/portable-workstation-protocol";
-import type { PortableWorkstationDescriptor, PortableWorkstationEnvelope, PortableWorkstationEventKind, PortableWorkstationSession, PortableWorkstationSummary } from "@/types/portable-workstation";
+import type { PortableRoleAdmission, PortableRoleExitResult, PortableWorkstationDescriptor, PortableWorkstationEnvelope, PortableWorkstationEventKind, PortableWorkstationSession, PortableWorkstationSummary } from "@/types/portable-workstation";
 import type { PosLiveDraftView } from "@/types/pos-desk";
 
 export const PORTABLE_WORKSTATION_STAFF_COOKIE = "reylumi-portable-workstation";
@@ -66,6 +66,20 @@ async function command<T>(action: string, actor: Actor, input: RecordValue = {})
   if (data?.error) throw new PortableWorkstationError(String(data.error), Number(data.status) || 400);
   return data as T;
 }
+/** The service-only RPC checks the PIN itself; no Owner authority is borrowed. */
+export async function admitPortablePosRole(input: {
+  accessId: string; passcode: string; deviceId: string; deviceSecret: string; label: string;
+  userAgent: string; requestId: string; confirm: boolean; expectedGeneration?: string; legacyResume: boolean;
+}) {
+  const result = await serviceClient().rpc("admit_portable_pos_role", {
+    p_access_id: input.accessId, p_passcode: input.passcode, p_device: input.deviceId,
+    p_secret: input.deviceSecret, p_label: input.label, p_user_agent: input.userAgent,
+    p_request: input.requestId, p_confirm: input.confirm,
+    p_expected_generation: input.expectedGeneration ?? null, p_legacy_resume: input.legacyResume,
+  }).abortSignal(AbortSignal.timeout(12000));
+  if (!result.error && isRecord(result.data) && result.data.kind === "ready") await notifyRoleRetired(result.data);
+  return result;
+}
 async function staffContext(request?: Request, expected?: unknown): Promise<StaffContext> {
   const store = await cookies();
   const keyId = store.get("kingpos-portable-pos-key-id")?.value;
@@ -105,6 +119,85 @@ async function customerContext(windowId?: unknown, expected?: unknown) {
   const station = await command<Station>("current", actor);
   assertCustomerSnapshot(station, expected);
   return { actor, station, enrolled };
+}
+async function roleRpc<T>(name: "admit_portable_customer_role" | "exit_portable_pos_role" | "exit_portable_customer_role" | "consume_portable_role_handoff", input: RecordValue): Promise<T> {
+  const { data, error } = await serviceClient().rpc(name, input).abortSignal(AbortSignal.timeout(10000));
+  if (error) throw new PortableWorkstationError("This role connection could not be confirmed. Reconnect and try again.", 503);
+  if (data?.error) throw new PortableWorkstationError(String(data.error), Number(data.status) || 400);
+  if (!isRecord(data)) throw new PortableWorkstationError("This role connection could not be confirmed. Reconnect and try again.", 503);
+  return data as T;
+}
+function customerTransfer(value: RecordValue): PortableRoleAdmission {
+  if (value.role !== "customer" || !UUID.test(String(value.expectedConnection ?? "")) ||
+    !UUID.test(String(value.expectedWorkstation ?? "")) || !Number.isSafeInteger(value.expectedGeneration) || Number(value.expectedGeneration) < 1) {
+    throw new PortableWorkstationError("The customer transfer could not be confirmed. Reconnect and try again.", 503);
+  }
+  return { kind: "transfer_required", role: "customer", expectedConnection: String(value.expectedConnection),
+    expectedWorkstation: String(value.expectedWorkstation), expectedGeneration: Number(value.expectedGeneration),
+    ...(typeof value.deviceLabel === "string" ? { deviceLabel: value.deviceLabel.slice(0, 64) } : {}) };
+}
+function expectedStaffRole(value: unknown) {
+  if (!isRecord(value) || typeof value.keyId !== "string" || !UUID.test(value.keyId) ||
+    typeof value.generation !== "string" || !UUID.test(value.generation)) {
+    throw new PortableWorkstationError("Confirm the current POS session before continuing.", 426);
+  }
+  return { keyId: value.keyId, generation: value.generation };
+}
+function expectedCustomerRole(value: unknown) {
+  if (!isRecord(value) || typeof value.workstationId !== "string" || !UUID.test(value.workstationId) ||
+    !Number.isSafeInteger(value.generation) || Number(value.generation) < 1) {
+    throw new PortableWorkstationError("Confirm the current customer session before continuing.", 426);
+  }
+  return { workstationId: value.workstationId, generation: Number(value.generation) };
+}
+/** An old response must never clear newer shared role cookies. Only SQL authority is revoked. */
+async function exitOwnRole(input: RecordValue): Promise<PortableRoleExitResult> {
+  if (typeof input.requestId !== "string" || !UUID.test(input.requestId)) throw new PortableWorkstationError("Reconnect and confirm leaving this role again.", 400);
+  const store = await cookies();
+  let result: RecordValue;
+  if (input.role === "staff") {
+    const expected = expectedStaffRole(input.expectedStaff);
+    const keyId = store.get("kingpos-portable-pos-key-id")?.value;
+    const signature = store.get("kingpos-portable-pos-session")?.value;
+    if (!keyId || !signature || keyId !== expected.keyId) throw new PortableWorkstationError("This POS session changed. Sign in again.", 401);
+    result = await roleRpc("exit_portable_pos_role", { p_key: keyId, p_signature: signature, p_generation: expected.generation, p_request: input.requestId });
+  } else if (input.role === "customer") {
+    const expected = expectedCustomerRole(input.expectedCustomer);
+    const enrolled = readEnrollment(store.get(PORTABLE_WORKSTATION_CUSTOMER_COOKIE)?.value);
+    if (!enrolled || enrolled.id !== expected.workstationId) throw new PortableWorkstationError("This customer session changed. Sign in again.", 401);
+    // SQL resolves either the current connection or this exact receipt after
+    // a lost exit response. No client-provided actor/connection is trusted.
+    result = await roleRpc("exit_portable_customer_role", { p_workstation: enrolled.id, p_secret: enrolled.secret,
+      p_connection: null, p_generation: expected.generation, p_request: input.requestId });
+  } else throw new PortableWorkstationError("Choose the role to leave.", 400);
+  if (result.ok !== true || result.role !== input.role) throw new PortableWorkstationError("Leaving this role could not be confirmed. Reconnect and try again.", 503);
+  await notifyRoleRetired(result);
+  // Deliberately no set/delete, including on replay: G1's delayed response
+  // cannot erase G2's POS or Customer cookie after a fresh sign-in.
+  return { ok: true, role: input.role, replayed: result.replayed === true };
+}
+async function consumeRoleEntry(input: RecordValue) {
+  if (typeof input.nonce !== "string" || !/^[a-f0-9]{64}$/.test(input.nonce) ||
+    typeof input.documentId !== "string" || !UUID.test(input.documentId)) throw new PortableWorkstationError("Sign in with your PIN to open this document.", 400);
+  if (input.role === "staff") {
+    const expected = expectedStaffRole(input.expectedStaff);
+    const context = await staffContext(undefined, expected);
+    const result = await roleRpc<RecordValue>("consume_portable_role_handoff", { p_nonce: input.nonce, p_document: input.documentId,
+      p_role: "staff", p_key: context.actor.keyId, p_signature: context.signature,
+      p_staff_generation: expected.generation, p_workstation: null, p_secret: null, p_connection: null, p_customer_generation: null });
+    if (result.ok !== true || result.role !== "staff") throw new PortableWorkstationError("Sign in again to open this POS document.", 401);
+    return { authorized: true as const, role: "staff" as const, scope: context.actor.salonId + ":" + context.actor.keyId, generation: expected.generation };
+  }
+  if (input.role === "customer") {
+    const expected = expectedCustomerRole(input.expectedCustomer);
+    const { station, enrolled } = await customerContext(undefined, expected);
+    const result = await roleRpc<RecordValue>("consume_portable_role_handoff", { p_nonce: input.nonce, p_document: input.documentId,
+      p_role: "customer", p_key: station.key_id, p_signature: null, p_staff_generation: null,
+      p_workstation: enrolled.id, p_secret: enrolled.secret, p_connection: null, p_customer_generation: expected.generation });
+    if (result.ok !== true || result.role !== "customer") throw new PortableWorkstationError("Sign in again to open this customer document.", 401);
+    return { authorized: true as const, role: "customer" as const, scope: station.salon_id + ":" + station.key_id, generation: expected.generation };
+  }
+  throw new PortableWorkstationError("Choose the role to open.", 400);
 }
 function summary(station: Station): PortableWorkstationSummary {
   const now = Date.now();
@@ -226,7 +319,7 @@ async function sendEvent(actor: StaffActor | CustomerActor, kind: PortableWorkst
   return { envelope };
 }
 
-async function notifyRetiredChannel(station: Station, reason: "replaced" | "revoked" | "handover") {
+async function notifyRetiredChannel(station: Pick<Station, "id" | "generation" | "event_sequence" | "topic">, reason: "replaced" | "revoked" | "handover") {
   const now = Date.now();
   const unsigned: Omit<PortableWorkstationEnvelope, "signature"> = { version: 1, workstationId: station.id, generation: station.generation, sequence: Number(station.event_sequence) + 1,
     kind: "revoked", messageId: randomUUID(), issuedAt: now, expiresAt: now + 30_000, payload: { reason } };
@@ -234,6 +327,24 @@ async function notifyRetiredChannel(station: Station, reason: "replaced" | "revo
   const client = serviceClient(), channel = client.channel(station.topic);
   try { await channel.httpSend("portable-workstation", envelope); }
   finally { await client.removeChannel(channel); }
+}
+/** SQL owns the old-topic snapshot. Notification failure cannot undo admission/exit. */
+async function notifyRoleRetired(result: RecordValue) {
+  const retired = result.retiredStation;
+  if (result.replayed === true || !isRecord(retired) || !UUID.test(String(retired.id ?? "")) ||
+    !Number.isSafeInteger(retired.generation) || !Number.isSafeInteger(retired.event_sequence) ||
+    typeof retired.topic !== "string" || !/^portable-workstation:[a-f0-9]{64}$/.test(retired.topic)) return;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const notify = async () => {
+    const { data, error } = await serviceClient().from("portable_workstations").select("topic").eq("id", retired.id)
+      .abortSignal(AbortSignal.timeout(1500)).maybeSingle();
+    if (error || !data || data.topic === retired.topic) return;
+    await notifyRetiredChannel({ id: String(retired.id), generation: Number(retired.generation),
+      event_sequence: Number(retired.event_sequence), topic: retired.topic as string }, "handover");
+  };
+  try {
+    await Promise.race([notify().catch(() => {}), new Promise<void>(resolve => { timer = setTimeout(resolve, 2500); })]);
+  } finally { if (timer) clearTimeout(timer); }
 }
 
 function checkInVisitSignature(actor: CustomerActor, visitId: string, expiresAt: string) {
@@ -386,6 +497,8 @@ async function runPortableWorkstationRequest(request: Request, input: RecordValu
     throw new PortableWorkstationError("Update or reload this POS before continuing.", 426);
   }
   const store = await cookies();
+  if (action === "ownExit") return exitOwnRole(input);
+  if (action === "consumeEntry") return consumeRoleEntry(input);
   if(action==='pairCredentials'){
     if (!supportsPortableSessionProtocol(input.clientProtocol)) {
       throw new PortableWorkstationError(PORTABLE_SESSION_UPGRADE_MESSAGE, 426);
@@ -393,7 +506,34 @@ async function runPortableWorkstationRequest(request: Request, input: RecordValu
     const accessId=typeof input.accessId==='string'?input.accessId.trim():'';
     if(!/^[a-zA-Z0-9._-]{3,48}$/.test(accessId)||typeof input.passcode!=='string'||!/^\d{4}$/.test(input.passcode))throw new PortableWorkstationError('Enter the pair ID and 4-digit passcode.',400);
     if(typeof input.requestId!=='string'||!UUID.test(input.requestId)||typeof input.secret!=='string'||!/^[a-f0-9]{64}$/.test(input.secret))throw new PortableWorkstationError('Reconnect and try again.',400);
+    const modern = input.roleAdmissionVersion === 1;
+    if (input.roleAdmissionVersion !== undefined && !modern) throw new PortableWorkstationError("Reload this customer screen before confirming a transfer.", 426);
+    const confirm = input.transferConfirm === true;
+    if ((input.transferConfirm !== undefined && typeof input.transferConfirm !== "boolean") || confirm && (!modern ||
+      !UUID.test(String(input.transferExpectedConnection ?? "")) || !UUID.test(String(input.transferExpectedWorkstation ?? "")) ||
+      !Number.isSafeInteger(input.transferExpectedGeneration) || Number(input.transferExpectedGeneration) < 1)) {
+      throw new PortableWorkstationError("Confirm the current customer connection before transferring it.", 400);
+    }
     const address=request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()||request.headers.get('x-real-ip')||'local';
+    if (modern) {
+      const admitted = await roleRpc<RecordValue>("admit_portable_customer_role", { p_access_id: accessId, p_passcode: input.passcode,
+        p_request: input.requestId, p_secret: input.secret, p_network: keyedHash("pair-network", address), p_confirm: confirm,
+        p_expected_connection: confirm ? input.transferExpectedConnection : null,
+        p_expected_workstation: confirm ? input.transferExpectedWorkstation : null,
+        p_expected_generation: confirm ? input.transferExpectedGeneration : null });
+      if (admitted.kind === "transfer_required") return customerTransfer(admitted);
+      if (admitted.kind !== "ready" || admitted.role !== "customer" || !isRecord(admitted.data) ||
+        !UUID.test(String(admitted.data.id ?? "")) || !/^[a-f0-9]{64}$/.test(String(admitted.handoffNonce ?? ""))) {
+        throw new PortableWorkstationError("The customer sign-in could not be confirmed. Reconnect and retry this request.", 503);
+      }
+      await notifyRoleRetired(admitted);
+      const station = admitted.data as Station;
+      const session = await customerSession(station);
+      const current = await command<Station>("current", { role: "customer", workstationId: station.id, credentialHash: hash(input.secret) });
+      assertCustomerSnapshot(current, { workstationId: station.id, generation: station.generation });
+      store.set(PORTABLE_WORKSTATION_CUSTOMER_COOKIE, `${station.id}.${input.secret}`, cookieOptions(request));
+      return { kind: "ready", role: "customer", entryHandoff: { nonce: String(admitted.handoffNonce) }, data: session } satisfies PortableRoleAdmission;
+    }
     const {data,error}=await serviceClient().rpc('enroll_portable_pair_customer',{p_access_id:accessId,p_passcode:input.passcode,p_request:input.requestId,p_secret:input.secret,p_network:keyedHash('pair-network',address)}).abortSignal(AbortSignal.timeout(10000));
     if(error)throw new PortableWorkstationError('This pair could not be checked. Reconnect and try again.',503);
     if(data?.error)throw new PortableWorkstationError(String(data.error).startsWith('This pair already has a Customer screen.')
@@ -437,7 +577,8 @@ async function runPortableWorkstationRequest(request: Request, input: RecordValu
   if (action === "customerAdmission") {
     const {actor}=await customerContext(input.windowId,input.expectedCustomer);
     const station=await command<Station>("claimWindow",actor);
-    return {current:{generation:station.generation,canInteract:station.can_interact===true,waitForWindow:station.customer_hash===actor.credentialHash&&station.can_interact!==true}};
+    return { current: { ...descriptor(station, "customer"), latestEnvelope: null,
+      waitForWindow: station.customer_hash === actor.credentialHash && station.can_interact !== true } };
   }
   if(action==="releaseCustomerWindow"){
     const {actor}=await customerContext(input.windowId,input.expectedCustomer);return command("releaseWindow",actor);

@@ -18,12 +18,16 @@ const monotonic=()=>typeof performance!=="undefined"?performance.now():Date.now(
 export function workstationNow(){return clock?clock.server+Math.max(0,monotonic()-clock.monotonic):Date.now();}
 function acceptClock(value:unknown){const stamp=(value as {serverNow?:number})?.serverNow;if(Number.isFinite(stamp))clock={server:stamp!,monotonic:monotonic()};}
 let customerWindowId:string|undefined;
+const retiredCustomerPairRequests=new Set<string>();
+let customerRoleOperations=0;
+export function portableCustomerRoleBusy(){return customerRoleOperations>0;}
+function beginCustomerRoleOperation(){customerRoleOperations++;let finished=false;return()=>{if(!finished){finished=true;customerRoleOperations--;}};}
 function withWindow(input?:PortableWorkstationAction){if(!input)return input;if(!["intent","customerAction","customerAdmission","releaseCustomerWindow","unpair"].includes(String(input.action)))return input;customerWindowId??=appLocalRequestId();return{...input,windowId:customerWindowId};}
 export async function pendingCustomerPair(code:string){
  const create=()=>{
   const key='reylumi:pending-customer-pair:v2';
   const old=localStorage.getItem(key);
-  if(old){try{const p=JSON.parse(old);if(p.code===code&&typeof p.requestId==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(p.requestId)&&/^[a-f0-9]{64}$/.test(p.secret))return p as {code:string;requestId:string;secret:string};}catch{/* Replace an invalid pending attempt. */}}
+  if(old){try{const p=JSON.parse(old);if(p.code===code&&typeof p.requestId==='string'&&!retiredCustomerPairRequests.has(p.requestId)&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(p.requestId)&&/^[a-f0-9]{64}$/.test(p.secret))return p as {code:string;requestId:string;secret:string};}catch{/* Replace an invalid pending attempt. */}}
   const secret=Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
   const attempt={code,requestId:appLocalRequestId(),secret};localStorage.setItem(key,JSON.stringify(attempt));return attempt;
  };
@@ -32,6 +36,7 @@ export async function pendingCustomerPair(code:string){
 export function completeCustomerPair(){try{localStorage.removeItem('reylumi:pending-customer-pair:v2');}catch{/* The acknowledged HttpOnly enrollment already exists; cleanup must not turn success into a retry. */}}
 /** Retire only this completed/rejected attempt; another tab may have started a newer pair. */
 export async function discardPendingCustomerPair(requestId:string):Promise<void>{
+ retiredCustomerPairRequests.add(requestId);
  const discard=()=>{
   const key='reylumi:pending-customer-pair:v2',raw=localStorage.getItem(key);
   if(raw&&JSON.parse(raw)?.requestId===requestId)localStorage.removeItem(key);
@@ -49,7 +54,7 @@ export async function workstationRequest<T = PortableWorkstationSession>(input?:
   const host = getAppLocalHost();
   if (host.isNative){const result=await host.command<T>("portable.workstation", { method: input ? "POST" : "GET", role, ...(input ? { input } : {}),...(expectedCustomer?{expectedCustomer}:{}),...(expectedStaff?{expectedStaff}:{}) });acceptClock(result);return result;}
   const query=!input?[...(role?['role='+role]:[]),...(expectedCustomer?['expectedWorkstationId='+encodeURIComponent(expectedCustomer.workstationId),'expectedGeneration='+expectedCustomer.generation]:[]),...(expectedStaff?['expectedKeyId='+encodeURIComponent(expectedStaff.keyId),'expectedStaffGeneration='+encodeURIComponent(expectedStaff.generation)]:[])].join('&'):'';
-  const response = await fetch("/api/pos/workstation" + (query?'?'+query:''), { method: input ? "POST" : "GET", credentials: "same-origin", cache: "no-store",keepalive:input?.action==='releaseCustomerWindow', headers: input ? { "Content-Type": "application/json" } : undefined, ...(input ? { body: JSON.stringify(input) } : {}), signal: AbortSignal.timeout(15000) });
+  const response = await fetch("/api/pos/workstation" + (query?'?'+query:''), { method: input ? "POST" : "GET", credentials: "same-origin", cache: "no-store",keepalive:input?.action==='releaseCustomerWindow'||input?.action==='ownExit', headers: input ? { "Content-Type": "application/json" } : undefined, ...(input ? { body: JSON.stringify(input) } : {}), signal: AbortSignal.timeout(15000) });
   const result = await response.json();
   // HTTP failures describe transport/enrollment errors. Successful customer
   // commands may return business steps such as profile_required or an account
@@ -279,10 +284,12 @@ export function createPairedDisplayTransport(id: string, onEnrollmentLost?: (rea
   async function intent(value: Omit<WorkstationIntent, "id">): Promise<boolean> {
     if (!windowAllowed || !connection || !preview || preview.cartId !== value.cartId || preview.revision !== value.revision) return false;
     const requestId = appLocalRequestId();
+    const finish=beginCustomerRoleOperation();
     return new Promise<boolean>(resolve => {
-      const timer = setTimeout(() => { pending.delete(requestId); resolve(false); }, 12000);
-      pending.set(requestId, { resolve, timer });
-      void connection!.send("intent", { ...value, id: requestId }, requestId).catch(() => { clearTimeout(timer); pending.delete(requestId); resolve(false); });
+      const complete=(value:boolean)=>{finish();resolve(value);};
+      const timer = setTimeout(() => { pending.delete(requestId); complete(false); }, 12000);
+      pending.set(requestId, { resolve:complete, timer });
+      void connection!.send("intent", { ...value, id: requestId }, requestId).catch(() => { clearTimeout(timer); pending.delete(requestId); complete(false); });
     });
   }
   return {
@@ -297,7 +304,7 @@ export function createPairedDisplayTransport(id: string, onEnrollmentLost?: (rea
       // Reconcile enrollment even when a removal broadcast was missed. A removed
       // viewer must stop receiving bills and must never silently enroll again.
       let admitting=false,closed=false;
-      const admit=async()=>{if(closed||enrollmentLost||!expectedCustomer||admitting||document.visibilityState==='hidden')return;admitting=true;try{const s=await workstationRequest<{current:Pick<PortableWorkstationDescriptor,"generation"|"canInteract">&{waitForWindow?:boolean}}>({action:"customerAdmission"},undefined,requireSnapshot());if(closed||enrollmentLost)return;if(s.current.generation!==expectedCustomer.generation){loseEnrollment();return;}windowAllowed=s.current.canInteract===true;onPermission?.(windowAllowed,s.current.waitForWindow?"another-window":"view-only");}catch(error){if(closed||enrollmentLost)return;windowAllowed=false;onPermission?.(false,"reconnecting");if([401,426].includes((error as {status?:number}).status??0))loseEnrollment((error as {status:number}).status===426?'update-required':'revoked');}finally{admitting=false;}};
+      const admit=async()=>{if(closed||enrollmentLost||!expectedCustomer||admitting||document.visibilityState==='hidden')return;admitting=true;try{const s=await workstationRequest<{current:PortableWorkstationDescriptor&{waitForWindow?:boolean}}>({action:"customerAdmission"},undefined,requireSnapshot());if(closed||enrollmentLost)return;if(s.current.generation!==expectedCustomer.generation){loseEnrollment();return;}if(typeof s.current.topic==='string'&&typeof s.current.verificationKey==='string')connection?.reconcile(s.current);windowAllowed=s.current.canInteract===true;onPermission?.(windowAllowed,s.current.waitForWindow?"another-window":"view-only");}catch(error){if(closed||enrollmentLost)return;windowAllowed=false;onPermission?.(false,"reconnecting");if([401,426].includes((error as {status?:number}).status??0))loseEnrollment((error as {status:number}).status===426?'update-required':'revoked');}finally{admitting=false;}};
       void admit();const admission=setInterval(()=>void admit(),10000);
       const release=()=>{windowAllowed=false;onPermission?.(false,"reconnecting");if(!enrollmentLost&&expectedCustomer)void workstationRequest({action:'releaseCustomerWindow'},undefined,expectedCustomer).catch(error=>{if(error?.status===401)loseEnrollment();});};
       const visibility=()=>{if(document.visibilityState==='hidden')release();else void admit();};
@@ -311,6 +318,7 @@ export function createPairedDisplayTransport(id: string, onEnrollmentLost?: (rea
     subscribeBenefits(listener) { benefitListeners.add(listener); return () => { benefitListeners.delete(listener); }; },
     getScopeKey: scope,
     command: async <T,>(command: string, input: Record<string, unknown>) => {
+      const finish=beginCustomerRoleOperation();
       try{
         if(!expectedCustomer&&!enrollmentLost){const session=await workstationRequest<PortableWorkstationSession>(undefined,'customer');if(!acceptCustomerSession(session))throw Object.assign(new Error('This customer session changed. Connect this screen again.'),{status:401});}
         const expected=requireSnapshot();
@@ -331,7 +339,7 @@ export function createPairedDisplayTransport(id: string, onEnrollmentLost?: (rea
           await new Promise(resolve => setTimeout(resolve, 150));
         }
       }
-      }catch(error){if([401,426].includes((error as {status?:number}).status??0))loseEnrollment((error as {status:number}).status===426?'update-required':'revoked');throw error;}
+      }catch(error){if([401,426].includes((error as {status?:number}).status??0))loseEnrollment((error as {status:number}).status===426?'update-required':'revoked');throw error;}finally{finish();}
     },
   };
 }
