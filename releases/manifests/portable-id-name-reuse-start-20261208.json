@@ -1,0 +1,11 @@
+{
+  "kind": "change",
+  "changeId": "portable-deleted-id-name-reuse-20261208",
+  "status": "working",
+  "summary": "Allow a deleted Portable login ID name to be created again as a separate identity while preserving history and rejecting every old session, pairing code, recovery proof and stale management retry.",
+  "channels": ["web"],
+  "files": [],
+  "source": {"commit": "9adf9d8d5e32c88f6461d360c0bc843278e6f822"},
+  "validation": [{"name": "Focused database, authentication and identity-isolation regression checks", "result": "pending"}],
+  "scope": "Backend ID name reuse only. Existing POS financial data, other live IDs, Owner account security and native product code remain unchanged."
+}

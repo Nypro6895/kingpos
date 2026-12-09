@@ -42,8 +42,9 @@ test('simplified pair IDs enforce two roles and preserve existing work',{timeout
    const result=await f.manage('passcode',pair.id,null,'4567');assert.equal(result.pairs.find(x=>x.id===pair.id).pos,null);assert.equal(result.pairs.find(x=>x.id===pair.id).customer,null);
    assert.equal((await f.command('current',pos.actor)).status,401);
    assert.equal((await f.customer('Front-Pair','0123',request,secret)).status,401);
-   assert.equal((await f.customer('Front-Pair','4567',request,secret)).status,409,'new PIN alone cannot restore a Customer before its POS is registered');
-   assert.equal((await f.db.query('select count(*) as n from portable_pair_credential_receipts where key_id=$1',[pair.id])).rows[0].n,0);
+   assert.equal((await f.customer('Front-Pair','4567',request,secret)).status,401,'a revoked request cannot return after PIN rotation');
+   const fence=(await f.db.query('select connection_id from portable_pair_credential_receipts where key_id=$1',[pair.id])).rows[0];assert.equal(fence.connection_id,null);
+   assert.equal((await f.customer('Front-Pair','4567',randomUUID(),secret)).status,409,'a fresh Customer still requires POS registration');
    const after=(await f.db.query('select id,draft_id,generation from portable_workstations where id=$1',[pos.station.id])).rows[0];
    assert.equal(after.id,before.id);assert.equal(after.draft_id,before.draft_id);assert.ok(after.generation>before.generation);
    assert.ok((await f.db.query('select id from pos_live_drafts where id=$1',[before.draft_id])).rows[0]);
@@ -51,11 +52,11 @@ test('simplified pair IDs enforce two roles and preserve existing work',{timeout
    assert.equal((await f.customer('Front-Pair','0123',request,secret)).status,401);
    customer=await f.customer('Front-Pair','4567',randomUUID(),'e'.repeat(64));assert.equal(customer.id,pos.station.id);
   });
-  await t.test('deleted IDs are tombstoned, unavailable and cannot be reused/reactivated',async()=>{
+  await t.test('deleted identities stay tombstoned while their login name may create a fresh identity',async()=>{
    // Synthetic acknowledgement: the original POS has finished syncing its cart.
    await f.db.query('update portable_workstations set dirty=false,pending=false where id=$1',[pos.station.id]);
    const out=await f.manage('delete',pair.id);assert.equal(out.pairs.some(x=>x.id===pair.id),false);
-   assert.equal((await f.manage('create',null,'Front-Pair','0123')).status,409);
+   const replacement=(await f.manage('create',null,'Front-Pair','0123')).pairs.find(x=>x.accessId==='Front-Pair');assert.ok(replacement);assert.notEqual(replacement.id,pair.id);
    assert.equal((await f.manage('passcode',pair.id,null,'0123')).status,404);
    await assert.rejects(()=>f.db.query('update pos_portable_access_keys set is_active=true where id=$1',[pair.id]),/deleted/);
    const key=(await f.db.query('select is_active,pair_deleted_at from pos_portable_access_keys where id=$1',[pair.id])).rows[0];assert.equal(key.is_active,false);assert.ok(key.pair_deleted_at);

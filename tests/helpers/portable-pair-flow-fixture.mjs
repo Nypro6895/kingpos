@@ -2,14 +2,14 @@ import fs from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {workstationFixture,fixtureId as id,credentialHash as hash} from './portable-workstation-fixture.mjs';
 
-export async function pairFlowFixture(){
+export async function pairFlowFixture({nameReuseMigration=true}={}){
  const f=await workstationFixture({beforeMigration:async db=>{
   await db.exec(`
    alter table pos_portable_access_keys add column access_id text,add column label text,add column passcode_salt text default 'legacy-salt',
     add column passcode_digest text,add column capabilities text[] default array['portable.pos.use'],add column created_by uuid,
     add column last_login_at timestamptz,add column last_used_at timestamptz,add column last_logout_at timestamptz,add column last_user_agent text;
    alter table pos_portable_access_keys alter column id set default gen_random_uuid();
-   create unique index fixture_access_id_unique on pos_portable_access_keys(lower(btrim(access_id)));
+   create unique index pos_portable_access_keys_access_id_uidx on pos_portable_access_keys(lower(btrim(access_id)));
    create unique index fixture_workspace_draft_unique on pos_workspace_drafts(draft_id);
    update pos_portable_access_keys set access_id=case when id='${id(10)}' then 'legacy-counter' else 'other-counter' end;
    update pos_portable_access_keys set passcode_digest=encode(extensions.digest(lower(access_id)||':legacy-pass:'||passcode_salt,'sha256'),'hex');
@@ -52,6 +52,7 @@ export async function pairFlowFixture(){
  await f.db.exec(fs.readFileSync('supabase/migrations/20261201200000_pair_lock_escalation.sql','utf8'));
  await f.db.exec(fs.readFileSync('supabase/migrations/20261201220000_browser_pair_management.sql','utf8'));
  await f.db.exec(fs.readFileSync('supabase/migrations/20261201230000_portable_id_sessions.sql','utf8'));
+ if(nameReuseMigration)await f.db.exec(fs.readFileSync('supabase/migrations/20261209053000_portable_id_name_reuse.sql','utf8'));
  await f.db.exec("select set_config('fixture.owner','true',false)");
  const sql=async(text,args=[],role='authenticated')=>f.db.transaction(async tx=>{await tx.exec(`set local role ${role};select set_config('request.jwt.claim.role','${role}',true)`);return(await tx.query(text,args)).rows;});
  const manage=async(action,key=null,accessId=null,pin=null,salon=id(1),request=randomUUID())=>(await sql('select manage_portable_id($1,$2,$3,$4,$5,$6) as r',[action,salon,key,accessId,pin,request]))[0].r;

@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import { desktopDevice } from "@/lib/portable-device-storage";
-import { workstationRequest, pendingCustomerPair, completeCustomerPair } from "@/lib/portable-workstation-client";
+import { workstationRequest, pendingCustomerPair, discardPendingCustomerPair } from "@/lib/portable-workstation-client";
 import { getAppLocalHost } from "@/lib/app-local-host";
 import type { PortableWorkstationSession } from "@/types/portable-workstation";
 import { PortablePosLoginForm } from "./portable-login-form";
@@ -51,17 +51,22 @@ export function PortableEntry({ rememberedAccessId = "", initialRole = "staff" }
   async function pair(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (busy) return;
     setBusy(true); setError(""); setRequiresReload(false);
+    let attemptRequestId: string | undefined;
     try {
       await resetPortablePreparedSession();
       const attempt=await pendingCustomerPair(pairId.trim().toLowerCase());
+      attemptRequestId=attempt.requestId;
       const result = await workstationRequest<PortableWorkstationSession>({ action: "pairCredentials", ...attempt, accessId:pairId.trim(),passcode, clientProtocol:PORTABLE_SESSION_CLIENT_PROTOCOL });
       if (result.role !== "customer" || !result.current) throw new Error("The customer screen could not be connected. Check this pair ID and passcode.");
-      completeCustomerPair();
+      await discardPendingCustomerPair(attempt.requestId);
       try { localStorage.setItem(ROLE_KEY, "customer"); } catch { /* Cookie stores enrollment. */ }
       const host = getAppLocalHost();
       if (host.isNative) await reopenPortableSession("/pos/portable/display");
       else { router.replace("/pos/portable/display"); router.refresh(); }
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "The display could not be connected."); setRequiresReload((cause as {status?:number;requiresReload?:boolean})?.status===426||(cause as {requiresReload?:boolean})?.requiresReload===true); }
+    } catch (cause) {
+      if ((cause as { status?: number })?.status === 401 && attemptRequestId) await discardPendingCustomerPair(attemptRequestId);
+      setError(cause instanceof Error ? cause.message : "The display could not be connected."); setRequiresReload((cause as {status?:number;requiresReload?:boolean})?.status===426||(cause as {requiresReload?:boolean})?.requiresReload===true);
+    }
     finally { setBusy(false); }
   }
   return <section className={styles.entry} aria-label={t("Reylumi POS")}>

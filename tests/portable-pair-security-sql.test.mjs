@@ -35,13 +35,14 @@ test('second five-failure round permanently revokes both roles; correct login ke
   for(let n=0;n<3;n++)assert.equal((await f.enroll('lock-twice','1234')).status,423);
   assert.ok((await f.db.query('select revoked_at from portable_device_enrollments where key_id=$1',[pair.id])).rows[0].revoked_at);
   assert.equal((await f.db.query('select count(*) as n from portable_customer_connections where workstation_id=$1',[pos.station.id])).rows[0].n,0);
-  assert.equal((await f.command('current',pos.actor)).status,401);assert.equal((await f.customer('lock-twice','1234',request,secret)).status,423);
+  assert.equal((await f.command('current',pos.actor)).status,401);assert.equal((await f.customer('lock-twice','1234',request,secret)).status,401);assert.equal((await f.customer('lock-twice','1234')).status,423);
   assert.equal((await f.manage('passcode',pair.id,null,'1111')).status,423);
   await assert.rejects(()=>f.db.query('update pos_portable_access_keys set is_active=true where id=$1',[pair.id]),/permanently locked/);
   assert.equal((await f.db.query('select count(*) as n from app_notifications')).rows[0].n,4);
   assert.ok((await f.db.query('select id from pos_live_drafts where id=$1',[pos.station.draft_id])).rows[0]);
   assert.equal((await f.manage('delete',pair.id)).pairs.some(p=>p.id===pair.id),false);
-  assert.ok((await f.manage('create',null,'replacement-pair','0123')).pairs.find(p=>p.accessId==='replacement-pair'));
+  const replacement=(await f.manage('create',null,'lock-twice','1234')).pairs.find(p=>p.accessId==='lock-twice');assert.ok(replacement);assert.notEqual(replacement.id,pair.id);
+  assert.equal((await f.db.query('select count(*) as n from portable_pair_security where key_id=$1',[replacement.id])).rows[0].n,0);
  }finally{await f.close();}
 });
 

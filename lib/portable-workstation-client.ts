@@ -30,6 +30,17 @@ export async function pendingCustomerPair(code:string){
  return typeof navigator!=='undefined'&&navigator.locks?navigator.locks.request('kingpos:pending-customer-pair',{signal:AbortSignal.timeout(10000)},create):create();
 }
 export function completeCustomerPair(){try{localStorage.removeItem('reylumi:pending-customer-pair:v2');}catch{/* The acknowledged HttpOnly enrollment already exists; cleanup must not turn success into a retry. */}}
+/** Retire only this completed/rejected attempt; another tab may have started a newer pair. */
+export async function discardPendingCustomerPair(requestId:string):Promise<void>{
+ const discard=()=>{
+  const key='reylumi:pending-customer-pair:v2',raw=localStorage.getItem(key);
+  if(raw&&JSON.parse(raw)?.requestId===requestId)localStorage.removeItem(key);
+ };
+ try{
+  if(typeof navigator!=='undefined'&&navigator.locks)await navigator.locks.request('kingpos:pending-customer-pair',{signal:AbortSignal.timeout(2000)},discard);
+  else discard();
+ }catch{/* Best effort: cleanup must not turn acknowledged enrollment into a failed sign-in. */}
+}
 export async function workstationRequest<T = PortableWorkstationSession>(input?: PortableWorkstationAction, role?: "staff" | "customer", expectedCustomer?:PortableCustomerSessionSnapshot, expectedStaff?:PortableStaffSessionSnapshot): Promise<T> {
   input=withWindow(input);
   if(input&&['pair','pairCredentials'].includes(String(input.action)))input={...input,clientProtocol:PORTABLE_SESSION_CLIENT_PROTOCOL};
