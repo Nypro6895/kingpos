@@ -1,0 +1,33 @@
+{
+  "kind": "change",
+  "changeId": "portable-screen-settings-fullscreen-20261209",
+  "status": "working",
+  "summary": "Move Customer self sign-out and healthy connection details into reachable local Settings; retain POS Settings-only sign-out. Suppress DOM fullscreen on iPad/iOS and standalone/unsupported browser presentations; guide Home Screen use inside Settings; preserve desktop native fullscreen, auth exit guards and all POS business behavior.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/pos/customer-display/customer-appearance-button.tsx",
+    "app/pos/customer-display/paired-customer-display.tsx",
+    "app/pos/customer-display/customer-display-client.tsx",
+    "app/pos/portable/portable-fullscreen-button.tsx",
+    "app/pos/portable/device-settings-panel.tsx",
+    "app/pos/portable/portable-display-mode-settings.tsx",
+    "lib/portable-fullscreen.ts"
+  ],
+  "source": {
+    "commit": "b55c864d00ebccee961f7b988df9ef5b3fdeb49c"
+  },
+  "validation": [
+    {
+      "name": "Source audit of all sign-out/fullscreen entries, inert reachability and native/legacy boundaries",
+      "result": "passed"
+    },
+    {
+      "name": "Scoped UI/environment regression, type/lint and exact assembled production build",
+      "result": "pending"
+    }
+  ],
+  "scope": "Browser/UI only. No SQL, business/financial mutation, Owner ID administration, or native Swift/NativeBridge changes. Shared-native V2 proposal remains unapplied awaiting separate user approval."
+}
