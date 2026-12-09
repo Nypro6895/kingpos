@@ -1,0 +1,55 @@
+{
+  "kind": "release",
+  "summary": "Published Portable screen Settings and iPad fullscreen presentation: Customer sign-out and healthy connection details only inside reachable Settings; POS sign-out remains Settings-only; iPad uses Home Screen guidance without DOM fullscreen. Preserve checkout inputs, auth exit safeguards, POS business behavior and desktop/native window controls.",
+  "changes": [
+    "449ce3f5-40f4-4e85-9fc1-396ad70a8e6d"
+  ],
+  "source": {
+    "commit": "9541ce9501f4ccb8d7301015d024784b03b97a16"
+  },
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_5EHfeh7dBYNnybc4LyetkKDJKqwD",
+      "baselineDeploymentId": "dpl_EVpAL74jr1MV3RTUXqurVuAZMCL3",
+      "sourceSha256": "71490bbead1c3ab8f667a73d5ab5e5b4e5d3420abdfefd9072f4404a1e23ad2a",
+      "overlaySha256": "153d62ef84c017d7a18dce5d711365fb1938b6c855962d4b6d7018547305afbd",
+      "evidence": "C:\\Reylumi-worktrees\\portable-id-name-reuse-20261208\\artifacts\\portable-screen-settings-20261209\\release-preparation\\portable-screen-settings-fullscreen\\stage-portable-screen-settings-fullscreen-9541ce9-r1/web-live-verification.json; C:\\Reylumi-worktrees\\portable-id-name-reuse-20261208\\artifacts\\portable-screen-settings-20261209\\release-preparation\\portable-screen-settings-fullscreen\\stage-portable-screen-settings-fullscreen-9541ce9-r1/candidate-readback/verification.json; C:\\Reylumi-worktrees\\portable-id-name-reuse-20261208\\artifacts\\portable-screen-settings-20261209\\release-preparation\\portable-screen-settings-fullscreen\\stage-portable-screen-settings-fullscreen-9541ce9-r1/live-smoke/result.json"
+    }
+  },
+  "checks": {
+    "fullscreenPolicy": 37,
+    "installCompatibility": 2,
+    "uiChromium": 8,
+    "uiDesktopWebKit": 7,
+    "anonymousCandidateHttp": 14,
+    "anonymousLiveHttp": 14,
+    "productionBuild": "passed",
+    "typeScript": "passed",
+    "eslint": "passed",
+    "unchangedCustomerNamedCallableBodies": 80,
+    "evidence": "artifacts/portable-screen-settings-20261209/customer-settings-qa.json; artifacts/portable-screen-settings-20261209/business-preservation.json"
+  },
+  "preservation": {
+    "sourceFiles": 5135,
+    "unrelatedBaselineFiles": 5127,
+    "workerSha256": "495a1eeca0c50045bd8b4f9d86a4e145bab64cd20ddf4bd0bea5a58a82dc5ec7",
+    "windowsFeedSha256": "59bbb4576d2e72d5484b6983637cc9b27c8fbecb1481f7ed74216831dc7bc666",
+    "windowsVersion": "0.7.10",
+    "databaseExecution": "none",
+    "newSwiftOrNativeBridgeChanges": false,
+    "authExitGuardAndServerActionsUnchanged": true
+  },
+  "nativePending": {
+    "eventId": "b7d2acc9-c54b-44e2-98c0-3c1e102027b7",
+    "status": "needs-integration-not-published",
+    "source": "9541ce9501f4ccb8d7301015d024784b03b97a16",
+    "reason": "Bundled UI awaits native integration; prior shared-native V2 proposal remains unapplied pending user scope approval. No native build/upload in this release."
+  },
+  "acceptanceBoundaries": [
+    "UI tested with actual components, real dialogs, compiled CSS and isolated transport/server/Gift/Rewards boundaries.",
+    "WebKit desktop tests and emulated iPad user agents do not establish physical-iPad keyboard acceptance.",
+    "No production credentials, ID/PIN operations, tickets or financial transactions were created by verification."
+  ]
+}
