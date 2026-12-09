@@ -1,6 +1,11 @@
-name: Reylumi TestFlight
+name: Reylumi TestFlight Portable role transfer114 retry d60c2dc
 on:
   workflow_dispatch:
+    inputs:
+      release_source_commit:
+        description: Exact app source commit for this release
+        type: string
+        required: true
   push:
     branches: [codex/reylumi-ios-webview]
     paths:
@@ -13,12 +18,18 @@ concurrency:
   cancel-in-progress: false
 jobs:
   upload:
-    runs-on: macos-15
-    timeout-minutes: 45
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release/portable-role-transfer-intel-r2-20261209' && inputs.release_source_commit == 'd60c2dc8ebfed9dff89adac5d4055c897cd63fde'
+    runs-on: macos-15-intel
+    timeout-minutes: 60
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: d60c2dc8ebfed9dff89adac5d4055c897cd63fde
+      - name: Verify pinned release source
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "d60c2dc8ebfed9dff89adac5d4055c897cd63fde"
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
