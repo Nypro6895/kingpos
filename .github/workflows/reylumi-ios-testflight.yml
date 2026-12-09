@@ -1,6 +1,11 @@
-name: Reylumi TestFlight
+name: Reylumi TestFlight Portable ID name reuse114 07b4a74
 on:
   workflow_dispatch:
+    inputs:
+      release_source_commit:
+        description: Exact app source commit for this release
+        type: string
+        required: true
   push:
     branches: [codex/reylumi-ios-webview]
     paths:
@@ -13,12 +18,18 @@ concurrency:
   cancel-in-progress: false
 jobs:
   upload:
-    runs-on: macos-15
-    timeout-minutes: 45
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release/portable-id-name-reuse-intel-20261208' && inputs.release_source_commit == '07b4a747269353bab8cb5e01e0636e8f6c1b216e'
+    runs-on: macos-15-intel
+    timeout-minutes: 60
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 07b4a747269353bab8cb5e01e0636e8f6c1b216e
+      - name: Verify pinned release source
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "07b4a747269353bab8cb5e01e0636e8f6c1b216e"
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
