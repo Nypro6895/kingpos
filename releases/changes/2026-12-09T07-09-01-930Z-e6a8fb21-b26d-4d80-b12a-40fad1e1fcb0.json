@@ -1,0 +1,157 @@
+{
+  "kind": "change",
+  "changeId": "portable-deleted-id-name-reuse-20261208",
+  "status": "ready",
+  "summary": "Portable deleted-name reuse as a new identity; explicit PIN-confirmed per-role transfer; browser document PIN admission and safe own-screen exit without idle/background/offline session expiry. Preserve POS business behavior and all draft/history payloads.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/(app)/pos/portable/display/page.tsx",
+    "app/(app)/pos/portable/layout.tsx",
+    "app/pos/customer-display/paired-customer-display.tsx",
+    "app/pos/portable/actions.ts",
+    "app/pos/portable/device-settings-panel.tsx",
+    "app/pos/portable/paired-workstation-bridge.tsx",
+    "app/pos/portable/portable-browser-pin-gate.tsx",
+    "app/pos/portable/portable-entry.tsx",
+    "app/pos/portable/portable-login-form.tsx",
+    "app/pos/portable/portable-reentry-marker.tsx",
+    "docs/portable-id-name-reuse-20261208.md",
+    "lib/portable-browser-entry.ts",
+    "lib/portable-native-platform.ts",
+    "lib/portable-session-cache.ts",
+    "lib/portable-session-reentry.ts",
+    "lib/portable-workstation-client.ts",
+    "lib/portable-workstation-server.ts",
+    "public/experience-offline-worker.js",
+    "supabase/migrations/20261209053000_portable_id_name_reuse.sql",
+    "supabase/migrations/20261209060000_portable_role_transfer.sql",
+    "tests/helpers/portable-pair-flow-fixture.mjs",
+    "tests/portable-browser-role-entry.browser.test.mjs",
+    "tests/portable-durable-presentation.test.mjs",
+    "tests/portable-id-name-reuse-sql.test.mjs",
+    "tests/portable-offline-session-reentry.test.mjs",
+    "tests/portable-pair-flow-sql.test.mjs",
+    "tests/portable-pair-name-reuse-client.browser.test.mjs",
+    "tests/portable-pair-security-sql.test.mjs",
+    "tests/portable-pair-signin-transition.test.mjs",
+    "tests/portable-role-admission-server.test.mjs",
+    "tests/portable-role-transfer-sql.test.mjs",
+    "tests/portable-staff-session-fence.test.mjs",
+    "types/portable-workstation.ts"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\portable-id-name-reuse-20261208\\artifacts\\portable-id-name-reuse-20261208\\snapshot-combined-07b4a74",
+    "commit": "07b4a747269353bab8cb5e01e0636e8f6c1b216e",
+    "baselineDeploymentId": "dpl_Bxizqy3u1yemJF6PqcpcASHPRynK"
+  },
+  "dependencies": [
+    "portable-session-recovery-20261208"
+  ],
+  "validation": [
+    {
+      "name": "PostgreSQL identity, role transfer, replay, lock and Owner revocation regressions",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-name-reuse-20261208/role-transfer-combined-sql-tests.log:43/43"
+    },
+    {
+      "name": "Exact combined atomic migration rehearsal including body hashes, ACL/RLS and unchanged rows",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-name-reuse-20261208/combined-atomic-local-rehearsal.json"
+    },
+    {
+      "name": "Actual browser PIN forms, activity retention, transfer confirmation, exit safety and storage-failure recovery",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-name-reuse-20261208/role-transfer-client-qa.json:11/11 new and6/6 alias cases on Chromium and Windows desktop WebKit"
+    },
+    {
+      "name": "Actual server/action/API and browser-helper composition; preserve financial handlers",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-name-reuse-20261208/role-transfer-server-regression.log:46/46; role-transfer-financial-parity.json:98 unchanged existing financial/helper bodies"
+    },
+    {
+      "name": "Updated-worker cold navigation and legacy cache migration while preserving durable boot",
+      "result": "passed",
+      "evidence": "artifacts/portable-browser-cold-pin/worker-verification.json:36/36 Chromium; Windows WebKit service-worker harness limitations recorded"
+    },
+    {
+      "name": "Staff private-topic read recovery and durable platform presentation",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-name-reuse-20261208/root-frozen-integration.log"
+    },
+    {
+      "name": "TypeScript and scoped ESLint",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-name-reuse-20261208/role-transfer-client-qa.json; role-transfer-server-tsc.log; role-transfer-server-lint.log"
+    },
+    {
+      "name": "Exact live-source assembly production build and CLI upload inventory",
+      "result": "passed",
+      "evidence": "artifacts/portable-id-name-reuse-20261208/release-preparation/stage-combined-07b4a74/production-build-receipt.json; cli-dry-verification.json; baseline-preservation.json:5113 unrelated live files preserved"
+    }
+  ],
+  "acceptanceGaps": [
+    {
+      "name": "Hosted migration and exact-source promotion",
+      "result": "pending",
+      "evidence": "Guarded source readback, atomic migration, alias guard and post-publication verification required"
+    },
+    {
+      "name": "Native114 full simulator/archive/sign/upload/Apple verification",
+      "result": "pending",
+      "evidence": "ios tree equals uploaded113; packaged shared runtime changes require fresh114 bundle"
+    },
+    {
+      "name": "Physical iPad new-flow acceptance",
+      "result": "pending",
+      "evidence": "Prior real Safari Owner logout/current-PIN re-entry passed on a65; new flow separately tested with data-preserving physical QA when available"
+    },
+    {
+      "name": "Old offline controller",
+      "result": "pending",
+      "evidence": "An installation already offline on old source must reconnect to receive updated policy; cannot retroactively run new code"
+    }
+  ],
+  "id": "e6a8fb21-b26d-4d80-b12a-40fad1e1fcb0",
+  "recordedAt": "2026-12-09T07:09:01.930Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-id-name-reuse-20261208",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/(app)/pos/portable/display/page.tsx": "6de66085667ee7a62348c9e2eb4afde3c44a989c1f693ab1e2b79ed1643e03bb",
+    "app/(app)/pos/portable/layout.tsx": "656686c05af4bdd53227ca96cba63b17037d7868e9e767336d3130ab377666a1",
+    "app/pos/customer-display/paired-customer-display.tsx": "89ce31e22d7ef7c69b9f066171de8da468b9cf80739c8185efe618240fa8ce9e",
+    "app/pos/portable/actions.ts": "9455f0a367268b6439ba0574c1c312e1b637b7c22346255d91f5ddaed209c27e",
+    "app/pos/portable/device-settings-panel.tsx": "56241d064667ed13984e2f13da653861a0e9b7a9510887524f1936ac7d0c2dea",
+    "app/pos/portable/paired-workstation-bridge.tsx": "a4368b1167f61ccdd93ae3d21cc6a92e55f7f5b55c58be718bb8d2ab0c03d642",
+    "app/pos/portable/portable-browser-pin-gate.tsx": "fafecdfe3333fef421c42f07a445b3349b4754aa6c5b980daeeef3d46516db20",
+    "app/pos/portable/portable-entry.tsx": "96e70e5e5924adb40d2d4b29634a9c6177d3d52a2e8fec5f407ba9fd174d6f8b",
+    "app/pos/portable/portable-login-form.tsx": "cbfee8a507ebac35e0c00591fc760ff962cdda8bf90c69a54e4525049c03fc00",
+    "app/pos/portable/portable-reentry-marker.tsx": "8a3fbe23223a7e5e79ee5f05b48f069a7d306a0ff6a706e71c068dfbf8265b9e",
+    "docs/portable-id-name-reuse-20261208.md": "43a81fb58c07d3a445d05c19c14089a9777eee6ec337bf888f918f6f1e51ff4d",
+    "lib/portable-browser-entry.ts": "378c79552d691403e07ae3739028c80070539ef5d1352550307854bd844595d4",
+    "lib/portable-native-platform.ts": "17107c7b18e8fafc9a36c805e72dbf778b8478d642e82942155e32b3f576990f",
+    "lib/portable-session-cache.ts": "ed3bed5fc3be0dfcb3966835e1cfe58f9b704c8b64e8caac7151dfde25d5bdb0",
+    "lib/portable-session-reentry.ts": "e637cf90147f19fa14a45ebcfa29c676cd3be1665ae46fb9db10e0a46458b71b",
+    "lib/portable-workstation-client.ts": "7247aa00e4e4871ef4db176a8a472081bb86845f9c49cba665ed941b9b8c05b7",
+    "lib/portable-workstation-server.ts": "7e2e444f6ac918cf81f813134aa5e0fa2ba903dc407f0b795224728f2cb1ed68",
+    "public/experience-offline-worker.js": "495a1eeca0c50045bd8b4f9d86a4e145bab64cd20ddf4bd0bea5a58a82dc5ec7",
+    "supabase/migrations/20261209053000_portable_id_name_reuse.sql": "50e6d3f7a9b616692d389b18dfb50ccdbc48b04d29b3e8be31940bb14cd60152",
+    "supabase/migrations/20261209060000_portable_role_transfer.sql": "e5c77038cd9d617d2d4c273a082d0418aa3f89613e40362652657e83589432b9",
+    "tests/helpers/portable-pair-flow-fixture.mjs": "679c7fd4e9a30fe681a20e4c83114959f6a63bb18c2b2aaa3472a18217c76994",
+    "tests/portable-browser-role-entry.browser.test.mjs": "a3968bab77037760d8b1d6cd151e94c0f7c1c46921ec41d937068e9f169c9e97",
+    "tests/portable-durable-presentation.test.mjs": "bebf5d27714ed77876532cd60b583fee79bca036222051ff53c07d618e221b3a",
+    "tests/portable-id-name-reuse-sql.test.mjs": "4c6923bd769ed13a46a5f0bb945407d1c13de848a9cc0e3acec52e3011b56ad1",
+    "tests/portable-offline-session-reentry.test.mjs": "a9367e93ad0526c292a28464665e505fb4cd953f8abc16df1151a9a0b17914a9",
+    "tests/portable-pair-flow-sql.test.mjs": "3c35a781180a35f73863c8396969f3941c00d4a925c5f19ed48dee8305ac6001",
+    "tests/portable-pair-name-reuse-client.browser.test.mjs": "9ecb78c755c0a013df2aa6c77416483c2de99284aac4a3cca8bd8d37ae0dc9ed",
+    "tests/portable-pair-security-sql.test.mjs": "01e13d201d628f674634ca599a867ac882276344139c88f26e71b62c356e61e9",
+    "tests/portable-pair-signin-transition.test.mjs": "d83064eaed0fe8dc26254334f6d9634befc33a93bbf1d8f0b606affcdf79ba54",
+    "tests/portable-role-admission-server.test.mjs": "279b09dbc0bf41b0b22a71d184dc11bf70b16218a6249755e89536d2300fe4e7",
+    "tests/portable-role-transfer-sql.test.mjs": "068c1caf7e992e84be84e9b3ec3dbbf862a1e73eb5907de1adc38464429b95fb",
+    "tests/portable-staff-session-fence.test.mjs": "a8a73dc82e8001c9a7aeb90f209e13310eff7fe00e07acba3b92c62a9e27e1da",
+    "types/portable-workstation.ts": "1a854c700189427584d7dee5e314572b02a4e8602532c2c56c536b6989cc28c1"
+  }
+}
