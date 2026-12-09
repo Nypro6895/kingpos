@@ -453,7 +453,10 @@ final class LocalHostedReturnTests: XCTestCase {
         XCTAssertNil(web.url, "Install the fixture clock before any document can commit its native context")
         XCTAssertFalse(web.isLoading)
         guard web.url == nil, !web.isLoading else { throw URLError(.cannotLoadFromNetwork) }
-        let content = web.configuration.userContentController, originalScripts = content.userScripts
+        let content = web.configuration.userContentController
+        // Snapshot values rather than re-adding WKUserScript instances owned by
+        // this controller. WebKit can retain their live internal script vector.
+        let originalScripts = content.userScripts.map { (source: $0.source, injectionTime: $0.injectionTime, mainFrameOnly: $0.isForMainFrameOnly) }
         XCTAssertTrue(originalScripts.contains { $0.source.contains("__reylumiStartup") }, "Keep the actual production bridge installed")
         // Context can arrive at didCommit before inline HTML runs. Install the
         // fixture clock before every original document-start script instead.
@@ -468,8 +471,13 @@ final class LocalHostedReturnTests: XCTestCase {
         """
         content.removeAllUserScripts()
         content.addUserScript(WKUserScript(source: clock, injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        for script in originalScripts { content.addUserScript(script) }
+        for script in originalScripts {
+            // All scripts installed by ReylumiViewController and its bridges
+            // use this same default page content world.
+            content.addUserScript(WKUserScript(source: script.source, injectionTime: script.injectionTime, forMainFrameOnly: script.mainFrameOnly))
+        }
         XCTAssertEqual(content.userScripts.count, originalScripts.count + 1)
+        XCTAssertEqual(content.userScripts.dropFirst().map { $0.source }, originalScripts.map { $0.source })
         XCTAssertNotNil(web.load(URLRequest(url: initialURL)))
         return web
     }
