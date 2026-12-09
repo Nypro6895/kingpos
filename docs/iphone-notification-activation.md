@@ -4,7 +4,7 @@ Ngày kiểm tra: 09/12/2026. Chủ tài khoản xác nhận đang dùng TestFli
 
 ## Trạng thái đã kiểm tra
 
-- Web đang phục vụ deployment `dpl_EVpAL74jr1MV3RTUXqurVuAZMCL3`, nguồn cố định `5d24e043278fb005a95feb6af69a3b580f55c037`. Các mô-đun gửi thông báo khớp phiên bản đã kiểm tra; không lấy checkout canonical đang có thay đổi của các chat khác làm nguồn.
+- Web đang phục vụ deployment `dpl_EVpAL74jr1MV3RTUXqurVuAZMCL3`; metadata khai báo nguồn cố định `5d24e043278fb005a95feb6af69a3b580f55c037`. Các mô-đun gửi thông báo trong Git ref này khớp phiên bản đã kiểm tra. Lần chuẩn bị này không xác minh lại toàn bộ byte source upload; không lấy checkout canonical đang có thay đổi của các chat khác làm nguồn.
 - Production chưa có bảy cấu hình APNs/worker liệt kê bên dưới. `CRON_SECRET` đã có. Chưa gửi thử đến Apple hoặc điện thoại.
 - Kiểm tra database production bằng kết nối chỉ đọc: chưa có thiết bị nhận thông báo được đăng ký, không có hàng đợi gửi hay ngày Daily tồn đọng. `pg_net` đã có, nhưng cấu hình gọi worker sau giao dịch chưa được điền. Phải kiểm tra lại trước khi bật vì dữ liệu có thể thay đổi.
 - Bằng chứng upload native gần nhất đã đối chiếu là 1.0.1 (113), nguồn `a65b13e22a5394c0a2d3a10b101faaa3082227f0`; upload và TestFlight đã xác nhận. Các lần thử build 114 sau đó không có bằng chứng upload thành công. Không gọi 114 là bản đã phát hành.

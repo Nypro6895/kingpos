@@ -1,0 +1,55 @@
+{
+  "kind": "change",
+  "changeId": "iphone-notification-activation-20261209",
+  "status": "needs-integration",
+  "summary": "Read-only activation checks and owner guide verified; actual APNs activation and physical iPhone acceptance await owner-created Apple push key",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "docs/iphone-notification-activation.md",
+    "scripts/notification-activation-preflight.mjs",
+    "tests/notification-activation-preflight.test.mjs"
+  ],
+  "source": {
+    "commit": "3f6ced1a6f6572790ff8039888f774045c7d800c",
+    "snapshot": "artifacts/iphone-notification-activation/frozen-preparation"
+  },
+  "validation": [
+    {
+      "name": "22 focused local tests",
+      "result": "passed",
+      "evidence": "artifacts/iphone-notification-activation/verification.json"
+    },
+    {
+      "name": "Current production configuration and unauthenticated worker401",
+      "result": "passed",
+      "evidence": "artifacts/iphone-notification-activation/production-preflight-reviewed-20261209.json"
+    },
+    {
+      "name": "Production aggregate database readiness using SELECT-only read-only role",
+      "result": "passed",
+      "evidence": "artifacts/iphone-notification-activation-20261209/db-readiness/PRODUCTION-NOTIFICATION-READINESS-READONLY-V2.json"
+    },
+    {
+      "name": "Apple APNs key, secure configuration and one-device test",
+      "result": "pending"
+    },
+    {
+      "name": "Physical iPhone sound, vibration, lock-screen and destination",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "remainingScope": [
+    "Owner APNs Production key for com.reylumi.ios / team WJ4VQ4529Z",
+    "Secure production setup and scoped canary before general delivery",
+    "Physical iPhone acceptance; no app deployment or real push occurred in this preparation"
+  ],
+  "id": "d5f4a764-6968-4f4e-bbfe-ecde9f84fe02",
+  "recordedAt": "2026-12-09T23:07:50.275Z",
+  "worktree": "C:\\Reylumi-worktrees\\iphone-notification-activation-20261209",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}
