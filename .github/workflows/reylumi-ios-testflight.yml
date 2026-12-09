@@ -1,71 +1,224 @@
-name: Reylumi TestFlight
+name: Reylumi HostedReturn CI26 Diagnostics
 on:
   workflow_dispatch:
-  push:
-    branches: [codex/reylumi-ios-webview]
-    paths:
-      - '.github/workflows/reylumi-ios-testflight.yml'
-      - 'ios/scripts/testflight.sh'
+    inputs:
+      release_source_commit:
+        description: Frozen test-only diagnostic source SHA; no archive or upload
+        required: true
+        type: string
 permissions:
   contents: read
 concurrency:
-  group: reylumi-testflight
+  group: reylumi-hosted-return-ci26-diagnostics-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  upload:
-    runs-on: macos-15
-    timeout-minutes: 45
+  focused-hosted-return:
+    if: github.ref == 'refs/heads/release/portable-hosted-ci26-diagnostics-20261209'
+    runs-on: macos-15-intel
+    timeout-minutes: 20
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      REYLUMI_SIMULATOR_FAMILY: iphone
+      KINGPOS_DISABLE_BACKGROUND_DISPATCH: '1'
+      REYLUMI_DISABLE_BACKGROUND_DISPATCH: '1'
+      REYLUMI_APNS_ENABLED: 'false'
+      NEXT_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 66abdaabd9d6cd48f1fb5653cc51efe3a3f8ab34
+      - name: Verify frozen diagnostic source
+        shell: bash
+        env:
+          REQUESTED_SOURCE: ${{ inputs.release_source_commit }}
+        run: |
+          set -euo pipefail
+          test "$REQUESTED_SOURCE" = "66abdaabd9d6cd48f1fb5653cc51efe3a3f8ab34"
+          test "$(git rev-parse HEAD)" = "66abdaabd9d6cd48f1fb5653cc51efe3a3f8ab34"
+          test -z "$(git status --porcelain)"
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - name: Rebuild source-bound production bundle (Services pilot OFF)
+      - name: Prepare exact source-bound production bundle; Services pilot OFF
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
           NEXT_PUBLIC_MAPTILER_KEY: ${{ vars.NEXT_PUBLIC_MAPTILER_KEY || secrets.NEXT_PUBLIC_MAPTILER_KEY }}
           NEXT_PUBLIC_BOOKING_STRIPE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_BOOKING_STRIPE_PUBLISHABLE_KEY || secrets.NEXT_PUBLIC_BOOKING_STRIPE_PUBLISHABLE_KEY }}
-          KINGPOS_DISABLE_BACKGROUND_DISPATCH: '1'
-          NEXT_TELEMETRY_DISABLED: '1'
         run: node scripts/ios/local-bundle-release.mjs prepare
       - run: brew install xcodegen
-      - name: Test simulator and unsigned archive
-        working-directory: ios
-        run: bash scripts/check-build.sh
-      - name: Sign and upload to TestFlight
-        working-directory: ios
+      - name: Actual HostedReturn16; transparent diagnostics; no archive/sign/upload
         shell: bash
-        env:
-          IOS_DISTRIBUTION_P12: ${{ secrets.IOS_DISTRIBUTION_P12 }}
-          IOS_DISTRIBUTION_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_PASSWORD }}
-          IOS_PROVISIONING_PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE }}
-          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
-          APP_STORE_CONNECT_KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
-          APP_STORE_CONNECT_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
-          APP_STORE_CONNECT_APP_ID: ${{ vars.APP_STORE_CONNECT_APP_ID }}
-          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
-        run: bash scripts/testflight.sh
+        run: |
+          #!/usr/bin/env bash
+          set -euo pipefail
+          
+          # Always use the iOS source directory, regardless of the caller's directory.
+          cd "${GITHUB_WORKSPACE:?}/ios"
+          if [[ "$(uname -s)" != "Darwin" ]]; then
+            echo "This check requires macOS and Xcode; use the GitHub iOS build workflow from Windows." >&2
+            exit 1
+          fi
+          command -v xcodegen >/dev/null || { echo "Install XcodeGen before running this check." >&2; exit 1; }
+          task_simulator_family="${REYLUMI_SIMULATOR_FAMILY:-iphone}"
+          case "$task_simulator_family" in
+            iphone|ipad) ;;
+            *) echo "REYLUMI_SIMULATOR_FAMILY must be iphone or ipad." >&2; exit 1 ;;
+          esac
+          # Integrity of an inherited manifest is insufficient: require this source's rebuilt package.
+          node ../scripts/ios/local-bundle-release.mjs verify
+          # These tests exercise the real installed client, not only a generated fixture.
+          test -f Reylumi/LocalAppBundle/manifest.json
+          test -f Reylumi/AppLocalBridge.js
+          verify_local_package() {
+            python3 - "$1" <<'PY'
+          import hashlib, json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          manifest = json.loads((root / 'manifest.json').read_bytes())
+          for row in manifest['files']:
+              file = root / row['path']
+              data = file.read_bytes()
+              assert len(data) == row['bytes'] and hashlib.sha256(data).hexdigest() == row['sha256'], 'Bundled resource integrity mismatch: ' + row['path']
+          print('Exact installed bundle bytes verified:', len(manifest['files']), 'resources, build', manifest['buildId'])
+          PY
+          }
+          # Catch checkout line-ending normalization before a costly Simulator run, and
+          # verify the same bytes again after Xcode copies/signs the resource directory.
+          verify_local_package Reylumi/LocalAppBundle
+          mkdir -p build
+          # A distinct run directory keeps old test results from interfering with a rerun.
+          task_run_dir="$(mktemp -d "$PWD/build/check.XXXXXX")"
+          xcodebuild -version
+          xcodegen generate
+          
+          # Select an installed device in the requested family without assuming its name.
+          xcrun simctl list devices available --json > "$task_run_dir/devices.json"
+          task_simulator_id="$(node ../scripts/ios/select-simulator.mjs "$task_run_dir/devices.json" "$task_simulator_family")"
+          
+          # Overlap the cold Simulator boot with compilation. Do not shorten any runtime
+          # capability test or replace it with a source assertion to make CI faster.
+          task_simulator_state="$(python3 - "$task_run_dir/devices.json" "$task_simulator_id" <<'PY'
+          import json, sys
+          devices = json.loads(open(sys.argv[1]).read())["devices"]
+          print(next(item["state"] for group in devices.values() for item in group if item["udid"] == sys.argv[2]))
+          PY
+          )"
+          if [[ "$task_simulator_state" == "Shutdown" ]]; then
+            xcrun simctl boot "$task_simulator_id"
+          fi
+          
+          # Simulator Keychain access still requires the host's signed application ID.
+          # Ad-hoc signing needs no device certificate/profile, and this entitlements file
+          # applies only to these simulator commands, never the Release/device archive.
+          task_simulator_signing=(CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=YES
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=-
+            "CODE_SIGN_ENTITLEMENTS=$PWD/ReylumiTests/Simulator.entitlements")
+          xcodebuild build-for-testing \
+            -project Reylumi.xcodeproj -scheme Reylumi -configuration Debug \
+            -destination "platform=iOS Simulator,id=$task_simulator_id" \
+            -derivedDataPath "$task_run_dir/DerivedData" \
+            "${task_simulator_signing[@]}" 2>&1 | tee build/test-build.log
+          
+          task_simulator_app="$task_run_dir/DerivedData/Build/Products/Debug-iphonesimulator/Reylumi.app"
+          test -f "$task_simulator_app/LocalAppBundle/manifest.json"
+          test -f "$task_simulator_app/AppLocalBridge.js"
+          verify_local_package "$task_simulator_app/LocalAppBundle"
+          codesign --verify --deep --strict "$task_simulator_app"
+          codesign -d --entitlements :- "$task_simulator_app" > "$task_run_dir/SimulatorSignatureEntitlements.plist" 2> "$task_run_dir/SimulatorSigning.log"
+          xcrun otool -l "$task_simulator_app/Reylumi" > "$task_run_dir/SimulatorLoadCommands.txt"
+          python3 - "$task_simulator_app" "$task_run_dir" <<'PY'
+          import pathlib, plistlib, re, sys
+          app, run = map(pathlib.Path, sys.argv[1:])
+          info = plistlib.loads((app / "Info.plist").read_bytes())
+          # Simulator APIs use the Mach-O __TEXT,__entitlements section. Xcode's ordinary
+          # ad-hoc code-signature entitlements can be {}, which is not an access failure.
+          sections, current = [], None
+          for line in (run / "SimulatorLoadCommands.txt").read_text().splitlines():
+              if line.strip() == "Section" or line.strip().startswith("Load command "):
+                  if current:
+                      sections.append(current)
+                  current = None
+                  continue
+              fields = line.strip().split(None, 1)
+              if len(fields) != 2:
+                  continue
+              key, value = fields
+              if key == "sectname":
+                  if current:
+                      sections.append(current)
+                  current = {key: value}
+              elif current is not None and key in ("segname", "offset", "size"):
+                  current[key] = value
+          if current:
+              sections.append(current)
+          matches = [item for item in sections if item.get("sectname") == "__entitlements" and item.get("segname") == "__TEXT"]
+          assert len(matches) == 1, "Simulator host must embed exactly one own entitlement section"
+          section = matches[0]
+          offset, size = int(section["offset"], 0), int(section["size"], 0)
+          binary = (app / info["CFBundleExecutable"]).read_bytes()
+          assert size > 0 and offset >= 0 and offset + size <= len(binary), "Invalid Simulator entitlement section bounds"
+          embedded = binary[offset:offset + size].rstrip(b"\0")
+          entitlements = plistlib.loads(embedded)
+          (run / "SimulatorEntitlements.plist").write_bytes(plistlib.dumps(entitlements))
+          packaged = list((run / "DerivedData/Build/Intermediates.noindex").rglob("Reylumi.app-Simulated.xcent"))
+          assert len(packaged) == 1, "Simulator host's packaged entitlements are missing or ambiguous"
+          assert plistlib.loads(packaged[0].read_bytes()) == entitlements, "Actual host Mach-O entitlements differ from the packaged Simulator inputs"
+          team = entitlements.get("com.apple.developer.team-identifier", "")
+          assert re.fullmatch(r"[A-Z0-9]{10}", team), "Simulator host has no valid signing team entitlement"
+          identifier = team + "." + info["CFBundleIdentifier"]
+          assert entitlements.get("application-identifier") == identifier, "Simulator host has no own application-identifier entitlement"
+          assert entitlements.get("keychain-access-groups") == [identifier], "Simulator Keychain group must be the host app's own identifier only"
+          print("Ad-hoc signature and actual embedded Simulator application/own Keychain entitlements verified; runtime Keychain preflight follows.")
+          PY
+          
+          xcrun simctl bootstatus "$task_simulator_id" -b
+          # Diagnostic-only invocation. This does not replace the release's complete288 gate.
+          python3 - "$task_run_dir" <<'PYINVENTORY'
+          import pathlib,re,json,sys,hashlib
+          root=pathlib.Path('ReylumiTests');all_cases=[]
+          for file in sorted(root.glob('*.swift')):
+           text=file.read_text();methods=re.findall(r'\bfunc\s+(test\w+)\s*\(\s*\)',text)
+           if not methods:continue
+           suites=re.findall(r'\bclass\s+(\w+)\s*:\s*XCTestCase\b',text);assert len(suites)==1
+           all_cases.extend(suites[0]+'/'+name for name in methods)
+          expected=[value for value in all_cases if value.startswith('LocalHostedReturnTests/')]
+          assert len(all_cases)==len(set(all_cases))==288,'Complete release inventory changed'
+          assert len(expected)==len(set(expected))==16,'Focused class inventory changed'
+          (pathlib.Path(sys.argv[1])/'DiagnosticInventory.json').write_text(json.dumps({'fullReleaseExpectedCount':288,'focusedExpectedCount':16,'expectedCases':sorted(expected),'allReleaseCasesSha256':hashlib.sha256(json.dumps(sorted(all_cases)).encode()).hexdigest()},indent=2))
+          PYINVENTORY
+          set +e
+          xcodebuild test-without-building \
+            -project Reylumi.xcodeproj -scheme Reylumi -configuration Debug \
+            -destination "platform=iOS Simulator,id=$task_simulator_id" \
+            -derivedDataPath "$task_run_dir/DerivedData" \
+            -resultBundlePath "$task_run_dir/HostedReturnDiagnostics.xcresult" \
+            -collect-test-diagnostics never -parallel-testing-enabled NO \
+            -only-testing:ReylumiTests/LocalHostedReturnTests \
+            "${task_simulator_signing[@]}" 2>&1 | tee build/hosted-return-diagnostic.log
+          task_test_exit=${PIPESTATUS[0]}
+          set -e
+          python3 - "$task_run_dir" "$task_test_exit" <<'PYRESULT'
+          import pathlib,re,json,sys,hashlib,subprocess,datetime
+          run=pathlib.Path(sys.argv[1]);exit_code=int(sys.argv[2]);inventory=json.loads((run/'DiagnosticInventory.json').read_text());log=pathlib.Path('build/hosted-return-diagnostic.log').read_text();expected=inventory['expectedCases']
+          started=[s+'/'+m for s,m in re.findall(r"Test Case '-\[ReylumiTests\.(\w+) (test\w+)\]' started\.",log)];passed=[s+'/'+m for s,m in re.findall(r"Test Case '-\[ReylumiTests\.(\w+) (test\w+)\]' passed \(",log)];failed=[s+'/'+m for s,m in re.findall(r"Test Case '-\[ReylumiTests\.(\w+) (test\w+)\]' failed \(",log)];verified=exit_code==0 and len(started)==len(expected)==len(passed) and sorted(started)==sorted(passed)==expected and '** TEST EXECUTE SUCCEEDED **' in log and not re.search(r"Test Case .* (?:failed|skipped)|Restarting after",log)
+          source=json.loads(pathlib.Path('build/local-bundle-provenance.json').read_text());fixture=pathlib.Path('ReylumiTests/LocalHostedReturnTests.swift');receipt={'checkedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'verified':verified,'diagnosticOnly':True,'appSource':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'sourceInventorySha256':source['source']['sha256'],'bundleBuildId':source['bundle']['buildId'],'canonicalFixtureSha256':hashlib.sha256(fixture.read_bytes()).hexdigest(),'tests':{'expected':16,'started':len(started),'passed':len(passed),'failedCases':failed,'exitCode':exit_code},'completeReleaseInventoryCount':288,'completeReleaseGateStillRequired':True,'archiveSignUpload':False,'Xcode':subprocess.check_output(['xcodebuild','-version'],text=True).strip()};pathlib.Path('build/hosted-return-diagnostic-receipt.json').write_text(json.dumps(receipt,indent=2));print(json.dumps(receipt))
+          if not verified:sys.exit(1)
+          PYRESULT
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: reylumi-testflight-${{ github.run_number }}-${{ github.run_attempt }}
+          name: reylumi-hosted-return-ci26-${{ github.run_number }}-${{ github.run_attempt }}
           path: |
-            ios/build/test.log
-            ios/build/test-build.log
-            ios/build/test-execution-receipt.json
-            ios/build/archive.log
-            ios/build/build-receipt.json
             ios/build/local-bundle-provenance.json
-            ios/build/archive-privacy-inventory.json
-            ios/build/archive-privacy-receipt.json
-            ios/build/notification-profile-selection.json
-            ios/build/testflight-*.log
-            ios/build/testflight-receipt.json
-            ios/build/testflight-processing.json
-            ios/build/release-version-preflight.json
+            ios/build/hosted-return-diagnostic-receipt.json
+            ios/build/hosted-return-diagnostic.log
+            ios/build/test-build.log
+            ios/build/check.*/DiagnosticInventory.json
+            ios/build/check.*/devices.json
+            ios/build/check.*/SimulatorEntitlements.plist
+            ios/build/check.*/SimulatorSigning.log
+            ios/build/check.*/HostedReturnDiagnostics.xcresult
+          if-no-files-found: warn
           retention-days: 7
