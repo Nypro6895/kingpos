@@ -1,0 +1,25 @@
+{
+  "kind": "change",
+  "changeId": "iphone-notification-provider-activation-20261209",
+  "status": "working",
+  "summary": "Owner-confirmed APNs Production key creation and secure Reylumi provider activation with isolated physical iPhone acceptance",
+  "channels": [
+    "web"
+  ],
+  "files": [],
+  "source": {
+    "commit": "542493929276186584c89da0e2f46bbbe5f27a85"
+  },
+  "validation": [
+    {
+      "name": "Apple scoped Production key created; secure config and actual device test",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "0cdfaf1e-ee98-4830-9805-801131e9f99f",
+  "recordedAt": "2026-12-09T23:38:48.030Z",
+  "worktree": "C:\\Reylumi-worktrees\\iphone-notification-activation-20261209",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,25 @@
+{
+  "kind": "change",
+  "changeId": "notification-summary-preference-guard-20261209",
+  "status": "working",
+  "summary": "Recheck morning-summary consent when claiming and preparing queued device delivery",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "supabase/migrations/20261209230000_notification_summary_preference_guard.sql",
+    "tests/notification-summary-preference-revocation.integration.test.mjs"
+  ],
+  "validation": [
+    {
+      "name": "Actual SQL preference/session delivery integration",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "bf7de56d-1eba-4847-9e3f-3d78145fd719",
+  "recordedAt": "2026-12-09T23:41:02.280Z",
+  "worktree": "C:\\Reylumi-worktrees\\iphone-notification-activation-20261209",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

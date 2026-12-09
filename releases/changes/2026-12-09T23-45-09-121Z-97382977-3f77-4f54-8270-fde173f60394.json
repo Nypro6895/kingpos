@@ -1,0 +1,38 @@
+{
+  "kind": "change",
+  "changeId": "notification-summary-preference-guard-20261209",
+  "status": "ready",
+  "summary": "Queued morning summaries honor current opt-out before claim and final payload preparation",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "supabase/migrations/20261209230000_notification_summary_preference_guard.sql",
+    "tests/notification-summary-preference-revocation.integration.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\iphone-notification-activation-20261209\\artifacts\\notification-summary-preference-guard\\frozen-source"
+  },
+  "validation": [
+    {
+      "name": "Actual SQL preferences/access/delivery/verified-session regression: 27 passed, 0 failed, 0 skipped",
+      "result": "passed",
+      "evidence": "artifacts/notification-summary-preference-guard/regression-27.log"
+    },
+    {
+      "name": "Independent exact-source review and isolated SQL test: 6 passed; duplicate preimage regression closed",
+      "result": "passed",
+      "evidence": "artifacts/notification-summary-preference-guard/FINAL-SOURCE-READY.json"
+    }
+  ],
+  "dependencies": [],
+  "supersedesEvents": [],
+  "id": "97382977-3f77-4f54-8270-fde173f60394",
+  "recordedAt": "2026-12-09T23:45:09.121Z",
+  "worktree": "C:\\Reylumi-worktrees\\iphone-notification-activation-20261209",
+  "deletedFiles": [],
+  "fileHashes": {
+    "supabase/migrations/20261209230000_notification_summary_preference_guard.sql": "0288fc4babe716983e114582862a202050ff73309e03a1a9f70b5ba197db9e31",
+    "tests/notification-summary-preference-revocation.integration.test.mjs": "4f565e4159d38148d417f007c961c5f19505ff1048bcfb4ddef0db3269f94f31"
+  }
+}
