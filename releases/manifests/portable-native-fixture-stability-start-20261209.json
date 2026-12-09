@@ -1,0 +1,15 @@
+{
+  "kind": "change",
+  "changeId": "portable-deleted-id-name-reuse-20261208",
+  "status": "working",
+  "summary": "Native114 upload was held by two controlled-frame HostedReturn XCTest failures. Stabilize only the test fixture's document-start clock and route synchronization, retaining every existing assertion and the full288-case gate. Portable web/runtime and production Swift remain frozen.",
+  "channels": ["ios"],
+  "files": ["ios/ReylumiTests/LocalHostedReturnTests.swift"],
+  "source": {"commit": "07b4a747269353bab8cb5e01e0636e8f6c1b216e"},
+  "validation": [
+    {"name": "Actual NativeBridge interleaving probes reproduce test clock and native URL synchronization hazards", "result": "passed", "evidence": "artifacts/portable-id-name-reuse-20261208/native-release/114/hosted-return-frame-clock-probe.json; controlled-frame-native-url-probe.json"},
+    {"name": "Focused actual WebKit simulator and complete288-case retry", "result": "pending"}
+  ],
+  "failedNativeRun": {"runId": 48249587886, "uniqueCases": 288, "passed": 286, "failed": 2, "upload": "skipped"},
+  "scope": "Test fixture only; no skipped test, removed assertion, relaxed native authorization/paint/nonce gate or product Swift/JS change. The exact failed CI interleaving was not logged; focused simulator diagnostics are required."
+}
