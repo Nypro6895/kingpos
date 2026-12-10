@@ -19,6 +19,7 @@ import { PortableNativeModeSettings } from "./portable-native-mode-settings";
 import { usePortableGlassEligible } from "@/components/portable-glass-theme";
 import { PortableAppearanceSettings } from "./portable-appearance-settings";
 import { PortableOwnRoleExit } from "./portable-browser-pin-gate";
+import { PortableDisplayModeSettings } from "./portable-display-mode-settings";
 import "./device-input-settings.css";
 
 const subscribeDesktop = () => () => {};
@@ -115,7 +116,7 @@ export function DeviceInputSettingsButton({ desktopOnly=false }: {desktopOnly?:b
       {glass && <nav className="portable-settings-nav" aria-label={t("Settings groups")}>{settingsGroups.map(item=><button type="button" key={item.id} aria-pressed={group===item.id} onClick={()=>setGroup(item.id)}>{t(item.label)}</button>)}</nav>}
       <div className={glass ? "portable-settings-content" : undefined}>
       <PortableOwnRoleExit settingRow />
-      {glass && <div hidden={group!=="appearance"}><PortableAppearanceSettings /></div>}
+      <div hidden={glass && group!=="appearance"}><PortableDisplayModeSettings />{glass && <PortableAppearanceSettings />}</div>
       <div hidden={glass && group!=="input"}><DeviceInputSettings /></div>
       <PortableNativeModeSettings />
       <div hidden={glass && group!=="services"}><ServiceDisplaySettings /></div>

@@ -29,7 +29,8 @@ import {usePosResourceRefresh} from '@/lib/pos-workspace-sync';
 /* eslint-disable @next/next/no-img-element */
 
 import type { CSSProperties, KeyboardEvent } from "react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { browserFullscreenSupported } from "@/lib/portable-fullscreen";
 import {
   confirmCustomerDisplayLiveDraftTip,
   findLiveDraftCustomerByPhone,
@@ -374,6 +375,9 @@ function BackspaceIcon() {
   );
 }
 
+const subscribeFullscreenSupport = () => () => {};
+const customerFullscreenSupported = () => typeof window !== "undefined" && Boolean((window as Window & { kingposDisplay?: unknown }).kingposDisplay || browserFullscreenSupported());
+const serverFullscreenSupported = () => false;
 function FullscreenButton({
   hidden,
   onClick,
@@ -382,6 +386,8 @@ function FullscreenButton({
   onClick: () => void;
 }) {
   const __vt = useWorkspaceTranslation();
+  const supported = useSyncExternalStore(subscribeFullscreenSupport, customerFullscreenSupported, serverFullscreenSupported);
+  if (!supported) return null;
 
   return (
     <button
@@ -1495,6 +1501,7 @@ export function CustomerDisplayClient({
   token,
   initialSnapshot,
   transport,
+  showAppearanceSettings = true,
 }: {
   serviceCatalog: CustomerDisplayService[];
   settings: CustomerDisplaySettings;
@@ -1502,6 +1509,8 @@ export function CustomerDisplayClient({
   /** Server-confirmed, scoped paired-device snapshot; ordinary web callers keep the existing live initialization. */
   initialSnapshot?: PosLiveDraftView | null;
   transport?: PairedDisplayTransport;
+  /** Paired shells render their accessible Settings control outside interaction gating. */
+  showAppearanceSettings?: boolean;
 }) {
   const seededSnapshot = initialSnapshot?.token === token ? initialSnapshot : null;
   const issuePairedCheckinReceipt = useMemo<CheckinReceiptIssuer | undefined>(() => transport
@@ -2066,8 +2075,10 @@ export function CustomerDisplayClient({
   const enterFullscreen = useCallback(() => {
     const native = (window as Window & { kingposDisplay?: { fullscreen(toggle?: boolean): Promise<boolean>; getFullscreen?(): Promise<boolean> } }).kingposDisplay;
     if (native) { void native.fullscreen(true).then(setIsFullscreen).catch(() => {}); return; }
+    if (!browserFullscreenSupported()) return;
     if (document.fullscreenElement) { void document.exitFullscreen().catch(() => {}); return; }
-    void rootRef.current?.requestFullscreen?.().catch(() => {});
+    const target = rootRef.current?.closest<HTMLElement>("[data-portable-customer-shell]") ?? rootRef.current;
+    void target?.requestFullscreen?.().catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -2662,7 +2673,7 @@ export function CustomerDisplayClient({
   const benefitVisitId = (checkInState ?? serviceSelectionState)?.visit.id;
   const checkInPoints = benefitVisitId && checkInReward?.visitId === benefitVisitId ? checkInReward.view?.available : undefined;
   return (
-    <SalonIdentityContext reference={{kind:"display",value:token}}><PortableGlassTheme scope="customer" /><CustomerAppearanceButton /><div className={rootClass} ref={rootRef}>
+    <SalonIdentityContext reference={{kind:"display",value:token}}><PortableGlassTheme scope="customer" />{showAppearanceSettings && <CustomerAppearanceButton />}<div className={rootClass} ref={rootRef}>
       {!isChangingCustomer && (glass || displayMode !== "tip" && displayMode !== "attract" && !(displayMode === "phone" && !hasCheckoutHandoff)) && <div className="customer-gift-toolbar"><GiftCustomerControl key={glass ? `${token}:${benefitVisitId ?? checkoutIdentity}` : `gift:${checkoutIdentity}`} token={token} onSession={receiveCheckoutGift} /></div>}
       {displayMode === "tip" ? (
         <FullscreenButton hidden={isFullscreen} onClick={enterFullscreen} />

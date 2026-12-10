@@ -3,6 +3,7 @@
 import { useWorkspaceTranslation } from "@/components/workspace-language";
 import { useCallback, useEffect, useState } from "react";
 import { desktopDevice } from "@/lib/portable-device-storage";
+import { browserFullscreenSupported } from "@/lib/portable-fullscreen";
 
 function FullscreenIcon({ active }: { active: boolean }) {
   return (
@@ -32,7 +33,7 @@ export function PortableFullscreenButton({ cornerExit = false }: { cornerExit?: 
     }
 
     const readyTimer = window.setTimeout(() => {
-      setIsSupported(Boolean(native || document.documentElement.requestFullscreen));
+      setIsSupported(Boolean(native || browserFullscreenSupported()));
       if (native) void native.fullscreen().then(setIsFullscreen).catch(() => undefined); else handleFullscreenChange();
     }, 0);
 
@@ -53,10 +54,11 @@ export function PortableFullscreenButton({ cornerExit = false }: { cornerExit?: 
       document.documentElement;
 
     if (document.fullscreenElement) {
-      void document.exitFullscreen();
+      void document.exitFullscreen().catch(() => undefined);
       return;
     }
 
+    if (!browserFullscreenSupported()) return;
     void target.requestFullscreen?.().catch(() => undefined);
   }, []);
 
