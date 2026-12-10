@@ -1,0 +1,39 @@
+{
+  "files": [
+    "ios/ReylumiTests/LocalAppWebViewTests.swift",
+    "DEPLOY_QUEUE.md"
+  ],
+  "status": "needs-integration",
+  "channels": [
+    "ios"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/native-pos-bootstrap-recovery-20261210/frozen-source",
+    "commit": "8ff88d4d88e0553f652ec96a054b936f1c990832"
+  },
+  "changeId": "native-installed-pos-day-scoped-fixture-20261210",
+  "kind": "change",
+  "validation": [
+    {
+      "name": "26 actual cart/day-boundary/Submit race/native bridge tests, zero skipped",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/native-pos-fixture-targeted-tests.log",
+      "result": "passed"
+    },
+    {
+      "name": "Exact Swift warm/cold JS compiles; actual product bootstrap/cart helper; v1 failure reproduced and v2 proven; midnight separate cart preserves old bytes",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/native-pos-fixture-proof.json",
+      "result": "passed"
+    },
+    {
+      "name": "Full Xcode simulator suite and physical device acceptance",
+      "evidence": "Windows cannot run Xcode; coordinator must rerun complete source-pinned native gate before upload",
+      "result": "pending"
+    }
+  ],
+  "summary": "Repair actual installed POS durability test for canonical salon-day v2 cart; all money/outbox/crypto/no-replay assertions retained; full native CI still required",
+  "id": "02ea5519-4798-4105-8351-9666d1e5a327",
+  "recordedAt": "2026-12-10T21:20:20.001Z",
+  "worktree": "C:\\Reylumi-worktrees\\native-pos-bootstrap-recovery-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}
