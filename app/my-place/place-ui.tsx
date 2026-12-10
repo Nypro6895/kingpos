@@ -94,18 +94,20 @@ export function Avatar({ workspace }: { workspace: CurrentWorkspaceOption }) {
 }
 
 export function Section({
+  id,
   title,
   count,
   action,
   children,
 }: {
+  id?: string;
   title: string;
   count: ReactNode;
   action?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <section className="content-surface overflow-hidden border-[#eae3dd] bg-white rounded-none border-y shadow-none">
+    <section id={id} className={`content-surface overflow-hidden border-[#eae3dd] bg-white rounded-none border-y shadow-none${id ? " scroll-mt-24" : ""}`}>
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#f1ebe6] px-4 py-3 sm:px-5">
         <h2 className="flex items-center gap-2.5 text-base font-bold text-[#302a28]">
           {title}
@@ -125,6 +127,7 @@ export function Sheet({
   subtitle,
   busy,
   dirty,
+  compact = false,
   onClose,
   children,
 }: {
@@ -132,11 +135,12 @@ export function Sheet({
   subtitle?: string;
   busy: boolean;
   dirty: boolean;
+  compact?: boolean;
   onClose: () => void;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useOverlayViewport(ref, true, "frame");
+  useOverlayViewport(ref, true, compact ? "panel" : "frame", compact ? 12 : 16);
   useNativeDialogNavigation(ref);
   const backdropPointer = useRef(false);
   const titleId = useId();
@@ -188,10 +192,12 @@ export function Sheet({
         e.preventDefault();
         close();
       }}
-      className="fixed inset-y-0 left-auto right-0 m-0 h-dvh max-h-dvh w-full max-w-xl border-0 bg-white p-0 text-zinc-900 shadow-2xl backdrop:bg-zinc-950/35 backdrop:backdrop-blur-[2px]"
+      className={`fixed border-0 bg-white p-0 text-zinc-900 shadow-2xl backdrop:bg-zinc-950/35 backdrop:backdrop-blur-[2px] ${compact
+        ? "inset-0 m-auto h-fit max-h-[calc(100dvh_-_1.5rem)] w-[calc(100%_-_1.5rem)] max-w-md overflow-auto overscroll-contain rounded-xl"
+        : "inset-y-0 left-auto right-0 m-0 h-dvh max-h-dvh w-full max-w-xl"}`}
     >
       <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#eee5df] bg-white px-5 py-4">
-        <div>
+        <div className={compact ? "min-w-0 break-words" : undefined}>
           <h2 id={titleId} className="text-lg font-bold">
             {title}
           </h2>

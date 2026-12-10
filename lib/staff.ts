@@ -386,6 +386,10 @@ export async function createStaff(input: CreateStaffInput) {
     throw new Error("Display Name is required.");
   }
 
+  const requestId = input.creation_request_id;
+  if (requestId !== undefined && !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) {
+    throw new Error("Could not identify this staff creation. Reopen Staff and try again.");
+  }
   const isActive = input.is_active ?? true;
   const onlineBookingEnabled = isActive && (input.online_booking_enabled ?? true);
   const salonProfileContentPostingEnabled =
@@ -399,6 +403,7 @@ export async function createStaff(input: CreateStaffInput) {
   const { data, error } = await supabase
     .from("staff")
     .insert({
+      ...(requestId ? { id: requestId } : {}),
       salon_id: salon.id,
       display_name: displayName,
       first_name: input.first_name,
@@ -410,7 +415,7 @@ export async function createStaff(input: CreateStaffInput) {
       city: input.city,
       job_title: input.job_title,
       postal_code: input.postal_code,
-      pos_enabled: input.pos_enabled ?? true,
+      pos_enabled: isActive && (input.pos_enabled ?? true),
       state: input.state,
       online_booking_enabled: onlineBookingEnabled,
       owner_public_enabled: publicProfileVisible,
@@ -427,6 +432,17 @@ export async function createStaff(input: CreateStaffInput) {
     .select(STAFF_SELECT)
     .single<Staff>();
 
+  if (error?.code === "23505" && requestId) {
+    const { data: existing, error: reloadError } = await supabase
+      .from("staff")
+      .select(STAFF_SELECT)
+      .eq("salon_id", salon.id)
+      .eq("id", requestId)
+      .maybeSingle<Staff>();
+    if (reloadError) throw new Error(reloadError.message);
+    if (existing) return existing;
+  }
+
   if (error) {
     console.error("Supabase create staff failed", {
       code: error.code,
@@ -439,6 +455,8 @@ export async function createStaff(input: CreateStaffInput) {
     });
     throw new Error(error.message);
   }
+
+  if (requestId) return data; // This profile has no linked account to seed names from.
 
   await initializeStaffProfileDefaultsForStaffId({
     salonId: salon.id,
@@ -540,8 +558,23 @@ export async function updateStaffDirectoryBatch(
       throw new Error("Display name is required for every staff profile.");
     }
 
+    const expected = change.expected_staff_updated_at;
+    if (typeof expected === "string" && expected !== existing.updated_at) {
+      throw new Error("This staff profile changed while you were editing. Reload Staff and try again.");
+    }
+    if (expected === null && (
+      change.is_active !== existing.is_active ||
+      change.pos_enabled !== existing.pos_enabled ||
+      change.salon_profile_content_posting_enabled !== existing.salon_profile_content_posting_enabled
+    )) {
+      throw new Error("Reopen Staff in the current app to change staff access.");
+    }
+
     const isActive = change.is_active;
-    const onlineBookingEnabled = isActive && change.online_booking_enabled;
+    // The Team form has no booking switch for an existing active employee.
+    // Read the current setting to derive public visibility without writing it.
+    const preserveBooking = isActive && change.online_booking_enabled === undefined;
+    const onlineBookingEnabled = isActive && (change.online_booking_enabled ?? existing.online_booking_enabled);
     const salonProfileContentPostingEnabled =
       isActive && change.salon_profile_content_posting_enabled;
     const publicProfileVisible = shouldShowStaffProfileOnline({
@@ -550,7 +583,7 @@ export async function updateStaffDirectoryBatch(
       salonProfileContentPostingEnabled,
     });
 
-    const { error } = await supabase
+    const { error, data } = await supabase
       .from("staff")
       .update({
         address_line1: cleanOptional(change.address_line1),
@@ -561,7 +594,7 @@ export async function updateStaffDirectoryBatch(
         ...staffLegalNameOwnerPatch(existing, change),
         is_active: isActive,
         job_title: cleanOptional(change.job_title),
-        online_booking_enabled: onlineBookingEnabled,
+        ...(preserveBooking ? {} : { online_booking_enabled: onlineBookingEnabled }),
         owner_public_enabled: publicProfileVisible,
         phone: cleanOptional(change.phone),
         postal_code: cleanOptional(change.postal_code),
@@ -573,7 +606,10 @@ export async function updateStaffDirectoryBatch(
         state: cleanOptional(change.state),
       })
       .eq("id", change.staff_id)
-      .eq("salon_id", salon.id);
+      .eq("salon_id", salon.id)
+      .eq("updated_at", existing.updated_at)
+      .select("id")
+      .maybeSingle();
 
     if (error) {
       console.error("Supabase update staff directory row failed", {
@@ -587,6 +623,9 @@ export async function updateStaffDirectoryBatch(
         userId: context.user.id,
       });
       throw new Error(error.message);
+    }
+    if (!data) {
+      throw new Error("This staff profile changed while you were editing. Reload Staff and try again.");
     }
   }
 
@@ -716,19 +755,17 @@ export async function updateStaffPublicProfile(input: {
         salonId: context.currentSalon.id,
         staffId: input.staffId,
       });
-  const displayName = cleanOptional(input.displayName) ?? existing.display_name;
+  const displayName = cleanOptional(input.displayName);
 
-  if (!displayName) {
+  if (!displayName && !existing.display_name) {
     throw new Error("Display name is required.");
   }
 
   const { error } = await supabase
     .from("staff")
     .update({
-      display_name: displayName,
-      job_title: canManageStaff
-        ? cleanOptional(input.jobTitle) ?? existing.job_title
-        : existing.job_title,
+      ...(displayName ? { display_name: displayName } : {}),
+      ...(canManageStaff && cleanOptional(input.jobTitle) ? { job_title: cleanOptional(input.jobTitle) } : {}),
       public_bio:
         input.publicBio === undefined
           ? existing.public_bio

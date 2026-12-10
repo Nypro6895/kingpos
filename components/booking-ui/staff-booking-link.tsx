@@ -6,12 +6,13 @@ import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-l
 import { staffBookingLink } from "@/lib/staff-booking-link";
 import styles from "./staff-booking-link.module.css";
 
-export function StaffBookingLink({ salonId, staffId, staffName, status, personal = false }: {
+export function StaffBookingLink({ salonId, staffId, staffName, status, personal = false, compact = false }: {
   salonId: string;
   staffId: string;
   staffName: string;
   status?: string;
   personal?: boolean;
+  compact?: boolean;
 }) {
   const __vt = useWorkspaceTranslation();
   const panelId = useId();
@@ -34,7 +35,7 @@ export function StaffBookingLink({ salonId, staffId, staffName, status, personal
     }
   }
 
-  return <section className={`${styles.root} ${personal ? "" : styles.settings}`} aria-label={__vt(personal ? "My booking link" : "Staff booking link")}>
+  return <section className={`${styles.root} ${personal ? "" : styles.settings} ${compact ? styles.compact : ""}`} aria-label={__vt(personal ? "My booking link" : "Staff booking link")}>
     <div className={styles.row}>
       <div className={styles.identity}>
         <strong><WorkspaceText text={personal ? "My booking link" : "Booking link"} /></strong>
@@ -51,9 +52,13 @@ export function StaffBookingLink({ salonId, staffId, staffName, status, personal
       </button>
     </div>
     <div className={styles.actions}>
-      <button type="button" aria-controls={panelId} aria-expanded={showQr} onClick={() => setShowQr(value => !value)}><WorkspaceText text="QR code" /></button>
-      <span aria-hidden="true">·</span>
-      <a href={url} target="_blank" rel="noreferrer"><WorkspaceText text="View page" /></a>
+      <button type="button" aria-label={__vt("QR code")} aria-controls={panelId} aria-expanded={showQr} onClick={() => setShowQr(value => !value)}>
+        {compact ? <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM21 14v3m-7 4h3m4-2v2"/></svg> : <WorkspaceText text="QR code" />}
+      </button>
+      {!compact && <span aria-hidden="true">·</span>}
+      <a href={url} aria-label={__vt("View page")} target="_blank" rel="noreferrer">
+        {compact ? <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M7 17 17 7m-8 0h8v8"/></svg> : <WorkspaceText text="View page" />}
+      </a>
     </div>
     <span className="sr-only" role="status">{copied ? <WorkspaceText text="Link copied." /> : null}</span>
     {message ? <p className={styles.message} role="status"><WorkspaceText text={message} /></p> : null}

@@ -17,3 +17,10 @@
 .url { box-sizing: border-box; width: 100%; min-height: 44px; padding: 8px; border: 1px solid #dfd7de; border-radius: 6px; font-size: 16px; }
 .qr { display: grid; justify-items: center; gap: 4px; margin-top: 8px; padding: 8px; font-size: 13px; }
 .code { display: block; width: 184px; height: 184px; padding: 12px; background: white; }
+
+.compact { display: grid; grid-template-columns: minmax(0,1fr) auto auto; column-gap: 3px; align-items: center; margin: 0; border-block: 0; }
+.compact .row { display: contents; }
+.compact .actions { flex-wrap: nowrap; gap: 0; }
+.compact :is(.copy, .actions button, .actions a) { color: #0f766e; }
+.compact .actions :is(button, a) { width: 44px; }
+.compact :is(.message, .url, .qr) { grid-column: 1 / -1; }

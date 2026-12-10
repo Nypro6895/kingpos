@@ -1,11 +1,12 @@
 "use client";
 import { BookingSetupGuide } from "./booking-setup-guide";
-import { discoverySetupAction } from "@/lib/salon-setup-navigation";
-import { getSalonOnlineBookingStatus, onlineBookingAccessForSave } from "@/lib/booking-status";
-import { useSearchParams } from "next/navigation";
+import { discoverySetupAction, salonSetupHref } from "@/lib/salon-setup-navigation";
+import { getSalonOnlineBookingStatus, onlineBookingAccessForSave, type SalonOnlineBookingSettings } from "@/lib/booking-status";
+import { useRouter, useSearchParams } from "next/navigation";
 import "./settings-salon-compact.css";
 
-import {SettingsDetails} from "@/app/settings/settings-child-pages";
+import { SettingsChildPage, SettingsDetails, useSettingsChildNavigation } from "@/app/settings/settings-child-pages";
+import { SalonStatusEditor } from "@/app/salon-profile/salon-status-editor";
 
 import { SalonAddressLink } from "@/components/salon-address-link";
 import { AddressAutocomplete } from "@/components/address-autocomplete";
@@ -39,6 +40,7 @@ import {
   type DirectData,
 } from "./direct-settings-ui";
 import { SalonProfilePreferencesPanel } from "./salon-profile-preferences-panel";
+import type { BookingSetupData } from "@/lib/booking-setup";
 import { StaffAvailabilityEditor } from "@/app/booking-setup/booking-setup-editors";
 import { StaffHoursBooking } from "./staff-hours-booking";
 import { SalonMediaUploader } from "@/app/salon-profile/salon-profile-studio";
@@ -206,16 +208,88 @@ export function SalonDetailsPanel({
   );
 }
 
-const bookingChecks = [
+const bookingAccessOptions = [
   ["booking_enabled", "Enable booking"],
   ["online_booking_visible", "Show online booking"],
   ["guest_booking_enabled", "Allow guest booking"],
+] as const;
+
+const staffBookingOptions = [
   ["auto_assign_enabled", "Automatically assign staff"],
   ["any_professional_enabled", "Allow any professional"],
   ["split_staff_appointment_enabled", "Allow multiple staff per appointment"],
+] as const;
+
+const bookingEmailOptions = [
   ["reminder_enabled", "Send email booking reminders"],
   ["confirmation_email_enabled", "Send email confirmations"],
 ] as const;
+
+function BookingAccessSwitch({ name, label, checked: value, onChange }: {
+  name?: string;
+  label: string;
+  checked: boolean;
+  onChange: (enabled: boolean) => void;
+}) {
+  return (
+    <label className="settings-check settings-toggle-field">
+      <input
+        className="mt-1 size-4 shrink-0"
+        name={name}
+        type="checkbox"
+        checked={value}
+        onChange={(event) => onChange(event.currentTarget.checked)}
+      />
+      <span className="settings-toggle-label"><WorkspaceText text={label} /></span>
+      <span className="settings-toggle-track" aria-hidden="true"><span /></span>
+    </label>
+  );
+}
+
+function BookingAccessFields({ settings, bookingPageMode }: {
+  settings: SalonOnlineBookingSettings;
+  bookingPageMode: boolean;
+}) {
+  const [changes, setChanges] = useState<Partial<SalonOnlineBookingSettings>>({});
+  const current = { ...settings, ...changes };
+
+  function setOnline(enabled: boolean) {
+    const value = onlineBookingAccessForSave(
+      current,
+      enabled,
+      bookingPageMode ? "booking-page" : undefined,
+    );
+    setChanges({
+      booking_enabled: value.bookingEnabled,
+      guest_booking_enabled: value.guestBookingEnabled,
+      online_booking_visible: value.onlineBookingVisible,
+    });
+  }
+
+  return (
+    <>
+      <BookingAccessSwitch
+        label="Accept online appointments"
+        checked={getSalonOnlineBookingStatus(current).onlineBookingOpen}
+        onChange={setOnline}
+      />
+      {bookingPageMode ? <p className="text-sm text-zinc-600"><WorkspaceText text="This control also turns the salon’s appointment booking on or off." /></p> : null}
+      <SettingsDetails inline id="booking-access-options">
+        <summary><WorkspaceText text="Booking access options" /></summary>
+        {bookingAccessOptions.map(([name, label]) => (
+          <BookingAccessSwitch
+            key={name}
+            name={name}
+            label={label}
+            checked={current[name]}
+            onChange={(value) => setChanges((draft) => ({ ...draft, [name]: value }))}
+          />
+        ))}
+      </SettingsDetails>
+    </>
+  );
+}
+
 export function BookingSettingsPanel({
   data,
   onSaved,
@@ -226,7 +300,9 @@ export function BookingSettingsPanel({
   const __vt = useWorkspaceTranslation();
 
   const s = data.settings;
-  const selectedStaffId = useSearchParams().get("staffId");
+  const searchParams = useSearchParams();
+  const bookingPageMode = searchParams.get("bookingAccess") === "booking-page";
+  const [accessReset, setAccessReset] = useState(0);
   return (
     <div className="settings-salon-compact grid gap-4">
       <SettingsDetails inline className="settings-setup-disclosure"><summary><WorkspaceText text="Setup status" /></summary><BookingSetupGuide salonId={data.salonId} setup={data.setup} settings={s}/></SettingsDetails>
@@ -239,7 +315,9 @@ export function BookingSettingsPanel({
           label={__vt("Save booking rules")}
           save={(form) =>
             saveDirectBooking(data.salonId, {
-              ...onlineBookingAccessForSave(s, checked(form, "accept_online_bookings")),
+              bookingEnabled: checked(form, "booking_enabled"),
+              onlineBookingVisible: checked(form, "online_booking_visible"),
+              guestBookingEnabled: checked(form, "guest_booking_enabled"),
               sameDayBookingEnabled: s.same_day_booking_enabled,
               autoAssignEnabled: checked(form, "auto_assign_enabled"),
               anyProfessionalEnabled: checked(form, "any_professional_enabled"),
@@ -252,7 +330,7 @@ export function BookingSettingsPanel({
                 form,
                 "confirmation_email_enabled",
               ),
-              confirmationSmsEnabled: checked(form, "confirmation_sms_enabled"),
+              confirmationSmsEnabled: s.confirmation_sms_enabled !== false,
               confirmationMode:
                 text(form, "confirmation_mode") === "instant_booking"
                   ? "instant_booking"
@@ -275,13 +353,16 @@ export function BookingSettingsPanel({
               timezoneIana: text(form, "timezone_iana"),
             })
           }
-          onSaved={onSaved}
+          onCancel={() => setAccessReset((value) => value + 1)}
+          onSaved={async () => {
+            await onSaved();
+            setAccessReset((value) => value + 1);
+          }}
         >
           <div className="settings-booking-columns"><div className="settings-booking-access">
-          <Check name="accept_online_bookings" label={__vt("Accept online appointments")} checked={getSalonOnlineBookingStatus(s).onlineBookingOpen}/>
-          <p className="text-sm text-zinc-600"><WorkspaceText text="Customers can choose a service, a staff member and an available time, then book without an app account. Turn this on and save when you are ready."/></p>
-          <SettingsDetails inline><summary><WorkspaceText text="Staff assignment" /></summary>{bookingChecks.slice(3,6).map(([name,label])=><Check key={name} name={name} label={__vt(label)} checked={Boolean(s[name])}/>)}</SettingsDetails>
-          <SettingsDetails inline><summary><WorkspaceText text="Confirmations & reminders" /></summary>{bookingChecks.slice(6).map(([name,label])=><Check key={name} name={name} label={__vt(label)} checked={Boolean(s[name])}/>)}
+          <BookingAccessFields key={accessReset} settings={s} bookingPageMode={bookingPageMode} />
+          <SettingsDetails inline><summary><WorkspaceText text="Staff assignment" /></summary>{staffBookingOptions.map(([name,label])=><Check key={name} name={name} label={__vt(label)} checked={Boolean(s[name])}/>)}</SettingsDetails>
+          <SettingsDetails inline><summary><WorkspaceText text="Confirmations & reminders" /></summary>{bookingEmailOptions.map(([name,label])=><Check key={name} name={name} label={__vt(label)} checked={Boolean(s[name])}/>)}
           <Select name="confirmation_mode" label={__vt("Confirmation")} value={s.confirmation_mode} options={[["request_confirmation","Salon approval required"],["instant_booking","Instant booking"]]}/></SettingsDetails>
           </div><div className="settings-booking-timing"><h3><WorkspaceText text="Timing & scheduling" /></h3><p className="mb-3 text-xs text-zinc-500"><WorkspaceText text="Times use this salon’s booking timezone." /></p><div className="settings-booking-fields">
             <p className="col-span-full text-sm text-zinc-600"><WorkspaceText text="Appointments use future times and the available hours of the salon and professional." /></p>
@@ -301,50 +382,104 @@ export function BookingSettingsPanel({
       {data.canManage && data.canManagePlugins ? <BookingDepositSettings key={data.salonId} salonId={data.salonId} /> : null}
       {data.canManage && data.canManagePlugins ? <BookingRulesSettings key={`rules-${data.salonId}`} salonId={data.salonId} /> : null}
       {data.canManage && data.canManagePlugins ? <BookSmsSettings key={`sms-${data.salonId}`} salonId={data.salonId} /> : null}
+      <BookingAvailabilityPanel
+        salonId={data.salonId}
+        setup={data.setup}
+        canManageStaffOnlineBooking={data.canManageStaffOnlineBooking}
+        onSaved={onSaved}
+      />
+    </div>
+  );
+}
+
+export function BookingAvailabilityPanel({
+  salonId,
+  setup,
+  canManageStaffOnlineBooking,
+  onSaved,
+}: {
+  salonId: string;
+  setup: BookingSetupData;
+  canManageStaffOnlineBooking: boolean;
+  onSaved: () => Promise<void>;
+}) {
+  const selectedStaffId = useSearchParams().get("staffId");
+  return (
       <SettingsDetails inline id="booking-hours">
         <summary className="cursor-pointer text-sm font-semibold">
-          <WorkspaceText text="Staff availability & time off" />
+          <WorkspaceText text="Working hours & time off" />
         </summary>
         <div className="mt-3">
           <StaffAvailabilityEditor
             settingsMode
             key={selectedStaffId || "all-staff"}
             selectedStaffId={selectedStaffId}
-            renderOnlineBooking={member => <StaffHoursBooking key={member.id} salonId={data.salonId} member={data.setup.staff.find(staff => staff.id === member.id)!} setup={data.setup} canManageOnline={data.canManageStaffOnlineBooking} onSaved={onSaved} />}
-            availabilityRules={data.setup.availabilityRules}
-            timeBlocks={data.setup.timeBlocks}
-            staff={data.setup.staff}
-            timezone={data.setup.timezone}
-            readinessByStaffId={data.setup.readinessByStaffId}
-            canManage={data.setup.permissions.canManageAvailability}
+            renderOnlineBooking={member => <StaffHoursBooking key={member.id} salonId={salonId} member={setup.staff.find(staff => staff.id === member.id)!} setup={setup} canManageOnline={canManageStaffOnlineBooking} onSaved={onSaved} />}
+            availabilityRules={setup.availabilityRules}
+            timeBlocks={setup.timeBlocks}
+            staff={setup.staff}
+            timezone={setup.timezone}
+            readinessByStaffId={setup.readinessByStaffId}
+            canManage={setup.permissions.canManageAvailability}
             onSaved={onSaved}
-            expectedSalonId={data.salonId}
+            expectedSalonId={salonId}
           />
         </div>
       </SettingsDetails>
-    </div>
   );
 }
 
 export function SalonHoursPanel({data,onSaved}:{data:Extract<DirectData,{kind:"salon-profile"}>;onSaved:()=>Promise<void>}) {
  const __vt=useWorkspaceTranslation();
+ const router = useRouter();
+ const navigation = useSettingsChildNavigation();
  const [specialSchedule,setSpecialSchedule]=useState("closed");
- return <div className="settings-salon-compact grid gap-4">      <SettingsEditSection inline title={__vt("Opening hours")} preview={<div className="settings-hours-preview">{days.map((day,dayOfWeek)=>{const windows=data.hours.weeklyHours.filter(w=>w.dayOfWeek===dayOfWeek);return <SettingsReadRow key={day} label={day} value={windows.length?windows.map(w=>w.opensAtLocal.slice(0,5)+" – "+w.closesAtLocal.slice(0,5)).join(" · "):__vt("Closed")}/>;})}</div>}><OperatingHours data={data} onSaved={onSaved}/></SettingsEditSection>
+ const weeklyPreview = (
+   <div className="settings-hours-preview">
+     {days.map((day, dayOfWeek) => {
+       const windows = data.hours.weeklyHours.filter((row) => row.dayOfWeek === dayOfWeek);
+       const value = windows.length
+         ? windows.map((row) => `${row.opensAtLocal.slice(0, 5)} – ${row.closesAtLocal.slice(0, 5)}`).join(" · ")
+         : __vt("Closed");
+       return <SettingsReadRow key={day} label={day} value={value} />;
+     })}
+   </div>
+ );
+ return <div className="settings-salon-compact grid gap-4">
+      {data.canManage ? (
+        <SettingsEditSection inline id="opening-hours" title={__vt("Opening hours")} preview={weeklyPreview}>
+          <OperatingHours data={data} onSaved={onSaved} />
+        </SettingsEditSection>
+      ) : (
+        <SettingsChildPage inline id="opening-hours" title={<WorkspaceText text="Opening hours" />}>
+          {weeklyPreview}
+        </SettingsChildPage>
+      )}
 
-      <SettingsDetails inline>
+      {data.canManage && (
+        <SettingsChildPage
+          inline
+          defer
+          id="temporary-salon-status"
+          title={<WorkspaceText text="Open / closed status" />}
+        >
+          <SalonStatusEditor
+            salonId={data.salonId}
+            fromSettings
+            onHours={() => {
+              if (navigation) navigation.open("opening-hours");
+              else router.push(salonSetupHref(data.salonId, "booking", "opening-hours"), { scroll: false });
+            }}
+          />
+        </SettingsChildPage>
+      )}
+      <SettingsDetails inline id="special-hours">
         <summary className="cursor-pointer text-sm font-semibold">
           <WorkspaceText text="Holiday & special hours" />
         </summary>
         <div className="mt-3 grid gap-3">
-          {data.hours.specialHours.map((h) => (
-            <InlineForm
-              key={h.id}
-              label={__vt("Remove special hours")}
-              save={() =>
-                saveDirectSpecialHours(data.salonId, { deleteId: h.id })
-              }
-              onSaved={onSaved}
-            >
+          {data.hours.specialHours.map((h) => {
+            const summary = (
               <p className="text-sm">
                 {h.localDate} ·{" "}
                 <WorkspaceText text={h.status === "closed"
@@ -352,9 +487,19 @@ export function SalonHoursPanel({data,onSaved}:{data:Extract<DirectData,{kind:"s
                   : `${h.opensAtLocal}–${h.closesAtLocal}`} />
                 {h.reason ? ` · ${h.reason}` : ""}
               </p>
-            </InlineForm>
-          ))}
-          <InlineForm
+            );
+            return data.canManage ? (
+              <InlineForm
+                key={h.id}
+                label={__vt("Remove special hours")}
+                save={() => saveDirectSpecialHours(data.salonId, { deleteId: h.id })}
+                onSaved={onSaved}
+              >
+                {summary}
+              </InlineForm>
+            ) : <div key={h.id}>{summary}</div>;
+          })}
+          {data.canManage ? <InlineForm
             label={__vt("Add special hours")}
             onCancel={()=>setSpecialSchedule("closed")}
             save={(form) =>
@@ -378,7 +523,7 @@ export function SalonHoursPanel({data,onSaved}:{data:Extract<DirectData,{kind:"s
               <Field name="closes" label={__vt("Closes (custom hours)")} type="time" />
             </div>
             <Field name="reason" label={__vt("Reason (optional)")} />
-          </InlineForm>
+          </InlineForm> : null}
         </div>
       </SettingsDetails></div>;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import { wouldCreateServiceAddOnCycle } from "@/lib/service-contract";
 import { searchTextMatches } from "@/lib/search-normalization";
@@ -15,16 +15,20 @@ type Props = {
   onChange: (ids: string[], newAddOns: ServiceOwnedAddOn[]) => void;
 };
 
-function AddOnGroup({ group, ...props }: Props & { group: "one" | "many" }) {
+type ChoiceGroup = "one" | "many";
+const groups = ["one", "many"] as const;
+const groupTitle = (group: ChoiceGroup) => group === "one" ? "Choose one add-on" : "Choose multiple add-ons";
+
+function AddOnGroup({ group, query, hidden, panelId, onAdded, ...props }: Props & {
+  group: ChoiceGroup; query: string; hidden: boolean; panelId: string; onAdded: () => void;
+}) {
   const t = useWorkspaceTranslation();
-  const [query, setQuery] = useState("");
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
   const [price, setPrice] = useState("0");
   const [minutes, setMinutes] = useState("15");
   const [error, setError] = useState("");
   const { parentServiceId, services, selectedIds, newAddOns, disabled, onChange } = props;
-  const title = group === "one" ? "Choose one add-on" : "Choose multiple add-ons";
   const links = new Map(services.map(service => [service.id, service.addOnServiceIds]));
   const options = services.filter(service => service.id !== parentServiceId &&
     (service.booking_add_on_group === "one" ? "one" : "many") === group &&
@@ -38,14 +42,11 @@ function AddOnGroup({ group, ...props }: Props & { group: "one" | "many" }) {
     }
     if (newAddOns.length >= 40) { setError("Up to 40 new add-ons per service."); return; }
     onChange(selectedIds, [...newAddOns, { name: name.trim(), basePrice, durationMinutes, group }]);
-    setCreating(false); setName(""); setPrice("0"); setMinutes("15"); setQuery(""); setError("");
+    setCreating(false); setName(""); setPrice("0"); setMinutes("15"); setError("");
+    onAdded();
   }
-  return <fieldset className="service-addon-group" disabled={disabled}>
-    <legend><WorkspaceText text={title} /></legend>
-    <p><WorkspaceText text={group === "one" ? "Customers can choose at most one option from this group." : "Customers can choose several options from this group."} /></p>
-    <label className="services-field service-addon-search"><span><WorkspaceText text="Search existing add-ons" /></span>
-      <input type="search" aria-label={t(`Search ${group === "one" ? "single-choice" : "multiple-choice"} add-ons`)} value={query} onChange={event => setQuery(event.target.value)} placeholder={t("Search add-ons by name")} />
-    </label>
+  return <div role="tabpanel" id={panelId} aria-labelledby={panelId + "-tab"} hidden={hidden}>
+    <fieldset className="service-addon-group" disabled={disabled}>
     <div className="service-addon-group__options">
       {options.map(service => {
         const selected = selectedIds.includes(service.id);
@@ -75,16 +76,39 @@ function AddOnGroup({ group, ...props }: Props & { group: "one" | "many" }) {
         <button type="button" className="services-button services-button--primary" onClick={addDraft}><WorkspaceText text="Add to service" /></button>
       </div>
     </div> : <button type="button" className="services-text-action service-child-add" disabled={disabled || newAddOns.length >= 40} onClick={() => { setName(query.trim()); setPrice("0"); setMinutes("15"); setError(""); setCreating(true); }}><WorkspaceText text="+ Create new add-on" /></button>}
-  </fieldset>;
+    </fieldset>
+  </div>;
 }
 
 export function ServiceAddOnPicker(props: Props) {
+  const t = useWorkspaceTranslation();
+  const pickerId = useId();
+  const [currentGroup, setCurrentGroup] = useState<ChoiceGroup>("one");
+  const [query, setQuery] = useState("");
+
   return <section className="service-editor__section service-addon-picker">
-    <h3><WorkspaceText text="Add-ons" /></h3>
-    <p><WorkspaceText text="Choose the options to offer in each group. Customers make their selection when booking." /></p>
-    <div className="service-addon-picker__groups">
-      <AddOnGroup key={`${props.parentServiceId ?? "new"}:one`} {...props} group="one" />
-      <AddOnGroup key={`${props.parentServiceId ?? "new"}:many`} {...props} group="many" />
+    <div className="service-addon-tabs" role="tablist" aria-label={t("Add-on choices")}>
+      {groups.map(group => (
+        <button type="button" role="tab" id={pickerId + group + "-tab"} aria-controls={pickerId + group}
+          aria-selected={currentGroup === group} tabIndex={currentGroup === group ? 0 : -1} key={group}
+          onClick={() => setCurrentGroup(group)}
+          onKeyDown={event => {
+            const next = event.key === "Home" ? "one" : event.key === "End" ? "many"
+              : ["ArrowLeft", "ArrowRight"].includes(event.key) ? (group === "one" ? "many" : "one") : null;
+            if (!next) return;
+            event.preventDefault();
+            setCurrentGroup(next);
+            document.getElementById(pickerId + next + "-tab")?.focus();
+          }}>
+          <WorkspaceText text={groupTitle(group)} />
+        </button>
+      ))}
     </div>
+    <label className="service-addon-search">
+      <span className="sr-only"><WorkspaceText text="Search existing add-ons" /></span>
+      <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t("Search add-ons by name")} />
+    </label>
+    {groups.map(group => <AddOnGroup key={group} {...props} group={group} query={query}
+      panelId={pickerId + group} hidden={currentGroup !== group} onAdded={() => setQuery("")} />)}
   </section>;
 }

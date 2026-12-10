@@ -18,9 +18,12 @@ import serviceOrderCopy from "@/lib/vietnamese-service-order.json";
 import servicesCompactCopy from "@/lib/vietnamese-services-compact.json";
 import settingsCompactCompleteCopy from "@/lib/vietnamese-settings-compact-complete.json";
 import checkInApprovalCopy from "@/lib/vietnamese-check-in-approval.json";
+import settingsStaffCopy from "@/lib/vietnamese-settings-staff.json";
+import staffLinkCodeCopy from "@/lib/vietnamese-staff-link-code.json";
 // UI copy only. Names, services, customer notes and financial values stay as entered.
 export const VIETNAMESE_UI: Record<string, string> = {
   ...checkInApprovalCopy,
+  ...staffLinkCodeCopy,
   ...publisherCopy,
   "Shared reviews may have different totals.": "Tổng số có thể khác do bao gồm đánh giá từ nguồn khác.",
   "Verified visits only": "Chỉ lượt ghé xác thực",
@@ -105,6 +108,7 @@ export const VIETNAMESE_UI: Record<string, string> = {
   ...serviceOrderCopy,
   ...servicesCompactCopy,
   ...settingsCompactCompleteCopy,
+  ...settingsStaffCopy,
   "Salons I manage": "Tiệm tôi quản lý",
   "My staff workspaces": "Nơi tôi làm việc",
   "Services & booking": "Dịch vụ & đặt lịch",

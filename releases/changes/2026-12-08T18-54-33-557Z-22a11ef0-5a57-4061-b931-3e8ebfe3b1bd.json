@@ -1,0 +1,29 @@
+{
+  "kind": "change",
+  "summary": "Implement approved Staff and Services layouts, fix concurrent booking state writes, service ordering and older iOS menu dismissal",
+  "dependencies": [
+    "settings-single-entry-20261204"
+  ],
+  "validation": [
+    {
+      "result": "pending",
+      "name": "Staff and Services local acceptance"
+    }
+  ],
+  "source": {
+    "commit": "3c29ddfc3c65af9b16884dd257b884499b813f67",
+    "snapshot": "C:\\Reylumi-worktrees\\settings-single-entry-20261204"
+  },
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [],
+  "status": "working",
+  "changeId": "settings-staff-services-design-20261208",
+  "id": "22a11ef0-5a57-4061-b931-3e8ebfe3b1bd",
+  "recordedAt": "2026-12-08T18:54:33.557Z",
+  "worktree": "C:\\Reylumi-worktrees\\settings-single-entry-20261204",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

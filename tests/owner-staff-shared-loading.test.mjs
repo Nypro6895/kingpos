@@ -8,8 +8,8 @@ import { build, buildSync } from 'esbuild';
 import { chromium } from 'playwright-core';
 import ts from 'typescript';
 
-// Production StaffPage/Read, resource cache and prefetch runtime. Only host IO
-// and the presentation body are synthetic; this is not physical-iOS acceptance.
+// Installed Staff readers must keep working through the legacy bridge. The
+// new registry instead redirects to the single Settings destination.
 const browserPath = process.env.TEST_BROWSER_PATH ?? [
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -18,6 +18,7 @@ const options = { skip: !browserPath, timeout: 30_000 };
 const scopeA = 'v3:' + 'a'.repeat(64), scopeB = 'v3:' + 'b'.repeat(64);
 const staffA = '00000000-0000-4000-8000-000000000003', staffB = '00000000-0000-4000-8000-000000000004';
 const original = execFileSync('git', ['show', 'cf77926:lib/app-local-owner-page-registry.tsx'], { encoding: 'utf8' });
+const installed = execFileSync('git', ['show', 'a558a77:lib/app-local-owner-page-registry.tsx'], { encoding: 'utf8' });
 const source = readFileSync('lib/app-local-owner-page-registry.tsx', 'utf8');
 function definition(name, value = source) {
   const ast = ts.createSourceFile('registry.tsx', value, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
@@ -49,9 +50,10 @@ before(async () => {
   if (!browserPath) return;
   const root = resolve('.').replaceAll('\\', '/');
   const bundle = await build({ stdin: { loader: 'tsx', resolveDir: root, contents: `
-    import React,{useState} from 'react';import{createRoot}from'react-dom/client';
+    import React,{useState,useEffect} from 'react';import{createRoot}from'react-dom/client';
     import{useAppLocalResource,peekAppLocalResource,refreshAppLocalResource,resetAppLocalResources,seedAppLocalResource}from'./lib/app-local-resource';
     import{ownerStaffReadArgs}from'./lib/owner-staff-read-args';
+    import{staffTeamSettingsHref}from'./lib/staff-settings-navigation';
     import{useAppLocalPrefetch}from'./lib/app-local-prefetch';
     import policy from './lib/app-local-owner-page-registry.json';
     const h=window.h={reads:[],pending:new Map(),rules:[],caches:[],commands:[],serial:0};
@@ -76,17 +78,19 @@ before(async () => {
       <p data-testid='presentation'>{JSON.stringify(params)}</p>
       {params.add==='1'&&<input data-testid='staff-draft' aria-label='Staff name draft' defaultValue=''/>}
     </section>;
-    ${['urlFor', 'query', 'argsFor', 'Read', 'StaffPage'].map(name => definition(name)).join('\n')}
+    ${['urlFor', 'query', 'argsFor', 'Read'].map(name => definition(name)).join('\n')}
+    ${definition('StaffPage', installed)}
+    ${definition('StaffPage').replace('function StaffPage(', 'function SettingsShortcut(')}
     ${definition('StaffPage', original).replace('function StaffPage(', 'function LegacyStaffPage(')}
     function Runtime({value,path}){useAppLocalPrefetch(value,path);return null;}
     function App(){
-      const[cfg,set]=useState({value:null,path:'/staff',runtime:false,legacy:false});
+      const[cfg,set]=useState({value:null,path:'/staff',runtime:false,legacy:false,shortcut:false});
       const[paths,setPaths]=useState(['/staff']);
       window.configure=next=>set(old=>{const value={...old,...next};history.replaceState({},'',value.path);return value;});
       if(!paths.includes(cfg.path))setPaths([...paths,cfg.path]);
       window.refreshStaff=()=>refreshAppLocalResource(cfg.value.context.scope,'page.owner-staff',ownerStaffReadArgs(cfg.path));
-      const Page=cfg.legacy?LegacyStaffPage:StaffPage;
-      return <>{cfg.value&&paths.map(path=><React.Activity key={cfg.value.context.scope+':'+path} mode={path===cfg.path?'visible':'hidden'}><Page context={cfg.value} path={path}/></React.Activity>)}{cfg.value&&cfg.runtime?<Runtime value={cfg.value} path={cfg.path}/>:null}</>;
+      const Page=cfg.legacy?LegacyStaffPage:cfg.shortcut?SettingsShortcut:StaffPage;
+      return <>{cfg.value&&paths.map(path=><React.Activity key={cfg.value.context.scope+':'+path} mode={path===cfg.path?'visible':'hidden'}><Page context={cfg.value} path={path} navigate={(href,replace)=>{window.settingsDestination={href,replace};}}/></React.Activity>)}{cfg.value&&cfg.runtime?<Runtime value={cfg.value} path={cfg.path}/>:null}</>;
     }
     window.peekStaff=(scope,args={})=>peekAppLocalResource(scope,'page.owner-staff',args);
     window.resetReads=resetAppLocalResources;
@@ -110,6 +114,22 @@ async function fixture(t, cfg = {}, setup) {
 }
 const reads=page=>page.evaluate(()=>h.reads.filter(row=>row.name==='page.owner-staff'));
 const ready=(page,scope=scopeA)=>page.locator('[data-testid=staff-content]:visible').filter({has:page.getByTestId('identity').filter({hasText:scope})}).waitFor();
+test('new Staff shortcut replaces the route with that salon and staff member; self mode cannot select the management panel',options,async t=>{
+  const path='/staff?staff='+staffA+'&q=Kim';
+  const page=await fixture(t,{shortcut:true,path});
+  await page.waitForFunction(()=>Boolean(window.settingsDestination));
+  const result=await page.evaluate(()=>window.settingsDestination);
+  const destination=new URL(result.href,'https://example.invalid');
+  assert.equal(destination.pathname,'/settings');
+  assert.equal(destination.searchParams.get('section'),`salon-${staffB}-staff-team`);
+  assert.equal(destination.searchParams.get('q'),'Kim');
+  assert.equal(destination.hash,`#staff-${staffA}`);
+  assert.equal(result.replace,true);
+  assert.equal((await reads(page)).length,0);
+  const denied=await fixture(t,{shortcut:true,path,value:{...context(),access:{ownerWorkspace:false,staffWorkspace:true}}});
+  await denied.getByRole('alert').waitFor();
+  assert.equal(await denied.evaluate(()=>window.settingsDestination),undefined);
+});
 test('negative control: baseline Add staff repeats the DTO; current UI queries reuse one read and unchanged timestamp',options,async t=>{
   for(const legacy of [true,false]){
     const page=await fixture(t,{legacy});await ready(page);

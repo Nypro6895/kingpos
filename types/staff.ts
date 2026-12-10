@@ -31,6 +31,7 @@ export type Staff = {
 };
 
 export type CreateStaffInput = {
+  creation_request_id?: string;
   display_name: string;
   address_line1?: string | null;
   address_line2?: string | null;
@@ -63,12 +64,13 @@ export type UpdateStaffDirectoryBatchChange = {
   is_active: boolean;
   job_title?: string | null;
   last_name?: string | null;
-  online_booking_enabled: boolean;
+  online_booking_enabled?: boolean;
   phone?: string | null;
   postal_code?: string | null;
   pos_enabled: boolean;
   salon_profile_content_posting_enabled: boolean;
   staff_id: string;
+  expected_staff_updated_at?: string | null;
   state?: string | null;
 };
 

@@ -7,7 +7,7 @@ import {SettingsDetails} from "@/app/settings/settings-child-pages";
 import { getStaffLegalName } from "@/lib/staff-legal-name";
 import Link from "next/link";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   loadDirectSettings,
   type DirectSettingsKind,
@@ -23,6 +23,7 @@ import {
 import {
   SalonDetailsPanel,
   BookingSettingsPanel,
+  BookingAvailabilityPanel,
   SalonHoursPanel,
 } from "./salon-settings-panels";
 import { TeamSettingsPanel, PayrollSettingsPanel } from "./team-payroll-panels";
@@ -113,13 +114,22 @@ function Content({
   view,
   publication,
   canManageSalonStatus,
+  initialServiceId,
+  requestTools,
+  initialAddStaff,
+  initialStaffQuery,
 }: {
   canManageSalonStatus?: boolean;
   publication?: SetupPublication;
   view?: "hours" | "overview";
   data: DirectData;
   reload: () => Promise<void>;
+  initialServiceId?: string | null;
+  requestTools?: ReactNode;
+  initialAddStaff?: boolean;
+  initialStaffQuery?: string;
 }) {
+  const context = useExperienceScope()?.context;
   switch (data.kind) {
     case "salon-profile":
       return view === "hours" ? <SalonHoursPanel data={data} onSaved={reload}/> : <SalonDetailsPanel data={data} onSaved={reload}/>;
@@ -131,16 +141,19 @@ function Content({
       return (
         <ServicesManager
           data={data.workspace}
-          initialServiceId={null}
+          initialServiceId={initialServiceId ?? null}
           embedded
           expectedSalonId={data.salonId}
+          catalogScope={context?.salonId===data.salonId ? context.scope : undefined}
           onSaved={reload}
         />
       );
     case "booking":
       return view === "overview" ? <BookingSetupGuide salonId={data.salonId} setup={data.setup} settings={data.settings} publication={publication}/> : <>{data.canViewSalonInformation?<DirectSettingsPanel kind="salon-profile" salonId={data.salonId} view="hours"/>:null}<BookingSettingsPanel data={data} onSaved={reload}/></>;
+    case "booking-availability":
+      return <BookingAvailabilityPanel salonId={data.salonId} setup={data.setup} canManageStaffOnlineBooking={data.canManageStaffOnlineBooking} onSaved={reload} />;
     case "staff-team":
-      return <TeamSettingsPanel data={data} onSaved={reload} />;
+      return <TeamSettingsPanel data={data} onSaved={reload} requestTools={requestTools} initialAddStaff={initialAddStaff} initialStaffQuery={initialStaffQuery} />;
     case "payroll":
       return <PayrollSettingsPanel data={data} onSaved={reload} />;
     case "pos-display":
@@ -159,6 +172,7 @@ function Content({
             expectedSalonId={data.salonId}
             onSaved={reload}
             staffId={data.staff.id}
+            mode="staff"
             displayName={data.displayName}
             avatarUrl={data.avatarUrl}
             bio={data.staff.public_bio}
@@ -167,15 +181,16 @@ function Content({
           />
           </div>
           </SettingsChildPage>
-          <SettingsFieldGroup title="Booking preferences">
+          <div id="staff-booking-preferences"><SettingsFieldGroup title="Booking preferences">
           <OwnPreferences salonId={data.salonId} />
-          </SettingsFieldGroup>
+          </SettingsFieldGroup></div>
         </div>
       );
     case "staff-schedule":
       return (
         <StaffAvailabilityEditor
           settingsMode
+          ownStaff
           staff={[data.staff]}
           availabilityRules={data.availabilityRules}
           timeBlocks={data.timeBlocks}
@@ -216,9 +231,9 @@ function Content({
       );
   }
 }
-type DirectPanelProps = { canManageSalonStatus?: boolean; publication?: SetupPublication; view?: "hours" | "overview"; kind: DirectSettingsKind; salonId?: string; onChanged?:()=>void|Promise<void> };
+type DirectPanelProps = { canManageSalonStatus?: boolean; publication?: SetupPublication; view?: "hours" | "overview"; kind: DirectSettingsKind; salonId?: string; onChanged?:()=>void|Promise<void>; initialServiceId?:string|null; requestTools?: ReactNode; initialAddStaff?:boolean; initialStaffQuery?:string };
 
-function NativeDirectSettingsPanel({kind,salonId,onChanged,view,publication,canManageSalonStatus}: DirectPanelProps & {salonId:string}) {
+function NativeDirectSettingsPanel({kind,salonId,onChanged,...contentProps}: DirectPanelProps & {salonId:string}) {
   const scope = getAppLocalCommandScope();
   // Reuse the existing bounded, scoped memory cache. This resource remains
   // retention:none: no settings form is persisted to native/disk storage.
@@ -229,7 +244,7 @@ function NativeDirectSettingsPanel({kind,salonId,onChanged,view,publication,canM
   const data = scope && state.available && !state.accessDenied ? state.data : undefined;
   return <div className="settings-style settings-compact-v2"><div className="settings-direct-panel grid gap-4">
     {error && <div role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-800"><p><WorkspaceText text={error}/></p><button type="button" className={`${buttonClass} mt-2`} onClick={() => void state.refresh()}><WorkspaceText text="Retry"/></button></div>}
-    {data && data.kind === kind && "salonId" in data && data.salonId === salonId ? <Content data={data} reload={reload} view={view} publication={publication} canManageSalonStatus={canManageSalonStatus}/> : !error && <SettingsLoading/>}
+    {data && data.kind === kind && "salonId" in data && data.salonId === salonId ? <Content data={data} reload={reload} {...contentProps}/> : !error && <SettingsLoading/>}
   </div></div>;
 }
 
@@ -238,7 +253,7 @@ export function DirectSettingsPanel(props: DirectPanelProps) {
   return <LegacyDirectSettingsPanel {...props}/>;
 }
 
-function LegacyDirectSettingsPanel({ kind, salonId, onChanged, view, publication, canManageSalonStatus }: DirectPanelProps) {
+function LegacyDirectSettingsPanel({ kind, salonId, onChanged, requestTools, ...contentProps }: DirectPanelProps) {
   const gate = useExperienceScope(), scope = gate?.context.scope;
   const [data, setData] = useState<DirectData | null>(null),
     [error, setError] = useState(""),
@@ -258,6 +273,8 @@ function LegacyDirectSettingsPanel({ kind, salonId, onChanged, view, publication
       setError("");
     } finally { await onChanged?.(); }
   }, [read, onChanged]);
+  // The server-backed Staff Requests pane is replaced after a request update.
+  // Refresh the roster's request badges and linked-account statuses at the same time.
   useEffect(() => {
     let active = true;
     const controller = new AbortController();
@@ -276,7 +293,7 @@ function LegacyDirectSettingsPanel({ kind, salonId, onChanged, view, publication
       active = false;
       controller.abort();
     };
-  }, [read, retry]);
+  }, [read, requestTools, retry]);
   return (
     <div className="settings-style settings-compact-v2"><div className="settings-direct-panel grid gap-4">
       {error && (
@@ -299,7 +316,7 @@ function LegacyDirectSettingsPanel({ kind, salonId, onChanged, view, publication
       )}
       {data && data.kind === kind && (!salonId || ("salonId" in data && data.salonId === salonId)) ? (
         <>
-          <Content data={data} reload={reload} view={view} publication={publication} canManageSalonStatus={canManageSalonStatus} />
+          <Content data={data} reload={reload} requestTools={requestTools} {...contentProps} />
         </>
       ) : (
         !error && (

@@ -13,6 +13,7 @@ async function SignupPhonePage({ searchParams }: { searchParams: Promise<{ next?
   if (!user) redirect(`/login?next=${encodeURIComponent(signupPhonePath(nextPath))}`);
   const authUser = await getSupabaseAuthUser();
   const pendingPhone = authUser?.user_metadata.signup_phone;
+  const offerStaffLink = typeof pendingPhone === "string" && authUser?.user_metadata.signup_phone_complete !== true;
   const phone = normalizePhoneForIdentity(authUser?.phone_confirmed_at ? authUser.phone : typeof pendingPhone === "string" ? pendingPhone : user.phone) ?? "";
   const verified = Boolean(authUser?.phone_confirmed_at && normalizePhoneForIdentity(authUser.phone) === phone);
   return <main className="min-h-[80dvh] bg-surface-muted px-4 py-8 sm:py-12">
@@ -20,7 +21,7 @@ async function SignupPhonePage({ searchParams }: { searchParams: Promise<{ next?
       <p className="text-xs font-bold uppercase text-brand-orange">Finish setting up your account</p>
       <h1 className="mt-2 text-2xl font-extrabold text-text-primary">Bring your salon history with you</h1>
       <p className="mt-3 text-sm leading-6 text-text-secondary">Verify the number you use at check-in. We’ll connect your past visits and receipts.</p>
-      <SignupPhoneForm initialPhone={phone} initiallyVerified={verified} nextPath={nextPath} />
+      <SignupPhoneForm initialPhone={phone} initiallyVerified={verified} nextPath={nextPath} offerStaffLink={offerStaffLink} />
     </section>
   </main>;
 }

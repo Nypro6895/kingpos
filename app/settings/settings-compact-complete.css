@@ -134,6 +134,14 @@
 .settings-compact-v2.settings-compact-v2.salon-compact-workspace:has([data-compact-pane]:not([hidden]) .services-compact)>.compact-page-header .compact-title-row {display:none;}
 .settings-compact-v2.settings-child-pages:has(.services-compact)>.settings-child-overview-title {display:none;}
 .settings-compact-v2.settings-hub[data-detail=true] .settings-inline-editor:not([hidden]) .services-compact .services-compact-header {padding-left:44px;}
+.settings-compact-v2.settings-hub[data-focused-editor=true] .settings-workbench {grid-template-columns:minmax(0,1fr);}
+.settings-compact-v2.settings-hub[data-focused-editor=true] .settings-editor {margin-inline:auto;}
+.settings-compact-v2.settings-hub[data-focused-editor=true] .settings-inline-editor {max-width:none;}
+.settings-compact-v2.settings-hub .settings-focused-scope {margin:0 auto 4px;padding:5px 0;max-width:1080px;font-size:12px;color:var(--settings-muted);}
+.settings-compact-v2.settings-hub[data-focused-editor=true]+.settings-hub-footer {display:none;}
+.settings-compact-v2.settings-hub[data-focused-editor=true] .settings-editor:has(.settings-inline-editor:not([hidden]) :is(.services-compact[data-service-detail=true],.staff-workspace[data-pane-open=true]))>.settings-back,
+.settings-compact-v2.settings-hub[data-focused-editor=true] .settings-child-pages:has(.staff-workspace-header)>.settings-child-overview-title {display:none;}
+.settings-compact-v2.settings-hub[data-focused-editor=true] .staff-workspace[data-pane-open=false] .staff-workspace-header {padding-inline-start:44px;}
 .settings-compact-v2 .settings-public-cover:empty {display:none;}
 
 .settings-compact-v2.settings-compact-v2 .settings-plugin-save {flex:none;min-width:54px;min-height:36px;padding:6px 10px;border:0;border-radius:6px;background:#0f766e;color:#fff;font-size:13px;font-weight:600;}

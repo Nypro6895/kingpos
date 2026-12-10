@@ -8,7 +8,7 @@ import "./settings-compact-complete.css";
 
 type Page={id:string;parent:string|null;title:ReactNode;inline?:boolean};
 type HistoryEntry={root:string;id:string|null;position:number;path:string[]};
-type Navigation={active:string|null;register:(page:Page)=>()=>void;open:(id:string)=>void;back:()=>void;inPath:(id:string)=>boolean;close:(id:string)=>void};
+type Navigation={active:string|null;register:(page:Page)=>()=>void;open:(id:string)=>void;adopt:(id:string)=>void;back:()=>void;inPath:(id:string)=>boolean;close:(id:string)=>void};
 const NavigationContext=createContext<Navigation|null>(null),ParentContext=createContext<string|null>(null);
 
 /** Nested pages stay inside their original form. Hidden inputs still submit and drafts survive Back. */
@@ -51,6 +51,16 @@ export function SettingsChildPages({children,label="Settings",resetKey="",showTi
   const next=activate(id);
   window.history.pushState({...window.history.state,reylumiSettingsChild:{root:rootId,id,position,path:next.map(page=>page.id)}},"",window.location.href);
   if(!pages.current.get(id)?.inline)requestAnimationFrame(()=>root.current?.scrollIntoView({block:"start"}));
+ },[rootId,activate]);
+ const adopt=useCallback((id:string)=>{
+  if(!pages.current.has(id))return;
+  // The router already committed this URL. Treat it as a new local boundary
+  // so one browser Back returns to the preceding screen.
+  pendingClose.current=null;
+  const path=activate(id).map(page=>page.id);
+  historyEntries.current.clear();
+  historyEntries.current.set(0,id);
+  window.history.replaceState({...window.history.state,reylumiSettingsChild:{root:rootId,id,position:0,path}},"",window.location.href);
  },[rootId,activate]);
  const register=useCallback((page:Page)=>{
   pages.current.set(page.id,page);
@@ -95,7 +105,7 @@ export function SettingsChildPages({children,label="Settings",resetKey="",showTi
   const displayed=trailRef.current.filter(page=>!page.inline).at(-1);
   if(displayed)close(displayed.id);
  }
- const navigation:Navigation={active,open,back,register,close,
+ const navigation:Navigation={active,open,adopt,back,register,close,
   inPath:id=>trail.some(page=>page.id===id)
  };
  const page=trail.filter(item=>!item.inline).at(-1),parent=page?trail[trail.indexOf(page)-1]:undefined;

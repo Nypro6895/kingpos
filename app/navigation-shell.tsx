@@ -13,6 +13,7 @@ import {
 } from "@/components/workspace-language";
 import { WorkspaceNavigationIcon as Icon } from "@/components/workspace-navigation-icon";
 import { RoleMoreContent } from "@/components/role-more-content";
+import { staffSettingsEntry } from "@/lib/settings-entry";
 
 import { LogoutButton } from "@/app/account/logout-button";
 import { ExploreAdSlot } from "@/components/explore-advertising";
@@ -2246,7 +2247,7 @@ function CustomerDesktopHeader({
               staffWorkspace ? "Open Staff Profile" : "All settings",
             )}
             className="grid min-h-12 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-full bg-surface-elevated py-1 pl-1.5 pr-4 text-left shadow-[0_10px_28px_rgba(35,25,22,0.045)] ring-1 ring-divider-subtle/85 transition hover:ring-brand-orange/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
-            href={staffWorkspace ? "/staff/my-work?profile=1" : "/settings"}
+            href={staffWorkspace && currentWorkspace?.salonId ? staffSettingsEntry(currentWorkspace.salonId, "profile") : "/settings"}
           >
             <AccountAvatar
               avatarUrl={

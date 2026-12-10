@@ -20,13 +20,16 @@ export async function loadSettingsHub() {
   const managed = await Promise.all(context.availableManageSalons.map(async salon => {
     const target = await resolveSettingsTarget(salon.id,"manage");
     const owner = isOwnerMembership(target.currentMembership);
-    const permissions = await Promise.all(["salon_settings.view","salon_profile.view","services.view","booking.view","staff.view","payroll.view","tickets.view"].map(async code=>[code,await hasPermission(code,target)] as const));
+    const permissions = await Promise.all(["salon_settings.view","salon_profile.view","services.view","booking.view","booking.manage","staff.view","staff.manage","payroll.view","payroll.manage","tickets.view"].map(async code=>[code,await hasPermission(code,target)] as const));
     let owners: Awaited<ReturnType<typeof getSalonOwnerRoster>>["owners"] = [], ownersError: string | null = null;
     if (owner) try { owners = (await getSalonOwnerRoster(salon.id)).owners; } catch(e) { ownersError=e instanceof Error?e.message:"Could not load owners."; }
     return {id:salon.id,accountId:salon.account_id,...identity(salon.id,salon.name),status:salon.status,owner,role:target.currentWorkspace?.roleLabel ?? "Manager",permissions:Object.fromEntries(permissions),owners,ownersError};
   }));
   const staff = context.availableStaffSalons.map(s=>({id:s.id,accountId:s.account_id,...identity(s.id,s.name),status:s.status}));
   const hasBusinessWorkspace = context.workspaceOptions.some(workspace => workspace.type === "salon");
-  return {managed,staff,hasBusinessWorkspace,accounts:context.availableAccounts.map(a=>({id:a.id,name:a.name,canCreate:context.accountMemberships.some(m=>m.account_id===a.id && m.status==="active" && isOwnerMembership(m))}))};
+  const activeWorkspace = context.currentSalon && (context.salonMode === "manage" || context.salonMode === "staff")
+    ? {salonId:context.currentSalon.id,mode:context.salonMode}
+    : null;
+  return {managed,staff,hasBusinessWorkspace,activeWorkspace,accounts:context.availableAccounts.map(a=>({id:a.id,name:a.name,canCreate:context.accountMemberships.some(m=>m.account_id===a.id && m.status==="active" && isOwnerMembership(m))}))};
 }
 export type SettingsHubIndex = Awaited<ReturnType<typeof loadSettingsHub>>;

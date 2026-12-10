@@ -3,6 +3,8 @@ import { WorkspaceText } from "@/components/workspace-language";
 import { OwnerLiveBookingWorkspace } from "@/app/bookings/owner-live-booking-workspace";
 import { BookingGlance } from "@/app/bookings/booking-glance";
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { salonSetupHref } from "@/lib/salon-setup-navigation";
 import {
   BOOKING_PERMISSIONS,
   getCurrentSalonBookingGlance,
@@ -84,6 +86,18 @@ async function BookingsPage({ searchParams }: BookingsPageProps) {
         </p>
       </main>
     );
+  }
+
+  const section = Array.isArray(params.section) ? params.section[0] : params.section;
+  const tab = section === "availability" ? section : Array.isArray(params.tab) ? params.tab[0] : params.tab;
+  if (tab === "settings" || tab === "availability") {
+    const staffId = Array.isArray(params.staffId) ? params.staffId[0] : params.staffId;
+    redirect(salonSetupHref(
+      context.currentSalon.id,
+      "booking",
+      tab === "settings" ? "booking-access" : "booking-hours",
+      tab === "availability" ? staffId : undefined,
+    ));
   }
 
   // Start the original complete read once. Its independent, authorized preview

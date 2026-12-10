@@ -5,9 +5,11 @@ import type { RoleNavigationKind } from "@/app/role-navigation";
 import { roleMoreGroups } from "@/app/role-more-groups";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import { WorkspaceNavigationIcon as Icon } from "@/components/workspace-navigation-icon";
+import { useExperienceScope } from "@/components/experience-scope";
+import { moreSettingsEntry } from "@/lib/settings-entry";
 import "./role-more-content.css";
 
-/** Shared presentation; links retain their original destinations. */
+/** Shared menu; management shortcuts open the current salon's Settings. */
 export function RoleMoreContent({ roleKind, activeItemIds, onNavigate, onClose = onNavigate, listClassName = "", workspace = "standard" }: {
   roleKind: RoleNavigationKind;
   activeItemIds: readonly string[];
@@ -18,6 +20,7 @@ export function RoleMoreContent({ roleKind, activeItemIds, onNavigate, onClose =
 }) {
   const destinations: Record<string,string> = workspace === "pos" ? {"/bookings":"/pos/book","/reports":"/pos/report","/pos-tickets":"/pos/ticket"} : {};
   const translate = useWorkspaceTranslation();
+  const salonId = useExperienceScope()?.context.salonId;
   return <>
     <div className="role-more-header">
       <h2><WorkspaceText text="More" /></h2>
@@ -32,7 +35,7 @@ export function RoleMoreContent({ roleKind, activeItemIds, onNavigate, onClose =
             aria-current={activeItemIds.includes(item.id) ? "page" : undefined}
             className="role-more-item"
             data-saved-post-target={item.href === "/more/saved-post" ? "true" : undefined}
-            href={destinations[item.href] ?? item.href} key={item.id} onClick={onNavigate}
+            href={moreSettingsEntry(item.id, destinations[item.href] ?? item.href, salonId)} key={item.id} onClick={onNavigate}
           ><Icon name={item.navigationIcon} /><span><WorkspaceText text={item.label} /></span></Link>)}
         </div>
       </section>)}

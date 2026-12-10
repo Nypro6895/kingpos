@@ -249,6 +249,7 @@ export async function getCurrentSalonBookingSetup(
     BOOKING_SETUP_PERMISSIONS.bookingView,
     BOOKING_SETUP_PERMISSIONS.bookingManage,
     BOOKING_SETUP_PERMISSIONS.staffView,
+    BOOKING_SETUP_PERMISSIONS.staffManage,
     BOOKING_SETUP_PERMISSIONS.servicesView,
   ]);
 

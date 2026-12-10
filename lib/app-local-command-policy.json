@@ -323,7 +323,8 @@
       "resolveSettingsClosureRecord",
       "saveSettingsProfileIdentity",
       "saveSettingsPublicTeam",
-      "saveSettingsShortcuts"
+      "saveSettingsShortcuts",
+      "saveSettingsPublicTeamOrder"
     ],
     "app/settings/delete-unused-action.ts": [
       "deleteUnusedRecordAction"
@@ -413,7 +414,8 @@
       "toggleBeautyProfileFollowAction"
     ],
     "app/staff/offline-binding-actions.ts": [
-      "confirmStaffAccountAccess"
+      "confirmStaffAccountAccess",
+      "loadStaffAccountSettings"
     ],
     "app/notifications/actions.ts": [
       "openAppNotificationAction",
@@ -615,6 +617,12 @@
     "app/activity/visit-identity-report-actions.ts": [
       "loadVisitIdentityReportAction",
       "reportVisitIdentityAction"
+    ],
+    "app/staff/staff-link-code-actions.ts": [
+      "acceptStaffLinkCode",
+      "issueStaffLinkCode",
+      "listStaffLinkCodeCandidates",
+      "viewStaffLinkCode"
     ]
   }
 }

@@ -16,6 +16,7 @@ import {
 } from "@/lib/staff-salon-connections";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { staffLinkCodeHref } from "@/lib/staff-settings-navigation";
 import type {
   PublicStaffApplicationSalon,
   StaffConnectionDashboardRequest,
@@ -139,7 +140,11 @@ function StaffInvitationCard({
 
       {canRespond ? (
         <div className="flex flex-wrap gap-2">
-          <form action={acceptStaffInviteByRequestFormAction}>
+          {request.connection_method === "link_code" ? (
+            <Link href={request.staff_id ? staffLinkCodeHref(request.staff_id) : "/my-place#staff"} className="inline-flex min-h-11 items-center rounded-md bg-zinc-950 px-4 text-sm font-medium text-white">
+              <WorkspaceText text="Enter link code" />
+            </Link>
+          ) : <form action={acceptStaffInviteByRequestFormAction}>
             <input name="request_id" type="hidden" value={request.id} />
             <SubmitButton pendingLabel="Processing…"
               className="rounded-md bg-zinc-950 px-4 py-2 text-sm font-medium text-white"
@@ -147,7 +152,7 @@ function StaffInvitationCard({
             >
               <WorkspaceText text="Accept" />
             </SubmitButton>
-          </form>
+          </form>}
           <form action={declineStaffInviteByRequestFormAction}>
             <input name="request_id" type="hidden" value={request.id} />
             <SubmitButton pendingLabel="Processing…"

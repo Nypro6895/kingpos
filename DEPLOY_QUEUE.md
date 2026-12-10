@@ -1,0 +1,8 @@
+## 2026-12-10 — Tích hợp Settings, Staff, Services, mã liên kết và đóng cửa tạm thời
+- Phạm vi: web / iOS bundled UI / Windows hosted / backend / DB.
+- File chính: `app/settings/`, `app/services/`, `app/staff/`, `app/my-place/`, `app/salon-profile/salon-status-editor*`, các helper điều hướng/quyền, bốn migration `20261204050000`, `20261208050000`, `20261210180000`, `20261211180000`.
+- Thay đổi & lý do: ghép các thay đổi đã hoàn tất lên nguồn live cố định `90552fc`: gom Staff/Services/Hours trong All Settings; áp dụng thiết kế đã duyệt; sửa ghi Booking/quyền và thứ tự add-on; liên kết hồ sơ nhân viên bằng mã một lần; đưa popup đóng cửa tạm thời gọn đã hoàn tất từ 02/12 vào bản chung.
+- Ảnh hưởng / rủi ro: Owner, Staff và khách nhận mã; giữ API/auth/RLS/luồng mời và Apply hiện có. Đường Opening hours mới, `fromSettings` và trạng thái theo dõi salon của baseline được giữ khi giải quyết ba xung đột popup. Không chạy migration production, gửi thông báo hay phát sinh giao dịch trong task tích hợp.
+- Cần làm khi deploy: coordinator ghép với các patch booking/Portable và tái tạo bảng native command từ hợp đồng hợp nhất; áp dụng bốn migration theo thứ tự sau khi kiểm tra trên schema tích hợp; build web và bundle/native iOS mới, xác minh provider/máy thật theo release policy. Windows hosted nhận web mới; đánh giá binary riêng.
+- Đã kiểm tra: TypeScript trước bổ sung popup đạt; 31 kiểm tra logic/SQL cô lập đạt, 1 PostgreSQL integration opt-in chưa chạy; 26 browser checks đạt; kiểm tra popup gọn đạt; lint không lỗi, 4 cảnh báo kế thừa; ma trận viewport của các browser suite giữ theo source và bằng chứng cục bộ. TypeScript cuối, build và kiểm tra schema tổng hợp do coordinator xác nhận trên bản ghép cuối.
+- Trạng thái: chờ deploy chung.

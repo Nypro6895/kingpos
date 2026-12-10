@@ -1,0 +1,26 @@
+{
+  "kind": "change",
+  "changeId": "settings-release-integration-20261210",
+  "status": "working",
+  "summary": "Integrate completed Settings, Staff, Services and Staff link-code changes on exact live baseline 90552fc for the authorized combined release",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [],
+  "source": {
+    "commit": "90552fc",
+    "snapshot": "C:/Reylumi-worktrees/release-settings-integration-20261210"
+  },
+  "dependencies": [
+    "settings-single-entry-20261204",
+    "settings-staff-services-design-20261208",
+    "staff-services-audit-completion-20261208",
+    "staff-link-code-20261209"
+  ],
+  "id": "475e0129-d904-4caa-a27a-65ff8dce728b",
+  "recordedAt": "2026-12-10T19:10:28.044Z",
+  "worktree": "C:\\Reylumi-worktrees\\release-settings-integration-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

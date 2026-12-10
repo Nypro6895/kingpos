@@ -38,6 +38,7 @@ export type WeeklyAvailabilityDraftRule = {
 
 export type CreateTimeBlockInput = {
   expectedSalonId?: string;
+  ownStaff?: boolean;
   blockType: "blocked" | "break" | "cleanup" | "time_off";
   endLocal: string;
   overrideConflicts?: boolean;
@@ -166,6 +167,7 @@ async function ensureMutableTimeBlock(
 
 export async function saveStaffWeeklyAvailabilityAction(input: {
   expectedSalonId?: string;
+  ownStaff?: boolean;
   rules: WeeklyAvailabilityDraftRule[];
   staffId: string;
 }): Promise<BookingSetupActionResult> {
@@ -204,7 +206,7 @@ export async function saveStaffWeeklyAvailabilityAction(input: {
     );
   }
 
- }, "auto");
+ }, input.ownStaff === true ? "staff" : "auto");
 }
 
 export async function createStaffTimeBlockAction(
@@ -266,11 +268,12 @@ export async function createStaffTimeBlockAction(
     );
   }
 
- }, "auto");
+ }, input.ownStaff === true ? "staff" : "auto");
 }
 
 export async function cancelStaffTimeBlockAction(input: {
   expectedSalonId?: string;
+  ownStaff?: boolean;
   blockId: string;
 }): Promise<BookingSetupActionResult> {
  return withSettingsTarget(input.expectedSalonId, async () => {
@@ -297,5 +300,5 @@ export async function cancelStaffTimeBlockAction(input: {
     );
   }
 
- }, "auto");
+ }, input.ownStaff === true ? "staff" : "auto");
 }

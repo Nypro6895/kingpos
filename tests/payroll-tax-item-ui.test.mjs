@@ -11,14 +11,16 @@ const stubs = {
   "@/components/submit-button": 'import React from "react";export const SubmitButton=props=>React.createElement("button",{...props,type:"submit"});',
   "next/link": 'import React from "react";export default function Link(props){return React.createElement("a",props)}',
   "@/app/payroll/actions": 'export async function saveStaffPayrollSettingWithEffectiveDateAction(){throw Error("No server action in UI fixture")}',
-  "./direct-settings-actions": 'export async function saveDirectPayroll(salon,input){window.__savedPayroll={salon,input};return {ok:true}}export const saveDirectStaff=async()=>({ok:true}),runDirectStaffRequest=async()=>({ok:true});',
+  "./direct-settings-actions": 'export async function saveDirectPayroll(salon,input){window.__savedPayroll={salon,input};window.__payrollAttempts.push(input);return window.__failPayrollSave?{ok:false,error:"Connection lost in fixture"}:{ok:true}}export const saveDirectStaff=async()=>({ok:true}),runDirectStaffRequest=async()=>({ok:true});',
   "./settings-child-pages": 'import React from "react";export const useSettingsChildNavigation=()=>null;export const SettingsChildPage=({children})=>children;export const SettingsDetails=({children,inline,...props})=>React.createElement("details",props,children);',
   "./staff-hours-booking": 'export const StaffHoursBooking=()=>null;',
+  "@/components/booking-ui/staff-booking-link": 'export const StaffBookingLink=()=>null;',
   "@/app/booking-setup/booking-setup-editors": 'export const StaffAvailabilityEditor=()=>null;',
   "./plugin-market-settings": 'export const PluginMarketSettings=()=>null;',
   "@/app/settings/settings-child-pages": 'import React from "react";export const useSettingsChildNavigation=()=>null;export const SettingsChildPage=({children})=>children;export const SettingsDetails=({children,inline,...props})=>React.createElement("details",props,children);',
   "@/app/staff/staff-public-profile-editor": 'export const StaffPublicProfileEditor=()=>null;',
-  "./settings-extra-actions": 'export async function saveSettingsPublicTeam(){return{ok:true}}',
+  "@/app/staff/staff-account-settings": 'export const StaffAccountSettings=()=>null;',
+  "./settings-extra-actions": 'export async function saveSettingsPublicTeamOrder(){return{ok:true}}',
   "./delete-unused-button": 'export const DeleteUnusedButton=()=>null;',
   "./direct-pos-actions": 'export async function resetDirectStaffPasscode(){return{ok:true}}',
   "./staff-customer-contact-actions": 'export async function saveStaffCustomerContacts(){return{ok:true}}',
@@ -30,12 +32,15 @@ import{StaffPayrollSettingInlineEdit}from'./app/payroll/staff-payroll-setting-in
 import{PayrollSettingsPanel}from'./app/settings/team-payroll-panels';
 import{payrollTaxSettingsFromForm,resolvePayrollTaxSettings}from'./lib/payroll-tax-settings';
 const root=createRoot(document.getElementById('root'));let revision=0;
+window.__payrollAttempts=[];
+let requestCounter=0;
+crypto.randomUUID??=()=> '11111111-1111-4111-8111-'+String(++requestCounter).padStart(12,'0');
 const schedule={id:'schedule',salon_id:'salon',cycle_type:'semi_monthly',biweekly_anchor_date:null};
 const staff={id:'staff',display_name:'Anna Nguyen'};
 window.renderTaxFixture=(mode,setting)=>{revision++;window.__setting=setting;let child;
 if(mode==='widget')child=React.createElement('form',null,React.createElement(PayrollTaxItemFields,{setting}));
 else if(mode==='inline')child=React.createElement(StaffPayrollSettingInlineEdit,{setting,salonPayrollSetting:schedule,staff,staffProfileAvatarUrl:null,staffProfileDisplayName:'Anna Nguyen',returnPath:'/payroll',period:{startDate:'2026-11-01',endDate:'2026-11-15',preset:'semi_monthly_first',cycleType:'semi_monthly',label:'November'}});
-else child=React.createElement(PayrollSettingsPanel,{data:{kind:'payroll',canManage:true,salonId:'salon',schedule,today:'2026-11-17',staff:[{staff,setting,staffProfileDisplayName:'Anna Nguyen'}]},onSaved:async()=>{}});
+else child=React.createElement(PayrollSettingsPanel,{data:{kind:'payroll',canManage:mode!=='read-only',salonId:'salon',schedule,today:'2026-11-17',staff:[{staff,setting,staffProfileDisplayName:'Anna Nguyen'}]},onSaved:async()=>{}});
 root.render(React.createElement('div',{key:revision,'data-tax-fixture-revision':String(revision)},child));return revision;};
 window.taxFormState=form=>{const values=new FormData(form);return{entries:[...values],items:payrollTaxSettingsFromForm(values),rules:resolvePayrollTaxSettings({...window.__setting,...Object.fromEntries(values),pay_type:values.get('pay_type')??window.__setting.pay_type,apply_tax_to_fixed_pay:values.has('apply_tax_to_fixed_pay')?['on','true'].includes(values.get('apply_tax_to_fixed_pay')):false,tax_tips:values.get('tax_tips')==='true',tax_bonus:values.get('tax_bonus')==='true',...payrollTaxSettingsFromForm(values)})}};
 `;
@@ -150,9 +155,47 @@ test("actual Team and inline compensation forms preserve existing item overrides
       await page.waitForFunction(() => window.__savedPayroll?.input.commissionRate === 45);
       const payload = await page.evaluate(() => window.__savedPayroll.input);
       assert.equal(payload.taxTips, true);assert.equal(payload.taxBonus, true);
+      assert.equal(payload.effectiveFrom, "2026-12-01", "defaults to the next cycle boundary");
+      assert.equal(payload.notifyStaff, false);
       assert.deepEqual(payload.itemTaxSettings, before.items);
     }
   }
+}));
+
+test("Settings protects current-period changes, reuses the save request after a lost response, and lets authorized managers read pay rules", async () => fixture(async page => {
+  const form = await render(page, "team");
+  const date = form.locator('input[name="effective_from"]');
+  const save = form.getByRole("button", { name: "Save changes", exact: true });
+  await date.fill("2026-11-19");
+  await save.click();
+  await form.getByRole("alert").getByText("Choose the first day of a pay period.").waitFor();
+  await date.fill("2026-11-16");
+  const dismiss = async dialog => {
+    assert.match(dialog.message(), /whole pay period starting on 2026-11-16/);
+    await dialog.dismiss();
+  };
+  page.once("dialog", dismiss);
+  await save.click();
+  await form.getByRole("alert").getByText("Changes have not been saved.").waitFor();
+  assert.equal(await page.evaluate(() => window.__payrollAttempts.length), 0);
+  await date.fill("2026-12-01");
+  await form.getByRole("checkbox", { name: "Notify Staff about these changes" }).check();
+  await page.evaluate(() => { window.__failPayrollSave = true; });
+  await save.click();
+  await form.getByRole("alert").getByText("Connection lost in fixture").waitFor();
+  await page.evaluate(() => { window.__failPayrollSave = false; });
+  await save.click();
+  await page.waitForFunction(() => window.__payrollAttempts.length === 2);
+  const [first, retry] = await page.evaluate(() => window.__payrollAttempts);
+  assert.deepEqual(first, retry);
+  assert.equal(retry.notifyStaff, true);
+  assert.match(retry.requestId, /^[0-9a-f-]{36}$/i);
+
+  await page.evaluate(values => window.renderTaxFixture("read-only", values), setting);
+  await page.locator("#staff-payroll-staff summary").click();
+  assert.equal(await page.getByText("Twice monthly", { exact: true }).isVisible(), true);
+  assert.equal(await page.getByText("Commission (%)", { exact: true }).isVisible(), true);
+  assert.equal(await page.getByRole("button", { name: "Save changes" }).count(), 0);
 }));
 
 test("changing pay type or the fixed-pay exemption cannot silently change displayed Show values after serialization", async () => fixture(async page => {

@@ -4,23 +4,25 @@ import { useRouter } from "next/navigation";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import { loadProfileOperatingHours, saveProfileStatusOverride } from "./operating-hours-actions";
 import type { SalonOperatingHoursSettings, SalonStatusOverride } from "@/types/salon-operating-status";
-import { addLocalDays, getZonedLocalParts } from "@/lib/salon-operating-status-core";
-import { isSalonStatusDate, validateStatusOverride } from "@/lib/salon-status-override";
+import { getZonedLocalParts } from "@/lib/salon-operating-status-core";
+import { validateStatusOverride } from "@/lib/salon-status-override";
 import { SalonStatusCalendar } from "./salon-status-calendar";
 import "@/app/settings/settings-controls.css";
 import "./salon-status-editor.css";
 
-type StatusEditorProps = { salonId: string; onHours: () => void };
+type StatusEditorProps = { salonId: string; onHours: () => void; fromSettings?: boolean };
 export function SalonStatusEditor(props: StatusEditorProps) {
   // Never carry an editable draft/permission from one salon into another.
   return <SalonStatusEditorContent key={props.salonId} {...props}/>;
 }
-function SalonStatusEditorContent({ salonId, onHours }: StatusEditorProps) {
+function SalonStatusEditorContent({ salonId, onHours, fromSettings }: StatusEditorProps) {
   const router = useRouter(), t = useWorkspaceTranslation();
   const savingRef = useRef(false);
   const [settings, setSettings] = useState<SalonOperatingHoursSettings | null>(null);
   const [allowed, setAllowed] = useState(false), [busy, setBusy] = useState(false), [message, setMessage] = useState("");
-  const [mode, setMode] = useState<"open" | "closed">("closed");
+  const [editing, setEditing] = useState(false);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [manual, setManual] = useState(false);
   const [startsNow, setStartsNow] = useState(true);
   const [startsOn, setStartsOn] = useState(""), [reopensOn, setReopensOn] = useState("");
   const [phase, setPhase] = useState<"start" | "end">("end"), [month, setMonth] = useState("");
@@ -28,27 +30,27 @@ function SalonStatusEditorContent({ salonId, onHours }: StatusEditorProps) {
   const applySettings = useCallback((current: SalonOperatingHoursSettings, canManage: boolean) => {
     const today = getZonedLocalParts(new Date(), current.timeZone).date;
     const override = current.override && (!current.override.reopensOn || current.override.reopensOn > today) ? current.override : null;
-    setSettings(current); setAllowed(canManage); setMode(override?.mode ?? "closed");
+    setSettings(current); setAllowed(canManage); setEditing(false); setCalendarOpen(false); setManual(Boolean(override && !override.reopensOn));
     const start = override && override.startsOn > today ? override.startsOn : today;
     setStartsNow(start === today); setStartsOn(start); setMonth(start.slice(0, 7)); setReopensOn(override?.reopensOn ?? ""); setPhase("end");
   }, []);
   useEffect(() => {
     let active = true;
-    loadProfileOperatingHours(salonId).then(result => {
+    loadProfileOperatingHours(salonId, fromSettings).then(result => {
       if (!active) return;
       if (result.error) setMessage(result.error);
       if (result.settings && !result.error) applySettings(result.settings, result.canManage);
     }).catch(() => { if (active) setMessage("Could not load salon status. Please try again."); });
     return () => { active = false; };
-  }, [salonId, retry, applySettings]);
+  }, [salonId, retry, applySettings, fromSettings]);
   if (!settings) return <div role="status"><WorkspaceText text={message || "Loading salon status…"}/>{message ? <button type="button" className="settings-button" onClick={() => { setMessage(""); setRetry(value => value + 1); }}><WorkspaceText text="Retry"/></button> : null}</div>;
   const today = getZonedLocalParts(new Date(), settings.timeZone).date;
   const override = settings.override && (!settings.override.reopensOn || settings.override.reopensOn > today) ? settings.override : null;
   function selectDate(date: string) {
     setMessage(""); setMonth(date.slice(0, 7));
     if (phase === "start" || date <= startsOn) {
-      setStartsNow(date === today); setStartsOn(date); setReopensOn(""); setPhase("end");
-    } else { setReopensOn(date); }
+      setStartsNow(date === today); setStartsOn(date); setReopensOn(""); setManual(false); setPhase("end");
+    } else { setReopensOn(date); setManual(false); }
   }
   async function save(input: SalonStatusOverride | null) {
     if (!allowed || savingRef.current) return;
@@ -61,10 +63,10 @@ function SalonStatusEditorContent({ salonId, onHours }: StatusEditorProps) {
     savingRef.current = true; setBusy(true); setMessage("");
     let saved = false;
     try {
-      const result = await saveProfileStatusOverride(salonId, value);
+      const result = await saveProfileStatusOverride(salonId, value, fromSettings);
       if (result.ok) {
         saved = true;
-        const refreshed = await loadProfileOperatingHours(salonId);
+        const refreshed = await loadProfileOperatingHours(salonId, fromSettings);
         if (refreshed.settings && !refreshed.error) { applySettings(refreshed.settings, refreshed.canManage); setMessage("Salon status saved."); }
         else { setSettings(null); setAllowed(false); setMessage("Salon status saved. Reload to refresh its status."); }
         router.refresh();
@@ -76,36 +78,49 @@ function SalonStatusEditorContent({ salonId, onHours }: StatusEditorProps) {
     }
     finally { savingRef.current = false; setBusy(false); }
   }
-  const dateText = (date: string) => new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
-  const actionLabel = startsOn === today ? mode === "closed" ? "Close now" : "Open now" : mode === "closed" ? "Save closure" : "Save opening";
-  return <form className="salon-status-editor" onSubmit={event => { event.preventDefault(); void save({ mode, startsOn, reopensOn: reopensOn || null }); }}>
-    <div className="salon-status-current"><span className="salon-status-dot" data-open={settings.status.isOpen}/><strong><WorkspaceText text={settings.status.label}/></strong><small><WorkspaceText text={override ? "Manual override" : "Following opening hours"}/></small></div>
-    {override ? <p className="salon-status-notice"><WorkspaceText text={override.mode === "closed" ? "Closure scheduled from" : "Manual opening from"}/> {dateText(override.startsOn)} · {override.reopensOn ? dateText(override.reopensOn) : <WorkspaceText text="Until changed manually"/>}</p> : null}
+  const dateText = (date: string) => new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: date.slice(0, 4) === today.slice(0, 4) ? undefined : "numeric", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
+  const actionLabel = startsNow ? "Close now" : "Save closure";
+  const showSummary = Boolean(override && !editing);
+  function openCalendar(next: "start" | "end") {
+    setPhase(next); setMonth((next === "end" && reopensOn ? reopensOn : startsOn).slice(0, 7)); setCalendarOpen(true); setMessage("");
+  }
+  return <form className="salon-status-editor" onSubmit={event => {
+    event.preventDefault();
+    if (!manual && !reopensOn) { openCalendar("end"); setMessage("Choose a reopening date or select Reopen manually."); return; }
+    void save({ mode: "closed", startsOn, reopensOn: manual ? null : reopensOn });
+  }}>
     <fieldset disabled={busy || !allowed}>
-      <div className="salon-status-mode" role="group" aria-label={t("Salon status")}>
-        {([ ["closed", "Close"], ["open", "Open"] ] as const).map(([value, label]) => <button type="button" key={value} aria-pressed={mode === value} onClick={() => { setMode(value); setMessage(""); }}><WorkspaceText text={label}/></button>)}
-      </div>
-      <div className="salon-status-range">
-        <button type="button" aria-pressed={phase === "start"} onClick={() => { setPhase("start"); setMonth(startsOn.slice(0, 7)); }}>
-          <span><WorkspaceText text={mode === "closed" ? "Close from" : "Open from"}/></span><strong>{startsOn === today ? <WorkspaceText text="Now"/> : dateText(startsOn)}</strong><small><WorkspaceText text="Change date"/></small>
-        </button>
-        <button type="button" aria-pressed={phase === "end"} onClick={() => { setPhase("end"); setMonth((reopensOn || startsOn).slice(0, 7)); }}>
-          <span><WorkspaceText text="Resume regular hours"/></span><strong>{reopensOn ? dateText(reopensOn) : <WorkspaceText text="Choose date"/>}</strong><small><WorkspaceText text={reopensOn ? "Change date" : "Or change manually"}/></small>
-        </button>
-      </div>
-      <SalonStatusCalendar month={month} today={today} startsOn={startsOn} reopensOn={reopensOn} phase={phase} onMonth={setMonth} onSelect={selectDate}/>
-      <div className="salon-status-options">
-        <button type="button" className="salon-status-manual" aria-pressed={!reopensOn} onClick={() => { setReopensOn(""); setPhase("end"); setMessage(""); }}><span aria-hidden="true">{!reopensOn ? "✓" : "+"}</span><WorkspaceText text={mode === "closed" ? "Reopen manually" : "Keep open until changed manually"}/></button>
-        {phase === "start" ? <button type="button" className="salon-status-now" onClick={() => selectDate(today)}><WorkspaceText text="Now"/></button> : null}
-      <details className="salon-status-type-dates"><summary><WorkspaceText text="Type dates"/></summary><div>
-        <label><WorkspaceText text="From date"/><input className="settings-input" type="date" required min={today} max="9999-12-31" value={startsOn} onChange={event => { if (event.target.value) { if (!isSalonStatusDate(event.target.value) || event.target.value < today) { setMessage("Choose today or a future start date."); return; } setMessage(""); setStartsNow(event.target.value === today); setStartsOn(event.target.value); setMonth(event.target.value.slice(0, 7)); if (reopensOn && reopensOn <= event.target.value) setReopensOn(""); setPhase("end"); } }}/></label>
-        <label><WorkspaceText text="Resume regular hours on"/><input className="settings-input" type="date" max="9999-12-31" min={addLocalDays(startsOn, 1)} value={reopensOn} onChange={event => { const date = event.target.value; if (date && (!isSalonStatusDate(date) || date <= startsOn)) { setMessage("Choose a reopening date after the closure starts."); return; } setMessage(""); setReopensOn(date); }}/></label>
-      </div></details>
-      </div>
-      <div className="salon-status-save"><p aria-live="polite"><WorkspaceText text={reopensOn ? "Regular hours resume on" : mode === "closed" ? "Closed until you reopen manually" : "Open until you change it manually"}/>{reopensOn ? ` ${dateText(reopensOn)}` : ""}</p><button className="settings-button settings-primary-button" type="submit"><WorkspaceText text={busy ? "Saving…" : actionLabel}/></button></div>
+      {showSummary && override ? <div className="salon-status-summary">
+        <strong className="salon-status-badge" data-open={override.mode === "open"}>
+          <WorkspaceText text={override.startsOn > today ? override.mode === "closed" ? "Closure scheduled" : "Opening scheduled" : override.mode === "closed" ? "Closed temporarily" : "Open temporarily"}/>
+        </strong>
+        <p><WorkspaceText text={override.startsOn > today ? "From" : "Since"}/> {dateText(override.startsOn)} · {override.reopensOn ? <><WorkspaceText text="Regular hours resume"/> {dateText(override.reopensOn)}</> : <WorkspaceText text={override.mode === "closed" ? "Until manually reopened" : "Until changed manually"}/>}</p>
+        <button className="salon-status-primary" type="button" onClick={() => void save(null)}><WorkspaceText text={busy ? "Saving…" : "Return to regular hours"}/></button>
+        <button className="salon-status-text" type="button" onClick={() => { setEditing(true); setMessage(""); }}><WorkspaceText text="Edit closure"/></button>
+      </div> : <>
+        <div className="salon-status-range" data-expanded={calendarOpen}>
+          <button type="button" aria-label={t("From date")} aria-pressed={calendarOpen && phase === "start"} onClick={() => openCalendar("start")}>
+            <span><WorkspaceText text="From"/></span><strong>{startsNow ? <WorkspaceText text="Now"/> : dateText(startsOn)}</strong>
+          </button>
+          <button type="button" aria-label={t("Reopen date")} aria-pressed={calendarOpen && phase === "end"} onClick={() => openCalendar("end")}>
+            <span><WorkspaceText text="Reopen"/></span><strong>{manual ? <WorkspaceText text="Manually"/> : reopensOn ? dateText(reopensOn) : <WorkspaceText text="Choose date"/>}</strong>
+          </button>
+        </div>
+        {calendarOpen ? <>
+          {phase === "start" ? <button type="button" className="salon-status-now salon-status-text" onClick={() => { selectDate(today); }}><WorkspaceText text="Now"/></button> : null}
+          <SalonStatusCalendar month={month} today={today} startsOn={startsOn} reopensOn={manual ? "" : reopensOn} phase={phase} onMonth={setMonth} onSelect={selectDate}/>
+        </> : null}
+        <label className="salon-status-manual"><input type="checkbox" checked={manual} onChange={event => {
+          setManual(event.target.checked); setMessage("");
+          if (event.target.checked) { setReopensOn(""); setCalendarOpen(false); }
+          else openCalendar("end");
+        }}/><WorkspaceText text="Reopen manually"/></label>
+        <button className="salon-status-primary" type="submit"><WorkspaceText text={busy ? "Saving…" : actionLabel}/></button>
+        {override ? <button className="salon-status-text" type="button" onClick={() => { applySettings(settings, allowed); setMessage(""); }}><WorkspaceText text="Cancel"/></button> : null}
+      </>}
     </fieldset>
     {message ? <p role="status" aria-live="polite"><WorkspaceText text={message}/></p> : null}
     {!allowed ? <p role="status"><WorkspaceText text="Editing requires salon settings permission."/></p> : null}
-    <div className="salon-status-footer"><button type="button" disabled={busy || !allowed} onClick={() => void save(null)}><WorkspaceText text="Resume regular hours"/></button><button type="button" disabled={busy} onClick={onHours}><WorkspaceText text="Hour setting"/><span aria-hidden="true"> ↗</span></button></div>
+    <div className="salon-status-footer"><button type="button" disabled={busy} onClick={onHours}><WorkspaceText text="Operation hours"/></button></div>
   </form>;
 }

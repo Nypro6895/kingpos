@@ -11,6 +11,20 @@ const popoverCapability = () => "popover" in HTMLElement.prototype
   && typeof HTMLElement.prototype.hidePopover === "function";
 const serverPopoverCapability = () => null;
 
+function closeCompactPanel(element: HTMLElement | null) {
+  if (element instanceof HTMLDialogElement) {
+    if (element.open) element.close();
+    element.hidden = true;
+  } else if (element?.isConnected && typeof element.hidePopover === "function") {
+    element.hidePopover();
+  }
+}
+
+/** Close the containing menu before an action opens another top-layer panel. */
+export function dismissCompactFilters(source: Element) {
+  closeCompactPanel(source.closest<HTMLElement>("[data-compact-filter-panel]"));
+}
+
 /** Both top-layer variants keep controls in their original form while closed. */
 export function CompactFilters({ children, label = "Filters", active = false, icon }: {
   children: ReactNode; label?: string; active?: boolean; icon?: ReactNode;
@@ -29,13 +43,7 @@ export function CompactFilters({ children, label = "Filters", active = false, ic
   const route = `${path}?${search}`;
   useLayoutEffect(() => { lastPanel.current = panel.current ?? dialog.current; });
   const close = useCallback((restoreFocus = false) => {
-    const element = panel.current ?? dialog.current ?? lastPanel.current;
-    if (element) {
-      if (element instanceof HTMLDialogElement) {
-        if (element.open) element.close();
-        element.hidden = true;
-      } else if (element.isConnected && typeof element.hidePopover === "function") element.hidePopover();
-    }
+    closeCompactPanel(panel.current ?? dialog.current ?? lastPanel.current);
     if (restoreFocus && trigger.current?.isConnected) trigger.current.focus({ preventScroll: true });
   }, []);
   useEffect(() => { close(); }, [route, close]);
@@ -62,6 +70,22 @@ export function CompactFilters({ children, label = "Filters", active = false, ic
     window.addEventListener("scroll", place, true);
     return () => { window.removeEventListener("resize", place); window.removeEventListener("scroll", place, true); };
   }, [open, place]);
+  useEffect(() => {
+    const element = panel.current;
+    if (!open || !element) return;
+    const owner = element.ownerDocument;
+    const restoreAfterEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || !element.matches(":popover-open")) return;
+      requestAnimationFrame(() => {
+        // WebKit can leave focus on the document after the native dismissal.
+        if (!element.matches(":popover-open") && owner.activeElement === owner.body) {
+          trigger.current?.focus({ preventScroll: true });
+        }
+      });
+    };
+    owner.addEventListener("keydown", restoreAfterEscape);
+    return () => owner.removeEventListener("keydown", restoreAfterEscape);
+  }, [open]);
   const finishSubmit = useCallback(() => {
     // Accepted JS navigation also prevents default, even for the same query.
     // Only submissions that bubble past their own guards reach this closer.
@@ -102,7 +126,7 @@ export function CompactFilters({ children, label = "Filters", active = false, ic
       } : undefined}>
       {icon ?? <FilterIcon />}{active && <span aria-hidden="true" className="ml-1 h-1.5 w-1.5 rounded-full bg-teal-600" />}
     </button>
-    {fallback ? <dialog ref={dialog} id={id} aria-label={__vt(label)} className={styles.panel} data-compact-dialog=""
+    {fallback ? <dialog ref={dialog} id={id} aria-label={__vt(label)} className={styles.panel} data-compact-dialog="" data-compact-filter-panel=""
       hidden={!open} onClose={() => {
         // A prior close event can be queued after a synchronous reopen.
         if (dialog.current?.open) return;
@@ -114,7 +138,7 @@ export function CompactFilters({ children, label = "Filters", active = false, ic
         if (event.target !== event.currentTarget) return;
         const rect = event.currentTarget.getBoundingClientRect();
         if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) close(true);
-      }}>{contents}</dialog> : <div ref={panel} id={id} popover="auto" role="group" aria-label={__vt(label)} className={styles.panel}
+      }}>{contents}</dialog> : <div ref={panel} id={id} popover="auto" role="group" aria-label={__vt(label)} className={styles.panel} data-compact-filter-panel=""
       hidden={nativePopover === null ? true : undefined}
       onToggle={event => setOpen(event.newState === "open")}
       onSubmit={finishSubmit}>{contents}</div>}

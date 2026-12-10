@@ -44,8 +44,10 @@ import { ServiceMenu } from "./service-menu";
 import { TeamMenu } from "./team-menu";
 
 import { SalonProfilePreferencesPanel } from "@/app/settings/salon-profile-preferences-panel";
+import NextImage from "next/image";
 import { SalonStatusEditor } from "./salon-status-editor";
-import { OperatingHoursQuick } from "./operating-hours-quick";
+import { salonSetupHref } from "@/lib/salon-setup-navigation";
+import Link from "next/link";
 import { OperatingHoursDisplay } from "./operating-hours-display";
 import { SalonWebsiteHome, WebsiteServices, WebsiteTeam } from "./salon-website-home";
 import { PostShareButton } from "@/components/post-share-button";
@@ -3437,8 +3439,7 @@ export function SalonProfileView({
   useTransientOverlay(() => setProfileSettingsOpen(false), profileSettingsOpen);
   const [statusEditorOpen, setStatusEditorOpen] = useState(false);
   useTransientOverlay(() => setStatusEditorOpen(false), statusEditorOpen);
-  const [operatingHoursOpen, setOperatingHoursOpen] = useState(false);
-  useTransientOverlay(() => setOperatingHoursOpen(false), operatingHoursOpen);
+  const openingHoursHref = salonSetupHref(profile.salonId, "booking", "opening-hours");
   const [hoursInfoOpen, setHoursInfoOpen] = useState(false);
   useTransientOverlay(() => setHoursInfoOpen(false), hoursInfoOpen);
   const [contentManagerOpen, setContentManagerOpen] = useState(false);
@@ -4590,7 +4591,7 @@ export function SalonProfileView({
           trust={<SalonTrustLine signals={data.reputationSummary} href="#lumi-trust" name={profile.name} className="text-zinc-600"/>}
           canBook={canShowBook} onBook={() => openBooking({title:"Book appointment"})}
           canFollow={canShowFollow} following={isFollowing} followPending={isPending || followState.loading} onFollow={toggleFollow}
-          statusTools={capabilities.canEditProfile ? <div className="flex items-center gap-2"><button type="button" aria-label={__vt("Edit opening hours")} title={__vt("Hour setting")} className="grid size-11 place-items-center rounded-lg border border-zinc-200 bg-white text-zinc-600" onClick={() => setOperatingHoursOpen(true)}><span aria-hidden="true">✎</span></button><button type="button" aria-label={__vt("Edit open or closed status")} aria-haspopup="dialog" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-semibold hover:bg-orange-50" onClick={() => setStatusEditorOpen(true)}><span aria-hidden="true">◷</span><WorkspaceText text="Status"/></button></div> : null}
+          statusTools={capabilities.canEditProfile ? <button type="button" aria-label={__vt("Edit temporary closure")} aria-haspopup="dialog" className="salon-status-edit-trigger" onClick={() => setStatusEditorOpen(true)}><NextImage src="/icons/salon-status-edit.png" width={20} height={20} alt="" aria-hidden="true" unoptimized/></button> : null}
           onHours={() => setHoursInfoOpen(true)} canShare={preferences.allow_sharing} onShare={() => { void shareSalon(); }}
           claimHref={!capabilities.isOwnSalon && !capabilities.isStaffSalon ? `/claim/${profile.salonId}` : undefined}
           onReport={() => setSalonReportOpen(true)}
@@ -4598,7 +4599,7 @@ export function SalonProfileView({
               {capabilities.canEditProfile ? <button aria-label={__vt("Profile settings")} title={__vt("Profile settings")} aria-expanded={ownerMenuOpen} aria-haspopup="menu" ref={ownerMenuButtonRef} className="grid size-11 place-items-center rounded-xl text-zinc-700 transition-colors hover:bg-brand-orange-soft hover:text-brand-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange" onClick={() => setOwnerMenuOpen((current) => !current)} type="button"><SettingsIcon className="size-6 shrink-0" /></button> : null}
               {ownerMenuOpen && capabilities.canEditProfile ? <div ref={ownerMenuRef} role="menu" className="absolute right-0 top-12 z-40 grid w-56 rounded-xl border border-zinc-200 bg-white p-2 shadow-lg">
                 <button role="menuitem" type="button" className="min-h-11 rounded-lg px-3 text-left text-sm hover:bg-zinc-50" onClick={() => { setOwnerMenuOpen(false); setProfileSettingsOpen(true); }}><WorkspaceText text="Profile settings" /></button>
-                <button role="menuitem" type="button" className="min-h-11 rounded-lg px-3 text-left text-sm hover:bg-zinc-50" onClick={() => { setOwnerMenuOpen(false); setOperatingHoursOpen(true); }}><WorkspaceText text="Operating hours" /></button>
+                <Link href={openingHoursHref} role="menuitem" className="flex min-h-11 items-center rounded-lg px-3 text-left text-sm hover:bg-zinc-50" onClick={() => setOwnerMenuOpen(false)}><WorkspaceText text="Opening hours" /></Link>
                 <button role="menuitem" type="button" className="min-h-11 rounded-lg px-3 text-left text-sm hover:bg-zinc-50" onClick={() => { setOwnerMenuOpen(false); setProfileEditorOpen(true); }}><WorkspaceText text="Edit profile" /></button>
                 {manageData && capabilities.canPublish ? <button role="menuitem" type="button" className="min-h-11 rounded-lg px-3 text-left text-sm hover:bg-zinc-50" onClick={() => { setOwnerMenuOpen(false); setPublicationOpen(true); }}><WorkspaceText text="Publication settings" /></button> : null}
               </div> : null}
@@ -4628,7 +4629,7 @@ export function SalonProfileView({
               {capabilities.canEditProfile ? <button aria-label={__vt("Profile settings")} title={__vt("Profile settings")} aria-expanded={ownerMenuOpen} aria-haspopup="menu" ref={ownerMenuButtonRef} className="grid size-11 place-items-center rounded-xl text-zinc-700 transition-colors hover:bg-brand-orange-soft hover:text-brand-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange" onClick={() => setOwnerMenuOpen((current) => !current)} type="button"><SettingsIcon className="size-6 shrink-0" /></button> : null}
               {ownerMenuOpen && capabilities.canEditProfile ? <div ref={ownerMenuRef} role="menu" className="absolute right-0 top-12 z-40 grid w-56 rounded-xl border border-zinc-200 bg-white p-2 shadow-lg">
                 <button role="menuitem" type="button" className="min-h-11 rounded-lg px-3 text-left text-sm hover:bg-zinc-50" onClick={() => { setOwnerMenuOpen(false); setProfileSettingsOpen(true); }}><WorkspaceText text="Profile settings" /></button>
-                <button role="menuitem" type="button" className="min-h-11 rounded-lg px-3 text-left text-sm hover:bg-zinc-50" onClick={() => { setOwnerMenuOpen(false); setOperatingHoursOpen(true); }}><WorkspaceText text="Operating hours" /></button>
+                <Link href={openingHoursHref} role="menuitem" className="flex min-h-11 items-center rounded-lg px-3 text-left text-sm hover:bg-zinc-50" onClick={() => setOwnerMenuOpen(false)}><WorkspaceText text="Opening hours" /></Link>
                 <button role="menuitem" type="button" className="min-h-11 rounded-lg px-3 text-left text-sm hover:bg-zinc-50" onClick={() => { setOwnerMenuOpen(false); setProfileEditorOpen(true); }}><WorkspaceText text="Edit profile" /></button>
                 {manageData && capabilities.canPublish ? <button role="menuitem" type="button" className="min-h-11 rounded-lg px-3 text-left text-sm hover:bg-zinc-50" onClick={() => { setOwnerMenuOpen(false); setPublicationOpen(true); }}><WorkspaceText text="Publication settings" /></button> : null}
               </div> : null}
@@ -4637,7 +4638,7 @@ export function SalonProfileView({
                 <span className={profile.operatingStatus.isOpen ? "font-semibold text-emerald-700" : profile.operatingStatus.kind === "hours_unset" ? "font-semibold text-zinc-500" : "font-semibold text-red-600"}><WorkspaceText text={profile.operatingStatus.label} /></span>
                 {profile.operatingStatus.detail ? <span className="text-zinc-500"><span aria-hidden="true" className="mr-2">·</span><WorkspaceText text={profile.operatingStatus.detail} /></span> : null}
               </button>
-              {capabilities.canEditProfile ? <button type="button" aria-label={__vt("Edit open or closed status")} aria-haspopup="dialog" className="min-h-11 rounded-lg border border-zinc-200 px-3 text-xs font-semibold" onClick={() => setStatusEditorOpen(true)}><WorkspaceText text="Status"/> ◷</button> : null}</div>
+              {capabilities.canEditProfile ? <button type="button" aria-label={__vt("Edit temporary closure")} aria-haspopup="dialog" className="salon-status-edit-trigger" onClick={() => setStatusEditorOpen(true)}><NextImage src="/icons/salon-status-edit.png" width={20} height={20} alt="" aria-hidden="true" unoptimized/></button> : null}</div>
           </div>
           <a href={`/gift-cards?salon=${profile.salonId}`} className="mx-3 mb-2 inline-flex min-h-9 items-center rounded-lg border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-800">Gift cards</a>
           {canShowBook ? <div className={`flex items-center justify-end gap-3 px-3 pb-3 sm:px-5 ${capabilities.canEditProfile ? "sm:pr-20" : ""}`}>{canShowBook ? <button type="button" onClick={() => openBooking({ title: "Book now" })} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-orange px-5 text-sm font-semibold text-white transition hover:bg-brand-orange-hover"><span data-booking-action-label><WorkspaceText text="Book appointment" /></span> <span aria-hidden="true">→</span></button> : null}</div> : null}
@@ -4794,13 +4795,12 @@ export function SalonProfileView({
       {profileSettingsOpen ? <Modal title={__vt("Profile settings")} onClose={() => setProfileSettingsOpen(false)}>
         <div className="grid gap-5">
           <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4"><h3 className="mb-3 text-sm font-semibold"><WorkspaceText text="Profile images"/></h3><div className="grid grid-cols-2 gap-3"><MediaApplyButton kind="cover" label={__vt("Change cover")} salonId={profile.salonId}/><MediaApplyButton kind="logo" label={__vt("Change logo")} salonId={profile.salonId}/></div></div>
-          <button type="button" className="flex min-h-11 items-center justify-between border-b border-zinc-200 py-3 text-left text-sm" onClick={() => { setProfileSettingsOpen(false); setOperatingHoursOpen(true); }}><span><WorkspaceText text="Operating hours" /></span><span aria-hidden="true">›</span></button>
+          <Link href={openingHoursHref} className="flex min-h-11 items-center justify-between border-b border-zinc-200 py-3 text-left text-sm" onClick={() => setProfileSettingsOpen(false)}><span><WorkspaceText text="Opening hours" /></span><span aria-hidden="true">›</span></Link>
           <SalonProfilePreferencesPanel expectedSalonId={profile.salonId} onSaved={(next) => { setEditedPreferences(next); if ((!next.show_team && selectedTab === "team") || (!next.show_services && selectedTab === "services")) setSelectedTab("discover"); }} />
           <a href="/settings?section=salon-profile" className="flex min-h-11 items-center justify-between rounded-xl border border-zinc-200 px-4 text-sm font-semibold text-zinc-700"><WorkspaceText text="All profile settings" /></a>
         </div>
       </Modal> : null}
-      {statusEditorOpen ? <Modal panelClassName="salon-status-modal" title={__vt("Open / closed status")} onClose={() => setStatusEditorOpen(false)}><SalonStatusEditor salonId={profile.salonId} onHours={() => { setStatusEditorOpen(false); setOperatingHoursOpen(true); }}/></Modal> : null}
-      {operatingHoursOpen ? <Modal title={__vt("Operating hours")} onClose={() => setOperatingHoursOpen(false)}><OperatingHoursQuick salonId={profile.salonId} /></Modal> : null}
+      {statusEditorOpen ? <Modal panelClassName="salon-status-modal" title={__vt("Temporary closure")} onClose={() => setStatusEditorOpen(false)}><SalonStatusEditor salonId={profile.salonId} onHours={() => { setStatusEditorOpen(false); router.push(openingHoursHref); }}/></Modal> : null}
       {hoursInfoOpen ? <Modal title={__vt("Operating hours")} onClose={() => setHoursInfoOpen(false)}><OperatingHoursDisplay salonId={profile.salonId} initialSettings={data.operatingHours} /></Modal> : null}
       {contentManagerOpen ? <Modal title={__vt("Featured photo & salon posts")} onClose={() => setContentManagerOpen(false)}>{renderDiscover(true)}{contentPagination}</Modal> : null}
       {profileEditorOpen && manageData ? (

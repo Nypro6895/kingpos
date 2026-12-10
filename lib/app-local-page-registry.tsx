@@ -10,6 +10,7 @@ import { AppLocalHelp } from "@/components/app-local-help";
 import { AppLocalCustomerReceipt } from "@/components/app-local-customer-views";
 import { AppLocalSavedPosts, AppLocalFollowing, AppLocalFavorites } from "@/components/app-local-social-views";
 import { AppLocalMore } from "@/components/app-local-more";
+import { WorkspaceText } from "@/components/workspace-language";
 import { AppLocalSupport, AppLocalSupportConversation } from "@/components/app-local-support";
 import { CustomerActivityView } from "@/app/activity/customer-activity-view";
 import { CustomerJourneyLoading } from "@/app/activity/customer-journey";
@@ -26,7 +27,6 @@ import { BookingDepositProduct } from "@/app/market/booking-deposit-product";
 import { SettingsLoading } from "@/app/settings/settings-loading";
 import { SettingsHubClient } from "@/app/settings/settings-hub-client";
 import { MyPlaceClient, MyPlaceLoading } from "@/app/my-place/my-place-client";
-import { ServicesManager } from "@/app/services/services-manager";
 import { ServicesCatalogNativePage } from "@/app/services/services-catalog-native-page";
 import { servicesCatalogNativePilotEnabled } from "./services-catalog-native-flag";
 import { installServicesCatalogNativeLifecycle } from "./services-catalog-native-runtime";
@@ -35,15 +35,17 @@ import { useAppLocalResource } from "./app-local-resource";
 import { appLocalStaffOnlineIdentity } from "./app-local-staff-online-access";
 import { AppLocalStaffRelay } from "./app-local-staff-relay";
 import { getAppLocalHost, type AppLocalHost, type AppLocalContext } from "./app-local-host";
+import { servicesSettingsEntry, staffSettingsEntry } from "./settings-entry";
+import { getStaffTeamSectionSalonId } from "./staff-settings-navigation";
 import { getAppLocalHelpGuide } from "./app-local-reference-content";
 import type { CustomerActivityResource } from "@/app/activity/customer-activity-client";
 import type { StaffMyWorkResource, StaffMyWorkSearchParams } from "./staff-my-work-experience";
 import {ticketNotificationDate} from "./ticket-history-navigation";
 import type { StaffScheduleResource, StaffWorkdayResource } from "./staff-read-view";
 import type { MarketExperienceData } from "@/types/market-experience";
-import type { AppLocalReceiptData, AppLocalSavedPostsData, AppLocalFollowingData, AppLocalFavoritesData, AppLocalSettingsData, AppLocalStaffIdentityData, AppLocalMyPlaceData, AppLocalServicesData, AppLocalMoreData, AppLocalSupportData, AppLocalSupportCaseData } from "./app-local-platform-types";
+import type { AppLocalReceiptData, AppLocalSavedPostsData, AppLocalFollowingData, AppLocalFavoritesData, AppLocalSettingsData, AppLocalStaffIdentityData, AppLocalMyPlaceData, AppLocalMoreData, AppLocalSupportData, AppLocalSupportCaseData } from "./app-local-platform-types";
 
-export type AppLocalPageProps = { path: string; context: AppLocalContext | null; navigate: (href: string) => void; host?: AppLocalHost };
+export type AppLocalPageProps = { path: string; context: AppLocalContext | null; navigate: (href: string, replace?: boolean) => void; host?: AppLocalHost };
 export type AppLocalPage = { id: string; title: string; requiresContext: boolean; Component: ComponentType<AppLocalPageProps>; features: readonly string[] };
 type ReadViewProps<T> = AppLocalPageProps & { name: string; args?: Record<string, unknown>; title: string; children: (data: T, refresh: () => Promise<void>, feedback:{error?:string;refreshing:boolean;verifiedAt?:number;revalidate:()=>Promise<void>}) => ReactNode; publicView?: (scope?: string) => ReactNode; pendingView?: ReactNode };
 function ReadView<T>({ context, name, args = {}, title, children, publicView, pendingView }: ReadViewProps<T>) {
@@ -84,19 +86,27 @@ function DepositPage(props: AppLocalPageProps) {
 }
 function SettingsPage(props: AppLocalPageProps) {
   const url = urlFor(props.path), section = url.pathname === "/settings/login-security" ? "login-security" : url.pathname === "/staff/connections" ? "connections" : url.pathname === "/account" ? "personal-profile" : url.searchParams.get("section") ?? undefined;
-  return <ReadView<AppLocalSettingsData> {...props} name="page.settings" title="All Settings">{data => <SettingsHubClient {...data} initialSection={section} initialQuery={url.searchParams.get("q") ?? undefined} />}</ReadView>;
+  const staffSection = Boolean(getStaffTeamSectionSalonId(section));
+  const query = url.searchParams.get("q") ?? undefined;
+  return <ReadView<AppLocalSettingsData> {...props} name="page.settings" title="All Settings">{data => <SettingsHubClient {...data} initialSection={section} initialQuery={staffSection ? undefined : query} initialStaffQuery={staffSection ? query : undefined} initialServiceId={url.searchParams.get("service")} initialGuidedSetup={url.searchParams.get("setup") === "1"} initialAddStaff={url.searchParams.get("add") === "1"} />}</ReadView>;
 }
 function MyPlacePage(props: AppLocalPageProps) { return <ReadView<AppLocalMyPlaceData> {...props} name="page.my-place" title="My Place">{data => <MyPlaceClient {...data} error={urlFor(props.path).searchParams.get("error") ?? undefined} />}</ReadView>; }
 installServicesCatalogNativeLifecycle(servicesCatalogNativePilotEnabled());
-function ServicesPage(props: AppLocalPageProps) {
-  if (servicesCatalogNativePilotEnabled() && (props.host ?? getAppLocalHost()).isNative && urlFor(props.path).searchParams.get("live") !== "1") return <ServicesCatalogNativePage {...props} />;
-  return <ServicesDefaultPage {...props} />;
+function ServicesSettingsShortcut(props: AppLocalPageProps) {
+  const {navigate} = props;
+  const salonId = props.context?.access?.ownerWorkspace ? props.context.context.salonId : null;
+  const href = salonId ? servicesSettingsEntry(salonId, urlFor(props.path).searchParams.get("service")) : null;
+  useEffect(() => {
+    if (href) navigate(href, true);
+  }, [href, navigate]);
+  return href ? <SettingsLoading /> : <p role="alert"><WorkspaceText text="Choose a salon you manage to open these settings." /></p>;
 }
-function ServicesDefaultPage(props: AppLocalPageProps) {
-  const state = useAppLocalResource<AppLocalServicesData>(props.context?.context.scope, "page.services", {}, { enabled: Boolean(props.context?.context.scope) });
-  // The admitted scope owns this original reader. Keep the manager's toolbar
-  // mounted while it resolves; only an accepted DTO may enable its controls.
-  return <ServicesManager data={state.data?.data ?? null} pending={!state.data} error={state.error} onRetry={state.refresh} onSaved={state.ensureFresh} expectedSalonId={props.context?.context.salonId ?? undefined} catalogScope={props.context?.context.scope} initialServiceId={urlFor(props.path).searchParams.get("service")} />;
+
+function ServicesPage(props: AppLocalPageProps) {
+  const params = urlFor(props.path).searchParams;
+  if (servicesCatalogNativePilotEnabled() && (props.host ?? getAppLocalHost()).isNative && !params.has("service") && params.get("live") !== "1")
+    return <ServicesCatalogNativePage {...props} />;
+  return <ServicesSettingsShortcut {...props} />;
 }
 function PersonalQrPage(props: AppLocalPageProps) {
   const url = urlFor(props.path);
@@ -109,8 +119,8 @@ function MorePage(props: AppLocalPageProps) {
   const roleKind = access && !(access.ownerWorkspace && access.staffWorkspace)
     ? access.ownerWorkspace ? "owner" : access.staffWorkspace ? "staff" : "personal" : null;
   return <ReadView<AppLocalMoreData> {...props} name="page.more" title="More"
-    pendingView={roleKind ? <AppLocalMore roleKind={roleKind} campaignInstalled={false} /> : undefined}>
-    {data => <AppLocalMore {...data} />}
+    pendingView={roleKind ? <AppLocalMore roleKind={roleKind} campaignInstalled={false} salonId={props.context?.context.salonId} /> : undefined}>
+    {data => <AppLocalMore {...data} salonId={props.context?.context.salonId} />}
   </ReadView>;
 }
 function ActivityPage(props: AppLocalPageProps) { return <ReadView<CustomerActivityResource> {...props} name="customer.activity" title="Bookings">{(data,refresh,feedback) => <CustomerActivityView activity={data.result} initialTab="history" onRefresh={refresh} onRevalidate={feedback.revalidate} error={feedback.error} refreshing={feedback.refreshing}/>}</ReadView>; }
@@ -150,6 +160,18 @@ function useStaffIdentity(props: AppLocalPageProps, view: string) {
   return { data: supplied ?? current?.data, error: current?.error };
 }
 function StaffPage(props: AppLocalPageProps) {
+  const params = urlFor(props.path).searchParams;
+  if (urlFor(props.path).pathname === "/staff/my-work" && params.get("profile") === "1" && (!params.get("tab") || params.get("tab") === "daily"))
+    return <OwnStaffSettingsShortcut {...props} />;
+  return <StaffWorkspacePage {...props} />;
+}
+function OwnStaffSettingsShortcut({context,navigate}: AppLocalPageProps) {
+  const salonId = context?.access?.staffWorkspace ? context.context.salonId : null;
+  const href = salonId ? staffSettingsEntry(salonId,"profile") : null;
+  useEffect(() => { if (href) navigate(href, true); }, [href,navigate]);
+  return href ? <SettingsLoading /> : <p role="alert"><WorkspaceText text="Choose your staff workspace to open these settings." /></p>;
+}
+function StaffWorkspacePage(props: AppLocalPageProps) {
   const path = urlFor(props.path).pathname, view = path === "/staff/workday" ? "workday" : path === "/staff/appointments" ? "schedule" : "my-work";
   const identity = useStaffIdentity(props, view), params = queryFor(props.path, ["range", "status", "bookingId", "date", "quickId", "view", "tab", "payPeriodStart", "ticketDate", "profile", "error"]);
   const args = { ...queryFor(props.path, view === "schedule" ? ["range", "status", "bookingId", "date", "quickId", "view"] : view === "my-work" ? ["tab", "payPeriodStart", "ticketDate"] : []), staffId: identity.data?.staffId ?? "" };
@@ -196,7 +218,10 @@ export function getAppLocalPage(path: string): AppLocalPage | null {
     if (!path.startsWith("/") || path.startsWith("//") || /\\|%2f|%5c|%00/i.test(path)) return null;
     const url = urlFor(path), pathname = url.pathname.replace(/\/$/, "") || "/";
     const financialAnchor = ["/staff/today", "/staff/my-work"].includes(pathname) && ["#input-history", "#ticket-record"].includes(url.hash);
-    if ((url.hash && !financialAnchor) || path.length > 4096 || [...url.searchParams].some(([key, value]) => /^(token|access_token|refresh_token|code|secret|signature|session|session_id|password|payment|bookingStripe|checkout|payment_intent|payment_intent_client_secret|setup_intent|setup_intent_client_secret|redirect_status|client_secret|key|invite|next|return_to)$/i.test(key) || value.length > 512)) return null;
+    const settingsAnchor = pathname === "/settings" && /^#(?:booking-access|booking-hours|opening-hours|special-hours|temporary-salon-status|staff-booking-preferences|staff-(?:services-)?[0-9a-f-]{36})$/i.test(url.hash);
+    if ((url.hash && !financialAnchor && !settingsAnchor) || path.length > 4096 ||
+      (pathname === "/settings" && (url.searchParams.has("invite_token") || url.searchParams.get("hosted") === "1")) ||
+      [...url.searchParams].some(([key, value]) => /^(token|access_token|refresh_token|code|secret|signature|session|session_id|password|payment|bookingStripe|checkout|payment_intent|payment_intent_client_secret|setup_intent|setup_intent_client_secret|redirect_status|client_secret|key|invite|next|return_to)$/i.test(key) || value.length > 512)) return null;
     let id: string | undefined;
     if (pathname === "/help" || pathname.startsWith("/help/") && getAppLocalHelpGuide(pathname.slice(6))) id = "help.home";
     else if (pathname === "/support") id = "support";

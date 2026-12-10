@@ -246,10 +246,11 @@ export type SalonBackupActionResult =
 
 export async function updateSalonSettings(formData: FormData) {
   const businessName = readRequiredString(formData, "business_name");
-  const operatingTimeZone =
-    readRequiredString(formData, "operating_timezone_iana") ||
-    "America/Chicago";
-  const weeklyHours = readWeeklyOperatingHours(formData);
+  // An older open form may still submit weekly hours. The current form edits
+  // salon information only and must never replace existing hours with blanks.
+  const operatingTimeZone = formData.has("operating_timezone_iana")
+    ? readRequiredString(formData, "operating_timezone_iana") || "America/Chicago"
+    : undefined;
 
   if (!businessName) {
     redirectWithError("Business Name is required.");
@@ -274,10 +275,13 @@ export async function updateSalonSettings(formData: FormData) {
       public_discovery_enabled:
         formData.get("public_discovery_enabled") === "on",
     });
-    const previousHours = await getCurrentSalonOperatingHoursSettings();
-    const signature = (hours: Array<{dayOfWeek: number; opensAtLocal: string; closesAtLocal: string; sortOrder?: number}>) => JSON.stringify(hours.map(row => [row.dayOfWeek, row.opensAtLocal.slice(0, 5), row.closesAtLocal.slice(0, 5), row.sortOrder ?? 0]).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))));
-    if (previousHours.timeZone !== operatingTimeZone || signature(previousHours.weeklyHours) !== signature(weeklyHours)) {
-      await updateCurrentSalonOperatingHours({ timeZone: operatingTimeZone, weeklyHours });
+    if (operatingTimeZone !== undefined) {
+      const weeklyHours = readWeeklyOperatingHours(formData);
+      const previousHours = await getCurrentSalonOperatingHoursSettings();
+      const signature = (hours: Array<{dayOfWeek: number; opensAtLocal: string; closesAtLocal: string; sortOrder?: number}>) => JSON.stringify(hours.map(row => [row.dayOfWeek, row.opensAtLocal.slice(0, 5), row.closesAtLocal.slice(0, 5), row.sortOrder ?? 0]).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))));
+      if (previousHours.timeZone !== operatingTimeZone || signature(previousHours.weeklyHours) !== signature(weeklyHours)) {
+        await updateCurrentSalonOperatingHours({ timeZone: operatingTimeZone, weeklyHours });
+      }
     }
   } catch (error) {
     redirectWithError(
@@ -287,7 +291,8 @@ export async function updateSalonSettings(formData: FormData) {
 
   revalidatePath("/salon-settings");
   revalidatePath("/explore");
-  redirectWithOperatingHoursNotice("Salon settings saved.");
+  if (operatingTimeZone !== undefined) redirectWithOperatingHoursNotice("Salon settings saved.");
+  redirect("/salon-settings?notice=Salon%20settings%20saved.");
 }
 
 export async function createCurrentSalonSpecialHoursAction(formData: FormData) {

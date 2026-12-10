@@ -153,3 +153,38 @@ test("the Supabase deadline wrapper bounds only auth/REST reads and preserves tr
     assert.equal(calls.at(-1).init, init);
   }
 });
+
+test("direct Settings web reads accept a valid slow response within the server budget", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  const requests = [];
+  const deadline = load("lib/bounded-get.ts", {}, {
+    Date,
+    fetch: (url, { method, signal }) => {
+      requests.push({ url, method });
+      return new Promise(resolve => {
+        const timer = setTimeout(() => resolve(Response.json({
+          schemaVersion: 1, status: 200, scope: "settings-test-scope", data: { kind: "staff-team" },
+        })), 12_000);
+        signal.addEventListener("abort", () => clearTimeout(timer), { once: true });
+      });
+    },
+  });
+  const { getAppLocalHost } = load("lib/app-local-host.ts", {
+    "./bounded-get": deadline,
+    "./experience-persistent-cache": {},
+    "./read-request-trace-protocol": {
+      newReadRequestId: () => undefined,
+      responseReadTrace: () => undefined,
+      captureAppLocalReadTrace: value => value,
+    },
+  }, { URLSearchParams });
+  const host = getAppLocalHost();
+  const options = { scope: "settings-test-scope" };
+  const settings = host.read("settings.direct", { kind: "staff-team", salonId: "salon-a" }, options);
+  const unrelated = assert.rejects(host.read("shell.auxiliary", {}, options), { kind: "timeout" });
+  await new Promise(resolve => setImmediate(resolve));
+  t.mock.timers.tick(12_000);
+  assert.equal((await settings).data.kind, "staff-team");
+  await unrelated;
+  assert.deepEqual(requests.map(({ method }) => method), ["GET", "GET"]);
+});

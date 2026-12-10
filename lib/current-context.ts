@@ -1932,6 +1932,16 @@ export function isWorkspaceDestinationAllowed(
   }
 
   const destinationPath = workspaceDestinationPath(destinationHref);
+  if (destinationPath === "/settings" && workspace.salonId) {
+    const section = new URL(destinationHref, "https://reylumi.com").searchParams.get("section");
+    const salonId = workspace.salonId;
+    const actions = [...workspace.quickActions, ...workspace.menuActions];
+    const has = (id: string) => actions.some(action => action.id === id);
+    if (section === `salon-${salonId}-staff-team`) return workspace.salonMode === "manage" && has("staff");
+    if (section === `salon-${salonId}-services`) return workspace.salonMode === "manage" && has("services");
+    if (section === `salon-${salonId}-booking`) return workspace.salonMode === "manage" && (has("book") || has("salon-settings"));
+    if (section === `staff-${salonId}-profile`) return workspace.salonMode === "staff" && has("today");
+  }
 
   return Array.from(getWorkspaceActionHrefs(workspace)).some((href) => {
     if (href === destinationHref) {

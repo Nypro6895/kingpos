@@ -11,7 +11,7 @@ export const settingCopy = {
   'public-profile': {label:'Go online', description:'Public profile, photos and online booking', icon:'globe'},
   services: {label:'Services & prices', description:'Services, prices and appointment lengths', icon:'scissors'},
   booking: {label:'Hours & booking', description:'Opening hours, staff schedules and online appointments', icon:'calendar'},
-  'staff-team': {label:'Team', description:'Who takes appointments, their services and access', icon:'team'},
+  'staff-team': {label:'Staff', description:'Who takes appointments, their services and access', icon:'team'},
   payroll: {label:'Payroll', description:'Pay cycle and staff payroll', icon:'wallet'},
   'pos-display': {label:'POS & devices', description:'POS access, devices and customer display', icon:'device'},
   shortcuts: {label:'Today shortcuts', description:'Choose your workspace quick actions', icon:'grid'},

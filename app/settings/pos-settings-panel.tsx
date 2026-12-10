@@ -9,6 +9,7 @@ import { WindowsPosDownloadLinks } from "@/components/windows-pos-download";
 import { PortableNativeModeSettings } from "@/app/pos/portable/portable-native-mode-settings";
 import { PortablePairSettings } from "@/app/pos/settings/portable-pair-settings";
 import { SettingsGroupForm } from "@/app/pos/settings/settings-group-form";
+import { serviceCategoryColor } from "@/lib/pos-service-catalog";
 import { normalizeWorkspacePreferences } from "@/lib/pos-workspace-preferences";
 import {
   saveDirectPosGroup,
@@ -74,19 +75,24 @@ export function PosSettingsPanel({
           snapshot={data.snapshot}
           saveAction={save}
         >
-          <div className="grid grid-cols-2 gap-3">
-            {v.tipSuggestions.map((tip, i) => (
-              <Field
-                key={i}
-                name={`tip_suggestion_${i + 1}`}
-                label={__vt(`Tip suggestion ${i + 1} (%)`)}
-                type="number"
-                min={0}
-                max={100}
-                step="0.01"
-                value={tip}
-              />
-            ))}
+          <div className="grid gap-2">
+            <p className="font-medium"><WorkspaceText text="Tip presets" /></p>
+            <p className="text-sm text-zinc-600">
+              <WorkspaceText text="The POS uses these values as dollar amounts. The customer screen uses the first three values above zero as percentages, or 15%, 18%, and 20% if all are zero." />
+            </p>
+            <div className="grid grid-cols-2 gap-3">
+              {v.tipSuggestions.map((tip, i) => (
+                <Field
+                  key={i}
+                  name={`tip_suggestion_${i + 1}`}
+                  label={`${__vt("Tip option")} ${i + 1}`}
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  value={tip}
+                />
+              ))}
+            </div>
           </div>
           {(
             [
@@ -100,6 +106,25 @@ export function PosSettingsPanel({
           ).map(([name, label]) => (
             <Check key={name} name={name} label={__vt(label)} checked={p[name]} />
           ))}
+          <Check name="serviceCategoriesEnabled" label={__vt("Group and color services by category")} checked={p.serviceCategoriesEnabled} />
+          {data.serviceCategories === null ? (
+            <p role="status" className="text-sm text-zinc-600"><WorkspaceText text="Category colors could not load. Your saved colors are kept." /></p>
+          ) : (data.serviceCategories ?? []).length > 0 && (
+            <div className="grid gap-2 sm:grid-cols-2">
+              {(data.serviceCategories ?? []).map(category => (
+                <label key={category} className="flex min-w-0 items-center justify-between gap-3 text-sm">
+                  <span className="min-w-0 break-words">{category}</span>
+                  <input
+                    aria-label={`${__vt("Category color")} · ${category}`}
+                    className="h-11 w-14 shrink-0 rounded border border-zinc-200"
+                    defaultValue={serviceCategoryColor(category, p.serviceCategoryColors)}
+                    name={`serviceCategoryColor:${category}`}
+                    type="color"
+                  />
+                </label>
+              ))}
+            </div>
+          )}
           <Field
             name="idleMinutes"
             label={__vt("Idle timeout (minutes)")}

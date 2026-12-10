@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { getCurrentKingUser } from "@/lib/users/current-user";
-import { getCurrentBusinessContext, isSalonManageContext } from "@/lib/current-context";
+import { isSalonManageContext } from "@/lib/current-context";
+import { resolveSettingsTarget } from "@/lib/settings-target-context";
 import { createAuthenticatedSupabaseServerClient } from "@/lib/supabase/server";
 import { broadcastPosStaffChange } from "@/lib/pos-staff-realtime-server";
 import { personalQrToken } from "@/lib/personal-qr";
@@ -14,7 +15,7 @@ async function personal(viewerId: string) {
   return client;
 }
 async function owner(scope: { salonId: string; viewerId: string }) {
-  const context = await getCurrentBusinessContext();
+  const context = await resolveSettingsTarget(scope.salonId, "manage");
   if (!isSalonManageContext(context) || context.currentSalon?.id !== scope.salonId || context.user?.id !== scope.viewerId) throw new Error("Your workspace changed. Reopen Add staff.");
   return personal(scope.viewerId);
 }
@@ -58,14 +59,17 @@ export async function previewPersonalStaffQr(scope: { salonId: string; viewerId:
     return { preview: data as PersonalStaffPreview };
   } catch (error) { return { error: message(error) }; }
 }
-export async function sendPersonalStaffQr(scope: { salonId: string; viewerId: string }, code: string) {
+export async function sendPersonalStaffQr(scope: { salonId: string; viewerId: string }, code: string, staffId?: string) {
   try {
     const token = personalQrToken(code);
     if (!token) throw new Error("Scan their Personal ID QR from My QR.");
     const client = await owner(scope);
-    const { data, error } = await client.rpc("personal_qr_staff_send", { p_salon: scope.salonId, p_token: token }).abortSignal(AbortSignal.timeout(12000));
+    const request = staffId
+      ? client.rpc("personal_qr_staff_send_to", { p_salon: scope.salonId, p_token: token, p_staff: staffId })
+      : client.rpc("personal_qr_staff_send", { p_salon: scope.salonId, p_token: token });
+    const { data, error } = await request.abortSignal(AbortSignal.timeout(12000));
     if (error) throw new Error(error.message);
-    for (const path of ["/staff", "/staff/connections", "/notifications", "/my-place"]) revalidatePath(path);
+    for (const path of ["/staff", "/staff/connections", "/settings", "/notifications", "/my-place"]) revalidatePath(path);
     await broadcastPosStaffChange(scope.salonId, "staff");
     return { status: String(data.status) };
   } catch (error) { return { error: message(error) }; }

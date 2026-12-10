@@ -377,9 +377,9 @@ function requireRpcObject(data: unknown): StaffConnectionRpcResult {
   return data as StaffConnectionRpcResult;
 }
 
-async function initializeAcceptedStaffProfileDefaults(
+export async function initializeAcceptedStaffProfileDefaults(
   supabase: SupabaseServerClient,
-  result: StaffConnectionRpcResult,
+  result: Pick<StaffConnectionRpcResult, "status" | "salon_id" | "staff_id">,
 ) {
   if (result.status !== "accepted" || !result.staff_id) {
     return;
@@ -549,7 +549,14 @@ async function loadStaffForInvite(
     );
   }
 
-  if (data.account_user_id) {
+  if (!data.is_active) {
+    throw new StaffSalonConnectionError(
+      "INVALID_INPUT",
+      "This staff profile cannot receive an invitation. Return to Staff and check whether it is active and unlinked.",
+    );
+  }
+
+  if (data.account_user_id || data.user_id) {
     throw new StaffSalonConnectionError(
       "STAFF_ALREADY_CONNECTED",
       "This staff record is already connected to an account.",
@@ -908,7 +915,7 @@ async function createNewAccountInvite(
 ) {
   const contact = requireStaffConnectionContact(input);
   await assertNoPendingInviteForContact(auth, contact);
-  const staff = await createUnconnectedStaffForInvite(auth, {
+  const staff = input.staff_id ? await loadStaffForInvite(auth, input.staff_id) : await createUnconnectedStaffForInvite(auth, {
     display_name: input.display_name,
     email: contact.email,
     first_name: input.first_name,
@@ -1331,6 +1338,12 @@ export async function reviewStaffSalonApplication(
   }
 }
 
+export async function listStaffConnectionDashboardRows(supabase: SupabaseServerClient) {
+  const current = await supabase.rpc("list_my_staff_salon_connection_requests_v2");
+  if (current.error?.code === "PGRST202") return supabase.rpc("list_my_staff_salon_connection_requests");
+  return current;
+}
+
 export async function getStaffConnectionDashboard() {
   const context = await getCurrentBusinessContext();
 
@@ -1342,9 +1355,7 @@ export async function getStaffConnectionDashboard() {
   }
 
   const supabase = await requireAuthenticatedSupabaseClient();
-  const { data, error } = await supabase.rpc(
-    "list_my_staff_salon_connection_requests",
-  );
+  const { data, error } = await listStaffConnectionDashboardRows(supabase);
 
   if (error) {
     throw new StaffSalonConnectionError("INVALID_INPUT", error.message);
@@ -1463,13 +1474,17 @@ export async function getSalonStaffConnectionRequests() {
     );
   }
 
-  const { data, error } = await supabase
-    .from("staff_salon_connection_requests")
-    .select(STAFF_CONNECTION_REQUEST_SELECT)
-    .eq("salon_id", context.currentSalon.id)
+  const salonId = context.currentSalon.id;
+  const read = (columns: string) => supabase.from("staff_salon_connection_requests")
+    .select(columns)
+    .eq("salon_id", salonId)
     .order("created_at", { ascending: false })
     .limit(100)
     .returns<StaffSalonConnectionRequest[]>();
+  const current = await read(`${STAFF_CONNECTION_REQUEST_SELECT}, connection_method`);
+  const { data, error } = current.error?.code === "42703"
+    ? await read(STAFF_CONNECTION_REQUEST_SELECT)
+    : current;
 
   if (error) {
     throw new StaffSalonConnectionError("INVALID_INPUT", error.message);

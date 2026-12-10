@@ -21,6 +21,8 @@ type StaffPublicProfileEditorProps = {
   canEditSalonRole?: boolean;
   displayName: string;
   jobTitle: string | null;
+  mode?: "manage" | "staff";
+  showIdentityFields?: boolean;
   showPasscodeControls?: boolean;
   specialties: string[];
   staffId: string;
@@ -143,6 +145,8 @@ export function StaffPublicProfileEditor({
   canEditSalonRole = false,
   displayName,
   jobTitle,
+  mode,
+  showIdentityFields = true,
   showPasscodeControls = true,
   specialties,
   staffId,
@@ -193,7 +197,7 @@ export function StaffPublicProfileEditor({
 
     try {
       const processed = await processAvatar(file);
-      const session = await getStaffProfileAvatarUploadSessionAction(staffId, expectedSalonId);
+      const session = await getStaffProfileAvatarUploadSessionAction(staffId, expectedSalonId, mode);
 
       await uploadToSupabase({
         accessToken: session.accessToken,
@@ -238,7 +242,7 @@ export function StaffPublicProfileEditor({
     }
 
     try {
-    const result = await updateStaffPublicProfileAction(form, expectedSalonId);
+    const result = await updateStaffPublicProfileAction(form, expectedSalonId, mode);
 
     if (result.error) {
       setError(result.error);
@@ -319,7 +323,7 @@ export function StaffPublicProfileEditor({
               </button>
             </div>
           </div>
-          <label className="grid gap-2">
+          {showIdentityFields ? <><label className="grid gap-2">
             <span className="text-sm font-medium text-zinc-700"><WorkspaceText text="Nickname" /></span>
             <input
               className="rounded-md border border-zinc-300 px-3 py-2 text-sm"
@@ -336,7 +340,7 @@ export function StaffPublicProfileEditor({
               disabled={!canEditSalonRole}
               name="job_title"
             />
-          </label>
+          </label></> : null}
           <label className="grid gap-2">
             <span className="text-sm font-medium text-zinc-700">
               <WorkspaceText text="Professional intro" />

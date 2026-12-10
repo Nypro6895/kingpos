@@ -24,6 +24,10 @@ import Link from "next/link";
 import { BlockedUsersPanel } from "./blocked-users-panel";
 import { SettingContent } from "./setting-content";
 import { SettingsChildPages } from "./settings-child-pages";
+import { isLegacySalonSettingsAlias, resolveSettingsSection } from "@/lib/settings-entry";
+import { getStaffTeamSectionSalonId } from "@/lib/staff-settings-navigation";
+import { getAppLocalHost } from "@/lib/app-local-host";
+import { useRouter } from "next/navigation";
 
 const manageItems: {
   kind: DirectSettingsKind;
@@ -37,7 +41,7 @@ const manageItems: {
     permission: "salon_settings.view",
   },
   { kind: "services", label: "Services & prices", permission: "services.view" },
-  { kind: "staff-team", label: "Team", permission: "staff.view" },
+  { kind: "staff-team", label: "Staff", permission: "staff.view" },
   { kind: "booking", label: "Hours & booking", permission: "booking.view" },
   {
     kind: "public-profile",
@@ -81,19 +85,44 @@ export function SettingsHubClient({
   index: initial,
   initialSection = "",
   initialQuery = "",
+  initialGuidedSetup = false,
+  initialServiceId = null,
+  requestTools,
+  staffToolsSalonId,
+  initialAddStaff = false,
+  initialStaffQuery,
 }: {
   user: KingUser;
   createdAtLabel: string;
   index: SettingsHubIndex;
   initialSection?: string;
   initialQuery?: string;
+  initialGuidedSetup?: boolean;
+  initialServiceId?: string | null;
+  requestTools?: ReactNode;
+  staffToolsSalonId?: string | null;
+  initialAddStaff?: boolean;
+  initialStaffQuery?: string;
 }) {
   const __vt = useWorkspaceTranslation();
+  const router = useRouter();
+  const [serviceIntent, setServiceIntent] = useState({section:initialSection,id:initialServiceId});
+  const [serviceRouteIntent, setServiceRouteIntent] = useState({section:initialSection,id:initialServiceId});
+  if (serviceRouteIntent.id !== initialServiceId || serviceRouteIntent.section !== initialSection) {
+    const next = {section:initialSection,id:initialServiceId};
+    setServiceRouteIntent(next);
+    setServiceIntent(next);
+  }
 
   const [index, setIndex] = useState(initial),
     [query, setQuery] = useState(initialQuery),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
+  const [receivedIndex, setReceivedIndex] = useState(initial);
+  if (receivedIndex !== initial) {
+    setReceivedIndex(initial);
+    setIndex(initial);
+  }
   async function reload() {
     setBusy(true);
     setError("");
@@ -107,6 +136,11 @@ export function SettingsHubClient({
       setBusy(false);
     }
   }
+  const requestedServiceSection = serviceIntent.section === "services" && index.activeWorkspace?.mode === "manage"
+    ? `salon-${index.activeWorkspace.salonId}-services`
+    : serviceIntent.section === "services" && !index.activeWorkspace && index.managed.length === 1
+      ? `salon-${index.managed[0].id}-services`
+      : serviceIntent.section;
   const groups: SettingGroup[] = [
     {
       id: "personal",
@@ -206,16 +240,25 @@ export function SettingsHubClient({
         .filter(
           (item) =>
             (!item.owner || s.owner) &&
-            (!item.permission || s.owner || s.permissions[item.permission]),
+            (!item.permission || s.owner || s.permissions[item.permission] ||
+              (item.kind === "booking" && (s.permissions["salon_settings.view"] || s.permissions["staff.manage"] || s.permissions["booking.manage"])) ||
+              (item.kind === "payroll" && s.permissions["payroll.manage"])),
         )
         .map((item) => ({
           id: `salon-${s.id}-${item.kind}`,
           label: item.label,
-          content: (
+          content: item.kind === "booking" && !s.owner && !s.permissions["booking.view"] ? <>
+            {s.permissions["salon_settings.view"] && <DirectSettingsPanel kind="salon-profile" salonId={s.id} view="hours" />}
+            {(s.permissions["staff.manage"] || s.permissions["booking.manage"]) && <DirectSettingsPanel kind="booking-availability" salonId={s.id} />}
+          </> : (
             <DirectSettingsPanel
               kind={item.kind}
               salonId={s.id}
               canManageSalonStatus={s.owner}
+              initialServiceId={item.kind === "services" && requestedServiceSection === `salon-${s.id}-services` ? serviceIntent.id : undefined}
+              requestTools={item.kind === "staff-team" && staffToolsSalonId === s.id ? requestTools : undefined}
+              initialAddStaff={item.kind === "staff-team" && initialSection === `salon-${s.id}-staff-team` && initialAddStaff}
+              initialStaffQuery={item.kind === "staff-team" && initialSection === `salon-${s.id}-staff-team` ? initialStaffQuery : undefined}
               onChanged={
                 ["ownership", "close-salon", "salon-profile"].includes(
                   item.kind,
@@ -316,40 +359,22 @@ export function SettingsHubClient({
     ],
   });
   const all = groups.flatMap((g) => g.items);
-  const resolveSection = (section: string) => {
-    const alias =
-      section === "profile"
-        ? "personal-profile"
-        : section === "staff-connections"
-          ? "connections"
-          : section;
-    const item = all.find(
-      (i) =>
-        i.id === alias ||
-        i.id.endsWith(`-${alias}`) ||
-        (alias === "staff-workspace" &&
-          i.id.startsWith("staff-") &&
-          i.id.endsWith("-profile")) ||
-        (alias === "staff-schedule" && i.id.endsWith("-schedule")),
-    );
-    const group = groups.find(
-      (g) => g.id === alias || g.items.some((i) => i.id === item?.id),
-    );
-    return {
-      group: group?.id || "personal",
-      item: item?.id || "",
-      step: !section ? "home" : item ? "detail" : "group",
-    };
-  };
+  const resolveSection = (section: string) => resolveSettingsSection(section, groups, index.activeWorkspace);
   const [location, setLocation] = useState(() =>
     resolveSection(initialSection),
   );
   const [visited, setVisited] = useState<string[]>(() =>
     location.item ? [location.item] : [],
   );
-  const [routeIntent, setRouteIntent] = useState(initialSection);
-  if (routeIntent !== initialSection) {
-    setRouteIntent(initialSection);
+  const legacyIntent = isLegacySalonSettingsAlias(initialSection)
+    ? `${initialSection}:${index.activeWorkspace?.mode ?? ""}:${index.activeWorkspace?.salonId ?? ""}`
+    : initialSection;
+  const receivedRoute = JSON.stringify([legacyIntent, initialGuidedSetup]);
+  const [routeIntent, setRouteIntent] = useState(receivedRoute);
+  const [guidedSetup, setGuidedSetup] = useState(initialGuidedSetup);
+  if (routeIntent !== receivedRoute) {
+    setRouteIntent(receivedRoute);
+    setGuidedSetup(initialGuidedSetup);
     const next = resolveSection(initialSection);
     setLocation(next);
     setQuery(initialQuery);
@@ -360,12 +385,23 @@ export function SettingsHubClient({
   const activeItem = activeGroup.items.find((i) => i.id === location.item);
   const detail = !!activeItem && location.step === "detail";
   const search = query.trim().toLowerCase();
+  const focusedEditor = detail && !search && activeGroup.id.startsWith("salon-") &&
+    (activeItem.id === `${activeGroup.id}-staff-team` || activeItem.id === `${activeGroup.id}-services`);
+  const showFocusedScope = focusedEditor && (index.activeWorkspace
+    ? index.activeWorkspace.mode !== "manage" || activeGroup.id !== `salon-${index.activeWorkspace.salonId}`
+    : index.managed.length > 1);
   function navigate(
     group: string,
     item = "",
-    step = item ? "detail" : "group",
+    step: ReturnType<typeof resolveSettingsSection>["step"] = item ? "detail" : "group",
   ) {
+    if (getStaffTeamSectionSalonId(item) && !getAppLocalHost().isNative) {
+      router.push(`/settings?section=${encodeURIComponent(item)}`);
+      return;
+    }
     setQuery("");
+    setGuidedSetup(false);
+    setServiceIntent({section:"",id:null});
     setLocation({ group, item, step });
     if (item)
       setVisited((previous) =>
@@ -408,9 +444,11 @@ export function SettingsHubClient({
   );
   useEffect(() => {
     const restore = () => {
-      const next = resolveSection(
-        new URLSearchParams(window.location.search).get("section") || "",
-      );
+      const params = new URLSearchParams(window.location.search);
+      const section = params.get("section") || "";
+      const next = resolveSection(section);
+      setServiceIntent({section,id:params.get("service")});
+      setGuidedSetup(params.get("setup") === "1");
       setQuery("");
       setLocation(next);
       if (next.item)
@@ -499,6 +537,7 @@ export function SettingsHubClient({
     ].some((k) => i.id === `${activeGroup.id}-${k}`),
   );
   const setupPosition = setupItems.findIndex((i) => i.id === activeItem?.id);
+  const setupHref = (section: string) => `/settings?${new URLSearchParams({ section, setup: "1" })}`;
   const singleItemGroup = ["create", "help", "legal"].includes(activeGroup.id);
   const goBack = () =>
     detail && !singleItemGroup
@@ -511,9 +550,10 @@ export function SettingsHubClient({
   }
   return (
     <div
-      onClick={(event) => {
+      onClickCapture={(event) => {
         if (
           event.defaultPrevented ||
+          event.button !== 0 ||
           event.ctrlKey ||
           event.metaKey ||
           event.shiftKey ||
@@ -543,6 +583,10 @@ export function SettingsHubClient({
           !window.confirm(__vt("You have unsaved changes. Leave this section?"))
         )
           return;
+        if (getStaffTeamSectionSalonId(section) && !getAppLocalHost().isNative) {
+          router.push(url.pathname + url.search + url.hash);
+          return;
+        }
         window.history.pushState(
           null,
           "",
@@ -555,9 +599,11 @@ export function SettingsHubClient({
       }}
       className="settings-hub compact-settings settings-compact-v2"
       data-detail={detail}
+      data-focused-editor={focusedEditor || undefined}
       data-mobile-step={search ? "home" : location.step}
     >
-      <header className="settings-page-header">
+      {(location.unresolved || Boolean(location.item && !activeItem)) && <p role="alert" className="px-3 py-2 text-sm"><WorkspaceText text="This setting could not be opened. Choose the correct salon in All Settings." /></p>}
+      <header className="settings-page-header" hidden={focusedEditor}>
         <h1>
           <WorkspaceText text="All Settings" />
         </h1>
@@ -592,11 +638,17 @@ export function SettingsHubClient({
           <WorkspaceText text={error} />
         </p>
       ) : null}
+      {showFocusedScope && (
+        <p className="settings-focused-scope">
+          <strong>{activeGroup.label}</strong>
+          {meta.role && <> · <WorkspaceText text={meta.role} /></>}
+        </p>
+      )}
       <div className="settings-workbench">
         <nav
           aria-label={__vt("Settings accounts and salons")}
           className="settings-accounts"
-          hidden={!!search}
+          hidden={!!search || focusedEditor}
         >
           {areas
             .filter((a) => a.groups.length)
@@ -824,7 +876,7 @@ export function SettingsHubClient({
 
           {detail &&
           activeGroup.id.startsWith("salon-") &&
-          setupPosition >= 0 ? (
+          setupPosition >= 0 && (!focusedEditor || guidedSetup) ? (
             <nav
               className="salon-setup-next"
               aria-label={__vt("Set up your salon")}
@@ -836,7 +888,7 @@ export function SettingsHubClient({
                   (i) => i.id === `${activeGroup.id}-public-profile`,
                 ) ? (
                   <a
-                    href={`/settings?section=${encodeURIComponent(`${activeGroup.id}-public-profile`)}`}
+                    href={setupHref(`${activeGroup.id}-public-profile`)}
                   >
                     <WorkspaceText text="Review setup" />
                   </a>
@@ -844,7 +896,7 @@ export function SettingsHubClient({
               </p>
               {setupPosition > 0 ? (
                 <a
-                  href={`/settings?section=${encodeURIComponent(setupItems[setupPosition - 1].id)}`}
+                  href={setupHref(setupItems[setupPosition - 1].id)}
                 >
                   <WorkspaceText text="Previous" />:{" "}
                   <WorkspaceText
@@ -859,7 +911,7 @@ export function SettingsHubClient({
               ) : null}
               {setupPosition < setupItems.length - 1 ? (
                 <a
-                  href={`/settings?section=${encodeURIComponent(setupItems[setupPosition + 1].id)}`}
+                  href={setupHref(setupItems[setupPosition + 1].id)}
                 >
                   <WorkspaceText text="Next" />:{" "}
                   <WorkspaceText

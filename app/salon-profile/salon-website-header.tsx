@@ -50,7 +50,7 @@ export function SalonWebsiteHeader({ profile, layout, tabs, extraTabs, selectedT
         <div className={styles.name}><div className={styles.nameRow}><h2><SalonName name={profile.name} salonId={profile.salonId}/></h2>{verified}{canFollow ? <button type="button" className={styles.follow} aria-pressed={following} disabled={followPending} onClick={onFollow}><WorkspaceText text={following ? "✓ Following" : "+ Follow salon"} /></button> : null}<div className={styles.tools}>{tools}</div></div>{locality ? <p>{locality}</p> : null}{statusTools || trust || priceHint || (status && status.kind !== "hours_unset") ? <div className={styles.meta}>
       {trust ? <div className={styles.trust}>{trust}</div> : null}
       {priceHint ? <span className={styles.priceHint}>{priceHint}</span> : null}
-      {statusTools || (status && status.kind !== "hours_unset") ? <div className="flex flex-wrap items-center gap-2">{status && status.kind !== "hours_unset" ? <button type="button" className={styles.status} data-open={status.isOpen} aria-label={__vt("View salon operating hours")} aria-haspopup="dialog" onClick={onHours}>
+      {statusTools || (status && status.kind !== "hours_unset") ? <div className="flex min-w-0 items-center gap-1">{status && status.kind !== "hours_unset" ? <button type="button" className={styles.status} data-open={status.isOpen} aria-label={__vt("View salon operating hours")} aria-haspopup="dialog" onClick={onHours}>
         <span aria-hidden="true" className={styles.dot}/><strong><WorkspaceText text={status.label} /></strong>{status.detail ? <><span aria-hidden="true">·</span><span><WorkspaceText text={status.detail} /></span></> : null}
       </button> : null}{statusTools}</div> : null}
     </div> : null}</div>

@@ -41,6 +41,7 @@ import { RequestRow } from "./place-requests";
 import { PlaceLifecyclePanel } from "./place-lifecycle";
 import { placeShortcuts } from "./place-shortcuts";
 import { LoadingStatus } from "@/components/loading-feedback";
+import { StaffLinkCodeChoices } from "./staff-link-code-choices";
 
 type Props = {
   currentWorkspace: Workspace | null;
@@ -237,7 +238,7 @@ export function MyPlaceProgressiveClient({
   }
 
   return (
-    <main className="mx-auto grid w-full max-w-6xl gap-2 bg-zinc-50 pb-4 sm:px-6 lg:px-8">
+    <main className="mx-auto grid w-full min-w-0 max-w-6xl grid-cols-1 gap-2 bg-zinc-50 pb-4 sm:px-6 lg:px-8">
       <header className="flex min-w-0 items-center justify-between gap-3 bg-white px-4 py-3">
         <h1 className="shrink-0 text-sm font-medium text-zinc-950">
           <WorkspaceText text="My Place" />
@@ -323,6 +324,7 @@ export function MyPlaceProgressiveClient({
         ) : null}
       </Section>
       <Section
+        id="staff"
         title={__vt("Staff")}
         count={staff.length}
         action={
@@ -336,15 +338,22 @@ export function MyPlaceProgressiveClient({
           </div>
         }
       >
-        {staff.length ? (
-          <div className="divide-y divide-[#f1ebe6]">{staff.map(salonRow)}</div>
-        ) : (
-          <p className="px-5 py-3 text-sm text-zinc-500">
-            <WorkspaceText text={normalized
-              ? "No matching staff workplaces."
-              : "Not working at a salon yet? Find a salon to apply."} />
-          </p>
-        )}
+        {staff.length ? <div className="divide-y divide-[#f1ebe6]">{staff.map(salonRow)}</div> : null}
+        <Suspense fallback={null}>
+          <StaffLinkCodeChoices
+            key={user.id}
+            normalized={normalized}
+            canOpen={panel === null}
+            onConnected={() => complete("Staff profile connected.")}
+            empty={staff.length ? null : (
+              <p className="px-5 py-3 text-sm text-zinc-500">
+                <WorkspaceText text={normalized
+                  ? "No matching staff workplaces."
+                  : "Not working at a salon yet? Find a salon to apply."} />
+              </p>
+            )}
+          />
+        </Suspense>
         <Suspense fallback={<LoadingStatus text="Loading staff requests…" />}>
           <RequestGroup requests={requests} normalized={normalized} kind="staff" busy={busy} pendingId={pendingId} onAction={requestAction} />
         </Suspense>
@@ -467,6 +476,8 @@ function RequestGroup({ requests, normalized, kind, busy, pendingId, onAction }:
   const items = result.ok ? result.data.filter(request => {
     if (normalized && !normalizeSearchText(`${request.label} ${request.detail ?? ""} ${request.message ?? ""}`).includes(normalized)) return false;
     if (kind === "history") return request.status !== "pending";
+    // Verified code invitations have their own card above, with the same dialog as notifications.
+    if (request.kind === "invitation" && request.connectionMethod === "link_code") return false;
     const personal = request.kind === "invitation" || request.kind === "application";
     return request.status === "pending" && (kind === "staff" ? personal : !personal);
   }) : [];

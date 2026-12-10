@@ -4,7 +4,8 @@ import { useState, useTransition } from "react";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import { deleteUnusedRecordAction } from "@/app/settings/delete-unused-action";
 
-export function DeleteServicesButton({ ids, expectedSalonId, disabled, onDeleted }: {
+export function DeleteServicesButton({ ids, names, expectedSalonId, disabled, onDeleted }: {
+  names?: { name: string; category: string | null }[];
   ids: string[]; expectedSalonId?: string; disabled?: boolean;
   onDeleted: (ids: string[]) => void | Promise<void>;
 }) {
@@ -34,8 +35,9 @@ export function DeleteServicesButton({ ids, expectedSalonId, disabled, onDeleted
     <button type="button" className="services-text-action services-delete__trigger" disabled={disabled || pending || ids.length === 0} onClick={() => run(false)}>
       <WorkspaceText text={pending ? "Checking…" : ids.length === 1 ? "Delete service" : `Delete selected (${ids.length})`} />
     </button>
-    {current ? <div className="services-delete__confirmation" role="alertdialog" aria-label={t("Confirm service deletion")} aria-busy={pending}>
+    {current ? <div className="services-delete__confirmation service-bulk-review" role="alertdialog" aria-label={t("Confirm service deletion")} aria-busy={pending}>
       <h3><WorkspaceText text={`Delete ${current.ids.length} selected service${current.ids.length === 1 ? "" : "s"}?`} /></h3>
+      {names?.length ? <ul>{names.map(({ name, category }, index) => <li key={index}>{name} · <WorkspaceText text={category || "Uncategorized"} /></li>)}</ul> : null}
       {current.bookingCount > 0 ? <p role="alert"><WorkspaceText text={`${current.bookingCount} booking${current.bookingCount === 1 ? " uses" : "s use"} these services. You can still delete them. Existing appointments and their saved service details will be kept.`} /></p> : null}
       <p><WorkspaceText text="These services will be removed from the catalog and cannot be selected for new appointments. Existing bookings, receipts and financial history will be kept." /></p>
       <div className="services-category-actions">

@@ -329,7 +329,11 @@ async function PosSettingsPage({
           <Checkbox name="serviceCategoriesEnabled" label={__vt("Group and color services by category")} defaultChecked={preferences.serviceCategoriesEnabled}/>
           <p className="text-sm text-zinc-500"><WorkspaceText text="Services in the same category appear together in the same color. Set categories in Services." /></p>
           <div className="grid gap-3 sm:grid-cols-2">{serviceCategories.map(category=><label key={category} className="flex items-center justify-between gap-3 text-sm"><span>{category}</span><input type="color" name={`serviceCategoryColor:${category}`} defaultValue={serviceCategoryColor(category,preferences.serviceCategoryColors)} aria-label={__vt(`Category color: ${category}`)} className="h-10 w-14 rounded border border-zinc-200"/></label>)}</div>
-          <div className="grid gap-3 sm:grid-cols-4">{settings.tipSuggestions.map((amount,index)=><Field key={index} name={`tip_suggestion_${index+1}`} label={__vt(`Tip option ${index+1}`)} defaultValue={amount} min={0} type="number" step="0.01"/>)}</div>
+          <div className="grid gap-2">
+            <p className="font-medium"><WorkspaceText text="Tip presets" /></p>
+            <p className="text-sm text-zinc-600"><WorkspaceText text="The POS uses these values as dollar amounts. The customer screen uses the first three values above zero as percentages, or 15%, 18%, and 20% if all are zero." /></p>
+            <div className="grid gap-3 sm:grid-cols-4">{settings.tipSuggestions.map((amount,index)=><Field key={index} name={`tip_suggestion_${index+1}`} label={`${__vt("Tip option")} ${index+1}`} defaultValue={amount} min={0} type="number" step="0.01"/>)}</div>
+          </div>
           <div className="grid gap-3 sm:grid-cols-2"><Field name="idleMinutes" label={__vt("Idle reminder (minutes)")} defaultValue={preferences.idleMinutes} min={1} type="number"/><Field name="idleWarningSeconds" label={__vt("Response time (seconds)")} defaultValue={preferences.idleWarningSeconds} min={15} type="number"/></div>
           <p className="text-sm text-zinc-500"><WorkspaceText text="Unfinished entries clear after the countdown. Saved and submitted tickets stay." /></p>
         </SettingsGroupForm></details>

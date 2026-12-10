@@ -65,13 +65,17 @@ function useSettingsReorder(enabled:boolean,onMove:(id:string,target:string)=>vo
  return(id:string)=>({onPointerDown:(e:PointerEvent<HTMLButtonElement>)=>start(e,id),onPointerMove:move,onPointerUp:finish,onPointerCancel:cancel,onLostPointerCapture:cancel,onDragStart:(e:React.DragEvent)=>e.preventDefault()});
 }
 
-export function SettingsReorderList<Id extends string>({items,arranging,onReorder,onRemove,disabled=false}:{items:Item<Id>[];arranging:boolean;onReorder:(ids:Id[])=>void;onRemove?:(id:Id)=>void;disabled?:boolean}){
+export function SettingsReorderList<Id extends string>({items,arranging,onReorder,onRemove,disabled=false,showMoveButtons=false}:{items:Item<Id>[];arranging:boolean;onReorder:(ids:Id[])=>void;onRemove?:(id:Id)=>void;disabled?:boolean;showMoveButtons?:boolean}){
  const t=useWorkspaceTranslation(),[announcement,setAnnouncement]=useState("");
  function move(id:string,target:string){const ids=items.map(item=>item.id),from=items.findIndex(item=>item.id===id),to=items.findIndex(item=>item.id===target);if(from<0||to<0||from===to)return;const [moving]=ids.splice(from,1);ids.splice(to,0,moving);onReorder(ids);setAnnouncement(t("Order changed. Save to apply."));}
  const handles=useSettingsReorder(arranging&&!disabled,move);
  return <div className="settings-reorder-list" data-settings-order-list="true"><span className="sr-only" role="status">{announcement}</span>{items.map((item,index)=><div className="settings-reorder-row" key={item.id} data-settings-order-row={item.id}>
   {arranging?<button {...handles(item.id)} type="button" className="settings-reorder-handle" aria-label={`${t("Drag")} ${item.label}`} disabled={disabled}>⠿</button>:null}
   <span className="settings-reorder-label"><strong>{item.label}</strong>{item.detail?<small><WorkspaceText text={item.detail}/></small>:null}</span>
-  {(arranging||onRemove)&&<details className="settings-row-menu"><summary aria-label={`${t("Actions for")} ${item.label}`}>⋯</summary><div>{arranging&&<><button type="button" disabled={disabled||index===0} onClick={e=>{move(item.id,items[index-1]?.id);e.currentTarget.closest("details")?.removeAttribute("open");}}><WorkspaceText text="Move up"/></button><button type="button" disabled={disabled||index===items.length-1} onClick={e=>{move(item.id,items[index+1]?.id);e.currentTarget.closest("details")?.removeAttribute("open");}}><WorkspaceText text="Move down"/></button></>}{onRemove&&<button type="button" disabled={disabled} onClick={()=>onRemove(item.id)}><WorkspaceText text="Remove"/></button>}</div></details>}
+  {arranging && showMoveButtons && <div className="settings-reorder-steps">
+    <button type="button" aria-label={t("Move up") + ": " + item.label} disabled={disabled || index === 0} onClick={() => move(item.id, items[index - 1]?.id)}>↑</button>
+    <button type="button" aria-label={t("Move down") + ": " + item.label} disabled={disabled || index === items.length - 1} onClick={() => move(item.id, items[index + 1]?.id)}>↓</button>
+  </div>}
+  {(arranging&&!showMoveButtons||onRemove)&&<details className="settings-row-menu"><summary aria-label={`${t("Actions for")} ${item.label}`}>⋯</summary><div>{arranging&&!showMoveButtons&&<><button type="button" disabled={disabled||index===0} onClick={e=>{move(item.id,items[index-1]?.id);e.currentTarget.closest("details")?.removeAttribute("open");}}><WorkspaceText text="Move up"/></button><button type="button" disabled={disabled||index===items.length-1} onClick={e=>{move(item.id,items[index+1]?.id);e.currentTarget.closest("details")?.removeAttribute("open");}}><WorkspaceText text="Move down"/></button></>}{onRemove&&<button type="button" disabled={disabled} onClick={()=>onRemove(item.id)}><WorkspaceText text="Remove"/></button>}</div></details>}
  </div>)}</div>;
 }

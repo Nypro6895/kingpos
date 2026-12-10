@@ -12,5 +12,5 @@ export function ServicesCatalogNativePage({ context, path, host }: AppLocalPageP
     observeServicesCatalogScope(scope ?? null);
     return () => observeServicesCatalogScope(null);
   }, [scope]);
-  return scope ? <ServicesCatalogPilot scope={scope} serviceId={new URL(path, "https://reylumi.com").searchParams.get("service")} host={host} /> : null;
+  return scope ? <ServicesCatalogPilot scope={scope} serviceId={new URL(path, "https://reylumi.com").searchParams.get("service")} salonId={context?.context.salonId} host={host} /> : null;
 }

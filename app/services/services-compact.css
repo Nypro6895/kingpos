@@ -124,3 +124,317 @@
 .services-page.services-compact .services-number-field > span {flex:none;white-space:nowrap;padding:0;font-size:13px;}
 .services-page.services-compact .services-save-bar .services-button--primary {background:#0f766e;border-color:#0f766e;color:#fff;}
 .services-page.services-compact .service-editor-disclosure > summary::after {content:none;}
+
+/* The catalog and editor share one section. Use its width rather than the window. */
+.services-compact .services-page__content {
+  container-name: service-workspace;
+  container-type: inline-size;
+}
+
+.services-compact .service-workspace-panes,
+.services-compact :is(.service-workspace-catalog, .service-workspace-detail) {
+  min-width: 0;
+}
+
+.services-compact[data-service-detail] .service-workspace-catalog {
+  display: none;
+}
+
+.services-compact .service-workspace-detail {
+  padding-inline: 12px;
+}
+
+.services-compact .service-detail-form,
+.services-compact .service-workspace-detail .service-create-inline {
+  margin-inline: auto;
+  max-width: 680px;
+}
+
+.services-page.services-compact .service-workspace-detail .service-create-inline {
+  margin-block: 0;
+}
+
+.services-page.services-compact .service-workspace-detail .service-drawer {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.services-page.services-compact .service-workspace-detail .service-drawer__content,
+.services-page.services-compact .service-editor--detail {
+  margin: 0;
+  padding: 0;
+}
+
+.services-compact .service-detail-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  margin-block: 0 10px;
+}
+
+.services-compact .service-detail-header h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.services-compact .service-detail-back {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-size: 25px;
+  line-height: 1;
+}
+
+.services-compact .service-detail-core {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.services-compact .service-detail-core > :nth-child(-n+2) {
+  grid-column: 1 / -1;
+}
+
+.services-page.services-compact .service-editor--detail .services-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+}
+
+.services-page.services-compact .service-editor--detail .services-field > span:first-child {
+  font-weight: 550;
+}
+
+.services-page.services-compact .service-editor--detail .services-field > :is(input, select, textarea, .services-number-field) {
+  min-height: 44px;
+}
+
+.services-page.services-compact .service-editor--detail .services-field-error {
+  grid-column: 1;
+}
+
+.services-page.services-compact .service-editor--detail .service-price-starting {
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+}
+
+.services-compact .service-detail-group {
+  margin-block-start: 10px;
+}
+
+.services-compact .service-detail-group h3 {
+  margin: 0;
+  padding-block: 8px 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.services-page.services-compact .service-detail-status .service-editor__setting {
+  grid-template-columns: minmax(0, 1fr) 44px;
+  min-height: 46px;
+}
+
+.services-page.services-compact .service-detail-status .services-toggle {
+  position: relative;
+  justify-self: center;
+}
+
+.services-compact .service-detail-status .services-toggle::before {
+  position: absolute;
+  inset: -10px -2px;
+  content: "";
+}
+
+.services-page.services-compact .service-editor--detail .service-editor-disclosure > summary {
+  gap: 8px;
+  min-height: 46px;
+}
+
+.services-compact .service-detail-fold-meta {
+  flex: none;
+  white-space: nowrap;
+}
+
+.services-page.services-compact .service-editor--detail .service-editor-disclosure__body {
+  margin-block-end: 4px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #f6f9f8;
+}
+
+.services-compact .service-detail-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-height: 56px;
+  margin-top: 12px;
+}
+
+.services-page.services-compact .service-detail-footer .services-button {
+  width: auto;
+  min-width: 68px;
+  min-height: 44px;
+}
+
+.services-page.services-compact .service-detail-footer .services-button--secondary {
+  border-color: transparent;
+  background: transparent;
+  color: var(--service-accent);
+}
+
+.services-page.services-compact .service-row__status {
+  justify-self: start;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #f0f2f1;
+  line-height: 14px;
+}
+
+.services-page.services-compact .service-row__status[data-state=ready] {
+  color: #0e5f55;
+  background: #e4f3ee;
+}
+
+.services-page.services-compact .service-row__status[data-state=warning] {
+  color: #8d4705;
+  background: #fff4df;
+}
+
+.services-compact .service-bulk-review ul {
+  max-height: 10rem;
+  margin: 6px 0;
+  padding-inline-start: 18px;
+  overflow: auto;
+}
+
+@container service-workspace (min-width: 680px) {
+  .services-compact[data-service-detail] .service-workspace-panes {
+    display: grid;
+    grid-template-columns: clamp(180px, 27%, 235px) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .services-compact[data-service-detail] .service-workspace-catalog {
+    display: block;
+    min-width: 0;
+  }
+
+  .services-compact[data-service-detail] .service-workspace-detail {
+    min-height: 100%;
+    padding-inline: 20px;
+    border-inline-start: 1px solid var(--service-line);
+  }
+
+  .services-compact[data-service-detail] .services-compact-header {
+    flex-wrap: wrap;
+    padding-block-end: 8px;
+  }
+
+  .services-compact[data-service-detail] .services-compact-header h1 {
+    font-size: 16px;
+  }
+
+  .services-compact[data-service-detail] :is(.services-compact-header__actions, .services-compact-search, .services-mode-bar) {
+    display: none;
+  }
+
+  .services-compact[data-service-detail] .services-category__header,
+  .services-compact[data-service-detail] .service-row {
+    margin-inline: 8px;
+  }
+
+  .services-compact[data-service-detail] .service-row[data-expanded] {
+    margin-block: 0;
+    border: 0;
+    border-radius: 6px;
+    background: #e8f5ef;
+  }
+
+  .services-compact[data-service-detail] .service-row__open {
+    grid-template-columns: minmax(0, 1fr) 20px;
+    gap: 3px 4px;
+    padding: 7px 4px 7px 8px;
+  }
+
+  .services-compact[data-service-detail] .service-row__open .service-row__name {
+    grid-column: 1;
+    grid-row: 1;
+    flex-wrap: wrap;
+  }
+
+  .services-compact[data-service-detail] .service-row__meta {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .services-compact[data-service-detail] .service-row__status {
+    display: none;
+  }
+
+  .services-compact[data-service-detail] .service-row__chevron {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+
+  .services-compact .service-detail-core > :nth-child(-n+2) {
+    grid-column: auto;
+  }
+
+  .services-compact .service-detail-status {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@container service-workspace (max-width: 679px) {
+  .services-compact .service-row__open {
+    grid-template-columns: minmax(0, 1fr) 24px;
+    gap: 3px 6px;
+  }
+
+  .services-compact .service-row__open .service-row__name {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .services-compact .service-row__meta {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .services-compact .service-row__status {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .services-compact .service-row__chevron {
+    grid-column: 2;
+    grid-row: 1 / 4;
+  }
+}
+
+.services-page.services-compact :is(.services-compact-header, .service-detail-footer, .service-bulk-review) .services-button--primary {
+  border-color: var(--service-accent);
+  background: var(--service-accent);
+  color: #fff;
+}

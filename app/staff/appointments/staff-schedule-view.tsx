@@ -6,7 +6,6 @@ import { StaffScheduleCalendar } from "@/app/staff/appointments/staff-schedule-c
 import { bookingStatusLabel } from "@/lib/booking-no-show";
 import { StaffCreateAppointment } from "@/app/staff/appointments/staff-create-appointment";
 import { StaffAppointmentActions } from "./staff-appointment-payment-link";
-import { StaffBookingSettings } from "@/app/staff/appointments/staff-booking-settings-client";
 import { StaffBookingLink } from "@/components/booking-ui/staff-booking-link";
 import { staffBookingLinkStatus } from "@/lib/staff-booking-link";
 import type { StaffAppointmentLine, StaffAppointmentsSearchParams } from "@/lib/staff-appointments";
@@ -215,10 +214,26 @@ function Header({
       <Link className="staff-schedule-tab" aria-current={selectedDate === today && data.view === "day" ? "page" : undefined} href={buildHref(params, {date: today, view: "day"})}><CalendarIcon /><span><WorkspaceText text="Today" /></span></Link>
       <Link className="staff-schedule-tab" aria-current={selectedDate === tomorrow && data.view === "day" ? "page" : undefined} href={buildHref(params, {date: tomorrow, view: "day"})}><ChevronIcon direction="right" /><span><WorkspaceText text="Next day" /></span></Link>
       <StaffScheduleCalendar date={selectedDate} range={firstParam(params.range) === "all" ? "all" : firstParam(params.range) === "next7" || data.view === "week" ? "next7" : "day"} status={firstParam(params.status) ?? ""} />
-      {data.staff && salonId ? <StaffBookingSettings salonId={salonId} assignedServices={data.assignedServices} availabilityRules={data.availabilityRules} salonBookingStatus={data.salonBookingStatus} staff={data.staff} timeBlocks={data.timeBlocks} timezone={data.timezone} variant="toolbar" /> : null}
+      {data.staff && salonId ? (
+        <WorkspaceLink
+          className="staff-schedule-tab"
+          href={`/settings?section=staff-${encodeURIComponent(salonId)}-schedule`}
+        >
+          <CalendarIcon />
+          <span><WorkspaceText text="Working hours & time off" /></span>
+        </WorkspaceLink>
+      ) : null}
     </WorkspaceElement>
     <div className="staff-schedule-date-line"><h1>{prefix}<WorkspaceText text={label} /></h1><div className="staff-schedule-heading-actions"><WorkspaceElement as="span" title="Your future bookings across all dates">{data.upcomingCount} <WorkspaceText text="upcoming" /></WorkspaceElement>{data.staff && salonId ? <StaffCreateAppointment salonId={salonId} date={selectedDate} /> : null}</div></div>
     {data.staff && salonId ? <StaffBookingLink key={`${salonId}:${data.staff.id}`} salonId={salonId} staffId={data.staff.id} staffName={data.staff.displayName} personal status={staffBookingLinkStatus({ enabled: data.staff.onlineBookingEnabled, readiness: data.bookingReadiness, salonOpen: data.salonBookingStatus.onlineBookingOpen })} /> : null}
+    {data.staff && salonId ? (
+      <WorkspaceLink
+        className="inline-flex min-h-11 items-center text-sm text-brand-teal"
+        href={`/settings?section=staff-${encodeURIComponent(salonId)}-profile#staff-booking-preferences`}
+      >
+        <WorkspaceText text="Booking preferences" />
+      </WorkspaceLink>
+    ) : null}
   </div></header>;
 }
 

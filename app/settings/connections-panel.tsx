@@ -6,6 +6,8 @@ import {SettingsChildPage,SettingsDetails} from "@/app/settings/settings-child-p
 
 
 import { WorkspaceText } from "@/components/workspace-language";
+import Link from "next/link";
+import { staffLinkCodeHref } from "@/lib/staff-settings-navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   loadSettingsConnections,
@@ -139,7 +141,11 @@ export function ConnectionsPanel({onChanged,onManageSalon}: {onChanged?:()=>Prom
           <div className="settings-connection-request-actions mt-3 flex gap-2">
             {request.direction === "salon_invite" ? (
               <>
-                <button
+                {request.connection_method === "link_code" ? (
+                  <Link className={`${button} settings-connection-accept`} href={request.staff_id ? staffLinkCodeHref(request.staff_id) : "/my-place#staff"}>
+                    <WorkspaceText text="Enter link code" />
+                  </Link>
+                ) : <button
                   className={`${button} settings-connection-accept`}
                   disabled={busy}
                   onClick={() =>
@@ -147,7 +153,7 @@ export function ConnectionsPanel({onChanged,onManageSalon}: {onChanged?:()=>Prom
                   }
                 >
                   <WorkspaceText text="Accept" />
-                </button>
+                </button>}
                 <button
                   className={`${button} settings-personal-text-action`}
                   disabled={busy}

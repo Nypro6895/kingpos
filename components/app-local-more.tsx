@@ -5,6 +5,7 @@ import {PERSONAL_MORE_GROUPS,ROLE_MORE_ITEMS,type RoleMoreItem,type RoleNavigati
 import Link from "next/link";
 
 import type{AppLocalMoreData}from"@/lib/app-local-platform-types";
+import { moreSettingsEntry } from "@/lib/settings-entry";
 type MoreItem = RoleMoreItem;
 type MoreSection = {
   id: string;
@@ -108,14 +109,14 @@ function roleMoreItems(roleKind: RoleNavigationKind): MoreContent {
   return personalMoreItems();
 }
 
-function MoreItemLink({ item }: { item: MoreItem }) {
+function MoreItemLink({ item, salonId }: { item: MoreItem; salonId?: string | null }) {
   const isSavedPostItem = item.href === "/more/saved-post";
 
   return (
     <Link
       className="content-surface group grid min-h-[88px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-border-subtle bg-surface px-4 text-left transition hover:border-brand-orange/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
       data-saved-post-target={isSavedPostItem ? "true" : undefined}
-      href={item.href}
+      href={moreSettingsEntry(item.id, item.href, salonId)}
     >
       <span className="grid h-11 w-11 place-items-center rounded-lg bg-brand-orange-soft text-brand-orange transition group-hover:bg-brand-orange group-hover:text-white">
         <WorkspaceNavigationIcon name={item.navigationIcon} className="h-5 w-5" />
@@ -139,7 +140,7 @@ function MoreItemLink({ item }: { item: MoreItem }) {
 }
 
 
-export function AppLocalMore({roleKind,campaignInstalled}:AppLocalMoreData){const more=roleMoreItems(roleKind);for(const section of more.sections)section.items=section.items.filter(item=>item.id!=="owner-campaigns"||campaignInstalled);
+export function AppLocalMore({roleKind,campaignInstalled,salonId}:AppLocalMoreData & {salonId?: string | null}){const more=roleMoreItems(roleKind);for(const section of more.sections)section.items=section.items.filter(item=>item.id!=="owner-campaigns"||campaignInstalled);
   return (
     <main className="min-h-screen overflow-x-hidden bg-surface-muted px-4 py-5 sm:px-6 lg:px-8">
       <div className="mx-auto grid w-full max-w-5xl gap-5">
@@ -168,7 +169,7 @@ export function AppLocalMore({roleKind,campaignInstalled}:AppLocalMoreData){cons
               </div>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {section.items.map((item) => (
-                  <MoreItemLink item={item} key={item.href} />
+                  <MoreItemLink item={item} salonId={salonId} key={item.href} />
                 ))}
               </div>
             </section>

@@ -5,6 +5,7 @@ import { getAppLocalHost, type AppLocalHost } from "@/lib/app-local-host";
 import { createServicesCatalogController, type CatalogMetric } from "@/lib/services-catalog-controller";
 import { getServicesCatalogStore, invalidateServicesCatalogForMutation, servicesCatalogRuntimeRevision, servicesCatalogScopeActive, subscribeServicesCatalogInvalidation } from "@/lib/services-catalog-runtime";
 import type { CatalogPartition, ServicesCatalog } from "@/lib/services-catalog-cache";
+import { servicesSettingsEntry } from "@/lib/settings-entry";
 
 // Native preserves URLSession's transport status. Interpret only these known
 // transport failures here; HTTP denials and ambiguous server errors stay intact.
@@ -28,7 +29,7 @@ function recordCatalogMetric(metric: CatalogMetric) {
 }
 
 /** This local pilot is read-only. The existing editor remains an online route. */
-export function ServicesCatalogPilot({ scope, serviceId, host = getAppLocalHost() }: { scope: string; serviceId: string | null; host?: AppLocalHost }) {
+export function ServicesCatalogPilot({ scope, serviceId, salonId, host = getAppLocalHost() }: { scope: string; serviceId: string | null; salonId?: string | null; host?: AppLocalHost }) {
   const controller = useMemo(() => createServicesCatalogController({
     scope, store: getServicesCatalogStore(),
     async admit(signal) {
@@ -68,12 +69,13 @@ export function ServicesCatalogPilot({ scope, serviceId, host = getAppLocalHost(
   void runtimeRevision;
   const visible = servicesCatalogScopeActive(scope) ? state.data : undefined;
   const managerQuery = new URLSearchParams({ live: "1", ...(serviceId ? { service: serviceId } : {}) });
+  const managingHref = salonId ? servicesSettingsEntry(salonId, serviceId) : `/services?${managerQuery}`;
   return <main className="services-page"><div className="services-page__frame grid gap-5 p-6">
-    <div className="flex flex-wrap items-center justify-between gap-4"><h1 className="text-2xl font-semibold">Services</h1><a href={`/services?${managerQuery}`} className="font-semibold underline" onClick={event => {
+    <div className="flex flex-wrap items-center justify-between gap-4"><h1 className="text-2xl font-semibold">Services</h1><a href={managingHref} className="font-semibold underline" onClick={event => {
       const retired = invalidateServicesCatalogForMutation(scope);
       if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      void retired.then(() => host.openOnline(`/services?${managerQuery}`)).catch(() => {});
+      void retired.then(() => host.openOnline(managingHref)).catch(() => {});
     }}>Manage services</a></div>
     {!visible ? <div role={state.error ? "alert" : "status"}><p>{state.error ?? "Opening services."}</p>{state.error ? <button type="button" onClick={() => { void controller.refresh(); }}>Try again</button> : null}</div> : <>
       <p role="status" className="text-sm text-text-secondary">{state.stale ? state.error : state.phase === "cache" ? "Updating services. Check current details before making changes." : "Service catalog"}</p>

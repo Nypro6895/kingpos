@@ -5657,5 +5657,20 @@
   "Gift cards used": "Gift đã sử dụng",
   "Changes could not be loaded.": "Chưa tải được lịch sử chỉnh sửa.",
   "A new day has started. Open a new ticket.": "Đã sang ngày mới. Hãy tạo ticket mới.",
-  "Your latest changes are saving.": "Đang lưu thay đổi mới nhất."
+  "Your latest changes are saving.": "Đang lưu thay đổi mới nhất.",
+  "Temporary closure": "Đóng cửa tạm thời",
+  "Edit temporary closure": "Chỉnh lịch đóng cửa tạm thời",
+  "Operation hours": "Giờ hoạt động",
+  "Reopen date": "Ngày mở lại",
+  "Reopen": "Mở lại",
+  "Manually": "Thủ công",
+  "Closed temporarily": "Đang đóng cửa tạm thời",
+  "Open temporarily": "Đang mở cửa tạm thời",
+  "Closure scheduled": "Đã lên lịch đóng cửa",
+  "Opening scheduled": "Đã lên lịch mở cửa",
+  "Until manually reopened": "Đến khi mở lại thủ công",
+  "Return to regular hours": "Trở về giờ hoạt động thường lệ",
+  "Regular hours resume": "Trở về giờ thường lệ vào",
+  "Edit closure": "Chỉnh lịch đóng cửa",
+  "Choose a reopening date or select Reopen manually.": "Chọn ngày mở lại hoặc chọn Mở lại thủ công."
 }

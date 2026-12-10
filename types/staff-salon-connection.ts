@@ -18,10 +18,27 @@ export const STAFF_SALON_CONNECTION_STATUSES = [
 export type StaffSalonConnectionStatus =
   (typeof STAFF_SALON_CONNECTION_STATUSES)[number];
 
+export type StaffConnectionMethod = "legacy" | "link_code";
+
+export type StaffLinkCodeCandidate = {
+  staffId: string;
+  salonId: string;
+  salonName: string;
+  staffName: string;
+  requestId: string | null;
+};
+
+export type StaffLinkCodeReceipt = {
+  requestId: string;
+  code: string;
+  expiresAt: string;
+};
+
 export type StaffSalonConnectionRequest = {
   accepted_at: string | null;
   account_user_id: string | null;
   cancelled_at: string | null;
+  connection_method?: StaffConnectionMethod;
   created_at: string;
   declined_at: string | null;
   direction: StaffSalonConnectionDirection;
@@ -81,6 +98,7 @@ export type CreateSalonStaffInviteExistingAccountInput =
 export type CreateSalonStaffInviteNewAccountInput =
   CreateSalonStaffInviteBaseInput & {
     display_name: string;
+  staff_id?: string | null;
     mode: "new_account";
   };
 
@@ -203,6 +221,7 @@ export type StaffConnectionDashboardRequest = {
   address_line1: string | null;
   address_line2: string | null;
   cancelled_at: string | null;
+  connection_method?: StaffConnectionMethod;
   city: string | null;
   country: string | null;
   created_at: string;

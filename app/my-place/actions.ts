@@ -13,6 +13,7 @@ import { syncCurrentSalonMapLocationAddressState } from "@/lib/location/salon-ma
 import {
   acceptStaffInviteByRequestId,
   declineStaffInviteByRequestId,
+  listStaffConnectionDashboardRows,
   cancelStaffSalonApplication,
   revokeSalonStaffInvite,
   reviewStaffSalonApplication,
@@ -245,16 +246,15 @@ export async function getPlaceRequests(): Promise<PlaceResult<PlaceRequest[]>> {
   return attempt(async () => {
     const { supabase } = await client();
     const [personal, accountInvites, managed] = await Promise.all([
-      supabase.rpc("list_my_staff_salon_connection_requests"),
+      listStaffConnectionDashboardRows(supabase),
       supabase.rpc("my_place_account_invitations"),
       supabase.rpc("my_place_staff_requests"),
     ]);
     if (personal.error) throw new Error(personal.error.message);
     if (accountInvites.error) throw new Error(accountInvites.error.message);
     if (managed.error) throw new Error(managed.error.message);
-    const requests: PlaceRequest[] = (
-      (personal.data ?? []) as StaffConnectionDashboardRequest[]
-    ).map((r) => ({
+    const personalRequests = Array.isArray(personal.data) ? personal.data as StaffConnectionDashboardRequest[] : [];
+    const requests: PlaceRequest[] = personalRequests.map((r) => ({
       id: r.id,
       kind: r.direction === "salon_invite" ? "invitation" : "application",
       label: r.salon_name,
@@ -262,6 +262,7 @@ export async function getPlaceRequests(): Promise<PlaceResult<PlaceRequest[]>> {
         .filter(Boolean)
         .join(" · "),
       message: r.message,
+      connectionMethod: r.connection_method,
       status: r.status,
       createdAt: r.created_at,
       expiresAt: r.expires_at,

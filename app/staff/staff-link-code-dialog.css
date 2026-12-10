@@ -1,0 +1,40 @@
+.staff-link-code-dialog {
+  display: grid;
+  gap: .875rem;
+  color: #263b34;
+  font-size: .9rem;
+  line-height: 1.45;
+}
+.staff-link-code-dialog p { margin: 0; overflow-wrap: anywhere; }
+.staff-link-code-value, .staff-link-code-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+.staff-link-code-value {
+  justify-content: space-between;
+  padding: .5rem .75rem;
+  border: 1px solid #d4e5dc;
+  border-radius: .625rem;
+  background: #eff7f3;
+}
+.staff-link-code-digits {
+  color: #183c33;
+  font-size: 1.65rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: .16em;
+  user-select: all;
+}
+.staff-link-code-actions { justify-content: end; }
+.staff-link-code-primary, .staff-link-code-secondary {
+  min-height: 44px;
+  padding: .5rem .7rem;
+  border: 1px solid transparent;
+  border-radius: .5rem;
+  font-weight: 600;
+}
+.staff-link-code-primary { background: #0f766e; color: #fff; }
+.staff-link-code-secondary { background: transparent; color: #0f766e; }
+.staff-link-code-dialog button:disabled { opacity: .6; }

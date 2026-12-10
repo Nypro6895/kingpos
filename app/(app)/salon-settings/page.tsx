@@ -4,14 +4,12 @@ import { AddressAutocomplete } from "@/components/address-autocomplete";
 import { withExperiencePage } from "@/components/experience-page";
 import { CompactSettingsWorkspace, CompactSettingsPane, CompactSaveBar } from "@/app/settings/compact-settings-workspace";
 export const metadata = { title: "Salon settings | Reylumi" };
-import { WorkspaceText, WorkspaceElement } from "@/components/workspace-language";
-import { TimeZoneSelect } from "@/components/time-zone-select";
+import { WorkspaceText } from "@/components/workspace-language";
+import { salonSetupHref } from "@/lib/salon-setup-navigation";
 
 import { SubmitButton } from "@/components/submit-button";
 import { getSalonOwnerRoster } from "@/lib/owner-transfer";
 import {
-  createCurrentSalonSpecialHoursAction,
-  deleteCurrentSalonSpecialHoursAction,
   refreshSalonMapLocation,
   updateSalonSettings,
 } from "@/app/salon-settings/actions";
@@ -44,11 +42,7 @@ import {
   getCurrentSalonStaffDirectory,
   type StaffDirectoryMember,
 } from "@/lib/staff";
-import type {
-  SalonOperatingHoursSettings,
-  SalonOperatingHoursWindow,
-  SalonSpecialHours,
-} from "@/types/salon-operating-status";
+import type { SalonOperatingHoursSettings } from "@/types/salon-operating-status";
 import type { SalonSetting } from "@/types/salon-setting";
 import Link from "next/link";
 import { StaffCreationPermission } from "@/app/staff/appointments/staff-create-appointment";
@@ -62,16 +56,6 @@ type SalonSettingsPageProps = {
   }>;
 };
 
-
-const OPERATING_WEEK_DAYS = [
-  { dayOfWeek: 1, label: "Monday" },
-  { dayOfWeek: 2, label: "Tuesday" },
-  { dayOfWeek: 3, label: "Wednesday" },
-  { dayOfWeek: 4, label: "Thursday" },
-  { dayOfWeek: 5, label: "Friday" },
-  { dayOfWeek: 6, label: "Saturday" },
-  { dayOfWeek: 0, label: "Sunday" },
-] as const;
 
 function Field({
   label,
@@ -273,258 +257,24 @@ function MapLocationSection({
   );
 }
 
-function weeklyWindowByDay(weeklyHours: SalonOperatingHoursWindow[]) {
-  const byDay = new Map<number, SalonOperatingHoursWindow>();
-
-  for (const window of weeklyHours) {
-    if (!byDay.has(window.dayOfWeek)) {
-      byDay.set(window.dayOfWeek, window);
-    }
-  }
-
-  return byDay;
-}
-
-function formatSpecialHoursDate(value: string) {
-  const [year, month, day] = value.split("-").map(Number);
-
-  return new Intl.DateTimeFormat("en-US", {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-    weekday: "short",
-    year: "numeric",
-  }).format(new Date(Date.UTC(year, month - 1, day, 12)));
-}
-
-function formatSpecialHoursSummary(special: SalonSpecialHours) {
-  if (special.status === "closed") {
-    return special.reason ? `Closed - ${special.reason}` : "Closed";
-  }
-
-  const timeRange =
-    special.opensAtLocal && special.closesAtLocal
-      ? `${special.opensAtLocal} - ${special.closesAtLocal}`
-      : "Custom hours";
-
-  return special.reason ? `${timeRange} - ${special.reason}` : timeRange;
-}
-
 function OperatingHoursSection({
-  canManageSettings,
+  salonId,
   operatingSettings,
 }: {
-  canManageSettings: boolean;
+  salonId: string;
   operatingSettings: SalonOperatingHoursSettings;
 }) {
-  const byDay = weeklyWindowByDay(operatingSettings.weeklyHours);
-return (
-    <section className="scroll-mt-6">
-      <SectionHeader
-        description="Set the customer-facing open or closed status shown on the profile, Explore, and search cards."
-        id="operating-hours"
-        title="Operating status"
-      />
-      <div className="overflow-hidden rounded-lg border border-zinc-200 bg-white">
-        <SettingsChildPage title={<WorkspaceText text="Current opening status"/>} ><div className="flex flex-col gap-3 border-b border-zinc-100 px-4 py-4 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <h3 className="text-sm font-semibold text-zinc-950">
-              <WorkspaceText text="Customer status preview" />
-            </h3>
-            <p className="mt-1 text-sm leading-6 text-zinc-500">
-              <WorkspaceText text="Permanent closure is managed from Salon status below." />
-            </p>
-          </div>
-          <SalonOperatingStatusBadge
-            className="max-w-full"
-            showDetail
-            status={operatingSettings.status}
-          />
-        </div></SettingsChildPage>
-
-        <div className="grid gap-4 px-4 py-4">
-          <label className="grid gap-1.5 sm:max-w-xs">
-            <span className="text-sm font-semibold text-zinc-700">
-              <WorkspaceText text="Salon timezone" />
-            </span>
-            <TimeZoneSelect
-              className="min-h-11 w-full rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-950 outline-none transition focus:border-zinc-950 focus:ring-2 focus:ring-zinc-950/10 disabled:cursor-not-allowed disabled:opacity-60"
-              defaultValue={operatingSettings.timeZone}
-              disabled={!canManageSettings}
-              name="operating_timezone_iana" />
-          </label>
-
-          <div className="overflow-hidden rounded-lg border border-zinc-200">
-            {OPERATING_WEEK_DAYS.map((day) => {
-              const window = byDay.get(day.dayOfWeek);
-
-              return (
-                <div
-                  className="compact-week-row grid gap-3 border-b border-zinc-100 px-3 py-3 last:border-b-0 sm:grid-cols-[9rem_minmax(0,1fr)] sm:items-center"
-                  key={day.dayOfWeek}
-                >
-                  <label className="flex min-w-0 items-center gap-2 text-sm font-semibold text-zinc-950">
-                    <input
-                      className="size-4 rounded border-zinc-300 disabled:cursor-not-allowed disabled:opacity-60"
-                      defaultChecked={Boolean(window)}
-                      disabled={!canManageSettings}
-                      name={`operating_day_${day.dayOfWeek}_enabled`}
-                      type="checkbox"
-                    />
-                    <span><WorkspaceText text={day.label} /></span>
-                  </label>
-                  <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center">
-                    <WorkspaceElement as="input"
-                      aria-label={`${day.label} opening time`}
-                      className="min-h-10 rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-950 outline-none transition focus:border-zinc-950 focus:ring-2 focus:ring-zinc-950/10 disabled:cursor-not-allowed disabled:opacity-60"
-                      defaultValue={window?.opensAtLocal ?? "09:00"}
-                      disabled={!canManageSettings}
-                      name={`operating_day_${day.dayOfWeek}_opens`}
-                      type="time"
-                    />
-                    <span
-                      aria-hidden
-                      className="hidden text-sm font-semibold text-zinc-400 sm:block"
-                    >
-                      -
-                    </span>
-                    <WorkspaceElement as="input"
-                      aria-label={`${day.label} closing time`}
-                      className="min-h-10 rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-950 outline-none transition focus:border-zinc-950 focus:ring-2 focus:ring-zinc-950/10 disabled:cursor-not-allowed disabled:opacity-60"
-                      defaultValue={window?.closesAtLocal ?? "17:00"}
-                      disabled={!canManageSettings}
-                      name={`operating_day_${day.dayOfWeek}_closes`}
-                      type="time"
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <p className="text-xs font-medium leading-5 text-zinc-500">
-            <WorkspaceText text="Closing after midnight is supported. Leave a day unchecked when the salon is closed all day." />
-          </p>
-        </div>
-
-        <SettingsChildPage title={<WorkspaceText text="Holiday & special hours"/>} ><div className="border-t border-zinc-100 px-4 py-4">
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h3 className="text-sm font-semibold text-zinc-950">
-                <WorkspaceText text="Special dates" />
-              </h3>
-              <p className="mt-1 text-sm leading-6 text-zinc-500">
-                <WorkspaceText text="Holiday closures and one-day custom hours override the weekly schedule." />
-              </p>
-            </div>
-            <StatusPill
-              className="bg-zinc-100 text-zinc-600 ring-zinc-200"
-              label={`${operatingSettings.specialHours.length} active`}
-            />
-          </div>
-
-          <div className="mt-3 overflow-hidden rounded-lg border border-zinc-200">
-            {operatingSettings.specialHours.length > 0 ? (
-              operatingSettings.specialHours.map((special) => (
-                <div
-                  className="flex min-h-14 flex-col gap-2 border-b border-zinc-100 px-3 py-3 last:border-b-0 sm:flex-row sm:items-center sm:justify-between"
-                  key={special.id}
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-zinc-950">
-                      <WorkspaceText text={formatSpecialHoursDate(special.localDate)} />
-                    </p>
-                    <p className="mt-0.5 truncate text-xs font-medium text-zinc-500">
-                      {formatSpecialHoursSummary(special)}
-                    </p>
-                  </div>
-                  <SubmitButton pendingLabel="Removing…"
-                    className="w-fit rounded-md border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-                    disabled={!canManageSettings}
-                    formAction={deleteCurrentSalonSpecialHoursAction}
-                    name="special_hours_id"
-                    type="submit"
-                    value={special.id}
-                  >
-                    <WorkspaceText text="Remove" />
-                  </SubmitButton>
-                </div>
-              ))
-            ) : (
-              <p className="px-3 py-4 text-sm text-zinc-500">
-                <WorkspaceText text="No special dates are scheduled." />
-              </p>
-            )}
-          </div>
-
-          <div className="mt-4 grid gap-3 rounded-lg border border-zinc-200 bg-zinc-50 p-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.35fr)_auto] lg:items-end">
-            <label className="grid gap-1.5">
-              <span className="text-xs font-semibold text-zinc-600"><WorkspaceText text="Date" /></span>
-              <input
-                className="min-h-10 rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-950 outline-none transition focus:border-zinc-950 focus:ring-2 focus:ring-zinc-950/10 disabled:cursor-not-allowed disabled:opacity-60"
-                disabled={!canManageSettings}
-                name="special_local_date"
-                type="date"
-              />
-            </label>
-            <label className="grid gap-1.5">
-              <span className="text-xs font-semibold text-zinc-600">
-                <WorkspaceText text="Override" />
-              </span>
-              <select
-                className="min-h-10 rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-950 outline-none transition focus:border-zinc-950 focus:ring-2 focus:ring-zinc-950/10 disabled:cursor-not-allowed disabled:opacity-60"
-                defaultValue="closed"
-                disabled={!canManageSettings}
-                name="special_status"
-              >
-                <option value="closed"><WorkspaceText text="Closed all day" /></option>
-                <option value="custom_hours"><WorkspaceText text="Custom hours" /></option>
-              </select>
-            </label>
-            <label className="grid gap-1.5">
-              <span className="text-xs font-semibold text-zinc-600"><WorkspaceText text="Open" /></span>
-              <input
-                className="min-h-10 rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-950 outline-none transition focus:border-zinc-950 focus:ring-2 focus:ring-zinc-950/10 disabled:cursor-not-allowed disabled:opacity-60"
-                defaultValue="09:00"
-                disabled={!canManageSettings}
-                name="special_opens_at_local"
-                type="time"
-              />
-            </label>
-            <label className="grid gap-1.5">
-              <span className="text-xs font-semibold text-zinc-600">
-                <WorkspaceText text="Close / reason" />
-              </span>
-              <div className="grid gap-2 sm:grid-cols-2">
-                <WorkspaceElement as="input"
-                  aria-label="Special date closing time"
-                  className="min-h-10 rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-950 outline-none transition focus:border-zinc-950 focus:ring-2 focus:ring-zinc-950/10 disabled:cursor-not-allowed disabled:opacity-60"
-                  defaultValue="17:00"
-                  disabled={!canManageSettings}
-                  name="special_closes_at_local"
-                  type="time"
-                />
-                <WorkspaceElement as="input"
-                  aria-label="Special date reason"
-                  className="min-h-10 rounded-md border border-zinc-300 bg-white px-3 text-sm text-zinc-950 outline-none transition focus:border-zinc-950 focus:ring-2 focus:ring-zinc-950/10 disabled:cursor-not-allowed disabled:opacity-60"
-                  disabled={!canManageSettings}
-                  name="special_reason"
-                  placeholder="Holiday"
-                  type="text"
-                />
-              </div>
-            </label>
-            <SubmitButton pendingLabel="Saving…"
-              className="min-h-10 rounded-md bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:bg-zinc-300"
-              disabled={!canManageSettings}
-              formAction={createCurrentSalonSpecialHoursAction}
-              type="submit"
-            >
-              <WorkspaceText text="Add" />
-            </SubmitButton>
-          </div>
-        </div></SettingsChildPage>
-      </div>
+  return (
+    <section id="operating-hours" className="grid gap-3">
+      <SalonOperatingStatusBadge className="max-w-full" showDetail status={operatingSettings.status} />
+      <nav className="flex flex-wrap gap-x-4" aria-label="Operating hours">
+        <Link className="inline-flex min-h-11 items-center text-sm font-medium text-brand-teal" href={salonSetupHref(salonId, "booking", "opening-hours")}>
+          <WorkspaceText text="Opening hours" />
+        </Link>
+        <Link className="inline-flex min-h-11 items-center text-sm font-medium text-brand-teal" href={salonSetupHref(salonId, "booking", "special-hours")}>
+          <WorkspaceText text="Holiday & special hours" />
+        </Link>
+      </nav>
     </section>
   );
 }
@@ -775,14 +525,14 @@ function SalonSettingsForm({
       </section>
 
       </CompactSettingsPane><CompactSettingsPane id="operating-hours"><OperatingHoursSection
-        canManageSettings={canManageSettings}
+        salonId={setting.salon_id}
         operatingSettings={operatingSettings}
       /></CompactSettingsPane>
 
       <CompactSaveBar>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-zinc-600">
-            <WorkspaceText text="Saves only changed salon details and operating hours." />
+            <WorkspaceText text="Saves changes to salon details." />
           </p>
           <SubmitButton pendingLabel="Saving…"
             className="min-h-10 rounded-md bg-zinc-950 px-4 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:bg-zinc-300"

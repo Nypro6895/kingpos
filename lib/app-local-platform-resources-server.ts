@@ -110,7 +110,7 @@ async function readAppLocalPlatformResourceInContext(name: string, input: unknow
     const {loadPersonalSettingsSection}=await import("@/app/settings/load-personal-section");
     data=await runReadWithDeadline(loadPersonalSettingsSection(args.kind as "security"|"deletion"),15000);
   } else if (name === "settings.direct") {
-    const kinds = ["salon-profile", "public-profile", "shortcuts", "services", "booking", "staff-team", "payroll", "pos-display", "ownership", "close-salon", "staff-workspace", "staff-schedule"];
+    const kinds = ["salon-profile", "public-profile", "shortcuts", "services", "booking", "booking-availability", "staff-team", "payroll", "pos-display", "ownership", "close-salon", "staff-workspace", "staff-schedule"];
     if (!kinds.includes(args.kind) || !/^[a-f0-9-]{36}$/i.test(args.salonId ?? "")) throw new AppLocalRoleReadError(400, "Invalid settings panel");
     // Original target-salon and per-panel authorization remains authoritative.
     // This read does not need the mutation bridge's separate network preflight.

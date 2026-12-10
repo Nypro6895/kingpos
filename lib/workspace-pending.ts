@@ -19,6 +19,7 @@ import {
   staffDashboardRequestToFeedItem,
 } from "@/lib/notification-feed-items";
 import { hasPermission } from "@/lib/permissions";
+import { listStaffConnectionDashboardRows } from "@/lib/staff-salon-connections";
 import { createAuthenticatedSupabaseServerClient } from "@/lib/supabase/server";
 import type { StaffConnectionDashboardRequest } from "@/types/staff-salon-connection";
 import type { NotificationFeedItem } from "@/types/notifications";
@@ -169,7 +170,7 @@ export const getWorkspacePendingSummary = cache(async function getWorkspacePendi
       p_kind:notificationScope.recipientKind as string,p_salon:notificationScope.salonId ?? null,
       p_account:notificationScope.accountId ?? null,p_limit:5,
     }),
-    supabase.rpc("list_my_staff_salon_connection_requests"),
+    listStaffConnectionDashboardRows(supabase),
     (async()=>{
       if (!context.currentMembership || !context.currentAccount || !isSalonManageContext(context) || !context.currentSalon || !await hasPermission("staff.manage",context)) return 0;
       const {count,error}=await supabase.from("staff_salon_connection_requests")

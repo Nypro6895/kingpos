@@ -1,0 +1,25 @@
+{
+  "kind": "change",
+  "status": "working",
+  "changeId": "settings-single-entry-20261204",
+  "validation": [
+    {
+      "name": "Targeted regression and build verification",
+      "result": "pending"
+    }
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\settings-single-entry-20261204",
+    "commit": "a558a77f009a24f33b83d1ba1f1f12660953fbd3"
+  },
+  "files": [],
+  "channels": [
+    "web"
+  ],
+  "summary": "Consolidate Staff, Services and Hours in All Settings with scoped legacy links and audited configuration safety fixes",
+  "id": "890205d1-68bd-4b4c-9cfd-ce41c928fe97",
+  "recordedAt": "2026-12-04T06:09:58.903Z",
+  "worktree": "C:\\Reylumi-worktrees\\settings-single-entry-20261204",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

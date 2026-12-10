@@ -202,10 +202,12 @@ function parseSalonStaffInviteInput(input: ActionInput): CreateSalonStaffInviteI
   }
 
   if (mode === "new_account") {
+    const staffId = readActionOptionalString(input, "staff_id");
     return {
       ...base,
-      display_name: readActionString(input, "display_name"),
+      display_name: staffId ? "" : readActionString(input, "display_name"),
       mode,
+      staff_id: staffId,
     };
   }
 
@@ -637,7 +639,7 @@ async function assertCanMutateStaffPublicProfile(staffId: string) {
 }
 
 export async function getStaffProfileAvatarUploadSessionAction(
-  staffId: string, expectedSalonId?: string
+  staffId: string, expectedSalonId?: string, mode: "auto" | "manage" | "staff" = "auto"
 ): Promise<StaffAvatarUploadSession> {
  return withSettingsTarget(expectedSalonId, async () => {
   const [accessToken, permissionContext] = await Promise.all([
@@ -687,11 +689,11 @@ export async function getStaffProfileAvatarUploadSessionAction(
     supabaseUrl: config.supabaseUrl,
   };
 
- }, "auto");
+ }, mode);
 }
 
 export async function updateStaffPublicProfileAction(
-  input: ActionInput, expectedSalonId?: string
+  input: ActionInput, expectedSalonId?: string, mode: "auto" | "manage" | "staff" = "auto"
 ): Promise<{ error: string | null }> {
  return withSettingsTarget(expectedSalonId, async () => {
   const staffId = readActionString(input, "staff_id");
@@ -725,6 +727,7 @@ export async function updateStaffPublicProfileAction(
   const context = await getCurrentBusinessContext();
 
   revalidatePath("/staff");
+  revalidatePath("/settings");
   revalidatePath("/staff/my-work");
   revalidatePath("/salon-settings");
   revalidatePath("/salon-profile");
@@ -745,7 +748,7 @@ export async function updateStaffPublicProfileAction(
 
   return { error: null };
 
- }, "auto");
+ }, mode);
 }
 
 export async function updateOwnStaffPasscodeAction(

@@ -6,9 +6,12 @@ type OrderedService = {
   category: string | null;
   booking_category_order?: number | null;
   booking_service_order?: number | null;
+  booking_parent_service_id?: string | null;
 };
 
 export const serviceCategoryKey = (category: string | null) => category?.trim() || "";
+/** The save_service_workspace transaction orders only top-level catalog rows. */
+export const isBookingOrderService = (service: OrderedService) => !service.booking_parent_service_id;
 const rank = (value: number | null | undefined) => Number.isSafeInteger(value) && value! >= 0 ? value! : Number.MAX_SAFE_INTEGER;
 
 /** One grouping rule for Settings, previews, and both public booking surfaces. */
@@ -29,14 +32,20 @@ export function groupServiceCatalog<T extends OrderedService>(services: T[], ser
 }
 
 export function serviceOrderSnapshot(services: OrderedService[]): ServiceOrderRow[] {
-  return services.map(service => ({ serviceId: service.id, category: serviceCategoryKey(service.category) || null,
+  return services.filter(isBookingOrderService).map(service => ({ serviceId: service.id, category: serviceCategoryKey(service.category) || null,
     categoryOrder: service.booking_category_order ?? null, serviceOrder: service.booking_service_order ?? null }));
 }
 
 export function serializeServiceOrder(groups: ReturnType<typeof groupServiceCatalog>): ServiceOrderRow[] {
-  return groups.flatMap((group, categoryOrder) => group.services.map((service, serviceOrder) => ({
-    serviceId: service.id, category: group.key || null, categoryOrder, serviceOrder,
-  })));
+  const orderGroups = groups.map((group) => ({
+    key: group.key,
+    services: group.services.filter(isBookingOrderService),
+  })).filter((group) => group.services.length);
+  return orderGroups.flatMap((group, categoryOrder) =>
+    group.services.map((service, serviceOrder) => ({
+      serviceId: service.id, category: group.key || null, categoryOrder, serviceOrder,
+    })),
+  );
 }
 
 export function moveInList<T>(items: T[], from: number, to: number): T[] {

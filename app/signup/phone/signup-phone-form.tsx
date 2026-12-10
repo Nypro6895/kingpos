@@ -5,13 +5,17 @@ import { SalonName } from "@/components/salon-member-badge";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { sendAccountPhoneVerificationOtpAction, verifyAccountPhoneOtpAction } from "@/app/account/actions";
+import { StaffLinkCodeDialog } from "@/app/my-place/staff-link-code-dialog";
+import { listStaffLinkCodeCandidates } from "@/app/staff/staff-link-code-actions";
+import type { StaffLinkCodeCandidate } from "@/types/staff-salon-connection";
 import { finishSignupPhoneAction, loadSignupHistoryAction, type PhoneHistoryProfile } from "./actions";
+import { getSignupStaffLinkOffer } from "./staff-link-code-offer";
 
 const button = "min-h-12 w-full rounded-full bg-brand-orange px-4 text-sm font-bold text-white disabled:opacity-50";
 const input = "mt-2 min-h-12 w-full rounded-xl border border-border-subtle px-3 text-base text-text-primary";
 
-export function SignupPhoneForm({ initialPhone, initiallyVerified, nextPath }: {
-  initialPhone: string; initiallyVerified: boolean; nextPath: string;
+export function SignupPhoneForm({ initialPhone, initiallyVerified, nextPath, offerStaffLink }: {
+  initialPhone: string; initiallyVerified: boolean; nextPath: string; offerStaffLink: boolean;
 }) {
   const router = useRouter();
   const [phone, setPhone] = useState(initialPhone);
@@ -22,6 +26,7 @@ export function SignupPhoneForm({ initialPhone, initiallyVerified, nextPath }: {
   const [selected, setSelected] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [staffOffer, setStaffOffer] = useState<{ candidate: StaffLinkCodeCandidate; destination: string } | null>(null);
   const [wait, setWait] = useState(0);
   const [busy, start] = useTransition();
   useEffect(() => {
@@ -37,11 +42,17 @@ export function SignupPhoneForm({ initialPhone, initiallyVerified, nextPath }: {
       catch { setError("Please check your connection and try again."); }
     });
   }
+  function continueTo(destination: string) {
+    router.replace(destination);
+    router.refresh();
+  }
   async function finish(ids: string[]) {
     const result = await finishSignupPhoneAction({ customerIds: ids, nextPath });
     if (result.error) { setError(result.error); return; }
-    router.replace(result.redirectTo ?? "/activity");
-    router.refresh();
+    const destination = result.redirectTo ?? "/activity";
+    const candidate = offerStaffLink ? await getSignupStaffLinkOffer(destination, listStaffLinkCodeCandidates) : null;
+    if (candidate) setStaffOffer({ candidate, destination });
+    else continueTo(destination);
   }
   async function loadHistory() {
     const result = await loadSignupHistoryAction();
@@ -66,6 +77,11 @@ export function SignupPhoneForm({ initialPhone, initiallyVerified, nextPath }: {
     await loadHistory();
   }); }
   const choices = profiles?.filter(row => !row.linked) ?? [];
+  if (staffOffer) {
+    const { candidate, destination } = staffOffer;
+    const finishOffer = () => continueTo(destination);
+    return <StaffLinkCodeDialog offer candidate={candidate} onClose={finishOffer} onConnected={finishOffer} />;
+  }
   return <div className="mt-6 grid gap-4" aria-busy={busy}>
     {error ? <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p> : null}
     {profiles ? <>

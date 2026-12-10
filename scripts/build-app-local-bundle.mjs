@@ -70,6 +70,7 @@ const nextPlugin = {
           // Pair list reads must not refresh their own retained Settings page.
           : originalModule === 'app/pos/portable-pairs-actions.ts' && name === 'managePortablePairAction' ? 'values[1]?.action!=="list"'
           : originalModule === 'app/settings/language-actions.ts' && name === 'languageAction' ? 'values[1]==="choose"'
+          : originalModule === 'app/staff/staff-link-code-actions.ts' ? String(name === 'acceptStaffLinkCode' || name === 'issueStaffLinkCode')
           : originalModule === 'app/market/trial-actions.ts' && name === 'marketTrialAction' ? 'values[1]===true' : String(!/^(load|get|read|search|referenceLoveStates)/.test(name));
         if (id) return `export const ${name}=(...values)=>invokeAppLocalCommand(${JSON.stringify(id)},values,${invalidates},${JSON.stringify(originalModule)},${originalModule === 'app/notifications/actions.ts' && name === 'runNotificationBookingAction'});`;
         unsupported.set(originalModule + '#' + name, true);

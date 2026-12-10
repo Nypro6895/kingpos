@@ -32,6 +32,7 @@ test(
       entryPoints: [entry],
       bundle: true,
       write: false,
+      outdir: join(scratch, "bundle"),
       jsx: "automatic",
       platform: "browser",
       nodePaths: [join(repo, "node_modules")],
@@ -43,6 +44,13 @@ test(
             b.onResolve({ filter: /^next\/navigation$/ }, () => ({
               path: "nav",
               namespace: "mock",
+            }));
+            b.onResolve({ filter: /^\.\/staff-link-code-actions$/ }, () => ({
+              path: "staff-code-actions",
+              namespace: "mock",
+            }));
+            b.onLoad({ filter: /^staff-code-actions$/, namespace: "mock" }, () => ({
+              contents: `export const issueStaffLinkCode=async()=>({ok:false,error:"fixture"});export const viewStaffLinkCode=issueStaffLinkCode;`,
             }));
             b.onLoad({ filter: /.*/, namespace: "mock" }, () => ({
               contents: `export const useRouter=()=>({push:(href)=>window.calls.push(href)});export const usePathname=()=>location.pathname;export const useSearchParams=()=>new URLSearchParams(location.search);`,
@@ -58,10 +66,10 @@ test(
     const server = createServer((req, res) => {
       if (req.url === "/bundle.js") {
         res.setHeader("content-type", "text/javascript");
-        res.end(bundle.outputFiles[0].text);
+        res.end(bundle.outputFiles.find(file => file.path.endsWith(".js")).text);
       } else if (req.url === "/style.css") {
         res.setHeader("content-type", "text/css");
-        res.end(css.css);
+        res.end(css.css + "\n" + (bundle.outputFiles.find(file => file.path.endsWith(".css"))?.text ?? ""));
       } else
         res.end(
           '<html><head><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/style.css"></head><body><div id="root"></div><script src="/bundle.js"></script></body></html>',

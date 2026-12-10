@@ -7,7 +7,7 @@ import { StaffMyPay, StaffMyAnalysis } from "./staff-pay-analysis";
 import { StaffDailyMetrics, StaffDailyTickets } from "./staff-daily-overview";
 import dailyStyles from "./staff-daily-overview.module.css";
 import { StaffLoadRetry } from "./staff-load-retry";
-import { StaffProfileSettingsDrawer } from "./staff-profile-settings-drawer";
+import { staffOwnSettingsHref } from "@/lib/staff-settings-navigation";
 import type { StaffMyWorkResource, StaffMyWorkSearchParams, StaffPortalTab } from "@/lib/staff-my-work-experience";
 import Link from "next/link";
 import {FinancialHistoryProvider} from "@/app/payroll/inline-financial-history";
@@ -53,14 +53,14 @@ function stringParam(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
 }
 
-function buildStaffPortalTabs(params: StaffMyWorkSearchParams | undefined) {
+function buildStaffPortalTabs(params: StaffMyWorkSearchParams | undefined, salonId: string) {
   const periodParamNames = ["payPeriodStart", "ticketDate"] as const;
 
   return STAFF_PORTAL_TABS.map((tab) => {
     if (tab.id === "profile") {
       return {
         ...tab,
-        href: "/staff/my-work?profile=1",
+        href: staffOwnSettingsHref(salonId),
       } satisfies StaffPortalTabItem;
     }
 
@@ -151,10 +151,10 @@ export function StaffPortalLoadError({ label = "Staff Portal" }: { label?: strin
 
 export function StaffMyWorkView({ resource, params, scope, relay,historyQuery }: { resource: StaffMyWorkResource; params: StaffMyWorkSearchParams; scope?: string; relay?: React.ReactNode;historyQuery?:string }) {
   const { salonId, staff, today, workTickets, excludedTicketCount, workStatus, workStatusLabel,
-    salonTimezone, greetingHistory, staffDisplayName, staffAvatarUrl, payrollData, analysisData, generatedAt } = resource;
+    salonTimezone, greetingHistory, staffDisplayName, payrollData, analysisData, generatedAt } = resource;
   const activeTab = getActiveTab(params.tab);
   const error = stringParam(params.error);
-  const tabs = buildStaffPortalTabs(params);
+  const tabs = buildStaffPortalTabs(params, salonId);
   const activity = workTickets.filter(ticket => ticket.hasEarning && ticket.status === "closed").reduce((total, ticket) => ({
     assignedServiceAmount: total.assignedServiceAmount + ticket.serviceTotal,
     bigTurns: total.bigTurns + ticket.bigTurns,
@@ -235,14 +235,7 @@ export function StaffMyWorkView({ resource, params, scope, relay,historyQuery }:
           )
         ) : null}
       </main>
-      {showProfileSettings ? (
-        <StaffProfileSettingsDrawer
-          avatarUrl={staffAvatarUrl}
-          closeHref="/staff/my-work"
-          displayName={staffDisplayName}
-          staff={staff}
-        />
-      ) : null}
+      {showProfileSettings ? <Link className="mx-4 inline-flex min-h-11 items-center text-sm font-medium text-teal-700 underline" href={staffOwnSettingsHref(salonId)}><WorkspaceText text="My staff profile" /> →</Link> : null}
     </>
   );
 }

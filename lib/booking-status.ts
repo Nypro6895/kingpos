@@ -21,13 +21,21 @@ export type SalonOnlineBookingStatus = {
 };
 
 /** One customer-facing switch; unrelated saves preserve existing access choices. */
-export function onlineBookingAccessForSave(settings: SalonOnlineBookingSettings, enabled: boolean) {
+export function onlineBookingAccessForSave(
+  settings: SalonOnlineBookingSettings,
+  enabled: boolean,
+  source?: "booking-page",
+) {
   if (enabled === getSalonOnlineBookingStatus(settings).onlineBookingOpen) {
     return {bookingEnabled: settings.booking_enabled, onlineBookingVisible: settings.online_booking_visible, guestBookingEnabled: settings.guest_booking_enabled};
   }
   return enabled
     ? {bookingEnabled: true, onlineBookingVisible: true, guestBookingEnabled: true}
-    : {bookingEnabled: settings.booking_enabled, onlineBookingVisible: false, guestBookingEnabled: settings.guest_booking_enabled};
+    : {
+        bookingEnabled: source === "booking-page" ? false : settings.booking_enabled,
+        onlineBookingVisible: false,
+        guestBookingEnabled: settings.guest_booking_enabled,
+      };
 }
 
 export function getSalonOnlineBookingStatus(

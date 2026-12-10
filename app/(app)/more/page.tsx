@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 import { roleMoreGroups } from "@/app/role-more-groups";
 import { redirect } from "next/navigation";
+import { moreSettingsEntry } from "@/lib/settings-entry";
 
 
 type MoreItem = RoleMoreItem;
@@ -36,14 +37,14 @@ function roleMoreItems(roleKind: RoleNavigationKind): MoreContent {
   return { sections: roleMoreGroups(roleKind) };
 }
 
-function MoreItemLink({ item }: { item: MoreItem }) {
+function MoreItemLink({ item, salonId }: { item: MoreItem; salonId?: string | null }) {
   const isSavedPostItem = item.href === "/more/saved-post";
 
   return (
     <Link
       className={`${styles.item} group grid min-h-[64px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-border-subtle bg-surface px-4 text-left transition hover:border-brand-orange/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange`}
       data-saved-post-target={isSavedPostItem ? "true" : undefined}
-      href={item.href}
+      href={moreSettingsEntry(item.id, item.href, salonId)}
     >
       <span className="grid h-9 w-9 place-items-center rounded-lg bg-brand-orange-soft text-brand-orange transition group-hover:bg-brand-orange group-hover:text-white">
         <WorkspaceNavigationIcon name={item.navigationIcon} className="h-5 w-5" />
@@ -108,7 +109,7 @@ async function MorePage() {
               </div>
               <div className={styles.group}>
                 {section.items.map((item) => (
-                  <MoreItemLink item={item} key={item.href} />
+                  <MoreItemLink item={item} salonId={context.currentSalon?.id} key={item.href} />
                 ))}
               </div>
             </section>

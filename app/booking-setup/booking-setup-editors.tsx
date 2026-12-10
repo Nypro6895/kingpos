@@ -3,6 +3,7 @@ import "@/app/settings/settings-salon-compact.css";
 import { StaffBookingGuide } from "@/app/settings/booking-setup-guide";
 
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
+import { addLocalDays } from "@/lib/salon-operating-status-core";
 import {
   cancelStaffTimeBlockAction,
   createStaffTimeBlockAction,
@@ -532,6 +533,7 @@ export function StaffAvailabilityEditor({
   renderOnlineBooking,
   onSaved,
   expectedSalonId,
+  ownStaff = false,
   initiallyCollapsed = false,
   availabilityRules,
   canManage,
@@ -545,6 +547,7 @@ export function StaffAvailabilityEditor({
   renderOnlineBooking?: (member: AvailabilityStaff) => ReactNode;
   onSaved?: () => void | Promise<void>;
   expectedSalonId?: string;
+  ownStaff?: boolean;
   initiallyCollapsed?: boolean;
   availabilityRules: StaffAvailabilityRule[];
   canManage: boolean;
@@ -808,6 +811,7 @@ export function StaffAvailabilityEditor({
       ]);
       const response = await saveStaffWeeklyAvailabilityAction({
         expectedSalonId,
+        ownStaff,
         rules,
         staffId: expandedStaffId,
       });
@@ -845,8 +849,9 @@ export function StaffAvailabilityEditor({
       try {
       const response = await createStaffTimeBlockAction({
         expectedSalonId,
+        ownStaff,
         blockType: "time_off",
-        endLocal: `${timeOffEndDate}T23:59`,
+        endLocal: ownStaff ? `${addLocalDays(timeOffEndDate, 1)}T00:00` : `${timeOffEndDate}T23:59`,
         overrideConflicts,
         reason: timeOffReason,
         staffId: expandedStaffId,
@@ -872,7 +877,7 @@ export function StaffAvailabilityEditor({
     timeOffSaving.current = true;
     startTimeOffTransition(async () => {
       try {
-      const response = await cancelStaffTimeBlockAction({ blockId, expectedSalonId });
+      const response = await cancelStaffTimeBlockAction({ blockId, expectedSalonId, ownStaff });
 
       setTimeOffResult(response);
 

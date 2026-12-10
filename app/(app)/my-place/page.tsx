@@ -5,21 +5,25 @@ import { getCurrentBusinessContext } from "@/lib/current-context";
 import { getPlaceRequests } from "@/app/my-place/actions";
 import { inspectProfilePhoneClaim } from "@/lib/customer-identity-claims";
 import { redirect } from "next/navigation";
+import { staffLinkCodeTarget } from "@/app/my-place/staff-link-code-route";
+import { staffLinkCodeHref } from "@/lib/staff-settings-navigation";
 
 type MyPlacePageProps = {
   searchParams?: Promise<{
     error?: string;
+    staff?: string | string[];
   }>;
 };
 
 async function MyPlacePage({ searchParams }: MyPlacePageProps) {
   const [resolvedSearchParams, context] = await Promise.all([
-    searchParams ?? Promise.resolve({ error: undefined }),
+    searchParams ?? Promise.resolve({ error: undefined, staff: undefined }),
     getCurrentBusinessContext(),
   ]);
 
   if (!context.user) {
-    redirect("/login?next=/my-place");
+    const target = staffLinkCodeTarget(resolvedSearchParams.staff);
+    redirect(target ? `/login?next=${encodeURIComponent(staffLinkCodeHref(target))}` : "/login?next=/my-place");
   }
 
   // Context already contains the admitted workspaces. These independent reads

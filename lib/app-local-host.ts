@@ -124,7 +124,9 @@ const webHost: AppLocalHost = {
     if (options.scope) query.set("scope", options.scope);
     const requestId = newReadRequestId();
     const long=query.toString().length>1800, headers:Record<string,string>={...(requestId ? {[APP_LOCAL_READ_REQUEST_ID]:requestId} : {}),...(options.etag?{"If-None-Match":options.etag}:{}),...(long?{"Content-Type":"application/json"}:{})};
-    const response = await fetchWithDeadline(long?"/api/app-local/read":"/api/app-local/read?"+query, { method:long?"POST":"GET", credentials: "same-origin", cache: "no-store", signal: options.signal, headers, ...(long?{body:JSON.stringify({name,args,scope:options.scope})}:{}) }, { timeoutMs: 10_000, totalTimeoutMs: 10_000, maxAttempts: 1 });
+    // The direct Settings server read can use 15 seconds after authentication.
+    const timeoutMs = !long && name === "settings.direct" ? 18_000 : 10_000;
+    const response = await fetchWithDeadline(long?"/api/app-local/read":"/api/app-local/read?"+query, { method:long?"POST":"GET", credentials: "same-origin", cache: "no-store", signal: options.signal, headers, ...(long?{body:JSON.stringify({name,args,scope:options.scope})}:{}) }, { timeoutMs, totalTimeoutMs: timeoutMs, maxAttempts: 1 });
     const trace = responseReadTrace(response,requestId,"read");
     if (response.status === 304) return captureAppLocalReadTrace({ schemaVersion: 1, status: 304, scope: response.headers.get("x-reylumi-scope") ?? options.scope ?? "", etag: response.headers.get("etag") ?? options.etag ?? "", updatedAt: Date.now() } as AppLocalRead<T>,trace);
     if (!response.ok) throw captureAppLocalReadTrace(Object.assign(new Error(response.status === 401 || response.status === 403 ? "Your access must be checked again" : "Could not update this page"), { status: response.status }),trace);

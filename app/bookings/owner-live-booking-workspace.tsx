@@ -74,6 +74,6 @@ export function OwnerLiveBookingWorkspace(props:ComponentProps<typeof BookingWor
  usePosResourceRefresh(salonId,'booking',ids=>refresh(ids),{enabled:!managedRead,initialReconcile:false,snapshotAt:currentSnapshotAt,freshForMs:30000});
  usePosResourceRefresh(salonId,'settings',()=>refresh(undefined,true),{enabled:!managedRead,initialReconcile:false,snapshotAt:configSnapshotAt,freshForMs:60000});
  usePosResourceRefresh(salonId,'catalog',()=>refresh(undefined,true),{enabled:!managedRead,initialReconcile:false,snapshotAt:configSnapshotAt,freshForMs:60000});
- return retained.available?<BookingWorkspaceClient {...data} calendarRead={calendarRead}/>:null;
+ return retained.available?<BookingWorkspaceClient {...data} calendarRead={calendarRead} salonId={salonId}/>:null;
 }
 

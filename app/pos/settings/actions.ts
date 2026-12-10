@@ -17,7 +17,7 @@ import {
   type PortablePosCapability,
 } from "@/lib/pos-portable-capabilities";
 import { POS_DISPLAY_MEDIA_BUCKET, POS_SETTING_DEFAULTS, getCurrentSalonPosSettings } from "@/lib/pos-settings";
-import { normalizeWorkspacePreferences } from "@/lib/pos-workspace-preferences";
+import { checkoutSettingsValues } from "@/lib/pos-checkout-settings-save";
 import { isMissingSupabaseColumnError } from "@/lib/supabase/postgrest-errors";
 import { POS_TICKET_PERMISSIONS } from "@/lib/pos-tickets";
 import { createAuthenticatedSupabaseServerClient } from "@/lib/supabase/server";
@@ -51,11 +51,7 @@ export async function savePosSettingsGroup(formData: FormData): Promise<{ok:bool
     const group=String(formData.get('group'));let values:Record<string,unknown>={};
     const expected=JSON.parse(String(formData.get('expected')??'{}'));
     if(group==='staff') values={large_turn_threshold:Math.max(1,readNumber(formData,'large_turn_threshold',25)),staff_check_in_enabled:readBoolean(formData,'staff_check_in_enabled')};
-    else if(group==='checkout') values={tip_suggestions:readTipSuggestions(formData),workspace_preferences:normalizeWorkspacePreferences({
-      ...normalizeWorkspacePreferences(expected.workspace_preferences),
-      ...Object.fromEntries(['showStaff','showServices','showAddOns','showCustomer','showTip','showDiscount','serviceCategoriesEnabled'].map(k=>[k,readBoolean(formData,k)])),
-      serviceCategoryColors: {...normalizeWorkspacePreferences(expected.workspace_preferences).serviceCategoryColors,...Object.fromEntries([...formData.entries()].filter(([key])=>key.startsWith('serviceCategoryColor:')).map(([key,value])=>[key.slice('serviceCategoryColor:'.length),value]))},
-      idleMinutes:readNumber(formData,'idleMinutes',3),idleWarningSeconds:readNumber(formData,'idleWarningSeconds',60)})};
+    else if(group==='checkout') values=checkoutSettingsValues(formData, expected, readTipSuggestions, POS_SETTING_DEFAULTS.tipSuggestions);
     else if(group==='appearance') {
       if (String(formData.get('salon_id')) !== salon.id) throw Error('Open settings for this salon first.');
       const uploaded = await Promise.all((['background','left-ad','right-ad'] as const).map(kind => uploadPosDisplayImage({file:getUploadedFile(formData, `appearance_${kind}`), kind, salonId:salon.id, supabase})));

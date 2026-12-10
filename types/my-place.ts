@@ -11,6 +11,7 @@ export type PlaceRequest = {
   label: string;
   detail: string | null;
   message: string | null;
+  connectionMethod?: "legacy" | "link_code";
   status: string;
   createdAt: string;
   expiresAt: string | null;

@@ -1,20 +1,19 @@
 "use client";
-import { useState, type ReactNode } from "react";
-import { AppLocalOwnerStaffView } from "./app-local-owner-staff-view";
+import { useEffect, useState, type ReactNode } from "react";
 import { AppLocalOwnerCustomersView } from "./app-local-owner-customers-view";
 import { AppLocalOwnerCustomerDetailView } from "./app-local-owner-customer-detail-view";
 import { AppLocalOwnerPayrollView } from "./app-local-owner-payroll-view";
 import { PayrollRefreshProvider } from "@/app/payroll/payroll-live-refresh";
 import { payrollReadArgs } from "./payroll-read-args";
 import { DEFAULT_PAYROLL_READ_ARGS } from "./app-local-payroll-read";
-import { ownerStaffReadArgs } from "./owner-staff-read-args";
+import { staffTeamSettingsHref } from "./staff-settings-navigation";
 import { CustomerForm } from "@/app/customers/customer-form";
 import { createCustomer, updateCustomer } from "@/app/customers/actions";
 import { WorkspaceText } from "@/components/workspace-language";
 import { useAppLocalResource } from "./app-local-resource";
 import { getAppLocalHost } from "./app-local-host";
 import type { AppLocalPage, AppLocalPageProps } from "./app-local-page-registry";
-import type { AppLocalOwnerStaffData, AppLocalOwnerCustomersData, AppLocalOwnerCustomerDetailData, AppLocalOwnerCustomerFormData, AppLocalOwnerPayrollData } from "./app-local-owner-page-types";
+import type { AppLocalOwnerCustomersData, AppLocalOwnerCustomerDetailData, AppLocalOwnerCustomerFormData, AppLocalOwnerPayrollData } from "./app-local-owner-page-types";
 import policy from "./app-local-owner-page-registry.json";
 import Link from "next/link";
 import { LumiLoadingStatus } from "@/components/lumi-loading-status";
@@ -35,7 +34,15 @@ function Read<T>({ context, host, path, title, name, args, children, pending, pe
   if (!state.error && pending) return pending;
   return <main className="mx-auto grid max-w-5xl gap-4 p-6"><h1 className="text-2xl font-semibold"><WorkspaceText text={title} /></h1>{state.error ? <div role="alert"><p>{state.error}</p><button type="button" onClick={() => void state.refresh()}><WorkspaceText text="Try again" /></button></div> : <LumiLoadingStatus />}</main>;
 }
-function StaffPage(props: AppLocalPageProps) { return <Read<AppLocalOwnerStaffData> {...props} title="Staff" name="page.owner-staff" args={ownerStaffReadArgs(props.path)}>{data => <AppLocalOwnerStaffView data={data} params={query(props.path)} />}</Read>; }
+function StaffPage({ path, context, navigate }: AppLocalPageProps) {
+  const salonId = context?.access?.ownerWorkspace ? context.context.salonId : null;
+  const params = query(path);
+  const href = salonId ? staffTeamSettingsHref(salonId, params, params.staff ? `staff-${params.staff}` : "") : null;
+  useEffect(() => {
+    if (href) navigate(href, true);
+  }, [href, navigate]);
+  return href ? <LumiLoadingStatus text="Opening Staff settings…" /> : <p role="alert"><WorkspaceText text="Choose a salon you manage to open these settings." /></p>;
+}
 function CustomersPage(props: AppLocalPageProps) { return <Read<AppLocalOwnerCustomersData> {...props} title="Customers" name="page.owner-customers" args={argsFor("page.owner-customers", props.path)}>{data => <AppLocalOwnerCustomersView data={data} params={query(props.path)} />}</Read>; }
 function CustomerDetailPage(props: AppLocalPageProps) {
   const args = { customerId: urlFor(props.path).pathname.split("/")[2], ...argsFor("page.owner-customer-detail", props.path) };
@@ -73,7 +80,7 @@ function PayrollPage(props: AppLocalPageProps) {
   return <Read<AppLocalOwnerPayrollData> {...props} title="Payroll" name="page.owner-payroll" args={args} pending={<PayrollPending />} pendingValue={pendingValue}>{(value, refresh) => <PayrollRefreshProvider refresh={refresh}><AppLocalOwnerPayrollView value={value} params={query(props.path)} /></PayrollRefreshProvider>}</Read>;
 }
 const pages: Record<string, AppLocalPage> = {
-  staff: { id: "owner.staff", title: "Staff", requiresContext: true, Component: StaffPage, features: ["original-directory", "original-requests", "original-approval-and-reconfirmation", "original-detail-drawers"] },
+  staff: { id: "owner.staff", title: "Staff", requiresContext: true, Component: StaffPage, features: ["settings-shortcut"] },
   customers: { id: "owner.customers", title: "Customers", requiresContext: true, Component: CustomersPage, features: ["original-crm-list", "search", "pagination", "original-duplicate-merge"] },
   detail: { id: "owner.customer-detail", title: "Customer", requiresContext: true, Component: CustomerDetailPage, features: ["original-identity", "original-history", "original-relationship", "original-private-notes"] },
   form: { id: "owner.customer-form", title: "Customer", requiresContext: true, Component: CustomerFormPage, features: ["original-form", "original-create-update-authority"] },

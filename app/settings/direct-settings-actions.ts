@@ -6,6 +6,7 @@ import {
   isOwnerMembership,
   isSalonManageContext,
 } from "@/lib/current-context";
+import { getContextBusinessDate } from "@/lib/salon-business-clock";
 import {
   hasPermission,
   requirePermission,
@@ -102,6 +103,7 @@ export type DirectSettingsKind =
   | "shortcuts"
   | "services"
   | "booking"
+  | "booking-availability"
   | "staff-team"
   | "payroll"
   | "pos-display"
@@ -234,6 +236,19 @@ export async function loadDirectSettings(kind: DirectSettingsKind, targetSalonId
         ...common,
         workspace: await getCurrentSalonServicesWorkspace(context),
       } as const;
+    case "booking-availability": {
+      const [canManageBooking, canManageStaff] = await Promise.all([
+        hasPermission("booking.manage", context),
+        hasPermission("staff.manage", context),
+      ]);
+      if (!canManageBooking && !canManageStaff)
+        throw new Error("You do not have permission to manage staff availability.");
+      const [setup, canManageStaffOnlineBooking] = await Promise.all([
+        getCurrentSalonBookingSetup(context),
+        hasPermission("salon_settings.manage", context),
+      ]);
+      return { kind, ...common, setup, canManageStaffOnlineBooking } as const;
+    }
     case "booking": {
       await requirePermission("booking.view", context);
       const [settingsResult, setup, canManage, canManageStaffOnlineBooking] = await Promise.all([
@@ -265,21 +280,24 @@ export async function loadDirectSettings(kind: DirectSettingsKind, targetSalonId
     }
     case "staff-team": {
       const canManage=await hasPermission("staff.manage",context);
-      const [directory, requests, setup, canManageStaffOnlineBooking, contacts] = await Promise.all([
+      const [directory, requests, setup, canManageStaffOnlineBooking, contacts, canManagePayroll] = await Promise.all([
         getCurrentSalonStaffDirectory(),
         canManage?getSalonStaffConnectionRequests():Promise.resolve({requests:[]}),
         getCurrentSalonBookingSetup(context),
         hasPermission("salon_settings.manage",context),
         supabase.rpc("salon_staff_customer_contacts", {p_salon: salon.id}),
+        hasPermission("payroll.manage", context),
       ]);
       return {
         kind,
         ...common,
         staff: directory.staff,
+        canManagePayroll,
         setup,
         canManageStaffOnlineBooking,
         customerContactsVisible: contacts.error ? null : contacts.data?.visible === true,
         canManageCustomerContacts: isOwnerMembership(context.currentMembership),
+        canManageLinkCodes: canManage && isOwnerMembership(context.currentMembership),
         requests: requests.requests,
         canManage,
         canManagePublicTeam:await hasPermission("salon_settings.manage",context),
@@ -293,17 +311,12 @@ export async function loadDirectSettings(kind: DirectSettingsKind, targetSalonId
         schedule: payroll.salonPayrollSetting,
         staff: payroll.staffPayrollSettings,
         canManage: payroll.access.canManagePayroll,
-        today: new Intl.DateTimeFormat("en-CA", {
-          timeZone: "America/Chicago",
-          year: "numeric",
-          month: "2-digit",
-          day: "2-digit",
-        }).format(new Date()),
+        today: payroll.access.canManagePayroll ? await getContextBusinessDate(context).catch(() => null) : null,
       } as const;
     }
     case "pos-display": {
       await requirePermission("tickets.view", context);
-      const [view, portable, snapshot] = await Promise.all([
+      const [view, portable, snapshot, categories] = await Promise.all([
         getCurrentSalonPosSettings(context),
         getCurrentSalonPortablePosAccessState(context),
         supabase
@@ -311,6 +324,7 @@ export async function loadDirectSettings(kind: DirectSettingsKind, targetSalonId
           .select("*")
           .eq("salon_id", salon.id)
           .maybeSingle(),
+        supabase.from("services").select("category").eq("salon_id", salon.id).eq("is_active", true),
       ]);
       if (snapshot.error) throw new Error(snapshot.error.message);
       const installer = (await getWindowsPosRelease())?.href ?? null;
@@ -321,6 +335,9 @@ export async function loadDirectSettings(kind: DirectSettingsKind, targetSalonId
         portable,
         installer,
         snapshot: (snapshot.data ?? {}) as Record<string, unknown>,
+        serviceCategories: categories.error ? null : [...new Set(
+          (categories.data ?? []).map(service => service.category?.trim()).filter((category): category is string => Boolean(category)),
+        )].sort(),
         canManage: await hasPermission("tickets.manage", context),
         canManagePortable: await hasPermission("salon_settings.manage", context),
       } as const;
@@ -473,7 +490,13 @@ export async function saveDirectStaff(
     await salonContext(salonId);
       let staffId: string;
       if ("staff_id" in input) {
-      await updateStaffDirectoryBatch({ changes: [input] });
+        await updateStaffDirectoryBatch({
+          changes: [{
+            ...input,
+            expected_staff_updated_at: input.expected_staff_updated_at ?? null,
+            online_booking_enabled: undefined,
+          }],
+        });
         staffId = input.staff_id;
       } else staffId = (await createStaff(input)).id;
     revalidatePath("/", "layout");

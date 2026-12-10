@@ -1,4 +1,5 @@
 import type { AppNotification } from "@/lib/app-notifications";
+import { staffLinkCodeHref } from "@/lib/staff-settings-navigation";
 import {
   getManageWorkspaceId,
   getStaffWorkspaceId,
@@ -222,6 +223,8 @@ export function staffDashboardRequestToFeedItem(
 ): NotificationFeedItem {
   const isInvite = request.direction === "salon_invite";
   const pending = request.status === "pending";
+  const staffIdToLink = pending && isInvite && request.connection_method === "link_code"
+    ? request.staff_id : null;
   const title = isInvite
     ? `Invitation from ${request.salon_name}`
     : `Application to ${request.salon_name}`;
@@ -230,7 +233,15 @@ export function staffDashboardRequestToFeedItem(
     : `Requested title ${request.requested_job_title ?? "Not specified"}`;
   const action = pending
     ? isInvite
-      ? {
+      ? staffIdToLink ? {
+          href: staffLinkCodeHref(staffIdToLink),
+          label: "Enter link code",
+          type: "link" as const,
+        } : request.connection_method === "link_code" ? {
+          href: "/my-place#staff",
+          label: "View",
+          type: "link" as const,
+        } : {
           requestId: request.id,
           type: "staff-invite" as const,
         }
@@ -246,7 +257,7 @@ export function staffDashboardRequestToFeedItem(
 
   return {
     action,
-    body: request.message ?? fallbackBody,
+    body: staffIdToLink ? null : request.message ?? fallbackBody,
     createdAt: staffRequestTimestamp(request),
     id: `staff:${request.id}`,
     kindLabel: isInvite ? "Staff invite" : "Staff application",
