@@ -1,3 +1,11 @@
+## 2026-12-10 — Chạy đúng quyền Node và trạng thái idle trong regression
+- Phạm vi: CI / QA web; không đổi hành vi sản phẩm.
+- File chính: scripts/test.mjs, tests/test-driver-permission-isolation.test.mjs, tests/portable-connection-compact.browser.test.mjs.
+- Thay đổi & lý do: My Place chạy trong Node với quyền đọc tối thiểu, không cấp child/write/worker/addon; ca điều hướng idle đợi action thực sự hết pending trước khi điều hướng.
+- Ảnh hưởng / rủi ro: giữ nguyên mọi assertion và timeout, giữ nhánh pending/recovery; driver vẫn tìm đủ test và trả lỗi nếu một runner thất bại.
+- Cần làm khi deploy: đồng bộ source QA/CI cùng bản release; không DB/env/permission thiết bị.
+- Đã kiểm tra: driver3/3; npm test actual9 ordinary+15 strict, strict-only15; Chromium17/17 và WebKit17/17; lint0. Bộ tổng2572/2597 đạt, hai ca hạ tầng đã sửa và chạy lại riêng;23 skip theo cấu hình, không gắn nhãn lại log cũ.
+- Trạng thái: chờ phát hành source chung.
 ## 2026-12-10 — Khôi phục quyền RPC công khai cho proxy Portable đã xác minh
 - Phạm vi: backend / DB; tương thích web, iOS và Windows hiện có, không đổi runtime app.
 - File chính: `supabase/migrations/20261211220000_portable_public_service_proxy_grants.sql`, `tests/portable-public-service-proxy-grants.full-schema.test.mjs`, `tests/helpers/portable-service-grants-isolated-fixture.mjs`.

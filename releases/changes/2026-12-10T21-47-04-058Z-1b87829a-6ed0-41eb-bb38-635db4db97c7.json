@@ -1,0 +1,18 @@
+{
+  "kind": "change",
+  "changeId": "test-driver-strict-my-place-20261210",
+  "status": "working",
+  "channels": [
+    "web"
+  ],
+  "summary": "Run existing Staff invite acknowledgment regression with its required strict Node permission boundary in the common test driver",
+  "files": [
+    "scripts/test.mjs",
+    "tests/test-driver-permission-isolation.test.mjs"
+  ],
+  "id": "1b87829a-6ed0-41eb-bb38-635db4db97c7",
+  "recordedAt": "2026-12-10T21:47:04.058Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,47 @@
+{
+  "kind": "change",
+  "changeId": "test-driver-strict-my-place-20261210",
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Common npm test driver executes unchanged Staff acceptance regression in strict read-only Node permission process; all ordinary tests keep original execution and either runner failure remains nonzero",
+  "files": [
+    "scripts/test.mjs",
+    "tests/test-driver-permission-isolation.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\test-driver-strict-my-place-frozen-source"
+  },
+  "validation": [
+    {
+      "name": "Actual default discovery, explicit ordinary arguments/env/concurrency and both failure statuses; actual mixed driver execution:3/3pass",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\test-driver-strict-my-place-regression-final.log"
+    },
+    {
+      "name": "Actual npm test mixed smoke:9 ordinary business tests plus15 strict Staff acknowledgment cases,0fail0skip",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\test-driver-npm-mixed-smoke.log"
+    },
+    {
+      "name": "Actual common driver strict-only15/15 with unchanged fixture, no accidental second default-discovery runner",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\test-driver-my-place-strict-only.log"
+    },
+    {
+      "name": "Scoped ESLint0errors0warnings and whitespace check",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\test-driver-strict-my-place-lint-final.log"
+    }
+  ],
+  "id": "64578f10-52a1-4193-9903-6894322ea454",
+  "recordedAt": "2026-12-10T21:51:09.689Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "scripts/test.mjs": "3da65aad876716518b7040005480f3e3275185b68831c3f0b34875163794c9c7",
+    "tests/test-driver-permission-isolation.test.mjs": "3f6b35ff5cff7bded11ccfa6530fcfdd04831f98cb1ca46e99a11efd3edd9482"
+  }
+}
