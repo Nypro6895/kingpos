@@ -14,11 +14,17 @@ async function rpc<T>(name:string,args:Record<string,unknown>={}) {
  if(error) throw new Error(error.message);
  return data as T;
 }
-export async function createSupportRequest(input:{requestId:string;category:string;summary:string;message:string;context:Record<string,string>}) {
+export async function createSupportRequest(input:{requestId:string;category:string;summary:string;message:string;context:Record<string,string>;visitReportId?:string}) {
  const context:Record<string,string>={};
  for(const key of ["path","module","expected","observed"]) if(input.context[key]) context[key]=input.context[key].slice(0,1000);
  if(context.path && (!context.path.startsWith("/")||context.path.startsWith("//"))) delete context.path;
  if(context.path)context.path=sanitizeAuthReturnPath(context.path);
+ if(input.visitReportId){
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.visitReportId))throw new Error("This visit report is unavailable.");
+  // The authenticated SQL wrapper resolves ownership and trusted context again;
+  // the browser never supplies a phone, expected name or another account ID.
+  context.visit_identity_report_id=input.visitReportId;
+ }
  const workspace=await getRequestBusinessContext();
  context.workspace=workspace.workspaceType;
  if(workspace.currentSalon){context.salon_id=workspace.currentSalon.id;context.salon_name=workspace.currentSalon.name.slice(0,200);}

@@ -1,4 +1,5 @@
 "use client";
+import { getCustomerDisplayName } from "@/lib/customer-identity";
 import {DailyPosTicketCard,TicketDetailInlineHistory} from "@/app/pos-tickets/closed-ticket-correction-form";
 import {FinancialHistoryProvider} from "@/app/payroll/inline-financial-history";
 // The complete original ticket presentation and forms; mutations remain the existing server actions.
@@ -569,7 +570,7 @@ export function AppLocalTicketDetail({data,error,returnTo}:{data:AppLocalTicketD
         <h2 className="text-lg font-semibold text-zinc-950"><WorkspaceText text="Customer" /></h2>
         <div className="mt-4 rounded-lg border border-zinc-200 bg-white p-5 text-sm text-zinc-700">
           <p className="font-medium text-zinc-950">
-            {ticket.customer?.name ?? "Unknown customer"}
+            {getCustomerDisplayName(ticket.customer)}
           </p>
           <p className="mt-1">{ticket.customer?.phone ?? "-"}</p>
           <p className="mt-1">{ticket.customer?.email ?? "-"}</p>

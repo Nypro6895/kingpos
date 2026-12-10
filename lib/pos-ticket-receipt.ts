@@ -1,3 +1,4 @@
+import { getCustomerDisplayName } from "@/lib/customer-identity";
 import type { Customer } from "@/types/customer";
 import type { Location } from "@/types/location";
 import type { PosPayment } from "@/types/pos-payment";
@@ -38,7 +39,7 @@ export function buildTicketReceipt({
   ticket,
   totals,
 }: {
-  customer: Pick<Customer, "name"> | null;
+  customer: Pick<Customer, "name"> & Partial<Pick<Customer, "phone" | "email" | "customer_user_id">> | null;
   items: PosTicketItemWithRelations[];
   payments: PosPayment[];
   salon: Location;
@@ -54,7 +55,7 @@ export function buildTicketReceipt({
     header: {
       closed_time: ticket.closed_at,
       created_time: ticket.created_at,
-      customer_name: customer?.name ?? "Walk-in",
+      customer_name: getCustomerDisplayName(customer ?? {}),
       receipt_status: getReceiptStatus(ticket.status),
       salon_name: salon.name,
       salon_phone: salon.phone,

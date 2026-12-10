@@ -4,7 +4,8 @@ import { SalonName } from "@/components/salon-member-badge";
 import { BookingAddress } from "@/components/booking-ui/booking-address";
 import { cancelGuestBookingAction, claimGuestBookingAction, loadGuestManageSlotsAction, rescheduleGuestBookingAction } from "@/app/book/actions";
 import type { GuestManagePageData, PublicBookingSlot } from "@/lib/public-booking";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { postBookingPersonalPath } from "@/lib/post-booking-account";
 import { useRouter } from "next/navigation";
 import styles from "./guest-manage.module.css";
 
@@ -16,7 +17,7 @@ function dateKey(value:string,timezone:string) {
 }
 const money=(value:number)=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(value);
 export function GuestManageClient(props:Props) {
-  if(!props.data.ok)return <main className={styles.root} data-testid="manage-booking-root"><section className={styles.receipt}><h1>Link unavailable</h1><p className={styles.muted}>{props.data.message}</p><a className={styles.link} href="/explore">Back to Explore</a></section></main>;
+  if(!props.data.ok)return <main className={styles.root} data-testid="manage-booking-root"><section className={styles.receipt}><h1>Link unavailable</h1><p className={styles.muted}>{props.data.message}</p><a className={styles.secondary} href="/booking/recover">Send me a new link</a><a className={styles.link} href="/explore">Back to Explore</a></section></main>;
   return <GuestManageReady {...props} data={props.data}/>;
 }
 function GuestManageReady({data,token,currentUser,claimIntent}:Omit<Props,"data">&{data:Extract<GuestManagePageData,{ok:true}>}) {
@@ -28,6 +29,7 @@ function GuestManageReady({data,token,currentUser,claimIntent}:Omit<Props,"data"
   const [message,setMessage]=useState("");
   const [error,setError]=useState("");
   const [saved,setSaved]=useState(false);
+  const autoClaimed=useRef("");
   const [updated,setUpdated]=useState<{startAt:string;endAt:string;status:string;lines:typeof data.booking.lines}|null>(null);
   const original=data.booking.booking;
   const booking={...original,...updated};
@@ -75,10 +77,27 @@ function GuestManageReady({data,token,currentUser,claimIntent}:Omit<Props,"data"
   }
   function claim() {
     setError("");startClaimTransition(async()=>{
-      try{const result=await claimGuestBookingAction({token});if(result.ok){setSaved(true);if(result.bookingId){router.replace(`/my-bookings?details=${encodeURIComponent(result.bookingId)}&message=${encodeURIComponent(result.message)}`);return;}setMessage(result.message);}else setError(result.message);}
+      try{const result=await claimGuestBookingAction({token,expectedAccountId:currentUser?.id});if(result.ok){setSaved(true);if(result.bookingId){router.replace(postBookingPersonalPath(result.bookingId));router.refresh();return;}setMessage(result.message);}else setError(result.message);}
       catch{setError("This booking could not be saved. Please try again.");}
     });
   }
+  useEffect(()=>{
+    if(!claimIntent||!currentUser)return;
+    const identity=`${currentUser.id}:${token}`;
+    if(autoClaimed.current===identity)return;
+    let active=true;
+    queueMicrotask(()=>{
+      if(!active||autoClaimed.current===identity)return;
+      autoClaimed.current=identity;
+      if(!navigator.onLine){setError("Reconnect to save this appointment, then tap Save to account.");return;}
+      // Loading the public page never mutates on the server. An explicit save
+      // return invokes this authenticated, idempotent POST Server Action.
+      claim();
+    });
+    return()=>{active=false;};
+    // The identity ref prevents repeated claims after state updates.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[claimIntent,currentUser?.id,token]);
   return <main className={styles.root} data-testid="manage-booking-root"><section className={styles.receipt}>
     <header className={styles.header}><h1>Booking details</h1><a className={styles.link} href="/explore">Explore</a></header>
     <section className={styles.salon}><span className={styles.logo}>{salon.name.slice(0,2)}</span><div><div className={styles.row}><h2><a href={`/explore/salons/${booking.salonId}`} className="hover:underline"><SalonName name={salon.name} href={`/explore/salons/${booking.salonId}`}/></a></h2></div><BookingAddress address={[salon.addressLine1,salon.city,salon.state].filter(Boolean).join(", ")} /><p className={styles.muted}>{booking.status.replaceAll("_"," ")}</p><div className={styles.links}>{salon.phone?<a href={`tel:${salon.phone.replace(/[^\d+]/g,"")}`}>Call salon</a>:null}<a href={`/explore/salons/${booking.salonId}`}>View salon</a></div></div></section>

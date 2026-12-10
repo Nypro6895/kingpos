@@ -209,6 +209,8 @@ export async function createCanonicalBookingForCurrentSalon(
       bookingSource: input.source ?? "owner_manual",
       customer: input.customer,
       salonId: context.salon.id,
+      sourceReferenceType:input.sourceReferenceType,
+      sourceReferenceId:input.sourceReferenceId,
       supabase: context.supabase,
     });
 

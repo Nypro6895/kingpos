@@ -1,6 +1,7 @@
 export const BOOKING_DEPOSIT_PLUGIN = "booking-deposit";
 export const BOOKING_DEPOSIT_MONTHLY_CENTS = 590;
 export type BookingDepositSettings = {
+  scope?: "online" | "all";
   enabled: boolean;
   mode: "fixed" | "percent" | "full";
   value: number;
@@ -15,7 +16,7 @@ export type BookingDepositState = BookingDepositSettings & {
   installed?: boolean;
 };
 export const EMPTY_BOOKING_DEPOSIT: BookingDepositState = {
-  enabled: false, mode: "fixed", value: 20, checkout: "both",
+  enabled: false, mode: "fixed", value: 20, checkout: "both", scope: "online",
   active: false, subscribed: false, connected: false,
 };
 export function bookingDepositCents(totalCents: number, settings: BookingDepositSettings) {

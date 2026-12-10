@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+const bundle=await build({entryPoints:['lib/booking-domain/customer-identity.ts'],bundle:true,write:false,platform:'node',format:'esm',plugins:[{name:'server-marker',setup(b){b.onResolve({filter:/^server-only$/},()=>({path:'marker',namespace:'qa'}));b.onLoad({filter:/.*/,namespace:'qa'},()=>({contents:''}));}}]});
+const {resolveBookingCustomer}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
+const uuid=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
+function fixture({visible=null,account={id:uuid(2),status:'active'},error=null}={}){
+ const calls=[];
+ const supabase={from(table){const chain={select(){return chain},eq(){return chain},neq(){return chain},async maybeSingle(){return{data:table==='users'?visible:{id:uuid(3),location_id:uuid(1),name:'Salon customer'},error}}};return chain},async rpc(name,args){calls.push({name,args});return{data:name==='read_owner_booking_customer_account'?account:[],error:null}}};
+ const input={supabase,salonId:uuid(1),actorUserId:uuid(9),deferWrites:true,sourceReferenceType:'salon_profile_booking_request',sourceReferenceId:uuid(4),customer:{customerUserId:uuid(2),name:'Operator-entered customer',phone:'3125550101',email:'customer@example.test'}};
+ return{calls,input,run:change=>resolveBookingCustomer({...input,...change})};
+}
+test('related account binding uses the narrow authorized projection and keeps account contacts private',async()=>{const q=fixture();const result=await q.run();assert.equal(result.ok,true);assert.equal(result.data.customerUserId,uuid(2));assert.equal(result.data.customer.name,'Operator-entered customer');assert.equal(result.data.customer.email,'customer@example.test');assert.equal(q.calls[0].name,'read_owner_booking_customer_account');assert.deepEqual(q.calls[0].args,{p_salon:uuid(1),p_user:uuid(2),p_ref_type:'salon_profile_booking_request',p_ref_id:uuid(4)});});
+test('missing relationship and inactive target cannot be bound, and a hidden profile requires an explicit customer name',async()=>{for(const account of[null,{id:uuid(2),status:'deleted'},{id:uuid(7),status:'active'}])assert.equal((await fixture({account}).run()).ok,false);const q=fixture(),result=await q.run({customer:{...q.input.customer,name:''}});assert.equal(result.ok,false);assert.equal(result.error.field,'customerName');});
+test('existing permitted self-contact behavior and selected salon-customer behavior remain intact',async()=>{let q=fixture({visible:{id:uuid(2),status:'active',display_name:'My own account',phone:'3125550101',email:'self@example.test'}});let result=await q.run({customer:{customerUserId:uuid(2)}});assert.equal(result.ok,true);assert.equal(result.data.customer.name,'My own account');assert.ok(q.calls.every(call=>call.name!=='read_owner_booking_customer_account'));q=fixture();result=await q.run({customer:{customerId:uuid(3)}});assert.equal(result.ok,true);assert.equal(q.calls.length,0);});
+test('profile read failure fails without falling through to customer creation',async()=>{const q=fixture({error:{message:'Disconnected'}});assert.equal((await q.run()).ok,false);assert.equal(q.calls.length,0);});

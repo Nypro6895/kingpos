@@ -1,4 +1,5 @@
 "use server";
+import { getCustomerDisplayName, isAnonymousWalkInCustomer } from "@/lib/customer-identity";
 import { withCustomerCatalogAddOns } from '@/lib/pos-service-catalog-server';
 import type { CustomerIdentityChoice } from "@/types/customer-identity";
 
@@ -100,6 +101,8 @@ type CustomerDisplayPhoneActionResult =
   | {
       code?: string;
       candidates?: CustomerIdentityChoice[];
+      nameCheckRequired?: boolean;
+      appConfirmationOnly?: boolean;
       error: string;
       mode?: "check_in" | "checkout";
       ok: false;
@@ -544,7 +547,7 @@ async function findOrCreateDeskCustomer(input: {
   if (input.customerId) {
     const { data, error } = await supabase
       .from("customers")
-      .select("id, name, phone, email")
+      .select("id, customer_user_id, name, phone, email")
       .eq("id", input.customerId)
       .eq("location_id", salon.id)
       .maybeSingle<PosDeskCustomer>();
@@ -553,7 +556,7 @@ async function findOrCreateDeskCustomer(input: {
       throw new Error("Selected customer must belong to the current salon.");
     }
 
-    return data;
+    return isAnonymousWalkInCustomer(data) ? null : data;
   }
 
   const lookup = cleanOptional(input.customerLookup);
@@ -578,6 +581,7 @@ async function findOrCreateDeskCustomer(input: {
 
       if (customer) {
         return {
+          customer_user_id: customer.customer_user_id,
           email: customer.email,
           id: customer.id,
           name: customer.name,
@@ -603,6 +607,7 @@ async function findOrCreateDeskCustomer(input: {
   }
 
   const insert = getCustomerInsertFromLookup(lookup, cleanOptional(input.customerName));
+  if (isAnonymousWalkInCustomer(insert)) return null;
   const { data, error } = await supabase
     .from("customers")
     .insert({
@@ -613,7 +618,7 @@ async function findOrCreateDeskCustomer(input: {
       phone: insert.phone,
       status: "active",
     })
-    .select("id, name, phone, email")
+    .select("id, customer_user_id, name, phone, email")
     .single<PosDeskCustomer>();
 
   if (error) {
@@ -1059,7 +1064,7 @@ export async function createPosDeskSession(): Promise<ActionResult<PosDeskSessio
   }
 }
 
-export async function searchPosDeskCustomers(search: string) {
+export async function searchPosDeskCustomers(search: string): Promise<PosDeskCustomer[]> {
   const { salon, supabase } = await requirePosDeskMutationContext();
   const trimmed = search.trim();
 
@@ -1079,7 +1084,8 @@ export async function searchPosDeskCustomers(search: string) {
     throw new Error(error.message);
   }
 
-  return ((data ?? []) as PosDeskCustomer[]).map((customer) => ({
+  return ((data ?? []) as PosDeskCustomer[]).filter(customer => !isAnonymousWalkInCustomer(customer)).map((customer) => ({
+    customer_user_id: customer.customer_user_id,
     email: customer.email,
     id: customer.id,
     name: customer.name,
@@ -1500,6 +1506,10 @@ export async function createPosDeskCustomer(input: {
       throw new Error("Customer name is required.");
     }
 
+    if (isAnonymousWalkInCustomer({ name, phone: input.phone, email: input.email })) {
+      throw new Error("Enter a customer name or contact information. For a walk-in sale, leave the customer unselected.");
+    }
+
     const { data, error } = await supabase
       .from("customers")
       .insert({
@@ -1510,7 +1520,7 @@ export async function createPosDeskCustomer(input: {
         phone: cleanOptional(input.phone),
         status: "active",
       })
-      .select("id, name, phone, email")
+      .select("id, customer_user_id, name, phone, email")
       .single<PosDeskCustomer>();
 
     if (error) {
@@ -1732,6 +1742,8 @@ export async function submitCustomerDisplayPhone(input: {
       return {
         code: result.code,
         candidates: result.candidates,
+        nameCheckRequired: result.nameCheckRequired,
+        appConfirmationOnly: result.appConfirmationOnly,
         error: result.message,
         mode: result.mode,
         ok: false,
@@ -2051,8 +2063,8 @@ export async function updatePosDeskSessionCustomer(input: {
         customerLookup: lookup,
         customerName: name,
       });
-      customerId = customer.id;
-      customerNameSnapshot = customer.name;
+      customerId = customer?.id ?? null;
+      customerNameSnapshot = customer ? getCustomerDisplayName(customer) : null;
     }
 
     const { error } = await supabase

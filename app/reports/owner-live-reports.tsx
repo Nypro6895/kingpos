@@ -13,6 +13,7 @@ import {fetchWorkspaceResource} from '@/lib/fetch-workspace-resource';
 import {useExperienceResource} from '@/lib/use-experience-resource';
 import {ShopMoneyWorkspace} from "@/app/payroll/shop-money-workspace";
 import { PayrollPeriodRail } from "@/app/payroll/payroll-period-rail";
+import { portableBusinessDate } from "@/lib/portable-business-day";
 import { reportExpensePeriodHref, type ReportExpensePeriod } from "@/lib/report-expense-period";
 import {ClosingDateForm,ReportTabs} from './report-controls';
 import {DailyClosingForm} from './daily-closing-form';
@@ -107,11 +108,11 @@ function DateSelector({
   );
 }
 
-function StaffReportRow({row,salonId,businessDate,canEdit}:{row:DailyPosReportStaffRow;salonId:string;businessDate:string;canEdit:boolean}){
+function StaffReportRow({row,salonId,businessDate,canEdit,timeZone}:{row:DailyPosReportStaffRow;salonId:string;businessDate:string;canEdit:boolean;timeZone:string}){
  const history=useFinancialHistoryContext();
  // A ticket rename/note belongs to its ticket. Only a captured monetary change
  // belongs to the aggregate staff/day input row.
- const changes=financialHistoryForObject(history.changes,{staffId:row.staffId,businessDate,sourceKinds:["staff_day","pos_ticket_staff_earnings","ticket"]}).filter(change=>change.source_table!=="ticket"||["service_total","tip_amount"].some(field=>JSON.stringify(change.before_values[field])!==JSON.stringify(change.after_values[field])));
+ const changes=financialHistoryForObject(history.changes,{staffId:row.staffId,businessDate,sourceKinds:["staff_day","pos_ticket_staff_earnings","ticket"]}).filter(change=>portableBusinessDate(timeZone,change.created_at)>businessDate).filter(change=>change.source_table!=="ticket"||["service_total","tip_amount"].some(field=>JSON.stringify(change.before_values[field])!==JSON.stringify(change.after_values[field])));
  return <li><details className={changes.length?inlineHistoryEditedClassName:undefined} data-staff-input-date={businessDate} data-staff-input={row.staffId}>
   <summary className="grid min-h-11 cursor-pointer list-none grid-cols-12 gap-1 px-4 py-3 text-sm">
    <div className="col-span-4 min-w-0 break-words font-medium text-zinc-950">{row.staffName}{changes.length>0&&<span className="block text-xs font-normal"><WorkspaceText text="Edited"/> · {changes.length}</span>}</div>
@@ -123,7 +124,7 @@ function StaffReportRow({row,salonId,businessDate,canEdit}:{row:DailyPosReportSt
  </details></li>;
 }
 
-function StaffReportTable({ rows, salonId, businessDate, canEdit }: { rows: DailyPosReportStaffRow[]; salonId: string; businessDate: string; canEdit: boolean }) {
+function StaffReportTable({ rows, salonId, businessDate, canEdit, timeZone }: { rows: DailyPosReportStaffRow[]; salonId: string; businessDate: string; canEdit: boolean; timeZone:string }) {
   if (rows.length === 0) {
     return (
       <div className="mt-4 bg-zinc-50 p-6">
@@ -143,7 +144,7 @@ function StaffReportTable({ rows, salonId, businessDate, canEdit }: { rows: Dail
         <div className="col-span-2 text-right"><WorkspaceText text="Turns" /></div>
       </div>
       <ul className="divide-y divide-zinc-200">
-        {rows.map(row=><StaffReportRow key={row.staffId} row={row} salonId={salonId} businessDate={businessDate} canEdit={canEdit}/>)}
+        {rows.map(row=><StaffReportRow timeZone={timeZone} key={row.staffId} row={row} salonId={salonId} businessDate={businessDate} canEdit={canEdit}/>)}
       </ul>
     </div>
   );
@@ -248,6 +249,7 @@ export function OwnerLiveReports(initial:Props){
             canRequestCorrection={canRequestCorrection}
             closingInputs={report.closingInputs}
             corrections={report.corrections}
+            summary={<PosCollectionBreakdown service={report.totals.totalStaffEarned} gift={report.totals.giftSales??0} discount={report.totals.ordinaryDiscount??report.totals.totalDiscount} reward={report.totals.rewardDiscount??0} giftPaid={report.totals.giftServicePaid??report.totals.totalGiftCard} earnedTip={report.totals.totalTip} giftTipPaid={report.totals.giftTipPaid??0} expected={report.totals.expectedTotal} expectedTip={report.totals.expectedTip??report.totals.totalTip}/>}
             expectedTotal={report.totals.expectedTotal}
             expectedTip={report.totals.expectedTip ?? report.totals.totalTip}
             key={`${salonId}:${data.viewerId}:${report.reportDate}`}
@@ -256,12 +258,9 @@ export function OwnerLiveReports(initial:Props){
             timeZone={reportOverview.range.timeZone}
             snapshotTotals={report.snapshotTotals}
           >
-            <ReportDetails title="Closing breakdown">
-          <PosCollectionBreakdown service={report.totals.totalStaffEarned} gift={report.totals.giftSales??0} discount={report.totals.ordinaryDiscount??report.totals.totalDiscount} reward={report.totals.rewardDiscount??0} giftPaid={report.totals.giftServicePaid??report.totals.totalGiftCard} earnedTip={report.totals.totalTip} giftTipPaid={report.totals.giftTipPaid??0} expected={report.totals.expectedTotal} expectedTip={report.totals.expectedTip??report.totals.totalTip}/>
 
-            </ReportDetails>
 <ReportDetails title="Staff Daily Report" meta={report.staffRows.length}>
-<StaffReportTable rows={report.staffRows} salonId={salonId} businessDate={report.reportDate} canEdit={canEdit} />
+<StaffReportTable timeZone={reportOverview.range.timeZone} rows={report.staffRows} salonId={salonId} businessDate={report.reportDate} canEdit={canEdit} />
 </ReportDetails>
 
           <ReportDetails title="Verification" meta={report.metadata.ticketCount}>

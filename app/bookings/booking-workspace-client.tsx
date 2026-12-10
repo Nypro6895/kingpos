@@ -21,13 +21,20 @@ import { ContextualSupport } from "@/components/contextual-support";
 import { SettingsIcon as SharedSettingsIcon } from "@/components/settings-icon";
 import "./booking-workspace.css";
 import { OwnerAgendaRow } from "./owner-agenda-row";
+import { OwnerAppointmentEditor } from "./owner-appointment-editor";
+import { OwnerDayCalendar } from "./owner-day-calendar";
+import { OwnerBookAgain, OwnerCalendarViewChoice } from "./owner-book-again";
+import { OwnerBookingPaymentLink } from "./owner-booking-payment-link";
+import type { OwnerCalendarStart, OwnerRepeatPrefill } from "@/lib/owner-booking-shortcuts";
 import proposalStyles from "./appointment-progress.module.css";
 import { SchedulePicker } from "@/components/booking-ui/schedule-picker";
+import { ResendBookingLink } from "@/components/booking-ui/resend-booking-link";
 import { HistoryLinkControl } from "@/app/activity/history-link-control";
 import { useBookingClock } from "@/components/booking-ui/use-booking-clock";
 import { confirmNoShowHistory } from "@/components/booking-ui/no-show-confirmation";
 import { bookingStatusLabel } from "@/lib/booking-no-show";
 import { getSalonOnlineBookingStatus } from "@/lib/booking-status";
+import { BookingGlance, BookingReadStatus, type BookingReadFeedback } from "./booking-glance";
 
 async function reviewBeforeConfirm<T extends { acknowledgeNoShow?: boolean }>(action: (input: T) => Promise<BookingActionResult>, input: T) {
   const result = await action(input);
@@ -67,6 +74,7 @@ import type {
   BookingWorkspaceData,
   BookingWorkspaceFilters,
   BookingWorkspaceItem,
+  BookingWorkspaceOptions,
   BookingWorkspaceRequest,
 } from "@/lib/bookings";
 import type { StaffBookingReadiness } from "@/lib/booking-setup";
@@ -98,6 +106,7 @@ type BookingWorkspaceClientProps = Omit<BookingWorkspaceData, "context"> & {
   accountName: string;
   publicBookingHref: string;
   salonName: string;
+  calendarRead?: BookingReadFeedback;
 };
 
 type DraftLine = {
@@ -106,6 +115,10 @@ type DraftLine = {
 };
 
 type DraftPrefill = {
+  customerId?: string;
+  customer?: BookingWorkspaceOptions["customers"][number];
+  lines?: { serviceId: string; staffId: string; parentServiceId?: string }[];
+  calendarDate?: string;
   customerUserId?: string | null;
   internalNotes?: string | null;
   serviceId?: string | null;
@@ -660,9 +673,7 @@ function formatTimeOffRange(
 }
 
 function bookingRulesSummary(settings: BookingWorkspaceClientProps["settings"]) {
-  return `${formatMinutes(settings.minimum_lead_time_minutes)} notice / ${
-    settings.maximum_advance_window_days
-  } days ahead`;
+  return `${settings.slot_interval_minutes} min slots · available future times`;
 }
 
 function InlineActionMessage({
@@ -2415,20 +2426,6 @@ function BookingRulesQuickSetupDrawer({
         <section className="booking-rules-section">
           <h3><WorkspaceText text="Timing" /></h3>
           <div className="booking-rules-fields">
-          <NumberField
-            disabled={!canManage}
-            label={__vt("Minimum notice")}
-            onChange={(value) => setNumber("minimumLeadTimeMinutes", value)}
-            suffix="min"
-            value={state.minimumLeadTimeMinutes}
-          />
-          <NumberField
-            disabled={!canManage}
-            label={__vt("Book ahead")}
-            onChange={(value) => setNumber("maximumAdvanceWindowDays", value)}
-            suffix="days"
-            value={state.maximumAdvanceWindowDays}
-          />
           <label className="grid gap-1">
             <span className="text-sm font-extrabold text-[#211c24]">
               <WorkspaceText text="Slot interval" />
@@ -2456,6 +2453,7 @@ function BookingRulesQuickSetupDrawer({
             value={state.cancellationWindowMinutes}
           />
           </div>
+          <p className="booking-rules-note"><WorkspaceText text="Appointments use available future times. Staff hours, salon hours and existing appointments are checked before saving." /></p>
         </section>
         <section className="booking-rules-section">
           <h3><WorkspaceText text="Booking access" /></h3>
@@ -4885,6 +4883,7 @@ function DetailDrawer({
   booking: serverBooking,
   canManage,
   onClose,
+  onRepeat,
   options,
   settings,
   timezone,
@@ -4892,6 +4891,7 @@ function DetailDrawer({
   booking: BookingWorkspaceItem;
   canManage: boolean;
   onClose: () => void;
+  onRepeat?: (prefill: OwnerRepeatPrefill) => void;
   options: BookingWorkspaceClientProps["options"];
   settings: BookingWorkspaceClientProps["settings"];
   timezone: string;
@@ -5060,6 +5060,8 @@ function DetailDrawer({
               {formatMoney(booking.subtotal)}
             </p>
           </div>
+          {canManage && onRepeat ? <OwnerBookAgain booking={booking} options={options} date={todayInTimeZone(timezone)} disabled={isPending} onRepeat={onRepeat} /> : null}
+          {canManage && onRepeat && booking.payment_status === "pending" ? <OwnerBookingPaymentLink bookingId={booking.id} /> : null}
         </section>
 
         <details className="owner-manage-disclosure">
@@ -5126,6 +5128,7 @@ function DetailDrawer({
             </p>
           ) : null}
           {canManage ? <HistoryLinkControl owner bookingId={booking.id} timezone={timezone} /> : null}
+          {canManage && ["pending", "scheduled", "confirmed"].includes(booking.status) && noShowClock > 0 && new Date(booking.start_at).getTime() > noShowClock ? <ResendBookingLink key={booking.id} bookingId={booking.id} email={booking.customer?.email} phone={booking.customer?.phone} /> : null}
           {booking.no_show_reason ? (
             <p>
               <span className="font-semibold text-zinc-950"><WorkspaceText text="No-show:" /> </span>
@@ -6486,12 +6489,6 @@ function SettingsPanel({
           label={__vt("Online booking visible")}
           onChange={(value) => setBoolean("onlineBookingVisible", value)}
         />
-        <Toggle
-          checked={state.sameDayBookingEnabled}
-          disabled={!canManage}
-          label={__vt("Allow same-day booking (future times only)")}
-          onChange={(value) => setBoolean("sameDayBookingEnabled", value)}
-        />
         <Toggle checked={state.reminderEnabled} disabled={!canManage} label={__vt("Send an email reminder within 24 hours of the appointment")} onChange={(value) => setBoolean("reminderEnabled", value)} />
           <Toggle checked={state.autoAssignEnabled} disabled={!canManage} label={__vt("Auto assign available professionals fairly (Portable)")} onChange={(value) => setBoolean("autoAssignEnabled", value)} />
         <Toggle checked={state.confirmationEmailEnabled} disabled={!canManage} label={__vt("Email booking updates (requires connected provider)")} onChange={(value) => setBoolean("confirmationEmailEnabled", value)} />
@@ -6552,20 +6549,6 @@ function SettingsPanel({
             <option value="on_service_start"><WorkspaceText text="On service start" /></option>
           </select>
         </label>
-        <NumberField
-          disabled={!canManage}
-          label={__vt("Minimum lead time")}
-          onChange={(value) => setNumber("minimumLeadTimeMinutes", value)}
-          suffix="min"
-          value={state.minimumLeadTimeMinutes}
-        />
-        <NumberField
-          disabled={!canManage}
-          label={__vt("Maximum advance")}
-          onChange={(value) => setNumber("maximumAdvanceWindowDays", value)}
-          suffix="days"
-          value={state.maximumAdvanceWindowDays}
-        />
         <label className="grid gap-1">
           <span className="text-sm font-semibold text-zinc-700"><WorkspaceText text="Slot interval" /></span>
           <select
@@ -6942,12 +6925,6 @@ function OwnerSettingsPanel({
           label={__vt("Online booking visible")}
           onChange={(value) => setBoolean("onlineBookingVisible", value)}
         />
-        <Toggle
-          checked={state.sameDayBookingEnabled}
-          disabled={!canManage}
-          label={__vt("Allow same-day booking (future times only)")}
-          onChange={(value) => setBoolean("sameDayBookingEnabled", value)}
-        />
       </section>
 
       <section className={classNames(styles.panel, "grid gap-4 p-5")}>
@@ -6955,20 +6932,7 @@ function OwnerSettingsPanel({
           <p className={styles.eyebrow}><WorkspaceText text="Scheduling rules" /></p>
           <h2 className="mt-2 text-xl font-extrabold text-[#211c24]"><WorkspaceText text="Time windows" /></h2>
         </div>
-        <NumberField
-          disabled={!canManage}
-          label={__vt(`Minimum lead time (${formatMinutes(state.minimumLeadTimeMinutes)})`)}
-          onChange={(value) => setNumber("minimumLeadTimeMinutes", value)}
-          suffix="min"
-          value={state.minimumLeadTimeMinutes}
-        />
-        <NumberField
-          disabled={!canManage}
-          label={__vt("Maximum advance")}
-          onChange={(value) => setNumber("maximumAdvanceWindowDays", value)}
-          suffix="days"
-          value={state.maximumAdvanceWindowDays}
-        />
+        <p className="text-sm text-zinc-600"><WorkspaceText text="Appointments use available future times. Staff hours, salon hours and existing appointments are checked before saving." /></p>
         <label className="grid gap-1">
           <span className="text-sm font-extrabold text-[#211c24]"><WorkspaceText text="Slot interval" /></span>
           <select
@@ -7217,6 +7181,7 @@ export function BookingWorkspaceClient({
   settings,
   timezone,
   warnings,
+  calendarRead,
 }: BookingWorkspaceClientProps) {
   const __vt = useWorkspaceTranslation();
 
@@ -7234,11 +7199,13 @@ export function BookingWorkspaceClient({
   );
   const [drawerPrefill, setDrawerPrefill] = useState<DraftPrefill | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+  const ownerCreatePendingRef = useRef(false);
   const calendarHintDates = useMemo(() => bookingHintCalendarDates(range, filters),
     [range, filters]);
   useTransientOverlay(() => setShowCreate(false), showCreate);
   const [createdNotice, setCreatedNotice] = useState(false);
   const [timeline, setTimeline] = useState(false);
+  const [staffCalendar, setStaffCalendar] = useState(false);
   const navigation = useRef<HTMLDivElement>(null);
   useEffect(()=>{
     function dismiss(event: MouseEvent) {navigation.current?.querySelectorAll<HTMLDetailsElement>('details[open]').forEach(item=>{if(!item.contains(event.target as Node))item.open=false;});}
@@ -7270,6 +7237,7 @@ export function BookingWorkspaceClient({
 
   function openNewAppointment() {
     setDrawerPrefill({
+      calendarDate: filters.date,
       startLocal: defaultBookingStart(filters.date, {
         sameDayBookingEnabled: settings.same_day_booking_enabled,
         minimumLeadTimeMinutes: settings.minimum_lead_time_minutes,
@@ -7302,6 +7270,18 @@ export function BookingWorkspaceClient({
     setShowCreate(true);
   }
 
+  function openCalendarSlot(prefill: OwnerCalendarStart) {
+    if (!canManageBookings || ownerCreatePendingRef.current) return;
+    setDrawerPrefill(prefill);
+    setShowCreate(true);
+  }
+
+  function openRepeatAppointment(prefill: OwnerRepeatPrefill) {
+    if (!canManageBookings || ownerCreatePendingRef.current) return;
+    setDrawerPrefill({ ...prefill, calendarDate: today });
+    setShowCreate(true);
+  }
+
   const appointmentCount = countBookedAppointments(rangeScopedBookings(
     bookings,
     filters,
@@ -7331,7 +7311,7 @@ export function BookingWorkspaceClient({
           <button type="button" aria-current={filters.tab==='calendar' && filters.date===tomorrow && filters.dateRange==='day' && filters.view!=='week'?"page":undefined} onClick={()=>goDay(tomorrow)}><ChevronIcon direction="right"/><span><WorkspaceText text="Next day" /></span></button>
           <details data-dismissible-popover className="owner-schedule-menu"><summary><CalendarIcon/><span><WorkspaceText text="Calendar" /></span></summary><div className="owner-schedule-popover">
             <SchedulePicker today={today} loadCounts={loadMonthCounts} key={filters.date} date={filters.date} range={filters.dateRange} status={filters.status ?? ""} onChange={value => {
-              setTimeline(false);
+              setTimeline(false); setStaffCalendar(false);
               router.push(buildUrl(pathname, searchParams, { date:value.date, range:value.range === "day" ? null : value.range, status:value.status || null, view:"list", tab:"calendar", bookingId:null }), {scroll:false});
               navigation.current?.querySelectorAll<HTMLDetailsElement>('details[open]').forEach(item=>item.open=false);
             }}/>
@@ -7343,20 +7323,25 @@ export function BookingWorkspaceClient({
 <ContextualSupport />
 </div>
         <div className="owner-schedule-date">
-          <h1 data-pos-context-title>{filters.tab==='calendar' ? `${filters.dateRange==='day' && filters.view!=='week' ? filters.date===today?'Today, ':filters.date===tomorrow?'Tomorrow, ':'' : ''}${filters.dateRange==='day' && filters.view!=='week' ? new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(`${filters.date}T12:00:00Z`)):formatToolbarRange(filters,timezone)}` : filters.tab==='booking-page'?'Booking page':filters.tab==='availability'?'Availability':<WorkspaceText text="Booking settings" />}</h1>
-          <div><span><WorkspaceText text={filters.tab === "availability" ? `${options.staff.length} professionals` : `${appointmentCount} booked`} /></span>{canManageBookings && filters.tab !== "availability" ? <button type="button" className="owner-schedule-new" data-testid="booking-owner-new-appointment" onClick={openNewAppointment}><WorkspaceText text="＋ New" /></button>:null}</div>
+          <h1 data-pos-context-title>{filters.tab==='calendar' && calendarRead?.preview ? calendarRead.preview.range.label : filters.tab==='calendar' ? `${filters.dateRange==='day' && filters.view!=='week' ? filters.date===today?'Today, ':filters.date===tomorrow?'Tomorrow, ':'' : ''}${filters.dateRange==='day' && filters.view!=='week' ? new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(`${filters.date}T12:00:00Z`)):formatToolbarRange(filters,timezone)}` : filters.tab==='booking-page'?'Booking page':filters.tab==='availability'?'Availability':<WorkspaceText text="Booking settings" />}</h1>
+          <div><span><WorkspaceText text={filters.tab === "availability" ? `${options.staff.length} professionals` : calendarRead?.preview ? "Schedule ready" : calendarRead && !bookings.length && (calendarRead.checking || calendarRead.offline || calendarRead.error) ? "Checking the latest schedule…" : `${appointmentCount} booked`} /></span>{canManageBookings && filters.tab !== "availability" ? <button type="button" className="owner-schedule-new" data-testid="booking-owner-new-appointment" disabled={Boolean(calendarRead?.preview && calendarRead.preview.filters.date !== filters.date)} onClick={openNewAppointment}><WorkspaceText text="＋ New" /></button>:null}</div>
         </div>
         {filters.query || filters.staffId || filters.status || filters.serviceId || filters.source ? <div className="owner-active-filter"><WorkspaceText text="Filtered appointments" /> <a href={buildUrl(pathname,searchParams,{q:null,staff:null,status:null,service:null,source:null})}><WorkspaceText text="Clear filters" /></a></div>:null}
       </section>
 
       <section className={styles.ownerContent}>
+        {calendarRead && filters.tab === "calendar" ? <BookingReadStatus {...calendarRead} /> : null}
         {filters.tab === "calendar" ? (
           <>
             <section
               className={styles.workspaceCard}
               data-testid="booking-owner-board"
             >
-              {!timeline ? <OwnerAgenda bookings={bookings} canManage={canManageBookings} filters={filters} range={range} timezone={timezone} onOpen={openBooking}/> :
+              {pathname === "/bookings" ? <OwnerCalendarViewChoice staffView={staffCalendar} onChange={value => { setStaffCalendar(value); if (value) goDay(filters.date); }} /> : null}
+              {calendarRead?.preview ? <BookingGlance data={calendarRead.preview} /> : !bookings.length && calendarRead && (calendarRead.checking || calendarRead.offline || calendarRead.error) ? <p role="status" className="p-5 text-sm text-zinc-600"><WorkspaceText text={calendarRead.offline ? "Saved schedule · connect to check for changes." : calendarRead.error ? "The latest schedule could not be checked." : "Checking the latest schedule…"} /></p> : pathname === "/bookings" && staffCalendar && filters.dateRange === "day" && filters.view !== "week" ? <OwnerDayCalendar bookings={bookings} options={options} date={filters.date} timezone={timezone}
+                staffId={filters.staffId} intervalMinutes={settings.slot_interval_minutes} canCreate={canManageBookings}
+                filtered={Boolean(filters.query || filters.serviceId || filters.source || filters.staffId || filters.status)} onOpen={openBooking} onCreate={openCalendarSlot} /> :
+              !timeline ? <OwnerAgenda bookings={bookings} canManage={canManageBookings} filters={filters} range={range} timezone={timezone} onOpen={openBooking}/> :
               <CalendarView
                 bookings={bookings}
                 canManage={canManageBookings}
@@ -7419,12 +7404,13 @@ export function BookingWorkspaceClient({
         ) : null}
       </section>
 
-      {selectedBooking ? (
+      {selectedBooking && (pathname !== "/bookings" || !showCreate) ? (
         <DetailDrawer
           key={selectedBooking.id}
           booking={selectedBooking}
           canManage={canManageBookings}
           onClose={closeBooking}
+          onRepeat={pathname === "/bookings" ? openRepeatAppointment : undefined}
           options={options}
           settings={settings}
           timezone={timezone}
@@ -7433,6 +7419,22 @@ export function BookingWorkspaceClient({
 
       {createdNotice ? <div role="status" className="fixed bottom-24 right-4 z-50 rounded-lg bg-emerald-800 px-4 py-3 text-white"><WorkspaceText text="Appointment created." /><button type="button" aria-label="Dismiss appointment confirmation" onClick={() => setCreatedNotice(false)} className="ml-4">×</button></div> : null}
       {showCreate ? (
+        pathname === "/bookings" ? (
+          <ModalFrame label={__vt("New appointment")} onClose={() => { if (!ownerCreatePendingRef.current) setShowCreate(false); }}>
+            <OwnerAppointmentEditor
+              loadedDates={calendarHintDates}
+              bookings={bookings}
+              options={options}
+              prefill={drawerPrefill?.calendarDate ? { ...drawerPrefill, staffId: drawerPrefill.staffId ?? filters.staffId } : drawerPrefill}
+              settings={settings}
+              timezone={timezone}
+              calendarDate={filters.date}
+              onClose={() => { if (!ownerCreatePendingRef.current) setShowCreate(false); }}
+              onPendingChange={(pending) => { ownerCreatePendingRef.current = pending; }}
+              onCreated={() => { setCreatedNotice(true); if (selectedBooking) closeBooking(); }}
+            />
+          </ModalFrame>
+        ) : (
         <AppointmentDrawer
           loadedDates={calendarHintDates}
           onCreated={() => setCreatedNotice(true)}
@@ -7443,6 +7445,7 @@ export function BookingWorkspaceClient({
           settings={settings}
           timezone={timezone}
         />
+        )
       ) : null}
     </main>
   );

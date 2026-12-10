@@ -2,6 +2,7 @@
 import { SalonName } from "@/components/salon-member-badge";
 
 import { BookingRewardPending } from "@/components/rewardlumi/booking-reward-pending";
+import { BookingSuccess } from "@/components/booking-ui/booking-success";
 import { browserPublicOrigin } from "@/lib/browser-public-origin";
 import { useNativeDialogNavigation } from "@/components/overlay-dismissal";
 import { useTransientOverlay } from "@/components/overlay-dismissal";
@@ -24,7 +25,6 @@ import type {
   PublicBookingSlot,
   PublicBookingStaffMode,
 } from "@/lib/public-booking";
-import { ServicePhoto } from "@/components/service-photo";
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { BookingCardPayment } from "@/components/booking-card-payment";
 import { bookingDepositCents } from "@/types/booking-deposit";
@@ -35,6 +35,7 @@ import { ReylumiIcon } from "@/components/reylumi-icons";
 import compact from "./booking-wizard.module.css";
 import { BookingAddOnGroups } from "./booking-addon-groups";
 import { BookingServiceRow } from "./booking-service-row";
+import { publicBookingContactErrors, splitPublicBookingName } from "@/lib/public-booking-contact";
 
 type PublicBookingClientProps = {
   data: PublicBookingPageData;
@@ -44,6 +45,7 @@ type PublicBookingClientProps = {
 };
 
 type CustomerDraft = {
+  fullName?: string;
   email: string;
   firstName: string;
   lastName: string;
@@ -96,7 +98,7 @@ type SummaryLine = {
 
 type AvailabilityHintMap = Record<string, PublicBookingAvailabilityHint | undefined>;
 
-const STEPS = ["Services", "Staff", "Time", "Confirm"] as const;
+const STEPS = [{ label: "Services", index: 0 }, { label: "Time & staff", index: 2 }, { label: "Details", index: 3 }] as const;
 
 const styles = {
   addButton: "public-booking-add-button",
@@ -338,7 +340,7 @@ function normalizeStoredBookingDraft(draft: StoredBookingDraft, data: PublicBook
   const today = zonedDateKey(new Date(), data.settings?.timezoneIana ?? "UTC");
   const dateValid = /^\d{4}-\d{2}-\d{2}$/.test(draft.date) && !Number.isNaN(Date.parse(`${draft.date}T12:00:00Z`)) &&
     new Date(`${draft.date}T12:00:00Z`).toISOString().slice(0, 10) === draft.date &&
-    draft.date >= today && draft.date <= addDaysKey(today, data.settings?.maximumAdvanceWindowDays ?? 60);
+    draft.date >= today;
   const changedServices = selectedServiceIds.length !== draft.selectedServiceIds.length || selectedAddOnSelections.length !== draft.selectedAddOnSelections.length;
   const start = new Date(draft.selectedSlotStart);
   const timeValid = staffValid && dateValid && !changedServices && !Number.isNaN(start.getTime()) && start.getTime() > Date.now() && zonedDateKey(start, data.settings?.timezoneIana ?? "UTC") === draft.date;
@@ -390,14 +392,6 @@ function splitDisplayName(value: string | null | undefined) {
 function nonEmpty(value: string | null | undefined) {
   const trimmed = value?.trim() ?? "";
   return trimmed || null;
-}
-
-function emailIsValid(value: string) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
-}
-
-function phoneIsValid(value: string) {
-  return value.replace(/\D+/g, "").length >= 7;
 }
 
 function newIdempotencyKey() {
@@ -539,10 +533,6 @@ function serviceStaffNames(data: PublicBookingPageData, serviceId: string | null
 
 function uniqueStrings(values: string[]) {
   return values.filter((value, index, list) => value && list.indexOf(value) === index);
-}
-
-function addOnKey(selection: PublicBookingAddOnSelection) {
-  return `${selection.parentServiceId}:${selection.serviceId}`;
 }
 
 function staffEligibleForServices(data: PublicBookingPageData, serviceIds: string[]) {
@@ -701,6 +691,8 @@ function slotHour(slot: PublicBookingSlot, timezone: string) {
 export function PublicBookingClient({ data, embedded = false, onClose, onBusyChange }: PublicBookingClientProps) {
   const router = useRouter();
   const settings = data.settings;
+  const bookingDeposit = data.bookingDeposit?.enabled === true ? data.bookingDeposit : null;
+  const submittingBooking = useRef(false);
   const [keepInitialStaff, setKeepInitialStaff] = useState(true);
   const personalStaffId = keepInitialStaff && data.staffLink?.available ? data.staffLink.staffId : null;
   const personalStaff = personalStaffId ? data.staff.find(staff => staff.id === personalStaffId) : null;
@@ -749,7 +741,6 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
   const bookingContentRef=useRef<HTMLDivElement>(null);
   const previousBookingStep=useRef(step);
   useEffect(()=>{if(previousBookingStep.current===step)return;previousBookingStep.current=step;if(!embedded&&step<STEP_DONE){const title=bookingContentRef.current?.querySelector<HTMLElement>("h1");title?.focus({preventScroll:true});title?.scrollIntoView({block:"start",behavior:"instant"});}},[step,embedded]);
-  const [detailsServiceId,setDetailsServiceId]=useState<string|null>(null);
   const [optionsServiceId, setOptionsServiceId] = useState<string | null>(null);
   useTransientOverlay(() => setOptionsServiceId(null), Boolean(optionsServiceId));
   const optionsDialog = useRef<HTMLDialogElement>(null);
@@ -796,7 +787,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
     signature: "",
     slots: data.slots,
   });
-  const [selectedSlotStart, setSelectedSlotStart] = useState(data.initialSelection.startAt ?? data.slots[0]?.startAt ?? "");
+  const [selectedSlotStart, setSelectedSlotStart] = useState(data.initialSelection.startAt ?? "");
   const [availabilityResult, setAvailabilityResult] = useState<{
     hints: AvailabilityHintMap;
     signature: string;
@@ -811,9 +802,11 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
     notes: "",
     phone: data.currentUser?.phone ?? "",
   });
+  const touchedContact = useRef(new Set<keyof CustomerDraft>());
+  const contactScope = useRef(`${data.currentUser?.id ?? "guest"}:${data.salon?.salonId ?? ""}`);
   const [identityMode, setIdentityMode] = useState<BookingIdentityMode>("choice");
   const [honeypot, setHoneypot] = useState("");
-  const [paymentCheckout, setPaymentCheckout] = useState<"embedded" | "hosted">(data.bookingDeposit?.checkout === "hosted" ? "hosted" : "embedded");
+  const [paymentCheckout, setPaymentCheckout] = useState<"embedded" | "hosted">(bookingDeposit?.checkout === "hosted" ? "hosted" : "embedded");
   const [payment, setPayment] = useState<PublicBookingActionResult["payment"]>();
   const [result, setResult] = useState<{
     accountLinked?: boolean;
@@ -821,6 +814,8 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
     code?: string;
     confirmationStatus?: string;
     manageToken?: string | null;
+    receipt?: PublicBookingActionResult["receipt"];
+    savedContact?: { name: string | null; email: string | null; phone: string | null };
     message: string;
     ok: boolean;
     status?: string;
@@ -828,6 +823,28 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
   const [fieldErrors, setFieldErrors] = useState<CustomerFieldErrors>({});
   const [idempotencyKey, setIdempotencyKey] = useState(newIdempotencyKey);
   const [inspirationRemoved, setInspirationRemoved] = useState(false);
+  useEffect(() => {
+    const scope = `${data.currentUser?.id ?? "guest"}:${data.salon?.salonId ?? ""}`;
+    if (contactScope.current !== scope) {
+      contactScope.current = scope;
+      touchedContact.current.clear();
+      return; // Existing account/salon draft restoration owns scope changes.
+    }
+    if (!data.currentUser) return;
+    const suggestions = { email: data.currentUser.email, phone: data.currentUser.phone,
+      firstName: data.currentUser.firstName || initialCustomerName.firstName,
+      lastName: data.currentUser.lastName || initialCustomerName.lastName };
+    setCustomer(current => {
+      const next = { ...current };
+      let changed = false;
+      for (const field of ["email", "phone", "firstName", "lastName"] as const) {
+        const value = suggestions[field]?.trim();
+        if (!current[field].trim() && !touchedContact.current.has(field) && value) { next[field] = value; changed = true; }
+      }
+      return changed ? next : current;
+    });
+  }, [data.currentUser, data.salon?.salonId, initialCustomerName.firstName, initialCustomerName.lastName]);
+
   const [error, setError] = useState<string | null>(data.initialSelection.requestedTimeUnavailable ? "That time is no longer available. Choose another time." : null);
   const [isPending, startTransition] = useTransition();
   useEffect(() => { onBusyChange?.(isPending); }, [isPending, onBusyChange]);
@@ -1286,30 +1303,31 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
   }, [bookingDraftKey, draftReadyScope, data, date, identityMode, inspirationRemoved, keepInitialStaff, lineStaffByKey, customer.notes, selectedAddOnSelections, selectedServiceIds, selectedSlotStart, staffId, staffMode, step, isPending]);
 
   useEffect(() => {
-    if (data.state !== "ready" || !data.salon || availabilityScopes.length === 0 || (embedded && step >= STEP_TIME)) return;
+    if (data.state !== "ready" || !data.salon || availabilityScopes.length === 0 || step >= STEP_REVIEW) return;
+    const hintRequestCache = hintCache.current;
     let active = true;
     let ownedController:AbortController|undefined;
     const signature = availabilityScopeSignature;
     const timer = setTimeout(async () => {
       setAvailabilityError(false);
-      let entry = hintCache.current.get(signature);
+      let entry = hintRequestCache.get(signature);
       if (!entry || entry.expires < Date.now()) {
-        if (hintCache.current.size >= 24) hintCache.current.delete(hintCache.current.keys().next().value!);
+        if (hintRequestCache.size >= 24) hintRequestCache.delete(hintRequestCache.keys().next().value!);
         ownedController=new AbortController();
         entry = { expires: Date.now() + 30000, controller:ownedController, promise: loadPublicBookingAvailabilityHintsAction({ salonId: data.salon!.salonId, scopes: availabilityScopes, selection: { addOnSelections: selectedAddOnSelections, serviceId: selectedServiceIds[0] ?? null, serviceIds: selectedServiceIds } },ownedController.signal) };
-        hintCache.current.set(signature, entry);
+        hintRequestCache.set(signature, entry);
       }
       try {
         const hints = await entry.promise;
         entry.settled=true;
         if (active) setAvailabilityResult({ hints: Object.fromEntries(hints.map(hint => [hint.key, hint])), signature });
-      } catch { if(hintCache.current.get(signature)===entry)hintCache.current.delete(signature); if (active) setAvailabilityError(true); }
-    }, hintCache.current.has(signature) ? 0 : 180);
+      } catch { if(hintRequestCache.get(signature)===entry)hintRequestCache.delete(signature); if (active) setAvailabilityError(true); }
+    }, hintRequestCache.has(signature) ? 0 : 180);
     return () => {
       active = false; clearTimeout(timer);
-      const entry=hintCache.current.get(signature);
+      const entry=hintRequestCache.get(signature);
       if(ownedController && entry?.controller===ownedController && !entry.settled){
-        ownedController.abort();hintCache.current.delete(signature);
+        ownedController.abort();hintRequestCache.delete(signature);
       }
     };
   }, [availabilityScopeSignature, availabilityScopes, data.salon, data.state, selectedAddOnSelections, selectedServiceIds, availabilityRetry, embedded, step]);
@@ -1333,6 +1351,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
   const slotReadDelay = step >= STEP_TIME ? 0 : 120;
   useEffect(() => {
     if (data.state !== "ready" || selectedServiceIds.length === 0 || draftReadyScope !== bookingDraftKey) return;
+    const slotRequestCache = slotCache.current;
     let active = true;
     let ownedController:AbortController|undefined;
     const signature = slotRequestSignature;
@@ -1340,17 +1359,17 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
     const findEarliest = !manualDate.current && searchedSelection.current !== selectionSignature;
     if (!initialSlotsLoaded.current) {
       initialSlotsLoaded.current = true;
-      if ((data.availabilityResolved || data.slots.length > 0) && data.initialSelection.staffMode !== "split") slotCache.current.set(signature, { expires: Date.now() + 30000, promise: Promise.resolve(data.slots) });
+      if ((data.availabilityResolved || data.slots.length > 0) && data.initialSelection.staffMode !== "split") slotRequestCache.set(signature, { expires: Date.now() + 30000, promise: Promise.resolve(data.slots) });
     }
     const timer = setTimeout(async () => {
       setSlotError(false);
       setNoFutureTimes(false);
-      let entry = slotCache.current.get(signature);
+      let entry = slotRequestCache.get(signature);
       if (!entry || entry.expires < Date.now()) {
-        if (slotCache.current.size >= 32) slotCache.current.delete(slotCache.current.keys().next().value!);
+        if (slotRequestCache.size >= 32) slotRequestCache.delete(slotRequestCache.keys().next().value!);
         ownedController=new AbortController();
         entry = { expires: Date.now() + 30000, controller:ownedController, promise: loadPublicBookingSlotsAction({ salonId: data.salon?.salonId ?? "", selection: { findEarliest, addOnSelections: selectedAddOnSelections, date, lineStaffIds, serviceId: selectedServiceIds[0] ?? null, serviceIds: selectedServiceIds, staffId, staffMode } },ownedController.signal) };
-        slotCache.current.set(signature, entry);
+        slotRequestCache.set(signature, entry);
       }
       try {
         const nextSlots = await entry.promise;
@@ -1362,8 +1381,8 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
         const nextSignature = nextDate === date ? signature : JSON.stringify({ ...JSON.parse(signature), date: nextDate });
         if (nextDate !== date) {
           // Earliest search results belong only to the resolved salon date.
-          if (slotCache.current.get(signature) === entry) slotCache.current.delete(signature);
-          slotCache.current.set(nextSignature, { expires: Date.now() + 30000, promise: Promise.resolve(nextSlots) });
+          if (slotRequestCache.get(signature) === entry) slotRequestCache.delete(signature);
+          slotRequestCache.set(nextSignature, { expires: Date.now() + 30000, promise: Promise.resolve(nextSlots) });
           setDate(nextDate);
         }
         setSlotResult({ signature: nextSignature, slots: nextSlots });
@@ -1374,15 +1393,15 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
           setSelectedSlotStart(savedSlot?.startAt ?? "");
           if (!savedSlot) setStep(current => Math.min(current, STEP_TIME));
         } else {
-          setSelectedSlotStart(current => nextSlots.some(slot => slot.startAt === current) ? current : nextSlots[0]?.startAt ?? "");
+          setSelectedSlotStart(current => nextSlots.some(slot => slot.startAt === current) ? current : "");
         }
-      } catch { if(slotCache.current.get(signature)===entry)slotCache.current.delete(signature); if (active) setSlotError(true); }
-    }, slotCache.current.has(signature) ? 0 : slotReadDelay);
+      } catch { if(slotRequestCache.get(signature)===entry)slotRequestCache.delete(signature); if (active) setSlotError(true); }
+    }, slotRequestCache.has(signature) ? 0 : slotReadDelay);
     return () => {
       active = false; clearTimeout(timer);
-      const entry=slotCache.current.get(signature);
+      const entry=slotRequestCache.get(signature);
       if(ownedController && entry?.controller===ownedController && !entry.settled){
-        ownedController.abort();slotCache.current.delete(signature);
+        ownedController.abort();slotRequestCache.delete(signature);
       }
     };
   }, [bookingDraftKey, draftReadyScope, data.salon?.salonId, data.state, data.slots, data.availabilityResolved, data.initialSelection.staffMode, date, lineStaffIds, selectedAddOnSelections, selectedServiceIds, slotRequestSignature, staffId, staffMode, availabilityRetry, settings, slotReadDelay]);
@@ -1413,43 +1432,39 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
     !nonEmpty(data.currentUser?.firstName) &&
     !nonEmpty(data.currentUser?.lastName);
   const signedInNeedsPhone = signedIn && !nonEmpty(data.currentUser?.phone);
-  const signedInNeedsEmail = signedIn && !nonEmpty(data.currentUser?.email);
+  const emailRequired = Boolean(bookingDeposit);
+  const signedInNeedsEmail = signedIn && emailRequired && !nonEmpty(data.currentUser?.email);
   const signedInDetailsComplete =
     (!signedInNeedsName ||
-      Boolean(customer.firstName.trim() && customer.lastName.trim())) &&
+      Boolean(customer.firstName.trim() || customer.lastName.trim())) &&
     (!signedInNeedsPhone || Boolean(customer.phone.trim())) &&
     (!signedInNeedsEmail || Boolean(customer.email.trim()));
-  // Display guidance only; required fields, validation and submission stay unchanged.
   const contactDetailsGuidance = signedInNeedsPhone && !customer.phone.trim()
     ? "Add your phone number to finish booking."
-    : signedInNeedsName && !(customer.firstName.trim() && customer.lastName.trim())
+    : signedInNeedsName && !(customer.firstName.trim() || customer.lastName.trim())
       ? "Add your name to finish booking."
       : signedInNeedsEmail && !customer.email.trim()
         ? "Add your email to finish booking."
         : "Review your contact details.";
   const guestDetailsComplete = Boolean(
-    customer.firstName.trim() &&
-      customer.lastName.trim() &&
+    (customer.firstName.trim() || customer.lastName.trim()) &&
       customer.phone.trim() &&
-      customer.email.trim(),
+      (!emailRequired || customer.email.trim()),
   );
   const detailsCanContinue = signedIn
     ? signedInDetailsComplete
     : identityMode === "guest" && guestDetailsComplete;
+  const staffSelectionValid = (staffMode === "any" && settings?.anyProfessionalEnabled) ||
+    (staffMode === "specific" && eligibleStaff.some(staff => staff.id === staffId)) ||
+    (staffMode === "split" && splitSelectionValid);
+  const isAvailability = step === STEP_PROFESSIONAL || step === STEP_TIME;
   const canContinue =
     step === STEP_SERVICES
       ? selectedServiceIds.length > 0
-      : step === STEP_PROFESSIONAL
-        ? (staffMode === "any" && settings?.anyProfessionalEnabled) ||
-          (staffMode === "specific" &&
-            eligibleStaff.some((staff) => staff.id === staffId)) ||
-          (staffMode === "split" && splitSelectionValid)
-        : step === STEP_TIME
-          ? Boolean(selectedSlot)
-          : true;
+      : isAvailability ? Boolean(staffSelectionValid && selectedSlot) : true;
   const accountManageHref =
     result?.ok && result.accountLinked && result.bookingId
-      ? "/my-bookings"
+      ? `/my-bookings?details=${encodeURIComponent(result.bookingId)}`
       : null;
   const guestManageHref =
     result?.manageToken && typeof window !== "undefined"
@@ -1477,12 +1492,13 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
   const signupHref = `/signup?next=${encodeURIComponent(authReturnPath)}`;
 
   function setCustomerField(key: keyof CustomerDraft, value: string) {
+    if (key !== "notes") touchedContact.current.add(key);
     setCustomer((current) => ({
       ...current,
       [key]: value,
     }));
 
-    if (key !== "notes") {
+    if (key !== "notes" && key !== "fullName") {
       setFieldErrors((current) => {
         const next = { ...current };
         delete next[key];
@@ -1492,36 +1508,21 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
   }
 
   function validateCustomerDetails() {
-    const nextErrors: CustomerFieldErrors = {};
     const requiresName =
       !signedIn ||
       (!nonEmpty(data.currentUser?.displayName) &&
         !nonEmpty(data.currentUser?.firstName) &&
         !nonEmpty(data.currentUser?.lastName));
     const requiresPhone = !signedIn || !nonEmpty(data.currentUser?.phone);
-    const requiresEmail = !signedIn || !nonEmpty(data.currentUser?.email);
-
-    if (requiresName && !customer.firstName.trim()) {
-      nextErrors.firstName = "Enter your first name.";
-    }
-
-    if (requiresName && !customer.lastName.trim()) {
-      nextErrors.lastName = "Enter your last name.";
-    }
-
-    if (requiresPhone && !phoneIsValid(customer.phone)) {
-      nextErrors.phone = "Enter a valid phone number.";
-    }
-
-    if (requiresEmail && !emailIsValid(customer.email)) {
-      nextErrors.email = "Enter a valid email address.";
-    }
+    const requiresEmail = emailRequired && (!signedIn || !nonEmpty(data.currentUser?.email));
+    const nextErrors = publicBookingContactErrors(customer, { name: requiresName, phone: requiresPhone, email: requiresEmail });
 
     setFieldErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   }
 
   function submitBooking() {
+    if (submittingBooking.current) return;
     if (!selectedSlot) {
       setError("Choose an available time.");
       setStep(STEP_TIME);
@@ -1540,6 +1541,8 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
     }
 
     setError(null);
+    submittingBooking.current = true;
+    onBusyChange?.(true);
     startTransition(async () => {
       try {
         const response = await createPublicBookingAction({
@@ -1634,6 +1637,9 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
       } catch {
         setResult(null);
         setError("We couldn't submit this booking. Try again.");
+      } finally {
+        submittingBooking.current = false;
+        onBusyChange?.(false);
       }
     });
   }
@@ -1664,8 +1670,8 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
         ? "Request received"
         : "Booking not submitted";
   const primaryActionLabel = step === STEP_REVIEW
-    ? isPending ? "Submitting..." : data.bookingDeposit ? "Continue to payment" : settings.confirmationMode === "instant_booking" ? "Confirm booking" : "Request appointment"
-    : embedded ? "Continue" : step === STEP_SERVICES && personalStaffId ? "Next: Choose time" : ["Next: Choose staff", "Next: Choose time", "Next: Review & confirm"][step];
+    ? isPending ? "Submitting..." : bookingDeposit ? "Continue to payment" : settings.confirmationMode === "instant_booking" ? "Confirm booking" : "Request appointment"
+    : step === STEP_SERVICES ? "Choose time & staff" : "Review appointment";
   const primaryActionDisabled = Boolean(payment) || isPending || (step === STEP_REVIEW ? accountSessionChanged || !selectedSlot || (!signedIn && !settings.guestBookingEnabled) : !canContinue);
 
   const bookingFlowState = isPending
@@ -1683,27 +1689,8 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
               : "ready_to_submit";
 
   function activatePrimaryAction() {
-    if (step === STEP_PROFESSIONAL) {
-      // Use only a hint for the exact current selection, including split staff.
-      const scope = availabilityScopes.find((candidate) =>
-        candidate.staffMode === staffMode &&
-        (staffMode === "specific" ? candidate.staffId === staffId :
-          staffMode === "split" ? JSON.stringify(candidate.lineStaffIds) === JSON.stringify(lineStaffIds) : true),
-      );
-      const nextStartAt = scope ? availabilityHints[scope.key]?.startAt : null;
-      if (nextStartAt && settings) {
-        const nextStart = new Date(nextStartAt);
-        if (!Number.isNaN(nextStart.getTime())) {
-          setDate(zonedDateKey(nextStart, settings.timezoneIana));
-          setSelectedSlotStart(nextStartAt);
-        }
-      }
-      setStep(STEP_TIME);
-      return;
-    }
-
     if (step === STEP_REVIEW) { submitBooking(); return; }
-    if (step === STEP_TIME) { setStep(STEP_REVIEW); return; }
+    if (isAvailability) { if (canContinue) setStep(STEP_REVIEW); return; }
     if (step === STEP_SERVICES && (personalStaffId || staffLines.length === 1) && staffMode === "specific" && staffId && summaryLines.every(line => serviceStaffNames(data, line.service.id).some(staff => staff.id === staffId))) { setStep(STEP_TIME); return; }
     if (step === STEP_SERVICES && staffLines.length > 1) {
       const preferredStaffId = (staffMode === "specific" ? staffId : null) || (keepInitialStaff ? data.initialSelection.staffId : null);
@@ -1714,7 +1701,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
       })));
       setStaffMode("split");
     }
-    setStep(current => Math.min(STEP_REVIEW, current + 1));
+    setStep(STEP_TIME);
   }
 
   function removeInspiration() {
@@ -1736,8 +1723,8 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
       setLineStaffByKey(current => ({ ...current, [lineKey]: value }));
     } else { setStaffMode(value ? "specific" : "any"); setStaffId(value); }
   };
-  const goBack = () => { setError(null); setStep(current => personalStaffId && current === STEP_TIME ? STEP_SERVICES : Math.max(STEP_SERVICES, current - 1)); };
-  const isReview = step === STEP_REVIEW || (embedded && step === STEP_DONE);
+  const goBack = () => { setError(null); setStep(current => current === STEP_REVIEW ? STEP_TIME : STEP_SERVICES); };
+  const isReview = step === STEP_REVIEW;
   const selectedServiceNames = summaryLines.map(line => line.service.name).join(" + ");
   const addMoreButton = <button type="button" className={compact.textLink} disabled={isPending} onClick={() => { setCategory(null); setSearch(""); setError(null); setStep(STEP_SERVICES); }}>+ Add more</button>;
   const releasePersonalStaff = () => {
@@ -1749,7 +1736,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
     manualDate.current = false; searchedSelection.current = "";
     slotCache.current.clear(); setSelectedSlotStart(""); setAvailabilityRetry(value => value + 1);
   };
-  const visibleSteps = STEPS.map((label, index) => ({ label, index })).filter(item => !personalStaffId || item.index !== STEP_PROFESSIONAL);
+  const visibleSteps = STEPS;
 
   if (payment) return <main className={`${compact.root} ${embedded ? compact.embedded : ""}`}><section className={compact.shell}>
     <header className={compact.header}><span className={compact.icon} aria-hidden="true"/><div className={compact.salon}>{data.salon.logoUrl ? (
@@ -1770,11 +1757,11 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
         ) : null}<a href={`/explore/salons/${data.salon.salonId}`} className="hover:underline"><SalonName name={data.salon.name} salonId={data.salon.salonId}/></a></div>
         {embedded ? <button className={compact.icon} onClick={onClose} aria-label="Close booking" type="button">&times;</button> : <a className={compact.icon} href="/explore" aria-label="Close booking">&times;</a>}
       </header>
-      {salonLocation ? <BookingAddress address={salonLocation} /> : null}
+      {salonLocation && step < STEP_DONE ? <BookingAddress address={salonLocation} /> : null}
       {!embedded && step < STEP_DONE ? <nav className={compact.progress} aria-label="Booking progress" data-testid="public-booking-stepper">
-        {visibleSteps.map(({label, index}, position) => <span key={label} className="inline-flex items-center gap-3"><button aria-current={step === index ? "step" : undefined} data-complete={index<step} disabled={index > step || isPending} onClick={() => setStep(index)} type="button"><span className={compact.stepIndex} aria-hidden="true">{position+1}</span>{label}</button>{position < visibleSteps.length - 1 ? <span aria-hidden="true">&rsaquo;</span> : null}</span>)}
+        {visibleSteps.map(({label, index}, position) => <span key={label} className="inline-flex items-center gap-3"><button aria-current={step === index || (index === STEP_TIME && isAvailability) ? "step" : undefined} data-complete={index<step && !(index === STEP_TIME && isAvailability)} disabled={(index > step && !(index === STEP_TIME && isAvailability)) || isPending} onClick={() => setStep(index)} type="button"><span className={compact.stepIndex} aria-hidden="true">{position+1}</span>{label}</button>{position < visibleSteps.length - 1 ? <span aria-hidden="true">&rsaquo;</span> : null}</span>)}
       </nav> : null}
-      <div ref={bookingContentRef} className={compact.content} data-testid="public-booking-content">
+      <div ref={bookingContentRef} className={`${compact.content} ${step === STEP_DONE ? compact.successContent : ""}`} data-testid="public-booking-content">
         {personalStaff && step < STEP_DONE ? <div className={compact.personalStaff} aria-label="Selected staff">
           {personalStaff.avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -1783,7 +1770,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
           <span><strong>Book with {personalStaff.displayName}</strong>{personalStaff.jobTitle ? <small>{personalStaff.jobTitle}</small> : null}</span>
           <button type="button" className={compact.textLink} disabled={isPending} onClick={releasePersonalStaff}>View other staff</button>
         </div> : null}
-        {data.bookingPolicy ? <details className={compact.notes} open={step === STEP_REVIEW}><summary>Salon booking rules</summary><p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", padding: "12px 0" }}>{data.bookingPolicy}</p></details> : null}
+        {data.bookingPolicy && step < STEP_DONE ? <details className={compact.notes} open={step === STEP_REVIEW}><summary>Salon booking rules</summary><p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", padding: "12px 0" }}>{data.bookingPolicy}</p></details> : null}
         {error ? <div className={compact.error} role="alert"><p>{error}</p>{accountSessionChanged ? <a className={`${compact.textLink} mt-1 inline-block text-sm font-medium underline underline-offset-2`} href={signInHref} onClick={storeDraftForAuth}>sign in</a> : null}</div> : null}
         {!error && activeInspiration?.message && (activeInspiration.status === "service_unavailable" || activeInspiration.status === "staff_unavailable") ? <p className={compact.error} role="status">{activeInspiration.message}</p> : null}
         {step === STEP_SERVICES ? <section>
@@ -1810,7 +1797,8 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
           })}</section>)}</div>
                     {visibleServices.length === 0 ? <div className={compact.emptyState}><p>No services match your search.</p><button type="button" className={compact.textLink} onClick={()=>{setSearch("");setCategory(null);}}>Clear filters</button></div> : null}
         </section> : null}
-        {step === STEP_PROFESSIONAL ? <section><h1 tabIndex={-1}>Choose staff</h1>{embedded ? <p className={compact.muted}><SalonName name={data.salon.name} salonId={data.salon.salonId}/></p> : null}
+        {isAvailability ? <section><h1 tabIndex={-1}>Choose time &amp; staff</h1><p className={compact.stepHint}>Times are local to the salon. Choose your preferred staff and a start time.</p><div className={compact.availabilityGrid}>
+          {!personalStaffId ? <div><h2>Staff preference</h2>
           {staffGroups.map(line => {
             const options = splitStaff ? serviceStaffNames(data, (line as SummaryLine).service.id) : eligibleStaff;
             const value = splitStaff ? staffMode === "specific" ? staffId : lineStaffByKey[line.key] ?? "" : staffMode === "specific" ? staffId : "";
@@ -1821,19 +1809,19 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
                   // eslint-disable-next-line @next/next/no-img-element
                   <img className={compact.avatar} src={staff.avatarUrl} alt="" />
                 ) : <span className={compact.avatar}>{staff.id ? initialsFor(staff.displayName) : "AA"}</span>}
-                <span className={compact.staffMeta}><strong>{staff.displayName}</strong><small>{availabilityStatus === "loading" ? "Checking times..." : availabilityError ? "Choose a time next" : nextAvailabilityText({ hint: availabilityHints[hintKey(staff.id)], timezone: settings.timezoneIana })}</small></span>
+                <span className={compact.staffMeta}><strong>{staff.displayName}</strong><small>{availabilityStatus === "loading" ? "Checking times..." : availabilityError ? "Choose a time below" : nextAvailabilityText({ hint: availabilityHints[hintKey(staff.id)], timezone: settings.timezoneIana })}</small></span>
                 <input className={compact.check} type="radio" name={`staff-${line.key}`} aria-label={`${line.service.name}: ${staff.displayName}`} checked={value === staff.id && (staffMode !== "specific" || Boolean(staffId))} onChange={() => chooseStaff(line.key, staff.id)} />
               </label>)}
               {options.length === 0 ? <p className={compact.muted}>No eligible staff for this selection.</p> : null}
             </fieldset>;
           })}
-          <p className={`${compact.muted} mt-4`}>Times shown are suggestions. Choose a start time next.</p>
-        </section> : null}
-        {step === STEP_TIME ? <section><h1 tabIndex={-1}>Choose start time</h1><p className={compact.stepHint}>Times are local to the salon.</p>{embedded ? <div className={compact.quickSelection}>{activeInspiration?.imageUrl ? (
+          <p className={compact.muted}>Availability is checked again when you submit.</p>
+          </div> : null}
+          <div><h2>Available times</h2>{embedded ? <div className={compact.quickSelection}>{activeInspiration?.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={activeInspiration.imageUrl} alt="" />) : null}<div><div className={compact.selectionTitle}><strong>{selectedServiceNames}</strong>{addMoreButton}</div><p className={compact.muted}>{data.staff.find(staff => staff.id === staffId)?.displayName ?? "Any available"} &middot; <SalonName name={data.salon.name} salonId={data.salon.salonId}/></p><p className={compact.muted}>{minutes(totalMinutes)} &middot; Est. {money(total)}</p></div></div> : null}
           <div className={compact.dates} aria-label="Choose a date">{dateStrip.map(day => <button key={day.value} type="button" aria-label={day.label} aria-pressed={day.value === date} onClick={() => { manualDate.current = true; setSelectedSlotStart(""); setDate(day.value); }}><span>{embedded && day.value === zonedDateKey(new Date(), settings.timezoneIana) ? "Today" : embedded && day.value === addDaysKey(zonedDateKey(new Date(), settings.timezoneIana), 1) ? "Tomorrow" : day.label.split(",")[0].split(" ")[0]}</span><strong>{embedded ? new Intl.DateTimeFormat("en-US", {month:"short",day:"numeric",timeZone:"UTC"}).format(new Date(`${day.value}T12:00:00Z`)) : Number(day.value.slice(-2))}</strong></button>)}</div>
-          <div className={compact.dateControl}><label className={compact.textLink}>Choose date<input className="max-w-[9rem] text-xs text-text-secondary" type="date" aria-label="Choose another date" value={date} min={zonedDateKey(new Date(), settings.timezoneIana)} max={addDaysKey(zonedDateKey(new Date(), settings.timezoneIana), settings.maximumAdvanceWindowDays)} onChange={event => { if (event.target.value) { manualDate.current = true; setSelectedSlotStart(""); setDate(event.target.value); } }} /></label></div>
+          <div className={compact.dateControl}><label className={compact.textLink}>Choose date<input className="max-w-[9rem] text-xs text-text-secondary" type="date" aria-label="Choose another date" value={date} min={zonedDateKey(new Date(), settings.timezoneIana)} onChange={event => { if (event.target.value) { manualDate.current = true; setSelectedSlotStart(""); setDate(event.target.value); } }} /></label></div>
           <div className={compact.timePicker}>
             <button className={compact.icon} aria-label="Earlier times" type="button" onClick={() => timesRail.current?.scrollBy({ left: -240, behavior: "smooth" })}>&lsaquo;</button>
             <div className={compact.times} ref={timesRail}
@@ -1846,11 +1834,12 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
           </div>
           {slotsLoading ? <p role="status" className={compact.muted}>Checking available times...</p> : slotError ? <p role="alert" className={compact.error}>Times could not be loaded. <button className={compact.textLink} type="button" onClick={() => setAvailabilityRetry(value => value + 1)}>Try again</button></p> : slots.length === 0 ? <div className={compact.emptyState}><p>{noFutureTimes ? "No available times in the current booking window." : "No available times on this date."}</p>{!noFutureTimes ? <button type="button" className={compact.textLink} onClick={findFirstAvailable}>Find first available</button> : null}</div> : <p className={compact.muted}>Available slots follow salon hours.</p>}
           {selectedSlot ? <div className={compact.selectedTime}><div><strong>{formatTime(selectedSlot.startAt, settings.timezoneIana)}&ndash;{formatTime(selectedSlot.endAt, settings.timezoneIana)}</strong><p className={compact.muted}>{[...new Set(selectedSlot.lines.map(line => line.staffName))].join(" + ")}</p></div><span className={compact.muted}>{minutes(totalMinutes)} &middot; {slotHour(selectedSlot, settings.timezoneIana) < 12 ? "Morning" : "Afternoon"}</span></div> : null}
+          </div></div>
         </section> : null}
         {isReview ? <section><h1 tabIndex={-1}>Review &amp; confirm</h1>
           <div className={compact.receipt}>
             <div className={compact.receiptHeader}>{embedded ? <ReylumiIcon className="h-5 w-5 shrink-0" name="calendar" /> : null}<div><strong>{selectedSlot ? formatDateTime(selectedSlot.startAt, settings.timezoneIana) : "Choose a time"}{selectedSlot ? `\u2013${formatTime(selectedSlot.endAt, settings.timezoneIana)}` : ""}</strong><p className={compact.muted}><SalonName name={data.salon.name} salonId={data.salon.salonId}/> &middot; <SalonAddressLink address={salonLocation} /></p></div></div>
-            {embedded && step < STEP_DONE ? <div className={compact.selectionTitle}><strong>Services</strong>{addMoreButton}</div> : null}
+            {embedded ? <div className={compact.selectionTitle}><strong>Services</strong>{addMoreButton}</div> : null}
             {summaryLines.map((line,index) => <div className={compact.receiptRow} key={line.key}><div><strong>{line.service.name}</strong><p className={compact.muted}>{selectedSlot?.lines[index]?.staffName ?? "Any available"} &middot; {minutes(selectedSlot?.lines[index]?.durationMinutes ?? line.service.durationMinutes)}{line.parentName ? ` \u00b7 Add-on for ${line.parentName}` : ""}</p></div><strong>{money(selectedSlot?.lines[index]?.unitPrice ?? line.service.basePrice)}</strong></div>)}
           {activeInspiration ? <details className={compact.notes}><summary>{embedded ? "Inspiration (optional)" : "Booked look & notes"}</summary><div className="flex gap-3">{activeInspiration.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -1862,16 +1851,29 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
             // eslint-disable-next-line @next/next/no-img-element
             <img className={compact.avatar} src={data.currentUser.avatarUrl} alt="" />) : <span className={compact.avatar}>{initialsFor(accountDisplayName)}</span>}<span className="flex-1"><strong>{accountDisplayName}</strong><small>{contactDetailsGuidance}</small></span><button type="button" className={compact.textLink} onClick={() => setEditDetails(value => !value)}>{editDetails ? "Done" : "Edit"}</button></div> : signedIn ? <div className={compact.auth}><span><strong>{accountDisplayName}</strong><span className="block text-xs">{[accountMaskedEmail, accountMaskedPhone].filter(Boolean).join(" \u00b7 ")}</span></span><span>Saved to your account</span></div> : <a className={compact.auth} href={signInHref} onClick={storeDraftForAuth}><strong>Sign in to autofill</strong><span>&rsaquo;</span></a>}
           {!signedIn && !settings.guestBookingEnabled ? <p className={compact.muted}>Sign in to book this salon. <a className={compact.textLink} href={signupHref} onClick={storeDraftForAuth}>Create an account</a></p> : <>
-            {step !== STEP_DONE && (editDetails || !signedIn || signedInNeedsName || signedInNeedsPhone || signedInNeedsEmail) ? <div className="mt-3 flex justify-between text-xs"><strong>Your details</strong><span className={compact.muted}>Required *</span></div> : null}
-            <div className={compact.fields}>{(["firstName", "lastName", "phone", "email"] as const).filter(key => editDetails || !signedIn || (key === "firstName" || key === "lastName" ? signedInNeedsName : key === "phone" ? signedInNeedsPhone : signedInNeedsEmail)).map(key => <label key={key}><span>{{ firstName: "First name", lastName: "Last name", phone: "Phone", email: "Email" }[key]} <span className="text-red-600">*</span></span><input id={`public-booking-${key}`} onFocus={event=>{if(!embedded&&window.matchMedia("(max-width:767px), (max-height:500px)").matches)event.currentTarget.scrollIntoView({block:"center",behavior:"instant"});}} className={compact.field} autoComplete={{firstName:"given-name",lastName:"family-name",phone:"tel",email:"email"}[key]} type={key === "phone" ? "tel" : key === "email" ? "email" : "text"} value={customer[key]} required aria-invalid={Boolean(fieldErrors[key])} aria-describedby={fieldErrors[key] ? `error-${key}` : undefined} onChange={event => { setCustomerField(key,event.target.value); if (!signedIn) setIdentityMode("guest"); }} />{fieldErrors[key] ? <span id={`error-${key}`} className={compact.error}>{fieldErrors[key]}</span> : null}</label>)}</div>
+            {(editDetails || !signedIn || signedInNeedsName || signedInNeedsPhone || signedInNeedsEmail) ? <div className="mt-3 flex justify-between text-xs"><strong>Your details</strong><span className={compact.muted}>Required *</span></div> : null}
+            <div className={compact.fields}>
+              {editDetails || !signedIn || signedInNeedsName ? <label><span>Full name <span className="text-red-600">*</span></span><input id="public-booking-fullName" className={compact.field} autoComplete="name" value={customer.fullName ?? [customer.firstName, customer.lastName].filter(Boolean).join(" ")} required aria-invalid={Boolean(fieldErrors.firstName)} aria-describedby={fieldErrors.firstName ? "error-firstName" : undefined} onChange={event => { const value = event.target.value; setCustomer(current => ({ ...current, fullName: value, ...splitPublicBookingName(value) })); setFieldErrors(current => ({ ...current, firstName: undefined, lastName: undefined })); if (!signedIn) setIdentityMode("guest"); }} />{fieldErrors.firstName ? <span id="error-firstName" className={compact.error}>{fieldErrors.firstName}</span> : null}</label> : null}
+              {(["phone", "email"] as const).filter(key => editDetails || !signedIn || (key === "phone" ? signedInNeedsPhone : signedInNeedsEmail)).map(key => <label key={key}><span>{key === "phone" ? "Phone" : "Email"} {key === "phone" || emailRequired ? <span className="text-red-600">*</span> : <span className={compact.muted}>(optional)</span>}</span><input id={`public-booking-${key}`} onFocus={event=>{if(!embedded&&window.matchMedia("(max-width:767px), (max-height:500px)").matches)event.currentTarget.scrollIntoView({block:"center",behavior:"instant"});}} className={compact.field} autoComplete={key === "phone" ? "tel" : "email"} type={key === "phone" ? "tel" : "email"} value={customer[key]} required={key === "phone" || emailRequired} aria-invalid={Boolean(fieldErrors[key])} aria-describedby={fieldErrors[key] ? `error-${key}` : undefined} onChange={event => { setCustomerField(key,event.target.value); if (!signedIn) setIdentityMode("guest"); }} />{fieldErrors[key] ? <span id={`error-${key}`} className={compact.error}>{fieldErrors[key]}</span> : null}</label>)}
+            </div>
+            {!signedIn && !emailRequired ? <p className={compact.muted}>Save the secure manage link after booking to view, change or cancel your appointment.</p> : null}
             <details className={compact.notes}><summary>Add a note (optional)</summary><textarea className={compact.field} aria-label="Appointment note" value={customer.notes} onChange={event => setCustomerField("notes", event.target.value)} /></details>
           </>}
           <input aria-hidden="true" tabIndex={-1} className="hidden" autoComplete="off" value={honeypot} onChange={event => setHoneypot(event.target.value)} />
-          {data.bookingDeposit ? <div className="mt-4 grid gap-3 rounded-xl border border-zinc-200 p-4"><h2 className="font-semibold">{data.bookingDeposit.mode === "full" ? "Pay before booking" : "Appointment deposit"}</h2><p>Due now: {money(bookingDepositCents(Math.round(total * 100), data.bookingDeposit) / 100)} · Remaining at salon: {money(Math.max(0, total - bookingDepositCents(Math.round(total * 100), data.bookingDeposit) / 100))}</p><p className={compact.muted}>{data.bookingDeposit.testMode ? "Test mode — no money will be charged. Completing checkout creates a test-marked appointment." : "Your appointment is submitted after payment succeeds. The salon pays processing fees."}</p>{data.bookingDeposit.checkout === "both" ? <fieldset disabled={Boolean(payment)} className="flex flex-wrap gap-4"><legend className="mb-2 text-sm">How would you like to pay?</legend><label><input type="radio" name="booking-payment-method" checked={paymentCheckout === "embedded"} onChange={() => setPaymentCheckout("embedded")} /> Enter card here</label><label><input type="radio" name="booking-payment-method" checked={paymentCheckout === "hosted"} onChange={() => setPaymentCheckout("hosted")} /> Stripe checkout</label></fieldset> : null}{payment ? <BookingCardPayment payment={payment} /> : null}</div> : <p className={`${compact.muted} mt-3`}>{embedded ? "No online payment required." : "Estimate only. The salon records the final amount."}</p>}
+          <p className={`${compact.muted} mt-3`}>{settings.confirmationMode === "instant_booking" ? "Your appointment will be confirmed when submitted." : "The salon must confirm your appointment request."}</p>
+          {bookingDeposit ? <div className="mt-4 grid gap-3 rounded-xl border border-zinc-200 p-4"><h2 className="font-semibold">{bookingDeposit.mode === "full" ? "Pay before booking" : "Appointment deposit"}</h2><p>Due now: {money(bookingDepositCents(Math.round(total * 100), bookingDeposit) / 100)} · Remaining at salon: {money(Math.max(0, total - bookingDepositCents(Math.round(total * 100), bookingDeposit) / 100))}</p><p className={compact.muted}>{bookingDeposit.testMode ? "Test mode — no money will be charged. Completing checkout creates a test-marked appointment." : "Your appointment is submitted after payment succeeds. The salon pays processing fees."}</p>{bookingDeposit.checkout === "both" ? <fieldset disabled={Boolean(payment)} className="flex flex-wrap gap-4"><legend className="mb-2 text-sm">How would you like to pay?</legend><label><input type="radio" name="booking-payment-method" checked={paymentCheckout === "embedded"} onChange={() => setPaymentCheckout("embedded")} /> Enter card here</label><label><input type="radio" name="booking-payment-method" checked={paymentCheckout === "hosted"} onChange={() => setPaymentCheckout("hosted")} /> Stripe checkout</label></fieldset> : null}{payment ? <BookingCardPayment payment={payment} /> : null}</div> : <p className={`${compact.muted} mt-3`}>No online payment required. The salon records the final amount.</p>}
         </section> : null}
-        {step === STEP_DONE && !embedded && result?.ok ? <section><h1 id="public-booking-confirmation-title" tabIndex={-1}>{confirmationTitle}</h1><p className={compact.muted}>{result.message}</p><div className={`${compact.receipt} mt-4`}><strong><SalonName name={data.salon.name} salonId={data.salon.salonId}/></strong><p>{selectedSlot ? formatDateTime(selectedSlot.startAt, settings.timezoneIana) : ""}</p><p className={compact.muted}>{summaryServices.map(service => service.name).join(" / ")}</p></div>{embedded && result.accountLinked ? <a className={`${compact.primary} mt-4`} href={`/my-bookings?details=${encodeURIComponent(result.bookingId ?? "")}`}>View booking</a> : manageHref ? <a className={`${compact.primary} mt-4`} href={manageHref}>Manage booking</a> : null}{embedded ? <button type="button" className={compact.textLink} onClick={onClose}>Continue exploring</button> : null}{!result.accountLinked ? <p className={`${compact.muted} mt-2`}>Save your secure manage link to change this appointment.</p> : null}</section> : null}
+        {step === STEP_DONE && result?.ok ? <BookingSuccess
+          title={confirmationTitle} confirmed={bookingConfirmed}
+          time={selectedSlot ? `${formatDateTime(selectedSlot.startAt, settings.timezoneIana)}–${formatTime(selectedSlot.endAt, settings.timezoneIana)}` : ""}
+          salon={<SalonName name={data.salon.name} salonId={data.salon.salonId} />}
+          services={summaryLines.map((line, index) => ({ key: line.key, name: line.service.name, detail: [selectedSlot?.lines[index]?.staffName, minutes(selectedSlot?.lines[index]?.durationMinutes ?? line.service.durationMinutes)].filter(Boolean).join(" · ") }))}
+          estimate={money(total)} address={salonLocation} policy={data.bookingPolicy}
+          manageHref={manageHref} accountState={result.accountLinked ? "linked" : signedIn ? "unlinked" : "guest"}
+          token={result.manageToken} contact={result.savedContact} salonPhone={data.salon.phone} receipt={result.receipt}
+        /> : null}
+        {step < STEP_DONE ? <footer className="mt-4"><a className={compact.textLink} href="/booking/recover">Find my booking</a></footer> : null}
       </div>
-      {embedded && step === STEP_DONE && result?.ok ? <div className={compact.success} role="status"><ReylumiIcon name={bookingConfirmed ? "check" : "calendar"} className="h-4 w-4 shrink-0" /><span>{bookingConfirmed ? "Your appointment is confirmed." : "Awaiting salon confirmation."}</span><a href={result.accountLinked ? `/my-bookings?details=${encodeURIComponent(result.bookingId ?? "")}` : manageHref ?? "/my-bookings"}>View booking</a></div> : null}
       {step === STEP_DONE && result?.ok && result.accountLinked && result.bookingId ? <BookingRewardPending key={result.bookingId} bookingId={result.bookingId}/> : null}
       {step < STEP_DONE ? <footer data-overlay-sticky-edge="bottom" className={compact.footer}>
         {step === STEP_SERVICES ? <><h2 className={compact.summaryTitle}>Appointment summary</h2><ul className={compact.summaryServices} aria-label="Selected services">{summaryLines.map(line => <li key={line.key}>{line.service.name}</li>)}</ul></> : null}

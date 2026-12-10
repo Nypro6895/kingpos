@@ -1,7 +1,10 @@
 export type DailyInputReconciliation = {
   businessDate: string;
+  expectedTotal?: number;
+  collectionIncludesTips?: boolean;
   grossService: number;
   discount: number;
+  /** Compatibility key for the single total collection, including tips. */
   expectedService: number;
   expectedTip: number;
   earnedTip?: number;
@@ -18,12 +21,4 @@ export type DailyInputReconciliation = {
   closingInputs: {cashAmount: number; creditCardAmount: number; otherAmount: number; tipInput: number | null; entered: boolean; note: string | null; status: PosDailyClosingStatus};
 };
 
-export function independentDailyBalances(input: {grossService: number; discount: number; assignedTips: number; cash: number; card: number; other: number; serviceEntered: boolean; tipInput: number | null}) {
-  const cents = (value: number) => Math.round(value * 100);
-  const expected = cents(input.grossService) - cents(input.discount);
-  const actual = cents(input.cash) + cents(input.card) + cents(input.other);
-  return {expectedService: expected / 100, expectedTip: cents(input.assignedTips) / 100,
-    serviceDifference: input.serviceEntered ? (actual - expected) / 100 : null,
-    tipDifference: input.tipInput === null ? null : (cents(input.tipInput) - cents(input.assignedTips)) / 100};
-}
 import type { PosDailyClosingStatus } from "@/types/pos-daily-closing";

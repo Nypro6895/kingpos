@@ -63,12 +63,19 @@
       "routes": [
         "/booking-payment/:token",
         "/booking/manage/:token",
+        "/booking/recover",
         "/check-in/:entry",
         "/market/booking-deposit/payment",
         "/market/payment-return",
         "/visit/:pass",
         "/support/guest/:threadId",
         "/contact-support"
+      ]
+    },
+    {
+      "reason": "A recipient-only check-in approval uses the existing authenticated HTTPS session and live attempt state. Opening a notification cannot approve or complete check-in; no offline/local approval is introduced.",
+      "routes": [
+        "/notifications/check-in/:attemptId"
       ]
     },
     {

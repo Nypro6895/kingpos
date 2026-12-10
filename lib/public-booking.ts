@@ -1,6 +1,11 @@
 import "server-only";
 import { prepareBookingDeposit, publicBookingDeposit } from "@/lib/booking-deposit";
 import type { BookingDepositSettings } from "@/types/booking-deposit";
+import { publicBookingContactErrors } from "@/lib/public-booking-contact";
+import { publicBookingLinkServiceIds } from "@/lib/public-booking-link-selection";
+import { salonBookingIntervalAvailable } from "@/lib/salon-booking-availability";
+import { getPublicSalonOperatingHours } from "@/lib/salon-operating-status";
+import type { SalonOperatingStatusInput } from "@/types/salon-operating-status";
 
 import { BEAUTY_POST_BOOKING_SOURCE_TYPE } from "@/lib/beauty-booking-verification";
 import { formatDateInTimeZone, zonedDateTimeToUtcIso } from "@/lib/bookings";
@@ -11,8 +16,10 @@ import { getStaffProfileAvatarUrl } from "@/lib/staff-profile";
 import {
   createAuthenticatedSupabaseServerClient,
   createSupabaseServerClient,
+  getSupabaseAuthUser,
 } from "@/lib/supabase/server";
 import { getCurrentKingUser } from "@/lib/users/current-user";
+import { bookingAccountContact } from "@/lib/booking-account-contact";
 import type {
   BookingInspiration,
   BookingInspirationView,
@@ -47,6 +54,7 @@ export type PublicBookingSearchParams = {
   inspiration?: string | string[];
   lookId?: string | string[];
   serviceId?: string | string[];
+  serviceIds?: string | string[];
   source?: string | string[];
   staffId?: string | string[];
 };
@@ -268,6 +276,7 @@ export type PublicBookingCreateInput = PublicBookingSlotRequest & {
 };
 
 export type PublicBookingActionResult = {
+  savedContact?: { name: string | null; email: string | null; phone: string | null };
   payment?: { token: string; checkout: "embedded" | "hosted"; account: string; amountCents: number; url?: string; clientSecret?: string; testMode?: boolean };
   receipt?: { amountCents: number; refundedCents: number; url?: string | null; testMode?: boolean };
   accountLinked?: boolean;
@@ -330,6 +339,7 @@ export type GuestManagePageData =
     };
 
 type RawContext = {
+  operating?: SalonOperatingStatusInput;
   assignments: AssignmentRow[];
   availabilityRules: AvailabilityRuleRow[];
   busyLines: BusyLineRow[];
@@ -523,15 +533,9 @@ function parseSettings(value: unknown): PublicBookingSettings | null {
       Math.round(numberValue(row.default_cleanup_buffer_minutes, 0)),
     ),
     guestBookingEnabled: booleanValue(row.guest_booking_enabled, false),
-    maximumAdvanceWindowDays: Math.max(
-      1,
-      Math.round(numberValue(row.maximum_advance_window_days, 60)),
-    ),
-    minimumLeadTimeMinutes: Math.max(
-      0,
-      Math.round(numberValue(row.minimum_lead_time_minutes, 120)),
-    ),
-    sameDayBookingEnabled: booleanValue(row.same_day_booking_enabled, false),
+    maximumAdvanceWindowDays: MAX_PUBLIC_SLOT_DAYS,
+    minimumLeadTimeMinutes: 0,
+    sameDayBookingEnabled: true,
     slotIntervalMinutes: Math.max(
       5,
       Math.round(numberValue(row.slot_interval_minutes, 15)),
@@ -749,13 +753,13 @@ async function loadRawContext(salonId: string, options?: { includeContentOptions
   const now = new Date();
   // A selected salon date only needs nearby conflicts, not the whole booking window.
   // UTC padding covers all salon offsets and conflicts crossing local midnight.
-  const rangeDate = cleanDate(options?.rangeDate);
+  const rangeDate = options?.metadataOnly ? null : cleanDate(options?.rangeDate);
   const rangeAnchor = rangeDate ? new Date(`${rangeDate}T00:00:00Z`) : null;
-  const [{ data, error }, contentOptions] = await Promise.all([supabase.rpc("get_public_booking_context", {
+  const [{ data, error }, contentOptions, operating] = await Promise.all([supabase.rpc("get_public_booking_context", {
     p_range_end: options?.metadataOnly ? new Date(now.getTime() + 1).toISOString() : rangeAnchor ? addDays(rangeAnchor, 2).toISOString() : addDays(now, MAX_PUBLIC_SLOT_DAYS + 1).toISOString(),
     p_range_start: rangeAnchor ? addDays(rangeAnchor, -1).toISOString() : now.toISOString(),
     target_salon_id: salonId,
-  }), options?.includeContentOptions === false ? Promise.resolve([]) : loadPublicContentBookingOptions([salonId], options?.contentId)]);
+  }), options?.includeContentOptions === false ? Promise.resolve([]) : loadPublicContentBookingOptions([salonId], options?.contentId), getPublicSalonOperatingHours(salonId)]);
 
   if (error) {
     console.error("Public booking context RPC failed", {
@@ -769,6 +773,8 @@ async function loadRawContext(salonId: string, options?: { includeContentOptions
   }
 
   const context = parseContextPayload(data);
+  if (context.state === "ready" && !operating) throw new Error("Salon availability could not load. Please try again.");
+  if (operating) context.operating = { ...operating, lifecycleStatus: operating.status.kind === "permanently_closed" ? "permanently_closed" : "active" };
 
   context.contentOptions = contentOptions;
 
@@ -1072,6 +1078,12 @@ function lineAvailable(input: {
   }
 
   const localDay = dayOfWeek(localStart.date);
+  if (input.context.operating && !salonBookingIntervalAvailable({
+    startAt: start.toISOString(), endAt: end.toISOString(), operating: input.context.operating,
+    fallbackHours: input.context.availabilityRules.filter(rule => rule.ruleType === "working" &&
+      (!rule.effectiveStartDate || rule.effectiveStartDate <= localStart.date) && (!rule.effectiveEndDate || rule.effectiveEndDate >= localStart.date))
+      .map(rule => ({ dayOfWeek: rule.dayOfWeek, opensAtLocal: rule.startsAtLocal, closesAtLocal: rule.endsAtLocal })),
+  })) return false;
   const matchesRuleScope = (rule: AvailabilityRuleRow) =>
     rule.dayOfWeek === localDay &&
     (!rule.effectiveStartDate || rule.effectiveStartDate <= localStart.date) &&
@@ -1351,14 +1363,13 @@ export function generatePublicBookingSlots(
   const limit = options.limit ?? 60;
   const now = new Date();
   const horizonDays = Math.min(
-    settings.maximumAdvanceWindowDays,
     MAX_PUBLIC_SLOT_DAYS,
     Math.max(
       1,
       Math.round(options.horizonDays ?? settings.maximumAdvanceWindowDays),
     ),
   );
-  const earliestMs = now.getTime() + settings.minimumLeadTimeMinutes * 60_000;
+  const earliestMs = now.getTime();
   const latestMs = now.getTime() + horizonDays * 24 * 60 * 60_000;
   const today = formatDateInTimeZone(now, settings.timezoneIana);
   const requestedDate = cleanDate(request.date);
@@ -1374,12 +1385,8 @@ export function generatePublicBookingSlots(
   const slots: PublicBookingSlot[] = [];
 
   for (const date of dates) {
-    if (!settings.sameDayBookingEnabled && date <= today) {
-      continue;
-    }
-
     for (const startMs of candidateStartsForDate(context, request, date)) {
-      if (startMs < earliestMs || startMs > latestMs) {
+      if (startMs <= earliestMs || (!requestedDate && startMs > latestMs)) {
         continue;
       }
 
@@ -1714,7 +1721,8 @@ function normalizeInitialSelection(
     ? context.looks.find((item) => item.id === inspirationId) ?? null
     : null;
   const hasInspiration = Boolean(inspirationId);
-  const requestedServiceId = hasInspiration ? null : cleanUuid(singleParam(params.serviceId));
+  const requestedServiceIds = hasInspiration ? [] : publicBookingLinkServiceIds(params.serviceIds ?? params.serviceId);
+  const requestedServiceId = requestedServiceIds[0] ?? null;
   const requestedStaffId = hasInspiration ? null : cleanUuid(singleParam(params.staffId));
   const inspirationServiceEligible = lookServiceEligible(context, look);
   let serviceId = hasInspiration
@@ -1726,10 +1734,25 @@ function normalizeInitialSelection(
       !context.serviceMap.get(requestedServiceId)?.isAddOnOnly
         ? requestedServiceId
         : null);
+  let serviceIds = hasInspiration ? (serviceId ? [serviceId] : []) : requestedServiceIds.every(id => context.serviceMap.has(id))
+    ? normalizedPrimaryServices(context, { serviceIds: requestedServiceIds }).map(service => service.id) : [];
+  let addOnSelections: PublicBookingAddOnSelection[] = [];
+  if (!hasInspiration && serviceIds.length) {
+    const primary = serviceIds.map(id => context.serviceMap.get(id)!);
+    const linked = requestedServiceIds.filter(id => context.serviceMap.get(id)?.isAddOnOnly).flatMap(id => {
+      const parents = primary.filter(service => service.addOnIds.includes(id));
+      return parents.length === 1 ? [{ parentServiceId: parents[0].id, serviceId: id }] : [];
+    });
+    try { addOnSelections = normalizedAddOnSelections(context, primary, { addOnSelections: linked }); }
+    catch { serviceIds = []; }
+  }
   const serviceStaff = serviceId ? eligibleStaffIds(context, serviceId) : [];
   // A personal link keeps its professional even if an old service link is no longer eligible.
   const requestedStaffAvailable = Boolean(requestedStaffId && context.staff.some(staff => staff.id === requestedStaffId));
-  if (requestedStaffAvailable && serviceId && !serviceStaff.includes(requestedStaffId!)) serviceId = null;
+  if (requestedStaffAvailable && [...serviceIds, ...addOnSelections.map(item => item.serviceId)].some(id => !eligibleStaffIds(context, id).includes(requestedStaffId!))) {
+    serviceIds = []; addOnSelections = [];
+  }
+  serviceId = serviceIds[0] ?? null;
   const inspirationStaffEligible = Boolean(
     look?.recommendedStaffId && serviceStaff.includes(look.recommendedStaffId),
   );
@@ -1760,21 +1783,33 @@ function normalizeInitialSelection(
       ? staffId || settings?.anyProfessionalEnabled !== false
         ? 2
         : 1
-      : requestedServiceId && serviceId ? staffId ? 2 : 1 : 0;
+      : requestedServiceIds.length && serviceIds.length ? staffId ? 2 : 1 : 0;
 
   return {
-    addOnSelections: [],
-    addOnServiceIds: [],
+    addOnSelections,
+    addOnServiceIds: addOnSelections.map(item => item.serviceId),
     date,
     initialStep,
     inspiration,
     lookId: look?.id ?? null,
     serviceId,
-    serviceIds: serviceId ? [serviceId] : [],
+    serviceIds,
     source,
     staffId,
     staffMode,
   };
+}
+
+async function loadBookingAccount() {
+  const authenticatedSupabase = await createAuthenticatedSupabaseServerClient();
+  const profile = authenticatedSupabase ? await getCurrentKingUser() : null;
+  if (!profile) return { authenticatedSupabase, currentUser: null };
+  // Auth reads are shared with getCurrentKingUser inside the request. Resolve
+  // missing contact without writing a profile or invoking a history claim.
+  const saved = bookingAccountContact(profile);
+  const identity = !saved.phone || !saved.email ? await getSupabaseAuthUser() : null;
+  const contact = bookingAccountContact(profile, identity);
+  return { authenticatedSupabase, currentUser: { ...profile, ...contact } };
 }
 
 export async function getPublicBookingPageData(
@@ -1793,11 +1828,8 @@ export async function getPublicBookingPageData(
   }
 
   const [context, currentUser, bookingPolicy, bookingDeposit] = await Promise.all([
-    loadRawContext(salonId, { includeContentOptions: Boolean(inspirationParam(params)), metadataOnly: options?.deferAvailability && !options.resolveKnownAvailability, contentId: inspirationParam(params) }),
-    (async () => {
-      const authenticated = await createAuthenticatedSupabaseServerClient();
-      return authenticated ? getCurrentKingUser() : null;
-    })(),
+    loadRawContext(salonId, { includeContentOptions: Boolean(inspirationParam(params)), metadataOnly: options?.deferAvailability && !options.resolveKnownAvailability, contentId: inspirationParam(params), rangeDate: cleanDate(singleParam(params.date)) ?? toIso(singleParam(params.startAt))?.slice(0, 10) }),
+    loadBookingAccount().then(account => account.currentUser),
     (async () => { const client = await createSupabaseServerClient(); if (!client) return null; const { data } = await client.rpc("public_booking_policy", { p_salon: salonId }); return typeof data === "string" ? data : null; })(),
     publicBookingDeposit(salonId),
   ]);
@@ -2054,14 +2086,6 @@ function publicBookingFailure(
   return { code, message, ok: false };
 }
 
-function emailLooksValid(value: string | null) {
-  return Boolean(value && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value));
-}
-
-function phoneLooksValid(value: string | null) {
-  return (value ?? "").replace(/\D+/g, "").length >= 7;
-}
-
 async function claimCurrentUserBookingByManageToken(input: {
   manageToken: string;
   supabase: NonNullable<
@@ -2118,13 +2142,10 @@ export async function createPublicBooking(
     return publicBookingFailure("Choose a service to continue.", "selection_incomplete");
   }
 
-  const [context, account] = await Promise.all([
-    loadRawContext(salonId, { includeContentOptions: false }),
-    (async () => {
-      const authenticatedSupabase = await createAuthenticatedSupabaseServerClient();
-      const currentUser = authenticatedSupabase ? await getCurrentKingUser() : null;
-      return { authenticatedSupabase, currentUser };
-    })(),
+  const [context, account, bookingDeposit] = await Promise.all([
+    loadRawContext(salonId, { includeContentOptions: false, rangeDate: startAt.slice(0, 10) }),
+    loadBookingAccount(),
+    publicBookingDeposit(salonId),
   ]);
 
   if (context.state !== "ready" || !context.settings) {
@@ -2171,30 +2192,14 @@ export async function createPublicBooking(
       currentUser?.first_name?.trim() ||
       currentUser?.last_name?.trim(),
   );
-  const nameComplete = Boolean(
-    accountHasName || (customerFirstName && customerLastName),
-  );
-  const phoneComplete = Boolean(
-    currentUser?.phone?.trim() || phoneLooksValid(customerPhone),
-  );
-  const emailComplete = Boolean(
-    currentUser?.email?.trim() || emailLooksValid(customerEmail),
-  );
-
-  if (!nameComplete || !phoneComplete || !emailComplete) {
-    return publicBookingFailure(
-      "Enter your details before confirming this booking.",
-      "required_customer_details",
-    );
-  }
-
-  if (customerEmail && !emailLooksValid(customerEmail)) {
-    return publicBookingFailure("Enter a valid email address.", "invalid_customer_email");
-  }
-
-  if (customerPhone && !phoneLooksValid(customerPhone)) {
-    return publicBookingFailure("Enter a valid phone number.", "invalid_customer_phone");
-  }
+  const contactErrors = publicBookingContactErrors({ firstName: customerFirstName, lastName: customerLastName, phone: customerPhone, email: customerEmail }, {
+    name: !accountHasName,
+    phone: !currentUser?.phone?.trim(),
+    email: Boolean(bookingDeposit) && !currentUser?.email?.trim(),
+  });
+  if (contactErrors.email) return publicBookingFailure(bookingDeposit && !customerEmail ? "Enter an email address for your payment receipt." : contactErrors.email, customerEmail ? "invalid_customer_email" : "required_customer_details");
+  if (contactErrors.phone) return publicBookingFailure(contactErrors.phone, customerPhone ? "invalid_customer_phone" : "required_customer_details");
+  if (contactErrors.firstName) return publicBookingFailure(contactErrors.firstName, "required_customer_details");
 
   const inspirationId = cleanUuid(input.inspirationId) ?? cleanUuid(input.lookId);
   const sourceReferenceType =
@@ -2270,7 +2275,12 @@ export async function createPublicBooking(
         })
       : Boolean(currentUser);
 
+  // Re-read the saved booking instead of echoing editable client contact.
+  // The original capability gate also handles idempotent submissions safely.
+  const saved = manageToken ? await getGuestManageBooking(manageToken).catch(() => null) : null;
+
   return {
+    savedContact: saved?.ok ? saved.booking.customer : undefined,
     bookingId,
     code: booleanValue(result.duplicate, false) ? "duplicate" : undefined,
     confirmationStatus: nonEmptyString(result.confirmation_status) ?? undefined,

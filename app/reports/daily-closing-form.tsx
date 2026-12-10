@@ -12,6 +12,7 @@ import { DailyInputInlineHistory } from "./daily-input-inline-history";
 
 type DailyClosingFormProps = {
   children?: ReactNode;
+  summary?: ReactNode;
   salonId: string;
   scope: string;
   adjustmentTotals: DailyClosingAdjustmentTotals;
@@ -142,13 +143,14 @@ function CorrectionHistory({
 
 export function DailyClosingForm({
   children,
+  summary,
   salonId,
   scope,
   canEdit,
   closingInputs,
   corrections,
   expectedTotal,
-  expectedTip = 0,
+
   lock,
   reportDate,
   timeZone,
@@ -167,7 +169,9 @@ export function DailyClosingForm({
         event.preventDefault();
         editor.save(true);
       }}>
-        <DailyInputInlineHistory businessDate={reportDate}>
+        {summary}
+        <div className={styles.inputPanel}>
+        <DailyInputInlineHistory businessDate={reportDate} timeZone={timeZone} isPastDate={lock.isPastDate}>
           {(corrections.requests.length>0||corrections.adjustments.length>0)&&<CorrectionHistory adjustments={corrections.adjustments} requests={corrections.requests}/>}
         </DailyInputInlineHistory>
         <ClosingSaveNotice editor={editor} />
@@ -192,7 +196,7 @@ export function DailyClosingForm({
               </label>
               <label className={styles.moneyRow}>
                 <span>
-                  <WorkspaceText text="Credit Card" />
+                  <WorkspaceText text="Card · includes tips" />
                 </span>
                 <span className={styles.moneyInput} data-locked={lock.isLocked}><span aria-hidden="true">$</span><input
                   disabled={isReadOnly}
@@ -228,7 +232,6 @@ export function DailyClosingForm({
               </label>
             </div>
 
-            <label className={styles.moneyRow}><span><WorkspaceText text="Tip input" /></span><span className={styles.moneyInput}><span aria-hidden="true">$</span><input disabled={isReadOnly} inputMode="decimal" name="tip_input" placeholder="Not entered" onFocus={event => editor.focusMoney("tipInput", event)} onBlur={() => editor.blurMoney("tipInput")} onChange={event => updateValue("tipInput", event.target.value)} onKeyDown={handleEnter} value={values.tipInput ?? ""} /></span></label>
             <label className={styles.note}>
               <span>
                 <WorkspaceText text="Note" />
@@ -244,23 +247,23 @@ export function DailyClosingForm({
             </label>
 
 
+        </div>
         <section className={styles.reconciliation}>
           <h2><WorkspaceText text="Reconciliation" /></h2>
-          <ClosingBalanceSummary isPastDate={lock.isPastDate} values={values} expectedService={expectedTotal} expectedTip={expectedTip} />
-          {canEdit&&<DailyReconciliationHistory salonId={salonId} businessDate={reportDate} refreshKey={editor.status} timeZone={timeZone}/>}
+          <ClosingBalanceSummary isPastDate={lock.isPastDate} values={values} expectedService={expectedTotal}  />
+          {canEdit&&lock.isPastDate&&<DailyReconciliationHistory salonId={salonId} businessDate={reportDate} refreshKey={editor.status} timeZone={timeZone}/>}
         </section>
         {!canEdit&&<p className={styles.message}><WorkspaceText text="Only the Owner can edit Daily Report amounts."/></p>}
-        {children}
         <div className={styles.actions}>
           <div className={styles.saveState} aria-live="polite"><ClosingSaveStatus status={editor.status} /></div>
           {!lock.isLocked ? <button className={styles.save} disabled={!canEdit || isSavePending} type="submit">
             {isSavePending ? "Saving" : <WorkspaceText text="Save" />}
           </button> : null}
         </div>
+        {children}
       </form>
 
     </>
   );
 }
-
 

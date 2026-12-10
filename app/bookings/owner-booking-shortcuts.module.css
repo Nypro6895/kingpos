@@ -1,0 +1,15 @@
+.repeat { display: grid; gap: 6px; min-width: 0; padding-top: 10px; }
+.repeatButton { justify-self: start; min-height: 44px; padding: 8px 16px; border: 1px solid var(--booking-orange, #f26f3d); border-radius: 6px; background: var(--booking-orange-soft, #fff2eb); color: var(--booking-ink, #211c24); font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+.repeatButton:disabled { border-color: var(--booking-border, #e8e2de); background: #f7f5f3; color: var(--booking-muted, #716976); cursor: default; }
+.repeatButton:focus-visible { outline: 2px solid var(--booking-orange, #f26f3d); outline-offset: 2px; }
+.repeatNote { margin: 0; color: var(--booking-muted, #716976); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.repeatNote[role=status] { color: #9b421e; }
+.viewChoice { display: flex; flex-wrap: wrap; min-width: 0; gap: 4px; padding: 8px 16px; border-bottom: 1px solid var(--booking-border, #e8e2de); background: white; }
+.viewChoice button { flex: 0 1 auto; min-width: 44px; min-height: 44px; padding: 8px 12px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--booking-muted, #716976); font: inherit; font-size: 12px; cursor: pointer; }
+.viewChoice button[aria-pressed=true] { border-color: #ebc0ad; background: var(--booking-orange-soft, #fff2eb); color: #98370f; font-weight: 650; }
+.viewChoice button:focus-visible { outline: 2px solid var(--booking-orange, #f26f3d); outline-offset: 1px; }
+.payment { display: grid; gap: 8px; min-width: 0; padding-top: 10px; }
+.paymentUrl { width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid var(--booking-border, #e8e2de); border-radius: 6px; background: #fff; color: var(--booking-ink, #211c24); font: inherit; font-size: 16px; }
+.paymentActions { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.paymentActions button, .paymentActions a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; border: 1px solid var(--booking-border, #e8e2de); border-radius: 6px; background: white; color: var(--booking-ink, #211c24); font: inherit; font-size: 12px; text-decoration: none; cursor: pointer; }
+.payment :is(input, button, a):focus-visible { outline: 2px solid var(--booking-orange, #f26f3d); outline-offset: 2px; }

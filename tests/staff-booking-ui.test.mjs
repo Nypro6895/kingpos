@@ -117,7 +117,7 @@ test("personal staff booking keeps one professional through services, add-ons, t
           assert.equal(await page.getByRole("checkbox", { name: "Eyebrow wax", exact: true }).count(), 0, "another staff's service is hidden");
           assert.equal(await page.getByTestId("public-booking-next").isDisabled(), true);
           await page.getByText("Book with Anna", { exact: true }).waitFor();
-          assert.equal(await page.getByTestId("public-booking-stepper").getByRole("button").count(), 3, "staff step omitted");
+          assert.equal(await page.getByTestId("public-booking-stepper").getByRole("button").count(), 3, "services, time and staff, details");
           await capture(page, engine, width, "services");
           await page.getByRole("checkbox", { name: "Spa pedi", exact: true }).check();
           assert.equal(await page.getByRole("radio", { name: "French polish", exact: true }).count(), 0, "another staff's add-on is hidden");
@@ -125,8 +125,8 @@ test("personal staff booking keeps one professional through services, add-ons, t
           await page.getByRole("button", { name: "Done", exact: true }).click();
           await page.getByRole("checkbox", { name: "Classic manicure", exact: true }).check();
           await page.getByTestId("public-booking-next").click();
-          await page.getByRole("heading", { name: "Choose start time", exact: true }).waitFor();
-          assert.equal(await page.getByRole("heading", { name: "Choose staff", exact: true }).count(), 0, "two primary services do not restore staff step");
+          await page.getByRole("heading", { name: "Choose time & staff", exact: true }).waitFor();
+          assert.equal(await page.getByRole("heading", { name: "Staff preference", exact: true }).count(), 0, "two primary services do not restore staff step");
           await page.getByTestId("public-booking-slot").first().waitFor();
           await capture(page, engine, width, "time");
           assert.ok(await page.evaluate(() => window.slotRequests.length > 0 && window.slotRequests.every(request => request.selection.staffId === "anna" && request.selection.staffMode === "specific")));
@@ -144,7 +144,7 @@ test("personal staff booking keeps one professional through services, add-ons, t
           const signInHref = await page.getByRole("link", { name: /Sign in to autofill/ }).getAttribute("href");
           const authNext = new URL(signInHref, "http://staff-booking.test").searchParams.get("next");
           assert.equal(new URL(authNext, "http://staff-booking.test").searchParams.get("staffId"), "anna", "sign-in handoff retains personal staff link");
-          for (const [name, value] of [["First name", "Jamie"], ["Last name", "Sample"], ["Phone", "4145550100"], ["Email", "jamie@example.test"]]) await page.getByLabel(name, { exact: false }).fill(value);
+          for (const [name, value] of [["Full name", "Jamie Sample"], ["Phone", "4145550100"], ["Email", "jamie@example.test"]]) await page.getByLabel(name, { exact: false }).fill(value);
           await capture(page, engine, width, "review");
           await page.getByTestId("public-booking-next").click();
           await page.locator("#public-booking-confirmation-title").waitFor();
@@ -169,10 +169,10 @@ test("personal link draft recovery, explicit staff change and unavailable-time r
         await page.getByTestId("public-booking-slot").first().waitFor();
         await page.waitForFunction(() => Object.keys(sessionStorage).some(key => key.startsWith("kingpos.publicBookingDraft.v3.") && JSON.parse(sessionStorage.getItem(key)).selectedServiceIds.includes("pedi")));
         await page.reload();
-        await page.getByRole("heading", { name: "Choose start time", exact: true }).waitFor();
+        await page.getByRole("heading", { name: "Choose time & staff", exact: true }).waitFor();
         await page.getByText("Book with Anna", { exact: true }).waitFor();
         await page.getByRole("button", { name: "View other staff", exact: true }).click();
-        await page.getByRole("heading", { name: "Choose staff", exact: true }).waitFor();
+        await page.getByRole("heading", { name: "Choose time & staff", exact: true }).waitFor();
         await page.getByRole("button", { name: "+ Add more", exact: true }).click();
         await page.getByRole("checkbox", { name: "Eyebrow wax", exact: true }).waitFor();
         assert.equal(await page.getByText("Book with Anna", { exact: true }).count(), 0);

@@ -136,7 +136,7 @@ function PortableClosingEditor({
           }}
         >
           <ClosingSaveNotice {...closing} />
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <label className="block">
               <span className="text-xs font-medium uppercase text-zinc-500">
                 <WorkspaceText text="Cash" />
@@ -156,7 +156,7 @@ function PortableClosingEditor({
             </label>
             <label className="block">
               <span className="text-xs font-medium uppercase text-zinc-500">
-                <WorkspaceText text="Credit Card" />
+                <WorkspaceText text="Card · includes tips" />
               </span>
               <input
                 className="mt-1 h-11 w-full rounded border border-zinc-300 bg-white px-3 text-sm text-zinc-950 disabled:bg-zinc-100 disabled:text-zinc-500"
@@ -192,7 +192,6 @@ function PortableClosingEditor({
                 value={values.otherAmount}
               />
             </label>
-          <label className="block"><span className="text-xs font-medium uppercase text-zinc-500"><WorkspaceText text="Tip input" /></span><input className="mt-1 h-11 w-full rounded border border-zinc-300 bg-white px-3 text-sm" disabled={isReadOnly} inputMode="decimal" placeholder="Not entered" onFocus={event => event.currentTarget.select()} onBlur={() => closing.blurMoney("tipInput")} onChange={event => updateValue("tipInput", event.target.value)} onKeyDown={handleEnter} value={values.tipInput ?? ""} /></label>
           </div>
 
 
@@ -220,7 +219,7 @@ function PortableClosingEditor({
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-4">
             <div>
               <p className="text-xs font-medium uppercase text-zinc-500">
-                <WorkspaceText text="Service entered" />
+                <WorkspaceText text="Collected" />
               </p>
               <p className="mt-1 text-2xl font-semibold text-zinc-950">
                 {hasInvalidAmount ? "-" : [values.cashAmount, values.creditCardAmount, values.otherAmount].every(value => value.trim() === "") ? <WorkspaceText text="Not entered" /> : formatMoney(fromCents(actualTotalCents))}

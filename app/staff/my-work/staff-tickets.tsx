@@ -39,7 +39,7 @@ export function StaffTickets({ data, timezone, payPeriodStart }: { data: StaffTi
     {!data.tickets.length && <p className={styles.empty}><WorkspaceText text="No tickets assigned to you on this date." /></p>}
     {data.tickets.map(ticket => <details key={ticket.id} className={styles.ticket}>
       <summary><div className={styles.heading}><strong>{ticket.ticketNumber} · {stamp(ticket.openedAt, timezone)}</strong>{(ticket.history.length > 0 || ticket.activity.some(event => /updated|removed|deleted|voided|cancelled|adjust/.test(event.action))) && <span className={styles.badge}><WorkspaceText text="Edited" /></span>}</div>
-        <div><CustomerName name={ticket.customerName} fallback="Walk-in" /></div>
+        <div><CustomerName name={ticket.customerName} fallback="Walk-in Customer" /></div>
         <p className={styles.preview}>{ticket.services.filter(service => !service.removed).map(service => service.name).join(", ") || <WorkspaceText text="No current assigned services" />}</p>
         <div className={styles.preview}><WorkspaceText text={ticket.status} /> · <WorkspaceText text="Services" /> {money(ticket.serviceTotal)} · <WorkspaceText text="Tip" /> {ticket.tip === null ? <WorkspaceText text="Pending" /> : money(ticket.tip)}</div>
       </summary>

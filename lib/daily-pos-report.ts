@@ -480,26 +480,6 @@ function getClosingInputs(
   };
 }
 
-function getClosingInputsFromEffectiveValues(input: {
-  approvedAt?: string | null;
-  cashAmount: number;
-  closedAt?: string | null;
-  creditCardAmount: number;
-  note: string | null;
-  otherAmount: number;
-  status: DailyPosClosingInputs["status"];
-}): DailyPosClosingInputs {
-  return {
-    approvedAt: input.approvedAt ?? null,
-    cashAmount: roundMoney(input.cashAmount),
-    closedAt: input.closedAt ?? null,
-    creditCardAmount: roundMoney(input.creditCardAmount),
-    note: input.note,
-    otherAmount: roundMoney(input.otherAmount),
-    status: input.status,
-  };
-}
-
 function getReconciliationStatus(
   differenceCents: number,
 ): DailyPosReconciliationStatus {
@@ -1144,6 +1124,7 @@ async function loadLiveDailyPosReport(
       .from("pos_tickets")
       .select(ticketSelection)
       .eq("salon_id", salon.id)
+      .is("day_reset_at", null)
       .gte("opened_at", bounds.openedFrom)
       .lte("opened_at", bounds.openedTo)
       .order("opened_at", { ascending: true })
@@ -1273,7 +1254,7 @@ async function loadLiveDailyPosReport(
   if(giftFlowResult.error) throw new Error("Gift card source report could not load. Retry before closing the day.");
   const giftFlow = giftCashflow(giftFlowResult.data);
   const totalGiftCardCents = giftFlow.redeemed;
-  const expectedTotalCents = toCents(reconciliation.expectedService) + (usesTicketCutoff ? giftFlow.counterSales - giftFlow.serviceRedeemed : 0);
+  const expectedTotalCents = toCents(reconciliation.expectedService) + (usesTicketCutoff ? totalTipCents + giftFlow.counterSales - giftFlow.redeemed : 0);
   const differenceCents = reconciliation.serviceDifference === null ? 0 : toCents(reconciliation.serviceDifference);
 
   return {
@@ -1756,73 +1737,6 @@ async function decorateDailyClosingCorrections(
   };
 }
 
-function readJsonRecord(value: unknown) {
-  return value && typeof value === "object" && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null;
-}
-
-function readCorrectionJsonValue(value: unknown) {
-  return readJsonRecord(value)?.value;
-}
-
-function getEffectiveNote(
-  requests: FinancialCorrectionRequestRow[],
-  snapshotNote: string | null,
-) {
-  const appliedNoteRequest = [...requests]
-    .filter(
-      (request) =>
-        request.status === "applied" && request.correction_type === "note",
-    )
-    .sort((left, right) =>
-      right.requested_at.localeCompare(left.requested_at),
-    )[0];
-
-  if (!appliedNoteRequest) {
-    return snapshotNote;
-  }
-
-  const requestedValue = readCorrectionJsonValue(
-    appliedNoteRequest.requested_value_json,
-  );
-
-  return typeof requestedValue === "string" ? requestedValue : null;
-}
-
-function buildTotalsFromEffectiveValues(input: {
-  actualTotal: number;
-  adjustmentTotals: DailyClosingAdjustmentTotals;
-  core: DailyReportCore;
-  difference: number;
-  expectedTotal: number;
-  snapshot: DailyClosingSnapshotTotals;
-}) {
-  const actualTotalCents = toCents(input.actualTotal);
-  const expectedTotalCents = toCents(input.expectedTotal);
-
-  return {
-    actualTotal: roundMoney(input.actualTotal),
-    difference: roundMoney(input.difference),
-    expectedTotal: roundMoney(input.expectedTotal),
-    giftCardPaymentTotal: input.core.totals.giftCardPaymentTotal,
-    reconciliationStatus: getReconciliationStatus(
-      actualTotalCents - expectedTotalCents,
-    ),
-    totalDiscount: roundMoney(
-      input.snapshot.discount + input.adjustmentTotals.discountDelta,
-    ),
-    totalGiftCard: roundMoney(
-      input.snapshot.giftCard + input.adjustmentTotals.giftCardDelta,
-    ),
-    totalStaffEarned: roundMoney(
-      input.snapshot.staffEarned + input.adjustmentTotals.serviceDelta,
-    ),
-    totalTax: input.core.totals.totalTax,
-    totalTip: roundMoney(input.snapshot.tip + input.adjustmentTotals.tipDelta),
-  } satisfies DailyPosReportTotals;
-}
-
 function buildEffectiveTotalsResult(input: {
   adjustmentRows: FinancialAdjustmentRow[];
   closing: PosDailyClosing | null;
@@ -1835,7 +1749,6 @@ function buildEffectiveTotalsResult(input: {
   ).length;
   const adjustmentTotals = getAdjustmentTotals(input.adjustmentRows);
 
-  if (!input.lock.isLocked) {
     return {
       adjustmentTotals,
       appliedAdjustmentCount: input.adjustmentRows.length,
@@ -1846,47 +1759,6 @@ function buildEffectiveTotalsResult(input: {
       snapshotTotals: getSnapshotTotalsFromClosing(input.closing),
       totals: input.core.totals,
     };
-  }
-
-  const snapshot =
-    getSnapshotTotalsFromClosing(input.closing) ??
-    buildSnapshotTotalsFromCore(input.core);
-  const effectiveCash = snapshot.cashAmount + adjustmentTotals.cashDelta;
-  const effectiveCreditCard =
-    snapshot.creditCardAmount + adjustmentTotals.creditCardDelta;
-  const effectiveOther = snapshot.otherAmount + adjustmentTotals.otherDelta;
-  const effectiveActual =
-    snapshot.actualTotal + adjustmentTotals.actualTotalDelta;
-  const effectiveExpected =
-    snapshot.expectedTotal + adjustmentTotals.expectedTotalDelta;
-  const effectiveDifference = effectiveActual - effectiveExpected;
-  const effectiveNote = getEffectiveNote(input.requestRows, snapshot.note);
-
-  return {
-    adjustmentTotals,
-    appliedAdjustmentCount: input.adjustmentRows.length,
-    closingId: input.closing?.id ?? null,
-    closingInputs: getClosingInputsFromEffectiveValues({
-      approvedAt: input.closing?.approved_at ?? null,
-      cashAmount: effectiveCash,
-      closedAt: input.closing?.closed_at ?? null,
-      creditCardAmount: effectiveCreditCard,
-      note: effectiveNote,
-      otherAmount: effectiveOther,
-      status: input.closing?.status ?? "auto_locked",
-    }),
-    lock: input.lock,
-    pendingCorrectionCount,
-    snapshotTotals: snapshot,
-    totals: buildTotalsFromEffectiveValues({
-      actualTotal: effectiveActual,
-      adjustmentTotals,
-      core: input.core,
-      difference: effectiveDifference,
-      expectedTotal: effectiveExpected,
-      snapshot,
-    }),
-  };
 }
 
 export async function getDailyClosingCorrections(

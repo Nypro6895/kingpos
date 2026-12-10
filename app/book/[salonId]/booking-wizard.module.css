@@ -999,3 +999,12 @@ a.auth {
 .personalStaff small { color: var(--text-secondary); font-size: 12px; }
 .personalStaff > button { flex-shrink: 0; min-height: 44px; max-width: 100px; text-align: right; }
 .personalStaff .avatar { flex-shrink: 0; }
+
+.availabilityGrid { display:grid; gap:20px; min-width:0; }
+.availabilityGrid > div { min-width:0; }
+.availabilityGrid h2 { margin:0 0 10px; color:var(--text-primary); font-size:14px; font-weight:600; }
+@media(min-width:768px) {
+ .root:not(.embedded) .availabilityGrid { grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:24px; }
+ .root:not(.embedded) .availabilityGrid:has(> div:only-child) { grid-template-columns:minmax(0,1fr); }
+}
+.root .shell .successContent{padding-bottom:max(24px,env(safe-area-inset-bottom));}

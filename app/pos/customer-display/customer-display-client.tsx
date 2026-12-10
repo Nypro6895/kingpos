@@ -15,6 +15,8 @@ import { useNativeDialogNavigation } from "@/components/overlay-dismissal";
 import { useTransientOverlay } from "@/components/overlay-dismissal";
 import "./customer-display-responsive.css";
 import { CustomerIdleScreen } from "./customer-idle-screen";
+import { ReportedCheckInPanel } from "./reported-check-in-panel";
+import type { ReportedCheckInCompleteResult } from "@/lib/reported-check-in-types";
 import { CUSTOMER_DISPLAY_APPEARANCE_CHANGED } from "@/lib/customer-display-preferences";
 import { createKioskRequestGuard } from "@/lib/kiosk-request-guard";
 import { AccountSelectionPanel as CustomerIdentityChoices } from "./check-in-panels";
@@ -738,6 +740,7 @@ function PhoneEntryPanel({
 
 function ProfileCreationPanel({
   hidden = false,
+  nameCheck = false,
   customerStatus,
   disabled,
   isPending,
@@ -748,6 +751,7 @@ function ProfileCreationPanel({
   phone,
 }: {
   hidden?: boolean;
+  nameCheck?: boolean;
   customerStatus: string | null;
   disabled: boolean;
   isPending: boolean;
@@ -760,7 +764,7 @@ function ProfileCreationPanel({
   const __vt = useWorkspaceTranslation();
 
   if (hidden) return null;
-  const nameIsReady = nameInput.trim().length >= 2;
+  const nameIsReady = nameInput.trim().length >= (nameCheck ? 1 : 2);
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Enter") {
@@ -771,18 +775,18 @@ function ProfileCreationPanel({
 
   return (
     <section
-      className="grid h-full min-h-0 gap-4 bg-stone-50/95 p-5"
+      className={`grid h-full min-h-0 gap-4 bg-stone-50/95 p-5 ${nameCheck ? "overflow-y-auto" : ""}`}
       data-customer-display-create-profile
       data-customer-display-interaction-panel
-      style={{ gridTemplateRows: "auto auto minmax(0, 1fr) auto" }}
+      style={{ gridTemplateRows: nameCheck ? "auto auto minmax(min-content, 1fr) auto" : "auto auto minmax(0, 1fr) auto" }}
     >
       <div className="flex min-w-0 items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold uppercase text-teal-700">
-            <WorkspaceText text="New profile" />
+            <WorkspaceText text={nameCheck ? "Confirm name" : "New profile"} />
           </p>
           <h2 className="mt-1 text-3xl font-semibold leading-tight text-zinc-950">
-            <WorkspaceText text="Enter customer name" />
+            <WorkspaceText text={nameCheck ? "Enter your name" : "Enter customer name"} />
           </h2>
           <p className="mt-2 text-sm font-medium text-zinc-500">
             {maskPhone(phone)}
@@ -809,14 +813,14 @@ function ProfileCreationPanel({
           maxLength={80}
           onChange={(event) => onNameInput(event.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={__vt("First and last name")}
+          placeholder={__vt(nameCheck ? "Your name" : "First and last name")}
           value={nameInput}
         />
       </label>
 
       <div className="grid content-center gap-3">
         <p className="rounded-2xl border border-teal-700/10 bg-teal-50/80 px-4 py-3 text-sm font-medium leading-6 text-teal-900">
-          <WorkspaceText text="Enter your name to find your profile or start a new visit." />
+          <WorkspaceText text={nameCheck ? "Use the name on your Reylumi account." : "Enter your name to find your profile or start a new visit."} />
         </p>
         {customerStatus ? (
           <p className="rounded-xl bg-white/80 px-3 py-2 text-sm font-medium text-zinc-600">
@@ -831,7 +835,7 @@ function ProfileCreationPanel({
         onClick={onSubmit}
         type="button"
       >
-        {isPending ? "Creating" : <WorkspaceText text="Continue" />}
+        {isPending ? nameCheck ? "Checking" : "Creating" : <WorkspaceText text="Continue" />}
       </button>
     </section>
   );
@@ -1547,6 +1551,8 @@ export function CustomerDisplayClient({
   const [isChangingCustomer, setIsChangingCustomer] = useState(false);
   const [createCustomerMode, setCreateCustomerMode] = useState(false);
   const [customerNameInput, setCustomerNameInput] = useState("");
+  const [reportedNameCheck, setReportedNameCheck] = useState(false);
+  const [reportedAppOnly, setReportedAppOnly] = useState(false);
   const [identityCandidates, setIdentityCandidates] = useState<CustomerIdentityChoice[]>([]);
   const [newCustomerKey, setNewCustomerKey] = useState<string | null>(null);
   const [receiptPrinting, setReceiptPrinting] = useState(false);
@@ -1581,10 +1587,12 @@ export function CustomerDisplayClient({
   const phoneRequestGuard = useRef(createKioskRequestGuard());
   const serviceRequestGuard = useRef(createKioskRequestGuard());
   const phoneBusyOwner = useRef<object | null>(null);
+  const reportedScreenEpoch = useRef(0);
   const serviceBusyOwner = useRef<object | null>(null);
   // Check-in belongs to this customer's visit, not the employee's idle cart.
   const standaloneCheckIn = useRef(false);
   const cancelEntryRequests = useCallback(() => {
+    reportedScreenEpoch.current++;
     phoneBusyOwner.current = null; serviceBusyOwner.current = null;
     phoneRequestGuard.current.reset(); serviceRequestGuard.current.reset();
     setIsCustomerPending(false); setIsServicePending(false);
@@ -1747,6 +1755,7 @@ export function CustomerDisplayClient({
     setServerOffsetMs(nextServerOffsetMs);
     const previousSnapshot = liveDraftRef.current;
     if (previousSnapshot && (previousSnapshot.id !== snapshot.id || previousSnapshot.customer?.id !== snapshot.customer?.id || previousSnapshot.customer_version !== snapshot.customer_version)) {
+      reportedScreenEpoch.current++;
       setCustomTipInput(""); setCustomTipMode(false);
       tipIdentity.current = `${snapshot.token}:${snapshot.id}:${snapshot.customer?.id ?? "guest"}:${snapshot.customer_version ?? 0}`;
     }
@@ -1895,6 +1904,7 @@ export function CustomerDisplayClient({
 
       markCustomerInteraction();
       phoneEntryEditingRef.current = true;
+      reportedScreenEpoch.current++;
       standaloneCheckIn.current = !hasMeaningfulReceipt(liveDraftRef.current);
       phoneBusyOwner.current = null; serviceBusyOwner.current = null;
       phoneRequestGuard.current.invalidate();
@@ -1903,6 +1913,8 @@ export function CustomerDisplayClient({
       setIsServicePending(false);
       setConfirmedPhone(null);
       setPhoneInput(nextDigits);
+      setReportedNameCheck(false);
+      setReportedAppOnly(false);
       setGuestConfirmed(false);
       setCreateCustomerMode(false);
       setCheckInState(null);
@@ -1964,7 +1976,7 @@ export function CustomerDisplayClient({
 
       notifyWaitingChanged();
       standaloneCheckIn.current = true;
-      if (visibleServiceCatalog.length > 0) {
+      if (visibleServiceCatalog.length > 0 && !result.visit.appointmentId) {
         const nextSelectedIds = result.visit.requestedServices
           .map((service) => service.id)
           .filter((serviceId) => selectableServiceIds.has(serviceId));
@@ -1985,11 +1997,11 @@ export function CustomerDisplayClient({
     [applySnapshot, selectableServiceIds, visibleServiceCatalog.length, token, transport],
   );
 
-  const submitDisplayPhone = useCallback(async (input: { phone: string; name?: string; identityChoice?: string; newCustomer?: boolean }): Promise<Awaited<ReturnType<typeof submitCustomerDisplayPhone>>> => {
+  const submitDisplayPhone = useCallback(async (input: { phone: string; name?: string; identityChoice?: string; newCustomer?: boolean; checkInOnly?: boolean }): Promise<Awaited<ReturnType<typeof submitCustomerDisplayPhone>>> => {
     const preview = localPreview.current;
     const baseline = liveDraftRef.current;
-    const localCheckout = !!preview && !!baseline && !preview.value.completedAt && (transport || Date.now() - preview.receivedAt < 2000) && hasMeaningfulReceipt(baseline);
-    const checkInOnly = !!transport ? !localCheckout : !!preview && Date.now() - preview.receivedAt < 2000 && !hasMeaningfulReceipt(baseline);
+    const localCheckout = input.checkInOnly !== true && !!preview && !!baseline && !preview.value.completedAt && (transport || Date.now() - preview.receivedAt < 2000) && hasMeaningfulReceipt(baseline);
+    const checkInOnly = input.checkInOnly === true || (!!transport ? !localCheckout : !!preview && Date.now() - preview.receivedAt < 2000 && !hasMeaningfulReceipt(baseline));
     const key = JSON.stringify([token, localPhoneKey(input.phone), input.name?.trim() ?? "", input.identityChoice ?? null, !!input.newCustomer, localCheckout, checkInOnly, localCheckout ? preview?.value.cartId : null]);
     const ticket = phoneRequestGuard.current.begin(key, getRequestId);
     const superseded = { ok: false as const, code: "request_superseded", error: "" };
@@ -2046,6 +2058,8 @@ export function CustomerDisplayClient({
 
       if (!result.ok) {
         if (result.code === "profile_required" || result.code === "identity_choice_required") {
+          setReportedNameCheck(result.nameCheckRequired === true);
+          setReportedAppOnly(result.appConfirmationOnly === true);
           setConfirmedPhone(nextDigits);
           setGuestConfirmed(false);
           setIsChangingCustomer(true);
@@ -2053,7 +2067,7 @@ export function CustomerDisplayClient({
           setCustomerNameInput("");
           setIdentityCandidates(result.candidates ?? []);
           setCustomerResults([]);
-          setCustomerStatus(result.error);
+          setCustomerStatus(result.nameCheckRequired ? null : result.error);
           return;
         }
 
@@ -2438,6 +2452,19 @@ export function CustomerDisplayClient({
     );
   }
 
+  async function confirmReportedNameOnly(name: string, retry = false): Promise<ReportedCheckInCompleteResult> {
+    if ((!retry && phoneBusyOwner.current) || !token || liveDraftRef.current?.status !== "draft") return { ok: false, code: "request_superseded", error: "Please try again." };
+    if (hasMeaningfulReceipt(liveDraftRef.current) || liveDraftRef.current.customer_handoff_started_at) return { ok: false, code: "approval_unavailable", error: "The customer screen changed. Please enter your phone again." };
+    const phone = digitsOnly(confirmedPhone ?? phoneInput).slice(0, 11);
+    // Each explicit name attempt is fresh. Transport retries inside that attempt
+    // still use the original kiosk request guard and canonical resolver.
+    if (retry) { phoneBusyOwner.current = null; phoneRequestGuard.current.invalidate(); }
+    else phoneRequestGuard.current.reset();
+    const result = await submitDisplayPhone({ name: name.trim(), phone, checkInOnly: true });
+    if (!result.ok && result.appConfirmationOnly) setReportedAppOnly(true);
+    return result;
+  }
+
   async function confirmTip(tipAmount: number, closeCustom = true, scope?: TipReceiptScope) {
     if (!Number.isFinite(tipAmount) || tipAmount < 0) {
       setError("Tip must be zero or greater.");
@@ -2545,6 +2572,7 @@ export function CustomerDisplayClient({
   }
 
   function returnToPhoneEntry() {
+    reportedScreenEpoch.current++;
     markCustomerInteraction();
     phoneEntryEditingRef.current = true;
     standaloneCheckIn.current = !hasMeaningfulReceipt(liveDraftRef.current);
@@ -2672,6 +2700,16 @@ export function CustomerDisplayClient({
 
   const benefitVisitId = (checkInState ?? serviceSelectionState)?.visit.id;
   const checkInPoints = benefitVisitId && checkInReward?.visitId === benefitVisitId ? checkInReward.view?.available : undefined;
+  const reportedPhone = confirmedPhone ?? phoneInput;
+  const reportedPanel = reportedNameCheck && !hasMeaningfulReceipt(liveDraft) && !hasCheckoutHandoff ? <ReportedCheckInPanel
+    key={`${token}:${transport ? "paired" : liveDraft?.id ?? ""}:${liveDraft?.customer_version ?? 0}:${reportedPhone}`}
+    token={token} phone={reportedPhone} transport={transport} appOnly={reportedAppOnly}
+    disabled={!token || liveDraftStatus !== "draft"} name={customerNameInput}
+    getScope={() => `${token}:${reportedScreenEpoch.current}:${hasMeaningfulReceipt(liveDraftRef.current) ? "checkout" : "check-in"}`}
+    onName={value => { markCustomerInteraction(); setCustomerNameInput(value); setCustomerStatus(null); }}
+    onBack={returnToPhoneEntry} onNameConfirm={confirmReportedNameOnly}
+    onConfirmed={result => { if (liveDraftRef.current?.status === "draft") applyCustomerPhoneResult(result, reportedPhone); }}
+  /> : null;
   return (
     <SalonIdentityContext reference={{kind:"display",value:token}}><PortableGlassTheme scope="customer" />{showAppearanceSettings && <CustomerAppearanceButton />}<div className={rootClass} ref={rootRef}>
       {!isChangingCustomer && (glass || displayMode !== "tip" && displayMode !== "attract" && !(displayMode === "phone" && !hasCheckoutHandoff)) && <div className="customer-gift-toolbar"><GiftCustomerControl key={glass ? `${token}:${benefitVisitId ?? checkoutIdentity}` : `gift:${checkoutIdentity}`} token={token} onSession={receiveCheckoutGift} /></div>}
@@ -2736,8 +2774,9 @@ export function CustomerDisplayClient({
                 benefits={liveDraftCustomer?.id ? <VisitRewards key={`reward:${checkoutIdentity}`} scope="display" presentation="checkout" token={token} onChange={receiveCheckoutReward} onAvailabilityChange={setRewardsAvailable} /> : undefined}
                 giftControl={glass ? undefined : <GiftCustomerControl key={`gift:${checkoutIdentity}`} checkout token={token} onSession={receiveCheckoutGift} />}
               />
-            ) : displayMode === "profile" ? (
+            ) : displayMode === "profile" && reportedPanel ? reportedPanel : displayMode === "profile" ? (
               <><CustomerIdentityChoices candidates={identityCandidates} onBack={returnToPhoneEntry} disabled={isCustomerPending} onChoose={id => void createCustomerProfile(id)} /><ProfileCreationPanel hidden={identityCandidates.length > 0}
+                nameCheck={reportedNameCheck}
                 customerStatus={customerStatus}
                 disabled={!token || liveDraftStatus !== "draft"}
                 isPending={isCustomerPending}
@@ -2792,8 +2831,9 @@ export function CustomerDisplayClient({
                 showCategories={glass && checkInOptions.showCategories}
                 toggleService={toggleRequestedService}
               />
-            ) : displayMode === "profile" ? (
+            ) : displayMode === "profile" && reportedPanel ? reportedPanel : displayMode === "profile" ? (
               <><CustomerIdentityChoices candidates={identityCandidates} onBack={returnToPhoneEntry} disabled={isCustomerPending} onChoose={id => void createCustomerProfile(id)} /><ProfileCreationPanel hidden={identityCandidates.length > 0}
+                nameCheck={reportedNameCheck}
                 customerStatus={customerStatus}
                 disabled={!token || liveDraftStatus !== "draft"}
                 isPending={isCustomerPending}

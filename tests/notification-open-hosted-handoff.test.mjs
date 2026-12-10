@@ -128,3 +128,20 @@ test("actual build113 command redirect and navigate branch open hosted ID resolv
     assert.equal(events.filter(x => x.type === "reylumi:app-local-navigate").length, 1);
   } finally { globalThis.window = previous.window; globalThis.history = previous.history; }
 });
+
+test("a check-in approval inbox tap on actual build113 navigation opens the HTTPS review without answering it", async () => {
+  reset("customer");
+  state.record.notification_type="check_in_identity_confirmation";
+  state.record.href="/notifications/check-in/"+uuid(40);
+  state.record.event_key="check-in-identity:"+uuid(40);
+  const location=await actionRedirect(form());state.nativeResult={redirect:location};
+  const previous={window:globalThis.window,history:globalThis.history};
+  globalThis.window={__reylumiAppLocalContext:{generation:"fixture-generation"},dispatchEvent:event=>{if(event.type==="reylumi:app-local-navigate")navigation.navigate(event.detail.path);}};
+  globalThis.history={pushState:()=>assert.fail("Approval must not render locally"),replaceState:()=>assert.fail("Approval must not render locally")};
+  try {
+    bridge.setAppLocalCommandScope("person:customer");await bridge.invokeAppLocalCommand("original-notification-open-command",[form()]);
+    assert.deepEqual(state.hostedPaths,[location]);assert.deepEqual(state.localPaths,[]);assert.equal(registry.getAppLocalPage(state.record.href),null);
+    const result=await openRoute.GET(new Request("https://reylumi.com"+location),{params:Promise.resolve({notificationId:uuid(10)})});
+    assert.equal(result.location,state.record.href);assert.ok(state.calls.every(call=>["read-authorized","mark-read","revalidate"].includes(call.op)));
+  } finally {globalThis.window=previous.window;globalThis.history=previous.history;}
+});

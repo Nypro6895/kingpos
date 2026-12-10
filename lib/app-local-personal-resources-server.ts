@@ -9,7 +9,9 @@ import { getRequestBusinessContext } from "./request-business-context";
 import { getExperienceContext } from "./experience-context";
 import { getSelfBeautyProfilePage } from "./beauty";
 import { getPostCommentViewer } from "./post-comments";
-import { listCustomerBookings } from "./customer-bookings";
+import { getCustomerBookingDetail, listCustomerBookings } from "./customer-bookings";
+import { getSupabaseAuthUser } from "./supabase/server";
+import { postBookingSelection } from "./post-booking-account";
 import { loadNotificationPage, loadNotificationDigest } from "./notification-center";
 import { getWorkspacePendingSummary } from "./workspace-pending";
 import { GET as notificationGET, POST as notificationPOST } from "@/app/api/notifications/route";
@@ -29,6 +31,7 @@ export async function readAppLocalPersonalResource(name:string,args:Record<strin
   if(!Object.hasOwn(APP_LOCAL_PERSONAL_READS,name))return null;
   const rule=APP_LOCAL_PERSONAL_READS[name as keyof typeof APP_LOCAL_PERSONAL_READS],allowed:readonly string[]=rule.argumentKeys;
   if(Object.entries(args).some(([key,value])=>!allowed.includes(key)||typeof value!=="string"||value.length>512))fail(400,"Invalid page filters.");
+  if(name==="page.beauty"&&!postBookingSelection(args))fail(400,"Invalid appointment selection.");
   const context=await authority(options.scope);if(options.signal?.aborted)throw options.signal.reason;
   let data:unknown;
   if(name==="page.personal-qr"){
@@ -40,10 +43,12 @@ export async function readAppLocalPersonalResource(name:string,args:Record<strin
     if(reviews.error)fail(503,reviews.error);
     data=reviews;
   }else if(name==="page.beauty"){
-    const [profile,commentViewer,upcoming,favorites]=await Promise.all([getSelfBeautyProfilePage(),getPostCommentViewer(),listCustomerBookings({scope:"upcoming",limit:1}),getAccountSavedPosts({limit:3}).catch(()=>null)]);
+    const [profile,commentViewer,selected,favorites,authUser]=await Promise.all([getSelfBeautyProfilePage(),getPostCommentViewer(),typeof args.booking==="string"?getCustomerBookingDetail(args.booking):null,getAccountSavedPosts({limit:3}).catch(()=>null),getSupabaseAuthUser().catch(()=>null)]);
     if(!profile.ok)fail(profile.code==="sign_in_required"?401:503,"Your profile could not be loaded.");
-    if(!upcoming.ok)fail(503,"Your next appointment could not be loaded.");
-    data={profile:profile.data,commentViewer,booking:upcoming.data[0]??null,favorites};
+    const exact=selected?.ok?selected.data:null;
+    const upcoming=exact?null:await listCustomerBookings({scope:"upcoming",limit:1});
+    if(upcoming&&!upcoming.ok)fail(503,"Your next appointment could not be loaded.");
+    data={profile:profile.data,commentViewer,booking:exact??(upcoming?.ok?upcoming.data[0]:null)??null,favorites,bookingIsSaved:Boolean(exact),showPhoneVerification:authUser?.user_metadata.signup_context==="post_booking"&&!authUser.phone_confirmed_at};
   }else if(name==="page.notifications"){
     const filter=args.filter==="unread"?"unread":"all";
     const [feed,pending]=await Promise.all([args.digest ? loadNotificationDigest(String(args.digest)) : loadNotificationPage(context,{unread:filter==="unread"}),getWorkspacePendingSummary(context)]);

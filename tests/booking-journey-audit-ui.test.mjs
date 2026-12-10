@@ -58,27 +58,29 @@ test('focused booking wizard keeps selections, caches reads and recovers from a 
     await page.getByRole('checkbox',{name:'Gel Polish',exact:true}).check();
     assert.equal(await page.getByRole('checkbox',{name:'Full-Set',exact:true}).isChecked(),true);
     await page.screenshot({path:`artifacts/booking-wizard-qa/${width}-services.png`});
-    await page.getByTestId('public-booking-next').click();await page.getByRole('heading',{name:'Choose staff',exact:true}).waitFor();
+    await page.getByTestId('public-booking-next').click();await page.getByRole('heading',{name:'Choose time & staff',exact:true}).waitFor();
     await page.getByRole('radio',{name:'Full-Set: Tracy',exact:true}).check();await page.getByRole('radio',{name:'Gel Polish: Lucy',exact:true}).check();
     assert.equal(await page.getByRole('radio',{name:'Nail art: Tracy',exact:true}).count(),0,'add-ons inherit primary service staff without a separate staff choice');
     await page.screenshot({path:`artifacts/booking-wizard-qa/${width}-staff.png`});
-    await page.getByTestId('public-booking-next').click();await page.getByTestId('public-booking-slot').first().waitFor();
+    assert.equal(await page.getByTestId('public-booking-next').isDisabled(),true,'staff selection alone does not select a start time');await page.getByTestId('public-booking-slot').first().waitFor();
     await page.getByTestId('public-booking-slot').nth(1).click();
     const firstDate=await page.getByRole('button',{name:/Oct 2/}).getAttribute('aria-label');
     await page.getByRole('button',{name:/Oct 3/}).click();await page.getByTestId('public-booking-slot').first().waitFor();
     const before=await page.evaluate(()=>window.calls.slots.length);
     await page.getByLabel('Choose another date').fill('2099-10-02');await page.getByTestId('public-booking-slot').first().waitFor();
     assert.equal(await page.evaluate(()=>window.calls.slots.length),before,'returning to a recently loaded date reuses slots');
+    await page.getByTestId('public-booking-slot').nth(1).click();
     assert.ok(firstDate);await page.screenshot({path:`artifacts/booking-wizard-qa/${width}-time.png`});
     await page.getByTestId('public-booking-next').click();await page.getByRole('heading',{name:'Review & confirm',exact:true}).waitFor();
-    await page.getByLabel('First name').fill('Jane');await page.getByLabel('Last name').fill('Doe');await page.getByLabel('Phone',{exact:false}).fill('4145551234');await page.getByLabel('Email',{exact:false}).fill('jane@example.com');
+    await page.getByLabel('Full name').fill('Jane Doe');await page.getByLabel('Phone',{exact:false}).fill('4145551234');await page.getByLabel('Email',{exact:false}).fill('jane@example.com');
     assert.match(await page.locator('main').textContent(),/\$70/);
     await page.screenshot({path:`artifacts/booking-wizard-qa/${width}-confirm.png`});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-    await page.getByTestId('public-booking-next').click();await page.getByRole('heading',{name:'Choose start time',exact:true}).waitFor();
+    await page.getByTestId('public-booking-next').click();await page.getByRole('heading',{name:'Choose time & staff',exact:true}).waitFor();
     await page.getByTestId('public-booking-slot').first().waitFor();
     assert.ok(await page.evaluate(()=>window.calls.slots.length)>before,'conflict invalidates the cached availability');
-    await page.getByTestId('public-booking-next').click();assert.equal(await page.getByLabel('First name').inputValue(),'Jane');
+    assert.equal(await page.getByTestId('public-booking-next').isDisabled(),true,'a conflict clears the old chosen time');await page.getByTestId('public-booking-slot').first().click();
+    await page.getByTestId('public-booking-next').click();assert.equal(await page.getByLabel('Full name').inputValue(),'Jane Doe');
     await page.getByTestId('public-booking-next').click();await page.getByRole('heading',{name:'Booking confirmed',exact:true}).waitFor();
     assert.equal(await page.getByRole('link',{name:'Manage booking',exact:true}).getAttribute('href'),new URL('/booking/manage/secure-token',page.url()).href);
     const payload=await page.evaluate(()=>window.calls.create.at(-1));assert.deepEqual(payload.serviceIds,['full','gel']);assert.equal(payload.staffMode,'split');assert.deepEqual(payload.lineStaffIds,['tracy','tracy','lucy']);assert.equal(payload.addOnSelections.length,1);assert.deepEqual(errors,[]);
@@ -95,9 +97,10 @@ test('focused booking wizard keeps selections, caches reads and recovers from a 
       assert.equal(await popup.getByRole('checkbox',{name:'Gel Polish',exact:true}).count(),1,'additional services can use another staff member');
       await popup.getByRole('checkbox',{name:'Full-Set',exact:true}).check();await popup.getByRole('dialog',{name:'Full-Set options'}).getByRole('button',{name:'Done',exact:true}).click();
       await page.getByTestId('public-booking-next').click();await page.getByTestId('public-booking-slot').first().waitFor();
-      assert.equal(await popup.getByRole('radio').count(),0,'known staff skips staff selection');
+      assert.equal(await popup.getByRole('radio',{name:/Tracy/}).first().isChecked(),true,'combined time and staff step preserves the explicit linked professional');
+      assert.equal(await page.getByTestId('public-booking-next').isDisabled(),true,'linked professional alone does not select an appointment time');
     }else if(scenario==='quick-time'||scenario==='quick-next-day'){
-      await page.getByTestId('public-booking-slot').first().waitFor();if(scenario==='quick-next-day'){assert.equal(await page.locator('input[type=date]').inputValue(),'2099-10-04');assert.equal(await page.evaluate(()=>window.calls.slots.length),1,'first read must search earliest and avoid reloading its result');assert.equal(await page.evaluate(()=>window.calls.slots[0].selection.findEarliest),true);assert.match(await page.getByTestId('public-booking-slot').first().textContent(),/9:30 AM/,'Vietnam device must retain salon appointment hours');await page.getByLabel('Choose another date').fill('2099-10-02');await page.waitForFunction(()=>window.calls.slots.length===2,{},{timeout:3000});await page.getByText('No available times for this selection.',{exact:true}).waitFor();assert.equal(await page.getByTestId('public-booking-slot').count(),0,'earliest search must not populate the original date with next-day times');await page.getByLabel('Choose another date').fill('2099-10-04');await page.getByTestId('public-booking-slot').first().waitFor();assert.equal(await page.evaluate(()=>window.calls.slots.length),2,'resolved day keeps its cached availability');}await page.getByTestId('public-booking-slot').nth(2).click();
+      await page.getByTestId('public-booking-slot').first().waitFor();if(scenario==='quick-next-day'){assert.equal(await page.locator('input[type=date]').inputValue(),'2099-10-04');assert.equal(await page.evaluate(()=>window.calls.slots.length),1,'first read must search earliest and avoid reloading its result');assert.equal(await page.evaluate(()=>window.calls.slots[0].selection.findEarliest),true);assert.match(await page.getByTestId('public-booking-slot').first().textContent(),/9:30 AM/,'Vietnam device must retain salon appointment hours');await page.getByLabel('Choose another date').fill('2099-10-02');await page.waitForFunction(()=>window.calls.slots.length===2,{},{timeout:3000});await page.getByText('No available times on this date.',{exact:true}).waitFor();assert.equal(await page.getByTestId('public-booking-slot').count(),0,'earliest search must not populate the original date with next-day times');await page.getByLabel('Choose another date').fill('2099-10-04');await page.getByTestId('public-booking-slot').first().waitFor();assert.equal(await page.evaluate(()=>window.calls.slots.length),2,'resolved day keeps its cached availability');}await page.getByTestId('public-booking-slot').nth(2).click();
       await page.screenshot({path:`artifacts/booking-wizard-qa/${width}-quick-time.png`});
       await page.getByTestId('public-booking-next').click();
     }
@@ -133,8 +136,8 @@ test('focused booking wizard keeps selections, caches reads and recovers from a 
     await popup.getByRole('button',{name:'+ Add more',exact:true}).waitFor();
     assert.equal(await popup.getByRole('radio',{name:'Full-Set: Tracy',exact:true}).isChecked(),true,'original staff remains selected when another service is added');
     await popup.getByRole('radio',{name:'Gel Polish: Lucy',exact:true}).check();
-    await page.getByTestId('public-booking-next').click();
     await page.getByTestId('public-booking-slot').first().waitFor();
+    assert.equal(await page.getByTestId('public-booking-next').isDisabled(),true);await page.getByTestId('public-booking-slot').first().click();
     await page.getByTestId('public-booking-next').click();
     await popup.getByRole('button',{name:'+ Add more',exact:true}).waitFor();
     assert.match(await popup.textContent(),/1 hr 5 min/);
@@ -184,8 +187,8 @@ test('focused booking wizard keeps selections, caches reads and recovers from a 
     assert.equal(await original.isChecked(),true,'staff entry keeps Tracy for Full-Set');
     assert.equal(await popup.getByRole('radio',{name:'Gel Polish: Lucy',exact:true}).isChecked(),false,'unassigned service requires an explicit choice');
     await popup.getByRole('radio',{name:'Gel Polish: Lucy',exact:true}).check();
-    await page.getByTestId('public-booking-next').click();
     await page.getByTestId('public-booking-slot').first().waitFor();
+    assert.equal(await page.getByTestId('public-booking-next').isDisabled(),true);await page.getByTestId('public-booking-slot').first().click();
     await page.getByTestId('public-booking-next').click();
     await popup.getByRole('button',{name:'Confirm booking',exact:true}).waitFor();
     await page.getByTestId('public-booking-next').click();
@@ -198,7 +201,7 @@ test('focused booking wizard keeps selections, caches reads and recovers from a 
     await page.goto('http://127.0.0.1:'+server.address().port+'/?scenario=quick-empty');
     await page.getByRole('link',{name:'Book this look',exact:true}).click();
     await page.getByTestId('public-booking-root').waitFor();
-    await page.getByText('No available times for this selection.',{exact:true}).waitFor();
+    await page.getByText(/No available times (on this date|in the current booking window)\./).waitFor();
     assert.equal(await page.evaluate(()=>window.calls.slots.length),0,'a resolved empty initial result must not be fetched again');
     assert.equal(await page.evaluate(()=>window.calls.contexts),1);
     await page.close();
@@ -215,8 +218,8 @@ test('focused booking wizard keeps selections, caches reads and recovers from a 
       assert.equal(await page.getByTestId('public-booking-next').isDisabled(),true);
       assert.equal(await page.evaluate(()=>window.calls.create.length),0);
     }else{
-      await popup.getByLabel('First name',{exact:false}).fill('Jane');
-      await popup.getByLabel('Last name',{exact:false}).fill('Doe');
+      await popup.getByLabel('Full name',{exact:false}).fill('Jane Doe');
+
       await popup.getByLabel('Phone',{exact:false}).fill('4145551234');
       await popup.getByLabel('Email',{exact:false}).fill('jane@example.com');
       await page.getByTestId('public-booking-next').click();
@@ -234,9 +237,9 @@ test('focused booking wizard keeps selections, caches reads and recovers from a 
     const page=await browser.newPage({viewport:{width:375,height:900}});
     await page.goto('http://127.0.0.1:'+server.address().port+'/?scenario='+scenario);
     await page.getByRole('heading',{name:'Review & confirm',exact:true}).waitFor();
-    assert.equal(await page.getByLabel('First name',{exact:false}).inputValue(),'','drafts do not retain personal contact fields');
-    assert.equal(await page.getByLabel('Last name',{exact:false}).inputValue(),'');
-    assert.equal(await page.getByLabel('Email',{exact:false}).inputValue(),'');
+    assert.equal(await page.getByLabel('Full name',{exact:false}).inputValue(),'','drafts do not retain personal contact fields');
+    if(scenario==='draft-guest')assert.equal(await page.getByLabel('Email',{exact:false}).inputValue(),'');
+    else assert.equal(await page.getByLabel('Email',{exact:false}).count(),0,'An unpaid account booking does not require an email profile field');
     assert.equal(await page.getByLabel('Phone',{exact:false}).inputValue(),'');
     await page.getByText('Add a note (optional)',{exact:true}).click();
     assert.equal(await page.getByLabel('Appointment note').inputValue(),'Keep my design');
@@ -256,16 +259,17 @@ test('focused booking wizard keeps selections, caches reads and recovers from a 
   for(const scenario of ['restricted','signed-in']){
     const page=await browser.newPage({viewport:{width:375,height:900}});
     await page.goto('http://127.0.0.1:'+server.address().port+'/?scenario='+scenario);
+    await page.getByRole('checkbox',{name:'Full-Set',exact:true}).check();await page.getByRole('dialog',{name:'Full-Set options'}).getByRole('button',{name:'Done',exact:true}).click();
     await page.getByTestId('public-booking-next').click();
     if(scenario==='restricted'){
       assert.equal(await page.getByRole('radio',{name:/Any available/}).count(),0);
       assert.equal(await page.getByTestId('public-booking-next').isDisabled(),true);
       await page.getByRole('radio',{name:'Full-Set: Tracy',exact:true}).check();
     }
-    await page.getByTestId('public-booking-next').click();await page.getByTestId('public-booking-slot').first().waitFor();
+    await page.getByTestId('public-booking-slot').first().waitFor();
     await page.getByTestId('public-booking-slot').first().click();
     await page.getByTestId('public-booking-next').click();await page.getByRole('heading',{name:'Review & confirm',exact:true}).waitFor();
-    assert.equal(await page.getByLabel('First name',{exact:false}).count(),0);
+    assert.equal(await page.getByLabel('Full name',{exact:false}).count(),0);
     if(scenario==='restricted')assert.equal(await page.getByTestId('public-booking-next').isDisabled(),true);
     else {assert.equal(await page.getByTestId('public-booking-next').isDisabled(),false);assert.match(await page.locator('main').textContent(),/Jane Doe/);}
     await page.close();

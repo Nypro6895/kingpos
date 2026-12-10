@@ -15,6 +15,7 @@ import {
   type PublicBookingSlotRequest,
 } from "@/lib/public-booking";
 import { claimGuestBooking } from "@/lib/customer-bookings";
+import { getCurrentKingUser } from "@/lib/users/current-user";
 import { revalidatePath } from "next/cache";
 
 export async function loadPublicBookingSlotsAction(input: {
@@ -84,11 +85,17 @@ export async function cancelGuestBookingAction(input: {
   return result;
 }
 
-export async function claimGuestBookingAction(input: { token: string }) {
+export async function claimGuestBookingAction(input: { token: string; expectedAccountId?: string }) {
+  if (input.expectedAccountId && (await getCurrentKingUser())?.id !== input.expectedAccountId) {
+    return { ok: false as const, code: "account_session_changed", message: "Your signed-in account changed. Reload this page before saving the appointment." };
+  }
   const result = await claimGuestBooking(input);
 
   if (result.ok) {
     revalidatePath(`/booking/manage/${input.token}`);
+    revalidatePath("/beauty");
+    revalidatePath("/my-bookings");
+    revalidatePath("/activity");
   }
 
   return result;

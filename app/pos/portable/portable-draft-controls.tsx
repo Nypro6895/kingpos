@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ActionFeedback } from "@/components/action-feedback";
 import { portableDeviceStorage } from "@/lib/portable-device-storage";
+import { portableBusinessDate } from "@/lib/portable-business-day";
 import { savedPosDraft } from "@/lib/held-pos-ticket";
 
 type Saved<T> = { id: string; at: number; label: string; value: T };
@@ -24,6 +25,8 @@ function SharedTicketsSlot<T>({
 }
 export function PortableDraftControls<T>({
   scope,
+  businessDate,
+  timezone,
   active,
   disabled = false,
   compact = false,
@@ -52,6 +55,7 @@ export function PortableDraftControls<T>({
         open: (load: () => Promise<T | null>) => Promise<boolean>,
       ) => ReactNode);
   scope: string;
+  businessDate?: string; timezone?: string;
   active: boolean;
   disabled?: boolean;
   activity: string;
@@ -117,8 +121,11 @@ export function PortableDraftControls<T>({
       try {
         const rows = JSON.parse(portableDeviceStorage.getItem(key) ?? "[]");
         if (Array.isArray(rows)) {
-          savedRows.current = rows;
-          setSaved(rows);
+          const currentRows = rows.filter((row: Saved<T>) => !businessDate || !timezone || portableBusinessDate(timezone,row.at) === businessDate);
+          savedRows.current = currentRows;
+          setSaved(currentRows);
+          setPending(null);
+          if (currentRows.length !== rows.length) portableDeviceStorage.setItem(key,JSON.stringify(currentRows));
         }
       } catch {
         setError("Unable to read saved tickets.");
@@ -127,7 +134,7 @@ export function PortableDraftControls<T>({
     return () => {
       alive = false;
     };
-  }, [key, open, scope]);
+  }, [key, open, scope, businessDate, timezone]);
   useEffect(() => {
     if (!active || pending || disabled || saving) {
       const clear = setTimeout(() => setDeadline(null), 0);

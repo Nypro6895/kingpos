@@ -1,0 +1,29 @@
+{
+  "kind": "change",
+  "changeId": "combined-audit-release-20261210",
+  "status": "working",
+  "summary": "Integrate completed unpublished changes onto exact current production source and audit all platform/store gates",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [],
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Exact live source baseline 5135 file hashes",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/retained-baseline-source-verification.json"
+    }
+  ],
+  "platformAssessment": [
+    "backend",
+    "windows",
+    "android"
+  ],
+  "id": "5c3d16a3-a5a7-4328-ab5f-5481ece28346",
+  "recordedAt": "2026-12-10T19:06:25.046Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

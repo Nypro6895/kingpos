@@ -13,6 +13,7 @@ import { bookingStatusLabel } from "@/lib/booking-no-show";
 import { loadHistoryDetailsAction } from "./history-details-actions";
 import { HistoryLinkControl } from "./history-link-control";
 import { VisitExperiencePrompt } from "./visit-experience-prompt";
+import { VisitIdentityReportControl } from "./visit-identity-report-control";
 import { useDialogViewport } from "@/components/use-dialog-viewport";
 import { BookingDetailActions } from "@/app/my-bookings/[bookingId]/booking-detail-actions";
 import bookingStyles from "@/components/booking-ui/booking-theme.module.css";
@@ -162,6 +163,7 @@ export function HistoryDetailsDrawer({ activity, onClose, initialDetails, onChan
         {booking ? <HistoryLinkControl bookingId={booking.id} evidence={booking.historyEvidence} timezone={timezone} onChanged={()=>{setRetry(value=>value+1);onChanged?.();}}/> : null}
         {bookingId && !receipt && !["cancelled", "no_show"].includes(booking?.status ?? activity.status) ? <BookingRewardPending key={`${bookingId}:${booking?.status ?? activity.status}:${retry}`} bookingId={bookingId}/> : null}
         {receipt?.verifiedVisit ? <VisitExperiencePrompt compact actionLabel="Report experience" countsTowardReputation={receipt.verifiedVisit.countsTowardReputation} experienceId={receipt.verifiedVisit.experienceId} initialBody={receipt.verifiedVisit.experienceBody} initialState={receipt.verifiedVisit.experienceState} salonName={activity.salon.name} ticketId={receipt.ticketId} windowDays={receipt.verifiedVisit.windowDays} /> : null}
+        <VisitIdentityReportControl kind={activity.type} recordId={activity.type === "purchase" ? activity.ticketId : activity.type === "booking" ? activity.bookingId : activity.id.replace(/^visit-/, "")} onChanged={onChanged} />
         {booking ? <BookingDetailActions embedded onChanged={newBookingId => { window.dispatchEvent(new Event("reylumi:rewards-changed")); if (newBookingId) setActiveBookingId(newBookingId); setRetry(value => value+1); onChanged?.(); }} booking={booking} canViewSalon={canViewSalon} canChange={canChange} canBookAgain={!canChange && Boolean(booking.lines?.some(line => line.currentServiceBookable))} /> : data && activity.type !== "booking" ? <Link prefetch={false} className="inline-flex min-h-10 items-center justify-center rounded-lg bg-brand-orange px-4 text-white" href={`/book/${activity.salon.id}`}>Rebook</Link> : null}
       </div>
     </div>

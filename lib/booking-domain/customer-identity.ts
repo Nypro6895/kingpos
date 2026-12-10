@@ -93,6 +93,7 @@ async function loadCustomerById(
 async function loadPublicUser(
   supabase: SupabaseClient,
   customerUserId: string | null | undefined,
+  context: {salonId:string;name?:string|null;sourceReferenceType?:string|null;sourceReferenceId?:string|null},
 ) {
   if (!customerUserId) {
     return null;
@@ -110,6 +111,18 @@ async function loadPublicUser(
   }
 
   if (!data) {
+    // A booking relationship may authorize account binding without granting
+    // access to that person's private account contact fields. Keep those fields
+    // behind their existing RLS and use only the operator's explicit contact.
+    const {data:account,error:accountError}=await supabase.rpc("read_owner_booking_customer_account",{
+      p_salon:context.salonId,p_user:customerUserId,
+      p_ref_type:context.sourceReferenceType??null,p_ref_id:context.sourceReferenceId??null,
+    });
+    if(accountError)throw new BookingDomainError("relationship_invalid","Customer account is not available for this appointment.",{field:"customerUserId"});
+    if(account?.id===customerUserId && account.status==="active") {
+      if(!context.name?.trim())throw new BookingDomainError("invalid_input","Enter the customer's name for this appointment.",{field:"customerName"});
+      return {id:account.id,status:account.status,display_name:null,first_name:null,last_name:null,email:null,phone:null} satisfies PublicUserContact;
+    }
     throw new BookingDomainError(
       "relationship_invalid",
       "Customer account was not found.",
@@ -126,6 +139,8 @@ export async function resolveBookingCustomer(input: {
   bookingSource?: BookingSource;
   customer: BookingCustomerResolutionInput;
   salonId: string;
+  sourceReferenceType?: string | null;
+  sourceReferenceId?: string | null;
   supabase: SupabaseClient;
 }): Promise<BookingDomainResult<BookingCustomerResolution>> {
   try {
@@ -155,6 +170,7 @@ export async function resolveBookingCustomer(input: {
     const user = await loadPublicUser(
       input.supabase,
       input.customer.customerUserId,
+      {salonId:input.salonId,name:input.customer.name,sourceReferenceType:input.sourceReferenceType,sourceReferenceId:input.sourceReferenceId},
     );
     const normalizedPhone = normalizeBookingPhone(
       input.customer.phone ?? user?.phone,

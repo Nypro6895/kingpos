@@ -74,6 +74,9 @@
           !Number.isSafeInteger(context.generation) || context.generation < 1 ||
           typeof context.nonce !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(context.nonce)) return false;
       if (navigationContext && context.generation < navigationContext.generation) return false;
+      // A repeated context cannot mark a new SPA route as ready.
+      if (navigationContext && context.generation === navigationContext.generation &&
+          context.nonce === navigationContext.nonce) return true;
       navigationContext = { nonce: context.nonce, generation: context.generation };
       sendOfflineState();
       scheduleReady();

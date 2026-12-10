@@ -33,7 +33,7 @@ export type PosDeskStaff = Pick<
 export type PosDeskCustomer = Pick<
   Customer,
   "id" | "name" | "phone" | "email"
->;
+> & Partial<Pick<Customer, "customer_user_id">>;
 
 export type PosDeskService = Pick<
   Service,

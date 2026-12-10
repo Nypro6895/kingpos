@@ -5,7 +5,7 @@ import { getExperienceContext } from "@/lib/experience-context";
 import { isSalonManageContext } from "@/lib/current-context";
 import type { SalonManagePageContext } from "@/lib/route-context-guards";
 import { hasPermission } from "@/lib/permissions";
-import { getCurrentSalonBookingWorkspace, BOOKING_PERMISSIONS, localDateTimeToUtcIso } from "@/lib/bookings";
+import { getCurrentSalonBookingWorkspace, getCurrentSalonBookingGlance, BOOKING_PERMISSIONS, localDateTimeToUtcIso } from "@/lib/bookings";
 import { getCurrentSalonPosTickets, getCurrentSalonPosTicketOptions, POS_TICKET_PERMISSIONS } from "@/lib/pos-tickets";
 import { canApplyFinancialCorrections, FINANCIAL_CORRECTION_PERMISSIONS, DAILY_POS_REPORT_PERMISSIONS, isDailyClosingLocked } from "@/lib/daily-pos-report";
 import { loadOwnerReportsRead } from "@/lib/owner-reports-read";
@@ -19,11 +19,15 @@ import type { AppLocalRead } from "@/lib/app-local-host";
 
 const names = new Set<OwnerLocalReadName>(["owner.workspace", "owner.check-in", "owner.bookings", "owner.tickets", "owner.reports"]);
 function fail(status: number, message: string): never { throw Object.assign(new Error(message), { status }); }
-function filters(args: Record<string, unknown>) {
+function filters(args: Record<string, unknown>, name: string): Record<string, string> {
   if (args.query !== undefined && (typeof args.query !== "string" || args.query.length > 4096)) fail(400, "Invalid workspace filters");
   const query = new URLSearchParams(typeof args.query === "string" ? args.query : "");
+  // Internal read projection only. It never becomes a navigation parameter or
+  // changes the ordinary full workspace DTO/cache identity.
+  const glance = name === "owner.bookings" && query.getAll("resource").length === 1 && query.get("resource") === "glance";
+  if (glance) query.delete("resource");
   if (!ownerLocalHref("/pos/book?" + query.toString())) fail(400, "Invalid workspace filters");
-  return Object.fromEntries(query);
+  return { ...Object.fromEntries(query), ...(glance ? { resource: "glance" } : {}) };
 }
 function dayBounds(date: string, timezone: string) {
   const next = new Date(date + "T12:00:00Z"); next.setUTCDate(next.getUTCDate() + 1);
@@ -46,7 +50,7 @@ export async function readAppLocalOwnerResource(name: string, args: Record<strin
   if (!isSalonManageContext(business) || !business.currentSalon || !business.currentAccount || !business.currentBusiness) fail(403, "This workspace is unavailable.");
   const context = business as SalonManagePageContext, identity = getExperienceContext(context);
   if (!options.scope || identity.scope !== options.scope) fail(409, "The workspace has changed.");
-  const query = filters(args), ownerScope = `owner:${context.currentSalon.id}:${context.user.id}`;
+  const query = filters(args, name), ownerScope = `owner:${context.currentSalon.id}:${context.user.id}`;
   const denied = (message: string): OwnerLocalPanelData => ({ view: "denied", message });
   let data: OwnerLocalPanelData;
   if (name === "owner.check-in") {
@@ -73,6 +77,7 @@ export async function readAppLocalOwnerResource(name: string, args: Record<strin
     }
   } else if (name === "owner.bookings") {
     if (!await hasPermission(BOOKING_PERMISSIONS.view, context)) data = denied("You do not have permission to view bookings.");
+    else if (query.resource === "glance") data = { view: "booking-glance", props: await getCurrentSalonBookingGlance(query, context) };
     else {
       const workspace = await getCurrentSalonBookingWorkspace(query, context);
       data = { view: "bookings", props: { salonId: context.currentSalon.id, bookings: workspace.bookings, canManageBookings: workspace.canManageBookings, canViewBookings: workspace.canViewBookings, filters: workspace.filters, options: workspace.options, accountName: context.currentAccount.name, publicBookingHref: `/book/${context.currentSalon.id}`, range: workspace.range, requests: workspace.requests, salonName: context.currentSalon.name, setupPermissions: workspace.setupPermissions, settings: workspace.settings, timezone: workspace.timezone, warnings: workspace.warnings } };

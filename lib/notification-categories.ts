@@ -70,6 +70,7 @@ export function notificationCategory(
   if (type === "booking_reminder") return "reminders";
   if (type === "payment_receipt") return "receipts";
   if (type === "salon_check_in") return "check_in";
+  if (type === "check_in_identity_confirmation") return "check_in";
   if (type.includes("booking")) return "booking";
   if (type.includes("comment") || type.includes("reply")) return "comments";
   if (type.includes("like") || type.includes("share")) return "likes";

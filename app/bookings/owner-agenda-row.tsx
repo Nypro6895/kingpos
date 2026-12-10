@@ -1,4 +1,5 @@
 "use client";
+import { getCustomerDisplayName } from "@/lib/customer-identity";
 
 import { useEffect, useId, useRef, useState, useTransition, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -40,7 +41,7 @@ function NoShowNoteDialog({ booking, pending, error, close, submit }: {
     onClick={event => { if (event.target === event.currentTarget && !pending) { const r = event.currentTarget.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) close(); } }}>
     <form onSubmit={event => { event.preventDefault(); if (!pending) submit(note); }}>
       <header><h2 id={title}><WorkspaceText text="Mark as no-show" /></h2><button type="button" onClick={close} disabled={pending} aria-label={translate("Close")}>×</button></header>
-      <p>{booking.customer?.name ?? translate("Unknown customer")}</p>
+      <p>{translate(getCustomerDisplayName(booking.customer ?? {}))}</p>
       <label><WorkspaceText text="No-show note (optional)" /><textarea value={note} onChange={event => setNote(event.target.value)} disabled={pending} maxLength={2000} rows={3} autoFocus /></label>
       {error && <p role="alert"><WorkspaceText text={error} /></p>}
       <footer><button type="button" disabled={pending} onClick={close}><WorkspaceText text="Cancel" /></button><button type="submit" disabled={pending} className="owner-agenda-no-show"><WorkspaceText text={pending ? "Saving…" : "Mark No-show"} /></button></footer>
@@ -102,12 +103,12 @@ export function OwnerAgendaRow({ booking, timezone, canManage, onOpen, inspirati
   }
 
   return <details className="owner-agenda-item" name="owner-appointment" data-busy={pending}>
-    <summary className="owner-agenda-row" aria-label={translate(`Appointment for ${booking.customer?.name ?? "Unknown customer"}`)}>
+    <summary className="owner-agenda-row" aria-label={translate(`Appointment for ${getCustomerDisplayName(booking.customer ?? {})}`)}>
       <time dateTime={booking.start_at}>{time}</time>
       <span className="owner-agenda-staff">{booking.assignedStaffNames.join(", ") || translate("Unassigned")}</span>
       <span className="owner-agenda-service"><WorkspaceText text={booking.serviceNames.join(" / ") || "No services"} /><small>{booking.durationMinutes} <WorkspaceText text="min" /> · {money}</small></span>
-      <span className="owner-agenda-customer"><strong>{booking.customer?.name ?? translate("Unknown customer")}</strong>{(!active || ticketId) && <small><WorkspaceText text={bookingStatusLabel(displayStatus, booking.no_show_kind)} /></small>}</span>
-      <button type="button" className="owner-agenda-edit" aria-label={translate(canManage ? `Edit appointment for ${booking.customer?.name ?? "Unknown customer"}` : "View appointment")}
+      <span className="owner-agenda-customer"><strong>{translate(getCustomerDisplayName(booking.customer ?? {}))}</strong>{(!active || ticketId) && <small><WorkspaceText text={bookingStatusLabel(displayStatus, booking.no_show_kind)} /></small>}</span>
+      <button type="button" className="owner-agenda-edit" aria-label={translate(canManage ? `Edit appointment for ${getCustomerDisplayName(booking.customer ?? {})}` : "View appointment")}
         disabled={pending} onClick={event => { event.preventDefault(); event.stopPropagation(); onOpen(booking); }}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m15 4 5 5M4 20l5-1L20 8a2.1 2.1 0 0 0-4-4L5 15Z" /></svg>
       </button>

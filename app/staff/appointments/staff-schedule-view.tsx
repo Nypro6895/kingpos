@@ -3,10 +3,9 @@ import { WorkspaceLink } from "@/components/workspace-link";
 import { WorkspaceText, WorkspaceElement } from "@/components/workspace-language";
 import { StaffScheduleInteractions, StaffAppointmentStatus } from "@/app/staff/appointments/staff-schedule-interactions";
 import { StaffScheduleCalendar } from "@/app/staff/appointments/staff-schedule-calendar";
-import { StaffConfirmBookingButton } from "@/app/staff/appointments/staff-confirm-booking-button";
 import { bookingStatusLabel } from "@/lib/booking-no-show";
-import { StaffNoShowButton } from "@/app/staff/appointments/staff-no-show-button";
 import { StaffCreateAppointment } from "@/app/staff/appointments/staff-create-appointment";
+import { StaffAppointmentActions } from "./staff-appointment-payment-link";
 import { StaffBookingSettings } from "@/app/staff/appointments/staff-booking-settings-client";
 import { StaffBookingLink } from "@/components/booking-ui/staff-booking-link";
 import { staffBookingLinkStatus } from "@/lib/staff-booking-link";
@@ -252,8 +251,6 @@ function formatPrice(price: number) {
 }
 
 function AppointmentExpanded({appointment}: {appointment: StaffAppointmentLine}) {
-  const active = !["cancelled", "no_show", "completed"].includes(appointment.status);
-  const eligible = active && !appointment.ticketId && ["pending", "confirmed"].includes(appointment.status) && appointment.lineStatus === "scheduled" && appointment.noShowEligible;
   return <div className="staff-schedule-expanded">
     <dl className="staff-schedule-contact">
       {appointment.customerContactVisible ? <div><dt><WorkspaceText text="Phone" /></dt><dd>{appointment.customerPhone ? <a href={`tel:${appointment.customerPhone.replace(/[^+\d]/g, "")}`}>{appointment.customerPhone}</a> : "No phone provided"}</dd></div> : null}
@@ -263,10 +260,7 @@ function AppointmentExpanded({appointment}: {appointment: StaffAppointmentLine})
       {appointment.noShowReason ? <div><dt><WorkspaceText text="No-show note" /></dt><dd>{appointment.noShowReason}</dd></div> : null}
       <AppointmentInspiration appointment={appointment} />
     </dl>
-    <div className="staff-schedule-row-actions">
-      {active && appointmentRequiresConfirmation(appointment) ? <StaffConfirmBookingButton bookingId={appointment.bookingId} /> : null}
-      <StaffNoShowButton bookingId={appointment.bookingId} confirmed={!appointmentRequiresConfirmation(appointment)} eligible={eligible} />
-    </div>
+    <StaffAppointmentActions appointment={appointment}/>
   </div>;
 }
 

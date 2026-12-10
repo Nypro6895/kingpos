@@ -28,6 +28,12 @@ export function reconcileBookingOperations(current: PortableBookAppointment[], o
       if (!rows.has(local.id)) rows.set(local.id, local);
       continue;
     }
+    if (operation.result?.paymentRequired === true) {
+      // A checkout quote is not a booking snapshot. The authorized refresh will
+      // supply the actual unpaid hold; never keep a second optimistic booking.
+      rows.delete(local.id);
+      continue;
+    }
     const saved = operation.result as PortableBookAppointment | undefined;
     if (!saved?.id) continue;
     if (saved.id !== local.id) rows.delete(local.id);

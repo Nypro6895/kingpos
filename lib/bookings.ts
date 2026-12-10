@@ -1,4 +1,5 @@
 import "server-only";
+import { isAnonymousWalkInCustomer } from "@/lib/customer-identity";
 import { attachTicketFinancialSources } from "@/lib/pos-ticket-financial-sources";
 import { ticketFinancialView } from "@/lib/pos-ticket-financial-view";
 
@@ -37,13 +38,14 @@ import type {
 import { BOOKING_SOURCES, CANONICAL_BOOKING_STATUSES, normalizeBookingStatus } from "@/types/booking";
 import type { Customer } from "@/types/customer";
 import type { PosTicketStatus, PosTicketWithRelations } from "@/types/pos-ticket";
-import type { Service } from "@/types/service";
+import type { Service, ServiceAddOnLink } from "@/types/service";
 import type { Staff } from "@/types/staff";
+import type { BookingGlanceData } from "@/lib/booking-glance";
 
 export const BOOKING_SELECT =
   "id, salon_id, customer_id, customer_user_id, customer_account_linked_at, customer_account_linked_by_user_id, customer_account_link_method, customer_account_link_metadata, staff_id, start_at, end_at, notes, public_notes, internal_notes, status, source, confirmation_mode, confirmation_status, salon_timezone_snapshot, customer_cancellation_token_hash, pos_ticket_id, source_reference_type, source_reference_id, idempotency_key, cancellation_reason, cancelled_at, cancelled_by_user_id, no_show_at, no_show_by_user_id, no_show_reason, no_show_kind, created_by_user_id, updated_by_user_id, payment_status, deposit_paid_cents, deposit_refunded_cents, deposit_receipt_url, deposit_policy_snapshot, cancellation_policy_snapshot, created_at, updated_at";
 
-export const BOOKING_WITH_RELATIONS_SELECT = `${BOOKING_SELECT}, customer:customers(id, name, phone, email), staff:staff(id, display_name)`;
+export const BOOKING_WITH_RELATIONS_SELECT = `${BOOKING_SELECT}, customer:customers(id, customer_user_id, name, phone, email), staff:staff(id, display_name)`;
 
 export const BOOKING_PERMISSIONS = {
   view: "booking.view",
@@ -55,7 +57,7 @@ export const BOOKING_CUSTOMER_OPTION_SELECT =
 export const BOOKING_STAFF_OPTION_SELECT =
   "id, salon_id, user_id, account_user_id, display_name, first_name, last_name, phone, email, address_line1, address_line2, city, state, postal_code, job_title, pos_enabled, public_profile_photo_path, public_bio, public_profile_visible, owner_public_enabled, staff_public_consent_status, online_booking_enabled, profile_display_order, salon_profile_content_posting_enabled, specialties, is_active, created_at, updated_at";
 export const BOOKING_SERVICE_OPTION_SELECT =
-  "id, salon_id, name, category, base_price, duration_minutes, description, is_active, online_booking_enabled, created_at, updated_at";
+  "id, salon_id, name, category, base_price, duration_minutes, description, is_active, online_booking_enabled, created_at, updated_at, booking_parent_service_id, booking_add_on_group";
 export const BOOKING_SETTINGS_SELECT =
   "id, salon_id, booking_enabled, online_booking_visible, confirmation_mode, minimum_lead_time_minutes, maximum_advance_window_days, slot_interval_minutes, default_cleanup_buffer_minutes, same_day_booking_enabled, cancellation_window_minutes, late_cancellation_policy, no_show_policy, auto_assign_enabled, reminder_enabled, confirmation_email_enabled, confirmation_sms_enabled, any_professional_enabled, split_staff_appointment_enabled, guest_booking_enabled, timezone_iana, ticket_creation_mode, payment_required_enabled, deposit_required_enabled, deposit_policy, created_at, updated_at";
 export const BOOKING_LINE_SELECT =
@@ -127,7 +129,7 @@ export type BookingWorkspaceItem = Booking & {
   noShowCount?: number;
   assignedStaffNames: string[];
   beautyProfile: ResolvedBeautyProfile | null;
-  customer: Pick<Customer, "email" | "id" | "name" | "phone"> | null;
+  customer: (Pick<Customer, "email" | "id" | "name" | "phone"> & Partial<Pick<Customer, "customer_user_id">>) | null;
   durationMinutes: number;
   events: BookingStatusEvent[];
   hasOverbookingOverride: boolean;
@@ -158,9 +160,10 @@ export type BookingWorkspaceRequest = {
 };
 
 export type BookingWorkspaceOptions = {
+  addOnLinks?: ServiceAddOnLink[];
   assignments: StaffServiceAssignment[];
   availabilityRules: StaffAvailabilityRule[];
-  customers: Pick<Customer, "email" | "id" | "name" | "phone">[];
+  customers: (Pick<Customer, "email" | "id" | "name" | "phone"> & Partial<Pick<Customer, "customer_user_id">>)[];
   services: Service[];
   staff: Staff[];
   timeBlocks: StaffTimeBlock[];
@@ -198,7 +201,7 @@ export type BookingWorkspaceData = {
 };
 
 type BookingWithCustomerStaffRow = Booking & {
-  customer: Pick<Customer, "email" | "id" | "name" | "phone"> | null;
+  customer: (Pick<Customer, "email" | "id" | "name" | "phone"> & Partial<Pick<Customer, "customer_user_id">>) | null;
   staff: Pick<Staff, "display_name" | "id"> | null;
 };
 
@@ -680,8 +683,13 @@ function customerName(user: RequestUserRow | null) {
   );
 }
 
+type BookingFilterInput = Pick<BookingWorkspaceItem,
+  "id" | "idempotency_key" | "source_reference_id" | "normalizedStatus" | "no_show_kind" |
+  "source" | "staff_id" | "customer" | "serviceNames" | "assignedStaffNames"
+> & { lines: Pick<BookingLine, "assigned_staff_id" | "service_id">[] };
+
 function matchesBookingFilters(input: {
-  booking: BookingWorkspaceItem;
+  booking: BookingFilterInput;
   filters: BookingWorkspaceFilters;
 }) {
   const { booking, filters } = input;
@@ -924,6 +932,53 @@ function mapRequests(input: {
   });
 }
 
+/** The visible schedule is independent of editor configuration, history, money,
+ * Beauty and no-show enrichment. Every query retains the original permission,
+ * salon, date overlap, bounded ordering and filter semantics. */
+export async function getCurrentSalonBookingGlance(
+  rawSearchParams: BookingWorkspaceSearchParams,
+  context: CurrentBusinessContext,
+): Promise<BookingGlanceData> {
+  await requirePermission(BOOKING_PERMISSIONS.view, context);
+  const { salon } = requireCurrentAccountAndSalon(context);
+  const supabase = await createAuthenticatedSupabaseServerClient();
+  if (!supabase) throw new Error("This feature is temporarily unavailable. Please try again later.");
+  const settingsResult = await supabase.from("booking_settings").select("timezone_iana")
+    .eq("salon_id", salon.id).maybeSingle<Pick<BookingSettings, "timezone_iana">>();
+  if (settingsResult.error) throw new Error(settingsResult.error.message);
+  const timezone = settingsResult.data?.timezone_iana || "America/Chicago";
+  const filters = buildFilters(rawSearchParams, timezone);
+  const range = buildRange(filters, timezone);
+  const limit = filters.dateRange === "all" ? 500 : filters.view === "list" ? 200 : 300;
+  type GlanceLine = Pick<BookingLine, "service_id" | "service_name_snapshot" | "assigned_staff_id" | "display_order">;
+  type GlanceBooking = Pick<Booking, "id" | "start_at" | "end_at" | "status" | "source" | "staff_id" | "idempotency_key" | "source_reference_id" | "no_show_kind"> & {
+    customer: BookingWithCustomerStaffRow["customer"];
+    staff: BookingWithCustomerStaffRow["staff"];
+    booking_lines: GlanceLine[];
+  };
+  const [bookingsResult, staffResult] = await Promise.all([
+    supabase.from("bookings")
+      .select("id, start_at, end_at, status, source, staff_id, idempotency_key, source_reference_id, no_show_kind, customer:customers(id, name, phone, email), staff:staff(id, display_name), booking_lines(service_id, service_name_snapshot, assigned_staff_id, display_order)")
+      .eq("salon_id", salon.id).lt("start_at", range.endIso).gt("end_at", range.startIso)
+      .order("start_at", { ascending: true }).limit(limit + 1).returns<GlanceBooking[]>(),
+    // Same roster as the complete mapper: inactive assignment names remain unknown.
+    supabase.from("staff").select("id, display_name").eq("salon_id", salon.id)
+      .eq("is_active", true).returns<Pick<Staff, "id" | "display_name">[]>(),
+  ]);
+  if (bookingsResult.error || staffResult.error) throw new Error((bookingsResult.error ?? staffResult.error)!.message);
+  const sourceRows = bookingsResult.data ?? [];
+  const staffById = new Map((staffResult.data ?? []).map(member => [member.id, member.display_name]));
+  const rows = sourceRows.slice(0, limit).flatMap(booking => {
+    const lines = (booking.booking_lines ?? []).slice().sort((left, right) => left.display_order - right.display_order);
+    const staffNames = [...new Set([booking.staff?.display_name, ...lines.map(line => line.assigned_staff_id ? staffById.get(line.assigned_staff_id) : null)].filter((value): value is string => Boolean(value)))];
+    const serviceNames = [...new Set(lines.map(line => line.service_name_snapshot).filter(Boolean))];
+    const status = normalizeBookingStatus(booking.status);
+    if (!matchesBookingFilters({ booking: { ...booking, lines, normalizedStatus: status, assignedStaffNames: staffNames, serviceNames }, filters })) return [];
+    return [{ id: booking.id, startAt: booking.start_at, endAt: booking.end_at, customerName: booking.customer?.name || "Customer", staffNames, serviceNames, status }];
+  });
+  return { salonId: salon.id, timezone, filters, range, rows, hasMore: sourceRows.length > limit, verifiedAt: Date.now() };
+}
+
 export async function getCurrentSalonBookingWorkspace(
   rawSearchParams: BookingWorkspaceSearchParams,
   context: CurrentBusinessContext,
@@ -1000,7 +1055,7 @@ export async function getCurrentSalonBookingWorkspace(
     .returns<BookingWithCustomerStaffRow[]>();
   const customersQuery = canManageBookings && !refresh.detailOnly
     ? supabase
-        .from("customers")
+        .rpc("get_salon_selectable_customers", { p_salon_id: salon.id })
         .select(BOOKING_CUSTOMER_OPTION_SELECT)
         .eq("location_id", salon.id)
         .eq("status", "active")
@@ -1164,11 +1219,16 @@ export async function getCurrentSalonBookingWorkspace(
   const userIds = [
     ...new Set((requestsResult.data ?? []).map((request) => request.customer_user_id)),
   ];
-  const requestUsersById = await loadRequestUsers(supabase, userIds);
-  const ticketsByBookingId = mapTicketsToBookings(
-    (await hasPermission("tickets.view",context)) || (await hasPermission("tickets.manage",context)) ? await attachTicketFinancialSources(supabase,salon.id,ticketsResult.data ?? []) : ticketsResult.data ?? [],
-    loadedBookingRows,
-  );
+  // Request identities and ticket enrichment are independent. Keep the same
+  // authorized financial mapper without serializing these two read branches.
+  const [requestUsersById, enrichedTickets] = await Promise.all([
+    loadRequestUsers(supabase, userIds),
+    (async () => {
+      const canViewTickets = (await hasPermission("tickets.view", context)) || (await hasPermission("tickets.manage", context));
+      return canViewTickets ? attachTicketFinancialSources(supabase, salon.id, ticketsResult.data ?? []) : ticketsResult.data ?? [];
+    })(),
+  ]);
+  const ticketsByBookingId = mapTicketsToBookings(enrichedTickets, loadedBookingRows);
   const mappedBookings = mapBookings({
     bookings: loadedBookingRows,
     events: eventsResult.data ?? [],
@@ -1179,13 +1239,15 @@ export async function getCurrentSalonBookingWorkspace(
     staff: staffResult.data ?? [],
     ticketsByBookingId,
   }).filter((booking) => matchesBookingFilters({ booking, filters }));
-  const beautyProfilesByCustomerId = await resolveBeautyProfilesForSalonCustomers({
-    context,
-    customerIds: mappedBookings.map((booking) => booking.customer_id),
-  });
-  const { data: noShowCounts, error: noShowCountsError } = mappedBookings.length
-    ? await supabase.rpc("get_booking_no_show_counts", {p_booking_ids: mappedBookings.map(booking => booking.id)})
-    : {data: {}, error: null};
+  const [beautyProfilesByCustomerId, { data: noShowCounts, error: noShowCountsError }] = await Promise.all([
+    resolveBeautyProfilesForSalonCustomers({
+      context,
+      customerIds: mappedBookings.map((booking) => booking.customer_id),
+    }),
+    mappedBookings.length
+      ? supabase.rpc("get_booking_no_show_counts", {p_booking_ids: mappedBookings.map(booking => booking.id)})
+      : Promise.resolve({data: {}, error: null}),
+  ]);
   if (noShowCountsError) throw new Error(noShowCountsError.message);
   const counts = noShowCounts as Record<string, number> | null;
   const bookings = mappedBookings.map((booking) => ({
@@ -1194,9 +1256,17 @@ export async function getCurrentSalonBookingWorkspace(
     noShowCount: counts?.[booking.id] ?? 0,
   }));
   const options = {
+    addOnLinks: await (async () => {
+      const {data,error} = await supabase.from("service_add_on_links")
+        .select("id,parent_service_id,add_on_service_id,is_active,display_order")
+        .eq("salon_id",salon.id).eq("is_active",true).order("display_order");
+      if (error) throw new Error(error.message);
+      return (data ?? []) as ServiceAddOnLink[];
+    })(),
     assignments: assignmentsResult.data ?? [],
     availabilityRules: availabilityRulesResult.data ?? [],
-    customers: (customersResult.data ?? []).map((customer) => ({
+    customers: ((customersResult.data ?? []) as Customer[]).filter(customer => !isAnonymousWalkInCustomer(customer)).map((customer) => ({
+      customer_user_id: customer.customer_user_id,
       email: customer.email,
       id: customer.id,
       name: customer.name,
@@ -1289,8 +1359,8 @@ export async function getCurrentSalonBookingOptions(context: CurrentBusinessCont
 
   const [customersResult, staffResult] = await Promise.all([
     supabase
-      .from("customers")
-      .select(BOOKING_CUSTOMER_OPTION_SELECT)
+      .rpc("get_salon_selectable_customers", { p_salon_id: salon.id })
+        .select(BOOKING_CUSTOMER_OPTION_SELECT)
       .eq("location_id", salon.id)
       .eq("status", "active")
       .order("name", { ascending: true })
@@ -1331,7 +1401,7 @@ export async function getCurrentSalonBookingOptions(context: CurrentBusinessCont
   }
 
   return {
-    customers: customersResult.data ?? [],
+    customers: ((customersResult.data ?? []) as Customer[]).filter(customer => !isAnonymousWalkInCustomer(customer)),
     staff: staffResult.data ?? [],
   };
 }

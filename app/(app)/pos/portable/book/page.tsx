@@ -2,6 +2,7 @@ import { withExperiencePage } from "@/components/experience-page";
 import {
   getPortableBookData,
   portableCreateAppointment,
+  readPortableAppointmentPaymentLink,
   portableBookingSlots,
   portableBookingHours,
   portableBookingAppointments,
@@ -27,7 +28,7 @@ async function PortableBookPage({
 
   return (
     <div className="h-full" data-portable-pos-page="book">
-      <PortableBookWorkspace refreshAction={portableBookingAppointments} hoursAction={portableBookingHours} staffOptionsAction={portableBookingStaffOptions} action={portableCreateAppointment} slotsAction={portableBookingSlots} manageAction={portableManageBooking} data={data} searchCustomersAction={portableSearchBookingCustomers} />
+      <PortableBookWorkspace paymentLinkAction={readPortableAppointmentPaymentLink} refreshAction={portableBookingAppointments} hoursAction={portableBookingHours} staffOptionsAction={portableBookingStaffOptions} action={portableCreateAppointment} slotsAction={portableBookingSlots} manageAction={portableManageBooking} data={data} searchCustomersAction={portableSearchBookingCustomers} />
     </div>
   );
 }

@@ -66,7 +66,7 @@ export type PosTicketWithRelations = PosTicket & {
     ticket_id: string;
   }>;
   audit_logs: PosTicketAuditLogWithUser[];
-  customer: Pick<Customer, "id" | "name" | "phone" | "email"> | null;
+  customer: (Pick<Customer, "id" | "name" | "phone" | "email"> & Partial<Pick<Customer, "customer_user_id">>) | null;
   payments: PosPayment[];
   staff_earnings?: PosTicketStaffEarningWithStaff[];
   source_booking?: {

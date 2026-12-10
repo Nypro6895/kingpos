@@ -7,6 +7,8 @@ import { getCurrentBusinessContext } from "@/lib/current-context";
 import { marketPluginContext } from "@/lib/market-plugins";
 import { requirePlatformAdmin } from "@/lib/platform-admin/auth";
 import { PLATFORM_ADMIN_PERMISSIONS } from "@/lib/platform-admin/permissions";
+import { readGiftApprovalQuote } from "@/lib/gift-approval";
+import { giftCheckoutUrl, GIFT_CHECKOUT_COMPATIBILITY_MESSAGE, GIFT_CHECKOUT_EXPIRED_MESSAGE } from "@/lib/gift-checkout-fallback";
 
 // Audited RPC branches return before DML. Other operations (including load/quote
 // commands that join a customer) keep the normal mutation invalidation.
@@ -53,7 +55,15 @@ export async function POST(request: NextRequest) {
       }
     } else if (scope === "personal") {
       if (!auth) throw new Error("Sign in to view your rewards.");
-      result = op === "gift-load" || op === "gift-approve" ? await auth.rpc("reward_visit_gifts", { p_visit: args.visitId, p_card: op === "gift-approve" ? args.cardId : null }) : await auth.rpc("reward_personal", { p_op: op, p_args: args });
+      if (op === "gift-approve") {
+        const quote = readGiftApprovalQuote(args);
+        if (!quote) {
+          const current=typeof args.visitId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(args.visitId)?await auth.rpc("reward_visit_gifts",{p_visit:args.visitId,p_card:null}):null;
+          const checkoutUrl=!current?.error?giftCheckoutUrl(current?.data?.session):null;
+          return Response.json({error:checkoutUrl?GIFT_CHECKOUT_COMPATIBILITY_MESSAGE:GIFT_CHECKOUT_EXPIRED_MESSAGE,code:checkoutUrl?"gift_checkout_online_required":"gift_checkout_unavailable",...(checkoutUrl?{checkoutUrl}:{})},{status:400,headers});
+        }
+        result = await auth.rpc("reward_visit_gifts", { p_visit: args.visitId, p_card: args.cardId, p_expected_session: quote.expectedSessionId, p_expected_revision: quote.expectedRevision, p_expected_total: quote.expectedTotal });
+      } else result = op === "gift-load" ? await auth.rpc("reward_visit_gifts", { p_visit: args.visitId, p_card: null }) : await auth.rpc("reward_personal", { p_op: op, p_args: args });
     } else if (scope === "display") {
       if (typeof token !== "string" || token.length > 200) throw new Error("Display session required.");
       result = await db.rpc("reward_display", { p_token: token, p_op: op, p_args: args });

@@ -1,0 +1,135 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 560px;
+  max-height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: auto;
+  padding: 24px;
+  align-self: center;
+  justify-self: center;
+  overflow-y: auto;
+  border: 1px solid var(--border-subtle, #e7e5e4);
+  border-radius: 16px;
+  background: var(--surface, #fff);
+  color: var(--text-primary, #18181b);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.eyebrow {
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--brand-teal, #087f7c);
+  text-transform: uppercase;
+}
+
+.header h2 {
+  margin: 4px 0 0;
+  font-size: clamp(22px, 3vw, 30px);
+  line-height: 1.25;
+  font-weight: 600;
+}
+
+.phone {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--text-secondary, #71717a);
+}
+
+.back {
+  /* The shared kiosk shell scales to .92 at some tablet sizes. */
+  min-height: 48px;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border-subtle, #e7e5e4);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  font-size: 14px;
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.form label {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.form input {
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-subtle, #d6d3d1);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+  font-size: clamp(18px, 2vw, 24px);
+  color: inherit;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.primary {
+  background: var(--brand-teal, #087f7c);
+  color: #fff;
+}
+
+.secondary {
+  padding-inline: 0;
+  color: var(--brand-teal, #087f7c);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+}
+
+.app {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.root button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.root :is(input, button):focus-visible {
+  outline: 3px solid var(--brand-teal, #087f7c);
+  outline-offset: 3px;
+}
+
+@media (max-height: 480px) {
+  .root { gap: 12px; padding: 14px; }
+  .form { gap: 10px; }
+  .header h2 { font-size: 22px; }
+  .form input { min-height: 48px; }
+}

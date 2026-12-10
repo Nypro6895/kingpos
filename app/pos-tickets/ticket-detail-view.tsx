@@ -1,3 +1,4 @@
+import { getCustomerDisplayName } from "@/lib/customer-identity";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { WorkspaceText } from "@/components/workspace-language";
@@ -60,7 +61,7 @@ export function TicketDetailView({ actions, backHref, backLabel = "POS tickets",
   const items = ticket.ticket_items ?? [];
   const payments = ticket.payments ?? [];
   const duration = items.reduce((sum, item) => sum + (item.service?.duration_minutes ?? 0) * item.quantity, 0);
-  const customerName = ticket.customer?.name ?? "Unknown customer";
+  const customerName = getCustomerDisplayName(ticket.customer ?? {});
   const bookingHref = ticket.source_booking ? `/bookings?date=${ticketBusinessDate(ticket.source_booking.start_at, timeZone ?? "America/Chicago")}&bookingId=${ticket.source_booking.id}` : `/bookings?bookingId=${ticket.source_booking_id}`;
 
   return <main className={styles.page} data-ticket-detail>

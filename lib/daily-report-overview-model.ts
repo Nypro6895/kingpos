@@ -1,3 +1,4 @@
+import { getCustomerDisplayName } from "@/lib/customer-identity";
 import { calculateTicketTotals } from "./pos-ticket-calculations";
 import type { DailyOverviewVisit, DailyReportOverview } from "@/types/daily-report-overview";
 import type { DailyPosReport } from "@/types/pos-daily-closing";
@@ -7,14 +8,14 @@ export type OverviewTicket = {
   financial_sources?: PosTicketWithRelations["financial_sources"];
   id: string; ticket_number: string | null; customer_id: string | null; opened_at: string; status: string;
   discount_type: PosTicketDiscountType; discount_value: number; tax_rate: number; tip_type: PosTicketTipType; tip_value: number;
-  customer: { name: string | null } | null;
+  customer: { name: string | null; phone?: string | null; email?: string | null; customer_user_id?: string | null } | null;
   ticket_items: { id: string; service_name_snapshot: string; assigned_staff_id: string | null; line_total: number; is_removed: boolean;
     assigned_staff: { id: string; display_name: string } | null;
     turn_parts: { staff_id: string; amount: number; staff: { id: string; display_name: string } | null }[] }[];
 };
 export type OverviewVisit = {
   id: string; customer_id: string; checked_in_at: string; ticket_id: string | null; status: string;
-  customer: { name: string | null } | null;
+  customer: { name: string | null; phone?: string | null; email?: string | null; customer_user_id?: string | null } | null;
   requested: { sort_order: number; service: { name: string } | null }[];
 };
 export type OverviewWorkday = { staff_id: string; check_in_at: string | null; check_in_sequence: number | null; staff: { display_name: string } | null };
@@ -39,7 +40,7 @@ export function buildDailyReportOverview(input: { date: string; timeZone: string
       lines.push({name:`Gift card · •••• ${sale.last4}`,staff:[],amount:sale.amountCents/100});
     }
     const status = t.status === "closed" ? "submitted" : t.status === "voided" ? "voided" : t.status === "cancelled" ? "cancelled" : "open";
-    return { id: visit?.id ?? `ticket:${t.id}`, customerName: visit?.customer?.name ?? t.customer?.name ?? "Walk-in", checkedInAt: visit?.checked_in_at ?? null, ticketId: t.id, ticketNumber: t.ticket_number || t.id.slice(0,8), status, lines, amount: status === "submitted" ? Math.round((total.total+giftTotal)*100)/100 : null };
+    return { id: visit?.id ?? `ticket:${t.id}`, customerName: getCustomerDisplayName(visit?.customer?.name ? visit.customer : t.customer ?? visit?.customer), checkedInAt: visit?.checked_in_at ?? null, ticketId: t.id, ticketNumber: t.ticket_number || t.id.slice(0,8), status, lines, amount: status === "submitted" ? Math.round((total.total+giftTotal)*100)/100 : null };
   }
   const rows: DailyOverviewVisit[] = [];
   for (const v of input.visits) {
@@ -47,9 +48,10 @@ export function buildDailyReportOverview(input: { date: string; timeZone: string
     // A multi-customer ticket is grouped once; all check-in events still count.
     if (t && represented.has(t.id)) {
       const existing = rows.find(r => r.ticketId === t.id);
-      if (existing && v.customer?.name && !existing.customerName.split(" / ").includes(v.customer.name)) existing.customerName += ` / ${v.customer.name}`;
+      const name = getCustomerDisplayName(v.customer);
+      if (existing && v.customer?.name && !existing.customerName.split(" / ").includes(name)) existing.customerName += ` / ${name}`;
     } else if (t) rows.push(ticketRow(t, v));
-    else rows.push({ id: v.id, customerName: v.customer?.name ?? "Customer", checkedInAt: v.checked_in_at, ticketId: v.ticket_id, ticketNumber: null, status: v.status === "cancelled" ? "cancelled" : "checked_in", lines: [...v.requested].sort((a,b) => a.sort_order-b.sort_order).map(r => ({ name: r.service?.name ?? "Service", staff: [], amount: null })), amount: null });
+    else rows.push({ id: v.id, customerName: getCustomerDisplayName(v.customer), checkedInAt: v.checked_in_at, ticketId: v.ticket_id, ticketNumber: null, status: v.status === "cancelled" ? "cancelled" : "checked_in", lines: [...v.requested].sort((a,b) => a.sort_order-b.sort_order).map(r => ({ name: r.service?.name ?? "Service", staff: [], amount: null })), amount: null });
   }
   for (const t of input.tickets) if (!represented.has(t.id)) rows.push(ticketRow(t));
   const byStaff = new Map(input.workdays.map(w => [w.staff_id, { id: w.staff_id, name: w.staff?.display_name ?? "Staff", checkedInAt: w.check_in_at, sequence: w.check_in_sequence, turns: 0, posAmount: 0 }]));

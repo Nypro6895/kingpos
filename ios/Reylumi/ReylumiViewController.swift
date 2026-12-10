@@ -439,6 +439,11 @@ final class ReylumiViewController: UIViewController, WKNavigationDelegate, WKUID
             finishLoading()
             return
         }
+        deliverNavigationContext(to: webView)
+    }
+    private func deliverNavigationContext(to webView: WKWebView) {
+        guard startup.didCommit, !startup.isSecurityChallenge,
+              let url = webView.url, policy.isInternal(url), !policy.isExcluded(url) else { return }
         var origin = URLComponents(url: policy.origin, resolvingAgainstBaseURL: false)
         origin?.path = ""
         origin?.query = nil
@@ -450,6 +455,9 @@ final class ReylumiViewController: UIViewController, WKNavigationDelegate, WKUID
     }
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         guard isCurrent(navigation), startup.finish() else { return }
+        // Reuse the same navigation context once the document has finished.
+        // Actual bridge paint and nonce/generation checks still gate its ACK.
+        deliverNavigationContext(to: webView)
         // WebKit may create its pinch recognizer only after the first document loads.
         webView.scrollView.pinchGestureRecognizer?.isEnabled = false
         finishLoading()

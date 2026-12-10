@@ -1,4 +1,5 @@
 import "server-only";
+import { getCustomerDisplayName, isAnonymousWalkInCustomer } from "@/lib/customer-identity";
 import { attachTicketFinancialSources } from "@/lib/pos-ticket-financial-sources";
 import { ticketFinancialView } from "@/lib/pos-ticket-financial-view";
 
@@ -137,36 +138,6 @@ function defaultMetric(customerId: string): CustomerCrmMetric {
     upcoming_booking_id: null,
     upcoming_start_at: null,
   };
-}
-
-function normalizeCustomerName(value: string | null | undefined) {
-  return (value ?? "")
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function isWalkingCustomer(customer: Customer) {
-  const walkInNames = new Set([
-    "anonymous",
-    "guest",
-    "guest customer",
-    "walk in",
-    "walk in customer",
-    "walking",
-    "walking customer",
-    "walkin",
-    "walkin customer",
-  ]);
-
-  return (
-    !customer.phone?.trim() &&
-    !customer.email?.trim() &&
-    !customer.customer_user_id &&
-    walkInNames.has(normalizeCustomerName(customer.name))
-  );
 }
 
 function aggregateCustomerMetrics(
@@ -335,7 +306,7 @@ export async function getCurrentSalonCustomerList(input: {
   const customers = rows.map<CustomerListItem>(row => {
     const ids = row.walking_ids ?? [row.id];
     const duplicateCandidates = duplicateCandidatesByCustomerId.get(row.id) ?? [];
-    return { ...row, duplicateCandidates, duplicate_signal: duplicateCandidates.length > 0,
+    return { ...row, name: getCustomerDisplayName(row), duplicateCandidates, duplicate_signal: duplicateCandidates.length > 0,
       isWalkingGroup: Boolean(row.walking_count), groupedCustomerIds: row.walking_ids,
       metrics: aggregateCustomerMetrics(row.id, ids.map(id => metricsByCustomerId.get(id) ?? defaultMetric(id))),
     };
@@ -699,7 +670,7 @@ export async function getCurrentSalonCustomerDetail(
 
   const baseCustomer = base.customer;
   const walkingCustomers =
-    options.walkingGroup && isWalkingCustomer(baseCustomer)
+    options.walkingGroup && isAnonymousWalkInCustomer(baseCustomer)
       ? await loadWalkingCustomers({ salonId: salon.id, supabase })
       : [];
   const groupedCustomerIds =
@@ -710,7 +681,7 @@ export async function getCurrentSalonCustomerDetail(
     walkingCustomers.length > 0
       ? {
           ...baseCustomer,
-          name: "Walking",
+          name: getCustomerDisplayName(baseCustomer),
         }
       : baseCustomer;
 

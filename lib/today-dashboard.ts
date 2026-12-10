@@ -1,3 +1,4 @@
+import { getCustomerDisplayName } from "@/lib/customer-identity";
 import { appointmentSummary } from "@/lib/appointment-state";
 import { withDashboardDeadline } from "@/lib/dashboard-deadline";
 import { getContextBusinessTimezone } from "@/lib/salon-business-clock";
@@ -304,6 +305,7 @@ type TodayBookingRow = {
   booking_lines?: TodayBookingLineRow[] | null;
   confirmation_status: string;
   customer: {
+    customer_user_id?: string | null;
     email: string | null;
     id: string;
     name: string | null;
@@ -570,7 +572,7 @@ async function loadTodayBookings(input: {
   const { data, error } = await supabase
     .from("bookings")
     .select(
-      `${BOOKING_SELECT}, customer:customers(id, name, phone, email), staff:staff(id, display_name), booking_lines(${BOOKING_LINE_SELECT})`,
+      `${BOOKING_SELECT}, customer:customers(id, name, phone, email, customer_user_id), staff:staff(id, display_name), booking_lines(${BOOKING_LINE_SELECT})`,
     )
     .eq("salon_id", salonId)
     .lt("start_at", bounds.endIso)
@@ -791,12 +793,7 @@ async function loadQuickAccessDashboardData(
 }
 
 function customerDisplayName(booking: TodayBookingRow) {
-  return (
-    booking.customer?.name?.trim() ||
-    booking.customer?.phone?.trim() ||
-    booking.customer?.email?.trim() ||
-    "Customer"
-  );
+  return getCustomerDisplayName(booking.customer, booking.customer?.phone?.trim() || booking.customer?.email?.trim() || "Walk-in Customer");
 }
 
 function bookingServiceLabel(booking: TodayBookingRow) {

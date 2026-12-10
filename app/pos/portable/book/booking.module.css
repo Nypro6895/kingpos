@@ -255,3 +255,10 @@
 @media(pointer:coarse){.editor button{min-height:44px}.editorService{grid-template-columns:57px minmax(0,1fr) 44px}.editor input,.editor textarea{font-size:16px}.categoryTabs button{min-height:44px}.scaleHandle{height:40px}}
 :global(html[data-portable-glass]) .editorPicker>header button {color:var(--pg-accent)}
 :global(html[data-portable-glass]) :is(.serviceMember,.serviceTitle,.noteToggle,.addService) {color:var(--pg-accent)}
+
+.paymentBody { display:flex; flex-direction:column; gap:12px; padding-top:12px; font-size:14px; line-height:1.5; overflow-wrap:anywhere; }
+.paymentLink,.paymentCopy { display:flex; align-items:center; justify-content:center; min-height:44px; padding:10px 12px; border:1px solid var(--pg-line,#e9e3dd); border-radius:8px; font-size:14px; text-align:center; }
+.paymentLink { color:white; background:var(--pg-accent,var(--brand-orange,#ac5b37)); border-color:transparent; }
+.paymentCopy { color:var(--pg-ink,var(--text-primary)); background:transparent; width:100%; }
+.editorHeading button { min-height:44px; min-width:44px; }
+.paymentBody :is(a,button,input):focus-visible { outline:2px solid var(--pg-accent,var(--brand-orange)); outline-offset:2px; }

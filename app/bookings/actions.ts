@@ -3,6 +3,8 @@
 import {
   createCanonicalBookingForCurrentSalon,
 } from "@/lib/booking-domain/mutations";
+import { readBookingAvailability, type BookingAvailabilityLine, type BookingAvailabilityResult } from "@/lib/booking-availability";
+import { prepareManualBookingDeposit, readManualBookingDepositLink } from "@/lib/manual-booking-deposit";
 import {
   BOOKING_PERMISSIONS,
   BOOKING_SETTINGS_SELECT,
@@ -37,6 +39,8 @@ export type BookingActionResult = {
   field?: string;
   message: string;
   ok: boolean;
+  paymentRequired?: boolean;
+  checkoutUrl?: string;
   staffId?: string;
   ticketId?: string;
 };
@@ -44,6 +48,7 @@ export type BookingActionResult = {
 export type OwnerAppointmentLineInput = {
   serviceId: string;
   staffId?: string | null;
+  parentServiceId?: string | null;
 };
 
 export type CreateOwnerAppointmentInput = {
@@ -62,7 +67,34 @@ export type CreateOwnerAppointmentInput = {
   sourceReferenceId?: string | null;
   sourceReferenceType?: string | null;
   startLocal: string;
+  selectedStartAt?: string | null;
 };
+
+export async function readOwnerAppointmentAvailabilityAction(input: {
+  date: string; lines: BookingAvailabilityLine[];
+}): Promise<{ok:true;data:BookingAvailabilityResult}|{ok:false;message:string}> {
+  try {
+    const context = await requireBookingActionContext();
+    if (!context.ok) return {ok:false,message:context.error.message};
+    const data = await readBookingAvailability({
+      supabase:context.data.supabase,salonId:context.data.salon.id,date:input.date,lines:input.lines,
+    });
+    return {ok:true,data};
+  } catch (error) {
+    return {ok:false,message:error instanceof Error?error.message:"Could not load available times. Try again."};
+  }
+}
+
+export async function readOwnerAppointmentPaymentLinkAction(bookingId: string): Promise<BookingActionResult> {
+  try {
+    const context=await requireBookingActionContext();
+    if (!context.ok) return context.error;
+    const id=cleanId(bookingId);if(!id)return failure("Open an appointment first.");
+    const link=await readManualBookingDepositLink({salonId:context.data.salon.id,bookingId:id,creatorUserId:context.data.user.id,authenticatedClient:context.data.supabase});
+    return link ? {ok:true,checkoutUrl:link.checkoutUrl,message:"Share this secure payment link with the customer."}
+      : failure("This appointment has no active payment link.");
+  } catch { return failure("The payment link could not load. Try again."); }
+}
 
 export type BookingStatusActionInput = {
   expectedUpdatedAt: string;
@@ -843,6 +875,7 @@ function validateAppointmentInput(input: CreateOwnerAppointmentInput) {
     .map((line) => ({
       serviceId: cleanId(line.serviceId),
       staffId: cleanId(line.staffId),
+      parentServiceId: cleanId(line.parentServiceId),
     }))
     .filter((line) => line.serviceId);
 
@@ -869,8 +902,15 @@ function validateAppointmentInput(input: CreateOwnerAppointmentInput) {
 
   return {
     idempotencyKey,
-    serviceLines: serviceLines as { serviceId: string; staffId: string | null }[],
+    serviceLines: serviceLines as { serviceId: string; staffId: string | null;parentServiceId:string|null }[],
   };
+}
+
+async function approveOwnerSourceRequest(context: BookingActionContext,input: CreateOwnerAppointmentInput) {
+  if (cleanString(input.sourceReferenceType)!=="salon_profile_booking_request" || !cleanId(input.sourceReferenceId)) return;
+  const {error}=await context.supabase.from("salon_profile_booking_requests").update({status:"approved"})
+    .eq("id",cleanId(input.sourceReferenceId)).eq("salon_id",context.salon.id).eq("status","requested");
+  if(error)throw error;
 }
 
 export async function createOwnerAppointmentAction(
@@ -890,44 +930,77 @@ export async function createOwnerAppointmentAction(
     }
 
     const settings = await loadBookingSettings(context.data);
-    const startAt = localDateTimeToUtcIso(input.startLocal, settings.timezone);
+    const startAt = cleanString(input.selectedStartAt) ?? localDateTimeToUtcIso(input.startLocal, settings.timezone);
 
     if (!startAt) {
       return failure("Select a valid appointment start time.", {
         field: "startLocal",
       });
     }
+    const clockParts=new Intl.DateTimeFormat("en-CA",{timeZone:settings.timezone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(startAt));
+    const clock=(part:string)=>clockParts.find(item=>item.type===part)?.value??"";
+    if (`${clock("year")}-${clock("month")}-${clock("day")}T${clock("hour")}:${clock("minute")}`!==input.startLocal.slice(0,16))
+      return failure("Choose a valid appointment date and time.",{field:"startLocal"});
 
-    const schedule = await deriveBookingCreationSchedule({
-      cleanupBufferMinutes: settings.cleanupBufferMinutes,
-      accountId: context.data.Account.id,
-      salonId: context.data.salon.id,
-      serviceIds: validated.serviceLines.map((line) => line.serviceId),
-      staffIds: validated.serviceLines.map((line) => line.staffId),
-      startAt,
-    });
     const confirmationMode = input.confirmationMode ?? "request_confirmation";
+    const customer = {customerId:cleanId(input.customerId),customerUserId:cleanId(input.customerUserId),
+      email:cleanString(input.customerEmail),name:cleanString(input.customerName),phone:cleanString(input.customerPhone)};
+    const {data:existing,error:retryError} = await context.data.supabase.from("bookings")
+      .select("id,payment_status,end_at,booking_lines(*)").eq("salon_id",context.data.salon.id)
+      .eq("created_by_user_id",context.data.user.id).eq("idempotency_key",validated.idempotencyKey).maybeSingle();
+    if (retryError) throw retryError;
+    if (existing) {
+      if (existing.payment_status === "pending") return failure("This appointment is awaiting a deposit. Open it to recover the payment link.");
+      const savedLines=[...(existing.booking_lines ?? [])].sort((left,right)=>left.display_order-right.display_order);
+      if (savedLines.length!==validated.serviceLines.length)
+        return failure("This request already created an appointment. Close this form and review that appointment before making changes.");
+      const {error:replayError}=await context.data.supabase.rpc("assert_owner_booking_retry",{
+        p_existing:existing.id,p_customer:{id:customer.customerId,user_id:customer.customerUserId,name:customer.name,phone:customer.phone,email:customer.email},
+        p_reference_type:cleanString(input.sourceReferenceType),p_reference_id:cleanId(input.sourceReferenceId),
+        p_booking:{p_salon_id:context.data.salon.id,p_start_at:startAt,p_end_at:existing.end_at,p_source:normalizeSource(input.source),
+          p_confirmation_mode:confirmationMode,p_confirmation_status:confirmationMode==="instant_booking"?"confirmed":"requested",p_status:confirmationMode==="instant_booking"?"confirmed":"pending",
+          p_public_notes:cleanString(input.publicNotes),p_internal_notes:cleanString(input.internalNotes),
+          p_lines:validated.serviceLines.map((line,index)=>({...savedLines[index],service_id:line.serviceId,assigned_staff_id:line.staffId??savedLines[index].assigned_staff_id,
+            line_type:line.parentServiceId?"add_on":"service",parent_booking_line_id:null,
+            parent_display_order:line.parentServiceId?validated.serviceLines.findIndex(parent=>!parent.parentServiceId&&parent.serviceId===line.parentServiceId):null,display_order:index}))},
+      });
+      if(replayError)return failure(replayError.message);
+      await approveOwnerSourceRequest(context.data,input);
+      revalidatePath("/bookings");
+      after(() => broadcastPosStaffChange(context.data.salon.id,"booking"));
+      return success("Appointment created.",existing.id);
+    }
+    const deposit = await prepareManualBookingDeposit({salonId:context.data.salon.id,creatorUserId:context.data.user.id,entry:"owner",authenticatedClient:context.data.supabase,
+      customer,serviceIds:validated.serviceLines.map(line=>line.serviceId),staffIds:validated.serviceLines.map(line=>line.staffId),
+      parentServiceIds:validated.serviceLines.map(line=>line.parentServiceId),startAt,idempotencyKey:validated.idempotencyKey,
+      confirmationMode,publicNotes:cleanString(input.publicNotes),internalNotes:cleanString(input.internalNotes),
+      source:normalizeSource(input.source),sourceReferenceType:cleanString(input.sourceReferenceType),sourceReferenceId:cleanId(input.sourceReferenceId)});
+    if (deposit.required) {
+      revalidatePath("/bookings");
+      return {ok:true,paymentRequired:true,bookingId:deposit.bookingId,checkoutUrl:deposit.checkoutUrl,message:deposit.message};
+    }
+    const fresh = await readBookingAvailability({supabase:context.data.supabase,salonId:context.data.salon.id,
+      date:input.startLocal.slice(0,10),lines:validated.serviceLines,requestedStartAt:startAt});
+    const schedule = fresh.requested;
+    if (!schedule || schedule.startLocal !== input.startLocal.slice(0,16)) return failure("This time is no longer available. Choose another time or professional. Your details are kept.",{code:"availability_conflict",field:"startLocal"});
     const createResult = await createCanonicalBookingForCurrentSalon({
       confirmationMode,
       confirmationStatus:
         confirmationMode === "instant_booking" ? "confirmed" : "requested",
-      customer: {
-        customerId: cleanId(input.customerId),
-        customerUserId: cleanId(input.customerUserId),
-        email: cleanString(input.customerEmail),
-        name: cleanString(input.customerName),
-        phone: cleanString(input.customerPhone),
-      },
+      customer,
       endAt: schedule.endAt,
       idempotencyKey: validated.idempotencyKey,
       internalNotes: cleanString(input.internalNotes),
       lines: schedule.lines.map((line, index) => ({
         assignedStaffId: line.staffId,
-        cleanupBufferMinutes: line.cleanupBufferMinutes,
+        cleanupBufferMinutes: line.bufferMinutes ?? settings.cleanupBufferMinutes,
         displayOrder: index,
-        scheduledEndAt: line.scheduledEndAt,
-        scheduledStartAt: line.scheduledStartAt,
+        scheduledEndAt: line.endAt,
+        scheduledStartAt: line.startAt,
         serviceId: line.serviceId,
+        lineType:validated.serviceLines[index].parentServiceId ? "add_on" : "service",
+        parentDisplayOrder:validated.serviceLines[index].parentServiceId
+          ? validated.serviceLines.findIndex(parent=>!parent.parentServiceId && parent.serviceId===validated.serviceLines[index].parentServiceId) : null,
       })),
       overbookingOverrideReason: cleanString(input.overbookingOverrideReason),
       publicNotes: cleanString(input.publicNotes),
@@ -945,21 +1018,7 @@ export async function createOwnerAppointmentAction(
       });
     }
 
-    if (
-      cleanString(input.sourceReferenceType) === "salon_profile_booking_request" &&
-      cleanId(input.sourceReferenceId)
-    ) {
-      const { error: requestUpdateError } = await context.data.supabase
-        .from("salon_profile_booking_requests")
-        .update({ status: "approved" })
-        .eq("id", cleanId(input.sourceReferenceId))
-        .eq("salon_id", context.data.salon.id)
-        .eq("status", "requested");
-
-      if (requestUpdateError) {
-        throw requestUpdateError;
-      }
-    }
+    await approveOwnerSourceRequest(context.data,input);
 
     revalidatePath("/bookings");
     after(() => broadcastPosStaffChange(context.data.salon.id, "booking"));
@@ -1279,4 +1338,19 @@ export async function readBookingMonthCounts(month: string): Promise<{counts?: R
     for(const row of data){const date=formatter.format(new Date(row.start_at));counts[date]=(counts[date]??0)+1;}
     return {counts};
   }catch(error){return {error:error instanceof Error?error.message:"Booking markers could not be loaded."};}
+}
+
+// Explicit sends use saved contacts and the same private outbox as confirmations.
+export async function requestBookingLinkAction(input: { bookingId: string; channel: "email" | "sms"; requestId: string }): Promise<BookingActionResult> {
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!input || !uuid.test(input.bookingId) || !uuid.test(input.requestId) || !["email", "sms"].includes(input.channel)) return { ok: false, message: "Choose a valid appointment and contact." };
+  const client = await createAuthenticatedSupabaseServerClient();
+  if (!client) return { ok: false, message: "Sign in again to send the booking link." };
+  const { data, error } = await client.rpc("request_salon_booking_manage_link", { p_booking: input.bookingId, p_channel: input.channel, p_request: input.requestId });
+  if (error) return { ok: false, message: "The link could not be requested. Check the saved contact and your appointment access." };
+  if (data?.ok !== true) return { ok: false, message: data?.code === "messaging_disabled"
+    ? "Messages are not available on this channel. Use another saved contact or contact the customer."
+    : data?.code === "appointment_changed" ? "This appointment changed. Reload its details before sending a link."
+      : "Please wait before requesting another link. A link may already be on its way." };
+  return { ok: true, message: "Booking link queued. Check delivery before sending again." };
 }

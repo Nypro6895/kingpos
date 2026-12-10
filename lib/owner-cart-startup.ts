@@ -1,3 +1,4 @@
+import {portableBusinessDate} from "@/lib/portable-business-day";
 type CartStorage = Pick<Storage, "getItem" | "setItem">;
 type StartupStage = "checkpoint" | "storage-read" | "parse" | "validate" | "create" | "storage-write";
 const failureCodes = {
@@ -27,8 +28,9 @@ function cancelled(signal?: AbortSignal) {
 }
 
 /** A ticket cannot reopen before its durable submission checkpoint is known. */
-export async function openOwnerCart<T>({ key, scope, storage, checkpoint, create, isCart, signal, timeoutMs = 8_000 }: {
+export async function openOwnerCart<T>({ key, scope, storage, checkpoint, create, isCart, signal, legacyKey, businessDate, timezone, timeoutMs = 8_000 }: {
   key: string;
+  legacyKey?: string; businessDate?: string; timezone?: string;
   scope: string;
   storage: CartStorage;
   checkpoint: (scope: string, key: string) => Promise<number>;
@@ -53,7 +55,16 @@ export async function openOwnerCart<T>({ key, scope, storage, checkpoint, create
     // Read after the checkpoint resolves. A cancelled/older attempt never
     // writes a captured snapshot over a newer ticket or a different workspace.
     stage = "storage-read";
-    const text = storage.getItem(key);
+    let text = storage.getItem(key);
+    if (text === null && legacyKey && businessDate && timezone) {
+      const legacy = storage.getItem(legacyKey);
+      if (legacy) {
+        const value = JSON.parse(legacy);
+        const submitted = await checkpoint(scope,legacyKey);
+        cancelled(signal);
+        if (typeof value.savedAt === "number" && value.savedAt > submitted && portableBusinessDate(timezone,value.savedAt) === businessDate) text=legacy;
+      }
+    }
     let next: T;
     if (text === null) { stage = "create"; next = create(); }
     else {

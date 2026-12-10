@@ -6,6 +6,7 @@ import type { PortableCheckInData } from "@/app/pos/portable/actions";
 import type { PosDeskStaff, PosDeskService } from "@/types/pos-desk";
 import type { PosDeskDefaults } from "@/lib/pos-settings";
 import type { PosWorkspacePreferences } from "@/lib/pos-workspace-preferences";
+import type { BookingGlanceData } from "@/lib/booking-glance";
 
 export const OWNER_LOCAL_PATHS = ["/pos", "/pos/check-in", "/pos/ticket", "/pos/book", "/pos/report"] as const;
 export type OwnerLocalPath = typeof OWNER_LOCAL_PATHS[number];
@@ -21,6 +22,7 @@ export type OwnerReportSnapshot = ComponentProps<typeof OwnerLiveReports>;
 export type OwnerLocalPanelData =
   | { view: "check-in"; props: OwnerCheckInSnapshot }
   | { view: "bookings"; props: OwnerBookingSnapshot }
+  | { view: "booking-glance"; props: BookingGlanceData }
   | { view: "tickets"; props: OwnerTicketSnapshot }
   | { view: "reports"; props: OwnerReportSnapshot }
   | { view: "workspace"; props: OwnerWorkspaceReference }

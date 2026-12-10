@@ -10,10 +10,10 @@ import { usePosResourceRefresh } from '@/lib/pos-workspace-sync';
 import { usePersistentReadView } from '@/lib/use-persistent-read-view';
 import { BookingWorkspaceClient } from './booking-workspace-client';
 export function OwnerLiveBookingWorkspace(props:ComponentProps<typeof BookingWorkspaceClient>&{salonId:string;snapshotAt?:number;query?:string;managedRead?:boolean}){
- const {salonId,snapshotAt,query,managedRead=false}=props;
+ const {salonId,snapshotAt,query,managedRead=false,calendarRead}=props;
  const initial=useMemo(()=>{
-   const {salonId:unusedSalon,snapshotAt:unusedStamp,query:unusedQuery,managedRead:unusedManaged,...data}=props;
-   void unusedSalon;void unusedStamp;void unusedQuery;void unusedManaged;
+   const {salonId:unusedSalon,snapshotAt:unusedStamp,query:unusedQuery,managedRead:unusedManaged,calendarRead:unusedRead,...data}=props;
+   void unusedSalon;void unusedStamp;void unusedQuery;void unusedManaged;void unusedRead;
    return data;
  },[props]);
  const routeParams=useSearchParams();
@@ -74,6 +74,6 @@ export function OwnerLiveBookingWorkspace(props:ComponentProps<typeof BookingWor
  usePosResourceRefresh(salonId,'booking',ids=>refresh(ids),{enabled:!managedRead,initialReconcile:false,snapshotAt:currentSnapshotAt,freshForMs:30000});
  usePosResourceRefresh(salonId,'settings',()=>refresh(undefined,true),{enabled:!managedRead,initialReconcile:false,snapshotAt:configSnapshotAt,freshForMs:60000});
  usePosResourceRefresh(salonId,'catalog',()=>refresh(undefined,true),{enabled:!managedRead,initialReconcile:false,snapshotAt:configSnapshotAt,freshForMs:60000});
- return retained.available?<BookingWorkspaceClient {...data}/>:null;
+ return retained.available?<BookingWorkspaceClient {...data} calendarRead={calendarRead}/>:null;
 }
 

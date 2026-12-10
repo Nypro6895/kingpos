@@ -1599,7 +1599,7 @@
 .staff-no-show-form select, .staff-no-show-form textarea { width: 100%; padding: 8px; border: 1px solid var(--staff-booking-border); border-radius: 8px; color: var(--staff-booking-ink); background: white; font-size: 16px; }
 .staff-no-show-form > div { display: flex; gap: 8px; }
 .staff-schedule-heading-actions { display: flex; align-items: center; gap: 12px; }
-.staff-create-trigger { display: inline-flex; align-items: center; gap: 3px; min-height: 40px; padding: 4px 8px; color: var(--staff-booking-plum-dark); font-size: 13px; font-weight: 600; }
+.staff-create-trigger { display: inline-flex; align-items: center; gap: 3px; min-height: 44px; padding: 4px 8px; color: var(--staff-booking-plum-dark); font-size: 13px; font-weight: 600; }
 .staff-create-dialog { position: fixed; inset: 0; margin: auto; width: min(440px, calc(100% - 24px)); max-height: 90dvh; overflow-y: auto; border: 0; border-radius: 12px; padding: 20px; background: white; color:var(--text-primary); }
 .staff-create-dialog::backdrop { background: #0006; }
 .staff-create-dialog header, .staff-create-date { display: flex; gap: 12px; justify-content: space-between; align-items: center; }
@@ -1608,13 +1608,39 @@
 .staff-create-dialog header button { min-height: 40px; min-width: 40px; font-size: 24px; }
 .staff-create-dialog form { display: grid; gap: 12px; }
 .staff-create-dialog label { display: grid; gap: 4px; font-size: 13px; }
-.staff-create-dialog input:not([type=checkbox]), .staff-create-dialog select, .staff-create-dialog textarea { border: 1px solid #eee3dd; border-radius: 6px; padding: 8px; min-height: 42px; min-width: 0; width: 100%; font-size: 16px; }
+.staff-create-dialog input:not([type=checkbox]), .staff-create-dialog select, .staff-create-dialog textarea { border: 1px solid #eee3dd; border-radius: 6px; padding: 8px; min-height: 44px; min-width: 0; width: 100%; font-size: 16px; }
 .staff-create-dialog .staff-create-service { display: flex; align-items: center; gap: 10px; min-height: 36px; border-bottom: 1px solid #f4ece6; }
 .staff-create-dialog legend { font-size: 13px; margin-bottom: 6px; }
 .staff-create-date > label { min-width: 0; flex: 1; }
 .staff-create-dialog p { font-size: 12px; margin-bottom: 8px; }
 .staff-create-dialog [role=alert] { color: #b91c1c; }
 .staff-create-dialog button:disabled { opacity: .5; }
+.staff-create-dialog[open] { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.staff-create-dialog > header { flex: 0 0 auto; min-width: 0; margin: 0; padding: 16px 20px; border-bottom: 1px solid var(--staff-booking-border, var(--border-subtle)); }
+.staff-create-dialog > header button { min-width: 44px; min-height: 44px; flex: 0 0 auto; }
+.staff-create-dialog > [role="alert"] { flex: 0 0 auto; margin: 0; padding: 12px 20px; background: var(--brand-orange-soft); }
+.staff-create-dialog > form { display: flex; flex: 1 1 auto; flex-direction: column; gap: 0; min-width: 0; min-height: 0; overflow: hidden; }
+.staff-create-body { display: grid; flex: 1 1 auto; align-content: start; gap: 12px; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px; }
+.staff-create-dialog fieldset { min-width: 0; padding: 0; border: 0; }
+.staff-create-dialog .staff-create-service { min-height: 44px; overflow-wrap: anywhere; }
+.staff-create-service-search { margin-bottom: 8px; }
+.staff-create-services { max-height: min(220px, 30dvh); overflow-y: auto; overscroll-behavior: contain; }
+.staff-create-dialog .staff-create-selection { margin: 8px 0 0; color: var(--staff-booking-muted, var(--text-secondary)); overflow-wrap: anywhere; }
+.staff-create-availability { min-width: 0; }
+.staff-create-availability > p { margin: 0 0 8px; }
+.staff-create-availability button:not(.staff-create-time) { min-height: 44px; padding: 8px 12px; color: var(--staff-booking-plum-dark, var(--brand-orange-hover)); text-decoration: underline; }
+.staff-create-start-times { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-height: 176px; overflow-y: auto; overscroll-behavior: contain; margin-bottom: 8px; }
+.staff-create-time { min-width: 0; min-height: 44px; padding: 8px 4px; border: 1px solid var(--staff-booking-border, var(--border-subtle)); border-radius: 6px; background: var(--staff-booking-surface, white); font-size: 13px; font-variant-numeric: tabular-nums; }
+.staff-create-time:hover, .staff-create-time[aria-pressed="true"] { border-color: var(--staff-booking-plum, var(--brand-orange)); background: var(--staff-booking-lilac, var(--brand-orange-soft)); }
+.staff-create-dialog .staff-create-availability-note { margin: 0; color: var(--staff-booking-muted, var(--text-secondary)); }
+.staff-create-footer { flex: 0 0 auto; min-width: 0; padding: 12px 20px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--staff-booking-border, var(--border-subtle)); background: var(--staff-booking-surface, white); }
+.staff-create-footer > button { width: 100%; min-height: 44px; }
+.staff-create-dialog > div:not(.staff-create-body) { padding: 16px 20px; }
+.staff-create-dialog > div button, .staff-create-dialog p > button, .staff-create-payment > a { min-height: 44px; padding: 8px 12px; }
+.staff-create-payment { display: grid; gap: 8px; }
+.staff-create-payment > a { display: flex; align-items: center; justify-content: center; text-align: center; }
+.staff-create-dialog :is(input, select, textarea, button):focus-visible { outline: 2px solid var(--staff-booking-plum, var(--brand-orange)); outline-offset: 2px; }
+@media (max-width: 360px) { .staff-create-body, .staff-create-dialog > header, .staff-create-footer { padding-inline: 16px; } .staff-create-date { display: grid; grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 400px) { .staff-schedule-contact > div { grid-template-columns: 88px minmax(0, 1fr); gap: 8px; } }
 
 .staff-customer-fields { display: grid; gap: 12px; }
@@ -1622,3 +1648,17 @@
 .staff-customer-suggestions button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; text-align: left; padding: 8px 4px; border-bottom: 1px solid #f4ece6; }
 .staff-customer-suggestions button:hover, .staff-customer-suggestions button[aria-selected=true] { background: #fff2eb; }
 .staff-customer-suggestions small { color:var(--text-secondary); }
+
+.staff-payment-recovery { display:grid; gap:8px; flex:1 1 100%; min-width:0; max-width:440px; padding-top:8px; }
+.staff-payment-status { margin:0; color:var(--staff-booking-muted,var(--text-secondary)); font-size:13px; }
+.staff-payment-recovery :is(button,a,input) { min-height:44px; }
+.staff-payment-link-details { display:grid; gap:8px; min-width:0; font-size:13px; overflow-wrap:anywhere; }
+.staff-payment-link-details > a { display:flex; align-items:center; justify-content:center; text-align:center; }
+.staff-payment-link-details label { display:grid; gap:4px; min-width:0; }
+.staff-payment-link-details input { width:100%; min-width:0; border:1px solid var(--staff-booking-border,var(--border-subtle)); border-radius:6px; padding:8px; font-size:16px; }
+.staff-payment-recovery :is(button,a,input):focus-visible { outline:2px solid var(--staff-booking-plum,var(--brand-orange)); outline-offset:2px; }
+
+.staff-payment-recovery > button { justify-self:start; }
+.staff-payment-recovery [role=alert] { color:#b91c1c; font-size:13px; }
+
+.staff-payment-recovery .staff-appointments-secondary-button, .staff-payment-recovery .staff-appointments-primary-button { min-height:44px; }

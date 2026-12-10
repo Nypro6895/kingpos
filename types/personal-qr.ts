@@ -1,6 +1,7 @@
 import type { HistoryTicket } from "@/lib/booking-history";
 
 export type PersonalQrVisit = {
+  appointmentId?: string | null;
   visitId: string; salonId: string; salonName: string; checkedInAt: string;
   queueNumber: number | null; status: string; ticketId: string | null;
   receipt: HistoryTicket | null;

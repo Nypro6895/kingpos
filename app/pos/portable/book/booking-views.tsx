@@ -49,7 +49,7 @@ function AppointmentDetails({ item, timezone, close, actions }: {
   useEffect(() => { ref.current?.showModal(); }, []);
   return <dialog ref={ref} className={styles.dialog} onClose={close} aria-labelledby="booking-details-title">
     <div className={styles.dialogHeading}>
-      <h2 id="booking-details-title"><CustomerName name={item.customerName} fallback="Walk-in customer" /></h2>
+      <h2 id="booking-details-title"><CustomerName name={item.customerName} /></h2>
       <button type="button" onClick={close} aria-label={__vt("Close appointment details")} autoFocus>×</button>
     </div>
     <dl className={styles.details}>
@@ -98,7 +98,7 @@ export function BookingViews({ appointments, data, date, view, showDates, action
               </td>
               <td data-label="Professional"><div className={styles.person}><Avatar name={professionals(item)} />{canEdit ? <button type="button" className={styles.textButton} aria-label={__vt(`Change professional for ${item.customerName}`)} onClick={() => actions.edit?.(item,{kind:"staff",index:0})}>{professionals(item)}</button> : <span>{professionals(item)}</span>}</div></td>
               <td data-label="Services">{canEdit ? <button type="button" className={styles.textButton} aria-label={__vt(`Edit services for ${item.customerName}`)} onClick={() => actions.edit?.(item,{kind:"service",index:0})}><WorkspaceText text={item.serviceNames.join(", ") || "Choose services"} /></button> : item.serviceNames.join(", ")}{(item.lines?.length ?? 0) > 1 && item.lines?.map((line,index) => <small key={line.id}><button type="button" className={styles.textButton} onClick={()=>canEdit ? actions.edit?.(item,{kind:"service",index}) : setSelected(item)}>{line.serviceName}</button> · <button type="button" className={styles.textButton} onClick={()=>canEdit ? actions.edit?.(item,{kind:"staff",index}) : setSelected(item)}>{line.staffName || data.staff.find(staff => staff.id === line.staffId)?.display_name || "Unassigned"}</button></small>)}</td>
-              <td data-label="Customer"><div className={styles.person}><Avatar name={item.customerName}/><strong><CustomerName name={item.customerName} fallback="Walk-in customer" /></strong></div>{item.customerPhone && <small>{item.customerPhone}</small>}<button type="button" className={styles.customerLink} onClick={() => canEdit ? actions.edit?.(item,{kind:"customer"}) : setSelected(item)} aria-label={__vt(`View appointment for ${item.customerName || "Walk-in customer"}`)}><WorkspaceText text="Customer details" /></button></td>
+              <td data-label="Customer"><div className={styles.person}><Avatar name={item.customerName}/><strong><CustomerName name={item.customerName} /></strong></div>{item.customerPhone && <small>{item.customerPhone}</small>}<button type="button" className={styles.customerLink} onClick={() => canEdit ? actions.edit?.(item,{kind:"customer"}) : setSelected(item)} aria-label={__vt(`View appointment for ${item.customerName || "Walk-in customer"}`)}><WorkspaceText text="Customer details" /></button></td>
               <td data-label="Total" className={styles.listTotal}>{item.total !== undefined || item.lines?.length ? new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(item.total ?? item.lines!.reduce((sum,line) => sum + line.price,0)) : "—"}</td>
 
               <td data-label="Actions">

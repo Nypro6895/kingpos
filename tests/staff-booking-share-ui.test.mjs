@@ -114,9 +114,12 @@ test("staff Book and owner staff booking settings expose the staff-specific link
     plugins: [{ name: "surface-fixture", setup(b) {
       b.onResolve({ filter: /workspace-language$/ }, () => ({ path: "language", namespace: "stub" }));
       b.onResolve({ filter: /workspace-link$|next\/link$/ }, () => ({ path: "link", namespace: "stub" }));
+      // This empty-schedule sharing fixture excludes appointment actions. Keep
+      // the new relative import at the same boundary as the prior action buttons.
+      b.onResolve({ filter: /staff-appointment-payment-link$/ }, () => ({path:"staff",namespace:"stub"}));
       b.onResolve({ filter: /staff\/appointments\/staff-/ }, args => args.path.endsWith("staff-schedule-view") ? undefined : ({ path: "staff", namespace: "stub" }));
       b.onResolve({ filter: /staff-hours-booking-actions$|booking-setup-guide$/ }, args => ({ path: args.path, namespace: "stub" }));
-      b.onLoad({ filter: /.*/, namespace: "stub" }, args => ({ loader: "tsx", resolveDir: process.cwd(), contents: args.path === "language" ? "export const WorkspaceText=({text})=>text;export const useWorkspaceTranslation=()=>text=>text;export const WorkspaceElement=({as:Tag='div',...props})=><Tag {...props}/>;" : args.path === "link" ? "export const WorkspaceLink=props=><a {...props}/>;export default WorkspaceLink;" : args.path === "staff" ? "export const StaffScheduleInteractions=({children})=>children;export const StaffAppointmentStatus=({children})=>children;export const StaffScheduleCalendar=()=> <button className='staff-schedule-tab'>Calendar</button>;export const StaffBookingSettings=()=> <button className='staff-schedule-tab'>Settings</button>;export const StaffCreateAppointment=()=> <button type='button' aria-label='Create appointment' className='staff-create-trigger'><span aria-hidden='true'>＋</span> New</button>;export const StaffConfirmBookingButton=()=>null;export const StaffNoShowButton=()=>null;" : args.path.endsWith("settings-child-pages") ? "export const SettingsDetails=props=><details {...props}/>;" : args.path.endsWith("booking-setup-guide") ? "export const StaffBookingGuide=()=>null;" : "export const saveStaffHoursBooking=()=>{throw Error('Writes disabled in fixture')};" }));
+      b.onLoad({ filter: /.*/, namespace: "stub" }, args => ({ loader: "tsx", resolveDir: process.cwd(), contents: args.path === "language" ? "export const WorkspaceText=({text})=>text;export const useWorkspaceTranslation=()=>text=>text;export const WorkspaceElement=({as:Tag='div',...props})=><Tag {...props}/>;" : args.path === "link" ? "export const WorkspaceLink=props=><a {...props}/>;export default WorkspaceLink;" : args.path === "staff" ? "export const StaffScheduleInteractions=({children})=>children;export const StaffAppointmentStatus=({children})=>children;export const StaffScheduleCalendar=()=> <button className='staff-schedule-tab'>Calendar</button>;export const StaffBookingSettings=()=> <button className='staff-schedule-tab'>Settings</button>;export const StaffCreateAppointment=()=> <button type='button' aria-label='Create appointment' className='staff-create-trigger'><span aria-hidden='true'>＋</span> New</button>;export const StaffConfirmBookingButton=()=>null;export const StaffNoShowButton=()=>null;export const StaffAppointmentActions=()=>null;" : args.path.endsWith("settings-child-pages") ? "export const SettingsDetails=props=><details {...props}/>;" : args.path.endsWith("booking-setup-guide") ? "export const StaffBookingGuide=()=>null;" : "export const saveStaffHoursBooking=()=>{throw Error('Writes disabled in fixture')};" }));
     } }],
   });
   const script = built.outputFiles.find(file => file.path.endsWith(".js")).text;
@@ -134,7 +137,7 @@ test("staff Book and owner staff booking settings expose the staff-specific link
       for (const owner of [false, true]) {
         if (owner) await page.evaluate(() => window.render(true));
         const region = page.getByRole("region", { name: owner ? "Staff booking link" : "My booking link" });
-        await region.waitFor();
+        await region.waitFor({timeout:5000}).catch(cause=>{assert.deepEqual(errors,[],"Surface fixture must render without browser runtime errors");throw cause;});
         assert.equal(await page.getByText("Accepting online bookings", { exact: true }).count(), 1, "one booking readiness line per surface");
         if (owner) {
           assert.equal(await region.getByText("Accepting online bookings", { exact: true }).count(), 0, "owner status lives under Online booking, not under Booking link");

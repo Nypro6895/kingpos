@@ -1,3 +1,4 @@
+import { getCustomerDisplayName } from "@/lib/customer-identity";
 import { withExperiencePage } from "@/components/experience-page";
 import { getWorkspaceTranslation } from "@/lib/workspace-language-server";
 import { WorkspaceText } from "@/components/workspace-language";
@@ -155,7 +156,7 @@ function CustomerList({
               <li className="px-4 py-2 text-sm" key={customer.id} data-customer-row>
                 <div className="flex min-w-0 items-center gap-2">
                   <Link className="min-w-0 flex-1 truncate py-1 text-zinc-950" href={detailHref}>
-                    <span className="font-medium">{customer.name}{customer.isWalkingGroup ? ` · ${customer.groupedCustomerIds?.length ?? 1} customers` : ""}</span>
+                    <span className="font-medium">{getCustomerDisplayName(customer)}</span>
                     {!customer.isWalkingGroup && customer.phone ? <span className="ml-2 text-xs text-zinc-500">{customer.phone}</span> : null}
                     {customer.status !== "active" ? <span className="ml-2 text-xs text-zinc-500"><WorkspaceText text="Inactive" /></span> : null}
                   </Link>

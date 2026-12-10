@@ -8,6 +8,7 @@ import {
   type CustomerActivityReceiptService,
 } from "@/lib/customer-activity";
 import { VisitExperiencePrompt } from "@/app/activity/visit-experience-prompt";
+import { VisitIdentityReportControl } from "@/app/activity/visit-identity-report-control";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
@@ -262,6 +263,8 @@ async function ActivityReceiptPage({
                 windowDays={receipt.verifiedVisit.windowDays}
               />
             ) : null}
+
+            <VisitIdentityReportControl kind="purchase" recordId={receipt.ticketId} />
 
             <section className="content-surface border-border-subtle bg-surface p-4 rounded-none border-y shadow-none">
               <h2 className="text-lg font-extrabold text-text-primary">

@@ -32,3 +32,4 @@
 .gc button.gc-text-action,.gc a.gc-text-action{min-height:44px;min-width:44px;padding:8px 10px;border:0;background:transparent;box-shadow:none;color:#65564b;font-weight:500;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
 .gc button.gc-text-action:hover:not(:disabled),.gc a.gc-text-action:hover{color:#954018}
 .gc button.gc-text-action:focus-visible,.gc a.gc-text-action:focus-visible{outline:2px solid #a64a21;outline-offset:3px}
+.gc-checkout-fallback{display:grid;gap:8px;margin-top:8px;min-width:0;max-width:100%;font-size:13px;line-height:1.5}.gc-checkout-fallback p{margin:0;overflow-wrap:anywhere}.gc.gc-checkout-fallback a.gc-text-action{justify-self:start;display:inline-flex;align-items:center;min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:8px 0}.gc-checkout-fallback a[aria-disabled=true]{pointer-events:none;opacity:.6}

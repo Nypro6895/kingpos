@@ -20,12 +20,12 @@ export async function loadBookingDepositAction(salonId?: string): Promise<Deposi
 }
 export async function saveBookingDepositAction(settings: BookingDepositSettings, salonId?: string): Promise<DepositResult> {
   try {
-    if (!settings || typeof settings.enabled !== "boolean" || !["fixed", "percent", "full"].includes(settings.mode) || !["both", "embedded", "hosted"].includes(settings.checkout) || !Number.isFinite(settings.value) || settings.value <= 0 || settings.value > 999999 || (settings.mode === "percent" && settings.value > 100)) throw new Error("Enter a valid deposit amount or percentage.");
+    if (!settings || typeof settings.enabled !== "boolean" || !["fixed", "percent", "full"].includes(settings.mode) || !["both", "embedded", "hosted"].includes(settings.checkout) || (settings.scope !== undefined && !["online", "all"].includes(settings.scope)) || !Number.isFinite(settings.value) || settings.value <= 0 || settings.value > 999999 || (settings.mode === "percent" && settings.value > 100)) throw new Error("Enter a valid deposit amount or percentage.");
     return await withSettingsTarget(salonId, async () => {
     const { client, salonId: currentSalon } = await marketPluginContext();
     if (salonId && salonId !== currentSalon) throw new Error("Choose this salon first.");
     if (settings.enabled) { const state = await bookingDepositState(currentSalon); if (!state.testMode && !state.connected) throw new Error("Connect a Stripe account ready to receive payments first."); }
-    const { error } = await client.rpc("booking_deposit_save", { p_salon: currentSalon, p_enabled: settings.enabled, p_mode: settings.mode, p_value: settings.value, p_checkout: settings.checkout });
+    const { error } = await client.rpc("booking_deposit_save", { p_salon: currentSalon, p_enabled: settings.enabled, p_mode: settings.mode, p_value: settings.value, p_checkout: settings.checkout, p_scope: settings.scope ?? "online" });
     if (error) throw new Error(error.message);
     revalidatePath("/market"); revalidatePath("/settings"); revalidatePath(`/book/${currentSalon}`);
     return { state: await bookingDepositState(currentSalon) };

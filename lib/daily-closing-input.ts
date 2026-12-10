@@ -29,13 +29,21 @@ export function closingPayload(values: ClosingFormValues) {
   const cash = parseClosingCents(values.cashAmount), card = parseClosingCents(values.creditCardAmount), other = parseClosingCents(values.otherAmount);
   if (cash === null || card === null || other === null) throw new Error("Enter an amount of 0 or more, with up to 2 decimal places.");
   if (values.note.length > 4000) throw new Error("Keep the note within 4,000 characters.");
-  const tip = values.tipInput?.trim() ? parseClosingCents(values.tipInput) : null;
-  if (values.tipInput?.trim() && tip === null) throw new Error("Enter a valid tip amount with up to 2 decimal places.");
-  return {cashAmount: cash / 100, creditCardAmount: card / 100, otherAmount: other / 100, tipInput: tip === null ? null : tip / 100,
+  return {cashAmount: cash / 100, creditCardAmount: card / 100, otherAmount: other / 100, tipInput: null,
     serviceEntered: [values.cashAmount, values.creditCardAmount, values.otherAmount].some(value => value.trim() !== ""), note: values.note.trim() || null};
 }
 
 export function closingSnapshot(values: ClosingFormValues) {
   try { return JSON.stringify(closingPayload(values)); }
   catch { return JSON.stringify(values); }
+}
+
+/** Upgrade only pre-total local drafts; pending Owner request bodies keep their
+ * original identity and are normalized by the database command instead. */
+export function legacyClosingValues(values: ClosingFormValues): ClosingFormValues {
+  const card=parseClosingCents(values.creditCardAmount),tip=parseClosingCents(values.tipInput??"");
+  return {...values,creditCardAmount:card!==null&&tip!==null&&tip>0?((card+tip)/100).toFixed(2):values.creditCardAmount,tipInput:""};
+}
+export function legacyClosingRow<T extends {creditCardAmount:number;tipInput?:number|null;entered?:boolean}>(row:T):T {
+  return {...row,creditCardAmount:row.creditCardAmount+(row.entered===false?0:row.tipInput??0),tipInput:null};
 }

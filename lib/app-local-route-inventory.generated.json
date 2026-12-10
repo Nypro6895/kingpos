@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageCount": 148,
+  "pageCount": 150,
   "layoutCount": 17,
   "routes": [
     {
@@ -1953,6 +1953,49 @@
       "ui": {
         "availability": "local-module-registration",
         "source": "app/(app)/booking/manage/[token]/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/booking/recover",
+      "source": "app/(app)/booking/recover/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(app)/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [
+        "guest",
+        "customer",
+        "owner",
+        "staff"
+      ],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "Credential, token, recovery, creation or sensitive confirmation flow uses its existing online page.",
+      "clientModules": [
+        {
+          "source": "app/booking/recover/recovery-form.tsx",
+          "exports": [
+            "BookingLinkRecoveryForm"
+          ]
+        }
+      ],
+      "propsLoaders": [],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(app)/booking/recover/page.tsx",
         "bundledContent": false,
         "rendererReady": false,
         "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
@@ -4001,6 +4044,51 @@
       "data": {
         "policy": "scoped-authorized-snapshot",
         "scope": "workspace",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/notifications/check-in/[attemptId]",
+      "source": "app/(app)/notifications/check-in/[attemptId]/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(app)/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [
+        "guest",
+        "customer",
+        "owner",
+        "staff"
+      ],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "Credential, token, recovery, creation or sensitive confirmation flow uses its existing online page.",
+      "clientModules": [
+        {
+          "source": "components/check-in/reported-check-in-approval-client.tsx",
+          "exports": [
+            "ReportedCheckInApprovalClient"
+          ]
+        }
+      ],
+      "propsLoaders": [
+        "@/lib/users/current-user#getCurrentKingUser"
+      ],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(app)/notifications/check-in/[attemptId]/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
         "requiresFreshServerAuthorityForWrites": true
       },
       "actions": "existing-online-confirmation",

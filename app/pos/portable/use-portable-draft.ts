@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { portableBusinessDate } from "@/lib/portable-business-day";
 import { DraftOutbox, type DraftOutboxState, type DraftReply } from "@/lib/pos-draft-outbox";
 import { portableCheckpoint } from "@/lib/portable-operations";
 import {operationAuthority,OPERATION_RECOVERY_MESSAGE} from '@/lib/portable-operation-generation';
@@ -32,8 +33,8 @@ export function clearPortableLocalDrafts(event?: { preventDefault: () => void })
   // available only when the same POS account signs in again on this device.
 }
 
-export function usePortableDraft<Recovery>({ scope, operationScope, version, recovery, emptyRecovery, restore, onVersion, busy = false, operationBusy = false, paired = false, legacyTokens=EMPTY_LEGACY_TOKENS,registrationGeneration,registeredDeviceId }: {
-  busy?: boolean; operationBusy?: boolean; paired?: boolean; scope: string | null; operationScope?: string; version: number; recovery: Recovery; emptyRecovery?: Recovery;
+export function usePortableDraft<Recovery>({ timezone, scope, operationScope, version, recovery, emptyRecovery, restore, onVersion, busy = false, operationBusy = false, paired = false, legacyTokens=EMPTY_LEGACY_TOKENS,registrationGeneration,registeredDeviceId }: {
+  timezone?: string; busy?: boolean; operationBusy?: boolean; paired?: boolean; scope: string | null; operationScope?: string; version: number; recovery: Recovery; emptyRecovery?: Recovery;
   restore: (value: Recovery) => void; onVersion: (version: number) => void;
   legacyTokens?:string[];
   registrationGeneration?:string;registeredDeviceId?:string;
@@ -200,7 +201,7 @@ export function usePortableDraft<Recovery>({ scope, operationScope, version, rec
           keys.push('kingpos:portable-draft:v1:'+oldScope+':paired-device','kingpos:portable-draft:v1:'+oldScope+':native','kingpos:portable-draft:v1:'+oldScope+':'+tabId);
           if(!native&&!desktopDevice())for(let i=0;i<localStorage.length;i++){const candidate=localStorage.key(i);if(candidate?.startsWith('kingpos:portable-draft:v1:'+oldScope+':'))keys.push(candidate);}
         }
-        let candidates=legacyDraftCandidates(sourceStorage,keys.filter(k=>k!==key));
+        let candidates=legacyDraftCandidates(sourceStorage,keys.filter(k=>k!==key)).filter(candidate=>!timezone||portableBusinessDate(timezone,candidate.savedAt)===portableBusinessDate(timezone));
         if((browserGeneration||durableGeneration)&&operationScope){
           const fingerprints=new Map(await Promise.all(candidates.map(async candidate=>[candidate.key,Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(candidate.raw))),v=>v.toString(16).padStart(2,'0')).join('')] as const)));
           const superseded=new Map<string,Set<string>>();
@@ -247,7 +248,7 @@ export function usePortableDraft<Recovery>({ scope, operationScope, version, rec
         if((browserGeneration||durableGeneration)&&saved.browserDraftSources){browserSources=saved.browserDraftSources;browserCopiedAt=saved.browserCopiedAt??saved.savedAt;if(browserGeneration)persistBrowserLineage();}
         if(durableGeneration&&saved.recoveryKeys)recoveryKeys=[...new Set([...recoveryKeys,...portableRecoveryGenerationSources({operationScope:operationScope!,desktop:Boolean(desktopDevice()),storage:sourceStorage})])];
         storedGeneration=saved.enrollmentGeneration;storedDeviceId=saved.originDeviceId;
-        if (saved.savedAt <= submittedAt) {
+        if (saved.savedAt <= submittedAt || timezone && portableBusinessDate(timezone,saved.savedAt) < portableBusinessDate(timezone)) {
           clearAcknowledgedSlot();
           if (emptyRecoveryRef.current) { recoveryRef.current = emptyRecoveryRef.current; restoreRef.current(emptyRecoveryRef.current); }
         } else if (saved.schema === 1 &&
@@ -280,6 +281,7 @@ export function usePortableDraft<Recovery>({ scope, operationScope, version, rec
       if (durableNative) window.dispatchEvent(new Event(PORTABLE_NATIVE_STORAGE_FAILED));
     }
     if (!active || locked || initializationEpoch !== writerEpoch) return;
+    const openedDay = timezone ? portableBusinessDate(timezone) : "";
     const outbox = new DraftOutbox<PortableDraftPayload>({
       authority:()=>admittedAuthority,
       version: initialVersion.current, restored,
@@ -290,6 +292,7 @@ export function usePortableDraft<Recovery>({ scope, operationScope, version, rec
       },
       send: async (operation): Promise<DraftReply> => {
         if (locked || durableNative && writerNeedsReadmission) return { kind: "retry" };
+        if (timezone && portableBusinessDate(timezone) !== openedDay) return {kind:"blocked",message:"A new day has started. Open a new ticket."};
         const response = await fetch("/api/pos/portable/draft", {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ ...operation, token: operation.payload.token }),
@@ -384,6 +387,15 @@ export function usePortableDraft<Recovery>({ scope, operationScope, version, rec
       try { if (key) portableDeviceStorage.removeItem(key); } catch { /* Reload still works. */ }
       window.location.reload();
     };
+    const resetDay = () => {
+      if (!timezone || portableBusinessDate(timezone) === openedDay || operationBusyRef.current) return;
+      outbox.stop(); persistRecovery.current = null;
+      if (emptyRecoveryRef.current) { recoveryRef.current = emptyRecoveryRef.current; restoreRef.current(emptyRecoveryRef.current); }
+      try { clearAcknowledgedSlot(); } catch { /* Never touch the durable submitted-operation queue. */ }
+      setReady(false); setInitializationRevision(value => value + 1);
+    };
+    const dayTimer = setInterval(resetDay,1000);
+    window.addEventListener("focus",resetDay);
     window.addEventListener("online", reconnect);
     window.addEventListener("reylumi:foreground", reconnect);
     window.addEventListener("offline", update);
@@ -394,6 +406,7 @@ export function usePortableDraft<Recovery>({ scope, operationScope, version, rec
     };
     queueMicrotask(() => { if (active && !locked && initializationEpoch === writerEpoch && (!durableNative || !writerNeedsReadmission)) { update(); setReady(!storageUnavailable&&!outbox.storageError); outbox.wake(); } });
     cleanup = () => {
+      clearInterval(dayTimer); window.removeEventListener("focus",resetDay);
       outbox.stop(); unsubscribe(); persistRecovery.current = null; queue.current = null;
       releaseWriter?.(); releaseWriter = null;
       discardRef.current = null;
@@ -409,7 +422,7 @@ export function usePortableDraft<Recovery>({ scope, operationScope, version, rec
     };
     void initialize();
     return () => { active = false; cleanup(); };
-  }, [scope, operationScope, initializationRevision, paired,legacyTokens,registrationGeneration,registeredDeviceId]);
+  }, [scope, operationScope, timezone, initializationRevision, paired,legacyTokens,registrationGeneration,registeredDeviceId]);
 
   const enqueue = useCallback((payload: PortableDraftPayload) => { queue.current?.enqueue(payload); }, []);
   const flush = useCallback(async () => scope ? (await queue.current?.flush()) ?? false : true, [scope]);

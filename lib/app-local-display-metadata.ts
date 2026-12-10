@@ -21,6 +21,8 @@ export const APP_LOCAL_DISPLAY_HTTP_READS = [
 /** The same original public token functions; all dispatches additionally match the fresh display authority. */
 export const APP_LOCAL_DISPLAY_ACTIONS = [
   ...["confirmCustomerDisplayLiveDraftTip", "findLiveDraftCustomerByPhone", "createLiveDraftCustomer", "getCustomerDisplayLiveDraftTipOptions", "resetCustomerDisplayCompletedDraft", "saveCustomerDisplayRequestedServices", "searchCustomerDisplayLiveDraftCustomers", "submitCustomerDisplayPhone"].map(name => ({ module: "app/pos/actions.ts", export: name, tokenArgument: "input" as const })),
+  ...["beginReportedCheckInApprovalAction", "readReportedCheckInApprovalAction", "cancelReportedCheckInApprovalAction", "completeReportedCheckInApprovalAction", "completeNameReportedCheckInApprovalAction"]
+    .map(name => ({ module: "app/pos/customer-display/reported-check-in-actions.ts", export: name, tokenArgument: "input" as const })),
   { module: "app/pos/actions.ts", export: "getPosLiveDraft", tokenArgument: "first" as const },
   { module: "app/pos/checkin-receipt-actions.ts", export: "issueCheckinReceipt", tokenArgument: "first" as const },
   { module: "app/service-relay/actions.ts", export: "issueServiceRelayPass", tokenArgument: "first" as const },

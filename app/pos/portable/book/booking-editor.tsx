@@ -57,12 +57,13 @@ export function BookingEditor(p: Props) {
   useEffect(() => {
     const listener = (event: KeyboardEvent) => {
       if(event.key !== "Escape" || event.defaultPrevented) return;
+      if(p.busy) {event.preventDefault();return;}
       event.preventDefault();dismissPortableKeyboard();
       if(picker) setPicker(null); else if(dirty.current) setDiscard(true); else onClose();
     };
     document.addEventListener("keydown",listener);
     return () => document.removeEventListener("keydown",listener);
-  },[picker,onClose]);
+  },[picker,onClose,p.busy]);
   function open(field: BookingEditField) {dismissPortableKeyboard();setQuery("");setCategory("");setPicker(field);}
   function done() {dismissPortableKeyboard();setPicker(null);}
   function close() {dismissPortableKeyboard();if(dirty.current) setDiscard(true);else onClose();}
@@ -131,7 +132,7 @@ export function BookingEditor(p: Props) {
         {picker.kind==="time" && <>
           <label className={styles.editorContact}><WorkspaceText text="Date and time" /><input aria-label={__vt("Date and time")} type="datetime-local" value={p.startAt} min={p.editing ? undefined : p.bounds?.min} max={p.bounds?.max} onChange={e=>{dirty.current=true;p.onTime(e.target.value);}} /></label>
           <p role="status" className={styles.slotMessage}><WorkspaceText text={p.slotMessage||"Select services to find available times"} /></p><div className={styles.editorSlots}>{p.slots.map(slot=><button type="button" key={slot.startAt} aria-pressed={p.selectedSlot?.startAt===slot.startAt} onClick={()=>{dirty.current=true;p.onTime(`${day}T${slot.label}`);done();}}><WorkspaceText text={slot.label} />{slot.endAt && <small>{Math.round((Date.parse(slot.endAt)-Date.parse(slot.startAt))/60000)} <WorkspaceText text="min" /></small>}</button>)}</div>
-          <small><WorkspaceText text={p.data.bookingPolicy?.sameDayBookingEnabled ? "Same-day appointments allowed." : "New bookings start tomorrow."} /></small>
+          <small><WorkspaceText text="Choose a future time when the salon and professionals are available." /></small>
         </>}
       </div>
     </section>}

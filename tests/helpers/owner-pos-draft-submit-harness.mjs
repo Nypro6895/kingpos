@@ -52,7 +52,7 @@ export function createPosDraftSubmitHarness({ sourceRoot = resolve('.'), branch 
   const cartA = { id: 'fixture-cart-A', amount: '10', staffId: 'fixture-staff', serviceId: 'fixture-service', customer: null, lines: [], tip: '', discount: '', ...cartOverrides };
   const cartB = { ...cartA, id: 'fixture-cart-B', amount: '25' };
   const savedB = { id: 'fixture-saved-B', at: 1, label: 'Draft B', value: cartB };
-  const scope = 'owner:fixture', cartKey = `kingpos:owner-cart:v1:${scope}`, savedKey = `kingpos:parked-tickets:v1:${scope}`;
+  const scope = 'owner:fixture', cartKey = `kingpos:owner-cart:v2:${scope}:2026-11-03`, savedKey = `kingpos:parked-tickets:v1:${scope}`;
   const memory = new Map([[cartKey, JSON.stringify({ savedAt: 1, cart: cartA })], [savedKey, JSON.stringify([savedB])]]);
   const writes = [], attempts = [], queued = existingOperation ? [{ payload: { ownerCartId: cartA.id } }] : [];
   const deliveries = [], actions = [];

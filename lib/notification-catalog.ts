@@ -20,6 +20,7 @@ export const NOTIFICATION_CATALOG: readonly CatalogEntry[] = [
   { type: "booking_change", group: "booking", label: "Appointment confirmations, changes & cancellations", vi: "Xác nhận, đổi hoặc hủy lịch", device: true },
   { type: "booking_reminder", group: "booking", label: "Appointment reminders", vi: "Nhắc lịch hẹn", device: true },
   { type: "salon_check_in", group: "visits", label: "Check-in recorded", vi: "Khách đã check-in", device: false },
+  { type: "check_in_identity_confirmation", group: "visits", label: "Confirm a salon check-in", vi: "Xác nhận lượt check-in tại salon", device: true },
   { type: "service_ready", group: "visits", label: "Your staff or chair is ready", vi: "Nhân viên hoặc ghế đã sẵn sàng", device: true },
   { type: "service_relay_offer", group: "visits", label: "A customer is assigned to you", vi: "Bạn được mời nhận khách", device: true },
   { type: "payment_receipt", group: "income", label: "Receipts", vi: "Biên nhận thanh toán", device: false },

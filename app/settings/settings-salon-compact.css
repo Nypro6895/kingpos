@@ -123,3 +123,6 @@
 .settings-compact-v2 .settings-opening-hours .opening-hours-day .opening-hours-open {min-height:24px;padding:0;}
 .settings-compact-v2 .settings-opening-hours .opening-hours-day .opening-hours-open .settings-toggle-track {width:32px;height:20px;}
 .settings-compact-v2 .settings-opening-hours .opening-hours-day .opening-hours-open .settings-toggle-track span {width:16px;height:16px;}
+
+/* Booking-rule actions retain full touch targets in the compact form. */
+.settings-compact-v2.settings-compact-v2 .settings-booking-form .settings-form-actions > .settings-button {min-height:44px;}

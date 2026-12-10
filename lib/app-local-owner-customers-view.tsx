@@ -1,4 +1,5 @@
 "use client";
+import { getCustomerDisplayName } from "@/lib/customer-identity";
 
 // The original page JSX/helpers are preserved here; only its server loader is replaced by authorized DTO props.
 import type { AppLocalOwnerCustomersData } from "./app-local-owner-page-types";
@@ -203,7 +204,7 @@ function CustomerList({
               <li className="px-4 py-2 text-sm" key={customer.id} data-customer-row>
                 <div className="flex min-w-0 items-center gap-2">
                   <Link className="min-w-0 flex-1 truncate py-1 text-zinc-950" href={detailHref}>
-                    <span className="font-medium">{customer.name}</span>
+                    <span className="font-medium">{getCustomerDisplayName(customer)}</span>
                     {!customer.isWalkingGroup && customer.phone ? <span className="ml-2 text-xs text-zinc-500">{customer.phone}</span> : null}
                     {customer.status !== "active" ? <span className="ml-2 text-xs text-zinc-500"><WorkspaceText text="Inactive" /></span> : null}
                   </Link>
@@ -213,7 +214,7 @@ function CustomerList({
                 </div>
                 <div className="flex min-w-0 items-center justify-between gap-2 text-xs text-zinc-500">
                   <span className="min-w-0 truncate">
-                    {customer.isWalkingGroup ? `${customer.groupedCustomerIds?.length ?? 1} walk-ins · ` : ""}
+
                     {customer.metrics.upcoming_start_at ? <Link className="text-orange-700 underline" href={`/bookings?bookingId=${customer.metrics.upcoming_booking_id}`}><WorkspaceText text="Upcoming" /> {formatDateTime(customer.metrics.upcoming_start_at)}</Link> : <WorkspaceText text={formatDateTime(customer.metrics.last_visit_at)} />}
                     {" · "}{customer.metrics.appointment_count} <WorkspaceText text={customer.metrics.appointment_count === 1 ? "appt" : "appts"} />
                   </span>

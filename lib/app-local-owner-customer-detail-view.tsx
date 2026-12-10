@@ -1,4 +1,5 @@
 "use client";
+import { getCustomerDisplayName } from "@/lib/customer-identity";
 
 // The original page JSX/helpers are preserved here; only its server loader is replaced by authorized DTO props.
 import type { AppLocalOwnerCustomerDetailData } from "./app-local-owner-page-types";
@@ -218,7 +219,7 @@ function TicketList({ items }: { items: CustomerTicketSummary[] }) {
     </summary>
     <div className="space-y-2 px-4 pb-4 text-sm font-normal" data-customer-receipt>
       <div>{ticket.ticket_number} · <WorkspaceText text={formatDateTime(ticket.opened_at)} /></div>
-      <div>{ticket.customer?.name ?? <WorkspaceText text="Walk-in Customer" />}</div>
+      <div><WorkspaceText text={getCustomerDisplayName(ticket.customer)} /></div>
       {ticket.ticket_items.map(item => <div key={item.id} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 border-t border-zinc-100 py-2"><span>{item.assigned_staff?.display_name ?? <WorkspaceText text="Unassigned" />}</span><span>{item.service?.name ?? item.service_name_snapshot ?? <WorkspaceText text="Service" />}</span><span className="tabular-nums">{formatMoney((item.turn_parts?.length ? item.turn_parts.reduce((total,part) => total + part.amount, 0) : item.line_total))}</span></div>)}
       {ticket.totals.discount_amount > 0 ? <div className="flex justify-between"><WorkspaceText text="Discount" /><span>-{formatMoney(ticket.totals.discount_amount)}</span></div> : null}
       {ticket.totals.tip_amount > 0 ? <div className="flex justify-between"><WorkspaceText text="Tip" /><span>{formatMoney(ticket.totals.tip_amount)}</span></div> : null}
@@ -270,7 +271,7 @@ export function AppLocalOwnerCustomerDetailView({ value, params }: { value: AppL
       <div className="flex items-center justify-between gap-2 px-4">
         <div className="flex min-w-0 flex-wrap items-center gap-3">
           <span className="min-w-0 truncate text-sm font-normal text-zinc-950">
-            {customer.name}
+            <WorkspaceText text={getCustomerDisplayName(customer)} />
           </span>
             <StatusBadge customer={customer} />
         </div>
@@ -305,9 +306,9 @@ export function AppLocalOwnerCustomerDetailView({ value, params }: { value: AppL
       ) : null}
 
       {data.duplicateCandidates.length > 0 ? (
-        <details className="border-y border-amber-200 bg-amber-50 px-4 py-2 text-sm"><summary className="min-h-7 cursor-pointer text-amber-900"><WorkspaceText text={data.isWalkingGroup ? "Walking group" : "Possible duplicate customer"} /> · {data.isWalkingGroup ? (data.groupedCustomerIds?.length ?? data.duplicateCandidates.length + 1) : data.duplicateCandidates.length}</summary>
+        <details className="border-y border-amber-200 bg-amber-50 px-4 py-2 text-sm"><summary className="min-h-7 cursor-pointer text-amber-900"><WorkspaceText text={data.isWalkingGroup ? "Walk-in Customer" : "Possible duplicate customer"} />{!data.isWalkingGroup && <> · {data.duplicateCandidates.length}</>}</summary>
           <h2 className="sr-only">
-            <WorkspaceText text={data.isWalkingGroup ? "Walking group" : "Possible duplicate customer"} />
+            <WorkspaceText text={data.isWalkingGroup ? "Walk-in Customer" : "Possible duplicate customer"} />
           </h2>
           <p className="mt-1 text-sm text-amber-800">
             <WorkspaceText text={data.isWalkingGroup
@@ -377,7 +378,7 @@ export function AppLocalOwnerCustomerDetailView({ value, params }: { value: AppL
 
           <Section title={__vt("Identity")}>
             <dl className="divide-y divide-zinc-100">
-              <DetailRow label={__vt("Customer Name")} value={customer.name} />
+              <DetailRow label={__vt("Customer Name")} value={getCustomerDisplayName(customer)} />
               <DetailRow label={__vt("Phone")} value={customer.phone} />
               <DetailRow label={__vt("Email")} value={customer.email} />
               <DetailRow label={__vt("Source")} value={sourceLabel(customer.source)} />

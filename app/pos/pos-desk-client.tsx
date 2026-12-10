@@ -1,4 +1,5 @@
 "use client";
+import { startPosWaitingClock } from "@/lib/pos-waiting-clock";
 import { readCheckInServiceOptions, CHECKIN_SERVICES_CHANGED } from '@/lib/customer-checkin-services';
 import { serviceAddOnIds as checkInExtraIds } from '@/lib/pos-service-catalog';
 import { isCatalogAddOn as isCheckInAddOn } from '@/lib/service-addons';
@@ -833,7 +834,7 @@ export function PosDeskClient({
   const waitingRequestRunning = useRef(false);
   const refreshWaiting = useCallback(async () => {
     if (
-      !localFirstDraft ||
+      !isPortableSurface ||
       !navigator.onLine ||
       (isPortableSurface && pathname !== "/pos/portable") ||
       document.visibilityState !== "visible" ||
@@ -850,7 +851,7 @@ export function PosDeskClient({
       const result = await response.json();
       if (result.ok && Array.isArray(result.data)) {
         let rows: CustomerVisitQueueItem[] = result.data;
-        if (waitingScope) {
+        if (waitingScope && localFirstDraft) {
           for (const operation of await listPortableOperations(waitingScope)) {
             if (operation.kind !== "visit" || operation.state === "synced")
               continue;
@@ -871,7 +872,7 @@ export function PosDeskClient({
         }
         setCurrentWaitingVisits(rows);
         try {
-          localStorage.setItem(
+          if (waitingScope && localFirstDraft) localStorage.setItem(
             `kingpos:waiting:${waitingScope}`,
             JSON.stringify({ at: Date.now(), rows }),
           );
@@ -938,17 +939,29 @@ export function PosDeskClient({
     window.addEventListener("online", refresh);
     window.addEventListener(WAITING_CHANGED, refresh);
     window.addEventListener(PORTABLE_OPERATIONS_CHANGED, refresh);
+    // Time reaching a confirmed appointment creates no realtime mutation until
+    // its queue is read. Reconcile the active POS even while Waiting is closed.
+    const stopClock = startPosWaitingClock(refresh);
     return () => {
+      stopClock();
       channel?.close();
       window.removeEventListener("online", refresh);
       window.removeEventListener(WAITING_CHANGED, refresh);
       window.removeEventListener(PORTABLE_OPERATIONS_CHANGED, refresh);
     };
   }, [localFirstDraft, refreshWaiting, waitingScope]);
+  useEffect(() => {
+    if (!isPortableSurface || localFirstDraft) return;
+    const refresh = () => { void refreshWaiting(); };
+    const first = window.setTimeout(refresh, 0);
+    const stopClock = startPosWaitingClock(refresh);
+    window.addEventListener(WAITING_CHANGED, refresh);
+    return () => { window.clearTimeout(first); stopClock(); window.removeEventListener(WAITING_CHANGED, refresh); };
+  }, [isPortableSurface, localFirstDraft, refreshWaiting]);
   const selectedWaitingVisitId = draft.customerVisitId;
   const visitQueue = useMemo(
     () =>
-      (localFirstDraft ? currentWaitingVisits : waitingVisits).filter(
+      (isPortableSurface ? currentWaitingVisits : waitingVisits).filter(
         (visit) =>
           !removedWaitingVisitIds.has(visit.id) &&
           visit.id !== selectedWaitingVisitId &&
@@ -958,7 +971,7 @@ export function PosDeskClient({
       removedWaitingVisitIds,
       waitingVisits,
       currentWaitingVisits,
-      localFirstDraft,
+      isPortableSurface,
       selectedWaitingVisitId,
       parkedVisitIds,
     ],
@@ -1319,6 +1332,7 @@ export function PosDeskClient({
     recoveryKey: portableRecoveryKey,
     registrationReview,legacyCandidates,recoverRegistration,chooseLegacy,
   } = usePortableDraft({
+    timezone: portableWorkspaceState?.timezone,
     paired: pairedWorkstation,
     legacyTokens:portableWorkspaceState?.legacyDraftTokens,
     registrationGeneration:portableWorkspaceState?.enrollmentGeneration,
@@ -3365,7 +3379,7 @@ export function PosDeskClient({
       draft.customerName.trim() ||
       selectedCustomer?.name ||
       draft.customerLookup.trim() ||
-      "Walk-in";
+      "Walk-in Customer";
     const submittedTotal =
       giftSession?.status === "open"
         ? (giftSession.total + giftSession.purchase - giftSession.amount) / 100
@@ -4432,7 +4446,7 @@ export function PosDeskClient({
             className="min-h-10 rounded-md border border-zinc-300 bg-white px-3 text-sm font-semibold text-zinc-700"
             onClick={() => {
               setOpenWaitingVisitMenuId(null);
-              if (localFirstDraft) void refreshWaiting();
+              if (isPortableSurface) void refreshWaiting();
               else router.refresh();
             }}
             type="button"
@@ -5074,6 +5088,8 @@ export function PosDeskClient({
             )}
             {localFirstDraft && portableWorkspaceState && (
               <PortableDraftControls
+                businessDate={portableWorkspaceState.businessDate}
+                timezone={portableWorkspaceState.timezone}
                 sharedSummary={sharedSummary}
                 resolveSaved={async (value) => {
                   if (!value.draft.heldTicket || !heldTicketLoad) return value;
@@ -5305,7 +5321,7 @@ export function PosDeskClient({
               <div className="flex items-center justify-between gap-2 rounded border border-emerald-200 bg-emerald-50 px-2 py-1.5">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-zinc-950">
-                    <CustomerName name={selectedCustomer.name} />
+                    <CustomerName customer={selectedCustomer} />
                   </p>
                   {selectedCustomer.phone ? (
                     <p className="truncate text-xs text-zinc-600">
@@ -5355,7 +5371,7 @@ export function PosDeskClient({
                           type="button"
                         >
                           <span className="block font-medium">
-                            <CustomerName name={customer.name} />
+                            <CustomerName customer={customer} />
                           </span>
                           {customer.phone ? (
                             <span className="block text-xs text-zinc-500">

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getCurrentBusinessContext,isSalonManageContext } from '@/lib/current-context';
-import { getCurrentSalonBookingWorkspace,BOOKING_PERMISSIONS } from '@/lib/bookings';
+import { getCurrentSalonBookingWorkspace,getCurrentSalonBookingGlance,BOOKING_PERMISSIONS } from '@/lib/bookings';
 import { hasPermission } from '@/lib/permissions';
 import { headers } from 'next/headers';
 import { getExperienceContext } from '@/lib/experience-context';
@@ -13,6 +13,10 @@ export async function GET(request:Request){
  if(!context.user||!context.currentSalon||!isSalonManageContext(context)||!await timing.measure('auth',()=>hasPermission(BOOKING_PERMISSIONS.view,context)))return timing.finish(new NextResponse(null,{status:401}));
  const params=new URL(request.url).searchParams;
  if(params.has('scope')&&params.get('scope')!==getExperienceContext(context).scope)return timing.finish(new NextResponse(null,{status:409,headers:{'Cache-Control':'private, no-store'}}));
+ if(params.get('resource')==='glance'){
+   const glance=await timing.measure('load',()=>getCurrentSalonBookingGlance(Object.fromEntries(params),context));
+   return workspaceResourceResponse(request,{salonId:context.currentSalon.id,glance},timing);
+ }
  const detailOnly=params.get('resource')==='calendar';
  const ids=params.get('ids')?.split(',').filter(id=>/^[a-f0-9-]{36}$/i.test(id)).slice(0,100);
  const workspace=await timing.measure('load',()=>getCurrentSalonBookingWorkspace(Object.fromEntries(params),context,{detailOnly,ids}));

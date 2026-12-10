@@ -1,5 +1,7 @@
 "use client";
 
+import { VisitIdentityReportControl } from "@/app/activity/visit-identity-report-control";
+
 // Pure presentation extracted from the shipped booking and receipt pages. Reads and commands remain server-authorized.
 import Link from "next/link";
 import { ContextualSupport } from "@/components/contextual-support";
@@ -543,6 +545,9 @@ return function AppLocalCustomerReceipt({receipt}:AppLocalReceiptData){
           </section>
 
           <aside className="grid gap-5">
+            <div className="content-surface border-y border-border-subtle bg-surface px-4 pb-2">
+              <VisitIdentityReportControl kind="purchase" recordId={receipt.ticketId} />
+            </div>
             {receipt.verifiedVisit ? (
               <VisitExperiencePrompt
                 countsTowardReputation={

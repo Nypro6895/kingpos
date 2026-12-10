@@ -619,7 +619,7 @@ function RecentTickets({
                   </p>
                 </div>
                 <div className="hidden min-w-0 text-zinc-700 sm:col-span-3 sm:block">
-                  <p className="truncate"><CustomerName name={row.customerName} fallback="Walk-in" /></p>
+                  <p className="truncate"><CustomerName name={row.customerName} fallback="Walk-in Customer" /></p>
                 </div>
                 <div className="col-span-4 text-right font-semibold text-zinc-950 sm:col-span-3">
                   {formatMoney(row.totals.totalRevenue)}

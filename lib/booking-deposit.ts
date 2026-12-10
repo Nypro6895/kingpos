@@ -26,7 +26,22 @@ export async function publicBookingDeposit(salonId: string): Promise<BookingDepo
   // Existing salons keep working before the additive migration is applied; confirmation RPC still enforces the gate.
   if (error?.code === "PGRST202" || error?.code === "42883") return null;
   if (error) throw new Error("Booking payment settings could not load. Please retry.");
-  return data as BookingDepositSettings | null;
+  return normalizePublicBookingDeposit(data);
+}
+export function normalizePublicBookingDeposit(value: unknown): BookingDepositSettings | null {
+  if (value === null || value === undefined) return null;
+  if (typeof value !== "object" || Array.isArray(value)) throw new Error("Booking payment settings could not load. Please retry.");
+  const row = value as Record<string, unknown>;
+  if (row.enabled === false) return null;
+  if (row.enabled !== true || !["fixed", "percent", "full"].includes(String(row.mode)) ||
+    !["both", "embedded", "hosted"].includes(String(row.checkout)) || typeof row.value !== "number" ||
+    !Number.isFinite(row.value) || row.value <= 0 || row.value > 999999 ||
+    (row.mode === "percent" && row.value > 100) || (row.testMode !== undefined && typeof row.testMode !== "boolean") ||
+    (row.scope !== undefined && row.scope !== "online" && row.scope !== "all")) {
+    throw new Error("Booking payment settings could not load. Please retry.");
+  }
+  return { enabled: true, mode: row.mode as BookingDepositSettings["mode"], value: row.value,
+    checkout: row.checkout as BookingDepositSettings["checkout"], scope: row.scope === "all" ? "all" : "online", testMode: row.testMode === true };
 }
 export async function bookingDepositState(salonId: string): Promise<BookingDepositState> {
   const scope = await marketPluginContext();
@@ -42,8 +57,8 @@ export async function bookingDepositState(salonId: string): Promise<BookingDepos
   }
   const testMode = (await marketPaymentSettings()).booking_deposit_test_enabled === true;
   const membership = await reylumiMembershipRuntime(salonId);
-  return { ...EMPTY_BOOKING_DEPOSIT, enabled: data?.enabled ?? false, mode: data?.mode ?? "fixed", checkout: data?.checkout ?? "both", value: Number(data?.value ?? 20), testMode, installed: membershipPluginAccess(membership, "booking-deposit", Boolean(data?.installed)),
-    active: membershipPluginAccess(membership, "booking-deposit", Boolean(data?.installed && (testMode || marketAccessActive(data)))), paid: marketPaidActive(data), subscribed: Boolean(data?.stripe_subscription), connected };
+  return { ...EMPTY_BOOKING_DEPOSIT, enabled: data?.enabled ?? false, mode: data?.mode ?? "fixed", checkout: data?.checkout ?? "both", scope: data?.booking_scope === "all" ? "all" : "online", value: Number(data?.value ?? 20), testMode, installed: membershipPluginAccess(membership, "booking-deposit", Boolean(data?.installed)),
+    active: membershipPluginAccess(membership, "booking-deposit", Boolean(data?.installed && marketAccessActive(data))), paid: marketPaidActive(data), subscribed: Boolean(data?.stripe_subscription), connected };
 }
 export async function prepareBookingDeposit(args: Record<string, unknown>, totalCents: number, actorId: string | null, requested: "embedded" | "hosted"): Promise<PublicBookingActionResult | null> {
   const salonId = String(args.p_salon_id);
@@ -70,6 +85,16 @@ export async function prepareBookingDeposit(args: Record<string, unknown>, total
   if (error || !order || order.request_hash !== hash) throw new Error("Your booking changed. Refresh and choose your appointment again.");
   if (order.result) return depositOrderResult(order);
   if (order.status !== "pending") throw new Error("This payment has already been processed. Open your payment receipt.");
+  return checkoutBookingDepositOrder(order, settings, String(args.p_customer_email ?? ""));
+}
+
+export type BookingDepositCheckoutOrder = {
+  id: string; token: string; args: Record<string, unknown>; created_at: string; checkout: "embedded" | "hosted";
+  amount_cents: number; stripe_account: string; stripe_session: string | null; is_test?: boolean; manual_checkout_started_at?: string | null;
+};
+
+export async function checkoutBookingDepositOrder(order: BookingDepositCheckoutOrder, settings: BookingDepositSettings, receiptEmail: string): Promise<PublicBookingActionResult> {
+  const client = marketServiceClient(), checkout = order.checkout, amount = order.amount_cents;
   if (order.is_test) return { ok: false, code: "payment_required", message: "Test checkout — no money will be charged.", payment: { token: order.token, checkout, account: "test", amountCents: amount, testMode: true } };
   let session;
   if (order.stripe_session) session = await depositStripe(`checkout/sessions/${order.stripe_session}`, order.stripe_account);
@@ -80,8 +105,8 @@ export async function prepareBookingDeposit(args: Record<string, unknown>, total
       "payment_method_types[0]": "card", "line_items[0][quantity]": "1", "line_items[0][price_data][currency]": "usd",
       "line_items[0][price_data][unit_amount]": String(amount), "line_items[0][price_data][product_data][name]": settings.mode === "full" ? "Appointment prepayment" : "Appointment deposit",
       "metadata[booking_deposit_order]": order.id, "payment_intent_data[metadata][booking_deposit_order]": order.id,
-      "payment_intent_data[receipt_email]": String(args.p_customer_email ?? ""), customer_email: String(args.p_customer_email ?? ""),
-      expires_at: String(Math.floor(Date.parse(order.created_at) / 1000) + 3600) });
+      "payment_intent_data[receipt_email]": receiptEmail, customer_email: receiptEmail,
+      expires_at: String(Math.floor(Date.parse(order.manual_checkout_started_at ?? order.created_at) / 1000) + (order.manual_checkout_started_at ? 1800 : 3600)) });
     if (checkout === "embedded") { form.set("return_url", returnUrl); form.set("redirect_on_completion", "if_required"); }
     else { form.set("success_url", returnUrl); form.set("cancel_url", `${returnUrl}?cancelled=1`); }
     session = await depositStripe("checkout/sessions", order.stripe_account, form, `booking-deposit:${order.id}`);
@@ -94,6 +119,7 @@ export async function prepareBookingDeposit(args: Record<string, unknown>, total
   return { ok: false, code: "payment_required", message: "Pay before confirming your appointment.",
     payment: { token: order.token, checkout, account: order.stripe_account, amountCents: amount, url: session.url, clientSecret: session.client_secret } };
 }
+
 // Only return the minimum customer-facing receipt; never expose the stored booking input.
 function depositOrderResult(order: { result: { booking_id: string; manage_token: string; status: string; confirmation_status?: string }; actor_id: string | null; amount_cents: number; refunded_cents: number; receipt_url: string | null; is_test?: boolean }): PublicBookingActionResult {
   return { ok: true, bookingId: order.result.booking_id, manageToken: order.result.manage_token,
@@ -125,7 +151,7 @@ export async function syncBookingDeposit(id: string, expectedAccount?: string) {
   const recorded = await client.rpc("booking_deposit_record_payment", { p_order: id, p_intent: intent.id, p_refunded: refunded, p_receipt: receiptUrl });
   if (recorded.error) throw new Error("Receipt could not be recorded.");
   // Refund totals only increase under a row lock; stale polling cannot reverse a newer refund webhook.
-  if (recorded.data?.booking_id || Number(recorded.data?.refunded_cents) >= order.amount_cents) return;
+  if ((recorded.data?.booking_id && !order.manual_entry) || Number(recorded.data?.refunded_cents) >= order.amount_cents) return;
   const finalized = await client.rpc("booking_deposit_finalize", { p_order: id });
   if (finalized.error) throw new Error("Appointment confirmation is being retried.");
   if (finalized.data?.refund) {

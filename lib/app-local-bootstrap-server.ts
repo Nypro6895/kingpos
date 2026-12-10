@@ -29,7 +29,7 @@ export async function readAppLocalBootstrap(value: AppLocalContext, path: string
   const navigation = readInitial && ["/staff/today","/staff/my-work","/staff/appointments","/staff/workday","/explore"].includes(url.pathname)
     ? readInitial("shell.navigation",{},scope).then(result=>({result}),error=>({error})) : null;
   if (url.pathname === "/staff/today") {
-    const args = url.searchParams.has("date") ? {date:url.searchParams.get("date")!} : {};
+    const args = { ...(url.searchParams.has("date") ? {date:url.searchParams.get("date")!} : {}), phase:"shell" };
     const today = await readAppLocalRoleResource("owner.today",args,{scope,timing:getReadRequestTiming()});
     if(today?.status === 200 && today.data !== undefined) {
       const context = await getRequestBusinessContext();

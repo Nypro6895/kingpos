@@ -153,20 +153,20 @@ test("selected Honolulu calendar day is independent of UTC today", () => {
   const app = runtime({ timezone: "Pacific/Honolulu", date: "2026-11-25", now: "2026-11-25T04:00:00Z" });
   app.open(); assert.equal(app.render(), "2026-11-25T09:00");
 });
-test("same-day disabled still clamps Today through the actual existing policy", () => {
+test("Today remains available under the shared future-only policy despite a legacy same-day flag", () => {
   const app = runtime({ date: "2026-11-24", settings: { same_day_booking_enabled: false } });
-  app.open(); assert.equal(app.render(), "2026-11-25T09:00");
+  app.open(); assert.equal(app.render(), "2026-11-24T09:00");
 });
-test("lead time and slot rounding are preserved by the actual policy helper", () => {
+test("the next future slot is rounded to the salon interval without a separate lead-time rule", () => {
   const app = runtime({ date: "2026-11-24", now: "2026-11-24T15:07:00Z" });
-  app.open(); assert.equal(app.render(), "2026-11-24T11:15");
+  app.open(); assert.equal(app.render(), "2026-11-24T09:15");
 });
 test("a past selected day still clamps to the first policy-valid date", () => {
   const app = runtime({ date: "2026-11-23" }); app.open(); assert.equal(app.render(), "2026-11-24T09:00");
 });
-test("beyond-advance-window selection remains empty rather than falling back to Today", () => {
+test("a future selected date beyond the legacy advance window remains selected", () => {
   const app = runtime({ date: "2026-11-27", settings: { maximum_advance_window_days: 2 } });
-  app.open(); assert.equal(app.render(), "");
+  app.open(); assert.equal(app.render(), "2026-11-27T09:00");
 });
 test("explicit legacy request start remains its supplied local date and time", () => {
   const app = runtime({ settings: { maximum_advance_window_days: 2 } });

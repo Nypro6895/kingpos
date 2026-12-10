@@ -1,3 +1,4 @@
+import { getTodayPrioritySections } from "./today-priority";
 import type { AppLocalContext } from "./app-local-host";
 import { isExperienceOfflineGrant } from "./experience-offline-policy";
 import { isTrustedStaffOfflineBinding } from "./staff-offline-binding";
@@ -5,7 +6,6 @@ import { ownerLocalReadArgs, ownerLocalReadName } from "./owner-local-workspace"
 import { ownerStaffReadArgs } from "./owner-staff-read-args";
 import { payrollReadArgs } from "./payroll-read-args";
 import { APP_LOCAL_EXPLORE_QUERY_KEYS } from "./app-local-explore-metadata";
-import { getTodayDashboardSections } from "./today-dashboard-sections";
 import type { TodayDashboard } from "./today-dashboard";
 
 export type AppLocalPrefetchJob = { path: string; name: string; args: Record<string, unknown>; rank: number };
@@ -60,6 +60,11 @@ const query = (url: URL, keys: readonly string[]) => Object.fromEntries(keys.fla
 function ownerPanel(path: string): Job {
   return read(path, ownerLocalReadName(path.split("?")[0]), ownerLocalReadArgs(path));
 }
+function ownerBookingJobs(path: string): Job[] {
+  const full = ownerPanel(path), query = new URLSearchParams(String(full.args.query ?? ""));
+  query.set("resource", "glance"); query.sort();
+  return [{...full,args:{...full.args,query:query.toString()}},full];
+}
 function staffId(value: AppLocalContext): string | null {
   const grant = value.grant, binding = grant?.staffBinding, context = value.context;
   return grant?.kind === "staff" && grant.scopes.includes(context.scope) && context.viewerId && context.salonId
@@ -74,7 +79,7 @@ function defaultJobs(role: Audience, value: AppLocalContext): Job[] {
   const common = [read("/notifications", "page.notifications", { filter: "all" }), read("/more", "page.more"), read("/my-place", "page.my-place")];
   if (role === "guest") return exploreJobs();
   if (role === "owner") return [
-    read("/staff/today", "page.owner-today"), ownerPanel("/pos/book"), read("/salon-profile", "owner.salon-profile"), common[0],
+    read("/staff/today", "page.owner-today", {phase:"shell"}), ...ownerBookingJobs("/pos/book"), read("/salon-profile", "owner.salon-profile"), common[0],
     ownerPanel("/pos"), ownerPanel("/pos/ticket"), ownerPanel("/pos/report"), read("/customers", "page.owner-customers"),
     read("/staff", "page.owner-staff"), read("/services", "page.services"), read("/payroll", "page.owner-payroll", payrollReadArgs("/payroll")), ...common.slice(1),
   ];
@@ -112,10 +117,10 @@ function currentJobs(role: Audience, value: AppLocalContext, url: URL): Job[] {
   if (pathname === "/notifications" && role !== "guest") return [read(path, "page.notifications", { filter: url.searchParams.get("filter") === "unread" ? "unread" : "all" })];
   if (["/more", "/my-place"].includes(pathname) && role !== "guest") return [read(path, pathname === "/more" ? "page.more" : "page.my-place")];
   if (role === "owner") {
-    if (pathname === "/staff/today") return [read(path, "page.owner-today", query(url, ["date"]))];
+    if (pathname === "/staff/today") return [read(path, "page.owner-today", {...query(url, ["date"]),phase:"shell"})];
     const alias: Record<string, string> = { "/bookings": "/pos/book", "/pos-tickets": "/pos/ticket", "/reports": "/pos/report" };
-    if (alias[pathname]) return [{ ...ownerPanel(alias[pathname] + url.search), path }];
-    if (["/pos", "/pos/book", "/pos/ticket", "/pos/report", "/pos/check-in"].includes(pathname)) return [pathname === "/pos" ? ownerPanel("/pos") : ownerPanel(path)];
+    if (alias[pathname]) return alias[pathname] === "/pos/book" ? ownerBookingJobs(alias[pathname] + url.search).map(job=>({...job,path})) : [{ ...ownerPanel(alias[pathname] + url.search), path }];
+    if (["/pos", "/pos/book", "/pos/ticket", "/pos/report", "/pos/check-in"].includes(pathname)) return pathname === "/pos/book" ? ownerBookingJobs(path) : [pathname === "/pos" ? ownerPanel("/pos") : ownerPanel(path)];
     if (pathname === "/salon-profile") return [read(path, "owner.salon-profile")];
     if (pathname === "/services") return [read(path, "page.services")];
     if (pathname === "/customers") return [read(path, "page.owner-customers", query(url, ["page", "q"]))];
@@ -172,5 +177,5 @@ export function appLocalTodayPrefetchJobs(context: AppLocalContext, shellData: u
     || dashboard.noAccess !== false || !dashboard.permissions || !dashboard.dayView
     || typeof dashboard.dayView.isCurrentDate !== "boolean"
     || ["canViewBookings", "canViewReports", "canViewStaffFinancials"].some(key => typeof dashboard.permissions[key as keyof TodayDashboard["permissions"]] !== "boolean")) return [];
-  return ranked(getTodayDashboardSections(dashboard).map(phase => read("/staff/today", "page.owner-today", { date: dashboard.date, phase })));
+  return ranked(getTodayPrioritySections(dashboard).map(phase => read("/staff/today", "page.owner-today", { date: dashboard.date, phase })));
 }

@@ -11,6 +11,7 @@
     phone: string | null;
   };
   redirectTo?: string;
+  accountExists?: boolean;
 };
 
 export async function readAuthResponse(response: Response, fallbackError: string): Promise<AuthResponse> {

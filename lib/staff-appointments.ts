@@ -25,6 +25,7 @@ import { STAFF_SELECT } from "@/lib/staff";
 import { createAuthenticatedSupabaseServerClient } from "@/lib/supabase/server";
 import type {
   BookingConfirmationStatus,
+  BookingPaymentStatus,
   BookingInspiration,
   BookingInspirationView,
   BookingLineStatus,
@@ -50,8 +51,10 @@ export type StaffAppointmentsSearchParams = {
 export type StaffAppointmentLine = {
   noShowKind?: import("@/lib/booking-no-show").NoShowKind;
   bookingId: string;
+  salonId?: string;
   completedAt: string | null;
   confirmationStatus: BookingConfirmationStatus;
+  paymentStatus?: BookingPaymentStatus;
   customerName: string;
   customerPhone: string | null;
   customerContactVisible: boolean;
@@ -114,7 +117,9 @@ export type StaffAppointmentsData = {
 type BookingLineRow = {
   booking: {
     confirmation_status: BookingConfirmationStatus;
+    payment_status?: BookingPaymentStatus;
     id: string;
+    salon_id?: string;
     pos_ticket_id: string | null;
     public_notes: string | null;
     salon_timezone_snapshot: string;
@@ -205,8 +210,10 @@ function mapAppointmentLines(
     .filter((line) => line.booking)
     .map((line) => ({
       bookingId: line.booking?.id ?? "",
+      salonId: line.booking?.salon_id,
       completedAt: line.completed_at,
       confirmationStatus: line.booking?.confirmation_status ?? "confirmed",
+      paymentStatus: line.booking?.payment_status ?? "not_required",
       customerName: contacts[line.booking?.id ?? ""]?.customerName ?? "Customer",
       customerPhone: contacts[line.booking?.id ?? ""]?.customerPhone ?? null,
       customerContactVisible: contacts[line.booking?.id ?? ""]?.customerContactVisible === true,
@@ -470,7 +477,7 @@ export async function getCurrentStaffAppointments(
     supabase
       .from("booking_lines")
       .select(
-        "id, booking_id, service_name_snapshot, line_total, scheduled_start_at, scheduled_end_at, line_status, completed_at, service_note, booking:bookings!inner(id, status, no_show_kind, confirmation_status, pos_ticket_id, public_notes, salon_timezone_snapshot)",
+        "id, booking_id, service_name_snapshot, line_total, scheduled_start_at, scheduled_end_at, line_status, completed_at, service_note, booking:bookings!inner(id, salon_id, status, no_show_kind, confirmation_status, payment_status, pos_ticket_id, public_notes, salon_timezone_snapshot)",
       )
       .eq("salon_id", context.currentStaffSalon.id)
       .eq("assigned_staff_id", staff.id)
@@ -482,7 +489,7 @@ export async function getCurrentStaffAppointments(
       ? supabase
           .from("booking_lines")
           .select(
-            "id, booking_id, service_name_snapshot, line_total, scheduled_start_at, scheduled_end_at, line_status, completed_at, service_note, booking:bookings!inner(id, status, no_show_kind, confirmation_status, pos_ticket_id, public_notes, salon_timezone_snapshot)",
+            "id, booking_id, service_name_snapshot, line_total, scheduled_start_at, scheduled_end_at, line_status, completed_at, service_note, booking:bookings!inner(id, salon_id, status, no_show_kind, confirmation_status, payment_status, pos_ticket_id, public_notes, salon_timezone_snapshot)",
           )
           .eq("salon_id", context.currentStaffSalon.id)
           .eq("assigned_staff_id", staff.id)

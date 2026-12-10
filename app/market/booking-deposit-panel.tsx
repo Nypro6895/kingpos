@@ -199,6 +199,15 @@ function BookingDepositPanelState({
       </label>
       <div className={styles.fields}>
         <label>
+          Require payment for
+          <select aria-label="Require payment for" value={state.scope ?? "online"} disabled={busy || loading}
+            onChange={event => setState({ ...state, scope: event.target.value as "online" | "all" })}>
+            <option value="online">Customer online bookings only</option>
+            <option value="all">All appointments, including staff and front desk</option>
+          </select>
+          <small>{state.scope === "all" ? "Staff and front desk appointments wait for customer payment. An unpaid hold expires automatically." : "Appointments entered by your team do not require online payment."}</small>
+        </label>
+        <label>
           Payment amount
           <select
             aria-label="Payment amount"

@@ -1,3 +1,4 @@
+import { WALK_IN_CUSTOMER_NAME } from "@/lib/customer-identity";
 import type { PortableTicketRow } from "@/app/pos/portable/actions";
 import type { PrintableReceipt } from "@/types/receipt-print";
 import { calculateTicketTotals } from "./pos-ticket-calculations";
@@ -19,7 +20,7 @@ export function portableTicketPrintReceipt(ticket: PortableTicketRow, salonName:
   for (const [a, b] of [[financial.totals.total, ticket.total], [financial.totals.paid, ticket.paid], [financial.totals.remaining, ticket.remaining]]) {
     if (!Number.isFinite(a) || !Number.isFinite(b) || Math.abs(a - b) > 0.005) throw new Error("Receipt details changed or are incomplete. Reconnect and reload this ticket before printing.");
   }
-  return { header: { salon_name: salonName, salon_phone: null, ticket_number: ticket.ticketNumber, customer_name: ticket.customerName || "Walk-in",
+  return { header: { salon_name: salonName, salon_phone: null, ticket_number: ticket.ticketNumber, customer_name: ticket.customerName?.trim() || WALK_IN_CUSTOMER_NAME,
     created_time: ticket.createdAt, closed_time: ticket.closedAt, ticket_status: "Closed", receipt_status: "Final Receipt" },
     items: [...ticket.items.map(i => ({ service_name: i.serviceName, assigned_staff: i.staffName || "Unassigned", line_total: i.lineTotal })),
       ...financial.giftSales.map(s => ({ service_name: `Gift card · •••• ${s.last4}${s.status === "voided" ? " · Voided" : ""}`, assigned_staff: "", line_total: s.amountCents / 100 }))],

@@ -10,8 +10,8 @@ export type BookingTimePolicy = {
 };
 
 export const DEFAULT_BOOKING_TIME_POLICY: BookingTimePolicy = {
-  sameDayBookingEnabled: false,
-  minimumLeadTimeMinutes: 120,
+  sameDayBookingEnabled: true,
+  minimumLeadTimeMinutes: 0,
   maximumAdvanceWindowDays: 60,
   slotIntervalMinutes: 15,
 };
@@ -22,28 +22,18 @@ function localInput(instant: number, timezone: string) {
   return `${bookingDate(iso, timezone)}T${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
 }
 
-export function validateBookingStart(startAt: string, policy: BookingTimePolicy, timezone: string, now = Date.now()) {
+export function validateBookingStart(startAt: string, _policy: BookingTimePolicy, _timezone: string, now = Date.now()) {
   const start = Date.parse(startAt);
   if (!Number.isFinite(start)) return "Choose a valid appointment time.";
   if (start <= now) return "Choose a future appointment time. Past times cannot be booked.";
-  if (!policy.sameDayBookingEnabled && bookingDate(startAt, timezone) <= bookingDate(new Date(now).toISOString(), timezone)) {
-    return "Same-day booking is disabled. Choose tomorrow or a later date.";
-  }
-  if (start < now + policy.minimumLeadTimeMinutes * 60000) return `Allow at least ${policy.minimumLeadTimeMinutes} minutes before the appointment.`;
-  if (start > now + policy.maximumAdvanceWindowDays * 86400000) return `Appointments can be booked up to ${policy.maximumAdvanceWindowDays} days ahead.`;
+  // Legacy policy fields remain in the DTO for installed clients. All surfaces
+  // now use future time plus the same staff/salon availability and conflict checks.
   return null;
 }
 
-export function bookingInputBounds(policy: BookingTimePolicy, timezone: string, now = Date.now()) {
-  let earliest = Math.ceil((now + Math.max(1, policy.minimumLeadTimeMinutes) * 60000) / 60000) * 60000;
-  const today = bookingDate(new Date(now).toISOString(), timezone);
-  if (!policy.sameDayBookingEnabled && bookingDate(new Date(earliest).toISOString(), timezone) === today) {
-    const tomorrow = new Date(`${today}T12:00:00Z`);
-    tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
-    const midnight = portableBookingTime(`${tomorrow.toISOString().slice(0, 10)}T00:00`, timezone);
-    if (midnight) earliest = Math.max(earliest, Date.parse(midnight));
-  }
-  return { min: localInput(earliest, timezone), max: localInput(now + policy.maximumAdvanceWindowDays * 86400000, timezone) };
+export function bookingInputBounds(_policy: BookingTimePolicy, timezone: string, now = Date.now()) {
+  const earliest = Math.floor(now / 60000) * 60000 + 60000;
+  return { min: localInput(earliest, timezone), max: "" };
 }
 
 // Suggest a policy-valid starting time; availability is a separate scheduling check.
@@ -51,7 +41,7 @@ export function defaultBookingStart(date: string, policy: BookingTimePolicy, tim
   const bounds = bookingInputBounds(policy, timezone, now);
   let candidate = `${date < bounds.min.slice(0, 10) ? bounds.min.slice(0, 10) : date}T09:00`;
   if (candidate < bounds.min) candidate = bounds.min;
-  if (candidate > bounds.max) return "";
+  if (bounds.max && candidate > bounds.max) return "";
   let instant = portableBookingTime(candidate, timezone);
   if (!instant) return "";
   const step = Math.max(1, policy.slotIntervalMinutes);

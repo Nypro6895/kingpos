@@ -45,6 +45,8 @@ export type CustomerDisplaySubmissionResult =
   | {
       code: string;
       candidates?: CustomerIdentityChoice[];
+      nameCheckRequired?: boolean;
+      appConfirmationOnly?: boolean;
       message: string;
       mode?: CustomerDisplaySubmissionMode;
       ok: false;
@@ -297,11 +299,17 @@ export async function resolveCustomerDisplaySubmission(input: {
     throw new Error(error.message);
   }
 
+  return parseCustomerDisplaySubmission(data);
+}
+
+export function parseCustomerDisplaySubmission(data: unknown): CustomerDisplaySubmissionResult {
   const payload = readObject(data);
 
   if (payload.ok !== true) {
     return { ...readErrorResult(payload, "Unable to continue. Please ask the front desk."),
       candidates: Array.isArray(payload.candidates) ? payload.candidates as CustomerIdentityChoice[] : [],
+      nameCheckRequired: payload.nameCheckRequired === true,
+      appConfirmationOnly: payload.appConfirmationOnly === true,
     };
   }
 

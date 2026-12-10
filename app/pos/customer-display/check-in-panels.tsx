@@ -27,7 +27,7 @@ export function CheckInConfirmationPanel({ checkIn, benefits, points }: { checkI
   const services = checkIn.visit.requestedServices;
   return <section className="grid min-h-0 content-center gap-4 overflow-y-auto bg-stone-50/95 p-5 text-center" data-customer-display-checkin>
     <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-teal-700 text-3xl text-white" aria-hidden="true">✓</div>
-    <div><h2 className="text-3xl font-semibold text-zinc-950"><WorkspaceText text="You're checked in!" /></h2>
+    <div><h2 className="text-3xl font-semibold text-zinc-950"><WorkspaceText text={checkIn.visit.appointmentId ? "Checked in to your appointment" : "You're checked in!"} /></h2>
       <p className="customer-checkin-identity mt-2 text-2xl font-semibold text-zinc-800"><span>{(checkIn.visit.firstName || "Guest").toUpperCase()}</span>{points !== undefined && <span className="customer-checkin-points">★ {points} points</span>}</p></div>
     <div className="mx-auto grid w-full max-w-md gap-2 rounded-2xl bg-white p-4 text-left" aria-label="Your selected services">
       {services.map(item => <div className="flex justify-between gap-4 text-base" key={item.id}><span>{item.name}</span><span>{money(item.basePrice)}</span></div>)}
@@ -38,7 +38,7 @@ export function CheckInConfirmationPanel({ checkIn, benefits, points }: { checkI
   </section>;
 }
 
-export function ServiceSelectionPanel({ checkIn, disabled, isNewCustomer = false, rewardSummary, onBack, onSubmit, selectedServiceIds, services, toggleService, benefits, points, showCategories = false }: {
+export function ServiceSelectionPanel({ checkIn, disabled, isNewCustomer = false, rewardSummary, onBack, onSubmit, selectedServiceIds, services, toggleService, benefits, showCategories = false }: {
   checkIn: CheckIn; disabled: boolean; onBack: () => void; onSubmit: () => void;
   isNewCustomer?: boolean; rewardSummary?: ReactNode;
   selectedServiceIds: string[]; services: CustomerVisitRequestedService[]; toggleService: (id: string) => void;

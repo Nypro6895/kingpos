@@ -1,5 +1,6 @@
 import { getContextBusinessDate } from "@/lib/salon-business-clock";
 import "server-only";
+import { isAnonymousWalkInCustomer } from "@/lib/customer-identity";
 
 import {
   getCurrentBusinessContext,
@@ -148,8 +149,8 @@ export async function getCurrentSalonPosDeskData({includeCustomers=true,includeW
   ] = await Promise.all([
       getCurrentSalonPosSettings(context),
       includeCustomers ? supabase
-        .from("customers")
-        .select("id, name, phone, email")
+        .rpc("get_salon_selectable_customers", { p_salon_id: salon.id })
+        .select("id, customer_user_id, name, phone, email")
         .eq("location_id", salon.id)
         .eq("status", "active")
         .order("created_at", { ascending: false })
@@ -327,7 +328,7 @@ export async function getCurrentSalonPosDeskData({includeCustomers=true,includeW
   }).sort((a, b) => a.turns.queueTurns - b.turns.queueTurns || (a.check_in_sequence ?? Number.MAX_SAFE_INTEGER) - (b.check_in_sequence ?? Number.MAX_SAFE_INTEGER));
   return {
     context,
-    customers: customersResult.data ?? [],
+    customers: ((customersResult.data ?? []) as PosDeskCustomer[]).filter(customer => !isAnonymousWalkInCustomer(customer)),
     defaults: getPosDeskDefaults(settingsView),
     services: servicesResult.data ?? [],
     staff: projectedStaff,

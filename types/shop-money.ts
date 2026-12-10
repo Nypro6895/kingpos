@@ -4,7 +4,7 @@ export type ShopExpense = {id:string;business_date:string;paid_at:string;amount:
 export type ShopMoneyHistory = {id:string;business_date:string;kind:string;object_id:string;before_value:Record<string,unknown>|null;after_value:Record<string,unknown>;created_at:string;actor_id:string};
 export type ShopMoneyData = {
  cardTransactions:number;today:string;timezone:string;days:{date:string;expected:number}[];
- collections:ShopCollection[];legacy:{business_date:string;cash:number;card:number;other:number;tip:number;entered:boolean;updated_at:string}[];
+ collections:ShopCollection[];legacy:{business_date:string;cash:number;card:number;other:number;tip:number;includesTips?:boolean;entered:boolean;updated_at:string}[];
  expenses:ShopExpense[];settings:{rent:number;rent_day:number;fee_rate:number;fee_each:number;revision:number}|null;
  opening:{cash:number;bank:number;other:number;tax:number;revision:number}|null;
  giftOpening:number;giftClosing:number;giftActivity:{id:string;created_at:string;kind:string;delta:number;ticket_id:string|null;last4:string}[];

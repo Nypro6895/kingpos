@@ -43,21 +43,21 @@ test('real generic booking stays empty while explicit selection, staff and ordin
         if(kind==='explicit-single'||kind==='auth-handoff'){assert.equal(await full.isChecked(),false);assert.equal(await mani.isChecked(),true);assert.equal(await next.isDisabled(),false);}
         else if(kind==='explicit-multi'){assert.equal(await full.isChecked(),true);assert.equal(await mani.isChecked(),true);assert.equal(await next.isDisabled(),false);}
         else{assert.equal(await full.isChecked(),false,engine+'/'+kind+' must not implicitly select the first catalog service');assert.equal(await mani.isChecked(),false);assert.equal(await next.isDisabled(),true);}
-        if(kind==='inspiration'){await mani.check();await next.click();await page.getByRole('heading',{name:'Choose staff',exact:true}).waitFor();await next.click();await page.getByRole('heading',{name:'Choose start time',exact:true}).waitFor();await page.getByTestId('public-booking-slot').first().click();await next.click();await page.getByRole('heading',{name:'Review & confirm',exact:true}).waitFor();await page.getByText('Booked look & notes',{exact:true}).click();assert.equal(await page.getByText('Saved inspiration',{exact:true}).isVisible(),true);}
+        if(kind==='inspiration'){await mani.check();await next.click();await page.getByRole('heading',{name:'Choose time & staff',exact:true}).waitFor();assert.equal(await next.isDisabled(),true);await page.getByTestId('public-booking-slot').first().click();await next.click();await page.getByRole('heading',{name:'Review & confirm',exact:true}).waitFor();await page.getByText('Booked look & notes',{exact:true}).click();assert.equal(await page.getByText('Saved inspiration',{exact:true}).isVisible(),true);}
         if(kind==='generic-any'||kind==='generic-specific'||kind==='ordinary-draft'){
           await mani.check();assert.equal(await full.isChecked(),false);assert.equal(await next.isDisabled(),false);await next.click();
-          if(kind==='generic-specific'){await page.getByRole('heading',{name:'Choose start time',exact:true}).waitFor();await page.getByRole('navigation',{name:'Booking progress'}).getByRole('button',{name:'Staff',exact:true}).click();}
-          await page.getByRole('heading',{name:'Choose staff',exact:true}).waitFor();
+          if(kind==='generic-specific'){await page.getByRole('heading',{name:'Choose time & staff',exact:true}).waitFor();await page.getByRole('navigation',{name:'Booking progress'}).getByRole('button',{name:'Time & staff',exact:true}).click();}
+          await page.getByRole('heading',{name:'Choose time & staff',exact:true}).waitFor();
           if(kind==='generic-any')assert.equal(await page.getByRole('radio',{name:/Any available/}).first().isChecked(),true);
           else if(kind==='generic-specific')assert.equal(await page.getByRole('radio',{name:/Anna/}).first().isChecked(),true);
           else{
             await page.getByRole('radio',{name:/Anna/}).first().check();
             await page.waitForFunction(()=>Object.keys(sessionStorage).some(key=>{try{const d=JSON.parse(sessionStorage.getItem(key));return d?.selectedServiceIds?.join(',')==='mani'&&(d.staffId==='anna'||Object.values(d.lineStaffByKey??{}).includes('anna'));}catch{return false}}));
-            await mount(true);await page.getByRole('heading',{name:'Choose staff',exact:true}).waitFor();assert.equal(await page.getByRole('radio',{name:/Anna/}).first().isChecked(),true);
+            await mount(true);await page.getByRole('heading',{name:'Choose time & staff',exact:true}).waitFor();assert.equal(await page.getByRole('radio',{name:/Anna/}).first().isChecked(),true);
             await page.getByRole('button',{name:'Back to previous step',exact:true}).click();await page.getByRole('heading',{name:'Choose services',exact:true}).waitFor();assert.equal(await full.isChecked(),false);assert.equal(await mani.isChecked(),true);
           }
         }
-        if(kind==='auth-handoff'){assert.equal(await page.evaluate(()=>Object.keys(sessionStorage).some(key=>key.endsWith('.auth'))),false,'Auth draft is consumed once');await next.click();await page.getByRole('heading',{name:'Choose start time',exact:true}).waitFor();await page.getByRole('navigation',{name:'Booking progress'}).getByRole('button',{name:'Staff',exact:true}).click();await page.getByRole('heading',{name:'Choose staff',exact:true}).waitFor();assert.equal(await page.getByRole('radio',{name:/Anna/}).first().isChecked(),true);}
+        if(kind==='auth-handoff'){assert.equal(await page.evaluate(()=>Object.keys(sessionStorage).some(key=>key.endsWith('.auth'))),false,'Auth draft is consumed once');await next.click();await page.getByRole('heading',{name:'Choose time & staff',exact:true}).waitFor();await page.getByRole('navigation',{name:'Booking progress'}).getByRole('button',{name:'Time & staff',exact:true}).click();await page.getByRole('heading',{name:'Choose time & staff',exact:true}).waitFor();assert.equal(await page.getByRole('radio',{name:/Anna/}).first().isChecked(),true);}
         assert.deepEqual(errors,[]);records.push({engine,kind,passed:true});
       }catch(error){throw new Error(engine+'/'+kind+': '+error.message+'\n'+await page.locator('body').innerText(),{cause:error})}finally{await page.close()}
     }}finally{await browser.close()}

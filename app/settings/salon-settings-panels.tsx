@@ -210,7 +210,6 @@ const bookingChecks = [
   ["booking_enabled", "Enable booking"],
   ["online_booking_visible", "Show online booking"],
   ["guest_booking_enabled", "Allow guest booking"],
-  ["same_day_booking_enabled", "Allow same-day booking"],
   ["auto_assign_enabled", "Automatically assign staff"],
   ["any_professional_enabled", "Allow any professional"],
   ["split_staff_appointment_enabled", "Allow multiple staff per appointment"],
@@ -241,7 +240,7 @@ export function BookingSettingsPanel({
           save={(form) =>
             saveDirectBooking(data.salonId, {
               ...onlineBookingAccessForSave(s, checked(form, "accept_online_bookings")),
-              sameDayBookingEnabled: checked(form, "same_day_booking_enabled"),
+              sameDayBookingEnabled: s.same_day_booking_enabled,
               autoAssignEnabled: checked(form, "auto_assign_enabled"),
               anyProfessionalEnabled: checked(form, "any_professional_enabled"),
               splitStaffAppointmentEnabled: checked(
@@ -258,11 +257,8 @@ export function BookingSettingsPanel({
                 text(form, "confirmation_mode") === "instant_booking"
                   ? "instant_booking"
                   : "request_confirmation",
-              minimumLeadTimeMinutes: number(form, "minimum_lead_time_minutes"),
-              maximumAdvanceWindowDays: number(
-                form,
-                "maximum_advance_window_days",
-              ),
+              minimumLeadTimeMinutes: s.minimum_lead_time_minutes,
+              maximumAdvanceWindowDays: s.maximum_advance_window_days,
               slotIntervalMinutes: number(form, "slot_interval_minutes"),
               defaultCleanupBufferMinutes: number(
                 form,
@@ -284,13 +280,11 @@ export function BookingSettingsPanel({
           <div className="settings-booking-columns"><div className="settings-booking-access">
           <Check name="accept_online_bookings" label={__vt("Accept online appointments")} checked={getSalonOnlineBookingStatus(s).onlineBookingOpen}/>
           <p className="text-sm text-zinc-600"><WorkspaceText text="Customers can choose a service, a staff member and an available time, then book without an app account. Turn this on and save when you are ready."/></p>
-          <Check name="same_day_booking_enabled" label={__vt("Allow same-day booking")} checked={s.same_day_booking_enabled}/>
-          <SettingsDetails inline><summary><WorkspaceText text="Staff assignment" /></summary>{bookingChecks.slice(4,7).map(([name,label])=><Check key={name} name={name} label={__vt(label)} checked={Boolean(s[name])}/>)}</SettingsDetails>
-          <SettingsDetails inline><summary><WorkspaceText text="Confirmations & reminders" /></summary>{bookingChecks.slice(7).map(([name,label])=><Check key={name} name={name} label={__vt(label)} checked={Boolean(s[name])}/>)}
+          <SettingsDetails inline><summary><WorkspaceText text="Staff assignment" /></summary>{bookingChecks.slice(3,6).map(([name,label])=><Check key={name} name={name} label={__vt(label)} checked={Boolean(s[name])}/>)}</SettingsDetails>
+          <SettingsDetails inline><summary><WorkspaceText text="Confirmations & reminders" /></summary>{bookingChecks.slice(6).map(([name,label])=><Check key={name} name={name} label={__vt(label)} checked={Boolean(s[name])}/>)}
           <Select name="confirmation_mode" label={__vt("Confirmation")} value={s.confirmation_mode} options={[["request_confirmation","Salon approval required"],["instant_booking","Instant booking"]]}/></SettingsDetails>
           </div><div className="settings-booking-timing"><h3><WorkspaceText text="Timing & scheduling" /></h3><p className="mb-3 text-xs text-zinc-500"><WorkspaceText text="Times use this salon’s booking timezone." /></p><div className="settings-booking-fields">
-            <Field name="minimum_lead_time_minutes" label={__vt("Minimum lead time (minutes)")} value={s.minimum_lead_time_minutes} type="number" min={0} max={10080} required/>
-            <Field name="maximum_advance_window_days" label={__vt("Book ahead (days)")} value={s.maximum_advance_window_days} type="number" min={1} max={730} required/>
+            <p className="col-span-full text-sm text-zinc-600"><WorkspaceText text="Appointments use future times and the available hours of the salon and professional." /></p>
             <Select name="slot_interval_minutes" label={__vt("Time slot interval")} value={String(s.slot_interval_minutes)} options={[5,10,15,20,30,60].map(n=>[String(n),`${n} minutes`])}/>
             <Field name="default_cleanup_buffer_minutes" label={__vt("Cleanup buffer (minutes)")} value={s.default_cleanup_buffer_minutes} type="number" min={0} max={240} required/>
             <Field name="cancellation_window_minutes" label={__vt("Cancellation notice (minutes)")} value={s.cancellation_window_minutes} type="number" min={0} max={10080} required/>

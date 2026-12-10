@@ -10,8 +10,8 @@ export function collectionForDay(data:ShopMoneyData,date:string){
  const sameLegacy=!entry?false:snap===undefined?(!legacy||entry.updated_at>=legacy.updated_at):(!snap&&!rawLegacy)||!!(snap&&rawLegacy&&snap.entered===rawLegacy.entered&&['cash','card','other','tip'].every(k=>cents(snap[k as keyof typeof snap])===cents(rawLegacy[k as keyof typeof rawLegacy])));
  const useNew=entry&&sameLegacy;
  const source=useNew?entry:legacy;
- const tip=useNew?0:legacy?.tip??0;
- const cash=money(source?.cash),card=money(source?.card),other=money(source?.other);
+ const tip=0; // Tips are already included in cash/card/other.
+ const cash=money(source?.cash),card=money(Number(source?.card??0)+(!useNew&&!legacy?.includesTips?Number(legacy?.tip??0):0)),other=money(source?.other);
  return {cash,card,other,unallocatedTip:money(tip),total:(cents(cash)+cents(card)+cents(other)+cents(tip))/100,revision:entry?.revision??0,note:entry?.note??"",legacy:!useNew&&!!legacy,updated:entry?.updated_at};
 }
 export function shopMoneyTotals(data:ShopMoneyData,payout:{cash:number;check:number;tax:number}){

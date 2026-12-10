@@ -85,7 +85,7 @@ export function PersonalQrClient({ viewerId, initial, initialError, entry, initi
   const visit = data?.visits.find(item => item.visitId === visitId);
   const activeVisits = data?.visits.filter(item => !["paid", "cancelled"].includes(item.status)) ?? [];
   return <main className={styles.page} data-personal-qr>
-    <h1 data-personal-qr-title><WorkspaceText text={catalog ? "Choose services" : visitId ? "Your check-in" : "My QR"} /></h1>
+    <h1 data-personal-qr-title><WorkspaceText text={catalog ? "Choose services" : visit?.appointmentId ? "Checked in to your appointment" : visitId ? "Your check-in" : "My QR"} /></h1>
     {!online && <p role="status" className={styles.notice}><WorkspaceText text="Offline. Showing the last saved status and prices." /></p>}
     {error && <div role="alert" className={styles.notice}><WorkspaceText text={error} /><div><button type="button" disabled={!online || busy} onClick={() => void refresh()}><WorkspaceText text="Refresh" /></button> <Link href="/account"><WorkspaceText text="Account" /></Link></div></div>}
     {catalog ? <section className={styles.card} aria-label="Choose check-in services">

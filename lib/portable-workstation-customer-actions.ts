@@ -5,14 +5,18 @@ import { getGiftDisplayAppearance } from "@/lib/gift-display-appearance";
 import { issueServiceRelayPass } from "@/app/service-relay/actions";
 import { isSameOriginMutation } from "@/lib/request-origin";
 import { issueCheckinReceiptWithSettings } from "@/lib/checkin-receipt-issue";
+import { runReportedCheckInApproval } from "@/lib/reported-check-in-server";
+import type { ReportedCheckInOperation } from "@/lib/reported-check-in-types";
 
 const giftOperations = new Set(["read", "appearance", "open", "dismiss", "cancel", "scan", "code", "buy", "amount"]);
 const rewardOperations = new Set(["load", "request", "confirm", "cancel"]);
 
 /** Called only after fresh enrollment authorization. Never accepts a display bearer from the browser. */
 export async function runPairedCustomerExtension(command: string, input: Record<string, unknown>, token: string, request?: Request): Promise<{handled: boolean; value?: unknown}> {
-  if (!["gift", "rewards", "relay.entry", "relay.pass", "checkin.receipt.issue"].includes(command)) return {handled:false};
+  const reported = /^reported-checkin\.(begin|read|cancel|complete|name)$/.exec(command);
+  if (!reported && !["gift", "rewards", "relay.entry", "relay.pass", "checkin.receipt.issue"].includes(command)) return {handled:false};
   if (request && !isSameOriginMutation(request)) throw new Error("Invalid customer request origin.");
+  if (reported) return { handled: true, value: await runReportedCheckInApproval(reported[1] as ReportedCheckInOperation, input, token) };
   const client = createSupabaseServerClient();
   if (!client) throw new Error("This customer screen is temporarily unavailable.");
   if (command === "checkin.receipt.issue") {

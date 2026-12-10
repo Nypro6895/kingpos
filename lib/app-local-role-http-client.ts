@@ -4,6 +4,7 @@ import { getAppLocalHost, type AppLocalHost } from "./app-local-host";
 import type { AppLocalHttpResponse } from "./app-local-http-client";
 
 import { ROLE_READS, ROLE_COMMANDS } from "./app-local-platform-types";
+import { handoffLegacyGiftCheckout } from "./gift-checkout-native";
 export { ROLE_READS, ROLE_COMMANDS } from "./app-local-platform-types";
 function response(value: AppLocalHttpResponse) {
   if (!value || !Number.isInteger(value.status) || value.status < 200 || value.status > 599 || typeof value.body !== "string" || !value.headers || typeof value.headers !== "object") throw new Error("Invalid application response");
@@ -46,6 +47,10 @@ export function createAppLocalRoleHttpFetch(options: { scope: () => string | und
     let data: unknown; try { data = JSON.parse(text); } catch { return new Response(null, { status: 400 }); }
     if (!data || typeof data !== "object" || Array.isArray(data)) return new Response(null, { status: 400 });
     cancelled(signal);
+    if(command![0]==="http.benefits.gift-cards"||command![0]==="http.benefits.rewards"){
+      const handoff=await handoffLegacyGiftCheckout(host,data as Record<string,unknown>,scope,options.scope,signal);
+      if(handoff)return response(handoff);
+    }
     // One command attempt. Cancellation never cancels/retries a possibly committed appointment.
     const result = await commandResponse(host.command<AppLocalHttpResponse>(command![0], { input: data }, { scope }), signal);
     if (options.scope() !== scope) throw new Error("Your account has changed. Please reopen this page.");

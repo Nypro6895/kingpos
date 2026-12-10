@@ -1,7 +1,9 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import {bookSmsConfig} from '@/lib/booksms';
+import { normalizePhoneForIdentity } from "@/lib/phone-normalization";
 import { smsSegments } from "@/lib/sms-segments";
+import { bookingMessageBody } from "@/lib/booking-message-body";
 import { getNotificationEmailConfig, sendSupportEmail } from "@/lib/support-email";
 import { sendSmtp } from "@/lib/smtp-mail";
 
@@ -20,33 +22,39 @@ export async function bookingMessageReadiness() {
 export async function sendBookingMessage(message: Message): Promise<BookingMessageResult> {
   if (!(await bookingMessageReadiness())[message.channel]) return { state: "unconfigured", detail: "Connect a messaging provider to send booking updates." };
   try {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!url || !key) return { state: "unconfigured", detail: "Appointment updates are temporarily unavailable." };
+    const messageClient = createClient(url, key, {auth:{persistSession:false,autoRefreshToken:false}});
+    const link = await messageClient.rpc("booking_message_manage_path", {p_message_id: message.id});
+    if (link.error || typeof link.data !== "string") return {state:"failed",detail:"Appointment details changed or the link is unavailable. Please review before retrying."};
+    const messageText = bookingMessageBody(message.message, link.data);
     let response: Response;
     if (message.channel === "email") {
       const shared = await getNotificationEmailConfig();
       if (shared) {
         const result = shared.provider === "smtp" && shared.smtp
-          ? await sendSmtp(shared.smtp, { from: shared.from, to: message.recipient, replyTo: shared.replyTo || shared.from, subject: "Appointment update", text: message.message, messageId: `<booking-${message.id}@${shared.from.split("@")[1]}>` })
-          : await sendSupportEmail(shared, { id: `booking-${message.id}`, to: message.recipient, name: "there", subject: "Appointment update", body: message.message });
+          ? await sendSmtp(shared.smtp, { from: shared.from, to: message.recipient, replyTo: shared.replyTo || shared.from, subject: "Appointment update", text: messageText, messageId: `<booking-${message.id}@${shared.from.split("@")[1]}>` })
+          : await sendSupportEmail(shared, { id: `booking-${message.id}`, to: message.recipient, name: "there", subject: "Appointment update", body: messageText });
         return { state: result.status === "sent" ? "accepted" : result.status, provider_id: result.providerId, detail: result.reason };
       }
       response = await fetch("https://api.resend.com/emails", {
         method: "POST", signal: AbortSignal.timeout(15000),
         headers: { Authorization: `Bearer ${env("RESEND_API_KEY")}`, "Content-Type": "application/json", "Idempotency-Key": `booking-${message.id}` },
-        body: JSON.stringify({ from: env("BOOKING_EMAIL_FROM", "RESEND_FROM_EMAIL", "STAFF_INVITE_EMAIL_FROM"), to: message.recipient, subject: "Appointment update", text: message.message }),
+        body: JSON.stringify({ from: env("BOOKING_EMAIL_FROM", "RESEND_FROM_EMAIL", "STAFF_INVITE_EMAIL_FROM"), to: message.recipient, subject: "Appointment update", text: messageText }),
       });
     } else {
-      const phone = message.recipient.replace(/[\s().-]/g, "");
-      if (!/^\+[1-9]\d{7,14}$/.test(phone)) return { state: "failed", detail: "SMS requires a phone number with country code, for example +1." };
+      const phone = normalizePhoneForIdentity(message.recipient);
+      if (!phone || !/^\+[1-9]\d{7,14}$/.test(phone)) return { state: "failed", detail: "SMS requires a phone number with country code, for example +1." };
       const config=await bookSmsConfig(message.salon_id);
       if(!config) return {state:'unconfigured',detail:'Activate and configure BookSMS in Market.'};
       if(!config.enabled) return {state:'unconfigured'};
-      const smsClient=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.SUPABASE_SERVICE_ROLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false}});
-      const {data:reserved,error:reserveError}=await smsClient.rpc('booksms_reserve_send',{p_salon:message.salon_id,p_reminder:message.event_key.startsWith('reminder:'),p_reference:message.id,p_segments:smsSegments(message.message)});
+      const smsClient=messageClient;
+      const {data:reserved,error:reserveError}=await smsClient.rpc('booksms_reserve_send',{p_salon:message.salon_id,p_reminder:message.event_key.startsWith('reminder:'),p_reference:message.id,p_segments:smsSegments(messageText)});
       if(reserveError || reserved!==true) return {state:'unconfigured',detail:'BookSMS access, message policy or SMS allowance is unavailable.'};
       const sid = config.accountSid;
       const token = config.authToken;
       const service = config.messagingServiceSid;
-      const body = new URLSearchParams({ To: phone, Body: message.message });
+      const body = new URLSearchParams({ To: phone, Body: messageText });
       if (service) body.set("MessagingServiceSid", service); else body.set("From", config.from);
       response = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(sid)}/Messages.json`, {
         method: "POST", signal: AbortSignal.timeout(15000), body,
@@ -76,10 +84,24 @@ export async function dispatchBookingMessages() {
   const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data, error } = await client.rpc("claim_booking_messages", { p_limit: 20, p_email_ready: readiness.email, p_sms_ready: readiness.sms });
   if (error) throw new Error("Unable to claim booking notifications.");
-  for (const message of (data ?? []) as Message[]) {
-    const result = await sendBookingMessage(message);
-    const update = await client.from("booking_message_outbox").update({ ...result, updated_at: new Date().toISOString() }).eq("id", message.id).eq("state", "sending");
-    if (update.error) throw new Error("Unable to save notification outcome; send remains locked for review.");
+  const deliver = async (messages: Message[]) => {
+    for (const message of messages) {
+      const result = await sendBookingMessage(message);
+      const update = await client.from("booking_message_outbox").update({ ...result, updated_at: new Date().toISOString() }).eq("id", message.id).eq("state", "sending");
+      if (update.error) throw new Error("Unable to save notification outcome; send remains locked for review.");
+    }
+  };
+  const messages = (data ?? []) as Message[];
+  // Finish the original claim before attempting an independent recovery queue.
+  // Its failure must not strand unsent ordinary confirmations as uncertain.
+  await deliver(messages);
+  let recovered = 0;
+  if (messages.length < 20) {
+    const recovery = await client.rpc("claim_booking_link_recovery_messages", { p_limit: 20 - messages.length, p_email_ready: readiness.email, p_sms_ready: readiness.sms });
+    if (recovery.error) throw new Error("Unable to claim requested booking links.");
+    const requested = (recovery.data ?? []) as Message[];
+    await deliver(requested);
+    recovered = requested.length;
   }
-  return { configured: true, processed: data?.length ?? 0 };
+  return { configured: true, processed: messages.length + recovered };
 }

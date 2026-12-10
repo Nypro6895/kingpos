@@ -1719,7 +1719,7 @@ export function DailyPosTicketCard({
           <div className={compact.identity}><strong>{ticket.ticket_number??`#${dailyNumber}`}</strong><span className={compact.muted}><WorkspaceText text={formatTime(ticket.created_at??ticket.opened_at,timeZone).replace(/\s/g,"").toLowerCase()}/></span></div>
           {(canDelete??canEdit)&&ticket.status==="closed"&&<button className={compact.danger} type="button" onClick={()=>{setDeleteRequest(crypto.randomUUID());setShowDelete(true);}}><WorkspaceText text="Delete ticket"/></button>}
         </div> : null}
-        {!detailEditor ? <div className={compact.customer}><CustomerName name={ticket.customer?.name}/>{ticket.customer?.phone&&<> · {ticket.customer.phone}</>}</div> : null}
+        {!detailEditor ? <div className={compact.customer}><CustomerName customer={ticket.customer}/>{ticket.customer?.phone&&<> · {ticket.customer.phone}</>}</div> : null}
         <div className={compact.columns}>
           <div>
             <div className={compact.row}><span className={compact.muted}><WorkspaceText text="Services"/></span><div className={compact.add}>
@@ -1790,7 +1790,7 @@ export function DailyPosTicketCard({
             <div className="flex min-w-0 items-center gap-2">
               <span className="shrink-0 font-semibold">#{dailyNumber}</span>
               <span className="shrink-0 text-xs text-zinc-600"><WorkspaceText text={formatTime(ticket.opened_at, timeZone)} /></span>
-              <span className="min-w-0 flex-1 truncate"><CustomerName name={ticket.customer?.name} /></span>
+              <span className="min-w-0 flex-1 truncate"><CustomerName customer={ticket.customer} /></span>
               {ticket.source_booking_id ? <span className="shrink-0 text-xs text-sky-800"><WorkspaceText text="From appointment" /></span> : null}
               {canCorrectClosedTicket ? (
                 <button type="button" aria-label="Edit" title="Edit" onClick={event=>{event.preventDefault();event.stopPropagation();startEdit();}}
@@ -1827,7 +1827,7 @@ export function DailyPosTicketCard({
         <div data-receipt-header className="flex min-w-0 items-center gap-3 border-b border-zinc-200 px-4 py-4 text-sm sm:px-3">
           <span className="shrink-0 font-semibold text-zinc-950">#{dailyNumber}</span>
           <span className="shrink-0 text-zinc-600"><WorkspaceText text={formatTime(ticket.opened_at, timeZone)} /></span>
-          <span className="min-w-0 flex-1 truncate text-right text-zinc-700"><CustomerName name={ticket.customer?.name} /></span>
+          <span className="min-w-0 flex-1 truncate text-right text-zinc-700"><CustomerName customer={ticket.customer} /></span>
           {ticket.source_booking_id ? <span className="text-xs text-sky-800"><WorkspaceText text="From appointment" /></span> : null}
         </div>
         <div className="divide-y divide-zinc-100">

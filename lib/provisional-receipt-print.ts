@@ -1,3 +1,4 @@
+import { WALK_IN_CUSTOMER_NAME } from "@/lib/customer-identity";
 import type { PrintableReceipt } from "@/types/receipt-print";
 import { listPortableOperations, portableCheckpoint, type PortableOperation } from "./portable-operations";
 import { nativePortableDevice, desktopDevice } from "./portable-device-storage";
@@ -27,7 +28,7 @@ export function provisionalReceiptFromOperation(operation: PortableOperation, sc
     throw new Error("Reconnect and unlock POS before printing this local ticket. Drafts and unverified submissions cannot be printed as receipts.");
   }
   const checked = captureReceiptPrintSnapshot(snapshot);
-  const receipt: PrintableReceipt = { header: { salon_name: "", salon_phone: null, ticket_number: "LOCAL", customer_name: checked.customerName || "Walk-in",
+  const receipt: PrintableReceipt = { header: { salon_name: "", salon_phone: null, ticket_number: "LOCAL", customer_name: checked.customerName.trim() || WALK_IN_CUSTOMER_NAME,
     created_time: operation.occurredAt, closed_time: null, ticket_status: "Pending sync", receipt_status: "Draft" }, items: checked.lines,
     totals: checked.totals, payments: [], footer: { message: "Keep this local slip until the saved ticket is confirmed by the server." } };
   return { receipt, provisional: { operationId: operation.id, scope, completedAt: checked.capturedAt } };

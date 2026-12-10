@@ -5,7 +5,7 @@ import ts from 'typescript';
 
 const extensions = ['.tsx', '.ts', '.jsx', '.js'];
 const allRoles = ['guest', 'customer', 'owner', 'staff'];
-const auth = new Set(['/login', '/signup', '/forgot-password', '/reset-password', '/account-recovery', '/security-check', '/accept-invite']);
+const auth = new Set(['/login', '/signup', '/forgot-password', '/reset-password', '/account-recovery', '/security-check', '/accept-invite', '/booking/recover']);
 const legal = new Set(['/terms', '/privacy', '/community', '/business-terms', '/legal']);
 const creation = new Set(['/businesses/create', '/businesses/new', '/salons/new', '/customers/new', '/customers/[customerId]/edit', '/tax-company/install']);
 const privateCatalog = new Set(['/account', '/settings', '/salon-settings', '/services', '/staff', '/staff/connections', '/customers', '/customers/[customerId]', '/salon-profile', '/salon-profile/client-transformations', '/beauty', '/businesses', '/salons', '/my-place', '/more', '/permissions', '/roles']);
@@ -17,7 +17,7 @@ function classify(route) {
   if (route === '/help' || route === '/help/[slug]') {
     classification = 'public-static'; renderStrategy = 'bundled-content'; rendererId = route === '/help' ? 'help.home' : 'help.guide';
   } else if (legal.has(route)) classification = 'public-static';
-  else if (route === '/activity/receipts/[ticketId]/experience' || auth.has(route) || /^\/(?:booking-payment|booking\/manage|deletion-status|ownership\/invite|staff\/invite|check-in|visit|claim)(?:\/|$)/.test(route)
+  else if (route === '/notifications/check-in/[attemptId]' || route === '/activity/receipts/[ticketId]/experience' || auth.has(route) || /^\/(?:booking-payment|booking\/manage|deletion-status|ownership\/invite|staff\/invite|check-in|visit|claim)(?:\/|$)/.test(route)
     || route.startsWith('/admin') || creation.has(route) || ['/check-writer', '/qr', '/staff/scan', '/welcome/phone', '/developers/market', '/market-review', '/market/payment-return', '/market/orders/[orderId]', '/market/booking-deposit/payment', '/market/booking-deposit/settings', '/settings/login-security', '/settings/recovery-back-office', '/pos/customer-display', '/pos/customer-display/setup', '/support/guest/[threadId]', '/contact-support', '/payroll/tax-company/settings'].includes(route)) {
     classification = 'sensitive-writes'; scope = 'none'; renderStrategy = 'online-only'; rendererId = null;
     roles = ['/developers/market','/market-review'].includes(route) ? [] : route.startsWith('/admin') ? ['admin'] : route === '/check-writer' ? ['owner'] : route === '/staff/scan' ? ['staff'] : allRoles;
@@ -85,7 +85,7 @@ async function inspectPage(root, file) {
 }
 
 /** Read the real route tree, including groups/layouts, without importing server modules. */
-export async function generateAppLocalInventory(root = process.cwd()) {
+export async function generateAppLocalInventory(root = process.cwd(), options = {}) {
   const app = path.join(root, 'app'), pages = [], layouts = [];
   async function walk(directory) {
     for (const item of await readdir(directory, { withFileTypes: true })) {
@@ -98,6 +98,7 @@ export async function generateAppLocalInventory(root = process.cwd()) {
   for (const file of pages) {
     const relative = path.relative(app, file).replaceAll('\\', '/');
     const route = '/' + relative.split('/').slice(0, -1).filter(segment => !segment.startsWith('(') && !segment.startsWith('@')).join('/');
+    if (options.routes && !options.routes.includes(route)) continue;
     const ancestors = layouts.filter(layout => file.startsWith(path.dirname(layout) + path.sep)).sort((a, b) => a.length - b.length).map(layout => path.relative(root, layout).replaceAll('\\', '/'));
     const policy = classify(route), modules = await inspectPage(root, file);
     routes.push({ route, source: 'app/' + relative, layouts: ancestors, ...policy, ...modules,
@@ -105,12 +106,25 @@ export async function generateAppLocalInventory(root = process.cwd()) {
       data: { policy: policy.scope === 'none' ? 'online-only' : policy.scope === 'public' ? 'public-content' : 'scoped-authorized-snapshot', scope: policy.scope, requiresFreshServerAuthorityForWrites: true },
       actions: 'existing-online-confirmation', authority: 'server-validated-context-and-resource-ownership' });
   }
+  if (options.routes?.some(route => !routes.some(row => row.route === route))) throw new Error('Requested app page is missing.');
   routes.sort((a, b) => a.route.localeCompare(b.route));
   return { schemaVersion: 1, pageCount: routes.length, layoutCount: layouts.length, routes };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  const root = process.cwd(), result = await generateAppLocalInventory(root), output = path.join(root, 'lib/app-local-route-inventory.generated.json');
+  const root = process.cwd(), output = path.join(root, 'lib/app-local-route-inventory.generated.json');
+  const selected = process.argv.find(argument => argument.startsWith('--route='))?.slice(8);
+  if (selected && (!selected.startsWith('/') || selected.includes('..') || selected.includes('\\'))) throw new Error('Invalid selected app route.');
+  let result = await generateAppLocalInventory(root, selected ? { routes: [selected] } : {});
+  if (selected) {
+    // A bounded feature update preserves every out-of-scope reviewed policy.
+    // Full regeneration still rejects any unclassified page as before.
+    const prior = JSON.parse(await readFile(output, 'utf8'));
+    const merged = new Map(prior.routes.map(route => [route.route, route]));
+    result.routes.forEach(route => merged.set(route.route, route));
+    const routes = [...merged.values()].sort((a, b) => a.route.localeCompare(b.route));
+    result = { ...prior, pageCount: routes.length, routes };
+  }
   const content = JSON.stringify(result, null, 2) + '\n';
   if (process.argv.includes('--check')) {
     if (await readFile(output, 'utf8') !== content) throw new Error('App local route inventory is stale. Run generate-app-local-routes.mjs.');

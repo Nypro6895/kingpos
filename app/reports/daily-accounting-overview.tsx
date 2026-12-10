@@ -1,5 +1,4 @@
 "use client";
-import { closingDisplayDifference } from "@/lib/closing-display";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -26,9 +25,9 @@ export function DailyAccountingOverview({overview,report,query,updatedAt,onClosi
  useEffect(()=>{let frame:number|undefined;try{const saved=JSON.parse(sessionStorage.getItem(scopeKey)??"null");if(saved)frame=requestAnimationFrame(()=>{setLimit(saved.limit??30);window.scrollTo(0,saved.y??0);});}catch{}return()=>{if(frame!==undefined)cancelAnimationFrame(frame);};},[scopeKey]);
  function remember(){try{sessionStorage.setItem(scopeKey,JSON.stringify({y:window.scrollY,limit}));}catch{}}
  const collected=Math.round((Number(report.closingInputs.cashAmount)+Number(report.closingInputs.creditCardAmount)+Number(report.closingInputs.otherAmount))*100)/100;
- const diff=Math.round((closingDisplayDifference(report.lock.isPastDate, report.totals.expectedTotal,collected) ?? 0)*100);
- const pendingClose = !report.lock.isPastDate;
- const status=pendingClose?t("Pending close"):diff===0?t("Balanced"):diff<0?t("Short"):t("Over");
+ const diff=Math.round((collected-report.totals.expectedTotal)*100);
+ const pendingClose = !report.closingInputs.entered;
+ const status=pendingClose?t("Not entered"):diff===0?t("Balanced"):diff<0?t("Short"):t("Over");
  const [profit,setProfit]=useState<{date:string;value:number|null}|null>(null);const [profitError,setProfitError]=useState(false);const [profitBusy,setProfitBusy]=useState(false);
  async function loadProfit(){if(profit?.date===date||profitBusy)return;setProfitBusy(true);setProfitError(false);try{const res=await fetch(`/api/reports/day-profit?${new URLSearchParams({date})}`,{cache:"no-store"});if(!res.ok)throw Error();const result=await res.json();if(result.date!==date)throw Error();setProfit({date,value:result.shopNetIncome});}catch{setProfitError(true);}finally{setProfitBusy(false);}}
  return <section className={styles.overview} aria-label={t("Daily report")}>
@@ -47,7 +46,7 @@ export function DailyAccountingOverview({overview,report,query,updatedAt,onClosi
   {!visits.length&&<p className={styles.note}><WorkspaceText text="No activity for this date."/></p>}
   {visits.length>limit&&<button className={styles.more} onClick={()=>setLimit(n=>n+30)}><WorkspaceText text="Show more"/> ({visits.length-limit})</button>}
   <div className={styles.total}><span><WorkspaceText text={selected?"Total of displayed tickets":"Ticket total"}/></span><strong>{money(visits.reduce((n,v)=>n+(v.amount??0),0))}</strong></div>
-  <p className={styles.note}><WorkspaceText text="Submitted ticket totals may include tax and tips. Expected follows the existing daily POS formula."/></p>
+
   {overview.notes.map(note=><p className={styles.error} key={note}><WorkspaceText text={note}/></p>)}
   <p className={styles.note}><WorkspaceText text="Updated"/> {new Intl.DateTimeFormat("en-US",{hour:"numeric",minute:"2-digit",timeZone:overview.timeZone}).format(new Date(updatedAt??overview.updatedAt))}</p>
  </section>;

@@ -1,4 +1,5 @@
 "use client";
+import { getCustomerDisplayName, isAnonymousWalkInCustomer } from "@/lib/customer-identity";
 import { ActionFeedback } from "@/components/action-feedback";
 import { OwnerCartBenefits } from "@/components/rewardlumi/owner-cart-benefits";
 import type { RewardView } from "@/types/rewardlumi";
@@ -52,6 +53,9 @@ import { PortableSyncIndicator } from "./portable/portable-sync-indicator";
 import { OwnerPosNavigation } from "./owner-pos-tabs";
 import { SingleWorkspaceWindow } from "./single-workspace-window";
 import { OwnerPosIcon } from "./owner-pos-icon";
+import { OwnerWaitingQueue } from "./owner-waiting-queue";
+import type { CustomerVisitRequestedService } from "@/types/customer-visit";
+import type { RelayTicket } from "@/types/service-relay";
 import { AdaptivePosWorkspace } from "./adaptive-pos-workspace";
 import { ServiceCatalog } from "./service-catalog";
 import { serviceDefaultAmount } from "@/lib/pos-service-catalog";
@@ -76,6 +80,7 @@ type Line = {
 };
 type Step = "staff" | "services" | "amount";
 type Cart = {
+  customerVisitId?: string;
   customServiceName?: string;
   requestedServices?: { id: string; name: string }[];
   note?: string;
@@ -226,7 +231,7 @@ function OwnerPosWorkspace({
       window.visualViewport?.removeEventListener("resize", resize);
     };
   }, []);
-  const key = `kingpos:owner-cart:v1:${scope}`;
+  const key = `kingpos:owner-cart:v2:${scope}:${workspace?.businessDate || initial.today}`;
   const [localReference, setReference] = useState(initial);
   const [localPreferences, setPreferences] = useState(initialPreferences);
   const shared =
@@ -339,6 +344,9 @@ function OwnerPosWorkspace({
       try {
         const next = await openOwnerCart({
           key,
+          legacyKey: `kingpos:owner-cart:v1:${scope}`,
+          businessDate: workspace?.businessDate || initial.today,
+          timezone: workspace?.reference?.timezone || "America/Chicago",
           scope,
           storage: {
             getItem: (name) => localStorage.getItem(name),
@@ -365,7 +373,7 @@ function OwnerPosWorkspace({
       }
     })();
     return () => controller.abort();
-  }, [key, scope, openAttempt]);
+  }, [key, scope, openAttempt, initial.today, workspace?.businessDate, workspace?.reference?.timezone]);
   useEffect(() => {
     if (panel) dialog.current?.showModal();
     else dialog.current?.close();
@@ -458,7 +466,9 @@ function OwnerPosWorkspace({
       return;
     }
     if (current.current && !busyRef.current)
-      persist({ ...current.current, ...patch });
+      persist({ ...current.current, ...patch,
+        ...("customer" in patch && patch.customer?.id !== current.current.customer?.id ? { customerVisitId: undefined, requestedServices: undefined } : {}),
+      });
   };
   const makeLine = (): Line | null => {
     if (!cart) return null;
@@ -749,6 +759,7 @@ function OwnerPosWorkspace({
           localDraftKey: key,
           lines,
           customerId: cart.customer?.id ?? null,
+          customerVisitId: cart.customerVisitId ?? null,
           customerName: cart.customer?.name ?? null,
           tipAmount: Number(cart.tip || 0),
           discountType: "fixed_amount",
@@ -860,6 +871,7 @@ function OwnerPosWorkspace({
         ? rewardView.request.quote
         : null,
     customerId: cart?.customer?.id ?? null,
+    customerVisitId: cart?.customerVisitId ?? null,
     customerName: cart?.customer?.name ?? null,
     discountType: "fixed_amount",
     discountValue: Number(cart?.discount || 0),
@@ -1375,16 +1387,47 @@ function OwnerPosWorkspace({
             {preferences.showCustomer ? (
               <button
                 disabled={busy}
-                title={cart.customer?.name}
+                title={getCustomerDisplayName(cart.customer)}
                 onClick={() => setPanel("customer")}
               >
                 <OwnerPosIcon name="employees" />
                 <span>
-                  {cart.customer?.name ?? <WorkspaceText text="Customer" />}
+                  <WorkspaceText text={getCustomerDisplayName(cart.customer)} />
                 </span>
               </button>
             ) : null}
+            <OwnerWaitingQueue salonId={salonId} ownerScope={scope} disabled={busy} onChoose={async visit => {
+              const before = current.current;
+              if (!before || busyRef.current || before.heldTicket || before.lines.length || before.amount) {
+                throw new Error("Save or reset the current ticket before opening a waiting customer. Your entries have been kept.");
+              }
+              if (!navigator.onLine) throw new Error("Reconnect before opening a waiting customer.");
+              let response: Response;
+              try {
+                response = await fetch("/api/pos/owner/waiting", {
+                  method: "POST", headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ ownerScope: scope, visitId: visit.id }), signal: AbortSignal.timeout(15000),
+                });
+              } catch { throw new Error("This waiting customer could not be opened. Reconnect and try again."); }
+              const result = await response.json().catch(() => null);
+              if (!response.ok || !result?.ok || result.ownerScope !== scope) throw new Error(result?.error ?? "This waiting customer could not be opened. Refresh Waiting.");
+              const now = current.current;
+              if (!now || now.id !== before.id || now.heldTicket || now.lines.length || now.amount) {
+                throw new Error("The current ticket changed. Your entries have been kept. Save or reset it before opening Waiting again.");
+              }
+              const selected = result.data as { visitId: string; customer: PosDeskCustomer; requestedServices: CustomerVisitRequestedService[]; sharedTicket: RelayTicket | null };
+              if (selected.visitId !== visit.id || selected.customer.id !== visit.customerId) throw new Error("The customer changed. Refresh Waiting.");
+              const next: Cart = selected.sharedTicket ? heldTicketOwnerCart(selected.sharedTicket) : {
+                ...empty(), customer: selected.customer, customerVisitId: selected.visitId,
+                requestedServices: selected.requestedServices,
+                staffId: visit.assignedStaffId && reference.staff.some(member => member.id === visit.assignedStaffId) ? visit.assignedStaffId : null,
+                serviceId: selected.requestedServices.find(service => reference.services.some(option => option.id === service.id))?.id ?? null,
+              };
+              if (!persist(next)) throw new Error("Unable to save on this device. The waiting customer is still in the list.");
+            }} />
             <PortableDraftControls
+              businessDate={workspace?.businessDate || initial.today}
+              timezone={workspace?.reference?.timezone || "America/Chicago"}
               compact
               sharedSummary={sharedSummary}
               resolveSaved={async (value) => {
@@ -1447,7 +1490,7 @@ function OwnerPosWorkspace({
               disabled={busy}
               activity={JSON.stringify(cart)}
               value={cart}
-              label={cart.customer?.name ?? "Walk-in"}
+              label={getCustomerDisplayName(cart.customer ?? {})}
               reset={reset}
               restore={(value) => !busyRef.current && persist(value)}
               idleMinutes={preferences.idleMinutes}
@@ -2079,9 +2122,9 @@ function OwnerPosWorkspace({
                   setPanel(null);
                 }}
               >
-                <WorkspaceText text="Walk-in customer" />
+                <WorkspaceText text="Walk-in Customer" />
               </button>
-              {customers.map((c) => (
+              {customers.filter((customer) => !isAnonymousWalkInCustomer(customer)).map((c) => (
                 <button
                   key={c.id}
                   onClick={() => {
@@ -2089,7 +2132,7 @@ function OwnerPosWorkspace({
                     setPanel(null);
                   }}
                 >
-                  {c.name} · {c.phone?.slice(-4)}
+                  {getCustomerDisplayName(c)}{c.phone ? ` · ${c.phone.slice(-4)}` : ""}
                 </button>
               ))}
             </div>

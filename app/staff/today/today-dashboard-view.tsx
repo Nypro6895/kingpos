@@ -27,6 +27,7 @@ import {
 
 import type { StaffWorkdayStatus } from "@/types/staff-workday";
 import type { TodayDashboardSection } from "@/lib/today-dashboard-sections";
+import type { TodaySectionReadState, TodaySectionReadStates } from "@/lib/today-priority";
 
 function sectionPending(
   dashboard: TodayDashboard,
@@ -940,7 +941,15 @@ function RightNowSection({
   );
 }
 
-function RightNowPanel({ dashboard }: { dashboard: TodayDashboard }) {
+function TodayReadStatus({ state, timeZone }: { state?: TodaySectionReadState; timeZone: string }) {
+  if (!state) return null;
+  return <p role="status" className="pb-2 text-xs text-zinc-600" data-today-read-status>
+    <WorkspaceText text={state.refreshing ? "Checking for updates…" : state.error ? "Could not check for updates." : state.offline ? "Saved data" : "Updated"} />
+    {state.updatedAt && <> · <WorkspaceText text={formatTime(state.updatedAt, timeZone)} /></>}
+  </p>;
+}
+
+function RightNowPanel({ dashboard, sectionReads }: { dashboard: TodayDashboard; sectionReads?: TodaySectionReadStates }) {
   const hasWaiting = dashboard.rightNow.waitingClients.length > 0;
   const hasUpcoming = dashboard.rightNow.upcomingBookings.length > 0;
   const canViewBookings = dashboard.permissions.canViewBookings;
@@ -951,7 +960,7 @@ function RightNowPanel({ dashboard }: { dashboard: TodayDashboard }) {
 
   if (
     canViewBookings &&
-    (sectionPending(dashboard, "bookings") ||
+    (sectionReads || sectionPending(dashboard, "bookings") ||
       (isCurrentDate && sectionPending(dashboard, "waiting")))
   ) {
     return (
@@ -964,6 +973,7 @@ function RightNowPanel({ dashboard }: { dashboard: TodayDashboard }) {
               title="Waiting"
               count={dashboard.rightNow.waitingClients.length}
             >
+              <TodayReadStatus state={sectionReads?.waiting} timeZone={dashboard.timezone} />
               {hasWaiting ? (
                 dashboard.rightNow.waitingClients.map((client) => (
                   <WaitingClientRow
@@ -974,7 +984,7 @@ function RightNowPanel({ dashboard }: { dashboard: TodayDashboard }) {
                   />
                 ))
               ) : (
-                <EmptyLine label="No clients waiting right now." />
+                <EmptyLine label={sectionReads?.waiting?.refreshing ? "Checking waiting clients…" : sectionReads?.waiting?.error || sectionReads?.waiting?.offline ? "Waiting clients could not be checked." : "No clients waiting right now."} />
               )}
             </RightNowSection>
           ))}
@@ -986,6 +996,7 @@ function RightNowPanel({ dashboard }: { dashboard: TodayDashboard }) {
             count={dashboard.rightNow.upcomingBookings.length}
             action={scheduleAction}
           >
+            <TodayReadStatus state={sectionReads?.bookings} timeZone={dashboard.timezone} />
             {hasUpcoming ? (
               dashboard.rightNow.upcomingBookings.map((booking) => (
                 <UpcomingBookingRow
@@ -995,7 +1006,7 @@ function RightNowPanel({ dashboard }: { dashboard: TodayDashboard }) {
                 />
               ))
             ) : (
-              <EmptyLine label="No appointments recorded." />
+              <EmptyLine label={sectionReads?.bookings?.refreshing ? "Checking appointments…" : sectionReads?.bookings?.error || sectionReads?.bookings?.offline ? "Appointments could not be checked." : "No appointments recorded."} />
             )}
           </RightNowSection>
         )}
@@ -1472,11 +1483,13 @@ export function TodayDashboardView({
   isOwner,
   retry,
   sectionRecovery = false,
+  sectionReads,
 }: {
   dashboard: TodayDashboard;
   isOwner: boolean;
   retry?: () => void;
   sectionRecovery?: boolean;
+  sectionReads?: TodaySectionReadStates;
 }) {
   if (dashboard.noAccess) {
     return <RestrictedDashboard dashboard={dashboard} />;
@@ -1517,10 +1530,7 @@ export function TodayDashboardView({
             </p>
 
             <p className={styles.updated}>
-              <WorkspaceText text="Updated" />{" "}
-              <WorkspaceText
-                text={formatTime(dashboard.generatedAt, dashboard.timezone)}
-              />
+              {sectionReads ? <WorkspaceText text="Live activity" /> : <><WorkspaceText text="Updated" />{" "}<WorkspaceText text={formatTime(dashboard.generatedAt, dashboard.timezone)} /></>}
             </p>
           </div>
         </header>
@@ -1548,7 +1558,7 @@ export function TodayDashboardView({
         ) : null}
 
         <section className="grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.65fr)]">
-          {isOwner ? <OwnerWaitingReminders key={dashboard.salonId} salonId={dashboard.salonId}><RightNowPanel dashboard={dashboard} /></OwnerWaitingReminders> : <RightNowPanel dashboard={dashboard} />}
+          {isOwner ? <OwnerWaitingReminders key={dashboard.salonId} salonId={dashboard.salonId}><RightNowPanel dashboard={dashboard} sectionReads={sectionReads} /></OwnerWaitingReminders> : <RightNowPanel dashboard={dashboard} sectionReads={sectionReads} />}
           {isOwner && dashboard.salonId && (
             <OwnerAttentionPanel
               key={dashboard.salonId}
@@ -1568,7 +1578,7 @@ export function TodayDashboardView({
           ) ? (
             <PendingPanel title="Team" />
           ) : (
-            <TeamPanel dashboard={teamDashboard} />
+            <><TodayReadStatus state={sectionReads?.staff} timeZone={dashboard.timezone} /><TeamPanel dashboard={teamDashboard} /></>
           )}
         </details>
         <details className="today-extra">
@@ -1580,7 +1590,7 @@ export function TodayDashboardView({
           ) ? (
             <PendingPanel title="Statistics" />
           ) : (
-            <TodayStatistics dashboard={dashboard} />
+            <><TodayReadStatus state={sectionReads?.financials} timeZone={dashboard.timezone} /><TodayStatistics dashboard={dashboard} /></>
           )}
         </details>
 
@@ -1591,12 +1601,12 @@ export function TodayDashboardView({
         ) ? (
           <PendingPanel title="Quick access" />
         ) : (
-          <QuickAccessPanel
+          <><TodayReadStatus state={sectionReads?.extras} timeZone={dashboard.timezone} /><QuickAccessPanel
             configuration={dashboard.quickAccesses}
             key={dashboard.quickAccesses.selected
               .map((shortcut) => shortcut.id)
               .join(":")}
-          />
+          /></>
         )}
         {isOwner ? <TodayForumPreview key={dashboard.salonId} /> : null}
         {isOwner ? <OwnerMarketPromo /> : null}

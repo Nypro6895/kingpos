@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
-import { closingPayload, closingSnapshot, closingValues, normalizeClosingMoney, parseClosingCents, type ClosingFormValues, type ClosingMoneyField } from "./daily-closing-input";
+import { legacyClosingValues, legacyClosingRow, closingPayload, closingSnapshot, closingValues, normalizeClosingMoney, parseClosingCents, type ClosingFormValues, type ClosingMoneyField } from "./daily-closing-input";
 import type { DailyPosClosingInputs } from "@/types/pos-daily-closing";
 
 type RecordState = {revision: number; reportDate: string; locked: boolean; closingInputs: DailyPosClosingInputs};
@@ -51,7 +51,7 @@ export function useDailyClosingSave({mode, salonId, scope, reportDate, initial, 
   const query = () => new URLSearchParams({mode, salonId, expectedScope:scope, date: reportDate, ...(intent.current ? {requestId: intent.current.requestId} : {})});
   const persist = () => {
     if (!storageKey.current) return;
-    try { (draftStorageRef.current ?? sessionStorage).setItem(storageKey.current, JSON.stringify({values: valuesRef.current, intent: intent.current, baseline: baseline.current})); }
+    try { (draftStorageRef.current ?? sessionStorage).setItem(storageKey.current, JSON.stringify({collectionIncludesTips:true, values: valuesRef.current, intent: intent.current, baseline: baseline.current})); }
     catch { /* Keep the in-memory draft and its request identity. */ }
   };
   const replaceValues = (next: ClosingFormValues) => { valuesRef.current = next; setValues(next); };
@@ -72,13 +72,14 @@ export function useDailyClosingSave({mode, salonId, scope, reportDate, initial, 
         baseline.current = current;
         setRemote(current);
         readyScope.current = `${mode}:${scope}:${reportDate}`;
-        let restored: {values?: ClosingFormValues; intent?: Intent; baseline?: RecordState} | null = null;
+        let restored: {collectionIncludesTips?: boolean; values?: ClosingFormValues; intent?: Intent; baseline?: RecordState} | null = null;
         try { restored = JSON.parse((draftStorageRef.current ?? sessionStorage).getItem(storageKey.current) ?? "null"); } catch { /* Start from the server snapshot. */ }
         if (!restored) {
           const old = legacyRef.current.read?.();
           if (old) restored = {values: old.values, baseline: old.baseline && closingSnapshot(closingValues(old.baseline)) !== closingSnapshot(closingValues(current.closingInputs)) ? {...current, revision: -1} : current};
         }
         if (restored?.values && ["cashAmount", "creditCardAmount", "otherAmount", "note"].every(k => typeof restored!.values![k as keyof ClosingFormValues] === "string")) {
+          if (!restored.collectionIncludesTips) {restored.values=legacyClosingValues(restored.values);if(restored.baseline)restored.baseline={...restored.baseline,closingInputs:legacyClosingRow(restored.baseline.closingInputs)};}
           if (!edits.current) replaceValues({...restored.values, tipInput: restored.values.tipInput ?? ""});
           if (restored.intent && restored.baseline?.reportDate === reportDate) {
             intent.current = restored.intent;
@@ -106,6 +107,7 @@ export function useDailyClosingSave({mode, salonId, scope, reportDate, initial, 
     replaceValues({...valuesRef.current, [key]: value});
     if (!busy.current && !intent.current && status !== "conflict") { setStatus("idle"); setMessage(null); }
     persist();
+    clearTimer(); debounce.current = setTimeout(() => save(), 700);
   }
 
   function finish(reply: Reply, savedIntent: Intent) {
@@ -120,7 +122,7 @@ export function useDailyClosingSave({mode, salonId, scope, reportDate, initial, 
     }
     const draftMatches = closingSnapshot(valuesRef.current) === JSON.stringify(savedIntent.values);
     if (draftMatches) { replaceValues(closingValues(current.closingInputs)); setStatus("saved"); setMessage(null); }
-    else { setStatus("idle"); setMessage("The earlier values were saved. Your newer edits are not saved yet."); }
+    else { setStatus("idle"); setMessage("Your latest changes are saving."); clearTimer(); debounce.current = setTimeout(() => save(), 700); }
     persist();
     if (typeof BroadcastChannel !== "undefined") {
       const channel = new BroadcastChannel(`kingpos:workspace:${salonId}`);

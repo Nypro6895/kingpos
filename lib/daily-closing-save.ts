@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { closingPayload, closingSnapshot, closingValues, normalizeClosingMoney, type ClosingFormValues, type ClosingMoneyField } from "@/lib/daily-closing-input";
+import { legacyClosingValues, legacyClosingRow, closingPayload, closingSnapshot, closingValues, normalizeClosingMoney, type ClosingFormValues, type ClosingMoneyField } from "@/lib/daily-closing-input";
 
 export type ClosingRow = { cashAmount: number; creditCardAmount: number; otherAmount: number; tipInput?: number | null; entered?: boolean; note: string | null; status: string };
 type SavedRead<T> = { closingInputs: T; readOnly: boolean };
@@ -73,7 +73,7 @@ export function useDailyClosingSave<T extends ClosingRow>(options: Options<T>) {
       try {
         const { storage, storageKey } = callbacks.current;
         if (!next.pending && matches(next.baseline, next.values) && next.phase !== "review") storage.removeItem(storageKey);
-        else storage.setItem(storageKey, JSON.stringify({ version: 1, values: next.values, baseline: next.baseline, pending: next.pending, explicitSave: next.explicitSave, review: next.phase === "review" }));
+        else storage.setItem(storageKey, JSON.stringify({ version: 1, collectionIncludesTips:true, values: next.values, baseline: next.baseline, pending: next.pending, explicitSave: next.explicitSave, review: next.phase === "review" }));
       } catch { next = { ...next, storageWarning: true }; }
     }
     current.current = next;
@@ -94,9 +94,10 @@ export function useDailyClosingSave<T extends ClosingRow>(options: Options<T>) {
         const draft = JSON.parse(callbacks.current.storage.getItem(callbacks.current.storageKey) ?? "null");
         // Keep Portable drafts created by the previous form as well.
         if (validValues(draft?.values ?? draft)) {
-          const values = editRevision.current ? next.values : {tipInput: "", ...(draft.values ?? draft)};
-          const baseline = validClosingRow(draft.baseline) ? draft.baseline as T : next.baseline;
+          const values = editRevision.current ? next.values : draft.collectionIncludesTips ? {tipInput:"",...(draft.values??draft)} : legacyClosingValues({tipInput:"",...(draft.values??draft)});
+          const baseline = validClosingRow(draft.baseline) ? (draft.collectionIncludesTips?draft.baseline:legacyClosingRow(draft.baseline)) as T : next.baseline;
           const pending = validValues(draft.pending?.values) && validClosingRow(draft.pending?.expectedClosing) ? draft.pending as Intent<T> : null;
+          if(pending&&!draft.collectionIncludesTips){pending.values=legacyClosingValues(pending.values);pending.expectedClosing=legacyClosingRow(pending.expectedClosing);}
           next = { ...next, values, baseline, pending, explicitSave: true,
             phase: pending ? "unknown" : draft.review === true ? "review" : "idle", message: pending ? unknownMessage : null };
           if (!pending) next = reconcile(next, next.latest);
@@ -125,6 +126,7 @@ export function useDailyClosingSave<T extends ClosingRow>(options: Options<T>) {
     if (now.storageKey !== options.storageKey) return;
     if (now.values[key] !== value) editRevision.current++;
     const next = { ...now, values: { ...now.values, [key]: value },
+      explicitSave: now.pending || ["review","unknown","checking","loading"].includes(now.phase) ? now.explicitSave : false,
       phase: ["saved", "matched", "error"].includes(now.phase) ? "idle" : now.phase,
       message: ["saved", "matched", "error"].includes(now.phase) ? null : now.message } as State<T>;
     // Typing the old baseline during a conflict is still a deliberate edit;
@@ -166,7 +168,7 @@ export function useDailyClosingSave<T extends ClosingRow>(options: Options<T>) {
       const unchanged = matches(saved, latest.values);
       acknowledged.current = true;
       const next: State<T> = { ...latest, baseline: saved, latest: saved, pending: null, values: unchanged ? closingValues(saved) : latest.values,
-        phase: unchanged ? "saved" : "idle", explicitSave: !unchanged,
+        phase: unchanged ? "saved" : "idle", explicitSave: false,
         message: unchanged ? null : "The earlier values were saved. Your newer edits are not saved yet." };
       // A newer report can arrive before this write's delayed acknowledgement.
       // Do not roll it back to the older response or discard newer local edits.
@@ -178,6 +180,14 @@ export function useDailyClosingSave<T extends ClosingRow>(options: Options<T>) {
         message: `${unknownMessage} ${error instanceof Error ? error.message : "Connection interrupted."}` });
     } finally { clearTimeout(timer); }
   }
+
+  const saveLatest = useRef(save);
+  useEffect(() => { saveLatest.current = save; });
+  useEffect(() => {
+    if (state.phase !== "idle" || state.readOnly || state.explicitSave || matches(state.baseline, state.values)) return;
+    const timer = setTimeout(() => { void saveLatest.current(); }, 700);
+    return () => clearTimeout(timer);
+  }, [state.values, state.phase, state.readOnly, state.baseline, state.explicitSave]);
 
   function blurMoney(key: ClosingMoneyField) {
     updateValue(key, normalizeClosingMoney(current.current.values[key]));

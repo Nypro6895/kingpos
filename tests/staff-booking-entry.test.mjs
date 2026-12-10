@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
+import { buildSync } from "esbuild";
 import ts from "typescript";
 
 const salonId = "11111111-1111-4111-8111-111111111111";
@@ -31,6 +32,9 @@ const dateNames = ["isIsoDate", "pad", "timeZoneParts", "timeZoneOffsetMs", "zon
 const dateFunctions = compile(dates.statements
   .filter(node => ts.isFunctionDeclaration(node) && dateNames.includes(node.name?.text))
   .map(node => node.getText(dates)).join("\n"));
+
+const pure = { exports: {} };
+new Function("module", "exports", buildSync({ stdin: { contents: 'export * from "./lib/public-booking-contact";export * from "./lib/public-booking-link-selection";export * from "./lib/salon-booking-availability";', loader: "ts", resolveDir: process.cwd() }, bundle: true, platform: "node", format: "cjs", write: false }).outputFiles[0].text)(pure, pure.exports);
 
 function fixture() {
   return {
@@ -62,6 +66,10 @@ function fixture() {
 function loader(context) {
   return compile(readFileSync("lib/public-booking.ts", "utf8"), {
     "@/lib/bookings": dateFunctions,
+    "@/lib/public-booking-contact": pure.exports,
+    "@/lib/public-booking-link-selection": pure.exports,
+    "@/lib/salon-booking-availability": pure.exports,
+    "@/lib/salon-operating-status": { getPublicSalonOperatingHours: async () => ({ timeZone: "America/Chicago", weeklyHours: [1,2,3,4,5,6].map(dayOfWeek=>({dayOfWeek,opensAtLocal:"09:00",closesAtLocal:"17:00"})), specialHours: [], override: null, status: { kind: "open" } }) },
     "@/lib/supabase/server": {
       createSupabaseServerClient: () => ({ rpc: async name => ({ data: name === "get_public_booking_context" ? context : null, error: null }) }),
       createAuthenticatedSupabaseServerClient: async () => null,

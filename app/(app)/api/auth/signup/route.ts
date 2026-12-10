@@ -8,6 +8,8 @@ import {
   ACCESS_TOKEN_COOKIE,
   REFRESH_TOKEN_COOKIE,
   createSupabaseServerClient,
+  createAuthenticatedSupabaseServerClient,
+  createUserScopedSupabaseServerClient,
 } from "@/lib/supabase/server";
 import {
   fallbackPostAuthWorkspaceNavigation,
@@ -19,6 +21,8 @@ import { writeNormalizedWorkspaceContextCookies } from "@/lib/current-context";
 import { NextResponse } from "next/server";
 import { normalizePhoneForIdentity } from "@/lib/phone-normalization";
 import { signupPhonePath } from "@/lib/signup-phone-routing";
+import { getGuestManageBooking } from "@/lib/public-booking";
+import { postBookingClaimPath, postBookingPersonalPath } from "@/lib/post-booking-account";
 
 const LOGIN_PATH = "/login";
 const SIGNUP_PATH = "/signup";
@@ -43,7 +47,7 @@ function signupErrorResponse(
   message: string,
   status: number,
   nextPath: string,
-  security?: { code: string; challengeRequired: boolean },
+  security?: { code?: string; challengeRequired?: boolean; accountExists?: boolean },
 ) {
   if (wantsJsonResponse(request)) {
     return NextResponse.json({ error: message, ...security }, { status, headers: { "Cache-Control": "no-store" } });
@@ -69,12 +73,36 @@ export async function POST(request: Request) {
   if (!isSameOriginMutation(request)) return Response.json({ error: "Invalid request origin. Reload the page and try again." }, { status: 403, headers: { "Cache-Control": "no-store" } });
   const supabase = createSupabaseServerClient();
   const formData = await request.formData();
-  const email = readString(formData, "email").toLowerCase();
+  let email = readString(formData, "email").toLowerCase();
   const password = readString(formData, "password");
-  const displayName = readString(formData, "display_name");
-  const phone = normalizePhoneForIdentity(readString(formData, "phone"));
+  let displayName = readString(formData, "display_name");
+  let phone = normalizePhoneForIdentity(readString(formData, "phone"));
   const requestedPath = readString(formData, "next");
-  const nextPath = sanitizeAuthReturnPath(requestedPath);
+  let nextPath = sanitizeAuthReturnPath(requestedPath);
+  const bookingToken = readString(formData, "booking_token").toLowerCase();
+  const bookingPath = bookingToken ? postBookingClaimPath(bookingToken) : null;
+
+  if (bookingToken) {
+    if (!bookingPath) return signupErrorResponse(request, "This appointment link is unavailable. Your booking is still saved with the salon.", 400, "/beauty");
+    nextPath = bookingPath;
+    try {
+      const booking = await getGuestManageBooking(bookingToken);
+      if (!booking.ok) return signupErrorResponse(request, "This appointment link is unavailable. Open your original manage link or contact the salon.", 400, nextPath);
+      // Only the validated booking capability supplies signup identity here.
+      // Posted contacts and arbitrary booking IDs cannot bind an appointment.
+      email = booking.booking.customer.email?.trim().toLowerCase() ?? "";
+      displayName = booking.booking.customer.name?.trim() ?? "";
+      phone = normalizePhoneForIdentity(booking.booking.customer.phone);
+      const existing = await createAuthenticatedSupabaseServerClient();
+      if (existing) {
+        const claimed = await existing.rpc("claim_guest_booking_by_manage_token", { raw_token: bookingToken });
+        if (claimed.error || !claimed.data?.ok || !claimed.data?.booking_id) return signupErrorResponse(request, "This appointment could not be saved to your signed-in account. Open the manage link to retry.", 409, nextPath);
+        return signupSuccessResponse(request, postBookingPersonalPath(claimed.data.booking_id));
+      }
+    } catch {
+      return signupErrorResponse(request, "Your appointment could not be checked. Please retry. Your booking is already saved with the salon.", 503, nextPath);
+    }
+  }
 
   if (!supabase) {
     return signupErrorResponse(
@@ -98,7 +126,8 @@ export async function POST(request: Request) {
     return signupErrorResponse(request, "Enter the phone number you use at the salon.", 400, nextPath);
   }
 
-  const onboardingPath = signupPhonePath(nextPath === "/explore" ? "/activity" : nextPath);
+  const onboardingPath = bookingPath ?? signupPhonePath(nextPath === "/explore" ? "/activity" : nextPath);
+  const existingAccountResponse = () => signupErrorResponse(request, "An account already uses these details. Sign in to save this appointment.", 409, nextPath, { accountExists: true });
 
   let signupTicket: string;
   try {
@@ -112,7 +141,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    if (!await isSignupPhoneAvailable(phone)) return signupErrorResponse(request, DUPLICATE_SIGNUP_PHONE_MESSAGE, 409, nextPath);
+    if (!await isSignupPhoneAvailable(phone)) return bookingPath ? existingAccountResponse() : signupErrorResponse(request, DUPLICATE_SIGNUP_PHONE_MESSAGE, 409, nextPath);
   } catch { return signupErrorResponse(request, "Phone numbers could not be checked. Please try again later.", 503, nextPath); }
   const { data, error } = await supabase.auth.signUp({
     email,
@@ -126,12 +155,14 @@ export async function POST(request: Request) {
         display_name: displayName || email,
         signup_phone: phone,
         signup_phone_complete: false,
+        ...(bookingPath ? { signup_context: "post_booking" } : {}),
       },
     },
   });
 
   if (error) {
-    try { if (!await isSignupPhoneAvailable(phone)) return signupErrorResponse(request, DUPLICATE_SIGNUP_PHONE_MESSAGE, 409, nextPath); } catch { /* Preserve original Auth error on a transient recheck failure. */ }
+    try { if (!await isSignupPhoneAvailable(phone)) return bookingPath ? existingAccountResponse() : signupErrorResponse(request, DUPLICATE_SIGNUP_PHONE_MESSAGE, 409, nextPath); } catch { /* Preserve original Auth error on a transient recheck failure. */ }
+    if (bookingPath && ["email_exists", "user_already_exists"].includes(error.code ?? "")) return existingAccountResponse();
     const authError = getSupabaseAuthErrorResponse(
       error,
       "Unable to create account.",
@@ -169,7 +200,18 @@ export async function POST(request: Request) {
 
     return { ...fallbackPostAuthWorkspaceNavigation(), redirectTo: onboardingPath };
   });
-  const response = signupSuccessResponse(request, navigation.redirectTo);
+  let redirectTo = navigation.redirectTo;
+  if (bookingPath) {
+    // Use the newly issued session, not the previous request's cookie identity.
+    // If linking is temporarily unavailable, the explicit return page retries
+    // through a POST action after the response has installed these cookies.
+    const userClient = createUserScopedSupabaseServerClient(data.session.access_token);
+    try {
+      const claimed = await userClient?.rpc("claim_guest_booking_by_manage_token", { raw_token: bookingToken });
+      redirectTo = claimed?.data?.ok && claimed.data.booking_id ? postBookingPersonalPath(claimed.data.booking_id) : bookingPath;
+    } catch { redirectTo = bookingPath; }
+  }
+  const response = signupSuccessResponse(request, redirectTo);
   response.cookies.set(
     ACCESS_TOKEN_COOKIE,
     data.session.access_token,

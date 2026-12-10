@@ -309,7 +309,7 @@ export async function refreshAppLocalResource<T>(scope: string, name: string, ar
           signal.addEventListener("abort", cancel, { once: true });
           options.signal?.addEventListener("abort", cancelSpeculation, { once: true });
           if (signal.aborted || options.signal?.aborted && !cell.active) controller.abort();
-          const phase = ["staff", "bookings", "waiting", "financials", "extras"].indexOf(String(args.phase));
+          const phase = ["bookings", "waiting", "staff", "financials", "extras"].indexOf(String(args.phase));
           const priority = options.priority ?? (name === "shell.navigation" ? 5 : name.startsWith("shell.") ? 40 : phase >= 0 ? 10 + phase : 0);
           try { return await readPriorityScheduler.run({ scope, key: cell.context.key, route,
             priority, background: options.background,
@@ -427,7 +427,7 @@ export async function prefetchAppLocalResource<T>(scope: string, name: string, a
   }
 }
 
-export function useAppLocalResource<T>(scope: string | undefined, name: string, args: Record<string, unknown> = {}, options: { enabled?: boolean; refreshAfterMs?: number; initialOnly?: boolean } = {}) {
+export function useAppLocalResource<T>(scope: string | undefined, name: string, args: Record<string, unknown> = {}, options: { enabled?: boolean; refreshAfterMs?: number; initialOnly?: boolean; priority?: number } = {}) {
   const signature = JSON.stringify(stable(args)), actualScope = scope ?? "", { cell } = cellFor(actualScope, name, args);
   const subscribe = useCallback((changed: () => void) => {
     cell.listeners.add(changed);
@@ -441,8 +441,8 @@ export function useAppLocalResource<T>(scope: string | undefined, name: string, 
   // a second full reader alongside those already mounted section readers.
   const initialSatisfied = Boolean(options.initialOnly && (state.data !== undefined && !state.offline || state.error));
   const available = appLocalResourceCache.isAvailable(cell.context);
-  const refresh = useCallback(() => actualScope ? refreshAppLocalResource<T>(actualScope, name, JSON.parse(signature)) : Promise.resolve(), [actualScope, name, signature]);
-  const ensureFresh = useCallback(() => actualScope ? refreshAppLocalResource<T>(actualScope, name, JSON.parse(signature), { force: false, freshForMs: options.refreshAfterMs }) : Promise.resolve(), [actualScope, name, signature, options.refreshAfterMs]);
+  const refresh = useCallback(() => actualScope ? refreshAppLocalResource<T>(actualScope, name, JSON.parse(signature), { priority: options.priority }) : Promise.resolve(), [actualScope, name, signature, options.priority]);
+  const ensureFresh = useCallback(() => actualScope ? refreshAppLocalResource<T>(actualScope, name, JSON.parse(signature), { force: false, freshForMs: options.refreshAfterMs, priority: options.priority }) : Promise.resolve(), [actualScope, name, signature, options.refreshAfterMs, options.priority]);
   useEffect(() => {
     if (!actualScope || !available || options.enabled === false || initialSatisfied) return;
     const release = retainActiveResource(cell);

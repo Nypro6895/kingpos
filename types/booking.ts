@@ -190,7 +190,7 @@ export type BookingInspirationView = BookingInspiration & {
 };
 
 export type BookingWithRelations = Booking & {
-  customer: Pick<Customer, "id" | "name" | "phone" | "email"> | null;
+  customer: (Pick<Customer, "id" | "name" | "phone" | "email"> & Partial<Pick<Customer, "customer_user_id">>) | null;
   staff: Pick<Staff, "id" | "display_name"> | null;
 };
 

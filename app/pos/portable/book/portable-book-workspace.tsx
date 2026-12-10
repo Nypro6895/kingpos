@@ -27,6 +27,7 @@ import type {
   PortableBookingSlot,
   PortableBookData,
   PortableCreateAppointmentInput,
+  PortableBookingPaymentRequired,
 } from "@/app/pos/portable/actions";
 
 import { usePortableWorkspaceState } from "@/app/pos/portable/portable-workspace-state";
@@ -35,12 +36,14 @@ import { listPortableOperations, savePortableOperation, PORTABLE_OPERATIONS_CHAN
 type Result =
   | { data: PortableBookAppointment; error?: never; ok: true }
   | { data?: never; error: string; ok: false };
+type CreateResult = {data: PortableBookAppointment | PortableBookingPaymentRequired; ok: true} | {error: string; ok: false};
 
 type Props = {
   refreshAction?: (date: string) => Promise<PortableBookAppointment[]>;
   hoursAction?: (date: string) => Promise<BookingOpeningHours>;
   staffOptionsAction?: StaffOptionsAction;
-  action: (input: PortableCreateAppointmentInput) => Promise<Result>;
+  action: (input: PortableCreateAppointmentInput) => Promise<CreateResult>;
+  paymentLinkAction?: (bookingId: string) => Promise<{ok: true; data: PortableBookingPaymentRequired | null} | {ok: false; error: string}>;
   data: PortableBookData;
   searchCustomersAction?: BookingCustomerSearch;
   slotsAction?: (input: { serviceId: string; serviceIds?: string[]; staffIds?: (string | null)[]; staffId: string; date: string; bookingId?: string }) => Promise<PortableBookingSlot[]>;
@@ -56,12 +59,13 @@ function addDays(value: string, days: number) {
   return date.toISOString().slice(0, 10);
 }
 
-export function PortableBookWorkspace({ action, data, searchCustomersAction, slotsAction, manageAction, hoursAction, staffOptionsAction, refreshAction }: Props) {
+export function PortableBookWorkspace({ action, data, searchCustomersAction, slotsAction, manageAction, hoursAction, staffOptionsAction, refreshAction, paymentLinkAction }: Props) {
   const __vt = useWorkspaceTranslation();
 
   const rootRef = useRef<HTMLElement>(null);
   const noShowClock = useBookingClock();
   const workspace = usePortableWorkspaceState();
+  const workspaceScope = workspace?.scope;
   const [appointments, setAppointments] = useState(data.appointments);
   const [serverSnapshot, setServerSnapshot] = useState(data.appointments);
   if (serverSnapshot !== data.appointments) {
@@ -87,14 +91,14 @@ export function PortableBookWorkspace({ action, data, searchCustomersAction, slo
       } catch { /* Keep the last known bookings available while offline. */ }
       finally { loading = false; }
     };
-    const unsubscribe=workspace?subscribePosChanges(workspace.scope.split(":")[0],change=>{if(change.resource==="booking")void refresh();}):()=>{};
+    const unsubscribe=workspaceScope?subscribePosChanges(workspaceScope.split(":")[0],change=>{if(change.resource==="booking")void refresh();}):()=>{};
     const frame = requestAnimationFrame(() => void refresh());
     const timer = setInterval(() => void refresh(), 30000);
     window.addEventListener("focus", refresh);
     window.addEventListener("online", refresh);
     document.addEventListener("visibilitychange", refresh);
     return () => { active = false; unsubscribe(); cancelAnimationFrame(frame); clearInterval(timer); window.removeEventListener("focus", refresh); window.removeEventListener("online", refresh); document.removeEventListener("visibilitychange", refresh); };
-  }, [refreshAction, selectedDate, calendarFocusRequest, workspace?.scope]);
+  }, [refreshAction, selectedDate, calendarFocusRequest, workspaceScope]);
   useEffect(() => {
     // Panels stay mounted, so a repeated click on Book must also recenter the calendar.
     function activateBook(event: MouseEvent) {
@@ -115,6 +119,7 @@ export function PortableBookWorkspace({ action, data, searchCustomersAction, slo
   const [editorField, setEditorField] = useState<BookingEditField>();
   const [openingHours, setOpeningHours] = useState<BookingOpeningHours | undefined>(data.openingHours);
   const [showCreate, setShowCreate] = useState(false);
+  const [payment, setPayment] = useState<PortableBookingPaymentRequired | null>(null);
   useEffect(() => {
     if (!hoursAction) return;
     let active = true;
@@ -171,7 +176,7 @@ export function PortableBookWorkspace({ action, data, searchCustomersAction, slo
     if(showCreate) return;
     setCustomerId(customer?.id);setCustomerName(customer?.name??"");setCustomerPhone(customer?.phone??"");setCustomerEmail(customer?.email??"");
     dismissPortableKeyboard(); setNotes(""); setEditorField(undefined); setServiceIds([]);
-    setEditing(null);
+    setEditing(null);setPayment(null);
     setAssignmentMode(policy.autoAssignEnabled === false ? "shared" : "auto"); setStaffId(""); setServiceStaff({});
     const now = Date.now();
     requestRef.current = { requestId: crypto.randomUUID(), requestedAt: new Date(now).toISOString() };
@@ -198,16 +203,26 @@ export function PortableBookWorkspace({ action, data, searchCustomersAction, slo
             setError("This appointment already has a ticket waiting to sync. Resolve it in Ticket before making further changes."); return;
           }
         }
+        if (item.status === "pending" && data.canCreate && paymentLinkAction) {
+          const link = await paymentLinkAction(item.id);
+          if (!link.ok) {setError(link.error);return;}
+          if (link.data) {setEditing(item);setPayment(link.data);setShowCreate(true);return;}
+        }
         const result = await manageAction({ bookingId: item.id, action: mode === "ticket" ? "ticket" : "read" });
         if (!result.ok) { setError(result.error); return; }
         const next = result.data;
         replaceAppointment(next);
+        if (next.status === "pending" && data.canCreate && paymentLinkAction) {
+          const link = await paymentLinkAction(next.id);
+          if (!link.ok) {setError(link.error);return;}
+          if (link.data) {setEditing(next);setPayment(link.data);setShowCreate(true);return;}
+        }
         if (mode === "ticket") { openBookingInPortablePos(next); return; }
         if (mode === "status") { setStatusTarget(next); setCancelReason(next.noShowNote ?? ""); return; }
         if (next.ticketId || !["pending", "scheduled", "confirmed"].includes(next.status)) {
           setError("This appointment has changed and can no longer be edited here. Its latest status is now shown."); return;
         }
-        setEditorField(field);setNotes(next.notes ?? "");
+        setPayment(null);setEditorField(field);setNotes(next.notes ?? "");
         setEditing(next); setCustomerName(next.customerName ?? "");
         setCustomerId(next.customerId); setCustomerPhone(next.customerPhone ?? ""); setCustomerEmail(next.customerEmail ?? "");
         setServiceIds(next.serviceIds ?? []); setStaffId(next.staffId ?? "");
@@ -310,7 +325,7 @@ export function PortableBookWorkspace({ action, data, searchCustomersAction, slo
   }, [appointments, data.timezone, query, range, selectedDate, status, view]);
 
   function submitAppointment() {
-    if (editingChanged || isPending) return;
+    if (editingChanged || isPending || payment) return;
     setError("");
     startTransition(async () => {
       try {
@@ -320,6 +335,7 @@ export function PortableBookWorkspace({ action, data, searchCustomersAction, slo
       if (timeError) { setError(timeError); return; }
       const input = {
         ...requestRef.current,
+        idempotencyKey: requestRef.current?.requestId,
         notes,
         customerId,
         customerEmail,
@@ -336,10 +352,17 @@ export function PortableBookWorkspace({ action, data, searchCustomersAction, slo
         lines: selectedSlot?.lines?.map((line,index)=>({...line,id:`pending-${index}`,price:line.price??data.services.find(service=>service.id===line.serviceId)?.base_price??0})),
         startAt: input.startAt, endAt: selectedSlot?.endAt ?? new Date(Date.parse(input.startAt) + selectedServices.reduce((sum, service) => sum + (service?.duration_minutes ?? 30), 0) * 60000).toISOString(),
         serviceIds, staffId: assignmentMode === "shared" ? staffId || null : null, serviceNames: selectedServices.map(service => service?.name ?? "Service"), staffName: selectedSlot?.staffName ?? ([...new Set(staffIds.map(id => data.staff.find(row => row.id === id)?.display_name).filter(Boolean))].join(", ") || null), status: "pending" };
-      const result: Result = editing && manageAction ? await manageAction({bookingId: editing.id, action: "edit", payload: {notes,customerId,serviceIds,staffId,staffIds,startAt:salonStart,updatedAt:editing.updatedAt}}) : workspace?.offlineEnabled ? (await savePortableOperation(workspace.scope, "booking", { ...input, localAppointment }), { ok: true, data: localAppointment }) : await action(input);
+      if (!editing && data.bookingPolicy?.manualDepositRequired && !navigator.onLine) {setError("Connect to the internet to prepare the customer's payment link. This appointment has not been created.");return;}
+      const result: CreateResult = editing && manageAction ? await manageAction({bookingId: editing.id, action: "edit", payload: {notes,customerId,serviceIds,staffId,staffIds,startAt:salonStart,updatedAt:editing.updatedAt}}) : workspace?.offlineEnabled && data.bookingPolicy?.manualDepositRequired !== true ? (await savePortableOperation(workspace.scope, "booking", { ...input, localAppointment }), { ok: true, data: localAppointment }) : await action(input);
 
       if (!result.ok) {
         setError(posUserMessage(result.error));
+        return;
+      }
+
+      if ("paymentRequired" in result.data) {
+        setPayment(result.data);
+        if (refreshAction) void refreshAction(selectedDate).then(rows=>setAppointments(current=>mergeBookingSnapshots(current,rows))).catch(()=>{});
         return;
       }
 
@@ -395,7 +418,7 @@ export function PortableBookWorkspace({ action, data, searchCustomersAction, slo
         {data.setupMessage ? <p className="px-3 py-2 text-sm text-amber-800" role="status"><WorkspaceText text={data.setupMessage} /></p> : null}
         {error && !showCreate && !statusTarget && <p role="alert" className="px-3 py-2 text-sm text-red-700"><WorkspaceText text={error} /></p>}
         <div className={styles.bookingBody} data-editing={showCreate}><div className={styles.bookingContent}><BookingViews focusRequest={calendarFocusRequest} openingHours={openingHours} actions={manageAction ? { edit: data.canCreate ? (item, field) => loadAppointment(item, "edit", field) : undefined, status: data.canCreate || data.canCancel ? item => loadAppointment(item, "status") : undefined, ticket: data.canCreateTicket ? item => loadAppointment(item, "ticket") : undefined } : undefined} appointments={visible} data={data} date={selectedDate} view={view} showDates={range !== "day"} /></div>
-        {showCreate && <BookingEditor key={editing?.id ?? "new"} data={data} editing={latestEditing} stale={editingChanged} initialField={editorField}
+        {showCreate && payment ? <PortableBookingPaymentPanel payment={payment} onClose={()=>{setShowCreate(false);setPayment(null);setError("");}}/> : showCreate && <BookingEditor key={editing?.id ?? "new"} data={data} editing={latestEditing} stale={editingChanged} initialField={editorField}
           customerId={customerId} customerName={customerName} customerPhone={customerPhone} customerEmail={customerEmail}
           onContact={(field,value)=>{if(field==="name") {setCustomerName(value);setCustomerId(undefined);}else if(field==="phone") {setCustomerPhone(value);setCustomerId(undefined);}else setCustomerEmail(value);}}
           onCustomer={selectCustomer} searchCustomersAction={searchCustomersAction} serviceIds={serviceIds} staffIds={staffIds}
@@ -412,4 +435,19 @@ export function PortableBookWorkspace({ action, data, searchCustomersAction, slo
 
     </section>
   );
+}
+
+function PortableBookingPaymentPanel({payment,onClose}:{payment:PortableBookingPaymentRequired;onClose:()=>void}) {
+  const t=useWorkspaceTranslation();
+  const [copied,setCopied]=useState(false),[copyError,setCopyError]=useState("");
+  useEffect(()=>{const close=(event:KeyboardEvent)=>{if(event.key==="Escape"){event.preventDefault();onClose();}};document.addEventListener("keydown",close);return()=>document.removeEventListener("keydown",close);},[onClose]);
+  return <aside className={styles.editor} role="region" aria-label={t("Customer payment")}>
+    <header className={styles.editorHeading}><h2><WorkspaceText text="Awaiting customer payment"/></h2><button type="button" aria-label={t("Close customer payment")} onClick={onClose}>×</button></header>
+    <div className={`${styles.editorBody} ${styles.paymentBody}`}><p role="status"><WorkspaceText text={payment.message}/></p><p><WorkspaceText text="This appointment is not confirmed until the customer completes payment and the salon's confirmation rules are met."/></p>
+      <a className={styles.paymentLink} href={payment.checkoutUrl} target="_blank" rel="noopener noreferrer"><WorkspaceText text="Open customer payment link"/></a>
+      <button type="button" className={styles.paymentCopy} onClick={async()=>{try{await navigator.clipboard.writeText(payment.checkoutUrl);setCopied(true);setCopyError("");}catch{setCopyError("Select and copy the payment link below.");}}}><WorkspaceText text={copied?"Payment link copied":"Copy payment link"}/></button>
+      <label className={styles.editorContact}><WorkspaceText text="Payment link"/><input readOnly value={payment.checkoutUrl} onFocus={event=>event.currentTarget.select()}/></label>
+      {copyError?<p role="alert" className={styles.editorError}><WorkspaceText text={copyError}/></p>:null}
+    </div><footer className={styles.editorFooter}><button type="button" className={styles.paymentCopy} onClick={onClose}><WorkspaceText text="Done"/></button></footer>
+  </aside>;
 }

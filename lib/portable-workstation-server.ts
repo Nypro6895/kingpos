@@ -383,6 +383,13 @@ async function runCustomerAction(commandName: string, input: RecordValue, reques
   if (station.can_interact === false && commandName !== "read") throw new PortableWorkstationError("This customer screen is view only.", 403);
   if(commandName!=="read")await command("assertWindow",actor);
   const staffOnline = summary(station).staffOnline;
+  const reportedCheckIn = /^reported-checkin\.(begin|read|cancel|complete|name)$/.test(commandName);
+  const assertReportedIdle = (current: Station) => {
+    const preview = current.latest_envelope?.payload;
+    const receipt = isRecord(preview?.payload) ? preview.payload : null;
+    if (preview?.completedAt || receipt && (receipt.customer || Array.isArray(receipt.staffLines) && receipt.staffLines.length > 0 || ["subtotal", "discount", "tax", "tip", "total", "totalBeforeTip"].some(key => Number(receipt[key]) > 0))) throw new PortableWorkstationError("The customer screen changed. Please enter your phone again.", 409);
+  };
+  if (reportedCheckIn && commandName !== "reported-checkin.cancel") assertReportedIdle(station);
   // Enrollment authorizes the standalone kiosk throughout the day. Only live
   // checkout commands depend on the cashier's lease; signed intents retain the
   // separate online/cart/revision checks in the workstation state machine.
@@ -390,7 +397,7 @@ async function runCustomerAction(commandName: string, input: RecordValue, reques
   const previewCustomer = isRecord(station.latest_envelope?.payload.payload) && isRecord(station.latest_envelope?.payload.payload.customer) ? station.latest_envelope.payload.payload.customer : null;
   const standaloneReward = commandName === "rewards" && input.op === "load" && typeof args.visitId === "string" && (input.balanceOnly === true || input.checkout === undefined && (!staffOnline || !previewCustomer));
   if (standaloneReward) await assertCheckInVisit(actor, args.visitId);
-  const standalone = commandName === "phone" && input.localCheckout !== true || commandName === "services" || commandName.startsWith("checkin.receipt.") || standaloneReward;
+  const standalone = commandName === "phone" && input.localCheckout !== true || commandName === "services" || commandName.startsWith("checkin.receipt.") || reportedCheckIn || standaloneReward;
   if (!standalone && !staffOnline) throw new PortableWorkstationError("The staff POS is disconnected. Please wait for staff to sign in.", 409);
   const lifecycle = await draftLifecycle(station);
   const token = lifecycle.token;
@@ -472,6 +479,10 @@ async function runCustomerAction(commandName: string, input: RecordValue, reques
   }
   // A concurrent replacement may not receive even the response to an old request.
   const fresh = await customerContext(windowId, expectedCustomer);
+  if (reportedCheckIn && commandName !== "reported-checkin.cancel") {
+    if (fresh.station.draft_id !== station.draft_id || fresh.station.generation !== station.generation) throw new PortableWorkstationError("The customer screen changed. Please enter your phone again.", 409);
+    assertReportedIdle(fresh.station);
+  }
   if (checkoutScope) {
     if (fresh.station.generation !== station.generation) throw new PortableWorkstationError("The customer screen connection changed.", 409);
     await assertBenefitCheckout(fresh.station);
@@ -479,7 +490,7 @@ async function runCustomerAction(commandName: string, input: RecordValue, reques
       await sendEvent(actor, "intent", { kind: "benefitsChanged", domain: commandName, ...checkoutScope, id: randomUUID() });
     }
   }
-  if (commandName === "phone" && isRecord(result) && result.ok === true && isRecord(result.data) && result.data.mode === "check_in" && isRecord(result.data.visit)) {
+  if (["phone", "reported-checkin.complete", "reported-checkin.name"].includes(commandName) && isRecord(result) && result.ok === true && isRecord(result.data) && result.data.mode === "check_in" && isRecord(result.data.visit)) {
     await allowCheckInVisit(actor, String(result.data.visit.id ?? ""), request, startedAt);
   }
   await customerContext(windowId, expectedCustomer);

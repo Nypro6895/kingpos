@@ -219,6 +219,7 @@ import { getPosLiveDraft } from "@/app/pos/actions";
 import { withPortableServiceAddOns } from "@/lib/pos-service-catalog-server";
 import { marketServiceClient } from "@/lib/market-payments";
 import { safeAccountAvatarUrl } from "@/lib/account-avatar";
+import { REYLUMI_METADATA_BASE } from "@/lib/reylumi-config";
 import { POS_DESK_DEFAULTS } from "@/lib/pos-desk";
 import {
   DEFAULT_PORTABLE_POS_CAPABILITIES,
@@ -559,7 +560,7 @@ export type PortableBookData = {
   }[];
   canCreateTicket?: boolean;
   notificationSetup?: string;
-  bookingPolicy?: BookingTimePolicy;
+  bookingPolicy?: BookingTimePolicy & { manualDepositRequired?: boolean };
   appointments: PortableBookAppointment[];
   canCancel: boolean;
   canCreate: boolean;
@@ -572,6 +573,7 @@ export type PortableBookData = {
 };
 
 export type PortableCreateAppointmentInput = {
+  idempotencyKey?: string;
   notes?: string;
   staffIds?: (string | null)[];
   serviceIds?: string[];
@@ -584,6 +586,14 @@ export type PortableCreateAppointmentInput = {
   serviceId: string;
   staffId?: string;
   startAt: string;
+};
+
+export type PortableBookingPaymentRequired = {
+  paymentRequired: true;
+  bookingId: string;
+  checkoutUrl: string;
+  expiresAt: string;
+  message: string;
 };
 
 export type PortableReportData = {
@@ -2656,17 +2666,18 @@ export async function portableManageBooking(input: {
 
 export async function portableCreateAppointment(
   input: PortableCreateAppointmentInput,
-): Promise<ActionResult<PortableBookAppointment>> {
+): Promise<ActionResult<PortableBookAppointment | PortableBookingPaymentRequired>> {
   try {
     const { keyId, signature, supabase } = await requirePortableCapability(
       PORTABLE_POS_CAPABILITIES.bookCreate,
     );
+    const requestId = input.requestId || crypto.randomUUID();
     const { data, error } = await supabase.rpc(
       "replay_pos_portable_operation",
       {
         p_key_id: keyId,
         p_session_signature: signature,
-        p_operation_id: input.requestId || crypto.randomUUID(),
+        p_operation_id: requestId,
         p_kind: "booking",
         p_occurred_at: input.requestedAt || new Date().toISOString(),
         p_payload: {
@@ -2680,6 +2691,7 @@ export async function portableCreateAppointment(
           staffIds: input.staffIds,
           notes: input.notes,
           startAt: input.startAt,
+          idempotencyKey: input.idempotencyKey || requestId,
         },
       },
     );
@@ -2688,6 +2700,14 @@ export async function portableCreateAppointment(
       throw new Error(error?.message ?? "Unable to create appointment.");
     }
 
+    if (data.paymentRequired === true) {
+      const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if (!uuid.test(data.orderToken ?? "") || !uuid.test(data.bookingId ?? "") || !Number.isFinite(Date.parse(data.expiresAt ?? ""))) throw new Error("The appointment payment link could not load. Please retry.");
+      revalidatePath("/pos/portable/book");
+      return {ok: true, data: {paymentRequired: true, bookingId: data.bookingId,
+        checkoutUrl: new URL(`/booking-payment/${data.orderToken}`, REYLUMI_METADATA_BASE).href, expiresAt: data.expiresAt,
+        message: "Appointment held while the customer completes payment. Share the secure checkout link with the customer."}};
+    }
     const appointment = data as PortableBookAppointment;
     revalidatePath("/pos/portable/book");
 
@@ -2700,6 +2720,23 @@ export async function portableCreateAppointment(
           : "Unable to create appointment.",
       ok: false,
     };
+  }
+}
+
+export async function readPortableAppointmentPaymentLink(bookingId: string): Promise<ActionResult<PortableBookingPaymentRequired | null>> {
+  try {
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuid.test(bookingId)) throw new Error("Choose a valid appointment.");
+    const {keyId, signature, supabase} = await requirePortableCapability(PORTABLE_POS_CAPABILITIES.bookCreate);
+    const {data, error} = await supabase.rpc("read_pos_portable_manual_booking_deposit", {p_key_id: keyId, p_session_signature: signature, p_booking: bookingId});
+    if (error) throw new Error("The appointment payment link could not load. Please retry.");
+    if (!data?.orderToken || data.status === "complete") return {ok: true, data: null};
+    if (!uuid.test(data.orderToken) || !Number.isFinite(Date.parse(data.expiresAt ?? ""))) throw new Error("The appointment payment link could not load. Please retry.");
+    return {ok: true, data: {paymentRequired: true, bookingId,
+      checkoutUrl: new URL(`/booking-payment/${data.orderToken}`, REYLUMI_METADATA_BASE).href, expiresAt: data.expiresAt,
+      message: data.status === "expired" ? "This payment hold has ended. Create a new appointment." : "Appointment is waiting for customer payment."}};
+  } catch (error) {
+    return {ok: false, error: error instanceof Error ? error.message : "The appointment payment link could not load. Please retry."};
   }
 }
 

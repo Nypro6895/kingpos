@@ -9,6 +9,8 @@ import { marketServiceClient } from "@/lib/market-payments";
 import { connectGiftStripe, prepareGiftOnline, syncGiftOnline } from "@/lib/gift-card-stripe";
 import { defaultGiftDesign, normalizeGiftDesign } from "@/types/gift-card";
 import { getCurrentSalonPosSettings } from "@/lib/pos-settings";
+import { readGiftApprovalQuote } from "@/lib/gift-approval";
+import { giftCheckoutPath, giftCheckoutUrl, GIFT_CHECKOUT_COMPATIBILITY_MESSAGE, GIFT_CHECKOUT_EXPIRED_MESSAGE } from "@/lib/gift-checkout-fallback";
 
 // Explicit audited reads only: display/read may create a session, online/status
 // may fulfill a payment, and present/receive/sync change credentials or state.
@@ -58,6 +60,11 @@ export async function POST(request: NextRequest) {
     } else if (scope === "display") result = await db.rpc("gift_card_display", { p_token: token, p_op: op, p_args: args });
     else if (scope === "wallet") {
       if (!auth) throw new Error("Sign in to use your wallet.");
+      if (op === "approve" && !readGiftApprovalQuote(args)) {
+        const current=giftCheckoutPath(args.mobile)?await auth.rpc("gift_card_public",{p_token:args.mobile,p_op:"mobile",p_args:{}}):null;
+        const checkoutUrl=!current?.error?giftCheckoutUrl(current?.data?.session):null;
+        return Response.json({error:checkoutUrl?GIFT_CHECKOUT_COMPATIBILITY_MESSAGE:GIFT_CHECKOUT_EXPIRED_MESSAGE,code:checkoutUrl?"gift_checkout_online_required":"gift_checkout_unavailable",...(checkoutUrl?{checkoutUrl}:{})},{status:400,headers:{"Cache-Control":"no-store","Referrer-Policy":"no-referrer"}});
+      }
       result = await auth.rpc("gift_card_wallet", { p_op: op, p_args: args });
     } else if (scope === "public") result = await db.rpc("gift_card_public", { p_token: token, p_op: op, p_args: args });
     else if (scope === "online" && op === "catalog") result = await db.rpc("gift_card_catalog",{p_salon:args.salonId});

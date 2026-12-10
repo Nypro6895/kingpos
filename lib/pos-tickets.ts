@@ -1,5 +1,6 @@
 import { getContextBusinessDate } from "@/lib/salon-business-clock";
 import "server-only";
+import { isAnonymousWalkInCustomer } from "@/lib/customer-identity";
 import { attachTicketFinancialSources } from "@/lib/pos-ticket-financial-sources";
 
 import {
@@ -32,7 +33,7 @@ export const POS_TICKET_ITEM_SELECT =
 export const POS_TICKET_AUDIT_LOG_SELECT =
   "id, salon_id, ticket_id, action, note, created_by, created_at, created_by_user:users(id, display_name, email)";
 
-export const POS_TICKET_WITH_RELATIONS_SELECT = `${POS_TICKET_SELECT}, audit_logs:pos_ticket_audit_logs(${POS_TICKET_AUDIT_LOG_SELECT}), customer:customers(id, name, phone, email), payments:pos_payments(${POS_PAYMENT_SELECT}), ticket_items:pos_ticket_items(${POS_TICKET_ITEM_SELECT}, service:services(id, name, category, base_price, duration_minutes), assigned_staff:staff!pos_ticket_items_assigned_staff_id_fkey(id, display_name, job_title), performed_staff:staff!pos_ticket_items_performed_by_staff_id_fkey(id, display_name, job_title), turn_parts:pos_ticket_item_turn_parts(id, ticket_id, ticket_item_id, staff_id, amount, turn_type, turn_index, work_date, created_at))`;
+export const POS_TICKET_WITH_RELATIONS_SELECT = `${POS_TICKET_SELECT}, audit_logs:pos_ticket_audit_logs(${POS_TICKET_AUDIT_LOG_SELECT}), customer:customers(id, customer_user_id, name, phone, email), payments:pos_payments(${POS_PAYMENT_SELECT}), ticket_items:pos_ticket_items(${POS_TICKET_ITEM_SELECT}, service:services(id, name, category, base_price, duration_minutes), assigned_staff:staff!pos_ticket_items_assigned_staff_id_fkey(id, display_name, job_title), performed_staff:staff!pos_ticket_items_performed_by_staff_id_fkey(id, display_name, job_title), turn_parts:pos_ticket_item_turn_parts(id, ticket_id, ticket_item_id, staff_id, amount, turn_type, turn_index, work_date, created_at))`;
 
 const POS_TICKET_STAFF_EARNING_SELECT =
   "id, salon_id, ticket_id, staff_id, work_date, service_total, tip_amount, tip_is_manual, manual_tip_amount, big_turn_count, small_turn_count, first_big_turn_sequence, last_big_turn_sequence, first_small_turn_sequence, last_small_turn_sequence, commission_amount, bonus_amount, deduction_amount, total_earning, calculation_version, locked_at, payroll_batch_id, created_at, updated_at";
@@ -762,8 +763,8 @@ export async function getCurrentSalonPosTicketOptions(
   const [customersResult, servicesResult, staffResult, workdaysResult] =
     await Promise.all([
     supabase
-      .from("customers")
-      .select(POS_TICKET_CUSTOMER_OPTION_SELECT)
+      .rpc("get_salon_selectable_customers", { p_salon_id: salon.id })
+        .select(POS_TICKET_CUSTOMER_OPTION_SELECT)
       .eq("location_id", salon.id)
       .eq("status", "active")
       .order("name", { ascending: true })
@@ -848,7 +849,7 @@ export async function getCurrentSalonPosTicketOptions(
   );
 
   return {
-    customers: customersResult.data ?? [],
+    customers: ((customersResult.data ?? []) as Customer[]).filter(customer => !isAnonymousWalkInCustomer(customer)),
     services: servicesResult.data ?? [],
     staff: (staffResult.data ?? []).map<PosTicketStaffOption>((member) => ({
       ...member,

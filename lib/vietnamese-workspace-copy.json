@@ -1162,7 +1162,7 @@
   "Close Staff Profile settings": "Đóng cài đặt hồ sơ nhân viên",
   "closed": "Đã đóng",
   "Closed all day": "Đóng cửa cả ngày",
-  "Closed day": "Ngày đóng cửa",
+  "Closed day": "Đã chốt ngày",
   "Closed POS tickets, bookings, and new customer records will appear here once activity is recorded for": "Phiếu POS đã đóng, đặt lịch và hồ sơ khách hàng mới sẽ xuất hiện ở đây sau khi hoạt động được ghi lại cho",
   "Closed Tickets": "Phiếu đã đóng",
   "Closed Time:": "Giờ đóng phiếu:",
@@ -5379,7 +5379,7 @@
   "C · Neighborhood homepage": "C · Trang tiệm trong khu vực",
   "Checking available times…": "Đang kiểm tra giờ trống…",
   "Close booking": "Đóng lịch hẹn",
-  "Collected": "Đã thu",
+  "Collected": "Thực thu",
   "Complete a security check before posting again.": "Hoàn thành kiểm tra bảo mật trước khi đăng tiếp.",
   "Connecting": "Đang kết nối",
   "Creating profile": "Đang tạo hồ sơ",
@@ -5649,5 +5649,13 @@
   "New or changed items": "Có thay đổi mới",
   "Show updates": "Xem cập nhật",
   "Loading notifications…": "Đang tải thông báo…",
-  "Notification settings": "Cài đặt thông báo"
+  "Notification settings": "Cài đặt thông báo",
+  "Card · includes tips": "Thẻ · gồm tip",
+  "Daily balance": "Đối chiếu cuối ngày",
+  "Changes after closing": "Chỉnh sửa sau chốt sổ",
+  "Closing history": "Lịch sử chốt sổ",
+  "Gift cards used": "Gift đã sử dụng",
+  "Changes could not be loaded.": "Chưa tải được lịch sử chỉnh sửa.",
+  "A new day has started. Open a new ticket.": "Đã sang ngày mới. Hãy tạo ticket mới.",
+  "Your latest changes are saving.": "Đang lưu thay đổi mới nhất."
 }

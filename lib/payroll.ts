@@ -278,6 +278,7 @@ type TicketAdjustmentRow = {
 };
 
 type DailyClosingRow = {
+  collection_includes_tips?: boolean;
   total_inclusive?: boolean;
   total_expected?: number;
   updated_at?: string;
@@ -1971,7 +1972,7 @@ async function loadDailyClosingRows(
   const { data, error } = await auth.supabase
     .from("pos_daily_closings")
     .select(
-      "report_date, cash_amount, credit_card_amount, other_amount, tip_input, status, closed_at, locked_at, live_report_entered_at, updated_at",
+      "report_date, cash_amount, credit_card_amount, other_amount, tip_input, collection_includes_tips, status, closed_at, locked_at, live_report_entered_at, updated_at",
     )
     .eq("salon_id", auth.salon.id)
     .gte("report_date", period.startDate)
@@ -2020,7 +2021,7 @@ async function loadDailyClosingRows(
   return merged.map((row) => ({
     ...row,
     cash_amount: numberValue(row.cash_amount),
-    credit_card_amount: numberValue(row.credit_card_amount),
+    credit_card_amount: numberValue(row.credit_card_amount)+(row.collection_includes_tips===false&&!row.total_inclusive?numberValue(row.tip_input):0),
     other_amount: numberValue(row.other_amount),
     tip_input: row.tip_input == null ? null : numberValue(row.tip_input),
   }));
@@ -2308,9 +2309,9 @@ function buildShopDailyRows(input: {
               numberValue(closing.credit_card_amount) +
               numberValue(closing.other_amount),
           )
-        : 0;
-      const difference = roundMoney(manualInputIncome - posIncome);
-      const actualTipIncome = savedClosing?.tip_input ?? 0;
+        : null;
+      const difference = manualInputIncome === null ? null : roundMoney(manualInputIncome - posIncome);
+      const actualTipIncome = closing ? 0 : null; // Collection inputs already include tips.
       const overShortStatus: PayrollShopDailyRow["overShortStatus"] =
         difference === null
           ? "no_closing_input"
@@ -2323,9 +2324,7 @@ function buildShopDailyRows(input: {
       return {
         actualIncome: manualInputIncome,
         actualTipIncome,
-        tipDifference: closing?.total_inclusive
-          ? 0
-          : roundMoney(actualTipIncome - tips),
+        tipDifference: 0,
         businessDate,
         cashAmount: closing ? numberValue(closing.cash_amount) : 0,
         corrections: correctionsByDate.get(businessDate) ?? [],

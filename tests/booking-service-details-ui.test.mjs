@@ -6,7 +6,6 @@ import {chromium} from 'playwright-core';
 import {readFileSync,mkdirSync} from 'node:fs';
 import postcss from 'postcss';
 import tailwind from '@tailwindcss/postcss';
-import { readFileSync as readSource } from 'node:fs';
 
 const fixture=`import React from 'react';import{createRoot}from'react-dom/client';import{PublicBookingClient}from'./app/book/[salonId]/public-booking-client';
  const thumb='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#f6d7df"/><g fill="#d68f9f" stroke="#fff" stroke-width="2"><rect x="14" y="25" width="14" height="50" rx="7" transform="rotate(20 21 50)"/><rect x="35" y="12" width="14" height="58" rx="7" transform="rotate(20 42 40)"/><rect x="57" y="20" width="14" height="55" rx="7" transform="rotate(20 64 45)"/></g></svg>');
@@ -73,7 +72,7 @@ test('approved Booking UI preserves independent description/selection, real-imag
   if(size.name==='desktop'){const list=await page.locator('[data-booking-service="full"]').boundingBox(),summary=await footer.boundingBox();assert.ok(summary.y>=list.y+list.height,'desktop summary is below list in consistent shell');}
   assert.equal(await page.getByTestId('public-booking-next').count(),1,'one primary action');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-  await page.getByTestId('public-booking-next').click();await page.getByRole('heading',{name:'Choose staff',exact:true}).waitFor();
+  await page.getByTestId('public-booking-next').click();await page.getByRole('heading',{name:'Choose time & staff',exact:true}).waitFor();
   await page.getByRole('button',{name:'Services',exact:true}).click();assert.equal(await checkbox.isChecked(),true);assert.equal(await page.getByRole('button',{name:'Hide description for Full Set',exact:true}).isVisible(),true);
   assert.equal(await page.evaluate(()=>window.calls.create),0);assert.deepEqual(errors,[]);await page.close();
  }

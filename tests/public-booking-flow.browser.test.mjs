@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {chromium} from 'playwright-core';
+import {startPublicBookingFixture} from './public-booking-flow-fixture.mjs';
+const executablePath=process.env.TEST_BROWSER_PATH??'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const sizes=[[320,568],[360,640],[375,667],[390,844],[414,896],[430,932],[568,320],[640,360],[667,375],[844,390],[896,414],[932,430],[768,1024],[820,1180],[1024,1366],[1024,768],[1180,820],[1366,1024],[1280,800],[1366,768],[1440,900],[1920,1080],[900,600],[900,650]];
+test('actual public booking: three explicit steps, conflict and payment recovery, 24 viewport sizes',{skip:!fs.existsSync(executablePath),timeout:180000},async t=>{
+ const fixture=await startPublicBookingFixture();const browser=await chromium.launch({executablePath,headless:true});const page=await browser.newPage({viewport:{width:390,height:844}});page.setDefaultTimeout(7000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ async function open(key,scenario='success',linked=false){await page.goto(fixture.origin+'/?session='+key+'&scenario='+scenario+(linked?'&linked=1':''));}
+ const next=()=>page.getByTestId('public-booking-next');
+ async function chooseService(){await page.getByRole('checkbox',{name:'Gel manicure',exact:true}).check();await page.getByRole('dialog',{name:'Gel manicure options'}).getByRole('button',{name:'Done',exact:true}).click();await next().click();await page.getByTestId('public-booking-slot').first().waitFor();}
+ async function details(){await page.getByTestId('public-booking-slot').first().click();await next().click();await page.getByLabel('Full name').fill('Mai Nguyen');await page.getByLabel('Phone',{exact:false}).fill('4145550182');}
+ async function checkAll(stage){for(const[width,height]of sizes){await page.setViewportSize({width,height});const result=await page.evaluate(async()=>{await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));const shell=document.querySelector('[data-testid="public-booking-shell"]');const primary=document.querySelector('[data-testid="public-booking-next"]');const button=primary?.getBoundingClientRect();const tiny=Array.from(document.querySelectorAll('button,input:not([type="checkbox"]):not([type="radio"]):not([tabindex="-1"]),select')).filter(n=>n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden').filter(n=>n.getBoundingClientRect().height<43.9).map(n=>n.getAttribute('aria-label')||n.textContent?.trim()||n.outerHTML.slice(0,70));return{overflow:Boolean(document.documentElement.scrollWidth>innerWidth+1||(shell&&shell.scrollWidth>shell.clientWidth+1)),footerClipped:Boolean(button&&(button.top<0||button.bottom>innerHeight+1)),tiny};});assert.deepEqual(result,{overflow:false,footerClipped:false,tiny:[]},stage+' '+width+'x'+height);}}
+ try{
+  await t.test('generic link starts with no service or time, contact is optional-login and name+phone suffice',async()=>{
+   await open('generic');assert.equal(await page.getByRole('checkbox',{name:'Gel manicure',exact:true}).isChecked(),false);assert.equal(await next().isDisabled(),true);assert.equal(await page.getByRole('navigation',{name:'Booking progress'}).getByRole('button').count(),3);await checkAll('services');
+   await chooseService();assert.equal(await next().isDisabled(),true);await checkAll('time and staff');
+   await details();assert.equal(await page.getByLabel('Email',{exact:false}).getAttribute('required'),null);await checkAll('details');
+   await page.getByLabel('Full name').focus();await page.keyboard.press('Tab');assert.equal(await page.getByLabel('Phone',{exact:false}).evaluate(node=>document.activeElement===node),true,'keyboard order follows name then phone');
+   await next().click();await page.locator('#public-booking-confirmation-title').waitFor();
+   const request=fixture.controller.session('generic').requests.find(r=>r.kind==='create').input;assert.equal(request.customerFirstName,'Mai');assert.equal(request.customerLastName,'Nguyen');assert.equal(request.customerEmail,'');
+  });
+  await t.test('stale selection is cleared after conflict without losing contact; network retries preserve one key',async()=>{
+   await open('conflict','conflict-once');await chooseService();await details();await next().click();await page.getByRole('heading',{name:'Choose time & staff',exact:true}).waitFor();await page.getByTestId('public-booking-slot').first().waitFor();assert.equal(await next().isDisabled(),true);await page.getByTestId('public-booking-slot').nth(1).click();await next().click();assert.equal(await page.getByLabel('Full name').inputValue(),'Mai Nguyen');await next().click();await page.locator('#public-booking-confirmation-title').waitFor();
+   const requests=fixture.controller.session('conflict').requests.filter(r=>r.kind==='create');assert.equal(requests.length,2);assert.equal(requests[0].input.idempotencyKey,requests[1].input.idempotencyKey);
+   await open('network','network',true);await page.getByLabel('Full name').fill('Nene');await page.getByLabel('Phone',{exact:false}).fill('4145550182');await next().click();await page.getByRole('alert').waitFor();assert.equal(await page.getByLabel('Full name').inputValue(),'Nene');fixture.controller.session('network').scenario='success';await next().click();await page.locator('#public-booking-confirmation-title').waitFor();
+  });
+  await t.test('held submit cannot duplicate; availability errors recover without an implicit time',async()=>{
+   await open('held','delay',true);await page.getByLabel('Full name').fill('Mai');await page.getByLabel('Phone',{exact:false}).fill('4145550182');await next().click();await page.waitForFunction(()=>document.querySelector('[data-testid="public-booking-next"]').disabled);assert.equal(fixture.controller.session('held').requests.filter(r=>r.kind==='create').length,1);fixture.controller.release('held');await page.locator('#public-booking-confirmation-title').waitFor();
+   await open('slots','slots-error');await page.getByRole('checkbox',{name:'Classic pedicure',exact:true}).check();await next().click();await page.getByRole('alert').waitFor();fixture.controller.session('slots').scenario='success';await page.getByRole('button',{name:'Try again',exact:true}).click();await page.getByTestId('public-booking-slot').first().waitFor();assert.equal(await next().isDisabled(),true);
+  });
+  await t.test('configured deposit requires a receipt email, preserves explicit link and reports expired checkout',async()=>{
+   await open('payment','payment-expired',true);await page.getByLabel('Full name').fill('Mai');await page.getByLabel('Phone',{exact:false}).fill('4145550182');await next().click();await page.getByText('Enter a valid email address.',{exact:true}).waitFor();await page.getByLabel('Email',{exact:false}).fill('mai@example.test');await next().click();await page.getByRole('button',{name:'Complete test checkout & book',exact:true}).waitFor();await checkAll('test payment');await page.getByRole('button',{name:'Complete test checkout & book',exact:true}).click();await page.getByRole('alert').filter({hasText:'expired'}).waitFor();
+  });
+  assert.deepEqual(errors,[]);fs.mkdirSync('artifacts/booking-workflows-complete-20261210',{recursive:true});fs.writeFileSync('artifacts/booking-workflows-complete-20261210/public-booking-viewport-results.json',JSON.stringify({actualComponent:true,syntheticBoundaries:true,productionWrites:0,sizes,stages:['services','time and staff','details','test payment'],errors},null,2));
+ }finally{await browser.close();await fixture.close();}
+});

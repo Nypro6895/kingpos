@@ -35,6 +35,7 @@ export type BookingDomainLineInput = {
   durationMinutes?: number | null;
   lineType?: BookingLineType;
   parentBookingLineId?: string | null;
+  parentDisplayOrder?: number | null;
   quantity?: number | null;
   scheduledEndAt?: string | null;
   scheduledStartAt?: string | null;
@@ -52,6 +53,7 @@ export type CanonicalBookingRpcLine = {
   duration_minutes: number;
   line_type: BookingLineType;
   parent_booking_line_id: string | null;
+  parent_display_order?: number | null;
   quantity: number;
   scheduled_end_at: string | null;
   scheduled_start_at: string | null;

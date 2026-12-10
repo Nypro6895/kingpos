@@ -15,15 +15,17 @@ import { WorkspaceText } from "@/components/workspace-language";
 import { LumiLoadingStatus } from "@/components/lumi-loading-status";
 import { ownerLocalHref, ownerLocalReadArgs, ownerLocalReadName, type OwnerLocalPanelData } from "@/lib/owner-local-workspace";
 import { saveOwnerLocalSnapshot, useOwnerLocalWorkspace } from "./owner-local-workspace";
+import { OwnerBookingRead } from "@/app/bookings/owner-booking-read";
+import type { BookingReadFeedback } from "@/app/bookings/booking-glance";
 
 type Navigate = (href: string) => void;
 type AttendanceAction = typeof ownerSubmitAttendance;
 /** Serializable DTO in, existing business view out. Native can inject its named action. */
-export function OwnerLocalPanelBody({ data, snapshotAt, query, attendanceAction = ownerSubmitAttendance, onAttendanceSettled, active=true, ticketsPath="/pos/ticket" }: { data: OwnerLocalPanelData; snapshotAt: number; query: string; navigate: Navigate; attendanceAction?: AttendanceAction; onAttendanceSettled?: () => void; active?: boolean; ticketsPath?: string }) {
+export function OwnerLocalPanelBody({ data, snapshotAt, query, attendanceAction = ownerSubmitAttendance, onAttendanceSettled, active=true, ticketsPath="/pos/ticket", calendarRead }: { data: OwnerLocalPanelData; snapshotAt: number; query: string; navigate: Navigate; attendanceAction?: AttendanceAction; onAttendanceSettled?: () => void; active?: boolean; ticketsPath?: string; calendarRead?: BookingReadFeedback }) {
   const workspace = useOwnerLocalWorkspace();
   if (data.view === "denied") return <p className="p-6"><WorkspaceText text={data.message} /></p>;
   if (data.view === "check-in") return <PortableCheckInClient showSalonBranding={false} data={data.props.data} action={attendanceAction} workspacePath="/pos/check-in" staffEndpoint="/api/pos/owner/check-in" managedRead businessDate={workspace?.businessDate} onDataChange={workspace?.attendance} onAttendanceSettled={onAttendanceSettled} active={active} />;
-  if (data.view === "bookings") return <OwnerLiveBookingWorkspace {...data.props} managedRead query={query} snapshotAt={snapshotAt} />;
+  if (data.view === "bookings") return <OwnerLiveBookingWorkspace {...data.props} managedRead query={query} snapshotAt={snapshotAt} calendarRead={calendarRead} />;
   if (data.view === "reports") return <OwnerLiveReports {...data.props} managedRead query={query} snapshotAt={snapshotAt} />;
   if (data.view === "tickets") return <main className="mx-auto w-full max-w-7xl px-4 py-4 text-zinc-950 sm:px-6">
     {new URLSearchParams(query).get("error") ? <p role="alert" className="text-rose-700">{new URLSearchParams(query).get("error")}</p> : null}
@@ -34,7 +36,7 @@ export function OwnerLocalPanelBody({ data, snapshotAt, query, attendanceAction 
 
 export function OwnerPanel({ href, active, scope, salonId, navigate, attendanceAction, ticketsPath }: { href: string; active: boolean; scope: string; salonId: string; navigate: Navigate; attendanceAction?: AttendanceAction; ticketsPath?: string }) {
   const name = ownerLocalReadName(href.split("?")[0]), args = ownerLocalReadArgs(href), query = new URL(href, "https://reylumi.com").searchParams.toString();
-  const resource = useAppLocalResource<OwnerLocalPanelData>(scope, name, args, { enabled: active });
+  const resource = useAppLocalResource<OwnerLocalPanelData>(scope, name, args, { enabled: active, ...(name === "owner.bookings" ? { refreshAfterMs: 5_000, priority: 20 } : {}) });
   const current = useRef(resource);
   const lifetime = useRef({ generation: 0 });
   useEffect(() => { current.current = resource; }, [resource]);
@@ -56,8 +58,8 @@ export function OwnerPanel({ href, active, scope, salonId, navigate, attendanceA
   usePosResourceRefresh(salonId, "settings", async () => { await resource.refresh(); }, { enabled: active && name === "owner.bookings", initialReconcile: false });
   usePosResourceRefresh(salonId, "catalog", async () => { await resource.refresh(); }, { enabled: active && name === "owner.bookings", initialReconcile: false });
   return <div hidden={!active} data-owner-local-panel={href}>
-    {resource.data ? <OwnerLocalPanelBody data={resource.data} snapshotAt={resource.updatedAt} query={query} navigate={navigate} attendanceAction={attendanceAction} onAttendanceSettled={() => { void invalidateAppLocalResource(scope, name, args); }} active={active} ticketsPath={ticketsPath} /> : <section className="p-6" aria-busy={resource.loading || resource.refreshing}>
-      <h1 className="text-xl font-semibold"><WorkspaceText text={name === "owner.check-in" ? "Check In" : name === "owner.bookings" ? "Bookings" : name === "owner.tickets" ? "Tickets" : "Reports"} /></h1>
+    {name === "owner.bookings" ? <OwnerBookingRead scope={scope} salonId={salonId} query={String(args.query)} active={active} resource={resource}>{calendarRead => <OwnerLocalPanelBody data={resource.data!} snapshotAt={resource.updatedAt} query={query} navigate={navigate} active={active} calendarRead={calendarRead} />}</OwnerBookingRead> : resource.data ? <OwnerLocalPanelBody data={resource.data} snapshotAt={resource.updatedAt} query={query} navigate={navigate} attendanceAction={attendanceAction} onAttendanceSettled={() => { void invalidateAppLocalResource(scope, name, args); }} active={active} ticketsPath={ticketsPath} /> : <section className="p-6" aria-busy={resource.loading || resource.refreshing}>
+      <h1 className="text-xl font-semibold"><WorkspaceText text={name === "owner.check-in" ? "Check In" : name === "owner.tickets" ? "Tickets" : "Reports"} /></h1>
       {resource.error || typeof navigator !== "undefined" && !navigator.onLine ? <p className="mt-4 text-sm text-zinc-600"><WorkspaceText text="Connect to open this view. Your current ticket has been kept." /></p> : <LumiLoadingStatus />}
       {resource.error ? <button type="button" className="mt-3 rounded border px-4 py-2" onClick={() => void resource.refresh()}><WorkspaceText text="Try again" /></button> : null}
     </section>}
