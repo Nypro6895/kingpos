@@ -25,9 +25,11 @@ test('device settings separates registration from activity, preserves edited nam
   await page.getByRole('alertdialog').getByRole('button',{name:'Cancel'}).click();await page.getByRole('button',{name:'Remove Guest iPad'}).click();assert.equal(await page.evaluate(()=>window.fixtureCalls.some(x=>x.action==='removeCustomer')),false);
   await page.getByRole('alertdialog',{name:'Remove customer screen'}).getByRole('button',{name:'Remove screen'}).click();assert.deepEqual(await page.evaluate(()=>window.fixtureCalls.filter(x=>x.action==='removeCustomer').map(x=>x.id)),['screen-one']);
   await page.getByRole('button',{name:'Release registration',exact:true}).click();await page.getByRole('alertdialog').getByRole('button',{name:'Release registration',exact:true}).click();await page.getByText('No device registered',{exact:true}).waitFor();
-  await page.goto(`http://127.0.0.1:${server.address().port}/?staff=1`);await page.getByRole('button',{name:'Devices for this counter'}).click();await page.getByRole('heading',{name:'Customer screens',exact:true}).waitFor();
-  await page.getByText('One screen can interact.',{exact:false}).waitFor();await page.getByRole('button',{name:'Use this screen for interaction'}).click();assert.equal(await page.evaluate(()=>window.fixtureCalls.find(x=>x.action==='controlCustomer').connectionId),'screen-two');
-  await page.getByRole('button',{name:'Replace screen',exact:true}).first().click();await page.getByText('Replacement for: Guest iPad',{exact:true}).waitFor();assert.equal(await page.evaluate(()=>window.fixtureCalls.filter(x=>x.action==='code').at(-1).replaceConnectionId),'screen-one');
-  await page.getByText('The old screen keeps its access until this code is used.',{exact:true}).waitFor();
+  await page.goto(`http://127.0.0.1:${server.address().port}/?staff=1`);await page.getByRole('button',{name:'Device pair',exact:true}).click();
+  const pair=page.getByRole('dialog',{name:'Device pair',exact:true});await pair.getByText('POS session in use',{exact:true}).waitFor();await pair.getByText('Customer screen connected',{exact:true}).waitFor();
+  await pair.getByText('Manage this ID in the Owner app.',{exact:false}).waitFor();
+  for(const name of ['Use this screen for interaction','Replace screen','Sign out this ID','Change passcode','Delete ID'])assert.equal(await pair.getByRole('button',{name,exact:true}).count(),0,'staff status cannot mutate pair ownership: '+name);
+  await pair.getByRole('button',{name:'Refresh status',exact:true}).click();assert.ok((await page.evaluate(()=>window.fixtureCalls)).every(call=>call.action==='read'),'Device pair performs only actual status reads');
+
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 });

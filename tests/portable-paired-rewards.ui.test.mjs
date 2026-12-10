@@ -112,7 +112,7 @@ test('staff Ask customer prompts immediately and both decline and confirmed deci
     try {
       await staffPage.locator('[data-reward-visit]').getByText(/Confirmed · applied when this ticket is paid/).waitFor({ timeout: 3000 });
       const bill = await staffPage.locator('body').innerText();
-      assert.match(bill, /Discount\s*-\$5\.00\s*TOTAL\s*\$45\.00/, 'customer confirmation must apply the existing reward discount to the employee bill');
+      assert.match(bill,/Discount\s*-\$5\.00/,'customer confirmation applies the exact existing reward discount');assert.match(bill,/TOTAL\s*\$45\.00/,'the final payable total remains exact across the approved Save footer placement');
     } catch (error) {
       fs.writeFileSync(output + '/staff-confirmation-diagnostic.json', JSON.stringify({ body: await staffPage.locator('body').innerText(), rewards: await staffPage.locator('[data-reward-visit]').allTextContents(), frames: server.frames }, null, 2));
       throw error;
@@ -161,7 +161,7 @@ test('an old in-flight reward read cannot paint the previous customer after a ve
 });
 
 test('gift reads wait for the current customer gift session instead of exposing the prior customer session', { timeout: 45000 }, async () => {
-  await rewardsUI('gift-session-scope-race', async ({ server, page, staff, context, post, preview, expectedCustomer }) => {
+  await rewardsUI('gift-session-scope-race', async ({ server, page, staff, post, preview, expectedCustomer }) => {
     const [first, next] = server.benefits.customers;
     await server.benefits.select(first);
     await post(staff, { action: 'preview', payload: preview(first, 'gift-first') });
@@ -181,7 +181,7 @@ test('gift reads wait for the current customer gift session instead of exposing 
 });
 
 test('changing guest customer cannot display or use the prior rewards while the cloud draft still belongs to that prior customer', { timeout: 45000 }, async () => {
-  await rewardsUI('customer-scope-race', async ({ server, page, staff, context, post, preview, expectedCustomer }) => {
+  await rewardsUI('customer-scope-race', async ({ server, page, staff, post, preview, expectedCustomer }) => {
     const [first, next] = server.benefits.customers;
     await server.benefits.select(first);
     await post(staff, { action: 'preview', payload: preview(first, 'first-customer') });

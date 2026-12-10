@@ -12,7 +12,6 @@ const stubs = {
   '@/components/workspace-language': 'export const WorkspaceText=({text})=>text;export const useWorkspaceTranslation=()=>text=>text;',
   '@/components/overlay-dismissal': 'export function useTransientOverlay(){} export function useNativeDialogNavigation(){}',
   '@/components/action-feedback': 'export const ActionFeedback=({children})=>children;',
-  '@/components/customer-name': 'export const CustomerName=({name})=><span>{name||"Walk-in"}</span>;',
   '@/components/salon-member-badge': 'export const SalonName=({name})=>name;',
   '@/components/qr-code-tile': 'export const QrCodeTile=()=>null;',
   '@/components/gift-card/pos-gift-card': 'export const GiftPosControl=({onSession})=>{window.fixtureSetGiftSession=onSession;return null};export const GiftDeliveryReceipt=()=>null;',
@@ -175,7 +174,7 @@ test('an incomplete walk-in receipt saves once across devices and reopens with p
   await page.waitForFunction(()=>window.fixtureRecovery.lines.length===1&&window.fixtureRecovery.lines[0].amount===0);
   await page.getByRole('button',{name:'Save for later',exact:true}).click();const drawer=page.getByRole('dialog',{name:'Saved tickets',exact:true});await drawer.waitFor();
   const calls=await page.evaluate(()=>window.saveCalls.filter(call=>call.state==='saved'));assert.equal(calls.length,1);assert.equal(calls[0].payload.customer,null);assert.equal(calls[0].payload.lines[0].staff_id,'');assert.equal(calls[0].payload.lines[0].amount,0);assert.equal(calls[0].payload.lines[0].service_label,'Manicure');
-  assert.equal(await drawer.getByText('Walk-in ticket',{exact:true}).count(),1);assert.equal(await page.getByText(/Ready to pay|\d+ ready/i).count(),0);assert.equal(await page.evaluate(()=>localStorage.getItem('kingpos:parked-tickets:v1:salon:key')),null);
+  await drawer.getByRole('button',{name:'Open ticket',exact:true}).waitFor();assert.equal(await drawer.getByText('Walk-in ticket',{exact:true}).count(),1);assert.equal(await page.getByText(/Ready to pay|\d+ ready/i).count(),0);assert.equal(await page.evaluate(()=>localStorage.getItem('kingpos:parked-tickets:v1:salon:key')),null);
   await drawer.getByRole('button',{name:'Open ticket',exact:true}).click();await drawer.waitFor({state:'hidden'});await page.waitForFunction(()=>window.fixtureRecovery.lines.length===1&&window.fixtureRecovery.lines[0].service_label==='Manicure');
   const restored=await page.evaluate(()=>window.fixtureRecovery);assert.equal(restored.lines[0].staff_id,'');assert.equal(restored.lines[0].amount,0);assert.equal(restored.customer,null);assert.equal(restored.draft.sharedDraft.id,calls[0].id);
 }));

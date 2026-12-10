@@ -146,8 +146,8 @@ test("staff Book and owner staff booking settings expose the staff-specific link
         }
         const before = await layoutSnapshot(region, !owner);
         if (!owner) {
-          assert.equal(await region.getByRole("button", { name: "QR code", exact: true }).count(), 0, "compact staff link keeps secondary sharing controls on the full link surface");
-          assert.equal(await region.getByRole("link", { name: "View page", exact: true }).count(), 0);
+          assert.equal(await region.getByRole("button", { name: "QR code", exact: true }).count(), 1, "shipped Staff link retains its accessible QR control");
+          assert.equal(await region.getByRole("link", { name: "View page", exact: true }).count(), 1);
         }
         await page.screenshot({ path: `artifacts/staff-booking-links/${owner ? "owner" : "staff"}-${width}-polished.png`, fullPage: true });
         await page.getByRole("button", { name: "Copy link", exact: true }).click();

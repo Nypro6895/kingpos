@@ -1,0 +1,51 @@
+{
+  "kind": "change",
+  "changeId": "combined-release-qa-fixture-reconciliation-20261210",
+  "status": "working",
+  "summary": "Reconcile remaining isolated browser fixture contracts with frozen product D; preserve real component, authorization, state and money assertions; no product runtime change",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "tests/admin-exact-text-r2-ui.browser.test.mjs",
+    "tests/social-report-consumer.integration.test.mjs",
+    "tests/staff-booking-ui.test.mjs",
+    "tests/staff-booking-share-ui.test.mjs",
+    "tests/native-library-services-loading.test.mjs",
+    "tests/payroll-tax-item-ui.test.mjs",
+    "tests/helpers/portable-workstation-browser.mjs",
+    "tests/portable-addon-switch-ui.test.mjs",
+    "tests/portable-customer-polish.test.mjs",
+    "tests/portable-customer-settings.browser.test.mjs",
+    "tests/portable-device-settings.browser.test.mjs",
+    "tests/portable-native-workspace-lifecycle.browser.test.mjs",
+    "tests/portable-pair-name-reuse-client.browser.test.mjs",
+    "tests/portable-paired-checkin.ui.test.mjs",
+    "tests/portable-paired-devices.browser.test.mjs",
+    "tests/portable-paired-devices.ui.test.mjs",
+    "tests/portable-paired-rewards.ui.test.mjs",
+    "tests/portable-reset-composed.browser.test.mjs",
+    "tests/portable-waiting-current-ticket.browser.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "commit": "134d66005ffc8825b584ae00fabeff55c28c2806"
+  },
+  "validation": [
+    {
+      "name": "Non-Portable six-file actual-component rerun:25passed0failed0skipped",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/qa-nonportable-final-d-all.log"
+    },
+    {
+      "name": "Portable fixture reconciliation in progress by delegated disjoint owner",
+      "result": "pending"
+    }
+  ],
+  "id": "d9a3a8b9-ae9a-4884-a50b-f8f11ce09f93",
+  "recordedAt": "2026-12-10T21:20:13.283Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

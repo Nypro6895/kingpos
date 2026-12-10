@@ -113,6 +113,7 @@ export async function workstationBrowserServer(f, { actualUI = false, customerJo
                 const rows = await f.sql('select admit_portable_customer_role($1,$2,$3,$4,$5,$6,$7,$8,$9) as r', [args.p_access_id,args.p_passcode,args.p_request,args.p_secret,args.p_network,args.p_confirm,args.p_expected_connection,args.p_expected_workstation,args.p_expected_generation], 'service_role');
                 return { data: rows[0].r, error: null };
               }
+              if (name === 'get_portable_device_admission' && !modern) return {data:null,error:null};
               if (modern && name === 'get_portable_device_admission') {
                 const rows = await f.sql('select get_portable_device_admission($1,$2) as r', [args.p_key, args.p_signature], 'anon');
                 return { data: rows[0].r, error: null };
@@ -158,7 +159,7 @@ export async function workstationBrowserServer(f, { actualUI = false, customerJo
             const { rows } = await f.db.query(`select ${projection} from ${table} where ${names.map((name, i) => `${name}=$${i + 1}`).join(' and ')}${ordered}${limited}`, [...fields.values()]);
             return { data: rows[0] ?? null, error: required && !rows[0] ? Error('Missing fixture row') : null };
           }
-          return { select(value) { assert.ok(['*', 'id', 'token', 'token,status,reset_at', ...(benefits ? ['id,customer_id'] : [])].includes(value)); projection = value; return this; }, eq(name, value) { assert.ok(['id', 'salon_id', 'key_id', 'draft_id', 'token', ...(benefits ? ['draft_token'] : [])].includes(name)); fields.set(name, value); return this; }, order(name, options) { assert.equal(name, 'created_at'); ordered = ' order by created_at' + (options?.ascending === false ? ' desc' : ' asc'); return this; }, limit(value) { assert.equal(value, 1); limited = ' limit 1'; return this; }, async single() {
+          return { abortSignal(){return this;}, select(value) { assert.ok(['*', 'id', 'token', 'topic', 'token,status,reset_at', ...(benefits ? ['id,customer_id'] : [])].includes(value)); projection = value; return this; }, eq(name, value) { assert.ok(['id', 'salon_id', 'key_id', 'draft_id', 'token', ...(benefits ? ['draft_token'] : [])].includes(name)); fields.set(name, value); return this; }, order(name, options) { assert.equal(name, 'created_at'); ordered = ' order by created_at' + (options?.ascending === false ? ' desc' : ' asc'); return this; }, limit(value) { assert.equal(value, 1); limited = ' limit 1'; return this; }, async single() {
             return read(true);
           }, async maybeSingle() { return read(false);
           } };
@@ -187,10 +188,11 @@ export async function workstationBrowserServer(f, { actualUI = false, customerJo
   };
   globalThis.__portableWorkstationFixture = fixture;
   const serverBundle = await build({ ...(benefitsJourney || browserEntryPath ? { stdin: { resolveDir: process.cwd(), loader: 'ts', contents: `export {GET,POST} from '@/app/api/pos/workstation/route';${benefitsJourney ? "export {POST as rewardsPOST} from '@/app/api/rewards/route';" : ""}${browserEntryPath ? "export {getPortableWorkstationSession,handlePortableWorkstationRequest,admitPortablePosRole} from '@/lib/portable-workstation-server';" : ""}` } } : { entryPoints: ['app/api/pos/workstation/route.ts'] }), bundle: true, write: false, format: 'cjs', platform: 'node', plugins: [baselinePlugin, { name: 'isolated-api-boundaries', setup(builder) {
-    builder.onResolve({ filter: /^(server-only|next\/headers|next\/server|@supabase\/supabase-js|@\/lib\/supabase\/server|@\/lib\/market-payments|@\/lib\/pos-settings|@\/app\/pos\/actions|@\/lib\/portable-workstation-customer-actions|@\/app\/service-relay\/actions|@\/lib\/gift-display-appearance|@\/lib\/pos-staff-realtime-server|@\/lib\/current-context|@\/lib\/market-plugins|@\/lib\/platform-admin\/auth|@\/lib\/platform-admin\/permissions)$/ }, args => customerJourney && args.path === '@/lib/portable-workstation-customer-actions' ? undefined : ({ path: args.path, namespace: 'workstation-server-fixture' }));
+    builder.onResolve({ filter: /^(server-only|next\/headers|next\/server|next\/cache|@supabase\/supabase-js|@\/lib\/supabase\/server|@\/lib\/market-payments|@\/lib\/pos-settings|@\/app\/pos\/actions|@\/lib\/portable-workstation-customer-actions|@\/app\/service-relay\/actions|@\/lib\/gift-display-appearance|@\/lib\/pos-staff-realtime-server|@\/lib\/current-context|@\/lib\/market-plugins|@\/lib\/platform-admin\/auth|@\/lib\/platform-admin\/permissions)$/ }, args => customerJourney && args.path === '@/lib/portable-workstation-customer-actions' ? undefined : ({ path: args.path, namespace: 'workstation-server-fixture' }));
     builder.onLoad({ filter: /.*/, namespace: 'workstation-server-fixture' }, args => ({ contents: customerJourney && args.path === '@/app/pos/actions' ? selectedCheckinActions() : {
       'server-only': '',
       'next/headers': 'export const cookies=async()=>globalThis.__portableWorkstationFixture.cookies();',
+      'next/cache': 'export const cacheTag=()=>{},cacheLife=()=>{},revalidatePath=()=>{},revalidateTag=()=>{},unstable_noStore=()=>{};export const unstable_cache=fn=>fn;',
       'next/server': 'export const NextResponse={json:(body,init)=>Response.json(body,init)};export const after=()=>{};',
       '@supabase/supabase-js': 'export const createClient=()=>globalThis.__portableWorkstationFixture.client();',
       '@/lib/supabase/server': 'export const createSupabaseServerClient=()=>globalThis.__portableWorkstationFixture.client();export const createAuthenticatedSupabaseServerClient=async()=>null;',

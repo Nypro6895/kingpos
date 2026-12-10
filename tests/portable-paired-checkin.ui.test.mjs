@@ -2,11 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { chromium } from 'playwright-core';
-import { workstationFixture, fixtureId } from './helpers/portable-workstation-fixture.mjs';
+import { fixtureId } from './helpers/portable-workstation-fixture.mjs';
+import { pairFlowFixture } from './helpers/portable-pair-flow-fixture.mjs';
+import { randomUUID } from 'node:crypto';
 import { workstationBrowserServer } from './helpers/portable-workstation-browser.mjs';
 
 async function checkinUI(label, run, { staffOnline = true } = {}) {
-  const f = await workstationFixture(), server = await workstationBrowserServer(f, { actualUI: true, customerJourney: true });
+  const f = await pairFlowFixture();
+  await f.manage('create',null,'checkin-current','0012');const initial=await f.openPOS('checkin-current','0012');
+  const server=await workstationBrowserServer(f,{actualUI:true,customerJourney:true,modern:true,staffSession:initial});
+  const expectedStaff={keyId:initial.admission.key_id,generation:initial.admission.enrollment_generation};let expectedCustomer;
   const browser = await chromium.launch({ executablePath: process.env.TEST_BROWSER_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
   const staff = await browser.newContext(), context = await browser.newContext({ viewport: { width: 1194, height: 834 }, hasTouch: true, timezoneId: 'America/Chicago' });
   const output = `artifacts/portable-paired-checkin-20261125/${process.env.PORTABLE_CHECKIN_BASELINE || 'current'}/${label}`; fs.mkdirSync(output, { recursive: true });
@@ -14,19 +19,21 @@ async function checkinUI(label, run, { staffOnline = true } = {}) {
   await staff.addCookies(server.staffCookies());
   for (const target of [staff, context]) await target.route('**/*', route => new URL(route.request().url()).origin === server.origin ? route.continue() : route.abort('blockedbyclient'));
   const post = async (target, input) => {
-    const response = await target.request.post(server.origin + '/api/pos/workstation', { headers: { Origin: server.origin }, data: input });
+    if(input.action==='preview'){const heartbeat=await target.request.post(server.origin+'/api/pos/workstation',{headers:{Origin:server.origin},data:{action:'heartbeat',expectedStaff,dirty:Boolean(input.payload.payload.staffLines?.length),pending:false,cartId:input.payload.cartId,revision:input.payload.revision}});assert.equal(heartbeat.status(),200,await heartbeat.text());}
+    const response = await target.request.post(server.origin + '/api/pos/workstation', { headers: { Origin: server.origin }, data: {...input,...(['heartbeat','preview','ack'].includes(input.action)?{expectedStaff}:{}),...(expectedCustomer&&target===context?{expectedCustomer}:{} )} });
     const value = await response.json(); assert.equal(response.status(), 200, JSON.stringify(value)); return value;
   };
   const page = await context.newPage(); page.setDefaultTimeout(10000); page.on('pageerror', error => errors.push(error.message));
+  const customerPost=async input=>{const reply=await page.evaluate(async({input,expected})=>{try{return{status:200,data:await window.fixture.request(input,undefined,expected)}}catch(error){return{status:error.status??500,data:{error:error.message}}}},{input,expected:expectedCustomer});return{status:()=>reply.status,json:async()=>reply.data};};
   try {
-    const station = await post(staff, { action: 'create', label: 'Check-in fixture desk' });
-    const code = await post(staff, { action: 'code' });
-    const session = await post(context, { action: 'pair', code: code.code });
+    const station=server.staffSession.station;
+    const session=await post(context,{action:'pairCredentials',clientProtocol:3,accessId:'checkin-current',passcode:'0012',requestId:randomUUID(),secret:'b'.repeat(64)});
+    expectedCustomer={workstationId:session.current.id,generation:session.current.generation};
     assert.equal(session.serviceCatalog.length, 2, 'real service catalog action normalizes the nonempty RPC result');
     if (staffOnline) await post(staff, { action: 'heartbeat', dirty: false, pending: false, cartId: 'idle-cart', revision: 'idle-revision' });
     await page.goto(server.origin + '/pos/customer-display');
     await page.getByLabel('Phone', { exact: true }).waitFor();
-    await run({ page, context, staff, f, server, post, station, output });
+    await run({ page, context, staff, f, server, post, station, output,expectedCustomer,customerPost,key:initial.admission.key_id });
     assert.deepEqual(errors, []);
     await page.screenshot({ path: output + '/screen.png' });
     fs.writeFileSync(output + '/result.json', JSON.stringify({ passed: true, baseline: process.env.PORTABLE_CHECKIN_BASELINE ?? 'current', actualPairedUI: true, actualWorkstationAPIAndSQL: true, actualPhoneActionsAndCustomerVisitRouting: true, boundaries: ['existing Portable auth', 'legacy phone/service domain RPC fixture with scoped token and persisted visits', 'Supabase delivery over loopback SSE', 'unrelated providers unavailable'], calls: server.journey.calls, errors }, null, 2));
@@ -91,20 +98,20 @@ test('idle cart changes and reconnect preserve a partially typed new profile and
 
 test('standalone check-in lazily clears an expired completed draft while preserving a still-active closed receipt', { timeout: 45000 }, async () => {
   await checkinUI('closed-draft-gates', async env => {
-    await env.f.db.query("update pos_live_drafts set status='closed',reset_at=clock_timestamp()+interval '1 minute' where id=$1", [fixtureId(30)]);
-    const blocked = await env.context.request.post(env.server.origin + '/api/pos/workstation', { headers: { Origin: env.server.origin }, data: { action: 'customerAction', command: 'phone', input: { phone: '4145550101', checkInOnly: true } } });
-    assert.equal(blocked.status(), 409); assert.equal((await env.f.db.query('select status from pos_live_drafts where id=$1', [fixtureId(30)])).rows[0].status, 'closed');
+    await env.f.db.query("update pos_live_drafts set status='closed',reset_at=clock_timestamp()+interval '1 minute' where id=$1", [env.station.draft_id]);
+    const blocked = await env.customerPost({ expectedCustomer:env.expectedCustomer, action: 'customerAction', command: 'phone', input: { phone: '4145550101', checkInOnly: true } });
+    assert.equal(blocked.status(), 409); assert.equal((await env.f.db.query('select status from pos_live_drafts where id=$1', [env.station.draft_id])).rows[0].status, 'closed');
     assert.equal(env.server.journey.calls.some(call => call.name.startsWith('resolve_customer_display_')), false);
-    await env.f.db.query("update pos_live_drafts set reset_at=clock_timestamp()-interval '1 second' where id=$1", [fixtureId(30)]);
+    await env.f.db.query("update pos_live_drafts set reset_at=clock_timestamp()-interval '1 second' where id=$1", [env.station.draft_id]);
     await enterPhone(env.page, '4145550101'); await chooseAndConfirm(env);
-    assert.equal((await env.f.db.query('select status from pos_live_drafts where id=$1', [fixtureId(30)])).rows[0].status, 'draft');
+    assert.equal((await env.f.db.query('select status from pos_live_drafts where id=$1', [env.station.draft_id])).rows[0].status, 'draft');
     assert.equal(env.server.journey.calls.filter(call => call.name === 'fixture-existing-reader-lazy-reset').length, 1);
   }, { staffOnline: false });
 });
 
 test('service and receipt commands require the current enrollment exact approved visit grant', { timeout: 45000 }, async () => {
   await checkinUI('visit-grant-security', async env => {
-    const command = (command, input) => env.context.request.post(env.server.origin + '/api/pos/workstation', { headers: { Origin: env.server.origin }, data: { action: 'customerAction', command, input } });
+    const command = (command, input) => env.customerPost({ expectedCustomer:env.expectedCustomer, action: 'customerAction', command, input });
     for (const name of ['services', 'checkin.receipt.issue']) assert.equal((await command(name, { visitId: fixtureId(999), serviceIds: [] })).status(), 403);
     await enterPhone(env.page, '4145550101');
     await env.page.locator('[data-customer-display-service-select]').waitFor();
@@ -116,7 +123,8 @@ test('service and receipt commands require the current enrollment exact approved
     await env.context.addCookies([{ ...grants[0], value: grants[0].value + 'tampered' }]);
     assert.equal((await command('services', { visitId, serviceIds: [] })).status(), 403);
     await env.context.addCookies([grants[0]]);
-    await env.post(env.staff, { action: 'code', replace: true });
+    const forbidden=await env.staff.request.post(env.server.origin+'/api/pos/workstation',{headers:{Origin:env.server.origin},data:{action:'code',replace:true}});assert.equal(forbidden.status(),403,'POS cannot replace a screen through retired Owner controls');
+    assert.ok(!(await env.f.manage('signout',env.key)).error,'actual Owner sign-out retires both scoped roles');
     assert.equal((await command('services', { visitId, serviceIds: [] })).status(), 401);
     assert.equal((await command('checkin.receipt.issue', { visitId })).status(), 401);
   }, { staffOnline: false });
@@ -124,7 +132,7 @@ test('service and receipt commands require the current enrollment exact approved
 
 test('out-of-order independent phone replies retain visit-scoped grants for both authorized visits', { timeout: 45000 }, async () => {
   await checkinUI('out-of-order-phone-grants', async env => {
-    const phone = number => env.context.request.post(env.server.origin + '/api/pos/workstation', { headers: { Origin: env.server.origin }, data: { action: 'customerAction', command: 'phone', input: { phone: number, name: 'Fixture ' + number, checkInOnly: true } } });
+    const phone = number => env.customerPost({ expectedCustomer:env.expectedCustomer, action: 'customerAction', command: 'phone', input: { phone: number, name: 'Fixture ' + number, checkInOnly: true } });
     env.server.journey.holdPhone = true;
     const first = phone('4145550104'); await waitForBoundary(() => env.server.journey.waiters.length === 1);
     const second = phone('4145550105'); await waitForBoundary(() => env.server.journey.waiters.length === 2);
@@ -134,7 +142,7 @@ test('out-of-order independent phone replies retain visit-scoped grants for both
     const firstReply = await first; assert.equal(firstReply.status(), 200); const firstVisit = (await firstReply.json()).data.visit.id;
     const grants = (await env.context.cookies()).filter(cookie => cookie.name.startsWith('reylumi-check-in-visit-')); assert.equal(grants.length, 2);
     for (const visitId of [firstVisit, secondVisit]) {
-      const response = await env.context.request.post(env.server.origin + '/api/pos/workstation', { headers: { Origin: env.server.origin }, data: { action: 'customerAction', command: 'services', input: { visitId, serviceIds: [fixtureId(801)] } } });
+      const response = await env.customerPost({ expectedCustomer:env.expectedCustomer, action: 'customerAction', command: 'services', input: { visitId, serviceIds: [fixtureId(801)] } });
       assert.equal(response.status(), 200); assert.equal((await response.json()).ok, true);
     }
   }, { staffOnline: false });

@@ -1,3 +1,4 @@
+import {isolatedNextLink} from './helpers/isolated-client-boundaries.mjs';
 import test from "node:test";
 import assert from "node:assert/strict";
 import { build } from "esbuild";
@@ -61,7 +62,7 @@ async function bundle() {
     stdin: { contents: fixture, loader: "tsx", resolveDir: process.cwd() },
     bundle: true, write: false, outdir: "fixture", jsx: "automatic",
     define: { "process.env.NEXT_PUBLIC_SUPABASE_URL": JSON.stringify("https://fixture.supabase.test") },
-    plugins: [{ name: "fixture", setup(b) {
+    plugins: [isolatedNextLink(),{ name: "fixture", setup(b) {
       b.onResolve({ filter: /explore-account-actions$/ }, () => ({ path: "account", namespace: "stub" }));
       b.onResolve({ filter: /app\/book\/actions$|public-booking-availability-client$|public-booking-submit-client$|next\/navigation$/ }, args => ({ path: args.path, namespace: "stub" }));
       b.onLoad({ filter: /.*/, namespace: "stub" }, args => ({ contents: args.path === "account"

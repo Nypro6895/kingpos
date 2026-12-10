@@ -1,0 +1,85 @@
+{
+  "kind": "change",
+  "changeId": "combined-release-qa-fixture-reconciliation-20261210",
+  "status": "ready",
+  "summary": "Close all initial combined-suite problems with actual target flow evidence; freeze19 QA-only test/helper repairs without product runtime edits",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "tests/admin-exact-text-r2-ui.browser.test.mjs",
+    "tests/social-report-consumer.integration.test.mjs",
+    "tests/staff-booking-ui.test.mjs",
+    "tests/staff-booking-share-ui.test.mjs",
+    "tests/native-library-services-loading.test.mjs",
+    "tests/payroll-tax-item-ui.test.mjs",
+    "tests/helpers/portable-workstation-browser.mjs",
+    "tests/portable-addon-switch-ui.test.mjs",
+    "tests/portable-customer-polish.test.mjs",
+    "tests/portable-customer-settings.browser.test.mjs",
+    "tests/portable-device-settings.browser.test.mjs",
+    "tests/portable-native-workspace-lifecycle.browser.test.mjs",
+    "tests/portable-pair-name-reuse-client.browser.test.mjs",
+    "tests/portable-paired-checkin.ui.test.mjs",
+    "tests/portable-paired-devices.browser.test.mjs",
+    "tests/portable-paired-devices.ui.test.mjs",
+    "tests/portable-paired-rewards.ui.test.mjs",
+    "tests/portable-reset-composed.browser.test.mjs",
+    "tests/portable-waiting-current-ticket.browser.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\qa-fixture-reconciliation-frozen-source",
+    "commit": "6cd31e298997c08b93af8028aa69cc3fdbe4ee29"
+  },
+  "validation": [
+    {
+      "name": "Non-Portable six-file actual-component rerun25/25pass0skip",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/qa-nonportable-final-d-all.log"
+    },
+    {
+      "name": "Portable fourteen-suite effective78pass0unresolved1screenshot-only opt-in skip; one consolidated failure explicitly superseded by final exact-snapshot1/1pass",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/portable-fixtures-final-d-proof.json"
+    },
+    {
+      "name": "Scoped lint0errors0warnings and CRLF-aware git diffcheck",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/portable-fixtures-final-d-lint-r2.log"
+    },
+    {
+      "name": "All127 initial problem records individually reconciled; no blanket baseline claim or whole-suite green claim",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/full-suite-final-disposition.json"
+    }
+  ],
+  "id": "168e7d8b-443c-4f70-acbf-854f2d66caed",
+  "recordedAt": "2026-12-10T21:26:20.077Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "tests/admin-exact-text-r2-ui.browser.test.mjs": "38ccab0ba56ab6da8b40fe0e717a4f009e2a0304d649c8b8fd4a371070a1aa1e",
+    "tests/social-report-consumer.integration.test.mjs": "5afc0e62d552b958de0869c64db82f2cd90734195d8d08d809d8755f3c34bf2b",
+    "tests/staff-booking-ui.test.mjs": "623e9799b15504a6cad42ab182d537c609b481cdb483f6ac13ddc21d22088ab6",
+    "tests/staff-booking-share-ui.test.mjs": "83f2ca1d268537bba65a982c92ec0313ba5ed4c0ca7bc5239f44da49c1f35517",
+    "tests/native-library-services-loading.test.mjs": "36cc189ba2923b10a5c39562f32514d905a7d4e86e1396dbd3b8696820ec1f3c",
+    "tests/payroll-tax-item-ui.test.mjs": "336b8dc22cd51e4f91129516a3433ee40cd9cc8f6cd595adb139cdd826423c64",
+    "tests/helpers/portable-workstation-browser.mjs": "72c555867b68c27610e2b1ac708e2b9a6abd38b9ce7eb2150144c81bb993d2dc",
+    "tests/portable-addon-switch-ui.test.mjs": "18560b404b02b5cd0d4688556ae2f7065b5de2856307357f660e2623bd4c06eb",
+    "tests/portable-customer-polish.test.mjs": "0fc8715aed8eac6c02d48a384266e0ca801c125e14cf623fd770feeff0b7a1fe",
+    "tests/portable-customer-settings.browser.test.mjs": "545d8f19b05e8a7751061bb1fbbba48e976addb5c98a159fdc3f3a7dde32a80f",
+    "tests/portable-device-settings.browser.test.mjs": "976e6c2625d6603ee4a9a46ff06746c783447e371b40daa74763ef6fe8ab7d49",
+    "tests/portable-native-workspace-lifecycle.browser.test.mjs": "ca92fbffd9880e4356def3ce87fd291330d1eaa0cd27bf7b0cad22a3fb9caa84",
+    "tests/portable-pair-name-reuse-client.browser.test.mjs": "4933cf57d147ec5826962ded516fd3ca5cc66986a270192909b41246fd9e72d3",
+    "tests/portable-paired-checkin.ui.test.mjs": "9fb109bcbd86158f5946ed245e0e0c7fc5898f553d1a2fd9b07e5a140487b898",
+    "tests/portable-paired-devices.browser.test.mjs": "928cf1b84d29870812d42e02db0fc5686e2fff6b55e38deed13e0314afa06815",
+    "tests/portable-paired-devices.ui.test.mjs": "8c83f5d734c9d371620f41278a0b18e399f992092ee038f2a14faeed7bc5468e",
+    "tests/portable-paired-rewards.ui.test.mjs": "635012e9e5114ab01229505b01ce24a69f8fd51c700529774cc4789be0822e58",
+    "tests/portable-reset-composed.browser.test.mjs": "9c5e95ad04bbe1a200fc1c0a61a493d14327c975887276f5fcb6de95683a94ff",
+    "tests/portable-waiting-current-ticket.browser.test.mjs": "73cbbbb357b5ea8357e0199aa33067be2f7625ee3f6460f2759d430b13b4e9b5",
+    "DEPLOY_QUEUE.md": "2ad14a9182d7bd85c8b388179dd842c2fc24cb60ca6072e79f49421e1b2611ff"
+  }
+}

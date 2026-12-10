@@ -22,7 +22,7 @@ const viewBuild=await build({outdir:'fixture',banner:{js:'import {createRequire 
  '../dashboard/dashboard-action-form':`import React from'react';export const DashboardActionForm=({children})=>React.createElement('div',null,children);`,
  '../dashboard/actions':`export const dashboardCaseAction=async()=>({ok:true});`,
  './exact-text-actions':`export const loadExactTextModerationAction=async()=>{throw Error('SSR transport is not called');};export const setExactTextVisibilityAction=async()=>{throw Error('SSR transport is not called');};`,
- './report-evidence':`export const ReportEvidence=()=>null;`
+ './report-evidence':`export const ReportEvidence=()=>null;export const AdReportEvidence=()=>null;`
  };b.onResolve({filter:/.*/},a=>Object.hasOwn(mocks,a.path)?{path:a.path,namespace:'fixture'}:null);b.onLoad({filter:/.*/,namespace:'fixture'},a=>({contents:mocks[a.path],loader:'tsx',resolveDir:process.cwd()}));}}]});
 const {render}=await import('data:text/javascript;base64,'+Buffer.from(viewBuild.outputFiles[0].text).toString('base64'));
 

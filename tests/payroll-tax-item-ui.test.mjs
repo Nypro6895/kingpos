@@ -1,3 +1,4 @@
+import {isolatedServerActions} from './helpers/isolated-client-boundaries.mjs';
 import test from "node:test";
 import assert from "node:assert/strict";
 import { build } from "esbuild";
@@ -7,7 +8,7 @@ import postcss from "postcss";
 import tailwindcss from "@tailwindcss/postcss";
 
 const stubs = {
-  "@/components/workspace-language": 'export const WorkspaceText=({text})=>text;export const useWorkspaceTranslation=()=>text=>text;',
+  "@/components/workspace-language": 'export const WorkspaceText=({text})=>text;export const useWorkspaceTranslation=()=>text=>text;export const useWorkspaceLocale=()=>"en-US";',
   "@/components/submit-button": 'import React from "react";export const SubmitButton=props=>React.createElement("button",{...props,type:"submit"});',
   "next/link": 'import React from "react";export default function Link(props){return React.createElement("a",props)}',
   "@/app/payroll/actions": 'export async function saveStaffPayrollSettingWithEffectiveDateAction(){throw Error("No server action in UI fixture")}',
@@ -45,11 +46,11 @@ root.render(React.createElement('div',{key:revision,'data-tax-fixture-revision':
 window.taxFormState=form=>{const values=new FormData(form);return{entries:[...values],items:payrollTaxSettingsFromForm(values),rules:resolvePayrollTaxSettings({...window.__setting,...Object.fromEntries(values),pay_type:values.get('pay_type')??window.__setting.pay_type,apply_tax_to_fixed_pay:values.has('apply_tax_to_fixed_pay')?['on','true'].includes(values.get('apply_tax_to_fixed_pay')):false,tax_tips:values.get('tax_tips')==='true',tax_bonus:values.get('tax_bonus')==='true',...payrollTaxSettingsFromForm(values)})}};
 `;
 const built = await build({
-  stdin: { contents: source, resolveDir: process.cwd(), loader: "tsx" }, bundle: true, write: false, format: "iife", platform: "browser", jsx: "automatic", alias: { "@": process.cwd() }, loader: { ".css": "empty" },
+  stdin: { contents: source, resolveDir: process.cwd(), loader: "tsx" }, bundle: true, write: false, format: "iife", platform: "browser", jsx: "automatic", define: { "process.env": "{}" }, alias: { "@": process.cwd() }, loader: { ".css": "empty" },
   plugins: [{ name: "ui-isolation", setup(api) {
     api.onResolve({ filter: /.*/ }, args => stubs[args.path] ? { path: args.path, namespace: "fixture" } : undefined);
     api.onLoad({ filter: /.*/, namespace: "fixture" }, args => ({ contents: stubs[args.path], resolveDir: process.cwd() }));
-  } }],
+  } },isolatedServerActions()],
 });
 const setting = { id: "setting", staff_id: "staff", pay_type: "commission", commission_rate: 60, fixed_pay_amount: 100, check_rate: 60, tax_rate: 10, apply_tax_to_fixed_pay: false, tax_tips: true, tax_bonus: false, cash_to_tax_company: true, tip_payout_method: "check", bonus_payout_method: "cash", effective_from: "2026-11-01", updated_at: "2026-11-17T00:00:00Z" };
 
@@ -62,7 +63,7 @@ async function fixture(fn) {
   page.on("request", request => requests.push(request.url()));
   await page.setContent('<div id="root"></div>');
   await page.addScriptTag({ content: built.outputFiles[0].text });
-  try { await fn(page); assert.deepEqual(errors, []); assert.deepEqual(requests, []); } finally { await browser.close(); }
+  try { assert.equal(await page.evaluate(()=>typeof window.renderTaxFixture),'function',JSON.stringify(errors)); await fn(page); assert.deepEqual(errors, []); assert.deepEqual(requests, []); } finally { await browser.close(); }
 }
 async function render(page, mode, values = setting) {
   const revision = await page.evaluate(({ mode, values }) => window.renderTaxFixture(mode, values), { mode, values });

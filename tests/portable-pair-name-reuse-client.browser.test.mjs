@@ -12,7 +12,7 @@ const bundle=await build({stdin:{resolveDir:process.cwd(),loader:'tsx',contents:
  window.fixture={routes:[],refreshes:0,pendingCustomerPair,discardPendingCustomerPair};
  createRoot(document.getElementById('root')).render(<PortableEntry initialRole="customer"/>);
 `},bundle:true,write:false,format:'iife',platform:'browser',jsx:'automatic',plugins:[{name:'pair-entry-test-boundaries',setup(builder){
- builder.onResolve({filter:/^(?:next\/navigation|@\/components\/workspace-language|@\/lib\/portable-device-storage|@\/lib\/supabase\/browser|@\/lib\/app-local-host|@\/lib\/portable-session-cache)$|^\.\/(?:portable-login-form|portable-install-help)$|\.css$/},({path})=>({path,namespace:'fixture'}));
+ builder.onResolve({filter:/^(?:next\/navigation|@\/components\/workspace-language|@\/lib\/portable-device-storage|@\/lib\/supabase\/browser|@\/lib\/app-local-host|@\/lib\/portable-session-cache|@\/lib\/portable-session-reentry|@\/lib\/portable-browser-entry)$|^\.\/(?:portable-login-form|portable-install-help)$|\.css$/},({path})=>({path,namespace:'fixture'}));
  builder.onLoad({filter:/.*/,namespace:'fixture'},({path})=>({contents:path.endsWith('.css')?'export default new Proxy({}, {get:(_,key)=>key});'
   :path==='next/navigation'?'export const useRouter=()=>({replace(path){window.fixture.routes.push(path)},refresh(){window.fixture.refreshes++}});'
   :path.endsWith('workspace-language')?'export const WorkspaceText=({text})=>text;export const useWorkspaceTranslation=()=>value=>value;'
@@ -20,12 +20,14 @@ const bundle=await build({stdin:{resolveDir:process.cwd(),loader:'tsx',contents:
   :path.endsWith('supabase/browser')?'export const createSupabaseBrowserClient=()=>null;'
   :path.endsWith('app-local-host')?'export const appLocalRequestId=()=>crypto.randomUUID();export const getAppLocalHost=()=>({isNative:false});'
   :path.endsWith('portable-session-cache')?'export const resetPortablePreparedSession=async()=>{};'
-  :path.endsWith('portable-login-form')?'export const PortablePosLoginForm=()=>null;'
+  :path.endsWith('portable-browser-entry')?'export const isPortableBrowserClient=()=>true;export const preparePortableBrowserDocument=async()=>{};'
+  :path.endsWith('portable-session-reentry')?'export const PORTABLE_HANDOFF_PARAMETER="portable_handoff",PORTABLE_REENTRY_PARAMETER="portable_reentry";export const reopenPortableSession=async(path,options)=>{window.fixture.routes.push(path);window.fixture.handoff=options?.handoff};'
+  :path.endsWith('portable-login-form')?'export const PortablePosLoginForm=()=>null;export const PortableTransferConfirmation=()=>{throw Error("Unexpected transfer branch in stale-pair fixture")};'
   :'export const PortableInstallHelp=()=>null;'}));
 }}]});
 
 function deferred(){let resolve;const promise=new Promise(done=>{resolve=done;});return{promise,resolve};}
-const connected={role:'customer',current:{id:'new-key-workstation'},serverNow:Date.now()};
+const connected={kind:'ready',role:'customer',entryHandoff:{nonce:'a'.repeat(64)},data:{role:'customer',current:{id:'new-key-workstation'},serverNow:Date.now()}};
 async function fixture(handle,work,{fastTimeout=false}={}){
  const requests=[],errors=[];
  const server=createServer(async(req,res)=>{
@@ -52,7 +54,7 @@ async function fixture(handle,work,{fastTimeout=false}={}){
  }finally{await browser?.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 }
 async function fill(page){await page.getByLabel('Pair ID',{exact:true}).fill('Same-Pair');await page.getByLabel('4-digit passcode',{exact:true}).fill('0012');}
-const connect=page=>page.getByRole('button',{name:'Connect this screen',exact:true}).click();
+const connect=page=>page.getByRole('button',{name:'Connect',exact:true}).click();
 const pending=page=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),PENDING);
 
 test(`${portableTestBrowserEngine} stale old-ID request401 retires only that attempt; next explicit connect creates a fresh request`,{timeout:30000},async()=>{
@@ -61,7 +63,7 @@ test(`${portableTestBrowserEngine} stale old-ID request401 retires only that att
   assert.equal(requests.length,1,'a definitive failure never resubmits automatically');assert.equal(await pending(page),null);
   assert.equal(await page.getByLabel('Pair ID',{exact:true}).inputValue(),'Same-Pair');assert.equal(await page.getByLabel('4-digit passcode',{exact:true}).inputValue(),'0012');
   await connect(page);await page.waitForFunction(()=>window.fixture.routes.includes('/pos/portable/display'));
-  assert.equal(requests.length,2);assert.notEqual(requests[0].requestId,requests[1].requestId);assert.notEqual(requests[0].secret,requests[1].secret);
+  assert.equal(requests.length,2);assert.equal(requests[1].roleAdmissionVersion,1);assert.equal(await page.evaluate(()=>window.fixture.handoff),'a'.repeat(64));assert.notEqual(requests[0].requestId,requests[1].requestId);assert.notEqual(requests[0].secret,requests[1].secret);
   assert.equal(requests[0].accessId,requests[1].accessId);assert.equal(requests[0].passcode,requests[1].passcode);assert.equal(await pending(page),null);
   assert.equal(await page.evaluate(()=>localStorage.getItem('fixture-saved-ticket')),'preserved draft');
  });

@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { chromium } from 'playwright-core';
-import { workstationFixture } from './helpers/portable-workstation-fixture.mjs';
+import {randomUUID} from 'node:crypto';
+import {pairFlowFixture} from './helpers/portable-pair-flow-fixture.mjs';
 import { workstationBrowserServer } from './helpers/portable-workstation-browser.mjs';
 
 test('actual Portable and paired customer UI show typing before Submit and persist customer tip through reload', { timeout: 120000 }, async () => {
-  const f = await workstationFixture(), server = await workstationBrowserServer(f, { actualUI: true });
+  const f = await pairFlowFixture(); await f.manage('create',null,'paired-ui','0012'); const initial=await f.openPOS('paired-ui','0012'); const server = await workstationBrowserServer(f, { actualUI: true, modern:true, staffSession:initial });
   const browser = await chromium.launch({ executablePath: process.env.TEST_BROWSER_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
   const output = 'artifacts/portable-paired-devices-20261125/actual-ui'; fs.mkdirSync(output, { recursive: true });
   const staffContext = await browser.newContext({ viewport: { width: 1440, height: 900 }, timezoneId: 'America/Chicago' });
@@ -24,16 +25,15 @@ test('actual Portable and paired customer UI show typing before Submit and persi
     const data = await response.json(); assert.equal(response.status(), 200, JSON.stringify(data)); return data;
   };
   try {
-    const station = await post(staffContext, { action: 'create', label: 'Actual UI fixture desk' });
-    const code = await post(staffContext, { action: 'code' });
-    await post(guestContext, { action: 'pair', code: code.code });
+    const response=await staffContext.request.get(server.origin+'/api/pos/workstation');assert.equal(response.status(),200);const station=await response.json();
+    await post(guestContext, {action:'pairCredentials',clientProtocol:3,accessId:'paired-ui',passcode:'0012',requestId:randomUUID(),secret:'b'.repeat(64)});
     await Promise.all([staff.goto(server.origin + '/pos/portable'), guest.goto(server.origin + '/pos/customer-display')]);
     await staff.locator('[data-pos-desk-root]').waitFor();
     await staff.getByRole('button', { name: /^Anna/ }).click();
     const keypad = staff.locator('[data-pos-amount-panel]');
     const receiptAmount = guest.locator('[data-customer-display-receipt-amount]').first();
     const admissionDeadline = Date.now() + 5000;
-    while ((server.streams.get(code.current.topic)?.size ?? 0) < 2) { if (Date.now() > admissionDeadline) throw Error('Both independent UI streams did not become admitted.'); await new Promise(resolve => setTimeout(resolve, 10)); }
+    while ((server.streams.get(station.current.topic)?.size ?? 0) < 2) { if (Date.now() > admissionDeadline) throw Error('Both independent UI streams did not become admitted.'); await new Promise(resolve => setTimeout(resolve, 10)); }
     for (let sample = 0; sample < 20; sample++) {
       const digit = sample % 2 ? '0' : '5', amount = sample % 2 ? '$50.00' : '$5.00';
       if (sample > 0 && sample % 2 === 0) await staff.locator('[data-pos-receipt-line-item]').first().click();

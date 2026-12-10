@@ -14,7 +14,7 @@ const mocks={
  '@/app/support/actions':`export const reopenContentReportReview=async()=>{};`,
  '../dashboard/actions':`export const dashboardCaseAction=async form=>{window.exactTextFixture.caseCalls.push(Object.fromEntries(form));return{ok:true,message:'Support case resolved.'};};`,
  './exact-text-actions':`export const loadExactTextModerationAction=id=>window.exactTextFixture.load(id);export const setExactTextVisibilityAction=input=>window.exactTextFixture.perform(input);`,
- './report-evidence':`export const ReportEvidence=()=>null;`,
+ './report-evidence':`export const ReportEvidence=()=>null;export const AdReportEvidence=()=>null;`,
 };
 
 test('approved r2 actual report UI: decisions, scopes, version/retry recovery and compact responsive presentation',async t=>{

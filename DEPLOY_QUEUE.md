@@ -1,3 +1,12 @@
+## 2026-12-10 — Khép các lỗi fixture QA của bản ghép D
+- Phạm vi: test/CI web, iOS và Windows hosted; không đổi runtime sản phẩm.
+- File chính: 19 file test/helper: admin/report, Library/Services, Payroll tax, Staff booking/share và Portable; danh sách/hash đầy đủ trong qa-fixture-reconciliation-handoff.json.
+- Thay đổi & lý do: cập nhật đúng ranh giới Next/React/server-action và export hiện hành; dùng component CustomerName thật, route/SQL enrolled ID+PIN và role-transfer thật; kiểm Services chuyển tới Settings tập trung. Giữ assertion quyền, stale account/session, receipt, tiền, retry, layout và ký transport; không giả lập thanh toán thành công.
+- Ảnh hưởng / rủi ro: chỉ sửa bộ kiểm thử cô lập; không đổi app/lib/components/DB/native/config/package, không gửi email/SMS, ghi tiền hoặc thay dữ liệu production. Không thay thế kiểm máy thật hoặc Store acceptance.
+- Cần làm khi deploy: commit riêng bản sửa QA; không cần deploy lại runtime D vì mục này, không migration/env. Bản phát hành dùng đúng source/hash riêng do coordinator xác minh.
+- Đã kiểm tra: sáu file ngoài Portable đạt25/25;14 suite Portable đạt hiệu lực78, lỗi còn lại0, giữ1 screenshot-only opt-in skip. Log tổng Portable77 đạt/1 lỗi/1 skip được giữ nguyên; ca snapshot transport duy nhất đã sửa được chạy lại1/1 đạt và vẫn chặn stale authority401. Lint phạm vi0 lỗi/cảnh báo; diff whitespace đạt. Cả127 problem record ban đầu (126 fail+1 cancelled) có disposition/proof riêng; không tuyên bố đã chạy lại toàn bộ2504 test xanh.
+- Trạng thái: QA hoàn tất, chờ ghép commit; không yêu cầu deploy lại sản phẩm.
+
 ## 2026-12-10 — Kiểm tra POS native dùng khóa giỏ theo ngày salon
 - Phạm vi: iOS / kiểm tra native; không đổi code chạy app.
 - File chính: `ios/ReylumiTests/LocalAppWebViewTests.swift`.
