@@ -1,0 +1,25 @@
+{
+  "kind": "change",
+  "changeId": "notification-event-source-reference-20261209",
+  "status": "working",
+  "summary": "Disambiguate notification coverage event ID from the canonical gift_cards.source column",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "supabase/migrations/20261209233000_notification_event_source_reference.sql",
+    "tests/notification-event-source-reference.integration.test.mjs"
+  ],
+  "validation": [
+    {
+      "name": "Actual SQL source-column integration regression",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "ee48291d-c6f1-45a0-a8f7-2d6f87b26d9f",
+  "recordedAt": "2026-12-10T00:06:48.482Z",
+  "worktree": "C:\\Reylumi-worktrees\\iphone-notification-activation-20261209",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,38 @@
+{
+  "kind": "change",
+  "changeId": "notification-event-source-reference-20261209",
+  "status": "ready",
+  "summary": "Fix ambiguous Gift Card source reference in notification access and badge reads",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "supabase/migrations/20261209233000_notification_event_source_reference.sql",
+    "tests/notification-event-source-reference.integration.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\iphone-notification-activation-20261209\\artifacts\\notification-event-source-reference\\frozen-source"
+  },
+  "validation": [
+    {
+      "name": "Actual SQL regression34/34 passed including realgift source-column42702 reproduction and ownership/privacy/reward checks",
+      "result": "passed",
+      "evidence": "artifacts/notification-event-source-reference/regression-34.log"
+    },
+    {
+      "name": "Independent exact-source review and isolated SQL6/6 passed; owner/ACL/config/no-row-write checks",
+      "result": "passed",
+      "evidence": "artifacts/notification-event-source-reference/FINAL-SOURCE-READY.json"
+    }
+  ],
+  "dependencies": [],
+  "supersedesEvents": [],
+  "id": "1528fb04-72de-4a0a-b294-b8ebecc6c45b",
+  "recordedAt": "2026-12-10T00:09:06.042Z",
+  "worktree": "C:\\Reylumi-worktrees\\iphone-notification-activation-20261209",
+  "deletedFiles": [],
+  "fileHashes": {
+    "supabase/migrations/20261209233000_notification_event_source_reference.sql": "cd1621e8a9fac8bb4bb5538cbb91f011afc709d97db77e403ded0d3798ebc94f",
+    "tests/notification-event-source-reference.integration.test.mjs": "daffd2076563873b6c7e48a6571203b793ee637bbfe329749f916922f8bd98f3"
+  }
+}
