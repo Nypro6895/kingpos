@@ -1,0 +1,42 @@
+{
+  "kind": "change",
+  "changeId": "account-deletion-status-copy-alignment-20261210",
+  "status": "needs-integration",
+  "summary": "Align deletion pending copy in Settings/receipt and Vietnamese with approved Privacy processing/retries/receipt wording; remove unsupported24hour assurance without lifecycle changes",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/(legal)/deletion-status/[token]/page.tsx",
+    "app/account/account-deletion-panel.tsx",
+    "lib/vietnamese-context-copy.json",
+    "tests/legal-privacy-implementation-20261118.test.mjs",
+    "tests/settings-personal-compact-ui.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi/artifacts/release-20261210/deletion-copy-frozen-source"
+  },
+  "validation": [
+    {
+      "name": "Focused legal11/export7/Personal settings and security-deletion regression:20passed",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/deletion-copy-focused-tests.log"
+    },
+    {
+      "name": "Actual pending Settings EN+VI23viewports46layoutchecks;12tests passed",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/deletion-copy-all-viewports.log"
+    },
+    {
+      "name": "Focused ESLint, productdiffwhitespace and all app/lib deletion24hclaimsearch",
+      "result": "passed"
+    }
+  ],
+  "id": "0edf9e88-a496-402d-aec9-7e846daf98fc",
+  "recordedAt": "2026-12-10T20:32:00.580Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

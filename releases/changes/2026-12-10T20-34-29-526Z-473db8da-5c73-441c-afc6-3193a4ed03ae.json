@@ -1,0 +1,54 @@
+{
+  "kind": "change",
+  "changeId": "combined-shared-draft-day-boundary-20261210",
+  "status": "ready",
+  "summary": "Expire old-day shared Saved immediately while preserving exact shared and legacy durable receipt recovery, financial authority, privacy and normal held-ticket guards",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "supabase/migrations/20261210011000_portable_shared_drafts_waiting.sql",
+    "supabase/migrations/20261211200000_portable_shared_draft_day_boundary.sql",
+    "tests/portable-shared-draft-day-reset.full-schema.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\release-shared-boundary-76fe28b-frozen\\frozen-source",
+    "commit": "76fe28b70b675f11c5e23152f03ce6b5fc8d6a58"
+  },
+  "validation": [
+    {
+      "name": "Full527 installed-schema Auth/PostgREST receipt/Gift/privacy/authority acceptance:15tests14children0skip",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/portable-shared-day-reset-fullschema-report.md"
+    },
+    {
+      "name": "Final exact-source full527 reset/no-history/notifications/financial guard acceptance8tests0skip",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/day-reset-full-schema-r9.log"
+    },
+    {
+      "name": "All36 committed LF migration bodies match passing schema fixture",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/migrations-76fe28b/schema-test-binding.json"
+    },
+    {
+      "name": "All36 transaction wrapper/ledger/rollback/drift protections and separate reset/activation templates in isolated DB; provider writes0",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/migration-wrapper-validation-76fe28b-r2/proof.json"
+    }
+  ],
+  "dependencies": [
+    "combined-portable-integration-20261210"
+  ],
+  "id": "473db8da-5c73-441c-afc6-3193a4ed03ae",
+  "recordedAt": "2026-12-10T20:34:29.526Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "supabase/migrations/20261210011000_portable_shared_drafts_waiting.sql": "a10c9e7378221dfc84734befdf5667238e6deaed0f146162cfd6a885dba319f0",
+    "supabase/migrations/20261211200000_portable_shared_draft_day_boundary.sql": "d471b402cba912bd4b85b01233c94034cc5abc6fa4b94f5736be337968695d40",
+    "tests/portable-shared-draft-day-reset.full-schema.test.mjs": "e7042627c3f7a89fd40ab8f5892f75d9ced34d6f534b266c4b03b1d94c9ffcd8"
+  }
+}

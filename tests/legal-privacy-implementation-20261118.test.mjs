@@ -98,6 +98,35 @@ test('privacy requests are not limited to profile deletion or the account pendin
   assert.doesNotMatch(section('privacy', 'account-deletion'), /(?:normally completes|will be deleted|guaranteed).*24 hours/i);
 });
 
+test('pending deletion receipt uses approved processing/retry wording without a completion SLA', async () => {
+  const token = '00000000-0000-4000-8000-000000000123';
+  const calls = [];
+  const source = readFileSync('app/(legal)/deletion-status/[token]/page.tsx', 'utf8');
+  const code = transformSync(source, { loader: 'tsx', jsx: 'automatic', format: 'cjs' }).code;
+  const receipt = evaluate(code, name => {
+    if (name === '@/components/experience-page') return { withExperiencePage: component => component };
+    if (name === 'next/server') return { connection: async () => {} };
+    if (name === '@/lib/supabase/server') return { createSupabaseServerClient: () => ({ rpc: async (...args) => {
+      calls.push(args); return { error: null, data: { status: 'pending', scheduledFor: '2099-12-10T12:00:00Z' } };
+    } }) };
+    return require(name);
+  });
+  const html = renderToStaticMarkup(await receipt.default({ params: Promise.resolve({ token }) }));
+  assert.match(html, /After the scheduled date, the service processes the request and retries failed steps/);
+  assert.match(html, /Check this private receipt for progress and whether deletion has completed/);
+  assert.doesNotMatch(html, /normally completes|within 24 hours|guaranteed/i);
+  assert.match(html, /Scheduled:|Scheduled:/);
+  assert.deepEqual(calls, [['get_account_deletion_receipt', { p_token: token }]], 'receipt remains a read-only scoped lookup');
+  const panel = readFileSync('app/account/account-deletion-panel.tsx', 'utf8');
+  const key = panel.match(/text="(This link works after sign-out\.[^"]+)"/)?.[1];
+  assert.ok(key); assert.match(key, /processes the request and retries failed steps/);
+  assert.match(key, /An email notification depends on an available address and delivery service/);
+  const translated = JSON.parse(readFileSync('lib/vietnamese-context-copy.json', 'utf8'))[key];
+  assert.match(translated, /xử lý yêu cầu và thử lại các bước chưa thành công/);
+  assert.match(translated, /trang trạng thái riêng tư/);
+  assert.doesNotMatch(key + translated, /within 24 hours|24 giờ|guaranteed/i);
+});
+
 test('assent is not blanket privacy consent; duties do not waive platform responsibility or UGC ownership', () => {
   assert.match(section('terms', 'acceptance'), /not blanket consent/);
   assert.match(section('terms', 'acceptance'), /Displaying this policy alone does not establish/);

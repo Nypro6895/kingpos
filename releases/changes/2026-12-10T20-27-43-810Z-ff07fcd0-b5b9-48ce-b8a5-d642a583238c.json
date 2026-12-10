@@ -1,0 +1,32 @@
+{
+  "kind": "change",
+  "changeId": "account-deletion-status-copy-alignment-20261210",
+  "status": "working",
+  "summary": "Align pending deletion status copy with approved Privacy processing/retry/receipt wording; remove unsupported24hour assurance in English and Vietnamese",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/(legal)/deletion-status/[token]/page.tsx",
+    "app/account/account-deletion-panel.tsx",
+    "lib/vietnamese-context-copy.json",
+    "tests/legal-privacy-implementation-20261118.test.mjs",
+    "tests/settings-personal-compact-ui.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\combined-audit-release-20261210"
+  },
+  "validation": [
+    {
+      "name": "Focused legal/deletion/current Personal viewports",
+      "result": "pending"
+    }
+  ],
+  "id": "ff07fcd0-b5b9-48ce-b8a5-d642a583238c",
+  "recordedAt": "2026-12-10T20:27:43.810Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

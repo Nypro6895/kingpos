@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { privateCapabilityResponseHeaders } from "@/lib/browser-security-headers";
 import { isReylumiIOSClient, isIOSExcludedPath } from "@/lib/ios-client";
+import { ownerPosBrowserDestination } from "@/lib/owner-pos-entry";
 import { ABUSE_DEVICE_COOKIE, ABUSE_HEADER, ABUSE_SIGNATURE_HEADER, abuseSigningKey, newDeviceToken, readDeviceToken, signSafetyContext } from "@/lib/abuse-signals";
 import { refreshRequestSession } from "@/lib/supabase/refresh-session";
 import { ADMIN_SESSION_COOKIE, readAdminSession, touchAdminSession, sessionCookieOptions } from "@/lib/supabase/session-policy";
@@ -12,6 +13,17 @@ export async function proxy(request: NextRequest) {
   if (request.nextUrl.pathname === "/.well-known/apple-app-site-association" || request.nextUrl.pathname === "/robots.txt" || request.nextUrl.pathname === "/sitemap.xml" || request.nextUrl.pathname.startsWith("/sitemaps/")) return NextResponse.next();
   if (isReylumiIOSClient(request.headers.get("user-agent")) && isIOSExcludedPath(request.nextUrl.pathname)) {
     return new NextResponse("This feature is not available in Reylumi for iOS.", { status: 403 });
+  }
+  const posDestination = ownerPosBrowserDestination(request.nextUrl.pathname, request.method, request.headers.get("user-agent"));
+  if (posDestination) {
+    const destination = request.nextUrl.clone();
+    destination.pathname = posDestination;
+    const response = NextResponse.redirect(destination);
+    // Browser/app presentation differs at the same URL. Never share or persist
+    // this redirect, and let Portable validate its existing device session.
+    response.headers.set("Cache-Control", "private, no-store");
+    response.headers.set("Vary", "User-Agent");
+    return response;
   }
   const headers = new Headers(request.headers);
   // The route is set here, never trusted from an incoming browser header.

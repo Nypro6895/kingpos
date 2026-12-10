@@ -16,7 +16,7 @@ async function DeletionStatus({params}:{params:Promise<{token:string}>}){
    if(error)message='Deletion status could not be checked. Please refresh to try again.';
    else if(data){
     scheduled=data.scheduledFor;completed=data.completedAt;
-    message=data.status==='complete'?'Your account deletion is complete. Your sign-in identity, personal social content and personal uploads have been removed. Required business records remain under our retention policy.':data.status==='cancelled'?'This deletion request was cancelled.':data.status==='processing'?'Your account is being erased. This receipt will show completion after storage and sign-in deletion have been verified.':'Your deletion is scheduled. You can cancel from Settings while the request is pending. Deletion normally completes within 24 hours after the scheduled date.';
+    message=data.status==='complete'?'Your account deletion is complete. Your sign-in identity, personal social content and personal uploads have been removed. Required business records remain under our retention policy.':data.status==='cancelled'?'This deletion request was cancelled.':data.status==='processing'?'Your account is being erased. This receipt will show completion after storage and sign-in deletion have been verified.':'Your deletion is scheduled. You can cancel from Settings while the request is pending. After the scheduled date, the service processes the request and retries failed steps. Check this private receipt for progress and whether deletion has completed.';
    }
   }
  }

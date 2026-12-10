@@ -281,7 +281,7 @@ export function AccountDeletionPanel({
                 <WorkspaceText text="Requested" /> <WorkspaceText text={formatDateTime(deletionState.deletionRequestedAt)} /><WorkspaceText text=". Scheduled for" /> <WorkspaceText text={formatDateTime(deletionState.deletionScheduledFor)} />
                 <WorkspaceText text={remaining === null ? "." : `, with ${remaining} day${remaining === 1 ? "" : "s"} remaining.`} />
               </p>
-              {impact.receiptToken ? <p className="mt-3 text-sm"><a className="underline" href={`/deletion-status/${impact.receiptToken}`} rel="noreferrer"><WorkspaceText text="Save your private deletion status link" /></a><br/><WorkspaceText text="This link works after sign-out. Deletion normally completes within 24 hours after the scheduled date. We also email confirmation when an email address and delivery service are available."/></p> : null}
+              {impact.receiptToken ? <p className="mt-3 text-sm"><a className="underline" href={`/deletion-status/${impact.receiptToken}`} rel="noreferrer"><WorkspaceText text="Save your private deletion status link" /></a><br/><WorkspaceText text="This link works after sign-out. After the scheduled date, the service processes the request and retries failed steps. Check this private receipt for progress and whether deletion has completed. An email notification depends on an available address and delivery service."/></p> : null}
             </div>
             <p className="text-sm leading-6 text-amber-900">
               <WorkspaceText text="Cancelling does not reopen permanently closed salons and does not reactivate disabled salons." />

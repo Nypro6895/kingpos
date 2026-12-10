@@ -1,3 +1,20 @@
+## 2026-12-10 — Owner web mở Portable theo phê duyệt
+- Phạm vi: web; giữ tuyến Owner trong native iOS/Android.
+- File chính: proxy.ts, lib/owner-pos-entry.ts, tests/owner-pos-browser-entry.test.mjs.
+- Thay đổi & lý do: GET/HEAD các bookmark POS cũ chuyển sang Portable; ticket detail giữ trang bảo vệ riêng; POST/API vẫn dùng quyền và tuyến gốc.
+- Ảnh hưởng / rủi ro: Portable xác thực Pair ID riêng; không tự chuyển quyền/tiệm. Chủ xác nhận dữ liệu giỏ/Saved/pending cũ chỉ dùng testing nên không cần giữ đường vào cũ. Không xóa dữ liệu.
+- Cần làm khi deploy: phát hành cùng source và các migration Portable đã kiểm tra.
+- Đã kiểm tra: source gốc111 ca,92 viewport Chromium/WebKit; bản ghép chạy lại redirect và privacy regression.
+- Trạng thái: chờ deploy chung.
+## 2026-12-10 — Đồng nhất giải thích xóa tài khoản với Privacy
+- Phạm vi: web / iOS / Windows hosted copy; tiếng Anh và tiếng Việt.
+- File chính: `app/(legal)/deletion-status/[token]/page.tsx`, `app/account/account-deletion-panel.tsx`, `lib/vietnamese-context-copy.json`; hai test legal/Personal Settings liên quan.
+- Thay đổi & lý do: thay câu dự đoán hoàn tất trong24giờ bằng nội dung Privacy đã duyệt: sau ngày hẹn hệ thống xử lý, thử lại bước lỗi, biên nhận riêng tư cho biết tiến độ/hoàn tất; email phụ thuộc địa chỉ và dịch vụ gửi.
+- Ảnh hưởng / rủi ro: chỉ sửa lời giải thích tại hai nơi hiển thị và bản dịch; thời gian chờ, quyền hủy, lưu giữ dữ liệu, xác thực và worker giữ nguyên.
+- Cần làm khi deploy: build web và bundle app từ source chung; không migration hoặc biến môi trường.
+- Đã kiểm tra: 20/20 kiểm tra legal/render pendingreceipt/export/Personal security-deletion đạt; thêm46 kiểm tra bố cục EN+VI ở23viewport mobile, xoay ngang, tablet, desktop và900x600 đạt, không tràn/cắt; lint đạt; không còn câu hứa24giờ về xóa tài khoản trong app/lib. Không chạy xóa tài khoản thật hoặc gửi email.
+- Trạng thái: chờ deploy chung; không đóng gate E2E xóa tài khoản thật trướcStore.
+
 ## 2026-12-10 — Bảo vệ reset ngày: không gửi hủy giả, không lưu lịch sử việc chưa gửi
 - Phạm vi: DB / backend; áp dụng dữ liệu chung cho web, iOS và Windows.
 - File chính: `supabase/migrations/20261209235500_unsubmitted_day_reset.sql`, `supabase/migrations/20261211190000_day_reset_notification_guards.sql`, `supabase/migrations/20261211210000_day_reset_read_visibility.sql`, `tests/day-reset-notification-guards.full-schema.test.mjs`.
