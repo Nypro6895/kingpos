@@ -1,0 +1,73 @@
+{
+  "kind": "release",
+  "summary": "Publish iPhone notification activation and exact Staff history opening on the preserved production web baseline",
+  "changes": [
+    "97382977-3f77-4f54-8270-fde173f60394",
+    "1528fb04-72de-4a0a-b294-b8ebecc6c45b",
+    "357cc7ac-4083-42ac-bb69-2f8b6a832460",
+    "1bc39063-b308-40f0-a203-52856e1edd60",
+    "cfa46297-ece9-4327-9242-a99e895303ee"
+  ],
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_BqVDaqTWLHHut6qQpucsQYeSDZqS",
+      "baselineDeploymentId": "dpl_5EHfeh7dBYNnybc4LyetkKDJKqwD",
+      "sourceSha256": "f39e9f56549d02ff150a98c12f21d70df748ec6b81ad001788d7dad91c17af12",
+      "overlaySha256": "900f6424da32bedbfeff12932025cb1a60dfd1644d5038f28ecdd7dc43168097",
+      "evidence": "artifacts/iphone-notification-activation/release-execution/promotion-result.json"
+    }
+  },
+  "sourceCommit": "4749181790e88089cd6f4e1c96f2f325073af2b7",
+  "sourceArchiveUID": "70edaeae9998a84deeec8aa3cc851d7fe6057086",
+  "sourceArchiveSHA256": "78998787c8f429eb3f0e1e61fa88e95806006a79d1a04a7a1a42ed12efec7129",
+  "sourceFileCount": 5135,
+  "unchangedBaselineFiles": 5131,
+  "databaseMigrations": {
+    "appliedAndPostflightVerified": true,
+    "evidence": [
+      "artifacts/iphone-notification-activation-20261209/summary-guard-plan-r2/root-actual-verdict.json",
+      "artifacts/iphone-notification-activation-20261209/event-source-plan-r2/root-actual-verdict.json"
+    ]
+  },
+  "verification": {
+    "localProductionBuild": true,
+    "cloudProductionBuild": true,
+    "targetedRegressions": 29,
+    "actualReactFocusCases": 10,
+    "financialPresentationCases": 11,
+    "bellNative113Cases": 13,
+    "liveWorkerConfigured": true,
+    "liveWorkerProcessed": 0,
+    "liveWorkerAccepted": 0,
+    "liveUnauthenticatedApiGates": true
+  },
+  "nativeAssessment": {
+    "newBinaryRequired": false,
+    "compatibleExistingVersion": "1.0.1",
+    "compatibleExistingBuild": "113",
+    "uploadedSourceCommit": "a65b13e22a5394c0a2d3a10b101faaa3082227f0",
+    "distribution": "TestFlight",
+    "evidence": "artifacts/iphone-notification-activation/native-readiness.json"
+  },
+  "windowsAssessment": {
+    "newInstallerRequired": false,
+    "existingVersion": "0.7.10",
+    "sourceAndAssetsPreserved": true
+  },
+  "physicalAcceptance": {
+    "lockScreen": "owner-confirmed",
+    "sound": "owner-confirmed",
+    "vibration": "owner-confirmed",
+    "correctDetailsAfterFix": "awaiting-owner-phone-ready-and-retest",
+    "priorIncorrectDestinationRecorded": true
+  },
+  "pending": [
+    "Owner confirmation that iPhone is locked before one final navigation diagnostic; physical exact-detail acceptance remains pending"
+  ],
+  "privateValuesLogged": false,
+  "id": "bb8abd33-cd77-4999-b667-5d426c3ad05f",
+  "recordedAt": "2026-12-10T00:49:06.659Z",
+  "worktree": "C:\\Reylumi-worktrees\\iphone-notification-activation-20261209"
+}

@@ -1,0 +1,44 @@
+{
+  "kind": "change",
+  "changeId": "iphone-notification-provider-activation-20261209",
+  "status": "ready",
+  "summary": "Activate production iPhone APNs with Sensitive configuration and verified lock-screen sound and vibration",
+  "channels": [
+    "web"
+  ],
+  "files": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\iphone-notification-activation-20261209\\artifacts\\iphone-notification-activation\\release-execution\\frozen-provider-configuration-reference",
+    "commit": "4749181790e88089cd6f4e1c96f2f325073af2b7"
+  },
+  "validation": [
+    {
+      "name": "Seven production Sensitive settings and exact worker secret securely configured",
+      "result": "passed",
+      "evidence": "artifacts/iphone-notification-activation/provider-configuration-v3-receipt.json"
+    },
+    {
+      "name": "Owner confirmed actual iPhone lock-screen display sound and vibration",
+      "result": "passed",
+      "evidence": "artifacts/iphone-notification-activation/physical-owner-observation.json"
+    },
+    {
+      "name": "New live deployment worker configured and cron secret available",
+      "result": "passed",
+      "evidence": "artifacts/iphone-notification-activation/release-execution/live-worker-result.json"
+    }
+  ],
+  "dependencies": [
+    "staff-notification-history-focus-20261209",
+    "notification-bell-hosted-id-handoff-20261209"
+  ],
+  "configurationOnly": true,
+  "noNewNativeBinaryRequired": true,
+  "configurationReceiptSha256": "e7e858bb7222ae209b894482b62b52719782b6d5d9c65ac4d850f753ce7551f5",
+  "id": "cfa46297-ece9-4327-9242-a99e895303ee",
+  "recordedAt": "2026-12-10T00:49:06.406Z",
+  "worktree": "C:\\Reylumi-worktrees\\iphone-notification-activation-20261209",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {}
+}
