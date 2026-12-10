@@ -1,6 +1,11 @@
-name: Reylumi TestFlight
+name: Reylumi reviewed combined release 6cd31e2
 on:
   workflow_dispatch:
+    inputs:
+      release_source_commit:
+        description: Exact app source commit for this release
+        type: string
+        required: true
   push:
     branches: [codex/reylumi-ios-webview]
     paths:
@@ -13,12 +18,18 @@ concurrency:
   cancel-in-progress: false
 jobs:
   upload:
-    runs-on: macos-15
-    timeout-minutes: 45
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release/combined-reviewed-native-20261210-r5' && inputs.release_source_commit == '6cd31e298997c08b93af8028aa69cc3fdbe4ee29'
+    runs-on: macos-15-intel
+    timeout-minutes: 60
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 6cd31e298997c08b93af8028aa69cc3fdbe4ee29
+      - name: Verify pinned release source
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "6cd31e298997c08b93af8028aa69cc3fdbe4ee29"
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -62,7 +73,7 @@ jobs:
             ios/build/build-receipt.json
             ios/build/local-bundle-provenance.json
             ios/build/archive-privacy-inventory.json
-            ios/build/archive-privacy-receipt.json
+            ios/build/archive-privacy-inventory-receipt.json
             ios/build/notification-profile-selection.json
             ios/build/testflight-*.log
             ios/build/testflight-receipt.json
