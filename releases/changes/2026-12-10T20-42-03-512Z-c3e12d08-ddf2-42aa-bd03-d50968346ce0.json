@@ -1,0 +1,33 @@
+{
+  "kind": "change",
+  "changeId": "combined-security-lock-refresh-20261210",
+  "status": "working",
+  "summary": "Patch targeted dev-tool cross-spawn Windows injection advisories and minimatch matcher-cache advisory without broad dependency upgrades",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "package-lock.json"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+    "baseCommit": "e0eacc95ec09a0d8ea9a43858eefc46f0c583497"
+  },
+  "validation": [
+    {
+      "name": "Inspect actual locked parents and official maintainer/GitHub advisories; restrict same-major compatible dev-only lock update",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/final-b-npm-audit.json"
+    },
+    {
+      "name": "Targeted lock update, diff isolation, clean-install/toolchain proof and npm audit",
+      "result": "pending"
+    }
+  ],
+  "id": "c3e12d08-ddf2-42aa-bd03-d50968346ce0",
+  "recordedAt": "2026-12-10T20:42:03.512Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

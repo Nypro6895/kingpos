@@ -1,0 +1,46 @@
+{
+  "kind": "change",
+  "changeId": "security-ci-helper-restoration-20261210",
+  "status": "needs-integration",
+  "summary": "Restore exact reviewed readonly security CI workflow,2 command helpers and5 missing synthetic regressions; preservefailclosedchecks and current runtime",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    ".github/workflows/security-checks.yml",
+    "scripts/security-audit.mjs",
+    "scripts/security-checks.mjs",
+    "tests/abuse-signals.test.mjs",
+    "tests/abuse-prevention.integration.test.mjs",
+    "tests/staff-tickets-security.test.mjs",
+    "tests/market-safari-checkout.test.mjs",
+    "tests/recovery-completion-runtime.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi/artifacts/release-20261210/security-ci-restoration-frozen-source"
+  },
+  "validation": [
+    {
+      "name": "Exact reviewed bytes for8 CI/test files; no runtime/securityfiles missing from original96file event",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/security-original-event-current-inventory.json"
+    },
+    {
+      "name": "npm run security:test:220pass0fail2optinAuthStorage-skips; providerfixturesdisabled",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/security-pure-final-r2.log"
+    },
+    {
+      "name": "npm run security:audit:0total0blocked on finalC lock SHAd98355298310f6030cd21a25592c58c570e250a4560a1d0895b549eca05b337b",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/security-audit-final-c.log"
+    }
+  ],
+  "id": "8ac46caf-b616-4c0d-a02d-c2801b1df4f3",
+  "recordedAt": "2026-12-10T20:48:11.179Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

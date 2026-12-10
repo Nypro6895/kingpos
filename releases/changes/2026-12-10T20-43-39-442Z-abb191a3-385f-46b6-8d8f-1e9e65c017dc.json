@@ -1,0 +1,29 @@
+{
+  "kind": "change",
+  "changeId": "security-ci-helper-restoration-20261210",
+  "status": "working",
+  "summary": "Restore only exact previously reviewed security audit/pure regression helpers referenced by existing package commands; no runtime or workflow replacement",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "scripts/security-audit.mjs",
+    "scripts/security-checks.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\combined-audit-release-20261210"
+  },
+  "validation": [
+    {
+      "name": "Pure security:test and npm security:audit against final lock",
+      "result": "pending"
+    }
+  ],
+  "id": "abb191a3-385f-46b6-8d8f-1e9e65c017dc",
+  "recordedAt": "2026-12-10T20:43:39.442Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}
