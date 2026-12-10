@@ -1,54 +1,36 @@
-name: Reylumi iOS Build Check
-
-# Validate the dedicated iOS branch without merging or deploying the website.
+name: Reylumi reviewed iPad check 76fe28b
 on:
   workflow_dispatch:
     inputs:
-      simulator_family:
-        description: 'Simulator family for the full native test suite (no upload)'
-        required: false
-        type: choice
-        default: iphone
-        options:
-          - iphone
-          - ipad
-  push:
-    branches: [codex/reylumi-ios-webview]
-    paths:
-      - 'ios/**'
-      - '.github/workflows/reylumi-ios-check.yml'
-
+      release_source_commit:
+        description: Exact reviewed application source
+        required: true
+        type: string
 permissions:
   contents: read
-
-run-name: iOS check (${{ inputs.simulator_family || 'iphone' }}) - ${{ github.sha }}
-
 concurrency:
-  group: reylumi-ios-check-${{ github.ref }}
-  cancel-in-progress: true
-
+  group: reylumi-reviewed-ipad-76fe28b70b67
+  cancel-in-progress: false
 jobs:
-  simulator-and-archive:
-    runs-on: macos-15
-    timeout-minutes: 45
+  test-and-archive:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release/combined-reviewed-native-20261210' && inputs.release_source_commit == '76fe28b70b675f11c5e23152f03ce6b5fc8d6a58'
+    runs-on: macos-15-intel
+    timeout-minutes: 60
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
-      REYLUMI_SIMULATOR_FAMILY: ${{ inputs.simulator_family || 'iphone' }}
-    defaults:
-      run:
-        working-directory: ios
-        shell: bash
+      REYLUMI_SIMULATOR_FAMILY: ipad
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 76fe28b70b675f11c5e23152f03ce6b5fc8d6a58
+      - name: Verify pinned source
+        run: test "$(git rev-parse HEAD)" = "76fe28b70b675f11c5e23152f03ce6b5fc8d6a58"
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
       - run: npm ci
-        working-directory: .
-      - name: Rebuild source-bound production bundle (Services pilot OFF)
-        working-directory: .
+      - name: Rebuild exact installed source bundle
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
@@ -57,25 +39,20 @@ jobs:
           KINGPOS_DISABLE_BACKGROUND_DISPATCH: '1'
           NEXT_TELEMETRY_DISABLED: '1'
         run: node scripts/ios/local-bundle-release.mjs prepare
-      - name: Install XcodeGen
-        run: brew install xcodegen
-      - name: Generate, test and archive
+      - run: brew install xcodegen
+      - name: Full iPad simulator suite and unsigned archive
+        working-directory: ios
         run: bash scripts/check-build.sh
-      - name: Save build results
+      - uses: actions/upload-artifact@v4
         if: always()
-        uses: actions/upload-artifact@v4
         with:
-          name: reylumi-ios-check-${{ github.run_number }}
+          name: reylumi-reviewed-ipad-${{ github.run_number }}
           path: |
+            ios/build/test.log
+            ios/build/test-build.log
+            ios/build/test-execution-receipt.json
+            ios/build/archive.log
             ios/build/build-receipt.json
             ios/build/local-bundle-provenance.json
-            ios/build/test-execution-receipt.json
-            ios/build/check.*/SimulatorTests*.xcresult
-            ios/build/check.*/TestInventory.json
-            ios/build/check.*/devices.json
-            ios/build/test-build.log
-            ios/build/test.log
-            ios/build/archive.log
-            ios/build/check.*/Reylumi-unsigned.xcarchive
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 7
