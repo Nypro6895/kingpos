@@ -45,7 +45,7 @@ export function StaffMyPay({ data, salonId="", scope="", historyQuery }: { data:
   const paymentNote = markedPaid.length
     ? "An earlier statement for this period was marked paid. This historical flag does not confirm that the current live amount was paid."
     : "Current income is a live calculation. Review recorded payment evidence separately; no payment status is inferred.";
-  return <FinancialHistoryProvider salonId={salonId} surface="payroll" start={data.period.startDate} end={data.period.endDate} scope={scope} query={historyQuery} initialChanges={data.history??[]}><section className={styles.portal}><Period data={data} tab="payroll" />
+  return <FinancialHistoryProvider salonId={salonId} surface="payroll" start={data.period.startDate} end={data.period.endDate} scope={scope} query={historyQuery} initialChanges={data.history??[]} focusPlacement="before"><section className={styles.portal}><Period data={data} tab="payroll" />
     {line ? <div data-continuous-surface className={styles.hero + " " + styles.payHero} data-staff-pay-summary>
       <div className={styles.total}><div><p><WorkspaceText text="Take-home" /></p><small><WorkspaceText text="Check + Cash · after tax" /></small></div><strong>{money(line.final_staff_income)}</strong></div>
       <dl className={styles.split}><div><dt><WorkspaceText text="Check" /></dt><dd>{money(line.final_check_amount)}</dd></div><div><dt><WorkspaceText text="Cash" /></dt><dd>{money(line.final_cash_amount)}</dd></div></dl>

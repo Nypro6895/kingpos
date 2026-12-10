@@ -1,6 +1,6 @@
 "use client";
 
-import {createContext,useCallback,useContext,useEffect,useId,useMemo,useRef,useState,type ReactNode} from "react";
+import {createContext,useCallback,useContext,useEffect,useLayoutEffect,useId,useMemo,useRef,useState,type ReactNode} from "react";
 import {useSearchParams} from "next/navigation";
 import {WorkspaceText as Text} from "@/components/workspace-language";
 import {capturedFinancialRecordFacts,describeFinancialInputChange,financialHistoryRecordKind,financialHistoryText,periodPaymentMetadataDetails,type FinancialChangeDetail} from "@/lib/financial-change-presentation";
@@ -130,7 +130,7 @@ function FocusFallback({context,claimed}:{context:ContextValue;claimed:boolean})
  </details>;
 }
 
-export function FinancialHistoryProvider({salonId,surface,start,end,scope="",refreshKey,initialChanges,readChanges,query:routeQuery,children}:{salonId:string;surface:"today"|"reports"|"payroll";start?:string;end?:string;scope?:string;refreshKey?:unknown;initialChanges?:readonly PayrollLiveChange[];readChanges?:InlineFinancialHistoryReader;query?:string;children:ReactNode}){
+export function FinancialHistoryProvider({salonId,surface,start,end,scope="",refreshKey,initialChanges,readChanges,query:routeQuery,focusPlacement="after",children}:{salonId:string;surface:"today"|"reports"|"payroll";start?:string;end?:string;scope?:string;refreshKey?:unknown;initialChanges?:readonly PayrollLiveChange[];readChanges?:InlineFinancialHistoryReader;query?:string;focusPlacement?:"before"|"after";children:ReactNode}){
  const params=useSearchParams(),rawFocus=(routeQuery===undefined?params:new URLSearchParams(routeQuery))?.get("inputEvent")?.toLowerCase(),focusedEventId=rawFocus&&uuid.test(rawFocus)?rawFocus:undefined;
  const noticeParams=routeQuery===undefined?params:new URLSearchParams(routeQuery);
  const legacyBusinessDate=surface==="today"?legacyTicketNoticeDate({inputEvent:noticeParams?.get("inputEvent")??undefined,eventDate:noticeParams?.get("eventDate")??undefined}):undefined;
@@ -139,6 +139,8 @@ export function FinancialHistoryProvider({salonId,surface,start,end,scope="",ref
  const [attempt,setAttempt]=useState(0),[claims,setClaims]=useState<Record<string,string[]>>({});
  const claim=useCallback((id:string,consumer:string)=>{setClaims(previous=>previous[id]?.includes(consumer)?previous:{...previous,[id]:[...previous[id]??[],consumer]});return()=>setClaims(previous=>({...previous,[id]:previous[id]?.filter(item=>item!==consumer)??[]}));},[]);
  const retry=useCallback(()=>setAttempt(n=>n+1),[]);
+ const focusAnchor=useRef<HTMLDivElement>(null);
+ useLayoutEffect(()=>{if(focusPlacement==="before"&&focusedEventId)focusAnchor.current?.scrollIntoView?.({block:"start"});},[focusPlacement,focusedEventId,scope]);
  const args=useMemo(()=>{const result=new URLSearchParams({surface});if(salonId)result.set("salonId",salonId);if(legacyBusinessDate)result.set("date",legacyBusinessDate);else{if(start)result.set("start",start);if(end)result.set("end",end);}return result.toString();},[salonId,surface,start,end,legacyBusinessDate]);
  const seed=useMemo<Result|undefined>(()=>initialChanges!==undefined&&attempt===0?{key,changes:initialChanges.filter(row=>!salonId||row.salon_id===salonId),loading:false,error:""}:undefined,[initialChanges,attempt,key,salonId]);
  useEffect(()=>{
@@ -154,8 +156,9 @@ export function FinancialHistoryProvider({salonId,surface,start,end,scope="",ref
  },[args,key,salonId,seed,attempt,readChanges]);
  const current=seed??(base.key===key?base:undefined),focusKey=JSON.stringify([key,focusedEventId]);
  const focusInBase=Boolean(focusedEventId&&current?.changes.some(row=>row.id===focusedEventId));
+ const waitForBase=focusPlacement!=="before"&&(!current||current.loading);
  useEffect(()=>{
-  if(!focusedEventId||current?.loading||!current)return;
+  if(!focusedEventId||waitForBase)return;
   if(focusInBase)return;
   const controller=new AbortController();
   void (async()=>{await Promise.resolve();if(controller.signal.aborted)return;setFocus({key:focusKey,changes:[],loading:true,error:""});try{const response=readChanges?undefined:await fetch(`/api/financial-input-history?${args}&inputEvent=${focusedEventId}`,{credentials:"same-origin",cache:"no-store",signal:controller.signal}),data=readChanges?await readChanges(focusedEventId):await response!.json();
@@ -165,10 +168,19 @@ export function FinancialHistoryProvider({salonId,surface,start,end,scope="",ref
    if(!controller.signal.aborted)setFocus({key:focusKey,changes:rows,record,loading:false,error:""});
   }catch(error){if(!controller.signal.aborted)setFocus({key:focusKey,changes:[],loading:false,error:error instanceof Error?error.message:"This record could not be loaded."});}})();
   return()=>controller.abort();
- },[args,current,focusInBase,focusKey,focusedEventId,salonId,attempt,readChanges]);
+ },[args,waitForBase,focusInBase,focusKey,focusedEventId,salonId,attempt,readChanges]);
  const focused=useMemo(()=>focusInBase?{key:focusKey,changes:[],loading:false,error:""}:focus.key===focusKey?focus:undefined,[focusInBase,focusKey,focus]);
  const merged=useMemo(()=>{const rows=new Map((current?.changes??[]).map(row=>[row.id,row]));for(const row of focused?.changes??[])rows.set(row.id,row);return [...rows.values()];},[current?.changes,focused?.changes]);
  const value=useMemo<ContextValue>(()=>({changes:merged,record:focused?.record,focusedEventId,legacyBusinessDate,loading:!current||current.loading||Boolean(focused?.loading)||Boolean(focusedEventId&&!focused),error:focused?.error||current?.error||"",retry,claim}),[merged,focused,current,focusedEventId,legacyBusinessDate,retry,claim]);
- const claimed=Boolean(focusedEventId&&claims[focusedEventId]?.length);
- return <Context.Provider value={value}>{legacyBusinessDate&&<p data-legacy-input-context className={styles.unavailable}><Text text="Earlier ticket notice"/> · {new Intl.DateTimeFormat("en-US",{dateStyle:"medium",timeZone:"UTC"}).format(new Date(legacyBusinessDate+"T12:00:00Z"))}. <Text text="This notice did not link a specific saved change."/></p>}{children}<FocusFallback context={value} claimed={claimed}/></Context.Provider>;
+ const target=merged.find(row=>row.id===focusedEventId)??focused?.record;
+ // A prior-period notification belongs in the focused section, not a second
+ // reference row in today's objects. Current-period objects keep their claim.
+ const separateFocus=focusPlacement==="before"&&target&&start&&end&&(target.period_end<start||target.period_start>end);
+ const childValue=separateFocus?{...value,changes:value.changes.filter(row=>row.id!==focusedEventId),record:value.record?.id===focusedEventId?undefined:value.record,focusedEventId:undefined}:value;
+ const claimed=!separateFocus&&Boolean(focusedEventId&&claims[focusedEventId]?.length);
+ // A notification's selected read is independent of the surrounding day's
+ // history. Its successful result must remain visible if that base read fails.
+ const beforeFocus=focusPlacement==="before"&&focusedEventId;
+ const focusValue=beforeFocus?{...value,loading:!focused||focused.loading,error:focused?.error??""}:value;
+ return <Context.Provider value={childValue}>{beforeFocus&&!claimed&&<div id="input-history" ref={focusAnchor}><FocusFallback context={focusValue} claimed={false}/></div>}{legacyBusinessDate&&<p data-legacy-input-context className={styles.unavailable}><Text text="Earlier ticket notice"/> · {new Intl.DateTimeFormat("en-US",{dateStyle:"medium",timeZone:"UTC"}).format(new Date(legacyBusinessDate+"T12:00:00Z"))}. <Text text="This notice did not link a specific saved change."/></p>}{children}{!beforeFocus&&<FocusFallback context={value} claimed={claimed}/>}</Context.Provider>;
 }

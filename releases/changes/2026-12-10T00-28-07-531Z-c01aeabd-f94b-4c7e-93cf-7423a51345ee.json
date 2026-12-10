@@ -1,0 +1,27 @@
+{
+  "kind": "change",
+  "changeId": "staff-notification-history-focus-20261209",
+  "status": "working",
+  "summary": "Show the selected Staff notification change before Today and load it independently",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/payroll/inline-financial-history.tsx",
+    "app/staff/my-work/staff-my-work-view.tsx",
+    "app/staff/my-work/staff-pay-analysis.tsx",
+    "tests/staff-notification-history-focus.test.mjs"
+  ],
+  "validation": [
+    {
+      "name": "Actual React selected-event history fake-network regression",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "c01aeabd-f94b-4c7e-93cf-7423a51345ee",
+  "recordedAt": "2026-12-10T00:28:07.531Z",
+  "worktree": "C:\\Reylumi-worktrees\\iphone-notification-activation-20261209",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

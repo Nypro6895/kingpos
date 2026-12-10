@@ -195,7 +195,7 @@ export function StaffMyWorkView({ resource, params, scope, relay,historyQuery }:
         ) : null}
 
         {activeTab === "daily" ? (
-          <FinancialHistoryProvider salonId={salonId} scope={scope} surface="today" start={today} end={today} refreshKey={generatedAt} query={historyQuery}>
+          <FinancialHistoryProvider salonId={salonId} scope={scope} surface="today" start={today} end={today} refreshKey={generatedAt} query={historyQuery} focusPlacement="before">
             <StaffDailyMetrics activity={activity} completedTickets={workTickets.filter(ticket => ticket.status === "closed" && ticket.hasEarning).length} />
             {relay ?? <StaffRelay salonId={salonId} scope={scope} />}
             <section>

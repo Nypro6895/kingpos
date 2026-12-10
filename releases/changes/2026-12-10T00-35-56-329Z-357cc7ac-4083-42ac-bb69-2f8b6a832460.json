@@ -1,0 +1,47 @@
+{
+  "kind": "change",
+  "changeId": "staff-notification-history-focus-20261209",
+  "status": "ready",
+  "summary": "Open Staff notification changes visibly before Today without waiting for its history or changing totals",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/payroll/inline-financial-history.tsx",
+    "app/staff/my-work/staff-my-work-view.tsx",
+    "app/staff/my-work/staff-pay-analysis.tsx",
+    "tests/staff-notification-history-focus.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\iphone-notification-activation-20261209\\artifacts\\staff-notification-history-focus\\frozen-source"
+  },
+  "validation": [
+    {
+      "name": "Actual React10/10 and financialdisplay11/11 passed",
+      "result": "passed",
+      "evidence": "artifacts/staff-notification-history-focus/FINAL-SOURCE-READY.json"
+    },
+    {
+      "name": "ESLint0, projectTSC0, preserved-EOL whitespacecheck passed",
+      "result": "passed",
+      "evidence": "artifacts/staff-notification-history-focus/FINAL-SOURCE-READY.json"
+    },
+    {
+      "name": "Independent scoped review and mobile/desktop actualcomponent visual inspection passed",
+      "result": "passed",
+      "evidence": "artifacts/staff-notification-history-focus/FINAL-SOURCE-READY.json"
+    }
+  ],
+  "dependencies": [],
+  "supersedesEvents": [],
+  "id": "357cc7ac-4083-42ac-bb69-2f8b6a832460",
+  "recordedAt": "2026-12-10T00:35:56.329Z",
+  "worktree": "C:\\Reylumi-worktrees\\iphone-notification-activation-20261209",
+  "deletedFiles": [],
+  "fileHashes": {
+    "app/payroll/inline-financial-history.tsx": "671896197dd79a365a32146ee6311e1e31a71836a38d5ad9ff633812f1eafbeb",
+    "app/staff/my-work/staff-my-work-view.tsx": "e7e86270d512bcb3a19c0d373c6449d8e2f6124485f50405c1ccb9d0bbd3b2ca",
+    "app/staff/my-work/staff-pay-analysis.tsx": "a9513fc41ee1e861cfd66e5b92184f291b0a3be15c98c4200db59ce892f6ad5f",
+    "tests/staff-notification-history-focus.test.mjs": "34300518d36b7e26a47d215c1229278b82bd71c915346f686aac3cadf26d9304"
+  }
+}

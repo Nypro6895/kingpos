@@ -1,0 +1,48 @@
+{
+  "kind": "change",
+  "changeId": "notification-bell-hosted-id-handoff-20261209",
+  "status": "ready",
+  "summary": "Inbox clicks use the same authenticated ID-only hosted resolver as push, so current web notification detail works on iPhone113 without changing its bundled views.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/notifications/actions.ts",
+    "tests/notification-open-hosted-handoff.test.mjs",
+    "tests/fixtures/notification-native113-navigation.json"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\iphone-notification-activation-20261209\\artifacts\\iphone-notification-activation\\bell-hosted-id-handoff\\frozen-source",
+    "commit": "2df6ae12ffd8c05ad0f47258d991b10b13e476c8"
+  },
+  "validation": [
+    {
+      "name": "13 actual-action/resolver fixtures including self-contained pinned build113 bridge and navigate behavior",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\iphone-notification-activation-20261209\\artifacts\\iphone-notification-activation\\bell-hosted-id-handoff\\action-fixtures.log"
+    },
+    {
+      "name": "Scoped ESLint action and test",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\iphone-notification-activation-20261209\\artifacts\\iphone-notification-activation\\bell-hosted-id-handoff\\eslint.log"
+    },
+    {
+      "name": "Product combined TypeScript noEmit incrementalfalse includes current action source",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\iphone-notification-activation-20261209\\artifacts\\staff-notification-history-focus\\FINAL-SOURCE-READY.json"
+    }
+  ],
+  "dependencies": [
+    "staff-notification-history-focus-20261209"
+  ],
+  "id": "1bc39063-b308-40f0-a203-52856e1edd60",
+  "recordedAt": "2026-12-10T00:36:50.911Z",
+  "worktree": "C:\\Reylumi-worktrees\\iphone-notification-activation-20261209",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/notifications/actions.ts": "6ce91ca19676e281fb94e8fbb74fc03f9dd0c0ca8e2611eb5d261ee6aec2b28e",
+    "tests/notification-open-hosted-handoff.test.mjs": "5abdd6d3a1a5fc6ba5bae3cbd4a5a18568df4429f4d42f12b8cad79ebb50507f",
+    "tests/fixtures/notification-native113-navigation.json": "a75ffdb18d205ec6eb3cee7369595f1ea549696b4a4fc1d6886135e1ffe01e6b"
+  }
+}

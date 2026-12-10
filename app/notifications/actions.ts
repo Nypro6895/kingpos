@@ -79,7 +79,6 @@ export async function openAppNotificationAction(formData: FormData) {
   const notificationId = readString(formData, "notification_id");
   const notification = /^[0-9a-f-]{36}$/i.test(notificationId) ? await getCurrentAppNotification(notificationId) : null;
   if (!notification) redirect("/notifications?error=unavailable");
-  const destination = resolveAppNotificationDestination(notification);
 
   if (notificationId) {
     const didMarkRead = await markAppNotificationRead(notificationId);
@@ -89,13 +88,9 @@ export async function openAppNotificationAction(formData: FormData) {
     }
   }
 
-  // Both web documents and the installed client use the checked workspace
-  // handoff. Do not change cookies while returning a render of the old page.
-  if (destination.workspaceId) {
-    const params = new URLSearchParams({ workspace_id: destination.workspaceId, destination: destination.href });
-    redirect(`/workspace/open?${params}`);
-  }
-  redirect(destination.href);
+  // Keep inbox clicks on the same freshly authorized hosted path as push.
+  // Installed clients must not switch straight to an older bundled detail view.
+  redirect(`/notifications/open/${notification.id}`);
 }
 
 export async function markAppNotificationReadAction(formData: FormData) {
