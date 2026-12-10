@@ -1,6 +1,11 @@
-name: Reylumi TestFlight
+name: Reylumi reviewed combined release e0eacc9
 on:
   workflow_dispatch:
+    inputs:
+      release_source_commit:
+        description: Exact app source commit for this release
+        type: string
+        required: true
   push:
     branches: [codex/reylumi-ios-webview]
     paths:
@@ -13,12 +18,18 @@ concurrency:
   cancel-in-progress: false
 jobs:
   upload:
-    runs-on: macos-15
-    timeout-minutes: 45
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release/combined-reviewed-native-20261210-r2' && inputs.release_source_commit == 'e0eacc95ec09a0d8ea9a43858eefc46f0c583497'
+    runs-on: macos-15-intel
+    timeout-minutes: 60
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: e0eacc95ec09a0d8ea9a43858eefc46f0c583497
+      - name: Verify pinned release source
+        shell: bash
+        run: test "$(git rev-parse HEAD)" = "e0eacc95ec09a0d8ea9a43858eefc46f0c583497"
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
