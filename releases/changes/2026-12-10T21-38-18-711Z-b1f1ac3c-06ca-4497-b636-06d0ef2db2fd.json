@@ -1,0 +1,48 @@
+{
+  "changeId": "portable-public-service-proxy-grants-20261210",
+  "source": {
+    "commit": "715c89ee585b6d3121000d8a1906862fac6c6e5f",
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\portable-service-grants-frozen-source"
+  },
+  "summary": "Explicitly restore only two existing public receipt/replay service proxy EXECUTE grants; backend compatible with existing web/native/Windows, no new native runtime required",
+  "files": [
+    "DEPLOY_QUEUE.md",
+    "supabase/migrations/20261211220000_portable_public_service_proxy_grants.sql",
+    "tests/portable-public-service-proxy-grants.full-schema.test.mjs",
+    "tests/helpers/portable-service-grants-isolated-fixture.mjs"
+  ],
+  "kind": "change",
+  "validation": [
+    {
+      "evidence": "C:/Reylumi/artifacts/release-20261210/service-proxy-grants-fullschema-r2/portable-public-service-proxy-grants-proof.json",
+      "result": "passed",
+      "name": "Full528 isolated schema + actual Auth/PostgREST7/7 (6 meaningful childflows),0skip,containersclean0"
+    },
+    {
+      "evidence": "C:/Reylumi/artifacts/release-20261210/service-proxy-grants-fullschema-r2.log",
+      "result": "passed",
+      "name": "Actual production-like defaultACL before1120 produces service HTTP42501, exact37 changes only2EXECUTE grants; allfunctionbodies,anon/auth/privateACL and moneyauthority preserved"
+    },
+    {
+      "evidence": "C:/Reylumi/artifacts/release-20261210/service-proxy-grants-regression-handoff.json",
+      "result": "passed",
+      "name": "Scoped test/helper ESLint0 and exactsourcehash frozen; no sharedhelper or existingSQL change"
+    }
+  ],
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "status": "ready",
+  "id": "b1f1ac3c-06ca-4497-b636-06d0ef2db2fd",
+  "recordedAt": "2026-12-10T21:38:18.711Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-service-proxy-grants-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "DEPLOY_QUEUE.md": "ad74ceccd23d672719a0c7a4d4f28beeb475de0a775bab540083502ad81b2c13",
+    "supabase/migrations/20261211220000_portable_public_service_proxy_grants.sql": "0283a2a0b91a58b91aefec9a1d4cfe85a06ad975b5aa9c2e517af422517fdb8d",
+    "tests/portable-public-service-proxy-grants.full-schema.test.mjs": "cbaa055185d9628706a8f909fd6abec06f6b9cde507efec9d5e9c9a9e91d331b",
+    "tests/helpers/portable-service-grants-isolated-fixture.mjs": "000025f660f3cc603eccc69f22de09603719506f3ea5bd6cb482661fdea813c5"
+  }
+}
