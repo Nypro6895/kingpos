@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { privateCapabilityResponseHeaders } from "@/lib/browser-security-headers";
 import { isReylumiIOSClient, isIOSExcludedPath } from "@/lib/ios-client";
 import { ABUSE_DEVICE_COOKIE, ABUSE_HEADER, ABUSE_SIGNATURE_HEADER, abuseSigningKey, newDeviceToken, readDeviceToken, signSafetyContext } from "@/lib/abuse-signals";
 import { refreshRequestSession } from "@/lib/supabase/refresh-session";
@@ -31,6 +32,7 @@ export async function proxy(request: NextRequest) {
     } catch { /* Preserve the refresh result if diagnostics fail. */ }
   }
   const withTrace = <T extends NextResponse>(response: T): T => {
+    for (const header of privateCapabilityResponseHeaders(request.nextUrl.pathname)) response.headers.set(header.key, header.value);
     try { if (traceRequestId) response.headers.set(APP_LOCAL_TRACE_REQUEST_ID, traceRequestId); } catch { /* Headers are diagnostic only. */ }
     return response;
   };

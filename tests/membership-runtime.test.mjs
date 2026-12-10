@@ -141,18 +141,23 @@ test('SMS segment counts include GSM extensions, concatenated boundaries and UTF
 
 test('booking SMS reserves each encoded message before sending and refunds definite rejections only', async () => {
   const previousFetch = globalThis.fetch;
-  const f = { config: { enabled: true, accountSid: 'ACtest', authToken: 'test-token', from: '+15550000000' }, reserved: true, status: 200, throw: false, calls: [], sends: 0 };
+  const previousEnv = { url: process.env.NEXT_PUBLIC_SUPABASE_URL, key: process.env.SUPABASE_SERVICE_ROLE_KEY };
+  process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://fixture.invalid'; process.env.SUPABASE_SERVICE_ROLE_KEY = 'synthetic';
+  const f = { manageReads: 0, config: { enabled: true, accountSid: 'ACtest', authToken: 'test-token', from: '+15550000000' }, reserved: true, status: 200, throw: false, calls: [], sends: 0 };
   const notifications = load('lib/booking-notifications.ts', {
-    '@supabase/supabase-js': { createClient: () => ({ rpc: async (name, args) => { f.calls.push({ name, args }); return { data: name === 'booksms_reserve_send' ? f.reserved : true, error: null }; } }) },
+    '@supabase/supabase-js': { createClient: () => ({ rpc: async (name, args) => { if (name === 'booking_message_manage_path') { f.manageReads++; return { data: '/booking/manage/' + 'a'.repeat(64), error: null }; } f.calls.push({ name, args }); return { data: name === 'booksms_reserve_send' ? f.reserved : true, error: null }; } }) },
     '@/lib/booksms': { bookSmsConfig: async () => f.config },
     '@/lib/sms-segments': load('lib/sms-segments.ts'),
+    '@/lib/phone-normalization': load('lib/phone-normalization.ts'),
+    '@/lib/booking-message-body': load('lib/booking-message-body.ts'),
     '@/lib/support-email': { getNotificationEmailConfig: async () => null },
   });
   globalThis.fetch = async () => { f.sends++; if (f.throw) throw Error('Unknown delivery outcome'); return new Response(JSON.stringify({ sid: 'SMtest' }), { status: f.status }); };
   const message = { id: 'message-a', salon_id: 'salon-a', channel: 'sms', recipient: '+15551234567', event_key: 'reminder:2026-11-24', message: 'ê'.repeat(71) };
   try {
     assert.equal((await notifications.sendBookingMessage(message)).state, 'accepted');
-    assert.deepEqual(f.calls, [{ name: 'booksms_reserve_send', args: { p_salon: 'salon-a', p_reminder: true, p_reference: 'message-a', p_segments: 2 } }]);
+    assert.deepEqual(f.calls, [{ name: 'booksms_reserve_send', args: { p_salon: 'salon-a', p_reminder: true, p_reference: 'message-a', p_segments: load('lib/sms-segments.ts').smsSegments(load('lib/booking-message-body.ts').bookingMessageBody(message.message, '/booking/manage/' + 'a'.repeat(64))) } }]);
+    assert.equal(f.manageReads, 1, 'the fresh manage capability is revalidated before sending');
     f.calls = []; f.status = 400;
     assert.equal((await notifications.sendBookingMessage(message)).state, 'failed');
     assert.equal(f.calls[1].name, 'booksms_release_send'); assert.equal(f.calls[1].args.p_reference, 'message-a');
@@ -164,7 +169,7 @@ test('booking SMS reserves each encoded message before sending and refunds defin
     assert.equal((await notifications.sendBookingMessage(message)).state, 'unconfigured'); assert.equal(f.sends, previousSends);
     f.calls = []; f.config = null;
     assert.equal((await notifications.sendBookingMessage(message)).state, 'unconfigured'); assert.equal(f.calls.length, 0);
-  } finally { globalThis.fetch = previousFetch; }
+  } finally { globalThis.fetch = previousFetch; for (const [key,value] of [['NEXT_PUBLIC_SUPABASE_URL',previousEnv.url],['SUPABASE_SERVICE_ROLE_KEY',previousEnv.key]]) { if(value===undefined)delete process.env[key];else process.env[key]=value; } }
 });
 
 

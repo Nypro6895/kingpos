@@ -37,7 +37,11 @@
         "/admin/plugins",
         "/admin/plugins/:pluginId",
         "/admin/plugins/campaigns",
-        "/admin/system"
+        "/admin/system",
+        "/admin/forum",
+        "/admin/membership",
+        "/admin/rewards",
+        "/admin/settings/membership"
       ]
     },
     {
@@ -108,6 +112,100 @@
       "routes": [
         "/developers/market",
         "/market-review"
+      ]
+    },
+    {
+      "reason": "Recovery-contact token confirmation remains on its original HTTPS page and does not establish account ownership or a local session.",
+      "routes": [
+        "/account-recovery/verify-contact"
+      ]
+    },
+    {
+      "reason": "Private personal tax documents require the original authenticated HTTPS session and fresh recipient authorization; no local or offline document snapshot.",
+      "routes": [
+        "/account/tax-documents"
+      ]
+    },
+    {
+      "reason": "The separate developer portal remains outside the distributed native product and uses its original HTTPS security boundary.",
+      "routes": [
+        "/developer-platform",
+        "/developer-platform/guide",
+        "/developer-platform/guide/recovery"
+      ]
+    },
+    {
+      "reason": "This canonical post page has no registered local post-kind renderer; use its existing HTTPS page and original content visibility checks.",
+      "routes": [
+        "/explore/posts/:kind/:postId"
+      ]
+    },
+    {
+      "reason": "The signed-in forum retains its original HTTPS account, moderation and write authority; no new local renderer or retained private content.",
+      "routes": [
+        "/forum"
+      ]
+    },
+    {
+      "reason": "Gift card identity and financial actions retain their original HTTPS authority; no new local wallet snapshot.",
+      "routes": [
+        "/gift-cards"
+      ]
+    },
+    {
+      "reason": "Gift card management requires the original fresh Owner salon authorization and financial handlers.",
+      "routes": [
+        "/gift-cards/manage"
+      ]
+    },
+    {
+      "reason": "Payroll downloads require fresh Owner, plugin entitlement and document authorization on the existing HTTPS page.",
+      "routes": [
+        "/market/payroll-data"
+      ]
+    },
+    {
+      "reason": "The existing publisher page uses its canonical HTTPS renderer and current target-salon checks; no new retained native renderer.",
+      "routes": [
+        "/market/publishers/:publisherId"
+      ]
+    },
+    {
+      "reason": "Current public membership plans and commercial copy use the existing HTTPS page; no new native purchase or cached plan authority.",
+      "routes": [
+        "/membership"
+      ]
+    },
+    {
+      "reason": "Tax document workspace and connection/renewal authority remain on the existing authenticated HTTPS page.",
+      "routes": [
+        "/payroll/tax-company/workspace"
+      ]
+    },
+    {
+      "reason": "The paired customer display requires its original live pairing-cookie and generation authority on HTTPS; it is not the local Portable POS renderer.",
+      "routes": [
+        "/pos/portable/display"
+      ]
+    },
+    {
+      "reason": "Reward administration retains its original fresh salon and plugin authority on HTTPS; no new local management renderer.",
+      "routes": [
+        "/reward-system"
+      ]
+    },
+    {
+      "reason": "The separate Tax portal retains its original HTTPS identity, invitation, recipient and QA boundaries; no new native Tax renderer or cached private documents.",
+      "routes": [
+        "/tax",
+        "/tax/:salonId",
+        "/tax/forgot-password",
+        "/tax/install",
+        "/tax/invite/:token",
+        "/tax/login",
+        "/tax/profile",
+        "/tax/qa",
+        "/tax/signup"
       ]
     }
   ],

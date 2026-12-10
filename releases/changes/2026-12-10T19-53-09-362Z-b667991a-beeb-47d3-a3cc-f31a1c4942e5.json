@@ -1,0 +1,39 @@
+{
+  "kind": "change",
+  "changeId": "combined-shared-draft-day-boundary-20261210",
+  "status": "working",
+  "summary": "Integrate midnight expiry of new shared Saved drafts while preserving exact authorized durable receipt replay and existing financial authority",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "supabase/migrations/20261210011000_portable_shared_drafts_waiting.sql",
+    "supabase/migrations/20261211200000_portable_shared_draft_day_boundary.sql",
+    "tests/portable-shared-draft-day-reset.full-schema.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/combined-audit-release-20261210",
+    "baseCommit": "c333217"
+  },
+  "validation": [
+    {
+      "name": "First complete525schema pass exposed and corrected due-appointment alias integration guard; second complete525schema installed and booking Auth/PostgREST scenarios passed",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/full-schema-arrival-r2/tests.log"
+    },
+    {
+      "name": "Full-chain shared expiry/replay financial, scope, idempotence and private-context cases",
+      "result": "pending",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/portable-shared-day-reset-fullschema.log"
+    }
+  ],
+  "dependencies": [
+    "combined-portable-integration-20261210"
+  ],
+  "id": "b667991a-beeb-47d3-a3cc-f31a1c4942e5",
+  "recordedAt": "2026-12-10T19:53:09.362Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

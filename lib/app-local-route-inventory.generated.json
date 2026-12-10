@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "pageCount": 150,
-  "layoutCount": 17,
+  "pageCount": 180,
+  "layoutCount": 18,
   "routes": [
     {
       "route": "/",
@@ -185,6 +185,94 @@
       "authority": "server-validated-context-and-resource-ownership"
     },
     {
+      "route": "/account-recovery/verify-contact",
+      "source": "app/(app)/account-recovery/verify-contact/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(app)/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [
+        "guest",
+        "customer",
+        "owner",
+        "staff"
+      ],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "Recovery-contact token confirmation remains on its original HTTPS page and does not establish account ownership or a local session.",
+      "clientModules": [
+        {
+          "source": "app/account-recovery/confirm-contact-form.tsx",
+          "exports": [
+            "ConfirmRecoveryContactForm"
+          ]
+        }
+      ],
+      "propsLoaders": [],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(app)/account-recovery/verify-contact/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/account/tax-documents",
+      "source": "app/(app)/account/tax-documents/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(app)/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [
+        "customer",
+        "owner",
+        "staff"
+      ],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "Private personal tax documents require the original authenticated HTTPS session and fresh recipient authorization; no local or offline document snapshot.",
+      "clientModules": [
+        {
+          "source": "app/tax/tax-workspace.tsx",
+          "exports": [
+            "TaxWorkspace"
+          ]
+        }
+      ],
+      "propsLoaders": [
+        "@/lib/current-context#getCurrentBusinessContext",
+        "@/lib/tax-workspace#loadMyTaxDocuments"
+      ],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(app)/account/tax-documents/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
       "route": "/activity",
       "source": "app/(app)/activity/page.tsx",
       "layouts": [
@@ -260,9 +348,27 @@
       "onlineReason": null,
       "clientModules": [
         {
+          "source": "components/salon-member-badge.tsx",
+          "exports": [
+            "SalonName"
+          ]
+        },
+        {
+          "source": "components/salon-address-link.tsx",
+          "exports": [
+            "SalonAddressLink"
+          ]
+        },
+        {
           "source": "app/activity/visit-experience-prompt.tsx",
           "exports": [
             "VisitExperiencePrompt"
+          ]
+        },
+        {
+          "source": "app/activity/visit-identity-report-control.tsx",
+          "exports": [
+            "VisitIdentityReportControl"
           ]
         }
       ],
@@ -304,6 +410,12 @@
       "readResources": [],
       "onlineReason": "Credential, token, recovery, creation or sensitive confirmation flow uses its existing online page.",
       "clientModules": [
+        {
+          "source": "components/workspace-language.tsx",
+          "exports": [
+            "WorkspaceText"
+          ]
+        },
         {
           "source": "app/activity/visit-experience-prompt.tsx",
           "exports": [
@@ -608,6 +720,12 @@
       "onlineReason": "Administrative authority and private records require the existing fresh online page.",
       "clientModules": [
         {
+          "source": "components/salon-member-badge.tsx",
+          "exports": [
+            "SalonName"
+          ]
+        },
+        {
           "source": "app/(app)/admin/_components/action-form.tsx",
           "exports": [
             "AdminActionForm"
@@ -654,6 +772,12 @@
       "onlineReason": "Administrative authority and private records require the existing fresh online page.",
       "clientModules": [
         {
+          "source": "components/salon-member-badge.tsx",
+          "exports": [
+            "SalonName"
+          ]
+        },
+        {
           "source": "app/(app)/admin/_components/admin-conversation-button.tsx",
           "exports": [
             "AdminConversationButton"
@@ -673,6 +797,42 @@
       "ui": {
         "availability": "local-module-registration",
         "source": "app/(app)/admin/claims/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/admin/forum",
+      "source": "app/(app)/admin/forum/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(app)/layout.tsx",
+        "app/(app)/admin/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [
+        "admin"
+      ],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "Administrative authority and private records require the existing fresh online page.",
+      "clientModules": [],
+      "propsLoaders": [
+        "@/lib/platform-admin/auth#requirePlatformAdmin"
+      ],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(app)/admin/forum/page.tsx",
         "bundledContent": false,
         "rendererReady": false,
         "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
@@ -849,6 +1009,12 @@
       "onlineReason": "Administrative authority and private records require the existing fresh online page.",
       "clientModules": [
         {
+          "source": "components/salon-member-badge.tsx",
+          "exports": [
+            "SalonName"
+          ]
+        },
+        {
           "source": "app/(app)/admin/_components/action-form.tsx",
           "exports": [
             "AdminActionForm"
@@ -983,6 +1149,50 @@
       "ui": {
         "availability": "local-module-registration",
         "source": "app/(app)/admin/market/tax/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/admin/membership",
+      "source": "app/(app)/admin/membership/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(app)/layout.tsx",
+        "app/(app)/admin/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [
+        "admin"
+      ],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "Administrative authority and private records require the existing fresh online page.",
+      "clientModules": [
+        {
+          "source": "app/(app)/admin/membership/workspace.tsx",
+          "exports": [
+            "MembershipAdmin"
+          ]
+        }
+      ],
+      "propsLoaders": [
+        "@/lib/platform-admin/auth#requirePlatformAdmin",
+        "@/lib/platform-admin/membership#loadMembershipWorkspace"
+      ],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(app)/admin/membership/page.tsx",
         "bundledContent": false,
         "rendererReady": false,
         "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
@@ -1408,6 +1618,49 @@
       "authority": "server-validated-context-and-resource-ownership"
     },
     {
+      "route": "/admin/rewards",
+      "source": "app/(app)/admin/rewards/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(app)/layout.tsx",
+        "app/(app)/admin/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [
+        "admin"
+      ],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "Administrative authority and private records require the existing fresh online page.",
+      "clientModules": [
+        {
+          "source": "components/rewardlumi/reward-admin.tsx",
+          "exports": [
+            "RewardAdmin"
+          ]
+        }
+      ],
+      "propsLoaders": [
+        "@/lib/platform-admin/auth#requirePlatformAdmin"
+      ],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(app)/admin/rewards/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
       "route": "/admin/search",
       "source": "app/(app)/admin/search/page.tsx",
       "layouts": [
@@ -1467,6 +1720,40 @@
       "ui": {
         "availability": "local-module-registration",
         "source": "app/(app)/admin/settings/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/admin/settings/membership",
+      "source": "app/(app)/admin/settings/membership/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(app)/layout.tsx",
+        "app/(app)/admin/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [
+        "admin"
+      ],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "Administrative authority and private records require the existing fresh online page.",
+      "clientModules": [],
+      "propsLoaders": [],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(app)/admin/settings/membership/page.tsx",
         "bundledContent": false,
         "rendererReady": false,
         "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
@@ -1754,6 +2041,12 @@
       "onlineReason": "Administrative authority and private records require the existing fresh online page.",
       "clientModules": [
         {
+          "source": "components/salon-member-badge.tsx",
+          "exports": [
+            "SalonName"
+          ]
+        },
+        {
           "source": "app/(app)/admin/verification/review-form.tsx",
           "exports": [
             "VerificationReviewForm"
@@ -1830,6 +2123,53 @@
       "authority": "server-validated-context-and-resource-ownership"
     },
     {
+      "route": "/beauty/library",
+      "source": "app/(app)/beauty/library/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(app)/layout.tsx"
+      ],
+      "classification": "business-catalog",
+      "roles": [
+        "customer",
+        "owner",
+        "staff"
+      ],
+      "scope": "viewer",
+      "renderStrategy": "prepared-authorized-page",
+      "rendererId": "personal.beauty",
+      "readResources": [
+        "page.beauty"
+      ],
+      "onlineReason": null,
+      "clientModules": [
+        {
+          "source": "app/beauty/beauty-profile-client.tsx",
+          "exports": [
+            "BeautyProfileClient"
+          ]
+        }
+      ],
+      "propsLoaders": [
+        "@/lib/beauty#getSelfBeautyProfilePage",
+        "@/lib/post-comments#getPostCommentViewer"
+      ],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(app)/beauty/library/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "scoped-authorized-snapshot",
+        "scope": "viewer",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
       "route": "/book/[salonId]",
       "source": "app/(app)/book/[salonId]/page.tsx",
       "layouts": [
@@ -1850,6 +2190,12 @@
       "readResources": [],
       "onlineReason": null,
       "clientModules": [
+        {
+          "source": "app/book/[salonId]/booking-app-choice.tsx",
+          "exports": [
+            "BookingAppChoice"
+          ]
+        },
         {
           "source": "app/book/[salonId]/public-booking-client.tsx",
           "exports": [
@@ -1900,6 +2246,12 @@
           "exports": [
             "BookingPaymentStatus"
           ]
+        },
+        {
+          "source": "components/manual-booking-payment.tsx",
+          "exports": [
+            "ManualBookingPayment"
+          ]
         }
       ],
       "propsLoaders": [],
@@ -1943,6 +2295,12 @@
           "source": "app/booking/manage/[token]/guest-manage-client.tsx",
           "exports": [
             "GuestManageClient"
+          ]
+        },
+        {
+          "source": "components/booking-ui/post-booking-account.tsx",
+          "exports": [
+            "PostBookingAccount"
           ]
         }
       ],
@@ -2039,9 +2397,16 @@
           "exports": [
             "OwnerLiveBookingWorkspace"
           ]
+        },
+        {
+          "source": "app/bookings/booking-glance.tsx",
+          "exports": [
+            "BookingGlance"
+          ]
         }
       ],
       "propsLoaders": [
+        "@/lib/bookings#getCurrentSalonBookingGlance",
         "@/lib/bookings#getCurrentSalonBookingWorkspace",
         "@/lib/route-context-guards#requireSalonManagePageContext"
       ],
@@ -2356,6 +2721,18 @@
       "onlineReason": "Credential, token, recovery, creation or sensitive confirmation flow uses its existing online page.",
       "clientModules": [
         {
+          "source": "components/salon-member-badge.tsx",
+          "exports": [
+            "SalonName"
+          ]
+        },
+        {
+          "source": "components/salon-address-link.tsx",
+          "exports": [
+            "SalonAddressLink"
+          ]
+        },
+        {
           "source": "app/claim/claim-panel.tsx",
           "exports": [
             "ClaimPanel"
@@ -2401,6 +2778,12 @@
       "readResources": [],
       "onlineReason": "Credential, token, recovery, creation or sensitive confirmation flow uses its existing online page.",
       "clientModules": [
+        {
+          "source": "components/salon-member-badge.tsx",
+          "exports": [
+            "SalonName"
+          ]
+        },
         {
           "source": "components/submit-button.tsx",
           "exports": [
@@ -2532,14 +2915,16 @@
           ]
         },
         {
-          "source": "components/submit-button.tsx",
+          "source": "app/customers/automatic-customer-merge.tsx",
           "exports": [
-            "SubmitButton"
+            "AutomaticCustomerMerge"
           ]
         }
       ],
       "propsLoaders": [
+        "@/lib/customer-identity#getCustomerDisplayName",
         "@/lib/customers#getCurrentSalonCustomerList",
+        "@/lib/permissions#requirePermission",
         "@/lib/route-context-guards#requireSalonManagePageContext",
         "@/lib/salon-business-clock#getContextBusinessTimezone",
         "@/lib/workspace-language-server#getWorkspaceTranslation"
@@ -2593,6 +2978,7 @@
       ],
       "propsLoaders": [
         "@/lib/beauty-relationship#resolveBeautyProfileForSalonCustomer",
+        "@/lib/customer-identity#getCustomerDisplayName",
         "@/lib/customers#getCurrentSalonCustomerDetail",
         "@/lib/route-context-guards#requireSalonManagePageContext",
         "@/lib/salon-business-clock#getContextBusinessTimezone",
@@ -2741,6 +3127,149 @@
       "authority": "server-validated-context-and-resource-ownership"
     },
     {
+      "route": "/developer-platform",
+      "source": "app/(market-platform)/developer-platform/page.tsx",
+      "layouts": [
+        "app/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "The separate developer portal remains outside the distributed native product and uses its original HTTPS security boundary.",
+      "clientModules": [
+        {
+          "source": "app/(market-platform)/developer-platform/sections.tsx",
+          "exports": [
+            "DeveloperPortal",
+            "DeveloperLanguagePicker",
+            "PortalNavigation",
+            "PortalSection",
+            "DeveloperText",
+            "DeveloperPanelLink",
+            "DeveloperSaveNotice"
+          ]
+        },
+        {
+          "source": "app/(market-platform)/developer-platform/form.tsx",
+          "exports": [
+            "PlatformForm"
+          ]
+        },
+        {
+          "source": "app/(market-platform)/developer-platform/client-configuration.tsx",
+          "exports": [
+            "ClientConfiguration"
+          ]
+        },
+        {
+          "source": "app/(market-platform)/developer-platform/manifest-upload.tsx",
+          "exports": [
+            "ManifestUpload"
+          ]
+        }
+      ],
+      "propsLoaders": [],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(market-platform)/developer-platform/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/developer-platform/guide",
+      "source": "app/(market-platform)/developer-platform/guide/page.tsx",
+      "layouts": [
+        "app/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "The separate developer portal remains outside the distributed native product and uses its original HTTPS security boundary.",
+      "clientModules": [
+        {
+          "source": "app/(market-platform)/developer-platform/sections.tsx",
+          "exports": [
+            "DeveloperPortal"
+          ]
+        },
+        {
+          "source": "app/(market-platform)/developer-platform/guide/content.tsx",
+          "exports": [
+            "GuideContent"
+          ]
+        }
+      ],
+      "propsLoaders": [],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(market-platform)/developer-platform/guide/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/developer-platform/guide/recovery",
+      "source": "app/(market-platform)/developer-platform/guide/recovery/page.tsx",
+      "layouts": [
+        "app/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "The separate developer portal remains outside the distributed native product and uses its original HTTPS security boundary.",
+      "clientModules": [
+        {
+          "source": "app/(market-platform)/developer-platform/sections.tsx",
+          "exports": [
+            "DeveloperPortal",
+            "DeveloperLanguagePicker",
+            "DeveloperText"
+          ]
+        }
+      ],
+      "propsLoaders": [],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(market-platform)/developer-platform/guide/recovery/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
       "route": "/developers/market",
       "source": "app/(market-private)/developers/market/page.tsx",
       "layouts": [
@@ -2863,7 +3392,8 @@
         }
       ],
       "propsLoaders": [
-        "@/lib/beauty-relationship#getBeautyProfileRoutePage"
+        "@/lib/beauty-relationship#getBeautyProfileRoutePage",
+        "@/lib/beauty-relationship#getPublicBeautyProfile"
       ],
       "ui": {
         "availability": "local-module-registration",
@@ -2908,8 +3438,8 @@
         }
       ],
       "propsLoaders": [
-        "@/lib/explore-personal#getPublicExploreBeautyPost",
-        "@/lib/post-comments#getPostCommentViewer"
+        "@/lib/post-comments#getPostCommentViewer",
+        "@/lib/public-seo-server#getBeautySeoPageData"
       ],
       "ui": {
         "availability": "local-module-registration",
@@ -2946,7 +3476,9 @@
       "readResources": [],
       "onlineReason": null,
       "clientModules": [],
-      "propsLoaders": [],
+      "propsLoaders": [
+        "@/lib/public-booking#getPublicBookingPageData"
+      ],
       "ui": {
         "availability": "local-module-registration",
         "source": "app/(app)/explore/campaigns/[campaignId]/page.tsx",
@@ -3085,6 +3617,12 @@
       "onlineReason": null,
       "clientModules": [
         {
+          "source": "components/salon-member-badge.tsx",
+          "exports": [
+            "SalonName"
+          ]
+        },
+        {
           "source": "components/explore-account-actions.tsx",
           "exports": [
             "ExploreReferenceLove"
@@ -3116,6 +3654,44 @@
       "authority": "server-validated-context-and-resource-ownership"
     },
     {
+      "route": "/explore/posts/[kind]/[postId]",
+      "source": "app/(app)/explore/posts/[kind]/[postId]/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(app)/layout.tsx"
+      ],
+      "classification": "business-catalog",
+      "roles": [
+        "guest",
+        "customer",
+        "owner",
+        "staff"
+      ],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "This canonical post page has no registered local post-kind renderer; use its existing HTTPS page and original content visibility checks.",
+      "clientModules": [],
+      "propsLoaders": [
+        "@/lib/public-seo-server#getSalonSeoPost"
+      ],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(app)/explore/posts/[kind]/[postId]/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
       "route": "/explore/salons/[salonId]",
       "source": "app/(app)/explore/salons/[salonId]/page.tsx",
       "layouts": [
@@ -3139,6 +3715,12 @@
           "source": "app/salon-profile/salon-profile-view.tsx",
           "exports": [
             "SalonProfileView"
+          ]
+        },
+        {
+          "source": "components/rewardlumi/reward-salon-panel.tsx",
+          "exports": [
+            "RewardSalonPanel"
           ]
         }
       ],
@@ -3266,6 +3848,136 @@
       "ui": {
         "availability": "local-module-registration",
         "source": "app/(app)/forgot-password/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/forum",
+      "source": "app/(app)/forum/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(app)/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [
+        "customer",
+        "owner",
+        "staff"
+      ],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "The signed-in forum retains its original HTTPS account, moderation and write authority; no new local renderer or retained private content.",
+      "clientModules": [
+        {
+          "source": "app/(app)/forum/forum.tsx",
+          "exports": [
+            "default"
+          ]
+        }
+      ],
+      "propsLoaders": [
+        "@/lib/users/current-user#getCurrentKingUser"
+      ],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(app)/forum/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/gift-cards",
+      "source": "app/(app)/gift-cards/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(app)/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [
+        "guest",
+        "customer",
+        "owner",
+        "staff"
+      ],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "Gift card identity and financial actions retain their original HTTPS authority; no new local wallet snapshot.",
+      "clientModules": [
+        {
+          "source": "components/gift-card/customer-gift-cards.tsx",
+          "exports": [
+            "CustomerGiftCards"
+          ]
+        }
+      ],
+      "propsLoaders": [],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(app)/gift-cards/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/gift-cards/manage",
+      "source": "app/(app)/gift-cards/manage/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(app)/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [
+        "owner"
+      ],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "Gift card management requires the original fresh Owner salon authorization and financial handlers.",
+      "clientModules": [
+        {
+          "source": "components/gift-card/manage-gift-cards.tsx",
+          "exports": [
+            "ManageGiftCards"
+          ]
+        }
+      ],
+      "propsLoaders": [
+        "@/lib/current-context#getCurrentBusinessContext",
+        "@/lib/pos-settings#getCurrentSalonPosSettings"
+      ],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(app)/gift-cards/manage/page.tsx",
         "bundledContent": false,
         "rendererReady": false,
         "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
@@ -3466,11 +4178,19 @@
           "exports": [
             "MarketStartupView"
           ]
+        },
+        {
+          "source": "app/market/market-developer-recovery.tsx",
+          "exports": [
+            "MarketDeveloperRecovery"
+          ]
         }
       ],
       "propsLoaders": [
         "@/lib/experience-context#getExperienceContext",
         "@/lib/market-experience-data#loadMarketExperienceData",
+        "@/lib/market-platform/owner#loadOwnerMarketplace",
+        "@/lib/market-target-context#resolveMarketTarget",
         "@/lib/request-business-context#getRequestBusinessContext"
       ],
       "ui": {
@@ -3558,6 +4278,7 @@
         }
       ],
       "propsLoaders": [
+        "@/lib/market-target-context#resolveMarketTarget",
         "@/lib/request-business-context#getRequestBusinessContext"
       ],
       "ui": {
@@ -3641,6 +4362,12 @@
       "onlineReason": "Credential, token, recovery, creation or sensitive confirmation flow uses its existing online page.",
       "clientModules": [
         {
+          "source": "app/market/scoped-market-client.tsx",
+          "exports": [
+            "MarketTargetProvider"
+          ]
+        },
+        {
           "source": "components/workspace-language.tsx",
           "exports": [
             "WorkspaceText"
@@ -3699,7 +4426,7 @@
         }
       ],
       "propsLoaders": [
-        "@/lib/request-business-context#getRequestBusinessContext"
+        "@/lib/market-target-context#resolveMarketTarget"
       ],
       "ui": {
         "availability": "local-module-registration",
@@ -3735,11 +4462,155 @@
       "rendererId": null,
       "readResources": [],
       "onlineReason": "Credential, token, recovery, creation or sensitive confirmation flow uses its existing online page.",
-      "clientModules": [],
+      "clientModules": [
+        {
+          "source": "app/market/tax-payment-return-links.tsx",
+          "exports": [
+            "TaxPaymentReturnLinks"
+          ]
+        }
+      ],
       "propsLoaders": [],
       "ui": {
         "availability": "local-module-registration",
         "source": "app/(legal)/market/payment-return/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/market/payroll-data",
+      "source": "app/(app)/market/payroll-data/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(app)/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [
+        "owner"
+      ],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "Payroll downloads require fresh Owner, plugin entitlement and document authorization on the existing HTTPS page.",
+      "clientModules": [
+        {
+          "source": "app/payroll/data-download-panel.tsx",
+          "exports": [
+            "DataDownloadPanel"
+          ]
+        },
+        {
+          "source": "app/settings/plugin-settings-row.tsx",
+          "exports": [
+            "PluginActivationPrompt"
+          ]
+        }
+      ],
+      "propsLoaders": [],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(app)/market/payroll-data/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/market/publishers/[publisherId]",
+      "source": "app/(app)/market/publishers/[publisherId]/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(app)/layout.tsx"
+      ],
+      "classification": "business-catalog",
+      "roles": [
+        "guest",
+        "customer",
+        "owner",
+        "staff"
+      ],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "The existing publisher page uses its canonical HTTPS renderer and current target-salon checks; no new retained native renderer.",
+      "clientModules": [
+        {
+          "source": "components/workspace-language.tsx",
+          "exports": [
+            "WorkspaceText"
+          ]
+        }
+      ],
+      "propsLoaders": [
+        "@/lib/market-publisher-server#loadMarketPublisher",
+        "@/lib/market-target-context#resolveMarketTarget"
+      ],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(app)/market/publishers/[publisherId]/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/membership",
+      "source": "app/(legal)/membership/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(legal)/layout.tsx"
+      ],
+      "classification": "business-catalog",
+      "roles": [
+        "guest",
+        "customer",
+        "owner",
+        "staff"
+      ],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "Current public membership plans and commercial copy use the existing HTTPS page; no new native purchase or cached plan authority.",
+      "clientModules": [
+        {
+          "source": "app/(legal)/membership/website.tsx",
+          "exports": [
+            "MembershipWebsite",
+            "MembershipWebsiteFrame",
+            "MembershipWebsiteLoading"
+          ]
+        }
+      ],
+      "propsLoaders": [],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(legal)/membership/page.tsx",
         "bundledContent": false,
         "rendererReady": false,
         "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
@@ -3819,6 +4690,12 @@
       "onlineReason": null,
       "clientModules": [
         {
+          "source": "components/salon-member-badge.tsx",
+          "exports": [
+            "SalonName"
+          ]
+        },
+        {
           "source": "components/workspace-link.tsx",
           "exports": [
             "WorkspaceLink"
@@ -3880,28 +4757,22 @@
       "onlineReason": null,
       "clientModules": [
         {
-          "source": "components/contextual-support.tsx",
+          "source": "app/activity/customer-activity-client.tsx",
           "exports": [
-            "ContextualSupport"
+            "CustomerActivityClient"
           ]
         },
         {
-          "source": "app/(app)/activity/activity-history-panel.tsx",
+          "source": "app/activity/customer-activity-view.tsx",
           "exports": [
-            "ActivityHistoryPanel"
-          ]
-        },
-        {
-          "source": "app/my-bookings/booking-details-button.tsx",
-          "exports": [
-            "BookingDetailsButton"
+            "CustomerActivityError"
           ]
         }
       ],
       "propsLoaders": [
         "@/lib/customer-activity#getCustomerActivity",
-        "@/lib/customer-bookings#getCustomerBookingDetail",
-        "@/lib/customer-bookings#listCustomerBookings"
+        "@/lib/experience-context#getExperienceContext",
+        "@/lib/request-business-context#getRequestBusinessContext"
       ],
       "ui": {
         "availability": "local-module-registration",
@@ -3979,7 +4850,7 @@
         {
           "source": "app/my-place/my-place-client.tsx",
           "exports": [
-            "MyPlaceClient"
+            "MyPlaceProgressiveClient"
           ]
         }
       ],
@@ -4027,10 +4898,22 @@
           "exports": [
             "NotificationCenterClient"
           ]
+        },
+        {
+          "source": "app/notifications/notification-list.tsx",
+          "exports": [
+            "NotificationFeedList"
+          ]
+        },
+        {
+          "source": "components/workspace-language.tsx",
+          "exports": [
+            "WorkspaceText"
+          ]
         }
       ],
       "propsLoaders": [
-        "@/lib/notification-center#loadNotificationPage",
+        "@/lib/experience-context#getExperienceContext",
         "@/lib/request-business-context#getRequestBusinessContext",
         "@/lib/workspace-pending#getWorkspacePendingSummary"
       ],
@@ -4113,6 +4996,12 @@
       "readResources": [],
       "onlineReason": null,
       "clientModules": [
+        {
+          "source": "components/salon-member-badge.tsx",
+          "exports": [
+            "SalonName"
+          ]
+        },
         {
           "source": "components/workspace-language.tsx",
           "exports": [
@@ -4207,6 +5096,38 @@
       "onlineReason": null,
       "clientModules": [
         {
+          "source": "app/payroll/shop-money-workspace.tsx",
+          "exports": [
+            "ShopMoneyWorkspace"
+          ]
+        },
+        {
+          "source": "app/payroll/inline-financial-history.tsx",
+          "exports": [
+            "FinancialHistoryProvider",
+            "InlineFinancialHistory",
+            "InlinePayrollPaymentDetails"
+          ]
+        },
+        {
+          "source": "app/payroll/payroll-record-context.tsx",
+          "exports": [
+            "PayrollRecordContext"
+          ]
+        },
+        {
+          "source": "app/payroll/payroll-object-history.tsx",
+          "exports": [
+            "PayrollObjectHistory"
+          ]
+        },
+        {
+          "source": "app/payroll/payroll-daily-listing.tsx",
+          "exports": [
+            "PayrollDailyListing"
+          ]
+        },
+        {
           "source": "app/payroll/payroll-dashboard.tsx",
           "exports": [
             "PayrollDashboard"
@@ -4219,9 +5140,15 @@
           ]
         },
         {
-          "source": "app/payroll/payroll-change-history.tsx",
+          "source": "app/payroll/staff-payroll-details.tsx",
           "exports": [
-            "PayrollChangeHistory"
+            "StaffPayrollDetailsGroup"
+          ]
+        },
+        {
+          "source": "app/payroll/payroll-payment-comparison.tsx",
+          "exports": [
+            "PayrollPaymentComparison"
           ]
         },
         {
@@ -4258,7 +5185,6 @@
         {
           "source": "app/settings/plugin-settings-row.tsx",
           "exports": [
-            "PluginActivationPrompt",
             "PluginActivationButton"
           ]
         },
@@ -4289,7 +5215,9 @@
       ],
       "propsLoaders": [
         "@/lib/payroll#getPayrollPageData",
-        "@/lib/route-context-guards#requireSalonManagePageContext"
+        "@/lib/payroll-history-navigation#resolvePayrollContextTab",
+        "@/lib/route-context-guards#requireSalonManagePageContext",
+        "@/lib/staff-legal-name#getStaffLegalName"
       ],
       "ui": {
         "availability": "local-module-registration",
@@ -4326,29 +5254,21 @@
       "onlineReason": null,
       "clientModules": [
         {
-          "source": "components/navigation-form.tsx",
-          "exports": [
-            "NavigationForm",
-            "NavigationSubmitButton"
-          ]
-        },
-        {
-          "source": "app/payroll/payroll-filter-toolbar.tsx",
-          "exports": [
-            "PayrollFilterToolbar"
-          ]
-        },
-        {
           "source": "components/workspace-language.tsx",
           "exports": [
             "WorkspaceText"
           ]
+        },
+        {
+          "source": "app/tax/owner-tax-report.tsx",
+          "exports": [
+            "OwnerTaxReport"
+          ]
         }
       ],
       "propsLoaders": [
-        "@/lib/payroll#getPayrollTaxCompanyData",
-        "@/lib/route-context-guards#requireSalonManagePageContext",
-        "@/lib/workspace-language-server#getWorkspaceTranslation"
+        "@/lib/owner-tax-report#loadOwnerTaxReport",
+        "@/lib/route-context-guards#requireSalonManagePageContext"
       ],
       "ui": {
         "availability": "local-module-registration",
@@ -4386,15 +5306,33 @@
       "onlineReason": "Credential, token, recovery, creation or sensitive confirmation flow uses its existing online page.",
       "clientModules": [
         {
+          "source": "components/salon-member-badge.tsx",
+          "exports": [
+            "SalonName"
+          ]
+        },
+        {
+          "source": "app/tax/tax-activation-followup.tsx",
+          "exports": [
+            "TaxActivationFollowup"
+          ]
+        },
+        {
+          "source": "app/tax/tax-access-link.tsx",
+          "exports": [
+            "TaxAccessLink"
+          ]
+        },
+        {
           "source": "app/tax-company/owner-credentials.tsx",
           "exports": [
             "OwnerTaxCredentials"
           ]
         },
         {
-          "source": "app/settings/plugin-settings-row.tsx",
+          "source": "app/tax/tax-renewal.tsx",
           "exports": [
-            "PluginMarketStatus"
+            "TaxRenewal"
           ]
         },
         {
@@ -4404,10 +5342,62 @@
           ]
         }
       ],
-      "propsLoaders": [],
+      "propsLoaders": [
+        "@/lib/current-context#getCurrentBusinessContext"
+      ],
       "ui": {
         "availability": "local-module-registration",
         "source": "app/(app)/payroll/tax-company/settings/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/payroll/tax-company/workspace",
+      "source": "app/(app)/payroll/tax-company/workspace/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(app)/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [
+        "owner"
+      ],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "Tax document workspace and connection/renewal authority remain on the existing authenticated HTTPS page.",
+      "clientModules": [
+        {
+          "source": "app/tax/tax-renewal.tsx",
+          "exports": [
+            "TaxRenewal"
+          ]
+        },
+        {
+          "source": "app/tax/tax-workspace.tsx",
+          "exports": [
+            "TaxWorkspace"
+          ]
+        }
+      ],
+      "propsLoaders": [
+        "@/lib/current-context#getCurrentBusinessContext",
+        "@/lib/route-context-guards#requireSalonManagePageContext",
+        "@/lib/tax-workspace#loadTaxWorkspace"
+      ],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(app)/payroll/tax-company/workspace/page.tsx",
         "bundledContent": false,
         "rendererReady": false,
         "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
@@ -4590,6 +5580,25 @@
           "exports": [
             "SubmitButton"
           ]
+        },
+        {
+          "source": "app/pos-tickets/closed-ticket-correction-form.tsx",
+          "exports": [
+            "ClosedTicketDetailEditor",
+            "TicketDetailInlineHistory"
+          ]
+        },
+        {
+          "source": "components/gift-card/ticket-gift-delivery.tsx",
+          "exports": [
+            "TicketGiftDelivery"
+          ]
+        },
+        {
+          "source": "components/receipt-print-actions.tsx",
+          "exports": [
+            "ReceiptPrintActions"
+          ]
         }
       ],
       "propsLoaders": [
@@ -4597,6 +5606,7 @@
         "@/lib/pos-tickets#getCurrentSalonPosTicket",
         "@/lib/pos-tickets#getCurrentSalonPosTicketOptions",
         "@/lib/route-context-guards#requireSalonManagePageContext",
+        "@/lib/salon-business-clock#getContextBusinessTimezone",
         "@/lib/workspace-language-server#getWorkspaceTranslation"
       ],
       "ui": {
@@ -4723,10 +5733,6 @@
       ],
       "propsLoaders": [
         "@/app/pos/actions#getCustomerDisplayServiceCatalog",
-        "@/app/pos/actions#getOrCreatePosLiveDraft",
-        "@/app/pos/portable/actions#getCurrentPortablePosSession",
-        "@/app/pos/portable/actions#getPortablePosDeskData",
-        "@/lib/current-context#getCurrentBusinessContext",
         "@/lib/pos-settings#getPublicPosDisplaySettingsByToken"
       ],
       "ui": {
@@ -4764,19 +5770,8 @@
       "rendererId": null,
       "readResources": [],
       "onlineReason": "Credential, token, recovery, creation or sensitive confirmation flow uses its existing online page.",
-      "clientModules": [
-        {
-          "source": "app/pos/portable/portable-login-form.tsx",
-          "exports": [
-            "PortablePosLoginForm"
-          ]
-        }
-      ],
-      "propsLoaders": [
-        "@/app/pos/portable/actions#getCurrentPortablePosSession",
-        "@/app/pos/portable/actions#getRememberedPortablePosAccessId",
-        "@/lib/workspace-language-server#getWorkspaceTranslation"
-      ],
+      "clientModules": [],
+      "propsLoaders": [],
       "ui": {
         "availability": "local-module-registration",
         "source": "app/(app)/pos/customer-display/setup/page.tsx",
@@ -4861,12 +5856,6 @@
           ]
         },
         {
-          "source": "app/service-relay/desk-relay.tsx",
-          "exports": [
-            "DeskRelay"
-          ]
-        },
-        {
           "source": "app/pos/pos-desk-client.tsx",
           "exports": [
             "PosDeskClient"
@@ -4885,9 +5874,9 @@
           ]
         },
         {
-          "source": "app/pos/single-workspace-window.tsx",
+          "source": "app/pos/portable/portable-workspace-window.tsx",
           "exports": [
-            "SingleWorkspaceWindow"
+            "PortableWorkspaceWindow"
           ]
         }
       ],
@@ -4998,6 +5987,73 @@
       "data": {
         "policy": "scoped-authorized-snapshot",
         "scope": "workspace",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/pos/portable/display",
+      "source": "app/(app)/pos/portable/display/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(app)/layout.tsx",
+        "app/(app)/pos/portable/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [
+        "portable"
+      ],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "The paired customer display requires its original live pairing-cookie and generation authority on HTTPS; it is not the local Portable POS renderer.",
+      "clientModules": [
+        {
+          "source": "app/pos/customer-display/paired-customer-display.tsx",
+          "exports": [
+            "PairedCustomerDisplay"
+          ]
+        },
+        {
+          "source": "app/pos/portable/portable-entry.tsx",
+          "exports": [
+            "PortableEntry"
+          ]
+        },
+        {
+          "source": "components/portable-glass-theme.tsx",
+          "exports": [
+            "PortableGlassTheme"
+          ]
+        },
+        {
+          "source": "app/pos/portable/portable-browser-pin-gate.tsx",
+          "exports": [
+            "PortableBrowserPinGate"
+          ]
+        },
+        {
+          "source": "app/pos/portable/portable-reentry-marker.tsx",
+          "exports": [
+            "PortableReentryMarker"
+          ]
+        }
+      ],
+      "propsLoaders": [
+        "@/lib/portable-workstation-server#getPortableWorkstationSession"
+      ],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(app)/pos/portable/display/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
         "requiresFreshServerAuthorityForWrites": true
       },
       "actions": "existing-online-confirmation",
@@ -5186,6 +6242,12 @@
       "onlineReason": null,
       "clientModules": [
         {
+          "source": "app/pos/settings/portable-pair-settings.tsx",
+          "exports": [
+            "PortablePairSettings"
+          ]
+        },
+        {
           "source": "components/workspace-language.tsx",
           "exports": [
             "WorkspaceText",
@@ -5212,26 +6274,13 @@
           ]
         },
         {
-          "source": "app/pos/settings/customer-display-install-panel.tsx",
-          "exports": [
-            "CustomerDisplayInstallPanel"
-          ]
-        },
-        {
           "source": "app/pos/settings/settings-save-broadcast.tsx",
           "exports": [
             "SettingsSaveBroadcast"
           ]
-        },
-        {
-          "source": "app/pos/settings/settings-submit-button.tsx",
-          "exports": [
-            "SettingsSubmitButton"
-          ]
         }
       ],
       "propsLoaders": [
-        "@/lib/pos-portable-access#getCurrentSalonPortablePosAccessState",
         "@/lib/pos-settings#getCurrentSalonPosSettings",
         "@/lib/route-context-guards#requireSalonManagePageContext",
         "@/lib/workspace-language-server#getWorkspaceTranslation"
@@ -5499,6 +6548,90 @@
       "authority": "server-validated-context-and-resource-ownership"
     },
     {
+      "route": "/reward-system",
+      "source": "app/(app)/reward-system/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(app)/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [
+        "owner"
+      ],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "Reward administration retains its original fresh salon and plugin authority on HTTPS; no new local management renderer.",
+      "clientModules": [
+        {
+          "source": "components/rewardlumi/reward-workspaces.tsx",
+          "exports": [
+            "RewardOwner"
+          ]
+        }
+      ],
+      "propsLoaders": [],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(app)/reward-system/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/rewards",
+      "source": "app/(app)/rewards/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(app)/layout.tsx"
+      ],
+      "classification": "live",
+      "roles": [
+        "customer",
+        "owner",
+        "staff"
+      ],
+      "scope": "viewer",
+      "renderStrategy": "prepared-authorized-page",
+      "rendererId": "personal.rewards",
+      "readResources": [],
+      "onlineReason": null,
+      "clientModules": [
+        {
+          "source": "components/rewardlumi/reward-workspaces.tsx",
+          "exports": [
+            "RewardWallet"
+          ]
+        }
+      ],
+      "propsLoaders": [
+        "@/lib/current-context#getCurrentBusinessContext"
+      ],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(app)/rewards/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "scoped-authorized-snapshot",
+        "scope": "viewer",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
       "route": "/roles",
       "source": "app/(app)/roles/page.tsx",
       "layouts": [
@@ -5617,6 +6750,12 @@
       "onlineReason": null,
       "clientModules": [
         {
+          "source": "components/salon-member-badge.tsx",
+          "exports": [
+            "SalonName"
+          ]
+        },
+        {
           "source": "components/workspace-language.tsx",
           "exports": [
             "WorkspaceText",
@@ -5669,22 +6808,35 @@
       "onlineReason": null,
       "clientModules": [
         {
+          "source": "app/settings/settings-child-pages.tsx",
+          "exports": [
+            "SettingsChildPage"
+          ]
+        },
+        {
+          "source": "app/settings/settings-child-pages.tsx",
+          "exports": [
+            "SettingsDetails"
+          ]
+        },
+        {
+          "source": "components/address-autocomplete.tsx",
+          "exports": [
+            "AddressAutocomplete"
+          ]
+        },
+        {
+          "source": "app/settings/compact-settings-workspace.tsx",
+          "exports": [
+            "CompactSettingsWorkspace",
+            "CompactSettingsPane",
+            "CompactSaveBar"
+          ]
+        },
+        {
           "source": "components/workspace-language.tsx",
           "exports": [
-            "WorkspaceText",
-            "WorkspaceElement"
-          ]
-        },
-        {
-          "source": "components/time-zone-select.tsx",
-          "exports": [
-            "TimeZoneSelect"
-          ]
-        },
-        {
-          "source": "components/contextual-support.tsx",
-          "exports": [
-            "ContextualSupport"
+            "WorkspaceText"
           ]
         },
         {
@@ -5739,8 +6891,7 @@
         "@/lib/salon-operating-status#getCurrentSalonOperatingHoursSettings",
         "@/lib/salon-settings#getCurrentSalonDiscoveryReadiness",
         "@/lib/salon-settings#getCurrentSalonSetting",
-        "@/lib/staff#getCurrentSalonStaffDirectory",
-        "@/lib/workspace-language-server#getWorkspaceTranslation"
+        "@/lib/staff#getCurrentSalonStaffDirectory"
       ],
       "ui": {
         "availability": "local-module-registration",
@@ -5899,7 +7050,7 @@
         {
           "source": "app/services/services-manager.tsx",
           "exports": [
-            "ServicesManager"
+            "ServicesLoading"
           ]
         },
         {
@@ -5911,8 +7062,7 @@
       ],
       "propsLoaders": [
         "@/lib/experience-context#getExperienceContext",
-        "@/lib/route-context-guards#requireSalonManagePageContext",
-        "@/lib/services#getCurrentSalonServicesWorkspace"
+        "@/lib/route-context-guards#requireSalonManagePageContext"
       ],
       "ui": {
         "availability": "local-module-registration",
@@ -5957,7 +7107,8 @@
       ],
       "propsLoaders": [
         "@/app/settings/settings-hub-actions#loadSettingsHub",
-        "@/lib/current-context#getCurrentBusinessContext"
+        "@/lib/current-context#getCurrentBusinessContext",
+        "@/lib/staff-settings-navigation#getStaffTeamSectionSalonId"
       ],
       "ui": {
         "availability": "local-module-registration",
@@ -6138,72 +7289,9 @@
       "rendererId": "prepared:/staff",
       "readResources": [],
       "onlineReason": null,
-      "clientModules": [
-        {
-          "source": "app/staff/personal-qr-connector.tsx",
-          "exports": [
-            "PersonalQrStaffConnector"
-          ]
-        },
-        {
-          "source": "components/workspace-language.tsx",
-          "exports": [
-            "WorkspaceText",
-            "WorkspaceElement"
-          ]
-        },
-        {
-          "source": "components/submit-button.tsx",
-          "exports": [
-            "SubmitButton"
-          ]
-        },
-        {
-          "source": "app/staff/requests-workspace.tsx",
-          "exports": [
-            "RequestsWorkspace",
-            "RequestAccountSearch",
-            "RequestForm"
-          ]
-        },
-        {
-          "source": "app/staff/staff-directory-editor.tsx",
-          "exports": [
-            "StaffDirectoryEditor"
-          ]
-        },
-        {
-          "source": "app/staff/copy-invite-link-button.tsx",
-          "exports": [
-            "InviteLinkTools"
-          ]
-        },
-        {
-          "source": "app/staff/staff-public-profile-editor.tsx",
-          "exports": [
-            "StaffPublicProfileEditor"
-          ]
-        },
-        {
-          "source": "app/staff/staff-slide-over.tsx",
-          "exports": [
-            "StaffSlideOver"
-          ]
-        },
-        {
-          "source": "app/staff/staff-offline-binding-control.tsx",
-          "exports": [
-            "StaffOfflineBindingControl"
-          ]
-        }
-      ],
+      "clientModules": [],
       "propsLoaders": [
-        "@/lib/booking-setup#getCurrentSalonBookingSetup",
-        "@/lib/experience-context#getExperienceContext",
-        "@/lib/route-context-guards#requireSalonManagePageContext",
-        "@/lib/staff#getCurrentSalonStaffDirectory",
-        "@/lib/staff-offline-binding-server#getManagedStaffOfflineBinding",
-        "@/lib/staff-salon-connections#getSalonStaffConnectionRequests"
+        "@/lib/route-context-guards#requireSalonManagePageContext"
       ],
       "ui": {
         "availability": "local-module-registration",
@@ -6285,6 +7373,12 @@
       "readResources": [],
       "onlineReason": null,
       "clientModules": [
+        {
+          "source": "components/salon-member-badge.tsx",
+          "exports": [
+            "SalonName"
+          ]
+        },
         {
           "source": "components/workspace-language.tsx",
           "exports": [
@@ -6535,15 +7629,14 @@
       "onlineReason": null,
       "clientModules": [
         {
-          "source": "app/staff/today/attention-detail.tsx",
+          "source": "components/workspace-language.tsx",
           "exports": [
-            "AttentionDetail",
-            "AttentionList"
+            "WorkspaceText"
           ]
         }
       ],
       "propsLoaders": [
-        "@/lib/owner-financial-attention#readOwnerFinancialAttention"
+        "@/lib/route-context-guards#requireSalonManagePageContext"
       ],
       "ui": {
         "availability": "local-module-registration",
@@ -6642,6 +7735,12 @@
           "exports": [
             "SupportRequestForm",
             "SupportRequestDate"
+          ]
+        },
+        {
+          "source": "components/public-support-landing.tsx",
+          "exports": [
+            "PublicSupportLanding"
           ]
         }
       ],
@@ -6763,6 +7862,47 @@
       "authority": "server-validated-context-and-resource-ownership"
     },
     {
+      "route": "/tax",
+      "source": "app/(tax)/tax/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(tax)/tax/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "The separate Tax portal retains its original HTTPS identity, invitation, recipient and QA boundaries; no new native Tax renderer or cached private documents.",
+      "clientModules": [
+        {
+          "source": "app/tax/tax-entry.tsx",
+          "exports": [
+            "TaxEntry"
+          ]
+        }
+      ],
+      "propsLoaders": [
+        "@/lib/tax-workspace#loadTaxBusinesses",
+        "@/lib/tax-workspace#loadTaxIdentity"
+      ],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(tax)/tax/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
       "route": "/tax-company",
       "source": "app/(app)/tax-company/page.tsx",
       "layouts": [
@@ -6781,17 +7921,8 @@
       "rendererId": "prepared:/tax-company",
       "readResources": [],
       "onlineReason": null,
-      "clientModules": [
-        {
-          "source": "components/submit-button.tsx",
-          "exports": [
-            "SubmitButton"
-          ]
-        }
-      ],
-      "propsLoaders": [
-        "@/lib/current-context#getCurrentBusinessContext"
-      ],
+      "clientModules": [],
+      "propsLoaders": [],
       "ui": {
         "availability": "local-module-registration",
         "source": "app/(app)/tax-company/page.tsx",
@@ -6826,26 +7957,7 @@
       "rendererId": "prepared:/tax-company/[salonId]",
       "readResources": [],
       "onlineReason": null,
-      "clientModules": [
-        {
-          "source": "app/tax-company/note-editor.tsx",
-          "exports": [
-            "TaxCompanyNoteEditor"
-          ]
-        },
-        {
-          "source": "app/tax-company/period-picker.tsx",
-          "exports": [
-            "TaxPeriodPicker"
-          ]
-        },
-        {
-          "source": "components/submit-button.tsx",
-          "exports": [
-            "SubmitButton"
-          ]
-        }
-      ],
+      "clientModules": [],
       "propsLoaders": [],
       "ui": {
         "availability": "local-module-registration",
@@ -6882,6 +7994,116 @@
       "rendererId": null,
       "readResources": [],
       "onlineReason": "Credential, token, recovery, creation or sensitive confirmation flow uses its existing online page.",
+      "clientModules": [],
+      "propsLoaders": [],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(app)/tax-company/install/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/tax/[salonId]",
+      "source": "app/(tax)/tax/[salonId]/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(tax)/tax/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "The separate Tax portal retains its original HTTPS identity, invitation, recipient and QA boundaries; no new native Tax renderer or cached private documents.",
+      "clientModules": [
+        {
+          "source": "app/tax/tax-workspace.tsx",
+          "exports": [
+            "TaxWorkspace"
+          ]
+        }
+      ],
+      "propsLoaders": [
+        "@/lib/tax-workspace#loadTaxIdentity",
+        "@/lib/tax-workspace#loadTaxWorkspace"
+      ],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(tax)/tax/[salonId]/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/tax/forgot-password",
+      "source": "app/(tax)/tax/forgot-password/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(tax)/tax/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "The separate Tax portal retains its original HTTPS identity, invitation, recipient and QA boundaries; no new native Tax renderer or cached private documents.",
+      "clientModules": [
+        {
+          "source": "app/forgot-password/forgot-password-form.tsx",
+          "exports": [
+            "ForgotPasswordForm"
+          ]
+        }
+      ],
+      "propsLoaders": [],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(tax)/tax/forgot-password/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/tax/install",
+      "source": "app/(tax)/tax/install/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(tax)/tax/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "The separate Tax portal retains its original HTTPS identity, invitation, recipient and QA boundaries; no new native Tax renderer or cached private documents.",
       "clientModules": [
         {
           "source": "app/tax-company/install-control.tsx",
@@ -6893,7 +8115,231 @@
       "propsLoaders": [],
       "ui": {
         "availability": "local-module-registration",
-        "source": "app/(app)/tax-company/install/page.tsx",
+        "source": "app/(tax)/tax/install/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/tax/invite/[token]",
+      "source": "app/(tax)/tax/invite/[token]/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(tax)/tax/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "The separate Tax portal retains its original HTTPS identity, invitation, recipient and QA boundaries; no new native Tax renderer or cached private documents.",
+      "clientModules": [
+        {
+          "source": "app/tax/tax-invitation.tsx",
+          "exports": [
+            "TaxInvitation"
+          ]
+        }
+      ],
+      "propsLoaders": [
+        "@/lib/tax-workspace#loadTaxIdentity"
+      ],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(tax)/tax/invite/[token]/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/tax/login",
+      "source": "app/(tax)/tax/login/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(tax)/tax/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "The separate Tax portal retains its original HTTPS identity, invitation, recipient and QA boundaries; no new native Tax renderer or cached private documents.",
+      "clientModules": [
+        {
+          "source": "app/login/login-form.tsx",
+          "exports": [
+            "LoginForm"
+          ]
+        }
+      ],
+      "propsLoaders": [],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(tax)/tax/login/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/tax/profile",
+      "source": "app/(tax)/tax/profile/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(tax)/tax/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "The separate Tax portal retains its original HTTPS identity, invitation, recipient and QA boundaries; no new native Tax renderer or cached private documents.",
+      "clientModules": [
+        {
+          "source": "app/tax/tax-entry.tsx",
+          "exports": [
+            "TaxEntry"
+          ]
+        }
+      ],
+      "propsLoaders": [
+        "@/lib/tax-workspace#loadTaxIdentity"
+      ],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(tax)/tax/profile/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/tax/qa",
+      "source": "app/(tax)/tax/qa/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(tax)/tax/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "The separate Tax portal retains its original HTTPS identity, invitation, recipient and QA boundaries; no new native Tax renderer or cached private documents.",
+      "clientModules": [
+        {
+          "source": "app/tax/tax-renewal.tsx",
+          "exports": [
+            "TaxRenewal"
+          ]
+        },
+        {
+          "source": "app/tax/tax-invitation.tsx",
+          "exports": [
+            "TaxInvitation"
+          ]
+        },
+        {
+          "source": "app/tax/tax-workspace.tsx",
+          "exports": [
+            "TaxWorkspace"
+          ]
+        },
+        {
+          "source": "app/payroll/staff-payroll-setting-inline-edit.tsx",
+          "exports": [
+            "StaffPayrollSettingInlineEdit"
+          ]
+        },
+        {
+          "source": "app/tax/tax-activation-followup.tsx",
+          "exports": [
+            "TaxActivationFollowup"
+          ]
+        },
+        {
+          "source": "app/tax/owner-connection-panel.tsx",
+          "exports": [
+            "OwnerConnectionPanel"
+          ]
+        }
+      ],
+      "propsLoaders": [],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(tax)/tax/qa/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/tax/signup",
+      "source": "app/(tax)/tax/signup/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(tax)/tax/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "The separate Tax portal retains its original HTTPS identity, invitation, recipient and QA boundaries; no new native Tax renderer or cached private documents.",
+      "clientModules": [
+        {
+          "source": "app/signup/signup-form.tsx",
+          "exports": [
+            "SignupForm"
+          ]
+        }
+      ],
+      "propsLoaders": [],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(tax)/tax/signup/page.tsx",
         "bundledContent": false,
         "rendererReady": false,
         "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."

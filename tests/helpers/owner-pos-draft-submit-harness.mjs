@@ -73,8 +73,9 @@ export function createPosDraftSubmitHarness({ sourceRoot = resolve('.'), branch 
     owner: { states: [], refs: [], stateOverrides: { cart: cartA, rewardView }, refOverrides: { current: cartA, giftCheckout: () => branch === 'gift' ? beginAttempt('gift') : Promise.resolve(null) } },
     drafts: { states: [], refs: [], stateOverrides: { saved: [savedB] }, refOverrides: { savedRows: [savedB] } },
   };
-  function beginRender(kind) { frame = engines[kind]; frame.slots = slots[kind]; frame.stateIndex = 0; frame.refIndex = 0; }
+  function beginRender(kind) { frame = engines[kind]; frame.slots = slots[kind]; frame.stateIndex = 0; frame.refIndex = 0; frame.idIndex = 0; }
   const react = {
+    useId: () => `fixture-${Object.keys(engines).find(key => engines[key] === frame)}-${frame.idIndex++}`,
     useState(initial) {
       const engine = frame, index = engine.stateIndex++, name = engine.slots.useState[index];
       if (!(index in engine.states)) engine.states[index] = Object.hasOwn(engine.stateOverrides, name) ? engine.stateOverrides[name] : typeof initial === 'function' ? initial() : initial;
@@ -136,7 +137,7 @@ export function createPosDraftSubmitHarness({ sourceRoot = resolve('.'), branch 
   function control(label, tree = renderDrafts()) { return elements(tree).find(node => node.type === 'button' && (node.props['aria-label'] === label || textOf(node) === label)); }
   function launcher() { return elements(renderDrafts()).find(node => node.props?.['data-pos-saved-launcher'] !== undefined); }
   function openSaved(options) { if(launcher().props.disabled&&!options?.force)return false; if(elements(renderDrafts()).some(n=>n.props?.['aria-label']==='Saved tickets'))return true; return click(launcher(), options); }
-  function selectSaved(options) { return click(elements(renderDrafts()).find(node => node.type === 'button' && textOf(node).startsWith('Draft B')), options); }
+  function selectSaved(options) { const row = elements(renderDrafts()).find(node => node.type === 'li' && textOf(node).includes('Draft B')); return click(control('Open ticket', row), options); }
   function confirmTakeover(options) {
     const dialog = elements(renderDrafts()).find(node => node.props?.['aria-label'] === 'Open saved ticket');
     return click(control('Reset', dialog), options);

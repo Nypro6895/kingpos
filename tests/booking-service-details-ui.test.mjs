@@ -1,3 +1,4 @@
+import {isolatedNextLink} from './helpers/isolated-client-boundaries.mjs';
 import {releaseIsolatedActions} from "./helpers/release-isolated-actions.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,7 +21,7 @@ const fixture=`import React from 'react';import{createRoot}from'react-dom/client
  createRoot(document.getElementById('root')).render(<PublicBookingClient data={data} embedded={location.hash==='#embedded'}/>);`;
 
 async function bundle(){
- const built=await build({stdin:{contents:fixture,resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,outdir:'fixture',jsx:'automatic',define:{"process.env":"{}"},plugins:[releaseIsolatedActions,{name:'offline',setup(b){
+ const built=await build({stdin:{contents:fixture,resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,outdir:'fixture',jsx:'automatic',define:{"process.env":"{}"},plugins:[isolatedNextLink(),releaseIsolatedActions,{name:'offline',setup(b){
   b.onResolve({filter:/explore-account-actions$/},()=>({path:'account',namespace:'stub'}));
   b.onResolve({filter:/app\/book\/actions$|public-booking-availability-client$|public-booking-submit-client$|next\/navigation$/},args=>({path:args.path,namespace:'stub'}));
   b.onLoad({filter:/.*/,namespace:'stub'},args=>({contents:args.path==='account'?'export const useExploreAuthenticated=()=>false;':args.path==='next/navigation'?"export const useSearchParams=()=>new URLSearchParams();export const usePathname=()=>'/book/salon';export const useRouter=()=>({replace(){}});":`export async function loadPublicBookingSlotsAction(){window.calls.slots++;return []}export async function loadPublicBookingAvailabilityHintsAction(input){window.calls.hints++;return input.scopes.map(s=>({key:s.key,status:'unavailable'}))}export async function createPublicBookingAction(){window.calls.create++;throw Error('No live mutation in fixture')}` }));
@@ -46,7 +47,7 @@ test('approved Booking UI preserves independent description/selection, real-imag
   assert.equal(await page.locator('[data-booking-service="mani"] img').count(),0);
   await page.waitForFunction(()=>document.querySelector('[data-booking-service="express"] img')===null);
   assert.equal(await page.locator('[data-booking-service="fill"] button[aria-expanded]').count(),0,'no empty disclosure');
-  const footer=page.locator('footer');const initialSummary=await footer.textContent();
+  const footer=page.locator('footer').filter({has:page.getByTestId('public-booking-next')});const initialSummary=await footer.textContent();
   await page.screenshot({path:'qa-evidence/booking-service-details/screenshots/'+size.name+'-collapsed.png',fullPage:true});
   const disclosure=page.getByRole('button',{name:'Show description for Full Set',exact:true});
   const descriptionId=await disclosure.getAttribute('aria-controls');const disclosureBox=await disclosure.boundingBox();assert.ok(disclosureBox.width>=44&&disclosureBox.height>=44);
@@ -81,10 +82,10 @@ test('approved Booking UI preserves independent description/selection, real-imag
  assert.equal(await page.evaluate(()=>window.injected),undefined,'description renders as text');
  await page.getByRole('checkbox',{name:/Full Set/}).check();await page.getByRole('dialog').getByRole('button',{name:'Done',exact:true}).click();
  for(const viewport of [{width:320,height:768},{width:844,height:390},{width:768,height:1024}]){await page.setViewportSize(viewport);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'long content remains inside viewport');}
- await page.setViewportSize({width:320,height:768});const footerHeight=await page.locator('footer').evaluate(el=>el.getBoundingClientRect().height);const contentPadding=await page.getByTestId('public-booking-content').evaluate(el=>parseFloat(getComputedStyle(el).paddingBottom));assert.ok(contentPadding>=footerHeight,'long selected names cannot cover the last service');
+ await page.setViewportSize({width:320,height:768});const footerHeight=await page.locator('footer').filter({has:page.getByTestId('public-booking-next')}).evaluate(el=>el.getBoundingClientRect().height);const contentPadding=await page.getByTestId('public-booking-content').evaluate(el=>parseFloat(getComputedStyle(el).paddingBottom));assert.ok(contentPadding>=footerHeight,'long selected names cannot cover the last service');
  await load(page,'#legacy-photo');assert.equal(await page.locator('[data-booking-service="full"] img').count(),1,'legacy public look photo remains available');
  await load(page,'#generic');assert.equal(await page.locator('[data-booking-service="full"] img').count(),0,'no generic AI default substituted for service photo');
  await load(page,'#embedded');await page.getByRole('button',{name:'Show description for Full Set',exact:true}).click();assert.equal(await page.getByRole('checkbox',{name:'Full Set',exact:true}).isChecked(),false);
- assert.equal(await page.locator('footer').evaluate(el=>getComputedStyle(el).position),'sticky','embedded flow retains its own footer');await page.close();
+ assert.equal(await page.locator('footer').filter({has:page.getByTestId('public-booking-next')}).evaluate(el=>getComputedStyle(el).position),'sticky','embedded flow retains its own footer');await page.close();
  }finally{await browser.close();}
 });

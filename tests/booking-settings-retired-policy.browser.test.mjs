@@ -1,3 +1,4 @@
+import {isolatedServerActions} from './helpers/isolated-client-boundaries.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -40,9 +41,9 @@ function extract(file,roots){
 }
 
 test('actual booking settings retain legacy DTOs with retired controls absent across24 viewports',{skip:!fs.existsSync(browserPath),timeout:180000},async()=>{
- const owner=extract('app/bookings/booking-workspace-client.tsx',['BookingRulesQuickSetupDrawer','SettingsPanel','OwnerSettingsPanel']);
+ const bookingEntry=fs.readFileSync('app/bookings/booking-workspace-client.tsx','utf8');assert.doesNotMatch(bookingEntry,/function BookingRulesQuickSetupDrawer\(/,'retired duplicate rules form stays removed');assert.match(bookingEntry,/salonSetupHref\(salonId,\s*"booking",\s*"booking-access"\)/,'Book delegates rules to central Settings');
  const salon=extract('app/settings/salon-settings-panels.tsx',['BookingSettingsPanel']);
- fs.mkdirSync(output,{recursive:true});fs.writeFileSync(output+'/owner-extracted.tsx',owner.code);fs.writeFileSync(output+'/salon-extracted.tsx',salon.code);
+ fs.mkdirSync(output,{recursive:true});fs.writeFileSync(output+'/salon-extracted.tsx',salon.code);
  const existingSource=ts.createSourceFile('qa.mjs',fs.readFileSync('tests/settings-salon-compact-ui.test.mjs','utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.JS);
  const stubsNode=existingSource.statements.filter(ts.isVariableStatement).flatMap(statement=>statement.declarationList.declarations).find(declaration=>declaration.name.getText(existingSource)==='stubs');
  const stubs=vm.runInNewContext('('+stubsNode.initializer.getText(existingSource)+')');
@@ -51,12 +52,12 @@ test('actual booking settings retain legacy DTOs with retired controls absent ac
  const fixture=ownerEditorFixtureData(),settings={...fixture.settings,same_day_booking_enabled:false,minimum_lead_time_minutes:75,maximum_advance_window_days:47};
  const setup={staff:[],services:[],assignments:[],availabilityRules:[],timeBlocks:[],timezone:'America/Chicago',readinessByStaffId:{},permissions:{canManageAvailability:true,canManageStaff:true,canManageAssignments:true,canManageBooking:true,canManageServices:true}};
  const built=await build({stdin:{resolveDir:process.cwd(),loader:'tsx',contents:`
- import React from'react';import{createRoot}from'react-dom/client';import{BookingRulesQuickSetupDrawer,SettingsPanel,OwnerSettingsPanel}from'qa-owner';import{BookingSettingsPanel}from'qa-salon';
+ import React from'react';import{createRoot}from'react-dom/client';import{BookingSettingsPanel}from'qa-salon';
  import{SettingsChildPages}from'./app/settings/settings-child-pages';import'./app/bookings/booking-workspace.css';import'./app/settings/settings-compact-complete.css';
  const settings=${JSON.stringify(settings)},options=${JSON.stringify(fixture.options)},setup=${JSON.stringify(setup)};window.qaCalls=[];window.qaCall=async(kind,args)=>{window.qaCalls.push({kind,input:args[1]});return{ok:true}};
- const root=createRoot(document.getElementById('root'));let sequence=0;window.render=kind=>{window.qaCalls=[];root.render(<main key={++sequence} className={kind==='salon'?'settings-style settings-compact-v2':'booking-surface booking-owner-root'} data-booking-surface={kind==='salon'?undefined:'owner'}>{kind==='quick'?<BookingRulesQuickSetupDrawer canManage settings={settings} onClose={()=>{}}/>:kind==='advanced'?<SettingsPanel canManage settings={settings} options={options} publicBookingHref='/book/synthetic' warnings={[]}/>:kind==='owner'?<OwnerSettingsPanel canManage settings={settings}/>:<SettingsChildPages label='Settings' resetKey='booking'><BookingSettingsPanel data={{kind:'booking',salonId:'synthetic',settings,setup,canManage:true,canManagePlugins:false,canManageStaffOnlineBooking:true}} onSaved={async()=>{}}/></SettingsChildPages>}</main>)};window.render('owner');
+ const root=createRoot(document.getElementById('root'));let sequence=0;window.render=kind=>{window.qaCalls=[];root.render(<main key={++sequence} className='settings-style settings-compact-v2'><SettingsChildPages label='Settings' resetKey='booking'><BookingSettingsPanel data={{kind:'booking',salonId:'synthetic',settings,setup,canManage:true,canManagePlugins:false,canManageStaffOnlineBooking:true}} onSaved={async()=>{}}/></SettingsChildPages></main>)};window.render('salon');
  `},bundle:true,write:false,outdir:'fixture',jsx:'automatic',define:{'process.env':'{}'},plugins:[{name:'actual-settings-boundaries',setup(b){
-  b.onResolve({filter:/^qa-(owner|salon)$/},args=>({path:args.path,namespace:'actual'}));b.onLoad({filter:/.*/,namespace:'actual'},args=>({resolveDir:(args.path==='qa-owner'?owner:salon).resolveDir,contents:(args.path==='qa-owner'?owner:salon).code,loader:'tsx'}));
+  b.onResolve({filter:/^qa-salon$/},args=>({path:args.path,namespace:'actual'}));b.onLoad({filter:/.*/,namespace:'actual'},()=>({resolveDir:salon.resolveDir,contents:salon.code,loader:'tsx'}));
   b.onResolve({filter:/.*/},args=>{const key=args.path.startsWith('.')?'@/'+path.relative(process.cwd(),path.resolve(args.resolveDir,args.path)).replaceAll('\\','/').replace(/\.tsx?$/,''):args.path;
    if(!(key in stubs)&&key.startsWith('@/')){
     const file=['.ts','.tsx'].map(extension=>path.resolve(key.slice(2)+extension)).find(fs.existsSync);
@@ -71,7 +72,7 @@ test('actual booking settings retain legacy DTOs with retired controls absent ac
    }
    return key in stubs?{path:key,namespace:'boundary'}:undefined;});
   b.onLoad({filter:/.*/,namespace:'boundary'},args=>({contents:stubs[args.path],loader:'jsx',resolveDir:process.cwd()}));
- }}]});
+ }},isolatedServerActions()]});
  const js=built.outputFiles.find(file=>file.path.endsWith('.js')).text;
  const global=(await postcss([tailwind()]).process(fs.readFileSync('app/globals.css','utf8'),{from:'app/globals.css'})).css;
  const css=global+'\n'+fs.readFileSync('components/settings-style.css','utf8')+'\n'+fs.readFileSync('app/settings/compact-settings.css','utf8')+'\n'+built.outputFiles.find(file=>file.path.endsWith('.css')).text+'\nbody{margin:0;background:#fff}*{box-sizing:border-box}';
@@ -79,8 +80,8 @@ test('actual booking settings retain legacy DTOs with retired controls absent ac
  const browser=await chromium.launch({executablePath:browserPath,headless:true});fs.mkdirSync(output,{recursive:true});const evidence=[];
  try{
   const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true}),errors=[];page.on('pageerror',error=>errors.push(error.message));page.setDefaultTimeout(8000);
-  await page.goto('http://127.0.0.1:'+server.address().port);await page.getByRole('button',{name:'Save settings',exact:true}).waitFor();
-  for(const kind of ['owner','quick','advanced','salon']){
+  await page.goto('http://127.0.0.1:'+server.address().port);await page.getByRole('button',{name:/^Online booking/}).waitFor();
+  for(const kind of ['salon']){
    await page.evaluate(kind=>window.render(kind),kind);
    const saveName=kind==='quick'?'Save rules':kind==='salon'?'Save booking rules':'Save settings';
    if(kind==='salon')await page.getByRole('button',{name:/^Online booking/}).click();
@@ -95,6 +96,6 @@ test('actual booking settings retain legacy DTOs with retired controls absent ac
    const call=await page.evaluate(()=>window.qaCalls[0]);assert.equal(call.input.slotIntervalMinutes,20);assert.equal(call.input.sameDayBookingEnabled,false);assert.equal(call.input.minimumLeadTimeMinutes,75);assert.equal(call.input.maximumAdvanceWindowDays,47);
    await page.screenshot({path:output+'/'+kind+'-390.png',fullPage:true});
   }
-  assert.deepEqual(errors,[]);fs.writeFileSync(output+'/result.json',JSON.stringify({passed:true,dormantLegacySurface:'SettingsPanel has no product render/caller; collected separately, including its baseline native-select clipping at320px.',actualComponents:['OwnerSettingsPanel','BookingRulesQuickSetupDrawer','SettingsPanel','BookingSettingsPanel'],declarationCounts:{owner:owner.declarations,salon:salon.declarations},viewports:sizes,legacyDtoPreserved:true,boundaries:'Only action, routing and language adapters; actual component bodies/shared fields/modal/CSS',evidence},null,2));
+  assert.deepEqual(errors,[]);fs.writeFileSync(output+'/result.json',JSON.stringify({passed:true,retiredBookingEntry:'Book delegates rules to the actual central Settings panel',actualComponents:['BookingSettingsPanel'],declarationCounts:{salon:salon.declarations},viewports:sizes,legacyDtoPreserved:true,boundaries:'Only action, routing and language adapters; actual component bodies/shared fields/modal/CSS',evidence},null,2));
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
 });

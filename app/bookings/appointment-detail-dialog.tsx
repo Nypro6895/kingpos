@@ -1,5 +1,7 @@
 "use client";
 
+import { BookingNote } from "@/components/booking-ui/booking-note";
+
 import { useLayoutEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -180,7 +182,7 @@ export function AppointmentDetailDialog({ booking: incomingBooking, canManage, o
           {booking.customer.phone ? <div className={styles.contactRow}><span>{booking.customer.phone}</span><a href={`tel:${booking.customer.phone}`}><WorkspaceText text="Call" /></a></div> : null}
           {booking.customer.email ? <div className={styles.contactRow}><span>{booking.customer.email}</span><a href={`mailto:${booking.customer.email}`}><WorkspaceText text="Email" /></a></div> : null}
         </section> : null}
-        {(booking.public_notes || booking.notes) ? <section className={styles.group}><h3><WorkspaceText text="Customer notes" /></h3><p className={styles.note}>{booking.public_notes || booking.notes}</p></section> : null}
+        {(booking.public_notes || booking.notes) ? <section className={styles.group}><h3><WorkspaceText text="Customer notes" /></h3><p className={styles.note}><BookingNote text={booking.public_notes || booking.notes || ""} /></p></section> : null}
         {canManage && booking.internal_notes ? <section className={styles.group}><h3><WorkspaceText text="Internal notes" /></h3><p className={styles.note}>{booking.internal_notes}</p></section> : null}
         {canManage && booking.no_show_reason ? <section className={styles.group}><h3><WorkspaceText text="No-show reason" /></h3><p className={styles.note}>{booking.no_show_reason}</p></section> : null}
         {booking.cancellation_reason ? <section className={styles.group}><h3><WorkspaceText text="Cancellation" /></h3><p className={styles.note}>{booking.cancellation_reason}</p></section> : null}

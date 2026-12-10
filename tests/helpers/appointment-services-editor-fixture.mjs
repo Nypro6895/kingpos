@@ -5,6 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {createServer} from 'node:http';
 import {chromium} from 'playwright-core';
+import {approvedDetailVisualBaseline} from './approved-appointment-detail.mjs';
 
 const base='4e4ca7fa5453fe05bc45aee893300fb0b3356403';
 const folder='artifacts/appointment-services-final-plan/ui/r2/browser';
@@ -30,8 +31,8 @@ window.review=async(history,signal)=>{f.reviews=(f.reviews??0)+1;f.reviewSignalP
 
 function Fixture(){const[state,setState]=useState({booking:fixtureBooking,scope:f.scope,canManage:true,lang:'en'});window.changeFixture=patch=>{if(patch.scope)f.scope=patch.scope;if(patch.lang)f.language=patch.lang;setState(current=>({...current,...patch,booking:patch.booking?{...current.booking,...patch.booking}:current.booking}));};return<AppointmentDetailDialog key={state.scope} booking={state.booking} canManage={state.canManage} options={{staff:[],services:[],assignments:[]}} timezone='America/Chicago' onClose={()=>{f.closed=true;f.closeCount=(f.closeCount??0)+1;}} customerHistory={<a href='/synthetic-history'>Customer history</a>}/>;}createRoot(document.getElementById('root')).render(<Fixture/>);`;
 
-async function bundle(before=false){return build({stdin:{contents:fixtureSource,loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,outdir:'fixture',jsx:'automatic',plugins:[{name:'synthetic-boundaries',setup(builder){
-  if(before){builder.onLoad({filter:/app[\\/]bookings[\\/]appointment-detail-dialog\.tsx$/},()=>({loader:'tsx',resolveDir:process.cwd()+'/app/bookings',contents:old('app/bookings/appointment-detail-dialog.tsx').toString()}));builder.onLoad({filter:/app[\\/]bookings[\\/]appointment-detail\.module\.css$/},()=>({loader:'local-css',resolveDir:process.cwd()+'/app/bookings',contents:old('app/bookings/appointment-detail.module.css').toString()}));}
+async function bundle(before=false){return build({stdin:{contents:fixtureSource,loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,outdir:'fixture',jsx:'automatic',define:{'process.env.NODE_ENV':'"development"','process.env':'{}'},plugins:[{name:'synthetic-boundaries',setup(builder){
+  if(before){builder.onLoad({filter:/app[\\/]bookings[\\/]appointment-detail-dialog\.tsx$/},()=>({loader:'tsx',resolveDir:process.cwd()+'/app/bookings',contents:approvedDetailVisualBaseline(old('app/bookings/appointment-detail-dialog.tsx'))}));builder.onLoad({filter:/app[\\/]bookings[\\/]appointment-detail\.module\.css$/},()=>({loader:'local-css',resolveDir:process.cwd()+'/app/bookings',contents:old('app/bookings/appointment-detail.module.css').toString()}));}
   builder.onResolve({filter:/(?:^next\/navigation$|components\/(?:workspace-language|experience-scope|overlay-dismissal)$|components\/booking-ui\/(?:use-booking-clock|no-show-confirmation)$|^\.\/actions$|^@\/lib\/booking-edit-client$)/},args=>({path:args.path,namespace:'fixture'}));
   builder.onLoad({filter:/.*/,namespace:'fixture'},({path})=>({loader:'tsx',resolveDir:process.cwd(),contents:
     path==='next/navigation'?`export const useRouter=()=>({refresh(){window.f.refreshes++}});`:

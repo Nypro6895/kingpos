@@ -53,6 +53,7 @@
       "rescheduleOwnerBookingAction",
       "runBookingStatusAction",
       "saveOwnerWorkspaceBookingAction",
+      "saveBookingEditAction",
       "replaceOwnerBookingServicesAction",
       "updateBookingSettingsAction",
       "updateQuickSetupAssignmentAction",

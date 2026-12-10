@@ -10,11 +10,42 @@ const legal = new Set(['/terms', '/privacy', '/community', '/business-terms', '/
 const creation = new Set(['/businesses/create', '/businesses/new', '/salons/new', '/customers/new', '/customers/[customerId]/edit', '/tax-company/install']);
 const privateCatalog = new Set(['/account', '/settings', '/salon-settings', '/services', '/staff', '/staff/connections', '/customers', '/customers/[customerId]', '/salon-profile', '/salon-profile/client-transformations', '/beauty', '/businesses', '/salons', '/my-place', '/more', '/permissions', '/roles']);
 const live = new Set(['/', '/activity', '/activity/receipts/[ticketId]', '/my-bookings', '/my-bookings/[bookingId]', '/notifications', '/notifications/visits/[visitId]', '/staff/today', '/staff/my-work', '/staff/workday', '/staff/appointments', '/bookings', '/reports', '/payroll', '/payroll/tax-company', '/tax-company', '/tax-company/[salonId]', '/pos-tickets', '/pos-tickets/[ticketId]', '/campaigns', '/support', '/support/[caseId]']);
+// These existing HTTPS pages have no reviewed local renderer. Listing them does
+// not add a cached DTO, offline authority, capability or new native permission.
+const onlinePages = new Map([
+  ['/account/tax-documents', { roles: ['customer', 'owner', 'staff'], reason: 'Private personal tax documents require the original authenticated HTTPS session and fresh recipient authorization; no local or offline document snapshot.' }],
+  ['/account-recovery/verify-contact', { roles: allRoles, reason: 'Recovery-contact token confirmation remains on its original HTTPS page and does not establish account ownership or a local session.' }],
+  ['/forum', { roles: ['customer', 'owner', 'staff'], reason: 'The signed-in forum retains its original HTTPS account, moderation and write authority; no new local renderer or retained private content.' }],
+  ['/gift-cards', { roles: allRoles, reason: 'Gift card identity and financial actions retain their original HTTPS authority; no new local wallet snapshot.' }],
+  ['/gift-cards/manage', { roles: ['owner'], reason: 'Gift card management requires the original fresh Owner salon authorization and financial handlers.' }],
+  ['/market/payroll-data', { roles: ['owner'], reason: 'Payroll downloads require fresh Owner, plugin entitlement and document authorization on the existing HTTPS page.' }],
+  ['/market/publishers/[publisherId]', { roles: allRoles, classification: 'business-catalog', reason: 'The existing publisher page uses its canonical HTTPS renderer and current target-salon checks; no new retained native renderer.' }],
+  ['/payroll/tax-company/workspace', { roles: ['owner'], reason: 'Tax document workspace and connection/renewal authority remain on the existing authenticated HTTPS page.' }],
+  ['/reward-system', { roles: ['owner'], reason: 'Reward administration retains its original fresh salon and plugin authority on HTTPS; no new local management renderer.' }],
+  ['/membership', { roles: allRoles, classification: 'business-catalog', reason: 'Current public membership plans and commercial copy use the existing HTTPS page; no new native purchase or cached plan authority.' }],
+  ['/explore/posts/[kind]/[postId]', { roles: allRoles, classification: 'business-catalog', reason: 'This canonical post page has no registered local post-kind renderer; use its existing HTTPS page and original content visibility checks.' }],
+  ['/pos/portable/display', { roles: ['portable'], reason: 'The paired customer display requires its original live pairing-cookie and generation authority on HTTPS; it is not the local Portable POS renderer.' }],
+  ...['/developer-platform', '/developer-platform/guide', '/developer-platform/guide/recovery'].map(route => [route, { roles: [], reason: 'The separate developer portal remains outside the distributed native product and uses its original HTTPS security boundary.' }]),
+  ...['/tax', '/tax/[salonId]', '/tax/forgot-password', '/tax/install', '/tax/invite/[token]', '/tax/login', '/tax/profile', '/tax/qa', '/tax/signup'].map(route => [route, { roles: [], reason: 'The separate Tax portal retains its original HTTPS identity, invitation, recipient and QA boundaries; no new native Tax renderer or cached private documents.' }]),
+]);
 
 function classify(route) {
   let classification, roles = allRoles, scope = 'public', renderStrategy = 'prepared-public-page', rendererId = `prepared:${route}`, readResources = [], onlineReason = null;
   if (route === '/local-app') return { classification: 'public-static', roles: allRoles, scope: 'public', renderStrategy: 'local-host', rendererId: 'app-local.host', readResources, onlineReason };
-  if (route === '/help' || route === '/help/[slug]') {
+  if (onlinePages.has(route)) {
+    const policy = onlinePages.get(route);
+    classification = policy.classification ?? 'sensitive-writes'; roles = policy.roles;
+    scope = 'none'; renderStrategy = 'online-only'; rendererId = null; onlineReason = policy.reason;
+  } else if (route === '/beauty/library' || route === '/rewards' || route === '/staff/today/attention') {
+    // Mirror already registered native renderers and their existing read rules.
+    // In particular page.owner-attention still has retention:none in metadata.
+    classification = route === '/beauty/library' ? 'business-catalog' : 'live';
+    roles = route === '/staff/today/attention' ? ['owner'] : ['customer', 'owner', 'staff'];
+    scope = route === '/staff/today/attention' ? 'workspace' : 'viewer';
+    renderStrategy = 'prepared-authorized-page';
+    rendererId = route === '/staff/today/attention' ? 'owner.attention' : route === '/beauty/library' ? 'personal.beauty' : 'personal.rewards';
+    readResources = route === '/staff/today/attention' ? ['page.owner-attention'] : route === '/beauty/library' ? ['page.beauty'] : [];
+  } else if (route === '/help' || route === '/help/[slug]') {
     classification = 'public-static'; renderStrategy = 'bundled-content'; rendererId = route === '/help' ? 'help.home' : 'help.guide';
   } else if (legal.has(route)) classification = 'public-static';
   else if (route === '/notifications/check-in/[attemptId]' || route === '/activity/receipts/[ticketId]/experience' || auth.has(route) || /^\/(?:booking-payment|booking\/manage|deletion-status|ownership\/invite|staff\/invite|check-in|visit|claim)(?:\/|$)/.test(route)

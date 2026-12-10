@@ -1,0 +1,25 @@
+.root {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.root .postLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  padding-block: 8px;
+  color: var(--brand-orange-hover, #e85f2b);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.root .postLink:hover {
+  color: var(--brand-orange, #f26f3d);
+}
+
+.root .postLink:focus-visible {
+  outline: 2px solid var(--brand-orange, #f26f3d);
+  outline-offset: 3px;
+}

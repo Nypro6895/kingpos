@@ -1,3 +1,4 @@
+import {isolatedNextLink} from './helpers/isolated-client-boundaries.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -22,7 +23,7 @@ test('real generic booking stays empty while explicit selection, staff and ordin
   }
   createRoot(document.getElementById('root')).render(<><BookingAppChoice/><PublicBookingClient data={data}/></>);`;
   const client=path.resolve('app/book/[salonId]/public-booking-client.tsx');
-  const built=await build({stdin:{contents:entry,loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,outdir:'fixture',jsx:'automatic',plugins:[{name:'synthetic-read-boundaries',setup(b){
+  const built=await build({stdin:{contents:entry,loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,outdir:'fixture',jsx:'automatic',plugins:[isolatedNextLink(),{name:'synthetic-read-boundaries',setup(b){
     b.onResolve({filter:/explore-account-actions$/},()=>({path:'account',namespace:'stub'}));
     b.onResolve({filter:/public-booking-(?:availability|submit)-client$|app\/book\/actions$|next\/navigation$/},args=>({path:args.path,namespace:'stub'}));
     b.onLoad({filter:/.*/,namespace:'stub'},args=>({contents:args.path==='account'?'export const useExploreAuthenticated=()=>false;':args.path==='next/navigation'?'export const useSearchParams=()=>new URLSearchParams();export const usePathname=()=>"/book/${salon}";export const useRouter=()=>({replace(){},refresh(){}});':'export async function loadPublicBookingSlotsAction(input){return window.makeSlots(input.selection)}export async function loadPublicBookingAvailabilityHintsAction(input){return input.scopes.map(s=>({key:s.key,status:"available"}))}export async function createPublicBookingAction(){throw Error("Fixture forbids booking writes")}'}));

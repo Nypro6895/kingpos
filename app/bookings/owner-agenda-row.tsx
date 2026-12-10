@@ -8,6 +8,7 @@ import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-l
 import { useOverlayPortalHost, useTransientOverlay } from "@/components/overlay-dismissal";
 import { useDialogViewport } from "@/components/use-dialog-viewport";
 import { useBookingClock } from "@/components/booking-ui/use-booking-clock";
+import { BookingNote } from "@/components/booking-ui/booking-note";
 import { confirmNoShowHistory } from "@/components/booking-ui/no-show-confirmation";
 import { bookingStatusLabel } from "@/lib/booking-no-show";
 import { appointmentState } from "@/lib/appointment-state";
@@ -127,7 +128,7 @@ export function OwnerAgendaRow({ booking, timezone, canManage, onOpen, inspirati
           {canNoShow && <button type="button" disabled={pending} className="owner-agenda-no-show" onClick={() => { setResult(null); setNoShowOpen(true); }}><WorkspaceText text="No-show" /></button>}
         </div>
       </div>
-      {(booking.public_notes || booking.notes) && <p className="owner-agenda-note">{booking.public_notes || booking.notes}</p>}
+      {(booking.public_notes || booking.notes) && <p className="owner-agenda-note"><BookingNote text={booking.public_notes || booking.notes || ""} /></p>}
       {canManage && booking.internal_notes && <p className="owner-agenda-note"><WorkspaceText text="Internal note" />: {booking.internal_notes}</p>}
       {canManage && booking.no_show_reason && <p className="owner-agenda-note"><WorkspaceText text="No-show reason" />: {booking.no_show_reason}</p>}
       {booking.cancellation_reason && <p className="owner-agenda-note"><WorkspaceText text="Cancellation" />: {booking.cancellation_reason}</p>}

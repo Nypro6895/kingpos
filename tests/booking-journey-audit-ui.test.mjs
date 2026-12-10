@@ -1,3 +1,4 @@
+import {isolatedNextLink} from './helpers/isolated-client-boundaries.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
@@ -37,7 +38,7 @@ test('focused booking wizard keeps selections, caches reads and recovers from a 
     if(scenario==='quick-restricted-guest')data.settings.guestBookingEnabled=false;
   }
   createRoot(document.getElementById('root')).render(location.pathname==='/login'?<p>Sign in</p>:scenario?.startsWith('quick')||scenario==='staff-only'?<><a href='/book/1650370b-f86d-461e-8d97-6210052eeed7?inspiration=1650370b-f86d-461e-8d97-6210052eeed7'>Book this look</a><QuickBooking/></>:<PublicBookingClient data={data}/>);`;
-  const built=await build({stdin:{resolveDir:process.cwd(),loader:'tsx',contents:fixture},bundle:true,write:false,outdir:'fixture',jsx:'automatic',define:{'process.env.NODE_ENV':'"production"'},plugins:[{name:'actions',setup(b){ b.onResolve({filter:/explore-account-actions$/},()=>({path:"account",namespace:"account-stub"})); b.onLoad({filter:/.*/,namespace:"account-stub"},()=>({contents:"export const useExploreAuthenticated=()=>false;"}));
+  const built=await build({stdin:{resolveDir:process.cwd(),loader:'tsx',contents:fixture},bundle:true,write:false,outdir:'fixture',jsx:'automatic',define:{'process.env.NODE_ENV':'"production"'},plugins:[isolatedNextLink(),{name:'actions',setup(b){ b.onResolve({filter:/explore-account-actions$/},()=>({path:"account",namespace:"account-stub"})); b.onLoad({filter:/.*/,namespace:"account-stub"},()=>({contents:"export const useExploreAuthenticated=()=>false;"}));
     b.onResolve({filter:/app\/book\/actions$|public-booking-availability-client$|public-booking-submit-client$|next\/navigation$/},args=>({path:args.path,namespace:'stub'}));
     b.onLoad({filter:/.*/,namespace:'stub'},args=>({loader:'js',contents:args.path==='next/navigation'?'export const useSearchParams=()=>new URLSearchParams(location.search);export const usePathname=()=>location.pathname;export const useRouter=()=>({replace:href=>window.calls.navigations.push(href)});':`const delay=()=>new Promise(r=>setTimeout(r,70));export async function loadPublicBookingSlotsAction(input){window.calls.slots.push(input);await delay();if(new URLSearchParams(location.search).get('scenario')==='quick-next-day'&&!input.selection.findEarliest&&input.selection.date==='2099-10-02')return [];return window.makeSlots(new URLSearchParams(location.search).get('scenario')==='quick-next-day'&&input.selection.findEarliest?{...input.selection,date:'2099-10-04'}:input.selection);}export async function loadPublicBookingAvailabilityHintsAction(input){window.calls.hints.push(input);await delay();return input.scopes.map(s=>({key:s.key,status:'available',startAt:'2099-10-02T14:30:00Z'}));}export async function createPublicBookingAction(input){window.calls.create.push(input);await delay();if(window.failAuth)return{ok:false,code:'account_session_changed',message:'Please sign in again to confirm this booking. Your selection is saved.'};return window.calls.create.length===1&&!new URLSearchParams(location.search).get('scenario')?.startsWith('quick')?{ok:false,code:'unavailable_slot',message:'That time is no longer available.'}:{ok:true,bookingId:'booking',accountLinked:new URLSearchParams(location.search).get('scenario')?.startsWith('quick')===true&&!new URLSearchParams(location.search).get('scenario')?.includes('guest'),manageToken:'secure-token',confirmationStatus:'confirmed',message:'Your booking is confirmed.'};}`}));
   }}]});
@@ -108,7 +109,7 @@ test('focused booking wizard keeps selections, caches reads and recovers from a 
       await page.getByRole('button',{name:'Confirm booking',exact:true}).waitFor();
       assert.match(await popup.textContent(),/Full-Set/);assert.match(await popup.textContent(),/Tracy/);
       await page.screenshot({path:`artifacts/booking-wizard-qa/${width}-${scenario}-confirm.png`});
-      await page.getByTestId('public-booking-next').click();await popup.getByRole('status').filter({hasText:'Your appointment is confirmed.'}).waitFor();
+      await page.getByTestId('public-booking-next').click();await popup.getByRole('heading',{name:'Booking confirmed',exact:true}).waitFor();
       assert.equal(await popup.getByText('Your details',{exact:true}).count(),0);
       assert.equal(await popup.getByText('Required *',{exact:true}).count(),0);
       assert.equal(await popup.getByRole('button',{name:'Close booking',exact:true}).count(),1);
@@ -223,11 +224,11 @@ test('focused booking wizard keeps selections, caches reads and recovers from a 
       await popup.getByLabel('Phone',{exact:false}).fill('4145551234');
       await popup.getByLabel('Email',{exact:false}).fill('jane@example.com');
       await page.getByTestId('public-booking-next').click();
-      await popup.getByText('Your appointment is confirmed.',{exact:true}).waitFor();
-      assert.equal(await popup.locator('input:visible,textarea:visible').count(),0,'confirmed guest bookings must not expose unsaved editable contact fields');
+      await popup.getByRole('heading',{name:'Booking confirmed',exact:true}).waitFor();
+      for(const label of ['Full name','Phone','Email'])assert.equal(await popup.getByLabel(label,{exact:false}).count(),0,'confirmed guest contact is saved and read-only');assert.equal(await popup.locator('textarea:visible').count(),0);assert.equal(await popup.getByLabel('Password',{exact:true}).count(),0,'invalid synthetic capability cannot open account creation; valid-token creation has its own suite');
       assert.equal(await popup.getByRole('link',{name:/^Sign in to autofill/}).count(),0);
       assert.equal(await page.evaluate(()=>window.calls.create[0].expectedAccountId),null);
-      assert.equal(await popup.getByRole('link',{name:'View booking',exact:true}).getAttribute('href'),new URL('/booking/manage/secure-token',page.url()).href);
+      assert.equal(await popup.getByRole('link',{name:'Manage booking',exact:true}).getAttribute('href'),new URL('/booking/manage/secure-token',page.url()).href);
       assert.deepEqual(await page.evaluate(()=>window.calls.navigations),[]);
     }
     assert.deepEqual(errors,[]);

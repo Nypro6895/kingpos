@@ -1,5 +1,7 @@
 "use client";
 
+import { BookingNote } from "@/components/booking-ui/booking-note";
+
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { WorkspaceText, WorkspaceElement, useWorkspaceTranslation } from "@/components/workspace-language";
 import { useDialogViewport } from "@/components/use-dialog-viewport";
@@ -134,7 +136,7 @@ export function StaffBookingVisit({ appointment, timezone, showDate = false, det
         <div className="staff-visit-detail-identity"><strong>{visit.customerName}</strong><p>{time(visit.startAt, timezone, true)}</p><span className="staff-visit-status" data-status={status}><WorkspaceText text={statusLabel} /></span></div>
         <section className="staff-visit-detail-section"><h3><WorkspaceText text="Services" /></h3><ul className="staff-visit-prices">{lines.map(line => <li key={line.id} className={line.lineType === "add_on" ? "staff-visit-addon" : undefined}><span>{line.lineType === "add_on" ? "+ " : ""}{line.serviceName}</span><span>{money(line.price)}</span></li>)}</ul><div className="staff-visit-detail-total"><span><WorkspaceText text="About" /> {estimate(visit)} <WorkspaceText text="min" /></span><strong>{money(visit.price)}</strong></div></section>
         {visit.customerContactVisible ? <section className="staff-visit-detail-section"><h3><WorkspaceText text="Contact" /></h3><div className="staff-visit-contact"><span><WorkspaceText text="Phone" /></span>{visit.customerPhone ? <a href={`tel:${visit.customerPhone.replace(/[^+\d]/g, "")}`}>{visit.customerPhone}</a> : <span><WorkspaceText text="Not provided" /></span>}</div></section> : null}
-        {visit.publicNotes ? <section className="staff-visit-detail-section"><h3><WorkspaceText text="Customer note" /></h3><p>{visit.publicNotes}</p></section> : null}
+        {visit.publicNotes ? <section className="staff-visit-detail-section"><h3><WorkspaceText text="Customer note" /></h3><p><BookingNote text={visit.publicNotes} /></p></section> : null}
         {lines.filter(line => line.serviceNote).map(line => <section className="staff-visit-detail-section" key={line.id}><h3>{line.serviceName} · <WorkspaceText text="Service note" /></h3><p>{line.serviceNote}</p></section>)}
         {visit.inspiration ? <section className="staff-visit-detail-section"><h3><WorkspaceText text="Customer inspiration" /></h3><div className="staff-visit-inspiration-row">{visit.inspiration.imageUrl ? <a href={visit.inspiration.imageUrl} target="_blank" rel="noreferrer"><WorkspaceElement as="img" className="staff-visit-inspiration" alt={translate("Customer inspiration")} src={visit.inspiration.imageUrl} /></a> : null}<div><strong>{visit.inspiration.source_title_snapshot ?? translate("Booked look")}</strong><p>{visit.inspiration.service_name_snapshot}</p>{visit.inspiration.credited_staff_name_snapshot ? <p><WorkspaceText text="By" /> {visit.inspiration.credited_staff_name_snapshot}</p> : null}{visit.inspiration.source_caption_snapshot ? <p>{visit.inspiration.source_caption_snapshot}</p> : null}</div></div></section> : null}
         {visit.noShowCount > 0 ? <section className="staff-visit-detail-section"><h3><WorkspaceText text="No-show history" /></h3><p>{visit.noShowCount} <WorkspaceText text="previous no-shows without a reason" /></p></section> : null}

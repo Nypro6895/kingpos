@@ -4,7 +4,7 @@ import {build} from 'esbuild';
 import {chromium} from 'playwright-core';
 import postcss from 'postcss';
 import tailwind from '@tailwindcss/postcss';
-import {readFileSync,mkdirSync,writeFileSync,existsSync} from 'node:fs';
+import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import {createServer} from 'node:http';
 
 const output='qa-evidence/settings-regression-audit/panels/personal';
@@ -20,7 +20,7 @@ const actionModules={
  '@/app/post-moderation/block-actions':['loadBlockedUsers','setUserBlocked'],
 };
 const stubs={
- '@/components/workspace-language':`export const WorkspaceText=({text})=>text;export const useWorkspaceTranslation=()=>s=>s;`,
+ '@/components/workspace-language':`export const WorkspaceText=({text})=>text;export const useWorkspaceTranslation=()=>s=>s;export const useWorkspaceLocale=()=>"en";`,
  '@/components/salon-member-badge':`export const SalonName=({name})=>name;`,
  '@/components/salon-language-preferences':`import React from 'react';export const LanguageSetting=()=> <label className="settings-language-preference">Language<select defaultValue="en"><option value="en">English</option><option value="vi">Tiếng Việt</option></select></label>;`,
  '@/components/time-zone-select':`import React from 'react';export const TimeZoneSelect=({compactLabel,...p})=><select {...p}><option value="America/Chicago">America/Chicago</option></select>;`,
@@ -52,7 +52,8 @@ const ownerData={kind:'ownership',salonId:'salon-a',salonName:'King Nails Spa LL
 const impact={backupRecommended:false,canRequestDeletionWithoutTransfer:true,coOwnedSalons:[],deletionState:{isPendingDeletion:false,deletionRequestedAt:null,deletionScheduledFor:null},generatedAt:now,lastOwnerOperationalSalons:[],lastOwnerSalons:[],ownedSalons:[],permanentlyClosedSalons:[],transferRequiredSalonCount:0,user};
 const closureData={kind:'close-salon',salonId:'salon-a',salonName:'Example Salon',lifecycle:{lifecycleStatus:'active'},closureDetails:{appointments:[{id:'qa-booking',start_at:now,status:'confirmed',updated_at:now,customer:{name:'Example Customer'},staff:{display_name:'Kim'}}],tickets:[]},review:{canClose:false,blockingRecords:[{id:'future_bookings',count:1,label:'Future bookings'}]}};const ownedSalon={id:'salon-a',name:'Example Salon',status:'active',lifecycleStatus:'active',isLastOwner:true,requiresNoTransferClosure:true};const ownerImpact={...impact,ownedSalons:[ownedSalon],lastOwnerSalons:[ownedSalon],lastOwnerOperationalSalons:[ownedSalon],backupRecommended:true,transferRequiredSalonCount:1};
 window.qaAction=async(name,args)=>{window.qaCalls.push({name,args:args.map(a=>a instanceof FormData?Object.fromEntries(a):a)});if(name==='loadPersonalPublicProfileSettings')return profile;if(name==='loadSettingsConnections')return dashboard;if(name==='loadBlockedUsers')return [{user_id:'blocked-a',display_name:'Alex M.'}];if(name==='searchSettingsConnectionSalons')return [{salon_id:'salon-new',salon_name:'New Example Salon',city:'Chicago',state:'IL'}];if(name==='updateAccountProfileAction')return {error:null,user};if(name==='requestAccountDeletionAction')return {error:'Type DELETE to confirm.'};if(window.qaFail)return {ok:false,error:'Local action failed'};return {ok:true,error:null};};
-window.fetch=async(url,opts={})=>{if(opts.method==='POST'){window.qaCalls.push({name:url,body:JSON.parse(opts.body)});return {ok:!window.qaFail,json:async()=>window.qaFail?{error:'Local save failed'}:{notifications:JSON.parse(opts.body).enabled}};}return {ok:true,json:async()=>({preferences:{booking:true},checkInDefault:false,staffBooking:{salonId:'salon-a',enabled:true}})}};
+const notificationSettings={inAppEnabled:true,deviceEnabled:true,quietEnabled:false,quietStart:'22:00',quietEnd:'07:00',timeZone:'America/Chicago',morningSummary:true,sensitivePreview:false};
+window.fetch=async(url,opts={})=>{if(url!=='/api/notifications/preferences')throw Error('Unexpected fixture fetch '+url);if(opts.method==='POST'){const body=JSON.parse(opts.body);window.qaCalls.push({name:url,body});if(body.kind==='settings')Object.assign(notificationSettings,body.settings);return {ok:!window.qaFail,json:async()=>window.qaFail?{error:'Local save failed'}:{settings:{...notificationSettings}}};}return {ok:true,json:async()=>({preferences:{booking:true},typePreferences:[],settings:{...notificationSettings},hasSettings:true})}};
 window.qaData={user,profile,overview,ownerData,impact,ownerImpact,closureData};const root=createRoot(document.getElementById('root'));
 const saved=async()=>{window.qaChanged++};
 window.mount=(name)=>{window.qaCalls=[];window.qaFail=false;window.history.replaceState(null,'',window.location.pathname);const views={public:<PersonalPublicProfilePanel user={user} createdAtLabel="Jan 1, 2026"/>,notifications:<NotificationPreferencesPanel/>,connections:<ConnectionsPanel onChanged={saved}/>,blocked:<BlockedUsersPanel/>,security:<LoginSecurityPanel overview={overview}/>,ownership:<OwnershipSettingsPanel data={ownerData} onSaved={saved}/>,profile:<AccountProfileEditor user={user} createdAtLabel="Jan 1, 2026" embedded/>,deletion:<AccountDeletionPanel impact={impact}/ >,ownerDeletion:<AccountDeletionPanel impact={ownerImpact}/>,closure:<LifecycleSettingsPanel data={closureData} onSaved={saved}/>};root.render(<div className="settings-style settings-hub settings-compact-v2"><div className="qa-heading">Actual Settings components · synthetic local data</div><div className="settings-inline-editor"><SettingsChildPages key={name} label={name}>{views[name]}</SettingsChildPages></div></div>)};

@@ -1,0 +1,32 @@
+{
+  "kind": "change",
+  "changeId": "day-reset-notification-guards-20261210",
+  "status": "working",
+  "summary": "Prevent unsubmitted day reset from emitting cancellation messages/push/history or merging customer identities; retain financial evidence and install cron inactive pending guarded activation",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "supabase/migrations/20261209235500_unsubmitted_day_reset.sql",
+    "supabase/migrations/20261211190000_day_reset_notification_guards.sql",
+    "tests/day-reset-notification-guards.full-schema.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/combined-audit-release-20261210"
+  },
+  "dependencies": [
+    "report-midnight-20261209"
+  ],
+  "validation": [
+    {
+      "name": "Full installed chain with real isolated Auth/PostgREST and triggers",
+      "result": "pending"
+    }
+  ],
+  "id": "990b2479-0f8b-4e87-b5ae-cf852f88c0f7",
+  "recordedAt": "2026-12-10T19:37:39.187Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

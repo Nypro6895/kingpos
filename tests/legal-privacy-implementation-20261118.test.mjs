@@ -59,10 +59,11 @@ test('private financial collection is disclosed independently from provider card
   const text = section('privacy', 'information-we-collect');
   assert.match(text, /salon may supply a customer or staff record even if that person has not created/i);
   assert.match(text, /Social Security numbers, EINs/);
-  assert.match(text, /authorized server workflow can decrypt bank details/);
+  assert.match(text, /Encryption of stored fields does not mean those details are never accessible to authorized workflows/);
   assert.match(text, /payment provider may collect card or billing information/i);
   assert.match(text, /does not mean ReyLUMI collects no financial information/);
-  assert.match(text, /bank details.*separate Check Writer workflow/);
+  assert.match(text, /Print Check is not available in this release/);
+  assert.match(text, /bank or check records previously supplied to ReyLUMI are distinct from information collected through a payment provider's checkout/);
 });
 
 test('device storage, manual diagnostics and linked server security logs have distinct boundaries', () => {
@@ -78,12 +79,13 @@ test('device storage, manual diagnostics and linked server security logs have di
 
 test('new account/salon export access is distinguished from legacy links and physical removal', () => {
   const text = section('privacy', 'data-retention');
-  assert.match(text, /account and salon exports created under the seven-day export controls/);
-  assert.match(text, /15 minutes, capped by the remaining export access period/);
-  assert.match(text, /permission change alone does not recall a valid bearer link/);
-  assert.match(text, /physical deletion is not guaranteed at the exact access deadline/);
-  assert.match(text, /do not automatically revoke or purge every historical copy/);
-  assert.match(text, /Downloaded or printed copies are not removed/);
+  assert.match(text, /Account and salon exports can create a privately stored file and a download link/);
+  assert.match(text, /Newly created download links are valid for up to 15 minutes/);
+  assert.match(text, /anyone holding a valid link can use it until it expires/);
+  assert.match(text, /A change of permission does not by itself recall a bearer link already issued/);
+  assert.match(text, /Expiry of a link or the date shown in an export record is not a statement that the stored file has been physically deleted/);
+  assert.match(text, /Downloaded, printed, or otherwise separately retained copies have their own lifecycle/);
+  assert.match(text, /Contact Support about access, removal, or another applicable privacy request concerning an export/);
 });
 
 test('privacy requests are not limited to profile deletion or the account pending period', () => {

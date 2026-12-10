@@ -337,12 +337,20 @@ end $$;
 -- appointments already consumed by a POS draft. A later explicit check-in can
 -- then be a new walk-in without relinking the old customer's booking history.
 do $arrival_match$
-declare definition text; marker text:='    and bookings.customer_id = p_customer_id';
+declare definition text; marker text; booking_alias text;
 begin
  definition:=replace(pg_get_functiondef('public.find_customer_visit_arrival_appointment(uuid,uuid)'::regprocedure),chr(13),'');
  if position('portable-draft-consumed-appointment-v1' in definition)>0 then return; end if;
- if position(marker in definition)=0 then raise exception 'Review installed appointment arrival matcher before shared drafts migration'; end if;
- definition:=replace(definition,marker,marker||E'\n    -- portable-draft-consumed-appointment-v1\n    and not exists(select 1 from public.pos_portable_draft_attachments consumed join public.pos_portable_shared_drafts owner_draft on owner_draft.id=consumed.draft_id where consumed.salon_id=p_salon_id and consumed.entity_kind=''booking'' and consumed.entity_id=bookings.id and not (owner_draft.state in (''active'',''saved'') and owner_draft.booking_id=bookings.id and owner_draft.payload#>>''{draft,customerId}''=bookings.customer_id::text))');
+ if position('    and bookings.customer_id = p_customer_id' in definition)>0 then
+  marker:='    and bookings.customer_id = p_customer_id';booking_alias:='bookings';
+ elsif position('from bookings b where b.salon_id=p_salon_id and b.customer_id=p_customer_id and b.pos_ticket_id is null' in definition)>0
+  and position('customer_visit_normalize_booking_status(b.status) in (''confirmed'',''checked_in'')' in definition)>0 then
+  -- The coordinated due-appointment migration uses this current alias. Keep
+  -- its business-day, confirmation and settled-ticket predicates unchanged.
+  marker:='and b.customer_id=p_customer_id';booking_alias:='b';
+ else raise exception 'Review installed appointment arrival matcher before shared drafts migration';end if;
+ if (length(definition)-length(replace(definition,marker,'')))/length(marker)<>1 then raise exception 'Review ambiguous appointment arrival matcher';end if;
+ definition:=replace(definition,marker,marker||format(E'\n    -- portable-draft-consumed-appointment-v1\n    and not exists(select 1 from public.pos_portable_draft_attachments consumed join public.pos_portable_shared_drafts owner_draft on owner_draft.id=consumed.draft_id where consumed.salon_id=p_salon_id and consumed.entity_kind=''booking'' and consumed.entity_id=%1$I.id and not (owner_draft.state in (''active'',''saved'') and owner_draft.booking_id=%1$I.id and owner_draft.payload#>>''{draft,customerId}''=%1$I.customer_id::text))',booking_alias));
  execute definition;
 end;
 $arrival_match$;

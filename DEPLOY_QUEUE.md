@@ -1,3 +1,30 @@
+## 2026-12-10 — Bảo vệ reset ngày: không gửi hủy giả, không lưu lịch sử việc chưa gửi
+- Phạm vi: DB / backend; áp dụng dữ liệu chung cho web, iOS và Windows.
+- File chính: `supabase/migrations/20261209235500_unsubmitted_day_reset.sql`, `supabase/migrations/20261211190000_day_reset_notification_guards.sql`, `supabase/migrations/20261211210000_day_reset_read_visibility.sql`, `tests/day-reset-notification-guards.full-schema.test.mjs`.
+- Thay đổi & lý do: cài cron ở trạng thái tắt trong cùng transaction; chặn email/SMS/app/push kể cả claim đang chờ và link trước gửi; ngăn người dùng giả mạo marker reset; giữ tiền cọc/thanh toán một phần/gift/reward/earnings và hóa đơn đã gửi; không gộp khách do reset; ẩn việc reset khỏi lịch sử Owner/Staff/khách và guest manage. Hủy thật của người dùng vẫn hiện và vẫn gửi thông báo.
+- Ảnh hưởng / rủi ro: chỉ việc chưa gửi từ ngày cũ bị reset; không xóa dữ liệu tài chính, không giảm quyền ghi của tiệm. Tiệm không hoạt động được bỏ qua để không làm hỏng toàn lượt cron. Read policy chỉ thu hẹp dữ liệu có marker, không cấp thêm quyền. Không đổi giao diện hoặc permission thiết bị.
+- Cần làm khi deploy: áp dụng đủ chain gồm migration Portable `20261211200000`; xác minh guards, RLS, grants và source cuối rồi coordinator mới bật đúng cron đã cài. Không bật cron giữa các migration; không gọi reset thử trên production.
+- Đã kiểm tra: toàn bộ527 migration, gồm1120 cuối, và 8 kiểm tra DB/Auth/PostgREST thực đạt ở `day-reset-full-schema-r8`; kiểm tra spoof403, queue/claim/in-flight push, lịch sử mọi vai trò, tiền/reward, hủy thật, tiệm tắt và cron tắt khi cài. ESLint test đạt. Môi trường Docker không mạng/host port/provider và tự dọn đúng container của test; không thay đổi UI nên không phát sinh kiểm tra viewport riêng.
+- Trạng thái: chờ deploy chung; cron phải giữ tắt đến postflight.
+
+## 2026-12-10 — Saved hết ngày, giữ nguyên receipt offline đã Submit
+- Phạm vi: DB / backend; Portable web, iOS và Windows dùng chung RPC.
+- File chính: `supabase/migrations/20261211200000_portable_shared_draft_day_boundary.sql`, `supabase/migrations/20261210011000_portable_shared_drafts_waiting.sql`, `tests/portable-shared-draft-day-reset.full-schema.test.mjs`.
+- Thay đổi & lý do: chặn đọc/Save/restore và Gift collect mới từ shared Saved ngày cũ ngay cả trước cron; giữ receipt đã Submit bền vững của cả shared và legacy qua reset bằng evidence riêng, fingerprint nguồn và context chỉ trong transaction. Giữ replay không giới hạn tuổi đã có, operation identity, booking/customer version, capability và enrollment fences; sửa anchor matcher lịch hẹn để tương thích đúng migration due-booking đã ghép.
+- Ảnh hưởng / rủi ro: không phục hồi ticket bị người dùng xoá hoặc nguồn đã được sửa sau reset; không mở quyền, đổi giá hay tuyến thanh toán. Core receipt/Gift vẫn ghi tiền và earnings nguyên transaction; evidence chỉ giữ metadata tối thiểu, không sao chép tên/liên hệ/ghi chú và được xoá cùng nguồn. Không dùng GUC làm quyền bỏ qua. Guard Phone Checkin thông thường vẫn chặn thu trùng.
+- Cần làm khi deploy: áp đúng SQL/hash sau `20261211190000`; giữ cron reset inactive trong vòng apply, chỉ coordinator kích hoạt sau kiểm chứng DB/candidate và backlog. Không chạy claim/send hoặc giao dịch thật để test; không replay SQL lịch sử chỉ vì ledger khác encoding.
+- Đã kiểm tra: toàn chuỗi 527 migration thực với Postgres/Auth/PostgREST cô lập, network=none/cron off; 15/15 test, 0 skip. Đã thử đủ tiền/dòng/tip/earnings/ngày gốc, retry không trùng, shared/legacy liên kết visit-booking-relay và receipt 45 ngày, quyền/device/service proxy, sửa nguồn sau reset, quick-add rollback, xoá evidence và Gift collect/retry thật. Backend-only; không đổi layout trong mục này.
+- Trạng thái: chờ deploy chung.
+
+## 2026-12-10 — Khớp manifest route/native command với bản ghép cuối
++- Phạm vi: web server / iOS bundle metadata / Windows hosted; không ghi assets ký hoặc phát hành trong bước này.
++- File chính: `scripts/generate-app-local-routes.mjs`, `lib/app-local-route-inventory.generated.json`, `lib/app-local-online-routes.json`, `lib/app-local-command-policy.json`, `lib/app-local-commands-server.generated.ts`, `app/staff/appointments/staff-schedule-view.tsx`, `tests/app-local-private-route-policy.test.mjs`.
++- Thay đổi & lý do: sinh đủ 180 route thực thay cho inventory cũ 150; giữ nguyên 150 policy đã duyệt, bổ sung phạm vi HTTPS riêng cho tài liệu thuế, token phục hồi, portal Tax/developer và các trang chưa có renderer native; khớp renderer Beauty library/Rewards/Owner Attention đã có. Pin adapter `saveBookingEditAction` đang được UI mới gọi; thay import StaffBookingSettings đã bị xoá bởi link Settings sẵn có.
++- Ảnh hưởng / rủi ro: không mở quyền đọc/ghi, không tạo cache tài liệu riêng, không đổi RLS/provider/native permission; Owner Attention giữ read metadata retention:none. Các API/action tiếp tục kiểm phiên/quyền/tiệm mới tại server. Portable allowlist 34 ID cũ vẫn khớp action thực, không mở thêm Owner action cho Portable.
++- Cần làm khi deploy: build toàn bộ nguồn đã ghép và đóng gói native qua kênh hiện có; giữ HTTPS-only routes ngoài local renderer, dùng đúng source manifest. Không migration hoặc biến môi trường mới cho mục này.
++- Đã kiểm tra: generator full và --check đạt; 435 pinned action exports hợp lệ; Safari16 verify-only qua 1254 module, 0 unsupported action, assetsWritten:false; 51 test route/quyền/command đạt, không skip; lint file sửa không lỗi/cảnh báo. TypeScript cuối và build chung được ghi ở release receipt của coordinator.
++- Trạng thái: chờ deploy chung.
+
 ## 2026-12-10 — Integrate completed Portable workspace, drafts and receipt controls
 - Phạm vi: web / iOS bundled client / backend / DB; Windows uses the existing0.7.10 host.
 - File chính: app/pos/pos-desk-client.tsx; app/pos/portable/*; app/pos/pos-rapid-mobile-bridge.tsx; components/receipt-print*; lib/portable-shared-draft.ts; app-local command policy/maps; supabase/migrations/20261210011000_portable_shared_drafts_waiting.sql; supabase/migrations/20261210021000_shared_draft_gift_completion.sql.

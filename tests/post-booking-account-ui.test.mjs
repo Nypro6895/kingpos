@@ -1,3 +1,4 @@
+import {isolatedNextLink} from './helpers/isolated-client-boundaries.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
@@ -19,13 +20,13 @@ test('password-only post-booking account flow stays optional and survives errors
   const data={ok:true,slots:[],booking:{booking:{id:'${id}',salonId:'salon',status:'confirmed',startAt:line.startAt,endAt:line.endAt,timezone:'America/Chicago',canChange:true},salon:{name:'King Nails',addressLine1:'8333 W Appleton Ave',city:'Milwaukee',state:'Wisconsin',phone:'4145551234'},customer:{name:'Fixture Customer',email:'fixture@example.invalid',phone:'4145551234'},lines:[line]}};
   function Fixture(){const[visible,setVisible]=useState(true);window.setFixtureVisible=setVisible;return scenario?.startsWith('guest')?<GuestManageClient token='${token}' claimIntent={scenario==='guest-auto'} currentUser={{id:'account-a',displayName:'Fixture'}} data={data}/>:<main><h1>Your appointment is confirmed</h1><div className='receipt'>King Nails<br/>October 3 · 9:00 AM<br/>Manicure</div><a className='manage' href='/booking/manage/${token}'>Manage booking</a><Activity mode={visible?'visible':'hidden'}><PostBookingAccount token='${token}'/></Activity></main>};createRoot(document.getElementById('root')).render(<Fixture/>);`;
   const stubs = {
-    'next/navigation': 'export const useRouter=()=>({replace:href=>window.calls.navigation.push(href),refresh:()=>window.calls.refresh++});',
+    'next/navigation': 'export const usePathname=()=>location.pathname;export const useRouter=()=>({replace:href=>window.calls.navigation.push(href),refresh:()=>window.calls.refresh++});',
     '@/components/security-challenge': 'import React from"react";export function SecurityChallenge({onVerified,submitLabel,disabled}){return React.createElement("button",{type:"button",disabled,onClick:onVerified},submitLabel);}',
     '@/components/salon-member-badge': 'import React from"react";export const SalonName=({name})=>React.createElement("span",null,name);',
     '@/components/booking-ui/booking-address': 'import React from"react";export const BookingAddress=({address})=>React.createElement("p",null,address);',
     '@/app/book/actions': `export const claimGuestBookingAction=async input=>{window.calls.claim.push(input);return {ok:true,bookingId:'${id}',message:'Saved'};};export const loadGuestManageSlotsAction=async()=>[];export const cancelGuestBookingAction=async()=>({ok:true});export const rescheduleGuestBookingAction=async()=>({ok:true});`,
   };
-  const built = await build({ stdin: { contents, loader: 'tsx', resolveDir: process.cwd() }, bundle: true, write: false, outdir: 'fixture', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, plugins: [{ name: 'isolated', setup(b) {
+  const built = await build({ stdin: { contents, loader: 'tsx', resolveDir: process.cwd() }, bundle: true, write: false, outdir: 'fixture', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, plugins:[isolatedNextLink(),{ name: 'isolated', setup(b) {
     b.onResolve({ filter: /^@\/|^next\// }, args => args.path in stubs ? { path: args.path, namespace: 'stub' } : undefined);
     b.onLoad({ filter: /.*/, namespace: 'stub' }, args => ({ contents: stubs[args.path], resolveDir: process.cwd() }));
   } }] });

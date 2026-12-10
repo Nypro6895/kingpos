@@ -52,3 +52,15 @@ export function browserSecurityHeaders(environment: HeaderEnvironment) {
   }
   return headers;
 }
+/** Capability URLs must not reach referrers, search indexes or browser caches. */
+export function privateCapabilityResponseHeaders(pathname: string) {
+  const prefixes = ["/booking/manage/", "/booking-payment/", "/notifications/check-in/", "/support/guest/", "/deletion-status/", "/staff/invite/", "/ownership/invite/"];
+  return prefixes.some(prefix => pathname.startsWith(prefix))
+    ? [
+        { key: "Cache-Control", value: "private, no-store, max-age=0" },
+        { key: "Referrer-Policy", value: "no-referrer" },
+        { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+      ]
+    : [];
+}
+

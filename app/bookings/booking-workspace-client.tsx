@@ -1106,6 +1106,7 @@ function useBookingModalPortalHost() {
     container.dataset.bookingModalHost = "true";
     document.body.appendChild(container);
     // Synchronize the React portal target with the DOM node owned by this effect.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setHost(container);
     return () => container.remove();
   }, []);

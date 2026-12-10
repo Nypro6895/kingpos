@@ -7,6 +7,8 @@ import { transformSync } from 'esbuild';
 const require = createRequire(import.meta.url);
 const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; };
 const context = { currentSalon: { id: 'salon-1', name: 'Salon' }, currentAccount: { name: 'Owner' } };
+const setupModule = { exports: {} };
+new Function('module', 'exports', transformSync(readFileSync('lib/salon-setup-navigation.ts', 'utf8'), { loader: 'ts', format: 'cjs', target: 'es2022' }).code)(setupModule, setupModule.exports);
 function fixture({ allowed = true } = {}) {
   const full = deferred(), preview = deferred(), calls = [];
   const Body = () => null, Glance = () => null;
@@ -14,6 +16,8 @@ function fixture({ allowed = true } = {}) {
   const code = transformSync(readFileSync('app/(app)/bookings/page.tsx', 'utf8'), { loader: 'tsx', jsx: 'automatic', format: 'cjs', target: 'es2022' }).code;
   new Function('module', 'exports', 'require', code)(module, module.exports, name => {
     if (name === 'react' || name === 'react/jsx-runtime') return require(name);
+    if (name === 'next/navigation') return { redirect: href => { throw Object.assign(new Error('Expected Settings redirect'), { href }); } };
+    if (name === '@/lib/salon-setup-navigation') return setupModule.exports;
     if (name === '@/components/experience-page') return { withExperiencePage: value => value };
     if (name === '@/components/workspace-language') return { WorkspaceText: ({ text }) => text };
     if (name === '@/app/bookings/owner-live-booking-workspace') return { OwnerLiveBookingWorkspace: Body };
@@ -77,4 +81,13 @@ test('denied page never starts either private reader', async () => {
   const f = fixture({ allowed: false });
   await f.Page({ searchParams: Promise.resolve({ date: '2026-12-08' }) });
   assert.deepEqual(f.calls, [['context', '/bookings']]);
+});
+
+test('legacy settings and availability entries use the real central Settings route before either private schedule read', async () => {
+  for (const params of [{ tab: 'settings' }, { section: 'availability', staffId: 'staff-1' }]) {
+    const f = fixture();
+    const expected = setupModule.exports.salonSetupHref('salon-1', 'booking', params.tab === 'settings' ? 'booking-access' : 'booking-hours', params.staffId);
+    await assert.rejects(f.Page({ searchParams: Promise.resolve(params) }), error => error.href === expected);
+    assert.deepEqual(f.calls, [['context', '/bookings']]);
+  }
 });

@@ -1,3 +1,4 @@
+import {isolatedNextLink} from './helpers/isolated-client-boundaries.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
@@ -30,7 +31,7 @@ test('real booking success preserves web and embedded viewport/state matrices',{
   '@/components/overlay-dismissal':'export const useNativeDialogNavigation=()=>{};export const useTransientOverlay=()=>{};',
   '@/components/rewardlumi/booking-reward-pending':'export const BookingRewardPending=()=>null;',
  };
- const built=await build({stdin:{contents,loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,outdir:'fixture',jsx:'automatic',define:{'process.env.NODE_ENV':'"production"'},plugins:[{name:'fixture',setup(b){b.onResolve({filter:/^@\/|^next\//},args=>args.path in stubs?{path:args.path,namespace:'stub'}:undefined);b.onLoad({filter:/.*/,namespace:'stub'},args=>({contents:stubs[args.path],resolveDir:process.cwd()}));}}]});
+ const built=await build({stdin:{contents,loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,outdir:'fixture',jsx:'automatic',define:{'process.env.NODE_ENV':'"production"'},plugins:[isolatedNextLink(),{name:'fixture',setup(b){b.onResolve({filter:/^@\/|^next\//},args=>args.path in stubs?{path:args.path,namespace:'stub'}:undefined);b.onLoad({filter:/.*/,namespace:'stub'},args=>({contents:stubs[args.path],resolveDir:process.cwd()}));}}]});
  const js=built.outputFiles.find(f=>f.path.endsWith('.js')).text;
  // Actual globals and CSS modules, without fixture typography/layout overrides.
  const css=(await postcss([tailwind({base:process.cwd()})]).process(await readFile('app/globals.css','utf8'),{from:process.cwd()+'/app/globals.css'})).css+'\n'+built.outputFiles.find(f=>f.path.endsWith('.css')).text;
@@ -43,7 +44,7 @@ test('real booking success preserves web and embedded viewport/state matrices',{
   await page.route('**/*',async route=>{const url=new URL(route.request().url());if(url.pathname==='/api/membership/salon-badges')await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({badges:[]})});else if(url.origin!==origin){requests.push(url.href);await route.abort()}else await route.continue()});
   try{
    await page.goto(`${origin}/?surface=${surface}&scenario=${scenario}`);const signed=scenario==='linked'||scenario==='unlinked';
-   if(!signed){await page.getByLabel('First name',{exact:false}).fill('Typed');await page.getByLabel('Last name',{exact:false}).fill('Customer');await page.getByLabel('Phone',{exact:false}).fill('4145550999');await page.getByLabel('Email',{exact:false}).fill('typed@example.invalid')}
+   if(!signed){await page.getByLabel('Full name',{exact:false}).fill('Typed Customer');await page.getByLabel('Phone',{exact:false}).fill('4145550999');await page.getByLabel('Email',{exact:false}).fill('typed@example.invalid')}
    assert.equal(await page.getByRole('link',{name:'Find my booking',exact:true}).getAttribute('href'),'/booking/recover');await page.getByTestId('public-booking-next').click();
    if(scenario==='payment'){
     await page.getByRole('heading',{name:'Appointment payment',exact:true}).waitFor();assert.equal(await page.getByTestId('booking-success').count(),0);assert.equal(await page.locator('[data-booking-complete=true]').count(),0);assert.equal(await page.getByRole('button',{name:'Complete test checkout & book',exact:true}).count(),1);assert.match(await page.locator('body').innerText(),/Test checkout — no money will be charged/);assert.equal(await page.getByTestId('post-booking-account').count(),0);

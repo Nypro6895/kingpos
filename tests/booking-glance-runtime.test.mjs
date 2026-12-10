@@ -145,5 +145,11 @@ test('parallel enrichment preserves complete workspace output against the shippe
     return { result, tables: tables.sort(), calls };
   }
   const old = execFileSync('git', ['show', '32d64f5:lib/bookings.ts'], { encoding: 'utf8' });
-  assert.deepEqual(await full(readFileSync('lib/bookings.ts', 'utf8')), await full(old));
+  const current = await full(readFileSync('lib/bookings.ts', 'utf8'));
+  const expected = await full(old);
+  // The coordinated booking workflow adds a salon-scoped add-on catalog read;
+  // all original enrichment output, table reads and RPC arguments remain exact.
+  expected.result.options.addOnLinks = [];
+  expected.tables.push('service_add_on_links');expected.tables.sort();
+  assert.deepEqual(current, expected);
 });

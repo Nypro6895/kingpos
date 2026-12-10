@@ -20,7 +20,7 @@ function fixture(file,registered){
   '@/lib/market-payments':{marketServiceClient:()=>({from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:null})})})})})},
   '@/lib/reylumi-membership-runtime':{reylumiMembershipRuntime:async()=>({}),membershipPluginActive:()=>false},
   '@/lib/ios-client':{isReylumiIOSClient:()=>false},'next/headers':{headers:async()=>new Headers()},
-  '@/lib/portable-native-platform':{portableNativePlatform:()=>false},
+  '@/lib/portable-native-platform':{portableNativePlatform:()=>null,portableDurablePresentation:()=>false},
   '@/lib/portable-session-lifecycle':{portableSessionIdentity:(...parts)=>JSON.stringify(parts)},
   '@/lib/portable-session-reentry':{reopenPortableSession:async()=>state.opened.push('/pos/portable?portable_reentry=fixture')},
  };

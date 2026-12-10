@@ -76,6 +76,7 @@ function panel(file,kind,result){
   const deps={
     react:{useState(initial){const index=hook++;if(!Object.hasOwn(state,index))state[index]=initial;return[state[index],value=>{state[index]=typeof value==='function'?value(state[index]):value;}];},useTransition:()=>[false,fn=>tasks.push(Promise.resolve().then(fn))]},
     'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:Symbol('fragment')},
+    '../settings/settings-personal-compact.css':{},
     'next/navigation':{useRouter:()=>({refresh(){throw Error('Unexpected refresh during export');}})},
     '@/components/workspace-language':{useWorkspaceTranslation:()=>s=>s,WorkspaceText:({text})=>text},
     '@/components/salon-member-badge':{SalonName:({name})=>name},

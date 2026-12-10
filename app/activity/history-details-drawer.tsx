@@ -1,5 +1,6 @@
 "use client";
 import { SalonName } from "@/components/salon-member-badge";
+import { BookingNote } from "@/components/booking-ui/booking-note";
 
 import { BookingRewardPending } from "@/components/rewardlumi/booking-reward-pending";
 import { useNativeDialogNavigation } from "@/components/overlay-dismissal";
@@ -153,7 +154,7 @@ export function HistoryDetailsDrawer({ activity, onClose, initialDetails, onChan
             // eslint-disable-next-line @next/next/no-img-element
             <img className="max-h-48 w-full rounded-lg object-contain" src={booking.inspiration.imageUrl} alt="Booked look" />
           ) : null}{booking.inspiration.source_caption_snapshot ? <p>{booking.inspiration.source_caption_snapshot}</p> : null}</> : null}
-          {booking.public_notes ? <p>{booking.public_notes}</p> : null}
+          {booking.public_notes ? <p><BookingNote text={booking.public_notes} /></p> : null}
           {booking.no_show_reason ? <p>Note: {booking.no_show_reason}</p> : null}
           {booking.cancellation_reason ? <p>Cancellation: {booking.cancellation_reason}</p> : null}
         </div>

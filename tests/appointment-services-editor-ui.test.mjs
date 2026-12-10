@@ -2,14 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import sharp from 'sharp';
-import ts from 'typescript';
-import {base,folder,id,old,hash,viewports,withBrowser,edit,sheet,back,settle,changeService} from './helpers/appointment-services-editor-fixture.mjs';
+import {base,folder,id,old,viewports,withBrowser,edit,sheet,back,settle,changeService} from './helpers/appointment-services-editor-fixture.mjs';
+import {assertApprovedDetailBody,assertApprovedDetailCssPrefix,assertApprovedDetailWrapper} from './helpers/approved-appointment-detail.mjs';
 
-test('read-only Detail JSX/CSS prefix and every Book surface remain exact baseline bytes',()=>{
- const fragment=source=>{const file=ts.createSourceFile('dialog.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);let result;const walk=node=>{if(ts.isConditionalExpression(node)&&node.condition.getText(file)==='editVisible'&&ts.isJsxFragment(node.whenFalse))result=node.whenFalse.getText(file);ts.forEachChild(node,walk);};walk(file);return result;};
- assert.equal(fragment(readFileSync('app/bookings/appointment-detail-dialog.tsx','utf8')),fragment(old('app/bookings/appointment-detail-dialog.tsx').toString()));
- const css=readFileSync('app/bookings/appointment-detail.module.css'),prior=old('app/bookings/appointment-detail.module.css');assert.equal(css.subarray(0,prior.length).equals(prior),true);
- for(const path of['app/bookings/booking-workspace-client.tsx','app/bookings/owner-agenda-row.tsx','app/bookings/owner-appointment-editor.tsx','app/staff/appointments/staff-schedule-client.tsx','app/staff/appointments/staff-schedule-view.tsx'])assert.equal(hash(readFileSync(path)),hash(old(path)),path);
+test('read-only Detail keeps its approved body/CSS and scoped wrapper with coordinated post-note and related actions extensions',()=>{
+ assertApprovedDetailBody(readFileSync('app/bookings/appointment-detail-dialog.tsx','utf8'),old('app/bookings/appointment-detail-dialog.tsx'));
+ assertApprovedDetailCssPrefix(readFileSync('app/bookings/appointment-detail.module.css'),old('app/bookings/appointment-detail.module.css'));
+ assertApprovedDetailWrapper(readFileSync('app/bookings/booking-workspace-client.tsx','utf8'),old('app/bookings/booking-workspace-client.tsx'));
 });
 
 test('actual approved Edit at all19 viewports/seven states, Detail pixel equality, 44px targets and keyboard sheets',{timeout:240000},async()=>withBrowser(async({page})=>{

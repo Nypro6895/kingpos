@@ -1,4 +1,5 @@
 import { withExperiencePage } from "@/components/experience-page";
+import type { Metadata } from "next";
 import { GuestManageClient } from "@/app/booking/manage/[token]/guest-manage-client";
 import { getGuestManagePageData } from "@/lib/public-booking";
 import { getCurrentKingUser } from "@/lib/users/current-user";
@@ -6,6 +7,8 @@ import { PostBookingAccount } from "@/components/booking-ui/post-booking-account
 import { postBookingClaimPath } from "@/lib/post-booking-account";
 import { redirect } from "next/navigation";
 import styles from "@/components/booking-ui/post-booking-account.module.css";
+
+export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 type GuestManagePageProps = {
   params: Promise<{

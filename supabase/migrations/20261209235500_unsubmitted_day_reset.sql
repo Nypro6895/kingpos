@@ -163,7 +163,9 @@ grant execute on function public.get_pos_portable_report_data(uuid,text,date) to
 
 do $$begin
  if exists(select 1 from pg_extension where extname='pg_cron') then
-  perform cron.schedule('reylumi-unsubmitted-day-reset','* * * * *','select public.reset_unsubmitted_business_days(200);');
+  -- Install inactive atomically. A coordinator activates this exact job only
+  -- after the final notification guards and combined release are verified.
+  perform cron.alter_job(cron.schedule('reylumi-unsubmitted-day-reset','* * * * *','select public.reset_unsubmitted_business_days(200);'),active:=false);
  end if;
 end;$$;
 notify pgrst,'reload schema';

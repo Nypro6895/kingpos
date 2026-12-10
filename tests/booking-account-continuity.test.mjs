@@ -149,6 +149,8 @@ test('email/SMS carry the same private link and SMS counts the complete text bef
 test('hosted booking schedule requires cron authorization and does not invoke payroll',async()=>{
   globalThis.workerFixture={messages:0,payroll:0};
   const old=process.env.CRON_SECRET;process.env.CRON_SECRET='fixture-cron';
+  const backgroundNames=['KINGPOS_DISABLE_BACKGROUND_DISPATCH','REYLUMI_DISABLE_BACKGROUND_DISPATCH'];
+  const oldBackground=Object.fromEntries(backgroundNames.map(name=>[name,process.env[name]]));
   try {
     const {GET}=await load('app/api/internal/booking-messages/route.ts',{
       '@/lib/payroll-close-worker':'export const closeDuePayrollPeriods=async()=>{globalThis.workerFixture.payroll++;return {}};',
@@ -156,7 +158,14 @@ test('hosted booking schedule requires cron authorization and does not invoke pa
       '@/lib/booking-notifications':'export const dispatchBookingMessages=async()=>{globalThis.workerFixture.messages++;return {processed:1}};',
     });
     assert.equal((await GET(new Request('https://fixture.test'))).status,401);
+    assert.equal(globalThis.workerFixture.messages,0);
+    process.env.KINGPOS_DISABLE_BACKGROUND_DISPATCH='1';
+    const disabled=await GET(new Request('https://fixture.test',{headers:{authorization:'Bearer fixture-cron'}}));
+    assert.equal((await disabled.json()).disabled,true);assert.equal(globalThis.workerFixture.messages,0);
+    // Only this fully isolated module has synthetic notification/payroll
+    // functions. The surrounding QA process keeps its real dispatch disabled.
+    for(const name of backgroundNames)process.env[name]='0';
     const r=await GET(new Request('https://fixture.test',{headers:{authorization:'Bearer fixture-cron'}}));
     assert.equal(r.status,200);assert.equal(globalThis.workerFixture.messages,1);assert.equal(globalThis.workerFixture.payroll,0);
-  } finally {if(old===undefined)delete process.env.CRON_SECRET;else process.env.CRON_SECRET=old;delete globalThis.workerFixture;}
+  } finally {if(old===undefined)delete process.env.CRON_SECRET;else process.env.CRON_SECRET=old;for(const name of backgroundNames){if(oldBackground[name]===undefined)delete process.env[name];else process.env[name]=oldBackground[name];}delete globalThis.workerFixture;}
 });

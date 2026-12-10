@@ -42,7 +42,7 @@ const sender = await compile('lib/booking-notifications.ts', {
   '@/lib/smtp-mail': `export const sendSmtp=async()=>{throw Error('Unexpected SMTP');};`,
 });
 test('SMS uses normalized saved US/international numbers and counts final link body before sending', async () => {
-  const before = globalThis.fetch, saved = { url: process.env.NEXT_PUBLIC_SUPABASE_URL, key: process.env.SUPABASE_SERVICE_ROLE_KEY };
+  const before = globalThis.fetch, saved = { url: process.env.NEXT_PUBLIC_SUPABASE_URL, key: process.env.SUPABASE_SERVICE_ROLE_KEY, dispatchDisabled: process.env.KINGPOS_DISABLE_BACKGROUND_DISPATCH };
   process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://fixture.invalid'; process.env.SUPABASE_SERVICE_ROLE_KEY = 'synthetic';
   Object.assign(state, { rpc: [], sends: [], updates: [], recoveryError: null, normal: [] });
   globalThis.fetch = async (url, init) => { state.sends.push({ url, init }); return Response.json({ sid: 'synthetic-message' }); };
@@ -58,11 +58,13 @@ test('SMS uses normalized saved US/international numbers and counts final link b
     assert.equal(state.rpc.filter(x => x.name === 'booksms_reserve_send').length, reservations); assert.equal(state.sends.length, 3);
     state.normal = [{ id: id(31), salon_id: id(1), channel: 'sms', event_key: 'confirmed', message: 'Your appointment', recipient: '(469) 555-1234' }];
     state.recoveryError = { code: 'fixture-unavailable' };
+    // The sender and fetch above are synthetic; the outer QA server stays disabled.
+    process.env.KINGPOS_DISABLE_BACKGROUND_DISPATCH = '0';
     await assert.rejects(sender.dispatchBookingMessages(), /Unable to claim requested booking links/);
     assert.equal(state.sends.length, 4, 'An unavailable recovery queue must not prevent an already claimed normal notification from sending');
     assert.equal(state.updates.length, 1); assert.equal(state.updates[0].state, 'accepted');
 
-  } finally { globalThis.fetch = before; for (const [key, value] of [['NEXT_PUBLIC_SUPABASE_URL', saved.url], ['SUPABASE_SERVICE_ROLE_KEY', saved.key]]) { if (value === undefined) delete process.env[key]; else process.env[key] = value; } }
+  } finally { globalThis.fetch = before; for (const [key, value] of [['NEXT_PUBLIC_SUPABASE_URL', saved.url], ['SUPABASE_SERVICE_ROLE_KEY', saved.key], ['KINGPOS_DISABLE_BACKGROUND_DISPATCH', saved.dispatchDisabled]]) { if (value === undefined) delete process.env[key]; else process.env[key] = value; } }
 });
 
 test('recovery queue preserves delivery gates, retry safety, stored-contact authority and owner permissions', async t => {

@@ -10,6 +10,8 @@ import type { SalonOperatingStatusInput } from "@/types/salon-operating-status";
 import { BEAUTY_POST_BOOKING_SOURCE_TYPE } from "@/lib/beauty-booking-verification";
 import { formatDateInTimeZone, zonedDateTimeToUtcIso } from "@/lib/bookings";
 import { mapBookingInspiration } from "@/lib/booking-inspirations";
+import { appendBookingPostNote } from "@/lib/booking-post-note";
+import { resolveBookingPostHref } from "@/lib/booking-post-note-server";
 import { loadPublicContentBookingOptions } from "@/lib/content-booking";
 import { getSalonProfileMediaUrl } from "@/lib/salon-profile";
 import { getStaffProfileAvatarUrl } from "@/lib/staff-profile";
@@ -2210,6 +2212,19 @@ export async function createPublicBooking(
       : input.sourceReferenceType === "salon_profile_look" || inspirationId
         ? "salon_profile_look"
         : null;
+  let publicNotes = input.publicNotes?.trim() || null;
+  if (inspirationId && sourceReferenceType) {
+    try {
+      publicNotes = appendBookingPostNote(publicNotes, await resolveBookingPostHref({
+        salonId,
+        contentId: inspirationId,
+        sourceType: sourceReferenceType,
+      }));
+    } catch {
+      // Resolve the source before creating either a payment order or appointment.
+      return publicBookingFailure("The original post could not be checked. Please try again.", "source_post_unavailable");
+    }
+  }
   const bookingArgs = {
     p_customer_email: customerEmail || currentUser?.email || null,
     p_customer_first_name: customerFirstName || currentUser?.first_name || currentUser?.display_name || null,
@@ -2229,7 +2244,7 @@ export async function createPublicBooking(
       service_id: line.serviceId,
       unit_price: line.unitPrice,
     })),
-    p_public_notes: input.publicNotes?.trim() || null,
+    p_public_notes: publicNotes,
     p_salon_id: salonId,
     p_source: input.source ?? "public_profile",
     p_source_reference_id: inspirationId,

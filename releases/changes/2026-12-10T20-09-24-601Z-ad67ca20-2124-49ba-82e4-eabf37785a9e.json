@@ -1,0 +1,51 @@
+{
+  "kind": "change",
+  "changeId": "day-reset-notification-guards-20261210",
+  "status": "ready",
+  "summary": "Safely reset unfinished prior-day work without cancellation messages/history or marker forgery; preserve money and genuine cancellations; install cron inactive until guarded postflight",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "supabase/migrations/20261209235500_unsubmitted_day_reset.sql",
+    "supabase/migrations/20261211190000_day_reset_notification_guards.sql",
+    "supabase/migrations/20261211210000_day_reset_read_visibility.sql",
+    "tests/day-reset-notification-guards.full-schema.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\day-reset-guards-frozen-source"
+  },
+  "dependencies": [
+    "report-midnight-20261209"
+  ],
+  "validation": [
+    {
+      "name": "Complete527 migrations plus8 actual isolated Auth/PostgREST/reset/no-history/financial/spoof/inflight-push assertions",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/day-reset-full-schema-r8.log"
+    },
+    {
+      "name": "All527 tested migration byte hashes still match assembled source",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/day-reset-guards-handoff.json"
+    },
+    {
+      "name": "ESLint focused test",
+      "result": "passed"
+    }
+  ],
+  "id": "ad67ca20-2124-49ba-82e4-eabf37785a9e",
+  "recordedAt": "2026-12-10T20:09:24.601Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "supabase/migrations/20261209235500_unsubmitted_day_reset.sql": "c80e73c8c641024ac16c34df35914468776f4109777d198a39c0159b4ce4be6c",
+    "supabase/migrations/20261211190000_day_reset_notification_guards.sql": "c52f3690a6b4f3746c4a88249c52a39b4a90a38f4cd47d844bcccca48e580f74",
+    "supabase/migrations/20261211210000_day_reset_read_visibility.sql": "4592082b811cae2dc363bf77d0c1b7b11464d9dcc756bf3093238abf87824fba",
+    "tests/day-reset-notification-guards.full-schema.test.mjs": "cbe077b670137ef9e8e3d9d2fd97c9cdc5e7efecb554080e9b9cea9b98dbfbef",
+    "DEPLOY_QUEUE.md": "3bd9435ae62f81ed5da43048a2ac16b20c764d2ac47e4c82fec1459dc2683e3d"
+  }
+}

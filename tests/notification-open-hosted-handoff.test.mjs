@@ -145,6 +145,6 @@ test("a check-in approval inbox tap on actual build113 navigation opens the HTTP
     bridge.setAppLocalCommandScope("person:customer");await bridge.invokeAppLocalCommand("original-notification-open-command",[form()]);
     assert.deepEqual(state.hostedPaths,[location]);assert.deepEqual(state.localPaths,[]);assert.equal(registry.getAppLocalPage(state.record.href),null);
     const result=await openRoute.GET(new Request("https://reylumi.com"+location),{params:Promise.resolve({notificationId:uuid(10)})});
-    assert.equal(result.location,state.record.href);assert.ok(state.calls.every(call=>["read-authorized","mark-read","revalidate"].includes(call.op)));
+    assert.equal(new URL(result.location,"https://reylumi.com").pathname,state.record.href);assert.equal(new URL(result.location,"https://reylumi.com").searchParams.get("notificationReadId"),uuid(10));assert.ok(state.calls.every(call=>["read-authorized","mark-read","revalidate"].includes(call.op)));
   } finally {globalThis.window=previous.window;globalThis.history=previous.history;}
 });

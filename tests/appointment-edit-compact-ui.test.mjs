@@ -2,19 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,mkdirSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
-import ts from 'typescript';
 import sharp from 'sharp';
 import {withBrowser,edit,sheet,back,settle} from './helpers/appointment-services-editor-fixture.mjs';
+import {assertApprovedDetailBody,assertApprovedDetailCssPrefix,assertApprovedDetailWrapper} from './helpers/approved-appointment-detail.mjs';
 const original='9812a967b93f05914797981768d2c02d5437a7bc';
 const bytes=path=>execFileSync('git',['--no-replace-objects','show',`${original}:${path}`],{maxBuffer:8*1024*1024});
 const directory='artifacts/appointment-services-final-plan/ui/legacy-regression';
-function detailBody(source){const file=ts.createSourceFile('dialog.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);let result;const visit=node=>{if(ts.isConditionalExpression(node)&&node.condition.getText(file)==='editVisible'&&ts.isJsxFragment(node.whenFalse))result=node.whenFalse.getText(file);ts.forEachChild(node,visit);};visit(file);return result;}
-function wrapper(source){const file=ts.createSourceFile('workspace.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);return file.statements.find(node=>ts.isFunctionDeclaration(node)&&node.name?.text==='DetailDrawer')?.getText(file);}
 
-test('read-only Detail body, original styles and Book detail wrapper stay exact while Edit evolves',()=>{
- assert.equal(detailBody(readFileSync('app/bookings/appointment-detail-dialog.tsx','utf8')),detailBody(bytes('app/bookings/appointment-detail-dialog.tsx').toString()));
- const css=readFileSync('app/bookings/appointment-detail.module.css'),old=bytes('app/bookings/appointment-detail.module.css');assert.equal(css.subarray(0,old.length).equals(old),true);
- assert.equal(wrapper(readFileSync('app/bookings/booking-workspace-client.tsx','utf8')),wrapper(bytes('app/bookings/booking-workspace-client.tsx').toString()));
+test('read-only Detail preserves the approved body, styles and scoped wrapper plus explicitly integrated extensions',()=>{
+ assertApprovedDetailBody(readFileSync('app/bookings/appointment-detail-dialog.tsx','utf8'),bytes('app/bookings/appointment-detail-dialog.tsx'));
+ assertApprovedDetailCssPrefix(readFileSync('app/bookings/appointment-detail.module.css'),bytes('app/bookings/appointment-detail.module.css'));
+ assertApprovedDetailWrapper(readFileSync('app/bookings/booking-workspace-client.tsx','utf8'),bytes('app/bookings/booking-workspace-client.tsx'));
 });
 
 test('actual compact Edit keeps original preservation, draft, picker and responsive regressions with authoritative reads',{timeout:120000},async t=>withBrowser(async({page})=>{
