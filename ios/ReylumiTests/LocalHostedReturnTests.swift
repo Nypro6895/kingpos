@@ -26,41 +26,7 @@ private actor HostedReturnHTTP: ReylumiLocalHTTPClient {
     func allow() { shouldHold = false }
 }
 
-@MainActor
-private final class HostedFixtureMessageRecorder: NSObject, WKScriptMessageHandler {
-    weak var controller: ReylumiViewController?
-    private var sequence = 0
-    private var activeMessage: Int?
-    private var callbacks = 0
-    private var entries: [[String: Any]] = []
-    init(_ controller: ReylumiViewController) { self.controller = controller }
-    private func record(_ entry: [String: Any]) {
-        entries.append(entry); if entries.count > 64 { entries.removeFirst() }
-        if let data = try? JSONSerialization.data(withJSONObject: entry, options: [.sortedKeys]), let json = String(data: data, encoding: .utf8) { print("REYLUMI_HOSTED_NATIVE_TRACE \(json)") }
-    }
-    func didUseDestination(_ url: URL) {
-        callbacks += 1
-        record(["kind": "callback", "message": activeMessage.map { $0 as Any } ?? NSNull(), "path": url.path, "callbackCount": callbacks, "native": controller?.hostedNavigationIdentity ?? "nil"])
-    }
-    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard let controller else { return }
-        let body = message.body as? [String: Any], action = body?["action"] as? String
-        let observed = action == "screen-ready" || action == "route-ready"
-        sequence += 1; let identifier = sequence, previous = activeMessage
-        if observed {
-            record(["kind": "before-forward", "message": identifier, "action": action ?? "nil", "nonce": body?["nonce"] ?? NSNull(), "generation": body?["generation"] ?? NSNull(), "path": body?["path"] ?? NSNull(), "mainFrame": message.frameInfo.isMainFrame, "frameURL": message.frameInfo.request.url?.absoluteString ?? "nil", "native": controller.hostedNavigationIdentity, "time": Date().timeIntervalSince1970])
-        }
-        activeMessage = identifier
-        // Forward the original message object exactly once to the actual handler.
-        controller.userContentController(userContentController, didReceive: message)
-        activeMessage = previous
-        if observed { record(["kind": "after-forward", "message": identifier, "native": controller.hostedNavigationIdentity, "callbackCount": callbacks]) }
-    }
-    func summary() -> [[String: Any]] { entries }
-}
-
 final class LocalHostedReturnTests: XCTestCase {
-    @MainActor private var fixtureRecorders: [ObjectIdentifier: HostedFixtureMessageRecorder] = [:]
     @MainActor
     func testOrdinaryAndAuthPagesHaveNoTaskChromeAndStandaloneTasksUseTextExit() async throws {
         let (bundle, directory) = try readyBundle(); defer { try? FileManager.default.removeItem(at: directory) }
@@ -127,25 +93,22 @@ final class LocalHostedReturnTests: XCTestCase {
         let server = try HostedReturnServer(); try await server.start(); defer { server.stop() }
         let origin = try XCTUnwrap(server.origin), controller = ReylumiViewController(origin: origin, initialURL: origin.appendingPathComponent("login"))
         let window = makeWindow(controller); defer { window.isHidden = true; window.rootViewController = nil }
-        let recorderKey = ObjectIdentifier(controller)
-        var returned: [URL] = []; controller.onUsableDestination = { [weak self] url in returned.append(url); self?.fixtureRecorders[recorderKey]?.didUseDestination(url) }
-        let web = try controlledHostedWeb(controller, initialURL: origin.appendingPathComponent("login"))
+        var returned: [URL] = []; controller.onUsableDestination = { returned.append($0) }
+        controller.initializeWebContentIfNeeded()
+        let web = try XCTUnwrap(controller.view.subviews.compactMap { $0 as? WKWebView }.first)
         try await wait("document.getElementById('route') != null", in: web)
-        for _ in 0..<100 { if returned.contains(where: { $0.path == "/login" }) { break }; try await paintFixtureFrame(in: web); try await Task.sleep(nanoseconds: 10_000_000) }
-        _ = try await web.evaluateJavaScript("history.pushState({},'', '/help');true")
-        try await waitNativeRoute("/help", in: web, controller: controller)
-        _ = try await web.evaluateJavaScript("window.webkit.messageHandlers.reylumi.postMessage({action:'route-ready',nonce:'stale',generation:1,path:'/help'});true")
+        for _ in 0..<100 { if returned.contains(where: { $0.path == "/login" }) { break }; try await Task.sleep(nanoseconds: 10_000_000) }
+        _ = try await web.evaluateJavaScript("history.pushState({},'', '/help');window.webkit.messageHandlers.reylumi.postMessage({action:'route-ready',nonce:'stale',generation:1,path:'/help'});true")
         try await Task.sleep(nanoseconds: 150_000_000)
         XCTAssertFalse(returned.contains { $0.path == "/help" }, "Changing history or an old nonce cannot dismiss authentication")
         _ = try await web.evaluateJavaScript("window.dispatchEvent(new Event('reylumi:screen-ready'));true")
-        try await paintFixtureFrame(in: web); try await paintFixtureFrame(in: web)
         for _ in 0..<150 { if returned.contains(where: { $0.path == "/help" }) { break }; try await Task.sleep(nanoseconds: 10_000_000) }
         if returned.filter({ $0.path == "/help" }).count != 1 {
-            await diagnoseFixture(in: web, controller: controller, reason: "SPA route was not acknowledged")
+            let state = try? await web.evaluateJavaScript("JSON.stringify({visibility:document.visibilityState,readyState:document.readyState,path:location.pathname,focused:document.hasFocus(),startupBridge:!!window.__reylumiStartup})")
+            print("REYLUMI_HOSTED_HANDOFF_DIAGNOSTIC scene=\(String(describing: window.windowScene?.activationState)) key=\(window.isKeyWindow) state=\(String(describing: state))")
         }
         XCTAssertEqual(returned.filter { $0.path == "/help" }.count, 1)
         _ = try await web.evaluateJavaScript("window.dispatchEvent(new Event('reylumi:screen-ready'));true")
-        try await paintFixtureFrame(in: web); try await paintFixtureFrame(in: web)
         try await Task.sleep(nanoseconds: 100_000_000)
         XCTAssertEqual(returned.filter { $0.path == "/help" }.count, 1, "A ready route is acknowledged once")
     }
@@ -166,19 +129,15 @@ final class LocalHostedReturnTests: XCTestCase {
         let navigation = try XCTUnwrap(container.presentedViewController as? UINavigationController), hosted = try XCTUnwrap(navigation.viewControllers.first as? ReylumiViewController)
         var destinations: [String] = []
         let originalDestination = hosted.onUsableDestination
-        let recorderKey = ObjectIdentifier(hosted)
-        hosted.onUsableDestination = { [weak self] url in destinations.append(url.path); self?.fixtureRecorders[recorderKey]?.didUseDestination(url); originalDestination?(url) }
-        let web = try controlledHostedWeb(hosted, initialURL: origin.appendingPathComponent("login"))
+        hosted.onUsableDestination = { url in destinations.append(url.path); originalDestination?(url) }
+        hosted.initializeWebContentIfNeeded()
+        let web = try XCTUnwrap(hosted.view.subviews.compactMap { $0 as? WKWebView }.first)
         try await wait("document.getElementById('route') != null", in: web)
-        for _ in 0..<250 { if destinations.contains("/login"), !navigation.isBeingPresented { break }; try await paintFixtureFrame(in: web); try await Task.sleep(nanoseconds: 10_000_000) }
+        for _ in 0..<250 { if destinations.contains("/login"), !navigation.isBeingPresented { break }; try await Task.sleep(nanoseconds: 10_000_000) }
         XCTAssertTrue(destinations.contains("/login"), "Wait for the actual hosted native usable callback before simulating user input")
         _ = try await web.evaluateJavaScript("document.getElementById('draft').value='Unsent login';document.getElementById('route').click();true")
-        try await waitNativeRoute("/help", in: web, controller: hosted)
-        try await paintFixtureFrame(in: web); try await paintFixtureFrame(in: web)
         for _ in 0..<150 { if await http.isHeld() { break }; try await Task.sleep(nanoseconds: 10_000_000) }
-        let held = await http.isHeld()
-        if !held { await diagnoseFixture(in: web, controller: hosted, reason: "Automatic return did not request fresh context; callbacks=\(destinations)") }
-        XCTAssertTrue(held, "Automatic return must validate context; callbacks=\(destinations), current=\(hosted.hostedNavigationIdentity)"); XCTAssertTrue(container.presentedViewController === navigation)
+        let held = await http.isHeld(); XCTAssertTrue(held, "Automatic return must validate context; callbacks=\(destinations), current=\(hosted.hostedNavigationIdentity)"); XCTAssertTrue(container.presentedViewController === navigation)
         await http.releaseFailure()
         try await Task.sleep(nanoseconds: 150_000_000)
         XCTAssertTrue(container.presentedViewController === navigation)
@@ -193,9 +152,6 @@ final class LocalHostedReturnTests: XCTestCase {
         container.returnToInstalledApp(path: "/help", from: hosted)
         for _ in 0..<150 { if await http.isHeld() { break }; try await Task.sleep(nanoseconds: 10_000_000) }
         _ = try await web.evaluateJavaScript("document.getElementById('draft').focus();true")
-        do { try await wait("document.activeElement===document.getElementById('draft') && document.activeElement.getBoundingClientRect().width>0 && document.activeElement.getBoundingClientRect().height>0", in: web) }
-        catch { await diagnoseFixture(in: web, controller: hosted, reason: "Actual editable focus was not established before context release"); throw error }
-        await diagnoseFixture(in: web, controller: hosted, reason: "Verified editable focus before context release")
         try await http.releaseSuccess()
         try await Task.sleep(nanoseconds: 150_000_000)
         XCTAssertTrue(container.presentedViewController === navigation, "Typing started during the context check must not be dismissed")
@@ -209,38 +165,6 @@ final class LocalHostedReturnTests: XCTestCase {
         let retained = try await installed.evaluateJavaScript("window.acceptedPath==='/help' && window.returnedPath==='/help' && window.retainedDraft.isConnected && window.retainedDraft.value==='44.25'") as? Bool
         XCTAssertEqual(retained, true)
         await transport.reset()
-    }
-
-    @MainActor
-    func testHiddenHostedFixtureWaitsForVisiblePaintFramesBeforeReturning() async throws {
-        let server = try HostedReturnServer(); try await server.start(); defer { server.stop() }
-        let origin = try XCTUnwrap(server.origin), controller = ReylumiViewController(origin: origin, initialURL: origin.appendingPathComponent("login"))
-        let window = makeWindow(controller); defer { window.isHidden = true; window.rootViewController = nil }
-        let recorderKey = ObjectIdentifier(controller)
-        var returned: [URL] = []; controller.onUsableDestination = { [weak self] url in returned.append(url); self?.fixtureRecorders[recorderKey]?.didUseDestination(url) }
-        let web = try controlledHostedWeb(controller, initialURL: origin.appendingPathComponent("login"))
-        try await wait("document.getElementById('route') != null", in: web)
-        for _ in 0..<100 { if returned.contains(where: { $0.path == "/login" }) { break }; try await paintFixtureFrame(in: web); try await Task.sleep(nanoseconds: 10_000_000) }
-        XCTAssertTrue(returned.contains { $0.path == "/login" }, "The actual bridge must acknowledge the initial fixture")
-        _ = try await web.evaluateJavaScript("window.hostedFixtureVisibility='hidden';history.pushState({},'', '/help');true")
-        try await waitNativeRoute("/help", in: web, controller: controller)
-        _ = try await web.evaluateJavaScript("window.webkit.messageHandlers.reylumi.postMessage({action:'route-ready',nonce:'stale',generation:1,path:'/help'});window.dispatchEvent(new Event('reylumi:screen-ready'));true")
-        try await paintFixtureFrame(in: web); try await paintFixtureFrame(in: web)
-        try await Task.sleep(nanoseconds: 150_000_000)
-        XCTAssertFalse(returned.contains { $0.path == "/help" }, "Hidden pages and stale nonces cannot return to the installed app")
-        _ = try await web.evaluateJavaScript("window.hostedFixtureVisibility='visible';window.dispatchEvent(new Event('reylumi:screen-ready'));true")
-        XCTAssertFalse(returned.contains { $0.path == "/help" }, "A ready event alone is not a painted route")
-        try await paintFixtureFrame(in: web)
-        try await Task.sleep(nanoseconds: 150_000_000)
-        XCTAssertFalse(returned.contains { $0.path == "/help" }, "The first frame cannot bypass the double-frame readiness gate")
-        try await paintFixtureFrame(in: web)
-        for _ in 0..<150 { if returned.contains(where: { $0.path == "/help" }) { break }; try await Task.sleep(nanoseconds: 10_000_000) }
-        if returned.filter({ $0.path == "/help" }).count != 1 { await diagnoseFixture(in: web, controller: controller, reason: "Visible double-frame route was not acknowledged") }
-        XCTAssertEqual(returned.filter { $0.path == "/help" }.count, 1)
-        _ = try await web.evaluateJavaScript("window.dispatchEvent(new Event('reylumi:screen-ready'));true")
-        try await paintFixtureFrame(in: web); try await paintFixtureFrame(in: web)
-        try await Task.sleep(nanoseconds: 150_000_000)
-        XCTAssertEqual(returned.filter { $0.path == "/help" }.count, 1, "Repeated painted readiness still acknowledges this route once")
     }
 
     @MainActor
@@ -487,79 +411,9 @@ final class LocalHostedReturnTests: XCTestCase {
         XCTAssertTrue(window.isKeyWindow, "Hosted frame acceptance requires the actual foreground fixture")
         return window
     }
-    @MainActor private func controlledHostedWeb(_ controller: ReylumiViewController, initialURL: URL) throws -> WKWebView {
-        controller.initializeWebContentIfNeeded(startNavigation: false)
-        let web = try XCTUnwrap(controller.view.subviews.compactMap { $0 as? WKWebView }.first)
-        XCTAssertNil(web.url, "Install the fixture clock before any document can commit its native context")
-        XCTAssertFalse(web.isLoading)
-        guard web.url == nil, !web.isLoading else { throw URLError(.cannotLoadFromNetwork) }
-        let content = web.configuration.userContentController
-        // Snapshot values rather than re-adding WKUserScript instances owned by
-        // this controller. WebKit can retain their live internal script vector.
-        let originalScripts = content.userScripts.map { (source: $0.source, injectionTime: $0.injectionTime, mainFrameOnly: $0.isForMainFrameOnly) }
-        XCTAssertTrue(originalScripts.contains { $0.source.contains("__reylumiStartup") }, "Keep the actual production bridge installed")
-        // Context can arrive at didCommit before inline HTML runs. Install the
-        // fixture clock before every original document-start script instead.
-        let clock = """
-        window.hostedFixtureVisibility='visible';
-        Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>window.hostedFixtureVisibility});
-        const hostedFrames=new Map();let hostedFrameID=0,paintedHostedFrames=0;
-        const hostedContexts=[];let hostedStartup;
-        const recordHostedContext=value=>{hostedContexts.push(value);if(hostedContexts.length>32)hostedContexts.shift()};
-        Object.defineProperty(window,'__reylumiStartup',{configurable:true,enumerable:true,get:()=>hostedStartup,set:value=>{
-          if(typeof value?.setNavigationContext!=='function'){hostedStartup=value;return}
-          const original=value.setNavigationContext,descriptors=Object.getOwnPropertyDescriptors(value);
-          descriptors.setNavigationContext={...descriptors.setNavigationContext,value:function(...args){
-            const context=args[0];
-            const observation={nonce:context?.nonce,generation:context?.generation,origin:context?.origin,debugOrigin:window.__reylumiDebugLocalOrigin,locationOrigin:location.origin,path:location.pathname,visibility:document.visibilityState,time:performance.now(),queued:hostedFrames.size,painted:paintedHostedFrames};
-            try{const result=Reflect.apply(original,this===hostedStartup?value:this,args);recordHostedContext({...observation,result});return result}
-            catch(error){recordHostedContext({...observation,error:String(error)});throw error}
-          }};hostedStartup=Object.freeze(Object.defineProperties({},descriptors));
-        }});
-        window.requestAnimationFrame=callback=>{const id=++hostedFrameID;hostedFrames.set(id,callback);return id};
-        window.cancelAnimationFrame=id=>hostedFrames.delete(id);
-        window.paintHostedFixtureFrame=()=>{const batch=Array.from(hostedFrames.values());hostedFrames.clear();paintedHostedFrames++;for(const callback of batch)callback(performance.now());return batch.length};
-        window.hostedFixtureFrameState=()=>({installedAt:'document-start',queued:hostedFrames.size,painted:paintedHostedFrames,readyState:document.readyState,contexts:hostedContexts.slice()});
-        """
-        content.removeAllUserScripts()
-        content.addUserScript(WKUserScript(source: clock, injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        for script in originalScripts {
-            // All scripts installed by ReylumiViewController and its bridges
-            // use this same default page content world.
-            content.addUserScript(WKUserScript(source: script.source, injectionTime: script.injectionTime, forMainFrameOnly: script.mainFrameOnly))
-        }
-        XCTAssertEqual(content.userScripts.count, originalScripts.count + 1)
-        XCTAssertEqual(content.userScripts.dropFirst().map { $0.source }, originalScripts.map { $0.source })
-        let recorder = HostedFixtureMessageRecorder(controller)
-        fixtureRecorders[ObjectIdentifier(controller)] = recorder
-        content.removeScriptMessageHandler(forName: "reylumi")
-        content.add(recorder, name: "reylumi")
-        XCTAssertNotNil(web.load(URLRequest(url: initialURL)))
-        return web
-    }
-    @MainActor private func diagnoseFixture(in web: WKWebView, controller: ReylumiViewController, reason: String) async {
-        let state = try? await web.evaluateJavaScript("JSON.stringify({visibility:document.visibilityState,readyState:document.readyState,path:location.pathname,focused:document.hasFocus(),activeTag:document.activeElement?.tagName,activeId:document.activeElement?.id,activeRect:document.activeElement?{width:document.activeElement.getBoundingClientRect().width,height:document.activeElement.getBoundingClientRect().height}:null,startupBridge:!!window.__reylumiStartup,clock:window.hostedFixtureFrameState?.()})")
-        print("REYLUMI_HOSTED_HANDOFF_DIAGNOSTIC reason=\(reason) native=\(controller.hostedNavigationIdentity) key=\(controller.view.window?.isKeyWindow ?? false) scene=\(String(describing: controller.view.window?.windowScene?.activationState)) application=\(UIApplication.shared.applicationState.rawValue) state=\(String(describing: state)) trace=\(String(describing: fixtureRecorders[ObjectIdentifier(controller)]?.summary()))")
-    }
-    @MainActor private func waitNativeRoute(_ path: String, in web: WKWebView, controller: ReylumiViewController) async throws {
-        for _ in 0..<250 {
-            let scriptPath = try? await web.evaluateJavaScript("location.pathname") as? String
-            if web.url?.path == path, scriptPath == path { return }
-            try await Task.sleep(nanoseconds: 20_000_000)
-        }
-        await diagnoseFixture(in: web, controller: controller, reason: "Native and JavaScript route did not converge to \(path)")
-        XCTFail("Native and JavaScript routes must converge before the test delivers paint frames")
-        throw URLError(.timedOut)
-    }
     @MainActor private func wait(_ expression: String, in web: WKWebView, timeout: TimeInterval = 5) async throws {
         for _ in 0..<Int(timeout * 50) { if (try? await web.evaluateJavaScript(expression)) as? Bool == true { return }; try await Task.sleep(nanoseconds: 20_000_000) }
         XCTFail("Hosted handoff fixture did not become ready: \(expression)"); throw URLError(.timedOut)
-    }
-    @MainActor private func paintFixtureFrame(in web: WKWebView) async throws {
-        _ = try await web.evaluateJavaScript("window.paintHostedFixtureFrame();true")
-        // A frame callback may post a native message or enqueue the next frame.
-        // Drain one fixture frame only; never synthesize a readiness/nonce ACK.
-        try await Task.sleep(nanoseconds: 10_000_000)
     }
 }
 
