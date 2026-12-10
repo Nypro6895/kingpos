@@ -5,7 +5,6 @@ import { SalonName } from "@/components/salon-member-badge";
 import { readBookingMonthCounts } from "./actions";
 import { StatusChip, statusLabel } from "@/components/status-chip";
 import { appointmentState } from "@/lib/appointment-state";
-import { ActionFeedback } from "@/components/action-feedback";
 import { useTransientOverlay } from "@/components/overlay-dismissal";
 import { getPublicAppOrigin } from "@/lib/public-app-url";
 import { BookingDepositReceipt } from "@/components/booking-deposit-receipt";
@@ -27,6 +26,8 @@ import { OwnerDayCalendar } from "./owner-day-calendar";
 import { OwnerBookAgain, OwnerCalendarViewChoice } from "./owner-book-again";
 import { OwnerBookingPaymentLink } from "./owner-booking-payment-link";
 import type { OwnerCalendarStart, OwnerRepeatPrefill } from "@/lib/owner-booking-shortcuts";
+import { AppointmentDetailDialog } from "./appointment-detail-dialog";
+import { useExperienceScope } from "@/components/experience-scope";
 import proposalStyles from "./appointment-progress.module.css";
 import { SchedulePicker } from "@/components/booking-ui/schedule-picker";
 import { ResendBookingLink } from "@/components/booking-ui/resend-booking-link";
@@ -71,7 +72,6 @@ import type { StaffBookingReadiness } from "@/lib/booking-setup";
 import type {
   BookingConfirmationMode,
   BookingSource,
-  BookingStatusEvent,
   BookingTicketCreationMode,
 } from "@/types/booking";
 import { BOOKING_SOURCES } from "@/types/booking";
@@ -185,12 +185,6 @@ const styles = {
   toolbarDate: "booking-toolbar-date",
   workspaceCard: "booking-workspace-card",
 } as const;
-
-const TICKET_CREATION_MODE_LABELS: Record<BookingTicketCreationMode, string> = {
-  manual: "Manual",
-  on_check_in: "On check-in",
-  on_service_start: "On service start",
-};
 
 function classNames(...classes: (false | null | string | undefined)[]) {
   return classes.filter(Boolean).join(" ");
@@ -1802,7 +1796,7 @@ function quickStatusActions(status: string) {
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 function AppointmentRowEditDialog({
-  booking: serverBooking,
+  booking,
   mode,
   onClose,
   options,
@@ -3106,7 +3100,7 @@ function AppointmentTableRow({
         </div>
         <div>
           <button
-            aria-label={__vt("Open appointment settings")}
+            aria-label={__vt("View appointment details")}
             className="booking-settings-button"
             onClick={() => onOpen(booking)}
             type="button"
@@ -3236,7 +3230,7 @@ function CalendarView({
             <div><WorkspaceText text="Total" /></div>
             <div><WorkspaceText text="Status" /></div>
             <div><WorkspaceText text="Create ticket" /></div>
-            <div><WorkspaceText text="Edit" /></div>
+            <div><WorkspaceText text="Details" /></div>
           </div>
           {visibleBookings.map((booking) => (
             <AppointmentTableRow
@@ -3263,10 +3257,6 @@ function CalendarView({
       timezone={timezone}
     />
   );
-}
-
-function eventLabel(event: BookingStatusEvent) {
-  return event.event_type.replace(/_/g, " ");
 }
 
 function CustomerInspirationSection({
@@ -3328,15 +3318,7 @@ function CustomerInspirationSection({
   );
 }
 
-function DetailDrawer({
-  booking: serverBooking,
-  canManage,
-  onClose,
-  onRepeat,
-  options,
-  settings,
-  timezone,
-}: {
+function DetailDrawer({booking, canManage, onClose, onRepeat, options, timezone}: {
   booking: BookingWorkspaceItem;
   canManage: boolean;
   onClose: () => void;
@@ -3345,495 +3327,16 @@ function DetailDrawer({
   settings: BookingWorkspaceClientProps["settings"];
   timezone: string;
 }) {
-  const __vt = useWorkspaceTranslation();
-
-  const booking = serverBooking;
-  const [pendingAction, setPendingAction] = useState("");
-  
-  const [result, setResult] = useState<BookingActionResult | null>(null);
-  const [isPending, startTransition] = useTransition();
-  const [rescheduleStart, setRescheduleStart] = useState(
-    toLocalInputValue(booking.start_at, timezone),
-  );
-  const [rescheduleEnd, setRescheduleEnd] = useState(
-    toLocalInputValue(booking.end_at, timezone),
-  );
-  const [reason, setReason] = useState("");
-  const [overrideReason, setOverrideReason] = useState("");
-  const [lineAssignments, setLineAssignments] = useState(
-    booking.lines.map((line) => ({
-      bookingLineId: line.id,
-      staffId: line.assigned_staff_id ?? "",
-    })),
-  );
-  const noShowClock = useBookingClock();
-  const validActions = actionSetForStatus(booking.normalizedStatus);
-  const hasTicket = Boolean(booking.posTicket);
-  const ticketConversionBlocked = bookingTicketConversionBlocked(booking);
-  const missingStaff = booking.lines.some((line) => !line.assigned_staff_id);
-  const paymentPending =
-    booking.normalizedStatus === "completed" &&
-    booking.posTicket &&
-    booking.posTicket.paymentStatus !== "paid";
-
-  function runStatus(command: Parameters<typeof runBookingStatusAction>[0]["command"]) {
-    if (isPending) return;
-    if (command === "cancel" && !window.confirm(__vt("Cancel this appointment?"))) return;
-    setPendingAction("status:" + command);
-    setResult(null);
-    startTransition(async () => {
-      const response = await runBookingStatusAction({
-        bookingId: booking.id,
-        expectedUpdatedAt: booking.updated_at,
-        command,
-        reason,
-      });
-      setResult(response);
-
-      if (response.ok) {
-        
-        onClose();
-      }
-    });
-  }
-
-  function runReschedule(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (isPending) return;
-    setPendingAction("reschedule");
-    setResult(null);
-    startTransition(async () => {
-      const response = await rescheduleOwnerBookingAction({
-        bookingId: booking.id,
-        expectedUpdatedAt: booking.updated_at,
-        endLocal: rescheduleEnd,
-        overbookingOverrideReason: overrideReason,
-        startLocal: rescheduleStart,
-      });
-      setResult(response);
-
-      if (response.ok) {
-        
-        onClose();
-      }
-    });
-  }
-
-  function runReassign(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (isPending) return;
-    setPendingAction("reassign");
-    setResult(null);
-    startTransition(async () => {
-      const response = await reassignOwnerBookingAction({
-        bookingId: booking.id,
-        expectedUpdatedAt: booking.updated_at,
-        lineAssignments: lineAssignments.map((assignment) => ({
-          bookingLineId: assignment.bookingLineId,
-          staffId: assignment.staffId || null,
-        })),
-        overbookingOverrideReason: overrideReason,
-      });
-      setResult(response);
-
-      if (response.ok) {
-        
-        onClose();
-      }
-    });
-  }
-
-  function createTicket() {
-    if (isPending) return;
-    setPendingAction("ticket");
-    setResult(null);
-    startTransition(async () => {
-      const response = await createBookingPosTicketAction({
-        bookingId: booking.id,
-      });
-      setResult(response);
-
-      if (response.ok) {
-        
-        onClose();
-      }
-    });
-  }
-
-  return (
-    <ModalFrame label={__vt(canManage ? "Manage appointment" : "Appointment details")} onClose={onClose} size="detail">
-      <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-4">
-        <div className="min-w-0">
-          <h2 className="truncate text-xl font-semibold text-zinc-950">
-            {booking.customer?.name ?? "Unknown customer"}
-                    {Boolean(booking.noShowCount) && <span className="ml-2 inline-block rounded-full bg-orange-50 px-2 py-1 text-[11px] font-semibold text-orange-800">{booking.noShowCount} <WorkspaceText text="previous no-show" />{booking.noShowCount === 1 ? "" : "s"}</span>}
-          </h2>
-          <p className="mt-1 text-sm text-zinc-500">
-            <WorkspaceText text={formatDateTime(booking.start_at, timezone)} />
-          </p>
-        </div>
-        <button
-          aria-label={__vt("Close appointment form")}
-          className="grid size-11 shrink-0 place-items-center rounded-full border border-zinc-300 text-lg font-semibold"
-          onClick={onClose}
-          type="button"
-        >
-          x
-        </button>
-      </div>
-      <div className="grid flex-1 gap-6 overflow-y-auto px-5 py-5">
-        <Message result={result} />
-        <section className="grid gap-3">
-          <div className="flex flex-wrap gap-2">
-            <StatusBadge status={appointmentState(booking.normalizedStatus, booking.start_at)} kind={booking.no_show_kind} />
-            <span className="rounded-md border border-zinc-200 px-2 py-1 text-xs font-semibold text-zinc-600">
-              <WorkspaceText text={sourceLabel(booking.source)} />
-            </span>
-            {booking.confirmation_status !== booking.normalizedStatus ? <span className="rounded-md border border-zinc-200 px-2 py-1 text-xs font-semibold text-zinc-600">{booking.confirmation_status.replace(/_/g, " ")}</span> : null}
-          </div>
-          <div className="grid gap-2 text-sm text-zinc-700 sm:grid-cols-2">
-            <p>
-              <span className="font-semibold text-zinc-950"><WorkspaceText text="Customer:" /> </span>
-              {booking.customer?.name ?? "Unknown"}
-            </p>
-            <p>
-              <span className="font-semibold text-zinc-950"><WorkspaceText text="Contact:" /> </span>
-              {canManage
-                ? [booking.customer?.phone, booking.customer?.email]
-                    .filter(Boolean)
-                    .join(" / ") || "Not provided"
-                : "Restricted"}
-            </p>
-            <p>
-              <span className="font-semibold text-zinc-950"><WorkspaceText text="Total:" /> </span>
-              {formatMoney(booking.subtotal)}
-            </p>
-          </div>
-          {canManage && onRepeat ? <OwnerBookAgain booking={booking} options={options} date={todayInTimeZone(timezone)} disabled={isPending} onRepeat={onRepeat} /> : null}
-          {canManage && onRepeat && booking.payment_status === "pending" ? <OwnerBookingPaymentLink bookingId={booking.id} /> : null}
-        </section>
-
-        <details className="owner-manage-disclosure">
-          <summary><WorkspaceText text="Services" /></summary>
-          <div className="mt-2 divide-y divide-zinc-100 rounded-lg border border-zinc-200">
-            {booking.lines.map((line) => (
-              <div className="grid gap-2 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto]" key={line.id}>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-zinc-950">
-                    {line.service_name_snapshot}
-                  </p>
-                  <p className="mt-1 text-sm text-zinc-600">
-                    {line.duration_minutes} <WorkspaceText text="min /" /> {formatMoney(Number(line.line_total))}
-                  </p>
-                  <p className="mt-1 text-xs font-semibold text-zinc-600">
-                    {line.line_status.replace(/_/g, " ")}
-                    <WorkspaceText text={line.performedByStaffName
-                      ? ` by ${line.performedByStaffName}`
-                      : ""} />
-                  </p>
-                  {line.service_note ? (
-                    <p className="mt-1 text-xs text-zinc-500">
-                      <WorkspaceText text="Note:" /> {line.service_note}
-                    </p>
-                  ) : null}
-                  {line.overbooking_override_reason ? (
-                    <p className="mt-1 text-xs font-semibold text-amber-700">
-                      <WorkspaceText text="Override:" /> {line.overbooking_override_reason}
-                    </p>
-                  ) : null}
-                </div>
-                <div className="text-sm text-zinc-700 sm:text-right">
-                  <p><WorkspaceText text={line.assignedStaffName ?? "Unassigned"} /></p>
-                  <p className="mt-1 text-xs text-zinc-500">
-                    <WorkspaceText text={line.scheduled_start_at
-                      ? `${formatTime(line.scheduled_start_at, timezone)} - ${formatTime(
-                          line.scheduled_end_at ?? booking.end_at,
-                          timezone,
-                        )}`
-                      : "No line schedule"} />
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </details>
-
-        <CustomerInspirationSection booking={booking} />
-
-        <section className="grid gap-2 text-sm text-zinc-700">
-          <h3 className="text-sm font-semibold uppercase text-zinc-500"><WorkspaceText text="Notes" /></h3>
-          <p>
-            <span className="font-semibold text-zinc-950"><WorkspaceText text="Public:" /> </span>
-            <WorkspaceText text={booking.public_notes || booking.notes || "None"} />
-          </p>
-          <p>
-            <span className="font-semibold text-zinc-950"><WorkspaceText text="Internal:" /> </span>
-            <WorkspaceText text={canManage ? booking.internal_notes || "None" : "Restricted"} />
-          </p>
-          {booking.cancellation_reason ? (
-            <p>
-              <span className="font-semibold text-zinc-950"><WorkspaceText text="Cancellation:" /> </span>
-              {booking.cancellation_reason}
-            </p>
-          ) : null}
-          {canManage ? <HistoryLinkControl owner bookingId={booking.id} timezone={timezone} /> : null}
-          {canManage && ["pending", "scheduled", "confirmed"].includes(booking.status) && noShowClock > 0 && new Date(booking.start_at).getTime() > noShowClock ? <ResendBookingLink key={booking.id} bookingId={booking.id} email={booking.customer?.email} phone={booking.customer?.phone} /> : null}
-          {booking.no_show_reason ? (
-            <p>
-              <span className="font-semibold text-zinc-950"><WorkspaceText text="No-show:" /> </span>
-              {booking.no_show_reason}
-            </p>
-          ) : null}
-          {booking.pos_ticket_id ? (
-            <p>
-              <span className="font-semibold text-zinc-950"><WorkspaceText text="POS ticket:" /> </span>
-              {booking.pos_ticket_id}
-            </p>
-          ) : null}
-          {booking.source_reference_id ? (
-            <p>
-              <span className="font-semibold text-zinc-950"><WorkspaceText text="Source reference:" /> </span>
-              <WorkspaceText text={booking.source_reference_type ?? "reference"} /> / {booking.source_reference_id}
-            </p>
-          ) : null}
-        </section>
-
-        <section className="grid min-w-0 gap-3 bg-zinc-50 p-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h3 className="text-sm font-semibold uppercase text-zinc-500">
-                <WorkspaceText text="Ticket" />
-              </h3>
-              <p className="mt-1 text-sm text-zinc-600">
-                <WorkspaceText text="Mode:" /> <WorkspaceText text={TICKET_CREATION_MODE_LABELS[settings.ticket_creation_mode]} />.
-              </p>
-            </div>
-            {booking.posTicket ? (
-              <a
-                className="inline-flex min-h-10 items-center rounded-md bg-[#f26f3d] px-3 text-sm font-semibold text-white"
-                href={`/pos-tickets/${booking.posTicket.id}`}
-                onClick={onClose}
-              >
-                <WorkspaceText text="Open POS ticket" />
-              </a>
-            ) : canManage ? (
-              <button
-                className="min-h-10 rounded-md bg-[#f26f3d] px-3 text-sm font-semibold text-white disabled:opacity-60"
-                disabled={isPending || ticketConversionBlocked}
-                aria-busy={isPending && pendingAction === "ticket"}
-                onClick={createTicket}
-                type="button"
-              >
-                <ActionFeedback pending={isPending && pendingAction === "ticket"} pendingLabel="Creating…"><WorkspaceText text="Create POS ticket" /></ActionFeedback>
-              </button>
-            ) : null}
-          </div>
-
-          {booking.posTicket ? (
-            <div className="grid gap-3 rounded-lg border border-zinc-200 bg-white p-4 text-sm sm:grid-cols-2">
-              <p>
-                <span className="block text-zinc-500"><WorkspaceText text="Ticket" /></span>
-                <span className="font-semibold text-zinc-950">
-                  {booking.posTicket.ticketNumber}
-                </span>
-              </p>
-              <p>
-                <span className="block text-zinc-500"><WorkspaceText text="Status" /></span>
-                <span className="font-semibold capitalize text-zinc-950">
-                  <WorkspaceText text={statusLabel(booking.posTicket.status)} />
-                </span>
-              </p>
-              <p>
-                <span className="block text-zinc-500"><WorkspaceText text="Subtotal" /></span>
-                <span className="font-semibold text-zinc-950">
-                  {formatMoney(booking.posTicket.totals.subtotal)}
-                </span>
-              </p>
-              <p>
-                <span className="block text-zinc-500"><WorkspaceText text="Tax" /></span>
-                <span className="font-semibold text-zinc-950">
-                  {formatMoney(booking.posTicket.totals.tax_amount)}
-                </span>
-              </p>
-              <p>
-                <span className="block text-zinc-500"><WorkspaceText text="Total" /></span>
-                <span className="font-semibold text-zinc-950">
-                  {formatMoney(booking.posTicket.totals.total)}
-                </span>
-              </p>
-              <p>
-                <span className="block text-zinc-500"><WorkspaceText text="Payment" /></span>
-                <span className="font-semibold capitalize text-zinc-950">
-                  <WorkspaceText text={booking.posTicket.paymentStatus} />
-                </span>
-              </p>
-            </div>
-          ) : (
-            <div className="grid gap-2 text-sm text-zinc-700">
-              <p>
-                <WorkspaceText text="The ticket will use booked services, booked prices, and assigned staff snapshots. POS owns discounts, tax, tips, and payments after creation." />
-              </p>
-              {ticketConversionBlocked ? (
-                <p className="font-semibold text-amber-700">
-                  <WorkspaceText text="Confirm this appointment before creating a POS ticket." />
-                </p>
-              ) : null}
-              {missingStaff ? (
-                <p className="font-semibold text-amber-700">
-                  <WorkspaceText text="One or more services are unassigned; ticket staff attribution may need review." />
-                </p>
-              ) : null}
-            </div>
-          )}
-
-          {paymentPending ? (
-            <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800">
-              <WorkspaceText text="Payment pending: the appointment is complete, but this POS ticket is not fully paid." />
-            </p>
-          ) : null}
-
-          {hasTicket && booking.normalizedStatus === "cancelled" ? (
-            <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800">
-              <WorkspaceText text="This appointment was cancelled after ticket creation. Review the POS ticket separately." />
-            </p>
-          ) : null}
-        </section>
-
-        <details className="owner-manage-disclosure">
-          <summary><WorkspaceText text="Timeline" /></summary>
-          <div className="mt-2 grid gap-2">
-            {booking.events.length === 0 ? (
-              <p className="rounded-lg border border-dashed border-zinc-300 p-4 text-sm text-zinc-500">
-                <WorkspaceText text="No status events recorded." />
-              </p>
-            ) : (
-              booking.events.map((event) => (
-                <div className="rounded-lg border border-zinc-200 px-4 py-3" key={event.id}>
-                  <p className="text-sm font-semibold capitalize text-zinc-950">
-                    <WorkspaceText text={eventLabel(event)} />
-                  </p>
-                  <p className="mt-1 text-xs text-zinc-500">
-                    <WorkspaceText text={formatDateTime(event.created_at, timezone)} />
-                  </p>
-                </div>
-              ))
-            )}
-          </div>
-        </details>
-
-        {canManage ? (
-          <section className="grid gap-4">
-            <h3 className="text-sm font-semibold uppercase text-zinc-500"><WorkspaceText text="Actions" /></h3>
-            <label className="grid gap-1">
-              <span className="text-sm font-semibold text-zinc-700">
-                <WorkspaceText text="Note (optional)" />
-              </span>
-              <input
-                className="min-h-10 rounded-md border border-zinc-300 px-3 text-sm"
-                onChange={(event) => setReason(event.target.value)}
-                value={reason}
-              />
-            </label>
-            <div className="flex flex-wrap gap-2">
-              {validActions.map((action) => (
-                <button
-                  className="min-h-10 rounded-md bg-[#f26f3d] px-3 text-sm font-semibold text-white disabled:opacity-60"
-                  disabled={isPending || ((action.command === "mark_no_show" || action.command === "mark_no_show_excused") && booking.normalizedStatus !== "no_show" && Date.parse(booking.start_at) > noShowClock)}
-                  key={action.command}
-                  aria-busy={isPending && pendingAction === "status:" + action.command}
-                  onClick={() => runStatus(action.command)}
-                  type="button"
-                >
-                  <ActionFeedback pending={isPending && pendingAction === "status:" + action.command} pendingLabel="Updating…"><WorkspaceText text={action.label} /></ActionFeedback>
-                </button>
-              ))}
-            </div>
-
-<details className="owner-manage-disclosure"><summary><WorkspaceText text="Reschedule" /></summary>            <form className="grid gap-3 rounded-lg border border-zinc-200 p-4" onSubmit={runReschedule}>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="grid gap-1">
-                  <span className="text-sm font-semibold text-zinc-700"><WorkspaceText text="Start" /></span>
-                  <input
-                    className="min-h-10 rounded-md border border-zinc-300 px-3 text-sm"
-                    onChange={(event) => setRescheduleStart(event.target.value)}
-                    type="datetime-local"
-                    value={rescheduleStart}
-                  />
-                </label>
-                <label className="grid gap-1">
-                  <span className="text-sm font-semibold text-zinc-700"><WorkspaceText text="End" /></span>
-                  <input
-                    className="min-h-10 rounded-md border border-zinc-300 px-3 text-sm"
-                    onChange={(event) => setRescheduleEnd(event.target.value)}
-                    type="datetime-local"
-                    value={rescheduleEnd}
-                  />
-                </label>
-              </div>
-              <label className="grid gap-1">
-                <span className="text-sm font-semibold text-zinc-700">
-                  <WorkspaceText text="Override reason" />
-                </span>
-                <input
-                  className="min-h-10 rounded-md border border-zinc-300 px-3 text-sm"
-                  onChange={(event) => setOverrideReason(event.target.value)}
-                  value={overrideReason}
-                />
-              </label>
-              <button
-                className="w-fit min-h-10 rounded-md border border-zinc-300 px-3 text-sm font-semibold text-zinc-950 disabled:opacity-60"
-                disabled={isPending}
-                aria-busy={isPending && pendingAction === "reschedule"}
-                type="submit"
-              >
-                <ActionFeedback pending={isPending && pendingAction === "reschedule"} pendingLabel="Saving…"><WorkspaceText text="Save time" /></ActionFeedback>
-              </button>
-            </form></details>
-
-<details className="owner-manage-disclosure"><summary><WorkspaceText text="Assign staff" /></summary>            <form className="grid gap-3 rounded-lg border border-zinc-200 p-4" onSubmit={runReassign}>
-
-              {booking.lines.map((line, index) => (
-                <label className="grid gap-1" key={line.id}>
-                  <span className="text-sm font-semibold text-zinc-700">
-                    {line.service_name_snapshot}
-                  </span>
-                  <select
-                    className="min-h-10 rounded-md border border-zinc-300 bg-white px-3 text-sm"
-                    onChange={(event) => {
-                      setLineAssignments((current) =>
-                        current.map((assignment) =>
-                          assignment.bookingLineId === line.id
-                            ? { ...assignment, staffId: event.target.value }
-                            : assignment,
-                        ),
-                      );
-                    }}
-                    value={lineAssignments[index]?.staffId ?? ""}
-                  >
-                    <option value=""><WorkspaceText text="Unassigned" /></option>
-                    {staffForService(options).map((staff) => (
-                      <option key={staff.id} value={staff.id}>
-                        {staff.display_name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ))}
-              <button
-                className="w-fit min-h-10 rounded-md border border-zinc-300 px-3 text-sm font-semibold text-zinc-950 disabled:opacity-60"
-                disabled={isPending}
-                aria-busy={isPending && pendingAction === "reassign"}
-                type="submit"
-              >
-                <ActionFeedback pending={isPending && pendingAction === "reassign"} pendingLabel="Saving…"><WorkspaceText text="Save assignment" /></ActionFeedback>
-              </button>
-            </form></details>
-          </section>
-        ) : null}
-      </div>
-    </ModalFrame>
-  );
+  const scope = useExperienceScope()?.context.scope;
+  const clock = useBookingClock();
+  return <AppointmentDetailDialog key={`${scope}:${booking.id}`} booking={booking} canManage={canManage} onClose={onClose} options={options} timezone={timezone}
+    inspiration={<CustomerInspirationSection booking={booking} />}
+    customerHistory={<HistoryLinkControl owner bookingId={booking.id} timezone={timezone} />}
+    relatedActions={(current, pending) => <>
+      {canManage && onRepeat ? <OwnerBookAgain booking={current} options={options} date={todayInTimeZone(timezone)} disabled={pending} onRepeat={onRepeat} /> : null}
+      {canManage && onRepeat && current.payment_status === "pending" ? <OwnerBookingPaymentLink bookingId={current.id} /> : null}
+      {canManage && ["pending", "scheduled", "confirmed"].includes(current.status) && clock > 0 && Date.parse(current.start_at) > clock ? <ResendBookingLink key={current.id} bookingId={current.id} email={current.customer?.email} phone={current.customer?.phone} /> : null}
+    </>} />;
 }
 
 function actionSetForStatus(status: string) {
@@ -4858,6 +4361,26 @@ export function BookingWorkspaceClient({
         : null,
     [bookings, selectedBookingId],
   );
+  const focusRoot = useRef<HTMLElement>(null);
+  const focusedRequests = useRef(new Set<string>());
+  const scope = useExperienceScope()?.context.scope;
+  const requestedFocus = searchParams.get("focusBookingId");
+  const focusBookingId = requestedFocus && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestedFocus) ? requestedFocus.toLowerCase() : null;
+  useEffect(() => {
+    focusRoot.current?.querySelectorAll<HTMLElement>("[data-notification-focus]").forEach(row => { delete row.dataset.notificationFocus; });
+    if (!scope || !focusBookingId || selectedBookingId || !bookings.some(item => item.id === focusBookingId && dateParts(item.start_at, timezone).date === filters.date)) return;
+    const row = focusRoot.current?.querySelector<HTMLElement>(`[data-booking-id="${focusBookingId}"]`);
+    if (!row) return;
+    const key = `${scope}:${filters.date}:${focusBookingId}`;
+    row.dataset.notificationFocus = "true";
+    const frame = requestAnimationFrame(() => {
+      if (!focusedRequests.current.has(key) && row.isConnected && row.getClientRects().length) {
+        row.scrollIntoView({ block: "center", behavior: "auto" });
+        focusedRequests.current.add(key);
+      }
+    });
+    return () => { cancelAnimationFrame(frame); delete row.dataset.notificationFocus; };
+  }, [bookings, filters.date, focusBookingId, scope, selectedBookingId, timezone]);
   const [drawerPrefill, setDrawerPrefill] = useState<DraftPrefill | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const ownerCreatePendingRef = useRef(false);
@@ -4951,7 +4474,7 @@ export function BookingWorkspaceClient({
   const setupIncomplete = Object.values(bookingReadinessSteps({ settings, warnings })).some((ready) => !ready);
 
   return (
-    <main
+    <main ref={focusRoot}
       aria-label={__vt(`${accountName} ${salonName} booking workspace`)}
       className={classNames(styles.bookingSurface, styles.ownerRoot)}
       data-booking-surface="owner"

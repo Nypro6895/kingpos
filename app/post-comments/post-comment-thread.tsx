@@ -8,6 +8,7 @@ import { InlineCommentComposer } from "./inline-comment-composer";
 import { CommentAvatar } from "./comment-avatar";
 import { useCommentComposerVisibility } from "@/components/use-comment-composer-visibility";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { commentDisplayName } from "@/lib/comment-identity";
 
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
@@ -367,6 +368,9 @@ function PostCommentThreadContent({
   viewer,
 }: PostCommentThreadProps) {
   const __vt = useWorkspaceTranslation();
+  const params = useSearchParams();
+  const requestedComment = params.get("comment");
+  const highlightedCommentId = requestedComment && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestedComment) ? requestedComment.toLowerCase() : null;
 
   const [active, setActive] = useState(false);
   const enabled = !inlineComposer || expanded || active;
@@ -384,6 +388,8 @@ function PostCommentThreadContent({
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   useCommentComposerVisibility(textareaRef, body);
   const highlightedCommentIdRef = useRef<string | null>(null);
+  const scrolledCommentIdRef = useRef<string | null>(null);
+  const threadRef = useRef<HTMLElement | null>(null);
   const onCountChangeRef = useRef(onCountChange);
   const refreshTimerRef = useRef<number | null>(null);
   const submitPendingRef = useRef(false);
@@ -428,18 +434,14 @@ function PostCommentThreadContent({
   }, [autoFocusComposer, key, focusKey]);
 
   useEffect(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
-
-    const params = new URLSearchParams(window.location.search);
-    highlightedCommentIdRef.current = params.get("comment");
-  }, [key]);
-
-  useEffect(() => {
+    highlightedCommentIdRef.current = highlightedCommentId;
+    scrolledCommentIdRef.current = null;
+    // Query-only navigation to a different notification can reuse this thread.
+    // Invalidate its older read without resetting the composer/reply draft.
+    loadVersionRef.current += 1;
     if (enabled) loadPage(0, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, enabled]);
+  }, [key, enabled, highlightedCommentId]);
 
   useEffect(() => {
     if (!loaded || typeof window === "undefined") {
@@ -448,14 +450,15 @@ function PostCommentThreadContent({
 
     const highlightedCommentId = highlightedCommentIdRef.current;
 
-    if (!highlightedCommentId) {
+    if (!highlightedCommentId || scrolledCommentIdRef.current === highlightedCommentId) {
       return;
     }
 
-    const element = document.getElementById(`comment-${highlightedCommentId}`);
+    const element = threadRef.current?.querySelector<HTMLElement>(`[id="comment-${highlightedCommentId}"]`);
 
     if (element) {
       element.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      scrolledCommentIdRef.current = highlightedCommentId;
     }
   }, [comments, loaded]);
 
@@ -568,7 +571,7 @@ function PostCommentThreadContent({
         let incoming: PostComment[] = [];
         let page;
         do {
-          page = await fetchPostCommentsPage({ offset: next, pageSize, target });
+          page = await fetchPostCommentsPage({ offset: next, pageSize, target, commentId: next === 0 ? highlightedCommentIdRef.current : undefined });
           if (!mountedRef.current || version !== loadVersionRef.current) return;
           if (page.error) throw new Error(page.error);
           incoming = mergeComments(incoming, page.items);
@@ -594,6 +597,10 @@ function PostCommentThreadContent({
         setLoadStatus("");
       } catch (error) {
         if (mountedRef.current && version === loadVersionRef.current) {
+          if (error instanceof Error && error.message === "Comment could not be found.") {
+            setComments([]);
+            hasRenderedPageRef.current = false;
+          }
           setLoadStatus(error instanceof Error ? error.message : "Comments could not be loaded. Please try again.");
           setLoaded(true);
           setLoadError(!hasRenderedPageRef.current);
@@ -847,7 +854,7 @@ function PostCommentThreadContent({
   const canSubmit = viewer.isAuthenticated && body.trim().length > 0 && !posting;
 
   return (
-    <section className={[compact ? "grid gap-3" : "grid gap-4", className].filter(Boolean).join(" ")}>
+    <section ref={threadRef} className={[compact ? "grid gap-3" : "grid gap-4", className].filter(Boolean).join(" ")}>
       {compact ? (
         <h3 className="sr-only"><WorkspaceText text="Comments for" /> <WorkspaceText text={target.title ?? "post"} /></h3>
       ) : (
@@ -887,6 +894,7 @@ function PostCommentThreadContent({
           groupedComments.roots.map((comment) => (
             <CommentItem
               comment={comment}
+              focusCommentId={highlightedCommentId}
               commentsById={groupedComments.commentsById}
               key={comment.id}
               onDelete={(item) => removeComment(item, "delete")}
@@ -972,6 +980,7 @@ function PostCommentThreadContent({
 
 function CommentItem({
   comment,
+  focusCommentId,
   commentsById,
   onDelete,
   onEdit,
@@ -982,6 +991,7 @@ function CommentItem({
   viewer,
 }: {
   comment: DraftComment;
+  focusCommentId?: string | null;
   commentsById: Map<string, DraftComment>;
   onDelete: (comment: DraftComment) => void;
   onEdit: (comment: DraftComment, body: string) => void;
@@ -991,7 +1001,9 @@ function CommentItem({
   replyingToName?: string | null;
   viewer: PostCommentViewer;
 }) {
-  const [repliesExpanded, setRepliesExpanded] = useState(false);
+  const focusInReplies = Boolean(focusCommentId && replies.some(reply => reply.id === focusCommentId));
+  const [expandedState, setExpandedState] = useState({ focusCommentId, expanded: focusInReplies });
+  const repliesExpanded = expandedState.focusCommentId === focusCommentId ? expandedState.expanded : focusInReplies;
   const [isEditing, setIsEditing] = useState(false);
   const [draftState, setDraftState] = useState(() => ({
     body: comment.body,
@@ -1126,7 +1138,7 @@ function CommentItem({
           </div>
         </div>
       </div>
-      {replies.length > 0 ? <button type="button" aria-expanded={repliesExpanded} onClick={()=>setRepliesExpanded(current=>!current)} className="col-start-2 justify-self-start text-xs font-semibold text-zinc-500"><WorkspaceText text={repliesExpanded ? "Hide replies" : `View ${replies.length} ${replies.length === 1 ? "reply" : "replies"}`} /></button> : null}
+      {replies.length > 0 ? <button type="button" aria-expanded={repliesExpanded} onClick={()=>setExpandedState({focusCommentId,expanded:!repliesExpanded})} className="col-start-2 justify-self-start text-xs font-semibold text-zinc-500"><WorkspaceText text={repliesExpanded ? "Hide replies" : `View ${replies.length} ${replies.length === 1 ? "reply" : "replies"}`} /></button> : null}
       {replies.length > 0 && repliesExpanded ? (
         <div className="col-start-2 grid gap-2">
           {replies.map((reply) => (

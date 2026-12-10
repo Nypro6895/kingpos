@@ -10,6 +10,19 @@ function readString(formData: FormData, key: string) {
 
 type RpcActionPayload = { code?: string; message?: string; ok?: boolean } | null;
 
+export async function cancelStaffBookingRequestAction(bookingId: string, expectedUpdatedAt?: string): Promise<{ ok: boolean; message?: string; noticeQueued?: boolean; already_cancelled?: boolean }> {
+  const supabase = await createAuthenticatedSupabaseServerClient();
+  if (!supabase) return { ok: false, message: "Sign in required." };
+  const { data, error } = expectedUpdatedAt
+    ? await supabase.rpc("respond_current_assigned_booking_request", { p_booking_id: bookingId, p_command: "cancel", p_expected_updated_at: expectedUpdatedAt, p_acknowledge_no_show: false })
+    : await supabase.rpc("cancel_assigned_booking_request", { p_booking_id: bookingId });
+  if (error) return { ok: false, message: "Unable to cancel this request. Refresh the schedule before trying again." };
+  const result = data as { ok: boolean; message?: string; noticeQueued?: boolean; already_cancelled?: boolean } | null;
+  if (!result?.ok) return { ok: false, message: result?.message ?? "Unable to cancel this request." };
+  for (const path of ["/staff/appointments", "/bookings", "/my-bookings", `/my-bookings/${bookingId}`, "/notifications"]) revalidatePath(path);
+  return result;
+}
+
 function readRpcPayload(data: unknown) {
   return data as RpcActionPayload;
 }
@@ -127,14 +140,16 @@ export async function confirmStaffBookingAction(formData: FormData) {
   revalidatePath("/notifications");
 }
 
-export async function confirmStaffBookingWithReviewAction(input: {bookingId: string; acknowledgeNoShow?: boolean}): Promise<{ok:boolean;timings?:{auth:number;rpc:number};message?:string;noShowHistory?:import("@/lib/booking-no-show").NoShowHistoryItem[]}> {
+export async function confirmStaffBookingWithReviewAction(input: {bookingId: string; acknowledgeNoShow?: boolean; expectedUpdatedAt?: string}): Promise<{ok:boolean;timings?:{auth:number;rpc:number};message?:string;noShowHistory?:import("@/lib/booking-no-show").NoShowHistoryItem[]}> {
   const started = performance.now();
   const supabase = await createAuthenticatedSupabaseServerClient();
   const authenticated = performance.now();
   if (!supabase) return {ok:false,message:"Sign in required."};
-  const {data,error}=await supabase.rpc("confirm_assigned_booking_with_review",{p_booking_id:input.bookingId,p_acknowledge_no_show:input.acknowledgeNoShow===true});
+  const {data,error}= input.expectedUpdatedAt
+    ? await supabase.rpc("respond_current_assigned_booking_request",{p_booking_id:input.bookingId,p_command:"confirm",p_expected_updated_at:input.expectedUpdatedAt,p_acknowledge_no_show:input.acknowledgeNoShow===true})
+    : await supabase.rpc("confirm_pending_assigned_booking_request",{p_booking_id:input.bookingId,p_acknowledge_no_show:input.acknowledgeNoShow===true});
   const timings = { auth: authenticated - started, rpc: performance.now() - authenticated };
-  if(error)return {ok:false,message:error.message,timings};
+  if(error)return {ok:false,message:"Unable to confirm appointment. Refresh the schedule before trying again.",timings};
   const result=data as {ok:boolean;code?:string;message?:string;noShowHistory?:import("@/lib/booking-no-show").NoShowHistoryItem[]};
   if(!result?.ok)return {ok:false,message:result?.message ?? "Unable to confirm this appointment.",noShowHistory:result?.noShowHistory,timings};
   revalidatePath("/staff/appointments");

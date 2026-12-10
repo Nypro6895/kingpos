@@ -2,6 +2,10 @@ import { isPostCommentTargetType, loadPostCommentsPage, normalizePostCommentTarg
 
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
+  const commentId = params.get("commentId");
+  if (params.getAll("commentId").length > 1 || commentId !== null && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(commentId)) {
+    return Response.json({ error: "Comment target is not valid." }, { status: 400, headers: { "Cache-Control": "private, no-store" } });
+  }
   const sourceType = params.get("sourceType");
   if (!isPostCommentTargetType(sourceType)) {
     return Response.json({ error: "Comment target is not valid." }, { status: 400 });
@@ -11,6 +15,7 @@ export async function GET(request: Request) {
   const started = performance.now();
   try {
     const page = await loadPostCommentsPage({
+      commentId,
       target,
       offset: Number(params.get("offset") ?? 0),
       pageSize: Number(params.get("pageSize") ?? 10),

@@ -1,0 +1,3 @@
+import{build}from'esbuild';
+const result=await build({entryPoints:['lib/notification-feed-items.ts'],bundle:true,platform:'node',format:'esm',write:false,plugins:[{name:'notification-boundary',setup(b){b.onResolve({filter:/current-context$/},()=>({path:'context',namespace:'stub'}));b.onLoad({filter:/.*/,namespace:'stub'},()=>({contents:'export const getManageWorkspaceId=id=>`salon:${id}:manage`;export const getStaffWorkspaceId=id=>`salon:${id}:staff`;'}));}}]});
+export const {appNotificationToFeedItem}=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].text).toString('base64'));

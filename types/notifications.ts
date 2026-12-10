@@ -36,6 +36,7 @@ export type NotificationFeedItem = {
     actionable: boolean;
   };
   body: string | null;
+  appointmentSummary?: string | null;
   createdAt: string;
   id: string;
   kindLabel: string;

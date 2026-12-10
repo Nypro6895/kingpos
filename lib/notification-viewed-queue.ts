@@ -3,9 +3,11 @@ export function createNotificationViewedQueue(options: {
   send: (ids: string[], signal: AbortSignal) => Promise<{ ids: string[]; unreadCount?: number; scopeKey?: string }>;
   acknowledge: (response: { ids: string[]; unreadCount?: number; scopeKey?: string }) => void;
   available: () => boolean;
-  failed?: () => void;
+  failed?: (ids: string[]) => void;
+  rejected?: (ids: string[]) => void;
   delay?: number;
   retryDelays?: number[];
+  timeoutMs?: number;
 }) {
   const pending = new Set<string>();
   const confirmed = new Set<string>();
@@ -23,26 +25,31 @@ export function createNotificationViewedQueue(options: {
     const epoch = generation;
     const controller = new AbortController();
     running = controller;
+    let timedOut = false;
+    const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, options.timeoutMs ?? 15_000);
     const ids = [...pending].slice(0, 50);
     ids.forEach(id => pending.delete(id));
     let failed = false;
     try {
-      const response = await options.send(ids, controller.signal);
+      const aborted = new Promise<never>((_, reject) => { controller.signal.addEventListener("abort", () => reject(new Error("Read acknowledgement cancelled.")), { once: true }); });
+      const response = await Promise.race([options.send(ids, controller.signal), aborted]);
       if (generation !== epoch || controller.signal.aborted) return;
       if (!Array.isArray(response.ids)) throw Error("Invalid read acknowledgement");
       const sent = new Set(ids);
       const accepted = [...new Set(response.ids.filter(id => typeof id === "string" && sent.has(id)))];
       accepted.forEach(id => confirmed.add(id));
       // Rejected IDs may no longer be accessible. Do not keep replaying them.
+      options.rejected?.(ids.filter(id => !accepted.includes(id)));
       options.acknowledge({ ...response, ids: accepted });
       failures = 0;
     } catch {
-      if (generation !== epoch || controller.signal.aborted) return;
+      if (generation !== epoch || (controller.signal.aborted && !timedOut)) return;
       ids.forEach(id => pending.add(id));
       failed = true;
       ++failures;
-      options.failed?.();
+      options.failed?.(ids);
     } finally {
+      clearTimeout(timeout);
       if (generation === epoch) {
         running = undefined;
         if (!failed) schedule();

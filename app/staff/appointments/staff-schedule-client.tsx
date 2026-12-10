@@ -13,7 +13,7 @@ export function StaffScheduleClient({ scope, initialSnapshot, params }: { scope:
     const value = params[key]; const first = Array.isArray(value) ? value[0] : value;
     if (first) query.set(key, first);
   }
-  const { available, data } = useStaffReadResource(scope, initialSnapshot, query);
+  const { available, data, refresh } = useStaffReadResource(scope, initialSnapshot, query);
   if (!available || !data) return <PageLoadingSkeleton />;
-  return <StaffScheduleView data={data.data.result} params={params} salonId={data.data.salonId} />;
+  return <StaffScheduleView key={`${scope}:${data.data.staffId}`} onRefresh={refresh} data={data.data.result} params={params} salonId={data.data.salonId} scope={scope} />;
 }

@@ -1,3 +1,4 @@
+import { groupStaffAppointments, staffAppointmentPreview } from "@/lib/staff-appointment-groups";
 import "server-only";
 import { defaultStaffScheduleDate } from "@/lib/staff-schedule-date";
 
@@ -43,6 +44,8 @@ export type StaffAppointmentsSearchParams = {
   range?: string | string[];
   status?: string | string[];
   bookingId?: string | string[];
+  focusBookingId?: string | string[];
+  focusLineId?: string | string[];
   date?: string | string[];
   quickId?: string | string[];
   view?: string | string[];
@@ -50,6 +53,10 @@ export type StaffAppointmentsSearchParams = {
 
 export type StaffAppointmentLine = {
   noShowKind?: import("@/lib/booking-no-show").NoShowKind;
+  lineType?: "service" | "add_on" | "custom";
+  parentBookingLineId?: string | null;
+  services?: StaffAppointmentLine[];
+  bookingUpdatedAt?: string;
   bookingId: string;
   salonId?: string;
   completedAt: string | null;
@@ -116,6 +123,7 @@ export type StaffAppointmentsData = {
 
 type BookingLineRow = {
   booking: {
+    updated_at: string;
     confirmation_status: BookingConfirmationStatus;
     payment_status?: BookingPaymentStatus;
     id: string;
@@ -126,6 +134,8 @@ type BookingLineRow = {
     status: BookingStatus;
     no_show_kind?: import("@/lib/booking-no-show").NoShowKind;
   } | null;
+  line_type: "service" | "add_on" | "custom";
+  parent_booking_line_id: string | null;
   completed_at: string | null;
   id: string;
   line_status: BookingLineStatus;
@@ -211,6 +221,9 @@ function mapAppointmentLines(
     .map((line) => ({
       bookingId: line.booking?.id ?? "",
       salonId: line.booking?.salon_id,
+      bookingUpdatedAt: line.booking?.updated_at,
+      lineType: line.line_type,
+      parentBookingLineId: line.parent_booking_line_id,
       completedAt: line.completed_at,
       confirmationStatus: line.booking?.confirmation_status ?? "confirmed",
       paymentStatus: line.booking?.payment_status ?? "not_required",
@@ -477,7 +490,7 @@ export async function getCurrentStaffAppointments(
     supabase
       .from("booking_lines")
       .select(
-        "id, booking_id, service_name_snapshot, line_total, scheduled_start_at, scheduled_end_at, line_status, completed_at, service_note, booking:bookings!inner(id, salon_id, status, no_show_kind, confirmation_status, payment_status, pos_ticket_id, public_notes, salon_timezone_snapshot)",
+        "id, booking_id, line_type, parent_booking_line_id, service_name_snapshot, line_total, scheduled_start_at, scheduled_end_at, line_status, completed_at, service_note, booking:bookings!inner(id, salon_id, updated_at, status, no_show_kind, confirmation_status, payment_status, pos_ticket_id, public_notes, salon_timezone_snapshot)",
       )
       .eq("salon_id", context.currentStaffSalon.id)
       .eq("assigned_staff_id", staff.id)
@@ -489,7 +502,7 @@ export async function getCurrentStaffAppointments(
       ? supabase
           .from("booking_lines")
           .select(
-            "id, booking_id, service_name_snapshot, line_total, scheduled_start_at, scheduled_end_at, line_status, completed_at, service_note, booking:bookings!inner(id, salon_id, status, no_show_kind, confirmation_status, payment_status, pos_ticket_id, public_notes, salon_timezone_snapshot)",
+            "id, booking_id, line_type, parent_booking_line_id, service_name_snapshot, line_total, scheduled_start_at, scheduled_end_at, line_status, completed_at, service_note, booking:bookings!inner(id, salon_id, updated_at, status, no_show_kind, confirmation_status, payment_status, pos_ticket_id, public_notes, salon_timezone_snapshot)",
           )
           .eq("salon_id", context.currentStaffSalon.id)
           .eq("assigned_staff_id", staff.id)
@@ -616,17 +629,14 @@ export async function getCurrentStaffAppointments(
         appointment.status !== "no_show",
     )
     .sort((left, right) => left.startAt.localeCompare(right.startAt));
-  const nextAppointmentDays = {
-    appointments: nextAppointmentCandidates.slice(0, NEXT_APPOINTMENT_DAYS_LIMIT),
-    hasMore: nextAppointmentCandidates.length > NEXT_APPOINTMENT_DAYS_LIMIT,
-  };
+  const nextAppointmentDays = staffAppointmentPreview(nextAppointmentCandidates, NEXT_APPOINTMENT_DAYS_LIMIT);
   const selectedBookingId = firstParam(params.bookingId);
   const selectedAppointment =
     selectedBookingId
-      ? appointments.find(
+      ? groupStaffAppointments(appointments).find(
           (appointment) => appointment.bookingId === selectedBookingId,
         ) ??
-        nextAppointmentCandidates.find(
+        groupStaffAppointments(nextAppointmentCandidates).find(
           (appointment) => appointment.bookingId === selectedBookingId,
         ) ??
         null

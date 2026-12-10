@@ -1,3 +1,12 @@
+## 2026-12-10 — Tích hợp thông báo, Staff Book và sửa lịch hẹn đầy đủ
+- Phạm vi: web / iOS bundled UI / backend / DB; Windows dùng giao diện hosted, không đổi mã shell.
+- File chính: app/bookings/*; app/staff/appointments/*; app/notifications/*; app/navigation-shell.tsx; lib/notification-*; lib/booking-edit-*; lib/app-local-*; supabase/migrations/20261210010000–20261211100000 trong manifest cụm.
+- Thay đổi & lý do: ghép 20 event đã hoàn tất vào đúng baseline live90552fc, giữ hướng Staff history đã phát hành; Detail/Edit riêng, lưu nguyên kế hoạch lịch hẹn bằng version/hash, Staff confirm/cancel và notification mở đúng đối tượng/đọc đồng bộ. Chỉnh điểm chèn trigger cuối để giữ nguyên guard chờ manual deposit từ migration trước.
+- Ảnh hưởng / rủi ro: Owner, Staff, khách/guest; inbox, lịch hẹn, gift/reward/comment focus và command registry dùng chung. Giữ phân quyền/recipient scope, idempotent retry, private notes và suppression thanh toán. Cần QA toàn chuỗi migration/bản tích hợp; không gửi thư/SMS/push hay giao dịch thật trong QA.
+- Cần làm khi deploy: root ghép dependencies Owner booking/priority/continuity; kiểm toàn chuỗi DB additive theo hash; refresh native bundled assets/policy nếu build iOS; build/test bản tích hợp; xác minh alias/source trước promotion. Không đổi Windows binary chỉ vì UI hosted đổi.
+- Đã kiểm tra: full TypeScript; lint 0 lỗi, 2 cảnh báo có sẵn; 47 file focused với các lỗi closure/browser đã sửa và recheck; regression manual-deposit11/11, calendar/exact12/12, các file UI/Staff lỗi cũ26/26. Chromium19viewport320–1920 ×7states, Detail pixel equality, 44px controls, console checks trong fixture. PostgreSQL multi-session chưa chạy trong cụm; root kiểm bản ghép cuối. Chưa nghiệm thu native/thiết bị thật.
+- Trạng thái: chờ deploy
+
 ## 2026-12-10 — Tích hợp Settings, Staff, Services, mã liên kết và đóng cửa tạm thời
 - Phạm vi: web / iOS bundled UI / Windows hosted / backend / DB.
 - File chính: `app/settings/`, `app/services/`, `app/staff/`, `app/my-place/`, `app/salon-profile/salon-status-editor*`, các helper điều hướng/quyền, bốn migration `20261204050000`, `20261208050000`, `20261210180000`, `20261211180000`.

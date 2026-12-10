@@ -3,7 +3,8 @@
 import type { NoShowHistoryItem } from "@/lib/booking-no-show";
 
 // A native modal keeps focus inside the warning and returns it to the trigger.
-export function confirmNoShowHistory(history: NoShowHistoryItem[]): Promise<boolean> {
+export function confirmNoShowHistory(history: NoShowHistoryItem[], signal?: AbortSignal): Promise<boolean> {
+  if (signal?.aborted) return Promise.resolve(false);
   return new Promise((resolve) => {
     const dialog = document.createElement("dialog");
     dialog.className = "fixed inset-0 m-auto w-[calc(100%_-_2rem)] max-w-lg max-h-[85dvh] overflow-y-auto rounded-2xl border border-orange-200 bg-white p-5 text-zinc-900 shadow-xl backdrop:bg-black/40";
@@ -45,9 +46,13 @@ export function confirmNoShowHistory(history: NoShowHistoryItem[]): Promise<bool
     confirm.className = "min-h-11 rounded-xl bg-orange-600 px-4 text-sm font-semibold text-white";
     confirm.textContent = "Confirm anyway";
     let finished = false;
+    const resetEvents = ["reylumi:experience-reset", "reylumi:app-local-reset", "reylumi:experience-scope-changed"];
+    const reset = () => finish(false);
     function finish(value: boolean) {
       if (finished) return;
       finished = true;
+      for (const name of resetEvents) window.removeEventListener(name, reset);
+      signal?.removeEventListener("abort", reset);
       dialog.close();
       dialog.remove();
       resolve(value);
@@ -58,6 +63,9 @@ export function confirmNoShowHistory(history: NoShowHistoryItem[]): Promise<bool
     dialog.addEventListener("keydown", (event) => event.stopPropagation());
     buttons.append(back, confirm);
     dialog.append(title, description, list, buttons);
+    for (const name of resetEvents) window.addEventListener(name, reset);
+    signal?.addEventListener("abort", reset, { once: true });
+    if (signal?.aborted) { finish(false); return; }
     document.body.append(dialog);
     dialog.showModal();
     back.focus();

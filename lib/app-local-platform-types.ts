@@ -52,6 +52,9 @@ export const APP_LOCAL_PLATFORM_READS = {
 } as const;
 
 export const ROLE_READS = {
+  "http.bookings.edit.context": { method: "GET", path: "/api/bookings/edit/context", argumentKeys: ["bookingId"], access: "scoped", cacheable: false },
+  "http.bookings.edit.preview": { method: "POST", path: "/api/bookings/edit/preview", argumentKeys: ["input"], bodyArgument: "input", access: "scoped", cacheable: false },
+  "http.bookings.edit.staff-candidates": { method: "POST", path: "/api/bookings/edit/staff-candidates", argumentKeys: ["input"], bodyArgument: "input", access: "scoped", cacheable: false },
   "http.owner.reward-discovery": { method: "GET", path: "/api/rewards/owner-discovery", argumentKeys: [], access: "scoped", cacheable: false },
   "http.owner.shop-money": { method: "GET", path: "/api/shop-money", argumentKeys: ["op", "salonId", "start", "end"], access: "scoped", cacheable: false },
   "http.owner.attention": { method: "GET", path: "/api/owner-attention", argumentKeys: ["salonId", "item", "page", "mode"], access: "scoped", cacheable: false },
@@ -70,6 +73,7 @@ export const ROLE_COMMANDS = {
   "http.staff.create-appointment": { method: "POST", path: "/api/staff/create-appointment", argumentKeys: ["input"] },
   "http.staff.report-no-show": { method: "POST", path: "/api/staff/report-no-show", argumentKeys: ["input"] },
   "http.staff.confirm-booking": { method: "POST", path: "/api/staff/confirm-booking", argumentKeys: ["input"] },
+  "http.staff.cancel-booking-request": { method: "POST", path: "/api/staff/cancel-booking-request", argumentKeys: ["input"] },
   "http.staff.booking-preferences": { method: "POST", path: "/api/staff/booking-preferences", argumentKeys: ["input"] },
   "http.notifications.preferences": { method: "POST", path: "/api/notifications/preferences", argumentKeys: ["input"] },
   "http.owner.closing": { method: "POST", path: "/api/pos/closing", argumentKeys: ["input"] },

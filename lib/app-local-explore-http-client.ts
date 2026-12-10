@@ -34,8 +34,9 @@ export function createAppLocalExploreHttpFetch(options: { scope: () => string | 
       validateAppLocalRewardQuery(reward, args);
     } else if (method === "GET") {
       const comments = url.pathname === "/api/post-comments", social = url.pathname === "/api/explore/salon-social";
-      const keys = comments ? ["sourceType", "sourceId", "offset", "pageSize"] : social ? ["ids"] : ["q", "location", "category"];
+      const keys = comments ? ["sourceType", "sourceId", "offset", "pageSize", "commentId"] : social ? ["ids"] : ["q", "location", "category"];
       if ([...url.searchParams].some(([key, value]) => !keys.includes(key) || value.length > (social ? 8192 : 512) || url.searchParams.getAll(key).length !== 1)) throw new Error("Unsupported Explore request");
+      if (comments && url.searchParams.has("commentId") && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(url.searchParams.get("commentId")!)) throw new Error("Unsupported Explore request");
       name = comments ? "http.explore.post-comments" : social ? "http.explore.salon-social" : "http.explore.suggestions"; args = Object.fromEntries(url.searchParams);
     } else {
       if (url.search) throw new Error("Unsupported Explore request");

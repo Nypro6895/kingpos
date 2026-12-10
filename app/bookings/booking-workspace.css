@@ -1216,3 +1216,9 @@
 }
 
 .owner-schedule-tabs:has(.owner-schedule-menu[open]) > button[aria-current=page] {color:var(--booking-muted);border-bottom-color:transparent}
+
+/* Only the appointment addressed by a notification gets a quiet focus cue. */
+[data-booking-surface="owner"] .owner-agenda-item[data-notification-focus="true"] {
+  outline: 2px solid var(--booking-orange-light, #f1c3a5);
+  outline-offset: 3px;
+}

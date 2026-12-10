@@ -35,6 +35,17 @@ export function createAppLocalRoleHttpFetch(options: { scope: () => string | und
     const scope = options.scope(); if (!scope) throw new Error("Connect to verify your account.");
     if (read) {
       const [name, rule] = read, allowed: readonly string[] = rule.argumentKeys;
+      if ("bodyArgument" in rule) {
+        if (url.search) throw new Error("Unsupported application query");
+        const text = init?.body !== undefined ? typeof init.body === "string" ? init.body : null : request ? await request.clone().text() : null;
+        if (text === null || new TextEncoder().encode(text).byteLength > 64 * 1024) throw new Error("Invalid appointment plan");
+        let data: unknown; try { data = JSON.parse(text); } catch { return new Response(null, { status: 400 }); }
+        if (!data || typeof data !== "object" || Array.isArray(data)) return new Response(null, { status: 400 });
+        const result = await host.read<AppLocalHttpResponse>(name, { input: text }, { scope, signal: signal ?? undefined });
+        cancelled(signal);
+        if (result.scope !== scope || options.scope() !== scope || !result.data) throw new Error("Your account has changed. Please reopen this page.");
+        return response(result.data);
+      }
       if ([...url.searchParams].some(([key, item]) => !allowed.includes(key) || item.length > 512 || url.searchParams.getAll(key).length !== 1)) throw new Error("Unsupported application query");
       const result = await host.read<AppLocalHttpResponse>(name, Object.fromEntries(url.searchParams), { scope, signal: signal ?? undefined });
       cancelled(signal);

@@ -135,8 +135,9 @@ export async function readAppLocalExploreResource(name: string, args: Record<str
     response = await (name === "http.rewards.discover" ? rewardDiscoverGET : rewardProgramGET)(request);
   } else if (name === "http.explore.post-comments" || name === "http.explore.suggestions" || name === "http.explore.salon-social") {
     const comments = name === "http.explore.post-comments", social = name === "http.explore.salon-social";
-    const keys = comments ? ["sourceType", "sourceId", "offset", "pageSize"] : social ? ["ids"] : ["q", "location", "category"];
+    const keys = comments ? ["sourceType", "sourceId", "offset", "pageSize", "commentId"] : social ? ["ids"] : ["q", "location", "category"];
     if (Object.entries(args).some(([key, value]) => !keys.includes(key) || typeof value !== "string" || value.length > (social ? 8192 : 512))) fail(400, "Unsupported Explore request");
+    if (comments && args.commentId !== undefined && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(args.commentId as string)) fail(400, "Unsupported Explore request");
     const url = new URL(comments ? "/api/post-comments" : social ? "/api/explore/salon-social" : "/api/explore/suggestions", "https://reylumi.com"); url.search = new URLSearchParams(args as Record<string, string>).toString();
     const request = new NextRequest(url, { headers: requestHeaders, signal: options.signal });
     response = await (comments ? postCommentsGET : social ? salonSocialGET : suggestionsGET)(request);

@@ -7,6 +7,8 @@ import { defaultGiftDesign, giftCents, giftMoney, normalizeGiftDesign, type Gift
 import { GiftQr as QrCodeTile } from "./gift-qr";
 import { createQrCode } from "@/components/qr-code-tile";
 import { GiftModalLayer } from "./gift-modal-layer";
+import { useExperienceScope } from "@/components/experience-scope";
+import { WorkspaceText } from "@/components/workspace-language";
 import "./gift-card.css";
 import "./customer-wallet.css";
 import { giftApprovalQuote } from "@/lib/gift-approval";
@@ -100,22 +102,50 @@ function WalletActionDialog({action,wallet,transport,draft,onUpdate,onRefresh,on
   </section></div></GiftModalLayer>;
 }
 
-export function CustomerGiftCards({ salonId, transport }: { salonId?:string; transport?:GiftTransport }) {
+export function CustomerGiftCards({ salonId, focusCardId, transport }: { salonId?:string; focusCardId?:string; transport?:GiftTransport }) {
   const [catalog,setCatalog]=useState<GiftReply>();const [fragment,setFragment]=useState({kind:"",token:""});const [cards,setCards]=useState<GiftCardView[]>([]);const [reply,setReply]=useState<GiftReply>({});const [error,setError]=useState("");const [amount,setAmount]=useState("100");const [busy,setBusy]=useState(false);const [session,setSession]=useState<GiftSession>();const [code,setCode]=useState("");const [pin,setPin]=useState("");const request=useRef(crypto.randomUUID());
   const [action,setAction]=useState<WalletAction>();const [transfers,setTransfers]=useState(()=>new Map<string,WalletTransferDraft>());const heading=useRef<HTMLHeadingElement>(null);
-  const [walletLoaded,setWalletLoaded]=useState(false);
+  const [walletLoaded,setWalletLoaded]=useState(false),[walletReadIdentity,setWalletReadIdentity]=useState(""),[walletReadFocus,setWalletReadFocus]=useState<string>();
+  const experience=useExperienceScope(),walletIdentity=`${experience?.context.scope??"personal"}:${experience?.context.viewerId??"session"}`;
+  const walletRoot=useRef<HTMLElement>(null),focused=useRef(""),focusIntent=useRef(""),walletReadEpoch=useRef(0);
+  const focusId=typeof focusCardId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(focusCardId)?focusCardId.toLowerCase():null;
+  const focusUnavailable=Boolean(focusId&&!fragment.kind&&!salonId&&walletLoaded&&walletReadIdentity===walletIdentity&&walletReadFocus===focusCardId&&(!experience||experience.context.authenticated)&&!cards.some(card=>card.id.toLowerCase()===focusId));
+  useEffect(()=>{
+    const root=walletRoot.current,id=focusId;
+    const key=`${walletIdentity}:${id??""}`;
+    if(focusIntent.current!==key){root?.querySelectorAll('[data-notification-focus="true"]').forEach(row=>row.removeAttribute("data-notification-focus"));focusIntent.current=key;focused.current="";}
+    if(!root||!id||fragment.kind||salonId||!walletLoaded||walletReadIdentity!==walletIdentity||walletReadFocus!==focusCardId||experience&&!experience.context.authenticated)return;
+    const card=cards.find(card=>card.id.toLowerCase()===id);
+    if(!card){root.querySelectorAll('[data-notification-focus="true"]').forEach(row=>row.removeAttribute("data-notification-focus"));focused.current="";return;}
+    if(focused.current===key)return;
+    let frame=0;
+    const reveal=()=>{
+      frame=0;if(focused.current===key)return;
+      const row=root.querySelector<HTMLElement>(`[data-wallet-card="${id}"]`);
+      if(!row||row.closest('[inert],[aria-hidden="true"]')||!row.getClientRects().length)return;
+      row.dataset.notificationFocus="true";row.scrollIntoView({block:"center",behavior:"auto"});row.focus({preventScroll:true});focused.current=key;
+    };
+    const schedule=()=>{if(!frame)frame=requestAnimationFrame(reveal);};
+    window.addEventListener("reylumi:screen-ready",schedule);schedule();
+    return()=>{cancelAnimationFrame(frame);window.removeEventListener("reylumi:screen-ready",schedule);};
+  },[focusCardId,focusId,walletIdentity,walletReadIdentity,walletReadFocus,walletLoaded,fragment.kind,salonId,cards,experience]);
+  useEffect(()=>{
+    const reset=()=>{walletReadEpoch.current++;focused.current="";walletRoot.current?.querySelectorAll('[data-notification-focus="true"]').forEach(row=>row.removeAttribute("data-notification-focus"));setWalletLoaded(false);setWalletReadIdentity("");};
+    window.addEventListener("reylumi:experience-reset",reset);window.addEventListener("reylumi:app-local-reset",reset);
+    return()=>{window.removeEventListener("reylumi:experience-reset",reset);window.removeEventListener("reylumi:app-local-reset",reset);};
+  },[]);
   const wallet=useMemo(()=>transport??giftApi("wallet"),[transport]);const online=useMemo(()=>transport??giftApi("online"),[transport]);const publicApi=useMemo(()=>transport??giftApi("public",fragment.token),[transport,fragment.token]);
   const perform=useCallback(async(fn:()=>Promise<void>)=>{setBusy(true);setError("");try{await fn();}catch(e){setError((e as Error).message);}finally{setBusy(false);}},[]);
   useEffect(()=>{const read=()=>{const h=new URLSearchParams(location.hash.slice(1));const kind=h.has("card")?"card":h.has("mobile")?"mobile":"";setFragment({kind,token:h.get(kind)||""});};read();window.addEventListener("hashchange",read);return()=>window.removeEventListener("hashchange",read);},[]);
-  useEffect(()=>{queueMicrotask(()=>{if(fragment.kind==="card")void perform(async()=>{setReply(await publicApi("receive"));});else if(fragment.kind==="mobile")void perform(async()=>{const r=await publicApi("mobile");if(r.session?.qrVisible){const next=await publicApi("scan",{revision:r.session.revision});setSession(next.session);}else setSession(r.session);try{setCards((await wallet("list")).cards??[]);setWalletLoaded(true);}catch{setWalletLoaded(false);/* Guests may enter a bearer code without signing in. */}});else if(!salonId)void perform(async()=>{
+  useEffect(()=>{let active=true;const epoch=++walletReadEpoch.current;queueMicrotask(()=>{if(fragment.kind==="card")void perform(async()=>{setReply(await publicApi("receive"));});else if(fragment.kind==="mobile")void perform(async()=>{const r=await publicApi("mobile");if(r.session?.qrVisible){const next=await publicApi("scan",{revision:r.session.revision});setSession(next.session);}else setSession(r.session);try{setCards((await wallet("list")).cards??[]);setWalletLoaded(true);}catch{setWalletLoaded(false);/* Guests may enter a bearer code without signing in. */}});else if(!salonId)void perform(async()=>{
     setWalletLoaded(false);
     const order=new URLSearchParams(location.search).get("order");
     // Status can finish the verified purchase; read the wallet after fulfillment.
     // Keep the receipt visible even if the subsequent wallet read needs sign-in.
     if(order)setReply(await (transport??giftApi("online",order))("status",{}));
-    setCards((await wallet("list")).cards??[]);
-    setWalletLoaded(true);
-  });});},[fragment.kind,publicApi,wallet,online,salonId,perform,transport]);
+    const next=(await wallet("list")).cards??[];
+    if(active&&epoch===walletReadEpoch.current){setCards(next);setWalletReadIdentity(walletIdentity);setWalletReadFocus(focusCardId);setWalletLoaded(true);}
+  });});return()=>{active=false;};},[fragment.kind,publicApi,wallet,online,salonId,perform,transport,walletIdentity,focusCardId]);
   async function reloadMobile(){const r=await publicApi("mobile");setSession(r.session);}
   async function approveCheckout(cardId:string){
     const quote=giftApprovalQuote(session);
@@ -123,19 +153,20 @@ export function CustomerGiftCards({ salonId, transport }: { salonId?:string; tra
     catch(error){await reloadMobile().catch(()=>{});throw error;}
   }
   useEffect(()=>{if(salonId)queueMicrotask(()=>void perform(async()=>setCatalog(await online('catalog',{salonId}))));},[salonId,online,perform]);
-  const retained=!fragment.kind&&!salonId?[...transfers.values()].filter(d=>d.started&&!cards.some(c=>c.id===d.card.id)).map(d=>d.current?.card??d.card):[];
-  const owned=fragment.kind==='card'?[]:[...cards,...retained].filter(c=>!session||c.salonId===session.card?.salonId||!session.card);
+  const retained=walletReadIdentity===walletIdentity&&!fragment.kind&&!salonId?[...transfers.values()].filter(d=>d.started&&!cards.some(c=>c.id===d.card.id)).map(d=>d.current?.card??d.card):[];
+  const owned=fragment.kind==='card'?[]:[...(!fragment.kind&&!salonId&&walletReadIdentity!==walletIdentity?[]:cards),...retained].filter(c=>!session||c.salonId===session.card?.salonId||!session.card);
   function openAction(kind:WalletAction["kind"],card:GiftCardView){if(kind==="transfer"&&!transfers.has(card.id))setTransfers(previous=>new Map(previous).set(card.id,{card,requestId:crypto.randomUUID()}));setAction({kind,card});}
   function closeAction(){const cardId=action?.card.id;setAction(undefined);requestAnimationFrame(()=>{if(document.activeElement===document.body||!document.activeElement?.isConnected){const card=[...document.querySelectorAll<HTMLElement>("[data-wallet-card]")].find(element=>element.dataset.walletCard===cardId);(card?.querySelector<HTMLButtonElement>("button")??heading.current)?.focus();}});}
   async function refreshWallet(){const next=(await wallet("list")).cards??[];setCards(next);setTransfers(previous=>new Map([...previous].filter(([id,draft])=>{const owned=next.find(c=>c.id===id);return !owned||!draft.current?.card||owned.pendingTransfer||owned.generation===draft.current.card.generation;})));}
-  return <main className="gc gc-shell gw-wallet"><header><div><h1>Gift cards</h1><small>Created by Reylumi</small></div><a className="gc-button gc-text-action" href="/gift-cards">My wallet</a></header>
+  return <main ref={walletRoot} className="gc gc-shell gw-wallet"><header><div><h1>Gift cards</h1><small>Created by Reylumi</small></div><a className="gc-button gc-text-action" href="/gift-cards">My wallet</a></header>
     {error&&<div className="gc-note gc-error" role="alert">{error} {fragment.kind==="mobile"?<GiftCheckoutFallback session={session}/>:error.toLowerCase().includes("sign in")&&<a href={`/login?next=${encodeURIComponent("/gift-cards")}`}>Sign in</a>}</div>}
+    {focusUnavailable&&<p role="status" className="gc-note"><WorkspaceText text="This gift card is unavailable in your wallet."/></p>}
     {salonId&&!fragment.kind&&<section className="gc gc-panel gc-grid"><h2>Buy a gift card · {catalog?.salonName??"Salon"}</h2><p>Keep it in your account, save it as an image, or share it later.</p><CardArtwork design={catalog?.design?.elements?normalizeGiftDesign(catalog.design):defaultGiftDesign(catalog?.salonName??"A gift for you")}/><div className="gc-row">{[25,50,100].map(v=><button key={v} aria-pressed={amount===String(v)} onClick={()=>setAmount(String(v))}>${v}</button>)}</div><label>Amount<input value={amount} onChange={e=>{setAmount(e.target.value);request.current=crypto.randomUUID();}} inputMode="decimal"/></label><button className="gc-primary" disabled={busy||!catalog?.installed} onClick={()=>void perform(async()=>{const r=await online("buy",{salonId,amount:giftCents(amount),requestId:request.current});if(r.url)location.assign(r.url);else if(r.order)location.assign(`/gift-cards?order=${r.order}`);})}>Continue to secure payment</button>{catalog&&!catalog.installed&&<p>Online gift card sales are not enabled at this salon.</p>}</section>}
     {reply.message&&<p className="gc-note">{reply.message}</p>}
     <GiftDelivery reply={reply} onClaim={fragment.kind==="card"?async()=>{await wallet("claim",{token:fragment.token});setReply({message:"Added to your wallet. Previous image/link codes are no longer valid."});location.hash="";setCards((await wallet("list")).cards??[]);}:undefined} onTransfer={reply.token?async()=>{const r=await (transport??giftApi("public",reply.token))("transfer",{requestId:request.current});request.current=crypto.randomUUID();setReply(r);if(fragment.kind==="card")location.hash=`card=${r.token}`;return r;}:undefined}/>
     {fragment.kind==="mobile"&&session&&<section className="gc-panel gc-grid"><h2>Use a gift card</h2><p>Ticket total {giftMoney(session.total)}</p>{session.approved?<p className="gc-note gc-ok">Gift card authorized. Staff will finish your payment.</p>:<><label>Card code<input aria-label="Card code" value={code} onChange={e=>setCode(e.target.value)}/></label><label>Security PIN<input aria-label="Security PIN" type="password" value={pin} onChange={e=>setPin(e.target.value)}/></label><button disabled={busy} className="gc-primary" onClick={()=>void perform(async()=>{const r=await publicApi("code",{revision:session.revision,code,pin});setSession(r.session);if(r.message)setError(r.message);setPin("");})}>Use code</button>{!walletLoaded&&!busy?<a href={`/login?next=${encodeURIComponent("/gift-cards#mobile="+fragment.token)}`}>Sign in to choose a wallet card</a>:null}</>}<button className="gc-text-action" onClick={()=>void perform(reloadMobile)}>Refresh payment status</button></section>}
     {!fragment.kind&&!salonId&&<h2 ref={heading} tabIndex={-1}>My gift cards</h2>}
-    <div className="gc-cards gw-cards">{owned.map(c=>{const transfer=transfers.get(c.id);return <article className="gc-panel gw-card" key={c.id} data-wallet-card={c.id}><div className="gw-card-top"><div className="gw-art"><CardArtwork design={c.design?.elements?normalizeGiftDesign(c.design):defaultGiftDesign(c.salonName)}/></div><div><strong>{c.salonName}</strong><small>•••• {c.last4} · {c.status}</small></div></div><div className="gw-balance"><div><small>Available balance</small><strong>{giftMoney(c.balance)}</strong></div><span>{transfer?.started?transfer.current&&!transfer.attempt?"Transfer ready":"Transfer pending":c.pendingTransfer?"Transfer pending":c.status}</span></div>{fragment.kind==="mobile"?<button className="gc-primary" disabled={busy||!session||session.status!=="open"||session.total<=0} onClick={()=>void perform(()=>approveCheckout(c.id))}>Confirm for this ticket</button>:<>{transfer?.started||c.pendingTransfer?<button className="gc-primary" disabled={busy||c.status!=="active"} onClick={()=>openAction("transfer",c)}>Continue transfer</button>:<button className="gc-primary" disabled={busy||c.status!=="active"} onClick={()=>openAction("use",c)}>Use at salon</button>}<div className="gw-actions">{!transfer?.started&&!c.pendingTransfer&&<button type="button" className="gc-text-action" disabled={busy||c.status!=="active"} onClick={()=>openAction("transfer",c)}>Transfer</button>}<button type="button" className="gc-text-action" onClick={()=>openAction("history",c)}>History</button></div></>}<small className="gw-valid">Valid at this salon only.</small></article>;})}</div>
+    <div className="gc-cards gw-cards">{owned.map(c=>{const transfer=transfers.get(c.id);return <article className="gc-panel gw-card" key={c.id} data-wallet-card={c.id} tabIndex={-1}><div className="gw-card-top"><div className="gw-art"><CardArtwork design={c.design?.elements?normalizeGiftDesign(c.design):defaultGiftDesign(c.salonName)}/></div><div><strong>{c.salonName}</strong><small>•••• {c.last4} · {c.status}</small></div></div><div className="gw-balance"><div><small>Available balance</small><strong>{giftMoney(c.balance)}</strong></div><span>{transfer?.started?transfer.current&&!transfer.attempt?"Transfer ready":"Transfer pending":c.pendingTransfer?"Transfer pending":c.status}</span></div>{fragment.kind==="mobile"?<button className="gc-primary" disabled={busy||!session||session.status!=="open"||session.total<=0} onClick={()=>void perform(()=>approveCheckout(c.id))}>Confirm for this ticket</button>:<>{transfer?.started||c.pendingTransfer?<button className="gc-primary" disabled={busy||c.status!=="active"} onClick={()=>openAction("transfer",c)}>Continue transfer</button>:<button className="gc-primary" disabled={busy||c.status!=="active"} onClick={()=>openAction("use",c)}>Use at salon</button>}<div className="gw-actions">{!transfer?.started&&!c.pendingTransfer&&<button type="button" className="gc-text-action" disabled={busy||c.status!=="active"} onClick={()=>openAction("transfer",c)}>Transfer</button>}<button type="button" className="gc-text-action" onClick={()=>openAction("history",c)}>History</button></div></>}<small className="gw-valid">Valid at this salon only.</small></article>;})}</div>
     {action&&<WalletActionDialog key={`${action.card.id}:${action.kind}`} action={action} wallet={wallet} transport={transport} draft={transfers.get(action.card.id)} onUpdate={next=>setTransfers(previous=>new Map(previous).set(action.card.id,next))} onRefresh={refreshWallet} onClose={closeAction}/>}
     {walletLoaded&&!busy&&!owned.length&&!fragment.kind&&!salonId&&!error&&<p>No cards yet. Buy from a salon page or open a gift link to add one.</p>}
   </main>;

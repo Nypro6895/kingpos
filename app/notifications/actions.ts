@@ -80,16 +80,10 @@ export async function openAppNotificationAction(formData: FormData) {
   const notification = /^[0-9a-f-]{36}$/i.test(notificationId) ? await getCurrentAppNotification(notificationId) : null;
   if (!notification) redirect("/notifications?error=unavailable");
 
-  if (notificationId) {
-    const didMarkRead = await markAppNotificationRead(notificationId);
-
-    if (didMarkRead) {
-      revalidateAppNotificationSurfaces();
-    }
-  }
-
   // Keep inbox clicks on the same freshly authorized hosted path as push.
   // Installed clients must not switch straight to an older bundled detail view.
+  // The authorized route owns direct-page reads. A concise preview owns its
+  // read only once the user can actually see its contents.
   redirect(`/notifications/open/${notification.id}`);
 }
 
@@ -137,13 +131,18 @@ export async function runNotificationBookingAction(input: {
     workspaceId: destination.workspaceId,
   });
   if (notification.recipient_kind === "staff") {
-    if (input.command !== "confirm")
-      return { ok: false, message: "Open the appointment to manage changes." };
+    if (typeof input.expectedUpdatedAt !== "string" || !Number.isFinite(Date.parse(input.expectedUpdatedAt)))
+      return { ok: false, message: "The appointment has changed. Open it to review the current date and time." };
+    if (input.command === "cancel") {
+      const { cancelStaffBookingRequestAction } = await import("@/app/staff/appointments/actions");
+      return cancelStaffBookingRequestAction(notification.booking_id, input.expectedUpdatedAt);
+    }
     const { confirmStaffBookingWithReviewAction } =
       await import("@/app/staff/appointments/actions");
     return confirmStaffBookingWithReviewAction({
       bookingId: notification.booking_id,
       acknowledgeNoShow: input.acknowledgeNoShow,
+      expectedUpdatedAt: input.expectedUpdatedAt,
     });
   }
   if (notification.recipient_kind !== "owner_manager")

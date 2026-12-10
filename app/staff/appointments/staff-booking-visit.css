@@ -1,0 +1,85 @@
+/* Approved Staff Book layout: flat visits and inline services, never service cards. */
+.staff-appointments-root { --staff-visit-orange: #ff5b2e; --staff-visit-line: #f0d7cc; }
+.staff-appointments-root .staff-schedule-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; max-width: none; }
+.staff-appointments-root .staff-schedule-tab { min-height: 48px; padding: 12px 4px; flex-direction: row; font-size: 14px; font-weight: 500; color: #27272a; }
+.staff-appointments-root .staff-schedule-tab > svg { display: none; }
+.staff-appointments-root .staff-schedule-tab[aria-current="page"], .staff-appointments-root .staff-schedule-calendar[open] > summary { color: var(--staff-visit-orange); border-bottom-color: var(--staff-visit-orange); }
+.staff-appointments-root .staff-schedule-date-line { padding: 16px 0 14px; border-bottom: 1px solid var(--staff-visit-line); margin: 0; }
+.staff-appointments-root .staff-schedule-date-line h1 { font-size: 14px; font-weight: 600; }
+.staff-appointments-root .staff-schedule-heading-actions { font-size: 12px; color: #6b6666; }
+.staff-appointments-root .staff-schedule-header { padding-top: 0; padding-bottom: 0; }
+.staff-appointments-root .staff-appointments-header { background: white; border-bottom: 0; }
+.staff-appointments-root .staff-appointments-frame { padding-inline: 14px; }
+.staff-appointments-root .staff-appointments-body { padding-top: 0; padding-bottom: 20px; }
+.staff-appointments-root .staff-appointments-day-card-list, .staff-appointments-root .staff-appointments-day-next-list, .staff-appointments-root .staff-appointments-list { display: block; border: 0; border-radius: 0; background: white; padding: 0; }
+.staff-appointments-root .staff-appointments-day-board, .staff-appointments-root .staff-appointments-day-next-panel { border: 0; box-shadow: none; background: white; padding: 0; }
+.staff-appointments-root .staff-appointments-day-next-head { display: none; }
+.staff-visit { position: relative; padding: 14px 0 8px; margin: 0; background: white; border: 0; border-bottom: 1px solid var(--staff-visit-line, #f0d7cc); color: #242124; }
+.staff-visit-open { display: block; width: 100%; padding: 0; margin: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.staff-visit-open::after { content: ""; position: absolute; inset: 0; }
+.staff-visit-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; line-height: 1.5; }
+.staff-visit-top time { font-size: 14px; font-weight: 600; }
+.staff-visit-status { color: #007f79; font-size: 12px; font-weight: 600; }
+.staff-visit-status[data-status="pending"] { color: #a65f10; }
+.staff-visit-status[data-status="cancelled"], .staff-visit-status[data-status="no_show"] { color: #a44343; }
+.staff-visit-name { display: block; margin-top: 6px; font-size: 15px; font-weight: 600; line-height: 1.4; }
+.staff-visit-services { display: block; margin-top: 7px; font-size: 13px; font-weight: 400; line-height: 1.65; overflow-wrap: anywhere; }
+.staff-visit-services small { color: #69646a; font-size: 11px; }
+.staff-visit-separator { color: #777078; }
+.staff-visit-footer { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(80px, 1fr); align-items: center; gap: 12px; min-height: 44px; margin-top: 5px; font-size: 13px; }
+.staff-visit-footer > span { color: #706970; }
+.staff-visit-footer > strong { font-weight: 600; }
+.staff-visit-text-action, .staff-visit-more { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--staff-visit-orange, #ff5b2e); font: inherit; font-size: 13px; cursor: pointer; text-align: left; }
+.staff-visit-footer > button { position: relative; z-index: 1; justify-self: end; justify-content: flex-end; }
+.staff-visit-text-action > svg, .staff-visit-more > svg { width: 15px; height: 15px; flex: 0 0 15px; }
+.staff-visit-more { color: #656167; min-width: 44px; }
+.staff-visit-open:focus-visible, .staff-visit-text-action:focus-visible, .staff-visit-more:focus-visible, .staff-visit-option:focus-visible, .staff-visit-close:focus-visible { outline: 2px solid #ff5b2e; outline-offset: 3px; }
+.staff-visit-booking-link { margin-top: 18px; }
+.staff-visit-calendar-tools { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid #eee1da; margin-top: 12px; padding-top: 8px; }
+.staff-visit-sheet { box-sizing: border-box; position: fixed; inset: auto 0 0; margin: 0 auto; width: 100%; max-width: 520px; max-height: calc(100dvh - 24px); padding: 12px 20px max(20px, env(safe-area-inset-bottom)); border: 0; border-radius: 20px 20px 0 0; background: white; color: #242124; overflow-y: auto; overscroll-behavior: contain; font-family: inherit; font-size: 13px; line-height: 1.5; }
+.staff-visit-sheet::backdrop { background: rgb(0 0 0 / 35%); }
+.staff-visit-handle { width: 42px; height: 4px; margin: 0 auto 20px; border-radius: 5px; background: #d4d1d4; }
+.staff-visit-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.staff-visit-sheet-head h2 { margin: 0; font-size: 19px; font-weight: 650; line-height: 1.35; }
+.staff-visit-close { display: grid; place-items: center; min-width: 44px; height: 44px; margin: -12px -10px 0 0; padding: 0; background: none; border: 0; color: #777078; font: inherit; font-size: 28px; cursor: pointer; }
+.staff-visit-sheet-subtitle { margin: 2px 0 10px; color: #716b71; font-size: 12px; }
+.staff-visit-options { margin-top: 12px; }
+.staff-visit-option { display: grid; grid-template-columns: 26px minmax(0, 1fr) 16px; align-items: center; gap: 13px; width: 100%; min-height: 100px; padding: 18px 0; border: 0; border-bottom: 1px solid #efd8ce; background: white; color: #242124; font: inherit; text-align: left; cursor: pointer; }
+.staff-visit-option:last-child { border-bottom: 0; }
+.staff-visit-option strong { display: block; font-size: 15px; font-weight: 600; }
+.staff-visit-option small { display: block; margin-top: 4px; color: #726c72; font-size: 12px; line-height: 1.5; }
+.staff-visit-option > svg:last-child { width: 16px; height: 16px; color: #706970; }
+.staff-visit-option-icon { width: 25px; height: 25px; font-size: 24px; color: #ff5b2e; }
+.staff-visit-option-icon--confirm { display: grid; place-items: center; border-radius: 50%; background: #078e89; color: white; font-size: 18px; }
+.staff-visit-sheet-dismiss { display: flex; justify-content: center; width: 100%; margin-top: 12px; }
+.staff-visit-detail-identity { margin: 14px 0 18px; }
+.staff-visit-detail-identity > strong { font-size: 17px; font-weight: 600; }
+.staff-visit-detail-identity p { margin: 3px 0 0; color: #716b71; }
+.staff-visit-detail-section { border-bottom: 1px solid #eedcd4; padding-bottom: 14px; margin-bottom: 14px; }
+.staff-visit-detail-section h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+.staff-visit-detail-section p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.staff-visit-prices { display: grid; gap: 5px; padding: 0; margin: 0; list-style: none; }
+.staff-visit-prices li, .staff-visit-detail-total, .staff-visit-contact { display: flex; justify-content: space-between; gap: 16px; }
+.staff-visit-prices li > span:first-child { overflow-wrap: anywhere; }
+.staff-visit-prices li > span:last-child { flex-shrink: 0; }
+.staff-visit-prices .staff-visit-addon { padding-left: 12px; font-size: 12px; color: #746d74; }
+.staff-visit-detail-total { border-top: 1px solid #eedcd4; margin-top: 12px; padding-top: 10px; }
+.staff-visit-contact { color: #746d74; }
+.staff-visit-contact a { color: #242124; text-decoration: none; }
+.staff-visit-detail-respond { margin: 0 0 4px; font-weight: 600; }
+.staff-visit-inspiration { width: 100px; height: 100px; border-radius: 6px; object-fit: cover; }
+.staff-visit-inspiration-row { display: flex; align-items: flex-start; gap: 12px; }
+.staff-visit-inspiration-row > a { flex: 0 0 100px; }
+.staff-visit-inspiration-row > div { min-width: 0; }
+.staff-visit-cancel-review p { margin: 16px 0; color: #686168; }
+.staff-visit-cancel-review .staff-visit-text-action { display: flex; width: 100%; justify-content: space-between; padding-block: 8px; }
+.staff-visit-notice { font-size: 12px; margin: 6px 0; color: #626166; }
+.staff-visit-feedback { margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: #626166; }
+.staff-visit-error { font-size: 12px; padding: 10px; background: #fff4ef; color: #9d3830; border-radius: 6px; }
+.staff-visit-history-review > p { color: #716b71; }
+.staff-visit-history-review ul { margin: 12px 0; padding: 0; list-style: none; }
+.staff-visit-history-review li { border-bottom: 1px solid #eedcd4; padding: 12px 0; }
+.staff-visit-history-review li p { margin: 4px 0 0; color: #716b71; white-space: pre-wrap; }
+.staff-visit-history-review > button { display: flex; justify-content: space-between; width: 100%; }
+.staff-visit-sheet button:disabled { opacity: .5; cursor: wait; }
+@media (max-width: 360px) { .staff-visit-sheet { padding-inline: 16px; } .staff-visit-option { gap: 10px; } .staff-visit-option strong { font-size: 14px; } .staff-visit-footer { gap: 8px; grid-template-columns: minmax(0, 1fr) auto minmax(72px, 1fr); } }

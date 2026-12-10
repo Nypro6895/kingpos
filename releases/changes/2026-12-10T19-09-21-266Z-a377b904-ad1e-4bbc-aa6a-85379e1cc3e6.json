@@ -1,0 +1,27 @@
+{
+  "kind": "change",
+  "changeId": "combined-notifications-appointment-integration-20261210",
+  "status": "working",
+  "summary": "Integrate frozen Staff booking, notification exact destination and full appointment edit changes against exact live baseline90552fc, preserving shipped Staff history",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/release-notifications-integration-20261210",
+    "commit": "90552fc"
+  },
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Assembled cluster validation",
+      "result": "pending"
+    }
+  ],
+  "id": "a377b904-ad1e-4bbc-aa6a-85379e1cc3e6",
+  "recordedAt": "2026-12-10T19:09:21.266Z",
+  "worktree": "C:\\Reylumi-worktrees\\release-notifications-integration-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

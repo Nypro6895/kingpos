@@ -102,15 +102,15 @@ export function OwnerAgendaRow({ booking, timezone, canManage, onOpen, inspirati
     });
   }
 
-  return <details className="owner-agenda-item" name="owner-appointment" data-busy={pending}>
+  return <details className="owner-agenda-item" name="owner-appointment" data-busy={pending} data-booking-id={booking.id}>
     <summary className="owner-agenda-row" aria-label={translate(`Appointment for ${getCustomerDisplayName(booking.customer ?? {})}`)}>
       <time dateTime={booking.start_at}>{time}</time>
       <span className="owner-agenda-staff">{booking.assignedStaffNames.join(", ") || translate("Unassigned")}</span>
       <span className="owner-agenda-service"><WorkspaceText text={booking.serviceNames.join(" / ") || "No services"} /><small>{booking.durationMinutes} <WorkspaceText text="min" /> · {money}</small></span>
       <span className="owner-agenda-customer"><strong>{translate(getCustomerDisplayName(booking.customer ?? {}))}</strong>{(!active || ticketId) && <small><WorkspaceText text={bookingStatusLabel(displayStatus, booking.no_show_kind)} /></small>}</span>
-      <button type="button" className="owner-agenda-edit" aria-label={translate(canManage ? `Edit appointment for ${getCustomerDisplayName(booking.customer ?? {})}` : "View appointment")}
+      <button type="button" className="owner-agenda-edit" aria-label={translate(`View appointment for ${getCustomerDisplayName(booking.customer ?? {})}`)}
         disabled={pending} onClick={event => { event.preventDefault(); event.stopPropagation(); onOpen(booking); }}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m15 4 5 5M4 20l5-1L20 8a2.1 2.1 0 0 0-4-4L5 15Z" /></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
       </button>
     </summary>
     <div className="owner-agenda-expanded">

@@ -1,5 +1,7 @@
 "use client";
 import { SalonName } from "@/components/salon-member-badge";
+import { NotificationReadReceipt } from "@/components/notification-read-receipt";
+import { NotificationPreview } from "@/app/notifications/notification-preview";
 
 import { useTransientOverlay } from "@/components/overlay-dismissal";
 import "./salon-manage-spacing.css";
@@ -60,6 +62,7 @@ import {
   useRef,
   useState,
   useTransition,
+  Suspense,
   type ReactNode,
 } from "react";
 import { routes } from "@/lib/routes";
@@ -376,7 +379,7 @@ function AppNotificationInvalidation({ userId }: { userId: string | null }) {
     };
   }, [userId]);
 
-  return null;
+  return <Suspense fallback={null}><NotificationReadReceipt viewerId={userId} /><NotificationPreview viewerId={userId} /></Suspense>;
 }
 
 function isMoreLink(link: NavigationLink) {

@@ -77,6 +77,7 @@ export async function sendBookingMessage(message: Message): Promise<BookingMessa
 }
 
 export async function dispatchBookingMessages() {
+  if (process.env.KINGPOS_DISABLE_BACKGROUND_DISPATCH === "1" || process.env.REYLUMI_DISABLE_BACKGROUND_DISPATCH === "1") return { configured: false, disabled: true, processed: 0 };
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return { configured: false, processed: 0 };

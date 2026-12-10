@@ -1,17 +1,21 @@
 "use client";
+import "./staff-booking-visit.css";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { StaffBookingVisit, StaffBookingChangedContext, type StaffBookingOutcome } from "./staff-booking-visit";
+import { groupStaffAppointments } from "@/lib/staff-appointment-groups";
 import { WorkspaceLink } from "@/components/workspace-link";
 import { WorkspaceText, WorkspaceElement } from "@/components/workspace-language";
-import { StaffScheduleInteractions, StaffAppointmentStatus } from "@/app/staff/appointments/staff-schedule-interactions";
+import { StaffScheduleInteractions } from "@/app/staff/appointments/staff-schedule-interactions";
 import { StaffScheduleCalendar } from "@/app/staff/appointments/staff-schedule-calendar";
 import { bookingStatusLabel } from "@/lib/booking-no-show";
 import { StaffCreateAppointment } from "@/app/staff/appointments/staff-create-appointment";
-import { StaffAppointmentActions } from "./staff-appointment-payment-link";
 import { StaffBookingLink } from "@/components/booking-ui/staff-booking-link";
 import { staffBookingLinkStatus } from "@/lib/staff-booking-link";
 import type { StaffAppointmentLine, StaffAppointmentsSearchParams } from "@/lib/staff-appointments";
 import type { StaffScheduleReadData } from "@/lib/staff-read-view";
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 const STATUS_LABELS: Record<string, string> = {
   cancelled: "Cancelled",
   checked_in: "Checked in",
@@ -68,18 +72,6 @@ function formatTime(value: string, timeZone: string) {
   }).format(new Date(value));
 }
 
-function formatDateTime(value: string, timeZone: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    month: "short",
-    timeZone,
-    weekday: "short",
-  }).format(new Date(value));
-}
-
-
 function todayInTimeZone(timeZone: string) {
   return dateParts(new Date().toISOString(), timeZone).date;
 }
@@ -112,41 +104,10 @@ function ChevronIcon({ direction }: { direction: "left" | "right" }) {
   );
 }
 
-function statusTone(status: string) {
-  switch (status) {
-    case "cancelled":
-    case "no_show":
-      return "border-rose-200 bg-rose-50 text-rose-800";
-    case "completed":
-      return "border-emerald-200 bg-emerald-50 text-emerald-800";
-    case "checked_in":
-    case "in_service":
-      return "border-sky-200 bg-sky-50 text-sky-800";
-    case "pending":
-      return "border-amber-200 bg-amber-50 text-amber-800";
-    default:
-      return "border-zinc-300 bg-white text-zinc-700";
-  }
-}
-
-function StatusBadge({ status, kind }: {status:string; kind?:import("@/lib/booking-no-show").NoShowKind}) {
-  return (
-    <span
-      className={classNames(
-        "staff-appointments-status-badge inline-flex w-fit rounded-md border px-2 py-1 text-xs font-semibold",
-        statusTone(status),
-      )}
-    >
-      <WorkspaceText text={status === "no_show" ? bookingStatusLabel(status,kind) : STATUS_LABELS[status] ?? status} />
-    </span>
-  );
-}
-
-
 function appointmentRequiresConfirmation(appointment: StaffAppointmentLine) {
   return (
-    appointment.status === "pending" ||
-    appointment.confirmationStatus === "requested"
+    ["pending", "confirmed"].includes(appointment.status) && (appointment.status === "pending" ||
+    appointment.confirmationStatus === "requested")
   );
 }
 
@@ -154,15 +115,6 @@ function appointmentDisplayStatus(appointment: StaffAppointmentLine) {
   return appointmentRequiresConfirmation(appointment)
     ? "pending"
     : appointment.status;
-}
-
-function formatAppointmentDate(value: string, timeZone: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    day: "numeric",
-    month: "short",
-    timeZone,
-    weekday: "short",
-  }).format(new Date(value));
 }
 
 function buildHref(
@@ -179,6 +131,11 @@ function buildHref(
 
   if (view) {
     query.set("view", view);
+  }
+
+  for (const key of ["range", "status"] as const) {
+    const value = firstParam(params[key]);
+    if (value) query.set(key, value);
   }
 
   for (const [key, value] of Object.entries(next)) {
@@ -213,70 +170,15 @@ function Header({
     <WorkspaceElement as="nav" className="staff-schedule-tabs" aria-label="Schedule navigation">
       <Link className="staff-schedule-tab" aria-current={selectedDate === today && data.view === "day" ? "page" : undefined} href={buildHref(params, {date: today, view: "day"})}><CalendarIcon /><span><WorkspaceText text="Today" /></span></Link>
       <Link className="staff-schedule-tab" aria-current={selectedDate === tomorrow && data.view === "day" ? "page" : undefined} href={buildHref(params, {date: tomorrow, view: "day"})}><ChevronIcon direction="right" /><span><WorkspaceText text="Next day" /></span></Link>
-      <StaffScheduleCalendar date={selectedDate} range={firstParam(params.range) === "all" ? "all" : firstParam(params.range) === "next7" || data.view === "week" ? "next7" : "day"} status={firstParam(params.status) ?? ""} />
-      {data.staff && salonId ? (
-        <WorkspaceLink
-          className="staff-schedule-tab"
-          href={`/settings?section=staff-${encodeURIComponent(salonId)}-schedule`}
-        >
-          <CalendarIcon />
-          <span><WorkspaceText text="Working hours & time off" /></span>
-        </WorkspaceLink>
-      ) : null}
+      <StaffScheduleCalendar date={selectedDate} range={firstParam(params.range) === "all" ? "all" : firstParam(params.range) === "next7" || data.view === "week" ? "next7" : "day"} status={firstParam(params.status) ?? ""}><div className="staff-visit-calendar-tools">{data.staff && salonId ? <StaffCreateAppointment salonId={salonId} date={selectedDate} /> : null}{data.staff && salonId ? <StaffBookingSettings salonId={salonId} assignedServices={data.assignedServices} availabilityRules={data.availabilityRules} salonBookingStatus={data.salonBookingStatus} staff={data.staff} timeBlocks={data.timeBlocks} timezone={data.timezone} variant="toolbar" /> : null}</div></StaffScheduleCalendar>
     </WorkspaceElement>
-    <div className="staff-schedule-date-line"><h1>{prefix}<WorkspaceText text={label} /></h1><div className="staff-schedule-heading-actions"><WorkspaceElement as="span" title="Your future bookings across all dates">{data.upcomingCount} <WorkspaceText text="upcoming" /></WorkspaceElement>{data.staff && salonId ? <StaffCreateAppointment salonId={salonId} date={selectedDate} /> : null}</div></div>
-    {data.staff && salonId ? <StaffBookingLink key={`${salonId}:${data.staff.id}`} salonId={salonId} staffId={data.staff.id} staffName={data.staff.displayName} personal status={staffBookingLinkStatus({ enabled: data.staff.onlineBookingEnabled, readiness: data.bookingReadiness, salonOpen: data.salonBookingStatus.onlineBookingOpen })} /> : null}
-    {data.staff && salonId ? (
-      <WorkspaceLink
-        className="inline-flex min-h-11 items-center text-sm text-brand-teal"
-        href={`/settings?section=staff-${encodeURIComponent(salonId)}-profile#staff-booking-preferences`}
-      >
-        <WorkspaceText text="Booking preferences" />
-      </WorkspaceLink>
-    ) : null}
+    <div className="staff-schedule-date-line"><h1>{prefix}<WorkspaceText text={label} /></h1><div className="staff-schedule-heading-actions"><WorkspaceElement as="span" title="Your future bookings across all dates">{data.upcomingCount} <WorkspaceText text="upcoming" /></WorkspaceElement></div></div>
+
   </div></header>;
 }
 
-function AppointmentSummary({
-  appointment,
-  compact = false,
-  showDate = true,
-  timezone,
-}: {
-  appointment: StaffAppointmentLine;
-  compact?: boolean;
-  params: StaffAppointmentsSearchParams;
-  showDate?: boolean;
-  timezone: string;
-}) {
-  const displayStatus = appointmentDisplayStatus(appointment);
-  const minutes = Math.max(0, Math.round((Date.parse(appointment.endAt) - Date.parse(appointment.startAt)) / 60000));
-  return <details name="staff-appointment" className={classNames("staff-schedule-appointment", compact && "staff-schedule-appointment--compact")} data-status={displayStatus}>
-    <summary className="staff-schedule-row">
-      <div className="staff-schedule-time">{showDate ? <span><WorkspaceText text={formatAppointmentDate(appointment.startAt, timezone)} /></span> : null}<strong><WorkspaceText text={formatTime(appointment.startAt, timezone)} /></strong></div>
-      <div className="staff-schedule-customer"><strong>{appointment.customerName}</strong><span>{appointment.serviceName} · {minutes} <WorkspaceText text="min ·" /> {formatPrice(appointment.price)}</span></div>
-      <StaffAppointmentStatus bookingId={appointment.bookingId}><StatusBadge status={displayStatus} kind={appointment.noShowKind} /></StaffAppointmentStatus><span className="staff-schedule-expand" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>
-    </summary>
-    <AppointmentExpanded appointment={appointment} />
-  </details>;
-}
-
-function formatPrice(price: number) {
-  return Number.isFinite(price) ? new Intl.NumberFormat("en-US", {style: "currency", currency: "USD", maximumFractionDigits: 2}).format(price) : "Price unavailable";
-}
-
-function AppointmentExpanded({appointment}: {appointment: StaffAppointmentLine}) {
-  return <div className="staff-schedule-expanded">
-    <dl className="staff-schedule-contact">
-      {appointment.customerContactVisible ? <div><dt><WorkspaceText text="Phone" /></dt><dd>{appointment.customerPhone ? <a href={`tel:${appointment.customerPhone.replace(/[^+\d]/g, "")}`}>{appointment.customerPhone}</a> : "No phone provided"}</dd></div> : null}
-      {appointment.publicNotes ? <div><dt><WorkspaceText text="Customer note" /></dt><dd>{appointment.publicNotes}</dd></div> : null}
-      {appointment.serviceNote ? <div><dt><WorkspaceText text="Service note" /></dt><dd>{appointment.serviceNote}</dd></div> : null}
-      {appointment.noShowCount > 0 ? <div><dt><WorkspaceText text="No-show history" /></dt><dd>{appointment.noShowCount} <WorkspaceText text="previous" /> <WorkspaceText text={appointment.noShowCount === 1 ? "no-show" : "no-shows"} /> <WorkspaceText text="without a reason" /></dd></div> : null}
-      {appointment.noShowReason ? <div><dt><WorkspaceText text="No-show note" /></dt><dd>{appointment.noShowReason}</dd></div> : null}
-      <AppointmentInspiration appointment={appointment} />
-    </dl>
-    <StaffAppointmentActions appointment={appointment}/>
-  </div>;
+function AppointmentSummary({ appointment, showDate = true, timezone }: { appointment: StaffAppointmentLine; compact?: boolean; params: StaffAppointmentsSearchParams; showDate?: boolean; timezone: string }) {
+  return <StaffBookingVisit appointment={appointment} timezone={timezone} showDate={showDate} />;
 }
 
 function NextAppointmentDays({
@@ -286,7 +188,7 @@ function NextAppointmentDays({
   data: StaffScheduleReadData;
   params: StaffAppointmentsSearchParams;
 }) {
-  const appointments = data.nextAppointmentDays.appointments;
+  const appointments = groupStaffAppointments(data.nextAppointmentDays.appointments);
   const date = data.days[0]?.date;
   const weekHref = buildHref(params, {
     date,
@@ -295,12 +197,6 @@ function NextAppointmentDays({
 
   return (
     <aside className="staff-appointments-day-next-panel">
-      <div className="staff-appointments-day-next-head">
-        <div>
-          <h3><WorkspaceText text="Next appointments" /></h3>
-          <p>{appointments.length} <WorkspaceText text="upcoming this week" /></p>
-        </div>
-      </div>
       {appointments.length > 0 ? (
         <div className="staff-appointments-day-next-list">
           {appointments.map((appointment) => (
@@ -325,23 +221,6 @@ function NextAppointmentDays({
       )}
     </aside>
   );
-}
-
-function QuickAppointmentPopover({
-  appointment,
-  className,
-  params,
-  style,
-}: {
-  appointment: StaffAppointmentLine;
-  className?: string;
-  params: StaffAppointmentsSearchParams;
-  style?: CSSProperties;
-}) {
-  return <WorkspaceElement as="div" aria-label={`Appointment for ${appointment.customerName}`} className={classNames("staff-appointments-quick-popover", className)} role="dialog" style={style}>
-    <AppointmentExpanded appointment={appointment} />
-    <Link className="staff-appointments-secondary-button" href={buildHref(params, {quickId: null})}><WorkspaceText text="Close" /></Link>
-  </WorkspaceElement>;
 }
 
 function timeToMinutes(value: string) {
@@ -525,7 +404,6 @@ function TimelineAppointmentCard({
 }) {
   const itemPosition = appointmentPosition(appointment, timezone, metrics);
   const displayStatus = appointmentDisplayStatus(appointment);
-  const isQuickOpen = firstParam(params.quickId) === appointment.bookingId;
   const statusLabel = displayStatus === "no_show" ? bookingStatusLabel(displayStatus,appointment.noShowKind) : STATUS_LABELS[displayStatus] ?? displayStatus;
   const timeRange = appointmentTimeRange(appointment, timezone);
   const isShortCard = itemPosition.height < 58;
@@ -541,7 +419,7 @@ function TimelineAppointmentCard({
           isShortCard && "staff-appointments-timeline-card--short",
         )}
         data-status={displayStatus}
-        href={buildHref(params, { quickId: appointment.bookingId })}
+        href={buildHref(params, { bookingId: appointment.bookingId })}
         style={{ height: itemPosition.height, top: itemPosition.top }}
         title={cardLabel}
       >
@@ -560,14 +438,7 @@ function TimelineAppointmentCard({
           {appointment.serviceName}
         </span>
       </WorkspaceLink>
-      {isQuickOpen ? (
-        <QuickAppointmentPopover
-          appointment={appointment}
-          className="staff-appointments-timeline-popover"
-          params={params}
-          style={{ top: itemPosition.top + Math.min(itemPosition.height, 52) }}
-        />
-      ) : null}
+
     </>
   );
 }
@@ -587,7 +458,7 @@ function DayCanvas({
       <div className="staff-schedule-day-layout">
         <div className="staff-appointments-day-card-list staff-appointments-day-card-list--compact">
           {dayAppointments.length > 0 ? (
-            dayAppointments.map((appointment) => (
+            groupStaffAppointments(dayAppointments).map((appointment) => (
               <AppointmentSummary
                 appointment={appointment}
                 compact
@@ -626,7 +497,7 @@ function WeekView({
           return (
             <div className="staff-appointments-week-day-head" key={day.date}>
               <h2><WorkspaceText text={day.label} /></h2>
-              <p>{appointmentsForDate(data, day.date).length} <WorkspaceText text="assigned" /></p>
+              <p>{groupStaffAppointments(appointmentsForDate(data, day.date)).length} <WorkspaceText text="assigned" /></p>
             </div>
           );
         })}
@@ -712,9 +583,9 @@ function WeekView({
             <section className="staff-appointments-week-mobile-day" key={day.date}>
               <div className="staff-appointments-week-mobile-heading">
                 <h2><WorkspaceText text={day.label} /></h2>
-                <p>{dayAppointments.length ? `${dayAppointments.length} assigned` : <WorkspaceText text="No appointments" />}</p>
+                <p>{dayAppointments.length ? `${groupStaffAppointments(dayAppointments).length} assigned` : <WorkspaceText text="No appointments" />}</p>
               </div>
-              {dayAppointments.map((appointment) => (
+              {groupStaffAppointments(dayAppointments).map((appointment) => (
                   <AppointmentSummary
                     appointment={appointment}
                     key={appointment.id}
@@ -747,7 +618,7 @@ function ListView({
 
   return (
     <div className="staff-appointments-list">
-      {data.appointments.map((appointment) => (
+      {groupStaffAppointments(data.appointments).map((appointment) => (
         <AppointmentSummary
           appointment={appointment}
           key={appointment.id}
@@ -759,85 +630,62 @@ function ListView({
   );
 }
 
-function AppointmentInspiration({
-  appointment,
-}: {
-  appointment: StaffAppointmentLine;
-}) {
-  const inspiration = appointment.inspiration;
-
-  if (!inspiration) {
-    return null;
-  }
-
-  return (
-    <div className="rounded-lg bg-zinc-50 p-3">
-      <dt className="font-semibold text-zinc-950"><WorkspaceText text="Customer inspiration" /></dt>
-      <dd className="mt-2 grid gap-3 sm:grid-cols-[80px_1fr]">
-        <a
-          className="block h-20 w-20 overflow-hidden rounded-lg bg-zinc-100"
-          href={inspiration.imageUrl ?? undefined}
-          rel="noreferrer"
-          target={inspiration.imageUrl ? "_blank" : undefined}
-        >
-          {inspiration.imageUrl ? (
-            <WorkspaceElement as="img" alt="" className="h-full w-full object-cover" src={inspiration.imageUrl} />
-          ) : (
-            <span className="grid h-full w-full place-items-center text-sm font-semibold text-zinc-500">
-              <WorkspaceText text="Look" />
-            </span>
-          )}
-        </a>
-        <span className="min-w-0 text-zinc-700">
-          <span className="block font-semibold text-zinc-950">
-            <WorkspaceText text={inspiration.source_title_snapshot ?? "Booked look"} />
-          </span>
-          <span className="mt-1 block text-sm">
-            {[
-              inspiration.service_name_snapshot,
-              inspiration.credited_staff_name_snapshot
-                ? `By ${inspiration.credited_staff_name_snapshot}`
-                : null,
-            ]
-              .filter(Boolean)
-              .join(" / ") || "Saved with this booking"}
-          </span>
-          {inspiration.source_caption_snapshot ? (
-            <span className="mt-2 line-clamp-2 block text-sm text-zinc-600">
-              {inspiration.source_caption_snapshot}
-            </span>
-          ) : null}
-        </span>
-      </dd>
-    </div>
-  );
+function DetailPanel({ appointment, params, timezone }: { appointment: StaffAppointmentLine | null; canViewTickets: boolean; params: StaffAppointmentsSearchParams; timezone: string }) {
+  const router = useRouter();
+  if (!appointment) return null;
+  return <StaffBookingVisit key={appointment.bookingId} appointment={appointment} timezone={timezone} detailsOnly onClose={() => router.replace(buildHref(params, { bookingId: null }), { scroll: false })} />;
 }
 
-function DetailPanel({
-  appointment,
-  params,
-  timezone,
-}: {
-  appointment: StaffAppointmentLine | null;
-  canViewTickets: boolean;
-  params: StaffAppointmentsSearchParams;
-  timezone: string;
-}) {
-  if (!appointment) {
-    return null;
-  }
-
-  return <div className="staff-appointments-detail-overlay">
-    <WorkspaceLink aria-label="Close appointment detail" className="staff-appointments-detail-backdrop" href={buildHref(params, {bookingId: null})} />
-    <WorkspaceElement as="aside" className="staff-appointments-detail-sheet" role="dialog" aria-label="Appointment information">
-      <div className="staff-appointments-detail-head"><div><h2>{appointment.customerName}</h2><p><WorkspaceText text={formatDateTime(appointment.startAt, timezone)} /></p><p>{appointment.serviceName} · {formatPrice(appointment.price)}</p></div><WorkspaceLink className="staff-appointments-detail-close" aria-label="Close appointment detail" href={buildHref(params, {bookingId: null})}>×</WorkspaceLink></div>
-      <StaffAppointmentStatus bookingId={appointment.bookingId}><StatusBadge status={appointmentDisplayStatus(appointment)} kind={appointment.noShowKind} /></StaffAppointmentStatus>
-      <AppointmentExpanded appointment={appointment} />
-    </WorkspaceElement>
-  </div>;
-}
-
-export function StaffScheduleView({ data: original, params, salonId }: { data: StaffScheduleReadData; params: StaffAppointmentsSearchParams; salonId: string | null }) {
+export function StaffScheduleView({ data: source, params, salonId, onRefresh, scope }: { data: StaffScheduleReadData; params: StaffAppointmentsSearchParams; salonId: string | null; onRefresh?: () => Promise<unknown>; scope?: string }) {
+  const [viewTime] = useState(() => Date.now());
+  const [feedback, setFeedback] = useState<{ text: string; range: string } | null>(null);
+  const [outcomes, setOutcomes] = useState<Record<string, { status: "confirmed" | "cancelled"; signature: string; sourceStatus: string; sourceConfirmation: string }>>({});
+  const signature = (bookingId: string) => [...source.appointments, ...source.nextAppointmentDays.appointments].filter(item => item.bookingId === bookingId).map(item => `${item.id}:${item.startAt}:${item.endAt}:${item.bookingUpdatedAt ?? ""}`).sort().join("|");
+  const apply = (line: StaffAppointmentLine): StaffAppointmentLine => {
+    const outcome = outcomes[line.bookingId];
+    if (!outcome || outcome.signature !== signature(line.bookingId) || line.status !== outcome.sourceStatus || line.confirmationStatus !== outcome.sourceConfirmation) return line;
+    return { ...line, status: outcome.status, confirmationStatus: outcome.status === "confirmed" ? "confirmed" : "declined", lineStatus: outcome.status === "cancelled" ? "cancelled" : line.lineStatus };
+  };
+  const changed = (outcome: StaffBookingOutcome) => {
+    setFeedback({ text: outcome.message ?? (outcome.status === "confirmed" ? "Appointment confirmed." : "Appointment cancelled."), range: source.rangeStart });
+    const line = [...source.appointments, ...source.nextAppointmentDays.appointments, ...(source.selectedAppointment ? [source.selectedAppointment] : [])].find(item => item.bookingId === outcome.bookingId);
+    if (line) setOutcomes(previous => ({ ...previous, [outcome.bookingId]: { status: outcome.status, signature: signature(line.bookingId), sourceStatus: line.status, sourceConfirmation: line.confirmationStatus } }));
+    void onRefresh?.().catch(() => {});
+    window.dispatchEvent(new Event("kingpos:notifications-refresh"));
+  };
+  const cancelledUpcoming = new Set([...source.appointments, ...source.nextAppointmentDays.appointments].filter(line => line.status !== "cancelled" && apply(line).status === "cancelled" && Date.parse(line.startAt) > viewTime).map(line => line.bookingId)).size;
+  const original = { ...source, upcomingCount: Math.max(0, source.upcomingCount - cancelledUpcoming), appointments: source.appointments.map(apply), nextAppointmentDays: { ...source.nextAppointmentDays, appointments: source.nextAppointmentDays.appointments.map(apply) }, selectedAppointment: source.selectedAppointment ? apply(source.selectedAppointment) : null };
+  const root = useRef<HTMLElement>(null);
+  const focused = useRef("");
+  const requestedFocus = useRef("");
+  const focusBooking = firstParam(params.focusBookingId)?.toLowerCase();
+  const focusLine = firstParam(params.focusLineId)?.toLowerCase();
+  const day = firstParam(params.date) ?? original.rangeStart;
+  const validId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  useEffect(() => {
+    const key = `${scope ?? ""}:${salonId}:${day}:${focusBooking ?? ""}:${focusLine ?? ""}`;
+    if (requestedFocus.current !== key) {
+      root.current?.querySelectorAll('[data-notification-focus="true"]').forEach(item => item.removeAttribute("data-notification-focus"));
+      focused.current = "";
+      requestedFocus.current = key;
+    }
+    if (!scope || !focusBooking || !validId.test(focusBooking) || focusLine && !validId.test(focusLine)) return;
+    const frame = requestAnimationFrame(() => {
+      const rows = root.current?.querySelectorAll<HTMLElement>(`[data-booking-id="${focusBooking}"]`);
+      const row = rows && Array.from(rows).find(candidate => !focusLine || candidate.dataset.bookingLineId === focusLine || candidate.dataset.bookingLineIds?.split(" ").includes(focusLine));
+      if (!row || row.closest('[inert],[aria-hidden="true"]') || !row.getClientRects().length) return;
+      // Selection from the calendar is explicit. A notice only points at its
+      // authorized rendered row; it never opens a detail/editor automatically.
+      root.current?.querySelectorAll('[data-notification-focus="true"]').forEach(item => item.removeAttribute("data-notification-focus"));
+      row.dataset.notificationFocus = "true";
+      if (focused.current !== key) row.scrollIntoView({ block: "center", behavior: "auto" });
+      focused.current = key;
+    });
+    return () => cancelAnimationFrame(frame);
+    // Rows can arrive late or remount after a status update. Keep the marker on
+    // the rendered target, but scroll only once for this scope/day/line.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scope, salonId, day, focusBooking, focusLine, original.appointments]);
   const statusFilter = firstParam(params.status);
   const data = ["confirmed", "pending", "no_show"].includes(statusFilter ?? "") ? {
     ...original,
@@ -845,12 +693,14 @@ export function StaffScheduleView({ data: original, params, salonId }: { data: S
     nextAppointmentDays: { ...original.nextAppointmentDays, appointments: original.nextAppointmentDays.appointments.filter(item => appointmentDisplayStatus(item) === statusFilter) },
   } : original;
   return (
-    <StaffScheduleInteractions key={`${data.rangeStart}:${data.rangeEnd}:${data.appointments.map(item => `${item.id}:${item.status}:${item.confirmationStatus}`).join(",")}`}><main
+    <StaffBookingChangedContext.Provider value={changed}><StaffScheduleInteractions key={`${source.rangeStart}:${source.rangeEnd}:${source.appointments.map(item => `${item.id}:${item.status}:${item.confirmationStatus}:${item.startAt}`).join(",")}`}><main
+      ref={root}
       className="staff-appointments-root"
       data-staff-appointments-surface="staff"
     >
       <Header data={data} params={params} salonId={salonId} />
       <section className="staff-appointments-frame staff-appointments-body py-4">
+        {feedback?.range === source.rangeStart ? <p className="staff-visit-feedback" role="status"><WorkspaceText text={feedback.text} /></p> : null}
         {!data.staff ? (
           <div className="staff-appointments-empty p-6 text-sm">
             <WorkspaceText text="No active staff profile is linked to this account for the selected staff workspace." />
@@ -862,6 +712,9 @@ export function StaffScheduleView({ data: original, params, salonId }: { data: S
         ) : (
           <DayCanvas data={data} params={params} />
         )}
+        <div className="staff-visit-booking-link">
+    {data.staff && salonId ? <StaffBookingLink compact key={`${salonId}:${data.staff.id}`} salonId={salonId} staffId={data.staff.id} staffName={data.staff.displayName} personal status={staffBookingLinkStatus({ enabled: data.staff.onlineBookingEnabled, readiness: data.bookingReadiness, salonOpen: data.salonBookingStatus.onlineBookingOpen })} /> : null}
+        </div>
         <DetailPanel
           appointment={data.selectedAppointment}
           canViewTickets={data.canViewTickets}
@@ -869,6 +722,6 @@ export function StaffScheduleView({ data: original, params, salonId }: { data: S
           timezone={data.timezone}
         />
       </section>
-    </main></StaffScheduleInteractions>
+    </main></StaffScheduleInteractions></StaffBookingChangedContext.Provider>
   );
 }

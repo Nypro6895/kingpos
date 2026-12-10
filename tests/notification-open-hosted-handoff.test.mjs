@@ -86,10 +86,10 @@ async function actionRedirect(input) {
 }
 
 for (const kind of ["owner_manager", "staff", "customer"]) for (const read of [false, true]) {
-  test(`${kind} ${read ? "already read" : "unread"} opens only the authorized canonical ID and retains acknowledgement`, async () => {
+  test(`${kind} ${read ? "already read" : "unread"} hands off only the authorized canonical ID without acknowledging unseen content`, async () => {
     reset(kind, read); const location = await actionRedirect(form());
     assert.equal(location, "/notifications/open/" + uuid(10));
-    assert.deepEqual(state.calls, [{ op: "read-authorized", id: uuid(10) }, { op: "mark-read", id: uuid(10) }, ...(!read ? [{ op: "revalidate", path: "/notifications" }] : [])]);
+    assert.deepEqual(state.calls, [{ op: "read-authorized", id: uuid(10) }]);
     assert.equal(location.includes("untrusted"), false); assert.equal(location.includes(uuid(99)), false);
   });
 }
@@ -106,7 +106,10 @@ test("GET resolver still owns workspace and exact query/anchor after the action 
   reset(); const location = await actionRedirect(form()); const response = await openRoute.GET(new Request("https://reylumi.com" + location), { params: Promise.resolve({ notificationId: uuid(10) }) });
   const url = new URL(response.location, "https://reylumi.com"); assert.equal(url.pathname, "/workspace/open");
   assert.equal(url.searchParams.get("workspace_id"), "staff:" + uuid(20));
-  assert.equal(url.searchParams.get("destination"), state.record.href);
+  const destination = new URL(url.searchParams.get("destination"), "https://reylumi.com");
+  assert.equal(destination.searchParams.get("notificationReadId"), state.record.id);
+  destination.searchParams.delete("notificationReadId");
+  assert.equal(destination.pathname + destination.search + destination.hash, state.record.href);
 });
 test("recipient access is rechecked at the fresh resolver, never carried in the action redirect", async () => {
   reset(); const location = await actionRedirect(form()); state.calls.length = 0; state.actor = uuid(2);

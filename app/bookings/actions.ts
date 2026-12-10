@@ -1,5 +1,7 @@
 "use server";
 
+import type { BookingEditSaveRequest, BookingEditSaveResult } from "@/types/booking-edit";
+
 import {
   createCanonicalBookingForCurrentSalon,
 } from "@/lib/booking-domain/mutations";
@@ -1071,12 +1073,18 @@ export async function reassignOwnerBookingAction(input: BookingReassignActionInp
 export async function replaceOwnerBookingServicesAction(input: BookingServicesActionInput): Promise<BookingActionResult> {return saveOwnerWorkspaceBookingAction(input);}
 
 export async function saveOwnerWorkspaceBookingAction(input: {
-  bookingId:string; expectedUpdatedAt:string; startLocal?:string; endLocal?:string;
+  bookingId:string; expectedUpdatedAt:string; startLocal?:string; endLocal?:string; shiftStartLocal?:string;
   serviceIds?:string[];staffIds?:(string|null)[];lineAssignments?:{bookingLineId:string;staffId:string|null}[];
   command?:BookingStatusActionInput['command'];acknowledgeNoShow?:boolean;reason?:string|null;overbookingOverrideReason?:string|null;
+  publicNotes?:string|null;internalNotes?:string|null;
 }):Promise<BookingActionResult>{
   try{
     const context=await requireBookingActionContext();if(!context.ok)return context.error;
+    for(const key of ['publicNotes','internalNotes'] as const){
+      const note=input[key];
+      if(note!==undefined&&note!==null&&(typeof note!=='string'||note.length>2000))return failure('Keep appointment notes within 2,000 characters.',{field:key});
+    }
+    if(input.shiftStartLocal!==undefined&&(typeof input.shiftStartLocal!=='string'||input.startLocal!==undefined||input.endLocal!==undefined||input.serviceIds!==undefined))return failure('Choose only the new appointment start time.',{field:'shiftStartLocal'});
     const bookingId=cleanId(input.bookingId);if(!bookingId||!input.expectedUpdatedAt)return failure('Open the latest appointment before saving.');
     const {data:booking,error:loadError}=await context.data.supabase.from('bookings').select('id,start_at,end_at,updated_at,staff_id').eq('id',bookingId).eq('salon_id',context.data.salon.id).single();
     if(loadError||!booking)return failure('Appointment not found.');
@@ -1090,6 +1098,11 @@ export async function saveOwnerWorkspaceBookingAction(input: {
     const settings=await loadBookingSettings(context.data),changes:Record<string,unknown>={};
     const oldStaffIds=await loadCurrentBookingStaffIds(context.data,bookingId);
     let startAt=booking.start_at;
+    if(input.shiftStartLocal!==undefined){
+      const start=localDateTimeToUtcIso(input.shiftStartLocal,settings.timezone);
+      if(!start)return failure('Choose a valid appointment start time.',{field:'shiftStartLocal'});
+      changes.shift_start_at=start;
+    }
     if(input.startLocal!==undefined){
       const start=localDateTimeToUtcIso(input.startLocal,settings.timezone),end=localDateTimeToUtcIso(input.endLocal??'',settings.timezone);
       if(!start||!end||Date.parse(end)<=Date.parse(start))return failure('Choose a valid appointment time.');
@@ -1105,11 +1118,14 @@ export async function saveOwnerWorkspaceBookingAction(input: {
       changes.end_at=schedule.endAt;
       changes.lines=schedule.lines.map((line,index)=>({assigned_staff_id:line.staffId,cleanup_buffer_minutes:line.cleanupBufferMinutes,display_order:index,scheduled_end_at:line.scheduledEndAt,scheduled_start_at:line.scheduledStartAt,service_id:line.serviceId}));
     }else if(input.lineAssignments){changes.assignments=input.lineAssignments;}
+    if(input.publicNotes!==undefined)changes.public_notes=cleanString(input.publicNotes);
+    if(input.internalNotes!==undefined)changes.internal_notes=cleanString(input.internalNotes);
     if(input.command){changes.command=input.command;changes.reason=cleanString(input.reason);changes.acknowledge_no_show=input.acknowledgeNoShow===true;}
     changes.override_reason=cleanString(input.overbookingOverrideReason);
     const {error}=await context.data.supabase.rpc('save_pos_workspace_booking',{p_booking:bookingId,p_expected:input.expectedUpdatedAt,p_changes:changes});
     if(error)return failure(error.message,{code:error.message.includes('changed on another screen')?'conflict':'database_error'});
-    await notifyBookingChange(context.data,{bookingId,changeType:'workspace_updated',oldStaffIds,newStaffIds:await loadCurrentBookingStaffIds(context.data,bookingId)});
+    const internalNotesOnly=input.internalNotes!==undefined&&input.publicNotes===undefined&&input.startLocal===undefined&&input.shiftStartLocal===undefined&&input.serviceIds===undefined&&input.lineAssignments===undefined&&input.command===undefined;
+    if(!internalNotesOnly)await notifyBookingChange(context.data,{bookingId,changeType:'workspace_updated',oldStaffIds,newStaffIds:await loadCurrentBookingStaffIds(context.data,bookingId)});
     if(input.command==='confirm')await resolveBookingRequestNotifications(context.data,bookingId);
     revalidateBookingChange(bookingId);
     after(()=>broadcastPosStaffChange(context.data.salon.id,'booking'));
@@ -1353,4 +1369,25 @@ export async function requestBookingLinkAction(input: { bookingId: string; chann
     : data?.code === "appointment_changed" ? "This appointment changed. Reload its details before sending a link."
       : "Please wait before requesting another link. A link may already be on its way." };
   return { ok: true, message: "Booking link queued. Check delivery before sending again." };
+}
+
+/** One complete reviewed plan, committed atomically by the version/hash RPC. */
+export async function saveBookingEditAction(input: BookingEditSaveRequest): Promise<BookingEditSaveResult> {
+  const { saveBookingEditForCurrentSalon, BookingEditError } = await import("@/lib/booking-edit-server");
+  try {
+    const { result, salonId } = await saveBookingEditForCurrentSalon(input);
+    if (result.ok) {
+      // Revision notifications belong to the same SQL transaction. A replay
+      // never repeats a message/provider operation or another business write.
+      // Cache/broadcast failures cannot turn an already committed plan into a
+      // failed-save response. The result carries its committed snapshot.
+      try { revalidateBookingChange(result.bookingId); } catch { /* Next refresh can recover the committed view. */ }
+      if (!result.replayed) {
+        try { after(() => broadcastPosStaffChange(salonId, "booking")); } catch { /* Realtime is advisory; the save is committed. */ }
+      }
+    }
+    return result;
+  } catch (error) {
+    return { ok: false, code: error instanceof BookingEditError ? error.code : "unavailable", message: error instanceof BookingEditError ? error.message : "The save result could not be checked. Reopen the appointment before trying again." };
+  }
 }

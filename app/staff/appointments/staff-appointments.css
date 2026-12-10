@@ -1662,3 +1662,8 @@
 .staff-payment-recovery [role=alert] { color:#b91c1c; font-size:13px; }
 
 .staff-payment-recovery .staff-appointments-secondary-button, .staff-payment-recovery .staff-appointments-primary-button { min-height:44px; }
+
+[data-staff-appointments-surface="staff"] [data-notification-focus="true"] {
+  outline: 2px solid #e8b79b;
+  outline-offset: 3px;
+}

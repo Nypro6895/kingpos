@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BookingRewardEstimate } from "./booking-reward-pending";
 import { useRef } from "react";
 import { useExperienceScope } from "@/components/experience-scope";
+import { WorkspaceText } from "@/components/workspace-language";
 import { rewardEarnLines } from "@/lib/reward-discovery";
 import { rewardWalletBalanceLine, rewardWalletOffer } from "@/lib/reward-wallet";
 import { rewardMoney, type RewardTransport, type RewardView } from "@/types/rewardlumi";
@@ -16,12 +17,14 @@ export function RewardWallet({ viewerId, transport, anchorPath, backHref = "/mor
   const root = useRef<HTMLElement>(null);
   const scope = useExperienceScope();
   const wallet = useRewardWallet({ viewerId, transport });
-  useRewardWalletAnchor({ root, salonIds: wallet.cards?.map(card => card.salonId) ?? [],
+  const focusUnavailable=useRewardWalletAnchor({ root, salonIds: wallet.cards?.map(card => card.salonId) ?? [],
     identity: (scope?.context.scope ?? "personal") + ":" + (viewerId ?? scope?.context.viewerId ?? "session"),
-    enabled: wallet.allowed && !wallet.invalidated, path: anchorPath });
+    enabled: wallet.allowed && !wallet.invalidated && Boolean(wallet.cards), path: anchorPath,
+    recordsKey: wallet.cards?.map(card=>card.salonId+":"+card.history?.map(row=>row.id).join(",")).join(";") });
   return <main ref={root} className={styles.page} data-reward-wallet>
     <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-orange" href={backHref}>← {backHref === "/beauty" ? "Back to Beauty" : "Back to More"}</Link>
     <header className={styles.header}><div><span className={styles.eyebrow}>A little extra, just for you</span><h1>My Rewards</h1><p>Your points stay with the salon where you earned them.</p></div><Link className={styles.discover} href="/explore">Explore salons <span aria-hidden="true">↗</span></Link></header>
+    {focusUnavailable&&wallet.cards&&!wallet.loading&&!wallet.invalidated&&<p role="status" className={styles.note}><WorkspaceText text="This update is unavailable in your wallet."/></p>}
     {wallet.error && <div role="alert" className={styles.error}><p>{wallet.error}{wallet.cards ? " Showing your last update." : ""}</p>{!wallet.invalidated && <button type="button" disabled={wallet.loading} onClick={() => void wallet.refresh()}>Try again</button>}</div>}
     {wallet.loading && !wallet.cards && <div className={styles.loading} role="status">Loading your salon rewards…</div>}
     {wallet.cards?.length === 0 && !wallet.uncreditedVisits.length && <section className={styles.empty}><span className={styles.emptyMark} aria-hidden="true">✦</span><h2>Your next visit can bring a little extra.</h2><p>Find a salon with rewards. Use your linked account when you visit to earn on qualifying activity.</p><Link href="/explore" className={styles.primary}>Discover salon rewards <span aria-hidden="true">→</span></Link><p className={styles.note}>Each salon has its own rewards and terms.</p></section>}
@@ -33,7 +36,7 @@ export function RewardWallet({ viewerId, transport, anchorPath, backHref = "/mor
 
 function SalonRewards({ card }: { card: RewardView }) {
   const next = rewardWalletOffer(card), balanceLine = rewardWalletBalanceLine(card);
-  return <section className={styles.card} id={`salon-${card.salonId}`} aria-labelledby={`reward-name-${card.salonId}`} data-reward-salon={card.salonId}>
+  return <section className={styles.card} id={`salon-${card.salonId}`} aria-labelledby={`reward-name-${card.salonId}`} data-reward-salon={card.salonId} tabIndex={-1}>
     <div className={styles.cardTop}><div className={styles.points}><strong>{card.available.toLocaleString("en-US")}</strong><span>points available</span></div><span className={styles.gift} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 10h16v11H4zM3 6h18v4H3zM12 6v15"/><path d="M12 6H8.5a2.5 2.5 0 1 1 2.4-3.2L12 6Zm0 0h3.5a2.5 2.5 0 1 0-2.4-3.2L12 6Z"/></svg></span></div>
     <h2 id={`reward-name-${card.salonId}`}>{card.salonName}</h2>
     {balanceLine && <p className={styles.balanceNote}>{balanceLine}</p>}
@@ -54,7 +57,7 @@ function SalonRewards({ card }: { card: RewardView }) {
           <p>Points work only at {card.salonName}. Pending points cannot be used. Held points are already set aside for a confirmed visit.</p>
           <p>Posting or sharing alone earns no points. Your current visit and the salon’s terms determine whether a reward can be used.</p>
         </div></details>
-        <details className={styles.secondaryDetails}><summary>Point history</summary><div>{card.history?.length ? card.history.map(row => <div className={styles.history} key={row.id}><div><span>{row.reason}</span><small>{new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(new Date(row.at))}</small></div><strong>{row.delta > 0 ? "+" : ""}{row.delta.toLocaleString("en-US")}</strong></div>) : <p className={styles.note}>No point activity yet.</p>}</div></details>
+        <details className={styles.secondaryDetails}><summary>Point history</summary><div>{card.history?.length ? card.history.map(row => <div className={styles.history} key={row.id} data-reward-ledger={row.id} tabIndex={-1}><div><span>{row.reason}</span><small>{new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(new Date(row.at))}</small></div><strong>{row.delta > 0 ? "+" : ""}{row.delta.toLocaleString("en-US")}</strong></div>) : <p className={styles.note}>No point activity yet.</p>}</div></details>
         <Link className={styles.salonLink} href={`/explore/salons/${card.salonId}`}>View salon <span aria-hidden="true">↗</span></Link>
       </div>
     </details>

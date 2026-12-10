@@ -49,7 +49,7 @@ function ExperienceOfflineRuntime({ scope, authenticated }: { scope: string; aut
 }
 
 type ConnectionState = "idle" | "checking" | "waiting" | "failed";
-type ScopeValue = { context: ExperienceContext; validate: (force?: boolean) => Promise<boolean>; checkedAt: () => number; validationRevision: number; getValidationRevision: () => number; connectionState: ConnectionState; retryConnection: () => Promise<boolean> };
+type ScopeValue = { context: ExperienceContext; validate: (force?: boolean, background?: boolean) => Promise<boolean>; checkedAt: () => number; validationRevision: number; getValidationRevision: () => number; connectionState: ConnectionState; retryConnection: () => Promise<boolean> };
 const ScopeContext = createContext<ScopeValue | null>(null);
 const RETRY_DELAYS = [1_000, 3_000, 8_000];
 

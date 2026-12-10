@@ -2,10 +2,10 @@
 
 import { WorkspaceText } from "@/components/workspace-language";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { SchedulePicker, type ScheduleSelection } from "@/components/booking-ui/schedule-picker";
 
-export function StaffScheduleCalendar({ date, range = "day", status = "" }: { date: string; range?: ScheduleSelection["range"]; status?: string }) {
+export function StaffScheduleCalendar({ date, range = "day", status = "", children }: { date: string; range?: ScheduleSelection["range"]; status?: string; children?: ReactNode }) {
   const router = useRouter();
   const root = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
@@ -37,7 +37,7 @@ export function StaffScheduleCalendar({ date, range = "day", status = "" }: { da
       <span><WorkspaceText text="Calendar" /></span>
     </summary>
     <div className="staff-schedule-calendar-panel">
-      <SchedulePicker key={date} date={date} range={range} status={status} onChange={navigate}/>
+      <SchedulePicker key={date} date={date} range={range} status={status} onChange={navigate}/>{children}
     </div>
   </details>;
 }

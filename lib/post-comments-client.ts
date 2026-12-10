@@ -2,6 +2,7 @@ import type { PostCommentPage, PostCommentTarget } from "@/types/post-comments";
 
 // Reads use fetch so they do not wait behind the Server Action mutation queue.
 export async function fetchPostCommentsPage(input: {
+  commentId?: string | null;
   offset: number;
   pageSize: number;
   target: PostCommentTarget;
@@ -12,6 +13,7 @@ export async function fetchPostCommentsPage(input: {
     offset: String(input.offset),
     pageSize: String(input.pageSize),
   });
+  if (input.commentId) params.set("commentId", input.commentId);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
   try {

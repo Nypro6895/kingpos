@@ -3,40 +3,15 @@ import { useEffect, useMemo, useSyncExternalStore } from "react";
 import type { CustomerNotificationSummary } from "@/app/customer-shell-context";
 import type { NotificationFeedItem } from "@/types/notifications";
 import { experienceResourceCache } from "@/lib/experience-resource-cache";
-import { createNotificationViewedQueue } from "@/lib/notification-viewed-queue";
-export const NOTIFICATIONS_SEED = "kingpos:notifications-seed";
-export const NOTIFICATIONS_REFRESH = "kingpos:notifications-refresh";
-export const NOTIFICATIONS_VIEWED = "kingpos:notifications-viewed";
-const NOTIFICATIONS_COUNT = "kingpos:notifications-count";
+import { NOTIFICATIONS_SEED, NOTIFICATIONS_REFRESH, NOTIFICATIONS_VIEWED, NOTIFICATIONS_COUNT, confirmedNotificationItems, notificationReadState, publishNotificationCount, replayNativeNotificationCount } from '@/lib/notification-read-sync';
+export { NOTIFICATIONS_SEED, NOTIFICATIONS_REFRESH, NOTIFICATIONS_VIEWED, queueViewedNotification } from '@/lib/notification-read-sync';
 let generation = 0;
 let listeningForReset = false;
-const viewedQueue = createNotificationViewedQueue({
-  available: () => typeof window !== "undefined" && !experienceResourceCache.stats().suspended,
-  send: async (ids, signal) => {
-    const response = await fetch("/api/notifications", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ids }), signal,
-    });
-    if (!response.ok) throw Error("Could not save read notifications.");
-    return response.json();
-  },
-  acknowledge: data => {
-    if (data.ids.length) window.dispatchEvent(new CustomEvent(NOTIFICATIONS_VIEWED, { detail: data.ids }));
-    if (typeof data.unreadCount === "number") window.dispatchEvent(new CustomEvent(NOTIFICATIONS_COUNT, {
-      detail: { count: data.unreadCount, scope: data.scopeKey, viewerId: data.scopeKey?.split(":")[0] },
-    }));
-  },
-});
 function listenForReset() {
-  if (listeningForReset || typeof window === "undefined") return;
+  if (listeningForReset || typeof window === 'undefined') return;
   listeningForReset = true;
-  window.addEventListener("reylumi:experience-reset", () => { generation++; viewedQueue.reset(); });
-  window.addEventListener("online", () => viewedQueue.retry());
-  window.addEventListener("focus", () => viewedQueue.retry());
-}
-export function queueViewedNotification(id: string) {
-  listenForReset();
-  if (!experienceResourceCache.stats().suspended) viewedQueue.enqueue(id);
+  window.addEventListener('reylumi:experience-reset', () => { generation++; });
+  window.addEventListener('reylumi:app-local-reset', () => { generation++; });
 }
 export function readFeedItems(items: NotificationFeedItem[], ids: string[]) {
   const set = new Set(ids.map((id) => `app:${id}`));
@@ -48,8 +23,16 @@ function createNotificationStore(
   initial: CustomerNotificationSummary,
   scope: string,
 ) {
-  let snapshot = initial;
+  const viewerId = scope.split(':')[0];
+  const normalize = (summary: CustomerNotificationSummary) => {
+    const previewItems = confirmedNotificationItems(summary.previewItems, viewerId);
+    const newlyKnown = summary.previewItems.filter((item, index) => item.unread && !previewItems[index]?.unread).length;
+    const acceptedCount = notificationReadState.count(viewerId)?.count;
+    return { ...summary, previewItems, total: acceptedCount ?? Math.max(0, summary.total - newlyKnown), bookingNotifications: acceptedCount ?? Math.max(0, summary.bookingNotifications - newlyKnown) };
+  };
+  let snapshot = normalize(initial);
   let running: Promise<void> | null = null;
+  let pendingForcedRefresh = false;
   let refreshedAt = Date.now();
   let disposed = false;
   let hasLiveUpdate = false;
@@ -66,7 +49,7 @@ function createNotificationStore(
     },
     seed(summary:CustomerNotificationSummary,key:string) {
       if(key!==scope || disposed || hasLiveUpdate)return;
-      snapshot=summary;refreshedAt=Date.now();notify();
+      snapshot=normalize(summary);refreshedAt=Date.now();notify();
     },
     snapshot: () => snapshot,
     serverSnapshot: () => initial,
@@ -87,43 +70,64 @@ function createNotificationStore(
       notify();
     },
     count(count: number, key: string) {
-      if (key !== scope) return;
+      if (key.split(":")[0] !== viewerId || notificationReadState.identity().viewerId !== viewerId) return;
       hasLiveUpdate = true;
       snapshot = { ...snapshot, total: count, bookingNotifications: count };
       notify();
     },
-    refresh(force = false) {
-      if (disposed || experienceResourceCache.stats().suspended || running || (!force && Date.now() - refreshedAt < 30000))
+    refresh(force = false): Promise<void> | null {
+      if (disposed || experienceResourceCache.stats().suspended)
         return running;
-      running = (async () => {
-        const requestGeneration = generation;
+      if (running) {
+        if (force) pendingForcedRefresh = true;
+        return running;
+      }
+      if (!force && Date.now() - refreshedAt < 30000) return null;
+      const requestGeneration = generation;
+      const readIdentity = notificationReadState.identity();
+      const requestController = controller;
+      const flight = Promise.resolve().then(async () => {
         try {
           const response = await fetch("/api/notifications?limit=5", {
             cache: "no-store",
-            signal: controller.signal,
+            signal: requestController.signal,
           });
           const data = await response.json();
           if (!response.ok) throw Error(data.error);
-          if (disposed || requestGeneration !== generation || experienceResourceCache.stats().suspended) return;
+          const currentReadIdentity = notificationReadState.identity();
+          if (disposed || requestController !== controller || requestController.signal.aborted || requestGeneration !== generation || experienceResourceCache.stats().suspended || readIdentity.generation !== currentReadIdentity.generation || readIdentity.acknowledgementRevision !== currentReadIdentity.acknowledgementRevision || data.scopeKey?.split(":")[0] !== viewerId) return;
           hasLiveUpdate = true;
           const actionItems = snapshot.previewItems.filter(
             (item) => item.source !== "app",
           );
           snapshot = {
             ...snapshot,
-            previewItems: [...data.items, ...actionItems],
+            previewItems: confirmedNotificationItems([...data.items, ...actionItems], viewerId),
             bookingNotifications: data.unreadCount,
             total: data.unreadCount,
           };
           refreshedAt = Date.now();
-          window.dispatchEvent(new CustomEvent(NOTIFICATIONS_COUNT, { detail: { count: data.unreadCount, scope, viewerId: scope.split(":")[0] } }));
+          publishNotificationCount(data.unreadCount, data.scopeKey);
+          void replayNativeNotificationCount();
           notify();
         } catch {
           // Background refresh leaves the current summary readable without a banner.
         } finally {
-          running = null;
+          if (running === flight) {
+            running = null;
+            const pending = pendingForcedRefresh;
+            pendingForcedRefresh = false;
+            const current = notificationReadState.identity();
+            // An ACK may advance acknowledgementRevision while this read is
+            // running. Its explicit force still needs one fresh server read.
+            if (pending && !disposed && !experienceResourceCache.stats().suspended &&
+                requestController === controller && !requestController.signal.aborted && requestGeneration === generation &&
+                readIdentity.generation === current.generation && readIdentity.viewerId === current.viewerId && current.viewerId === viewerId)
+              void this.refresh(true);
+          }
         }
-      })();
+      });
+      running = flight;
       return running;
     },
     activate() {
@@ -132,6 +136,8 @@ function createNotificationStore(
     },
     dispose() {
       disposed = true;
+      pendingForcedRefresh = false;
+      running = null;
       controller.abort();
     },
   };
@@ -154,7 +160,11 @@ export function useNotificationSummary(
     if (!enabled) return;
     listenForReset();
     store.activate();
-    window.dispatchEvent(new CustomEvent(NOTIFICATIONS_COUNT, { detail: { count: store.snapshot().total, scope, viewerId: scope.split(":")[0] } }));
+    const acceptedCount = notificationReadState.count(scope.split(":")[0])?.count;
+    publishNotificationCount(store.snapshot().total, scope);
+    void replayNativeNotificationCount();
+    // Cached props cannot overwrite a newer account ACK, including IDs outside
+    // the preview window. A fresh GET remains authoritative for subsequent events.
     const refresh = (event?: Event) => {
       if (document.visibilityState === "visible")
         void store.refresh(
@@ -170,7 +180,10 @@ export function useNotificationSummary(
     };
     const seed=(event:Event)=>{
       const detail=(event as CustomEvent<{summary:CustomerNotificationSummary;scope:string}>).detail;
+      if (detail.scope !== scope) return;
       store.seed(detail.summary,detail.scope);
+      const accepted = notificationReadState.count(scope.split(":")[0])?.count;
+      if (accepted !== undefined && accepted !== detail.summary.total) void store.refresh(true);
     };
     window.addEventListener(NOTIFICATIONS_SEED,seed);
     window.addEventListener(NOTIFICATIONS_REFRESH, refresh);
@@ -179,6 +192,7 @@ export function useNotificationSummary(
     window.addEventListener("focus", refresh);
     document.addEventListener("visibilitychange", refresh);
     const poll = window.setInterval(refresh, 60000);
+    if (acceptedCount !== undefined && acceptedCount !== initial.total) void store.refresh(true);
     return () => {
       window.removeEventListener(NOTIFICATIONS_SEED,seed);
       window.removeEventListener(NOTIFICATIONS_REFRESH, refresh);
@@ -189,7 +203,7 @@ export function useNotificationSummary(
       window.clearInterval(poll);
       store.dispose();
     };
-  }, [store, enabled, scope]);
+  }, [store, enabled, scope, initial.total]);
   return snapshot;
 }
 

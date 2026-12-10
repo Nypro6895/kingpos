@@ -180,7 +180,7 @@ function StaffWorkspacePage(props: AppLocalPageProps) {
   if (view === "my-work") return <StaffMyWorkView resource={state.data as StaffMyWorkResource} params={params as StaffMyWorkSearchParams} scope={identity.data.resourceScope} historyQuery={urlFor(props.path).search} relay={<AppLocalStaffRelay scope={identity.data.resourceScope} salonId={identity.data.salonId} staffId={identity.data.staffId}/>} />;
   if (view === "workday") return <StaffWorkdayView data={(state.data as StaffWorkdayResource).result} error={params.error} />;
   const schedule = state.data as StaffScheduleResource;
-  return <StaffScheduleView data={schedule.result} salonId={schedule.salonId} params={params} />;
+  return <StaffScheduleView key={`${identity.data.resourceScope}:${schedule.staffId}`} scope={identity.data.resourceScope} onRefresh={state.refresh} data={schedule.result} salonId={schedule.salonId} params={params} />;
 }
 function TodayPage(props: AppLocalPageProps) { return <AppLocalTodayClient scope={props.context!.context.scope} salonId={props.context!.context.salonId ?? ""} requestedDate={ticketNotificationDate(queryFor(props.path, ["date","inputEvent","eventDate"]))} historyQuery={urlFor(props.path).search} />; }
 function OwnerAttentionPage(props: AppLocalPageProps) {

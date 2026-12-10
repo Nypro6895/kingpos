@@ -39,13 +39,14 @@ export async function GET(request: Request) {
       );
     const digest = url.searchParams.get("digest");
     if (digest && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(digest)) return Response.json({ error: "Invalid summary." }, { status: 400, headers });
-    if (digest) return Response.json(await loadNotificationDigest(digest), { headers });
+    const scopeKey = `${context.user.id}:${context.currentWorkspace?.id ?? "personal"}`;
+    if (digest) return Response.json({ ...await loadNotificationDigest(digest), scopeKey }, { headers });
     return Response.json(
-      await loadNotificationPage(context, {
+      { ...await loadNotificationPage(context, {
         unread: url.searchParams.get("filter") === "unread",
         cursor: at && id ? { at, id } : undefined,
         limit,
-      }),
+      }), scopeKey },
       { headers },
     );
   } catch (error) {

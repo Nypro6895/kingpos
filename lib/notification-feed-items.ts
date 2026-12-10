@@ -114,6 +114,21 @@ export function resolveAppNotificationDestination(
     notification.notification_type === "owner_transfer_invite"
       ? "/my-place"
       : safeNotificationHref(notification.href);
+  // Existing Personal screens accept only hints for already-authorized records.
+  // Match the complete canonical event key; never extract IDs from prose.
+  if (notification.recipient_kind === "customer" && ["reward_points_earned", "reward_redeemed"].includes(notification.notification_type)) {
+    const ledger = notification.event_key?.match(new RegExp(`^${notification.notification_type}:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$`, "i"));
+    const url = new URL(href, "https://notification.invalid");
+    const salons = url.searchParams.getAll("salon");
+    if (url.pathname === "/rewards" && ledger && salons.length === 1 && salons[0].toLowerCase() === notification.salon_id?.toLowerCase()
+      && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(salons[0])) {
+      url.searchParams.set("ledger", ledger[1].toLowerCase()); href = url.pathname + url.search + url.hash;
+    }
+  }
+  if (notification.notification_type === "salon_check_in" && notification.recipient_kind === "customer") {
+    const visit = href.match(/^\/notifications\/visits\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[?#].*)?$/i);
+    if (visit) href = `/qr?visit=${visit[1].toLowerCase()}`;
+  }
   // Old notices already contain the exact event in their immutable event key.
   // Never infer an ID from a date, title, notification ID or nearby operation.
   if (["financial_input_updated","ticket_recorded"].includes(notification.notification_type)) {
@@ -205,7 +220,8 @@ export function appNotificationToFeedItem(
             actionable: notification.booking_actionable === true,
           }
         : undefined,
-    body: notification.appointment_summary ?? notification.body,
+      body: notification.body ?? notification.appointment_summary ?? null,
+      appointmentSummary: notification.body && notification.appointment_summary !== notification.body ? notification.appointment_summary : null,
     createdAt: notification.created_at,
     id: `app:${notification.id}`,
     kindLabel,

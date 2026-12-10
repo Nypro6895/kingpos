@@ -261,6 +261,7 @@ async function mapCommentRows(rows: CommentRow[]) {
 }
 
 export async function loadPostCommentsPage(input: {
+  commentId?: string | null;
   offset?: number | null;
   pageSize?: number | null;
   target: PostCommentTarget;
@@ -268,6 +269,11 @@ export async function loadPostCommentsPage(input: {
   const target = normalizePostCommentTarget(input.target);
 
   if (!target) {
+    return emptyPostCommentPage("Comment target is not valid.");
+  }
+
+  const commentId = cleanUuid(input.commentId)?.toLowerCase() ?? null;
+  if (input.commentId != null && !commentId) {
     return emptyPostCommentPage("Comment target is not valid.");
   }
 
@@ -309,10 +315,25 @@ export async function loadPostCommentsPage(input: {
   const nextOffset = offset + rootItems.length;
   const hasMore = nextOffset < rootCount;
 
+  // The supplemental branch must never advance the ordinary root cursor or
+  // change its counts. Fetch it again on refresh so revoked content disappears.
+  let focusedRows: CommentRow[] = [];
+  if (commentId && offset === 0) {
+    const focused = await supabase.rpc("get_public_post_comment_thread", {
+      p_target_type: target.sourceType,
+      p_target_id: target.sourceId,
+      p_comment_id: commentId,
+    });
+    if (focused.error) return emptyPostCommentPage("Comments could not be loaded.");
+    focusedRows = Array.isArray(focused.data) ? focused.data as CommentRow[] : [];
+    if (!focusedRows.some(row => row.id === commentId)) return emptyPostCommentPage("Comment could not be found.");
+  }
+  const mergedRows = Array.from(new Map([...rows, ...focusedRows].map(row => [row.id, row])).values());
+
   return {
     error: null,
     hasMore,
-    items: await mapCommentRows(rows),
+    items: await mapCommentRows(mergedRows),
     nextOffset: hasMore ? nextOffset : null,
     rootCount,
     totalCount,

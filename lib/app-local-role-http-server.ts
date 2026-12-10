@@ -15,12 +15,16 @@ import { getStaffPortalIdentity } from "./staff-portal-identity";
 import { GET as creationGET, POST as creationPOST } from "@/app/api/staff/create-appointment/route";
 import { POST as noShowPOST } from "@/app/api/staff/report-no-show/route";
 import { POST as confirmPOST } from "@/app/api/staff/confirm-booking/route";
+import { POST as cancelBookingRequestPOST } from "@/app/api/staff/cancel-booking-request/route";
 import { POST as staffPreferencesPOST } from "@/app/api/staff/booking-preferences/route";
 import { GET as preferencesGET, POST as preferencesPOST } from "@/app/api/notifications/preferences/route";
 import { GET as closingGET, POST as closingPOST } from "@/app/api/pos/closing/route";
 import { GET as closingHistoryGET } from "@/app/api/pos/closing/history/route";
 import {GET as financialHistoryGET} from "@/app/api/financial-input-history/route";
 import {GET as reconciliationCasesGET} from "@/app/api/reports/reconciliation-cases/route";
+import { GET as bookingEditContextGET } from "@/app/api/bookings/edit/context/route";
+import { POST as bookingEditPreviewPOST } from "@/app/api/bookings/edit/preview/route";
+import { POST as bookingEditCandidatesPOST } from "@/app/api/bookings/edit/staff-candidates/route";
 import { ROLE_READS, ROLE_COMMANDS } from "./app-local-platform-types";
 import type { AppLocalRead } from "./app-local-host";
 import type { AppLocalHttpResponse } from "./app-local-http-client";
@@ -46,13 +50,16 @@ async function wire(response: Response): Promise<AppLocalHttpResponse> {
 export async function readAppLocalRoleHttpResource(name: string, args: Record<string, unknown> = {}, options: { scope?: string; etag?: string; signal?: AbortSignal } = {}): Promise<AppLocalRead<AppLocalHttpResponse> | null> {
   if (!Object.hasOwn(ROLE_READS, name)) return null;
   const rule = ROLE_READS[name as keyof typeof ROLE_READS], allowed: readonly string[] = rule.argumentKeys;
-  if (!args || typeof args !== "object" || Array.isArray(args) || Object.entries(args).some(([key, value]) => !allowed.includes(key) || typeof value !== "string" || value.length > 512)) fail(400, "Unsupported application query");
+  const bodyRead = "bodyArgument" in rule;
+  if (!args || typeof args !== "object" || Array.isArray(args) || Object.entries(args).some(([key, value]) => !allowed.includes(key) || typeof value !== "string" || (bodyRead ? new TextEncoder().encode(value).byteLength > 64 * 1024 : value.length > 512)) || bodyRead && typeof args.input !== "string") fail(400, "Unsupported application query");
   if (options.signal?.aborted) throw options.signal.reason;
-  const current = await authorized(options.scope), url = new URL(rule.path, "https://reylumi.com"); url.search = new URLSearchParams(args as Record<string, string>).toString();
+  const current = await authorized(options.scope), url = new URL(rule.path, "https://reylumi.com");
+  if (!bodyRead) url.search = new URLSearchParams(args as Record<string, string>).toString();
   if (options.signal?.aborted) throw options.signal.reason;
   const forwarded = new Headers(); if (current.get("cookie")) forwarded.set("cookie", current.get("cookie")!);
-  const readRequest = new Request(url, { headers: forwarded, signal: options.signal });
-  const response = name === "http.owner.reward-discovery" ? await rewardDiscoveryGET() : name === "http.owner.shop-money" ? await shopMoneyGET(new NextRequest(readRequest)) : name === "http.owner.attention" ? await ownerAttentionGET(new NextRequest(readRequest)) : name === "http.financial-input-history" ? await financialHistoryGET(readRequest) : name === "http.owner.reconciliation-cases" ? await reconciliationCasesGET(readRequest) : name === "http.staff.creation" ? await creationGET(readRequest) : name === "http.owner.closing" ? await closingGET(readRequest) : name === "http.owner.closing-history" ? await closingHistoryGET(readRequest) : await preferencesGET();
+  if (bodyRead) { forwarded.set("Content-Type", "application/json"); forwarded.set("Origin", url.origin); }
+  const readRequest = new Request(url, { method: bodyRead ? "POST" : "GET", headers: forwarded, signal: options.signal, ...(bodyRead ? { body: args.input as string } : {}) });
+  const response = name === "http.bookings.edit.context" ? await bookingEditContextGET(readRequest) : name === "http.bookings.edit.preview" ? await bookingEditPreviewPOST(readRequest) : name === "http.bookings.edit.staff-candidates" ? await bookingEditCandidatesPOST(readRequest) : name === "http.owner.reward-discovery" ? await rewardDiscoveryGET() : name === "http.owner.shop-money" ? await shopMoneyGET(new NextRequest(readRequest)) : name === "http.owner.attention" ? await ownerAttentionGET(new NextRequest(readRequest)) : name === "http.financial-input-history" ? await financialHistoryGET(readRequest) : name === "http.owner.reconciliation-cases" ? await reconciliationCasesGET(readRequest) : name === "http.staff.creation" ? await creationGET(readRequest) : name === "http.owner.closing" ? await closingGET(readRequest) : name === "http.owner.closing-history" ? await closingHistoryGET(readRequest) : await preferencesGET();
   const result = await wire(response);
   if (options.signal?.aborted) throw options.signal.reason;
   // These control DTOs are never retained by native. Preserve their actual wire status/body.
@@ -67,7 +74,7 @@ export async function runAppLocalRoleHttpCommand(name: string, args: Record<stri
   const body = JSON.stringify(args.input); if (body.length > 64 * 1024) fail(413, "This request is too large.");
   const current = await authorized(scope), forwarded = new Headers({ "Content-Type": "application/json", Origin: origin, Host: new URL(origin).host });
   const cookie = request.headers.get("cookie") ?? current.get("cookie"); if (cookie) forwarded.set("cookie", cookie);
-  const handlers = { "http.owner.attention": ownerAttentionPOST, "http.owner.shop-money": shopMoneyPOST, "http.benefits.gift-cards": giftPOST, "http.benefits.rewards": rewardPOST, "http.staff.create-appointment": creationPOST, "http.staff.report-no-show": noShowPOST, "http.staff.confirm-booking": confirmPOST, "http.staff.booking-preferences": staffPreferencesPOST, "http.notifications.preferences": preferencesPOST, "http.owner.closing": closingPOST };
+  const handlers = { "http.owner.attention": ownerAttentionPOST, "http.owner.shop-money": shopMoneyPOST, "http.benefits.gift-cards": giftPOST, "http.benefits.rewards": rewardPOST, "http.staff.create-appointment": creationPOST, "http.staff.report-no-show": noShowPOST, "http.staff.confirm-booking": confirmPOST, "http.staff.cancel-booking-request": cancelBookingRequestPOST, "http.staff.booking-preferences": staffPreferencesPOST, "http.notifications.preferences": preferencesPOST, "http.owner.closing": closingPOST };
   const rule = ROLE_COMMANDS[name as keyof typeof ROLE_COMMANDS], handler = handlers[name as keyof typeof handlers];
   const result = await wire(await handler(new NextRequest(new URL(rule.path, origin), { method: "POST", headers: forwarded, body })));
   return { handled: true, data: result, status: result.status };

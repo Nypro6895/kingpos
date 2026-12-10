@@ -632,6 +632,7 @@ export function BookingDetailActions({
   useTransientOverlay(() => setContactOpen(false), contactOpen);
   const contactOptions = useMemo(() => contactLinks(booking), [booking]);
   const upcoming = canChange;
+  const staffRequestedNewTime = booking.status === "cancelled" && booking.cancellation_reason === "Staff requested another date or time.";
 
   return (
     <>
@@ -662,10 +663,10 @@ export function BookingDetailActions({
 
             {canBookAgain ? (
               <Link prefetch={false}
-                className={embedded ? "inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-[#087f7c] px-3 text-sm font-semibold text-white hover:bg-[#066c69]" : classNames(styles.primaryButton, "w-full px-4")}
+                className={embedded ? `inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-[#087f7c] px-3 text-sm font-semibold text-white hover:bg-[#066c69] ${staffRequestedNewTime ? "col-span-2 py-2 text-center" : ""}` : classNames(styles.primaryButton, "w-full px-4")}
                 href={`/book/${booking.salon_id}`}
               >
-                {embedded ? "Rebook" : "Book again"}
+                {staffRequestedNewTime ? "Choose another date or time" : embedded ? "Rebook" : "Book again"}
               </Link>
             ) : null}
 

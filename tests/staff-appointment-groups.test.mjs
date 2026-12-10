@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { transformSync } from 'esbuild';
+import { readFileSync } from 'node:fs';
+const code=transformSync(readFileSync('lib/staff-appointment-groups.ts','utf8'),{loader:'ts',format:'esm'}).code;
+const {groupStaffAppointments,staffAppointmentPreview}=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
+const line=(id,bookingId,startAt,endAt,extra={})=>({id,bookingId,customerName:'Erica',startAt,endAt,price:10,lineType:'service',serviceName:id,lineStatus:'scheduled',noShowEligible:true,...extra});
+const rows=[line('primary','visit1','2026-12-11T15:00Z','2026-12-11T15:40Z'),line('addon','visit1','2026-12-11T15:40Z','2026-12-11T15:50Z',{lineType:'add_on',parentBookingLineId:'primary'}),line('lashes','visit1','2026-12-11T15:50Z','2026-12-11T16:20Z'),line('brow','visit1','2026-12-11T16:20Z','2026-12-11T16:35Z')];
+test('one visit yields one card with all services, parent metadata and aggregate duration/price',()=>{const [card]=groupStaffAppointments(rows);assert.equal(groupStaffAppointments(rows).length,1);assert.equal(card.services.length,4);assert.equal(card.services[1].parentBookingLineId,'primary');assert.equal(card.serviceName,'primary, lashes, brow');assert.equal(card.price,40);assert.equal(card.endAt,'2026-12-11T16:35Z');assert.equal(card.startAt,'2026-12-11T15:00Z');});
+test('same customer with two distinct bookings remains two cards',()=>assert.equal(groupStaffAppointments([...rows,line('other','visit2','2026-12-11T17:00Z','2026-12-11T17:30Z')]).length,2));
+test('preview limit counts bookings and never truncates a booking services',()=>{const result=staffAppointmentPreview([...rows,line('other','visit2','2026-12-11T17:00Z','2026-12-11T17:30Z')],1);assert.equal(result.appointments.length,4);assert.equal(result.hasMore,true);assert.equal(staffAppointmentPreview(rows,1).hasMore,false);});
+test('grouping does not mutate source, duplicate lines or invent hidden staff services',()=>{const before=structuredClone(rows);assert.equal(groupStaffAppointments([rows[1]])[0].services.length,1);groupStaffAppointments(rows);assert.deepEqual(rows,before);});
+test('group booking actions remain conservative when a line is already active or not eligible',()=>{const [card]=groupStaffAppointments([rows[0],{...rows[1],lineStatus:'in_service',noShowEligible:false}]);assert.equal(card.lineStatus,'in_service');assert.equal(card.noShowEligible,false);});
+test('empty input remains empty',()=>{assert.deepEqual(groupStaffAppointments([]),[]);assert.deepEqual(staffAppointmentPreview([],5),{appointments:[],hasMore:false});});

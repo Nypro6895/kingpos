@@ -1,7 +1,8 @@
 "use client";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useExperienceScope } from "@/components/experience-scope";
 import { SubmitButton } from "@/components/submit-button";
 import { confirmNoShowHistory } from "@/components/booking-ui/no-show-confirmation";
 import {
@@ -84,10 +85,11 @@ function NotificationContent({ item }: { item: NotificationFeedItem }) {
           <WorkspaceText text={item.title} />
         </span>
         {item.body && (
-          <span className="mt-0.5 block text-xs leading-4 text-zinc-700">
+          <span className="mt-0.5 block break-words text-xs leading-4 text-zinc-700">
             {item.body}
           </span>
         )}
+        {item.appointmentSummary ? <span className="mt-1 block line-clamp-2 break-words text-[11px] leading-4 text-zinc-500">{item.appointmentSummary}</span> : null}
         <span className="mt-1 flex items-center gap-2 text-[11px] text-zinc-500">
           {item.meta}
           {item.status && !["read", "unread"].includes(item.status) && (
@@ -142,28 +144,52 @@ function NotificationActions({ action }: { action: NotificationFeedAction }) {
     </Link>
   );
 }
-function BookingNotificationActions({ item }: { item: NotificationFeedItem }) {
+type BookingNotificationActionProps = {
+  item: NotificationFeedItem; onResolved?: (message: string) => void; isCurrent?: () => boolean;
+};
+export function BookingNotificationActions(props: BookingNotificationActionProps) {
+  const experience = useExperienceScope();
+  return <BookingNotificationActionContent key={`${experience?.context.scope ?? "guest"}:${experience?.context.viewerId ?? ""}:${props.item.id}:${props.item.booking?.updatedAt ?? ""}`} {...props} />;
+}
+function BookingNotificationActionContent({ item, onResolved, isCurrent }: BookingNotificationActionProps) {
   const [pending, setPending] = useState(false),
-    [resolved, setResolved] = useState(false),
+    [resolved, setResolved] = useState<string | null>(null),
     [error, setError] = useState("");
+  const [cancelReview, setCancelReview] = useState(false);
+  const experience = useExperienceScope();
+  const scope = experience?.context.scope, viewer = experience?.context.viewerId;
+  const validate = experience?.validate;
+  const lifecycle = useRef<AbortController | null>(null);
+  useLayoutEffect(() => {
+    const controller = new AbortController(); lifecycle.current = controller;
+    const reset = () => controller.abort();
+    for (const name of ["reylumi:experience-reset", "reylumi:app-local-reset", "reylumi:experience-scope-changed"]) window.addEventListener(name, reset);
+    return () => { controller.abort(); for (const name of ["reylumi:experience-reset", "reylumi:app-local-reset", "reylumi:experience-scope-changed"]) window.removeEventListener(name, reset); };
+  }, [scope, viewer, item.id, item.booking?.updatedAt]);
   const lock = useRef(false);
   const booking = item.booking;
-  if (!booking?.actionable || resolved || item.action.type !== "open-app")
+  if (resolved) return onResolved ? null : <p role="status" className="text-sm text-teal-700"><WorkspaceText text={resolved} /></p>;
+  if (!booking?.actionable || !["owner_manager", "staff"].includes(booking.recipientKind) || item.action.type !== "open-app" || !experience?.context.authenticated || !viewer)
     return null;
   const notificationId = item.action.notificationId;
   async function run(command: "confirm" | "cancel") {
-    if (lock.current || !booking) return;
+    const signal = lifecycle.current?.signal;
+    const current = () => Boolean(signal && !signal.aborted && (!isCurrent || isCurrent()));
+    if (lock.current || !booking || !current()) return;
     lock.current = true;
     setPending(true);
     setError("");
     try {
+      if (!await validate?.(true, true) || !current()) return;
       let result = await runNotificationBookingAction({
         notificationId,
         command,
         expectedUpdatedAt: booking.updatedAt,
       });
-      if (result.noShowHistory?.length) {
-        if (!(await confirmNoShowHistory(result.noShowHistory))) return;
+      if (!current()) return;
+      if ("noShowHistory" in result && result.noShowHistory?.length) {
+        if (!(await confirmNoShowHistory(result.noShowHistory, signal)) || !current()) return;
+        if (!await validate?.(true, true) || !current()) return;
         result = await runNotificationBookingAction({
           notificationId,
           command,
@@ -171,10 +197,13 @@ function BookingNotificationActions({ item }: { item: NotificationFeedItem }) {
           acknowledgeNoShow: true,
         });
       }
+      if (!current()) return;
       if (!result.ok)
         setError(result.message ?? "Unable to update appointment.");
       else {
-        setResolved(true);
+        const message = result.message ?? (command === "cancel" ? "Appointment cancelled." : "Appointment confirmed.");
+        setResolved(message);
+        onResolved?.(message);
         window.dispatchEvent(
           new CustomEvent(NOTIFICATIONS_REFRESH, {
             detail: { newItems: true },
@@ -182,10 +211,10 @@ function BookingNotificationActions({ item }: { item: NotificationFeedItem }) {
         );
       }
     } catch {
-      setError("Unable to update appointment. Please try again.");
+      if (current()) setError("Unable to update appointment. Please try again.");
     } finally {
       lock.current = false;
-      setPending(false);
+      if (current()) setPending(false);
     }
   }
   return (
@@ -199,17 +228,22 @@ function BookingNotificationActions({ item }: { item: NotificationFeedItem }) {
         >
           <WorkspaceText text={pending ? "Saving..." : "Confirm"} />
         </button>
-        {booking.recipientKind === "owner_manager" && (
+        {["owner_manager", "staff"].includes(booking.recipientKind) && (
           <button
             type="button"
             disabled={pending}
             className={buttonClass}
-            onClick={() => void run("cancel")}
+            onClick={() => setCancelReview(true)}
           >
             <WorkspaceText text="Cancel" />
           </button>
         )}
       </div>
+      {cancelReview && <div className="mt-3 rounded-lg border border-zinc-200 p-3" role="group" aria-label="Cancel appointment">
+        <p className="text-sm"><WorkspaceText text="Cancel this appointment?" /></p>
+        {booking.recipientKind === "staff" && <p className="mt-2 text-xs text-zinc-600"><WorkspaceText text="This cancels the entire appointment, including all services. The customer will be asked to choose another date or time." /></p>}
+        <div className="mt-2 flex gap-3"><button type="button" className={buttonClass} disabled={pending} onClick={() => setCancelReview(false)}><WorkspaceText text="Keep appointment" /></button><button type="button" className={buttonClass} disabled={pending} onClick={() => void run("cancel")}><WorkspaceText text={pending ? "Saving..." : "Confirm cancellation"} /></button></div>
+      </div>}
       {error && (
         <p role="alert" className="mt-1 text-xs text-red-700">
           <WorkspaceText text={error} />

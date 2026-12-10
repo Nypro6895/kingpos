@@ -15,12 +15,14 @@ const staffId = "22222222-2222-4222-8222-222222222222";
 const expectedUrl = `https://reylumi.com/book/${salonId}?staffId=${staffId}`;
 const globalCss = (await postcss([tailwind()]).process(readFileSync("app/globals.css", "utf8"), { from: resolve("app/globals.css") })).css;
 
-async function layoutSnapshot(region) {
+async function layoutSnapshot(region, compact = false) {
   return {
     region: await region.boundingBox(),
     copy: await region.getByRole("button", { name: /^(Copy link|Copied)$/ }).boundingBox(),
-    qr: await region.getByRole("button", { name: "QR code", exact: true }).boundingBox(),
-    view: await region.getByRole("link", { name: "View page", exact: true }).boundingBox(),
+    ...(compact ? {} : {
+      qr: await region.getByRole("button", { name: "QR code", exact: true }).boundingBox(),
+      view: await region.getByRole("link", { name: "View page", exact: true }).boundingBox(),
+    }),
   };
 }
 
@@ -114,12 +116,11 @@ test("staff Book and owner staff booking settings expose the staff-specific link
     plugins: [{ name: "surface-fixture", setup(b) {
       b.onResolve({ filter: /workspace-language$/ }, () => ({ path: "language", namespace: "stub" }));
       b.onResolve({ filter: /workspace-link$|next\/link$/ }, () => ({ path: "link", namespace: "stub" }));
-      // This empty-schedule sharing fixture excludes appointment actions. Keep
-      // the new relative import at the same boundary as the prior action buttons.
-      b.onResolve({ filter: /staff-appointment-payment-link$/ }, () => ({path:"staff",namespace:"stub"}));
+      b.onResolve({ filter: /^next\/navigation$/ }, () => ({ path: "router", namespace: "stub" }));
+      b.onResolve({ filter: /^\.\/staff-booking-visit$/ }, () => ({ path: "visit", namespace: "stub" }));
       b.onResolve({ filter: /staff\/appointments\/staff-/ }, args => args.path.endsWith("staff-schedule-view") ? undefined : ({ path: "staff", namespace: "stub" }));
       b.onResolve({ filter: /staff-hours-booking-actions$|booking-setup-guide$/ }, args => ({ path: args.path, namespace: "stub" }));
-      b.onLoad({ filter: /.*/, namespace: "stub" }, args => ({ loader: "tsx", resolveDir: process.cwd(), contents: args.path === "language" ? "export const WorkspaceText=({text})=>text;export const useWorkspaceTranslation=()=>text=>text;export const WorkspaceElement=({as:Tag='div',...props})=><Tag {...props}/>;" : args.path === "link" ? "export const WorkspaceLink=props=><a {...props}/>;export default WorkspaceLink;" : args.path === "staff" ? "export const StaffScheduleInteractions=({children})=>children;export const StaffAppointmentStatus=({children})=>children;export const StaffScheduleCalendar=()=> <button className='staff-schedule-tab'>Calendar</button>;export const StaffBookingSettings=()=> <button className='staff-schedule-tab'>Settings</button>;export const StaffCreateAppointment=()=> <button type='button' aria-label='Create appointment' className='staff-create-trigger'><span aria-hidden='true'>＋</span> New</button>;export const StaffConfirmBookingButton=()=>null;export const StaffNoShowButton=()=>null;export const StaffAppointmentActions=()=>null;" : args.path.endsWith("settings-child-pages") ? "export const SettingsDetails=props=><details {...props}/>;" : args.path.endsWith("booking-setup-guide") ? "export const StaffBookingGuide=()=>null;" : "export const saveStaffHoursBooking=()=>{throw Error('Writes disabled in fixture')};" }));
+      b.onLoad({ filter: /.*/, namespace: "stub" }, args => ({ loader: "tsx", resolveDir: process.cwd(), contents: args.path === "language" ? "export const WorkspaceText=({text})=>text;export const useWorkspaceTranslation=()=>text=>text;export const WorkspaceElement=({as:Tag='div',...props})=><Tag {...props}/>;" : args.path === "router" ? "export const useRouter=()=>({replace:()=>{},refresh:()=>{},push:()=>{}});" : args.path === "visit" ? "import {createContext} from 'react';export const StaffBookingChangedContext=createContext(()=>{});export const StaffBookingVisit=()=>null;" : args.path === "link" ? "export const WorkspaceLink=props=><a {...props}/>;export default WorkspaceLink;" : args.path === "staff" ? "export const StaffScheduleInteractions=({children})=>children;export const StaffAppointmentStatus=({children})=>children;export const StaffScheduleCalendar=()=> <button className='staff-schedule-tab'>Calendar</button>;export const StaffBookingSettings=()=> <button className='staff-schedule-tab'>Settings</button>;export const StaffCreateAppointment=()=> <button type='button' aria-label='Create appointment' className='staff-create-trigger'><span aria-hidden='true'>＋</span> New</button>;export const StaffConfirmBookingButton=()=>null;export const StaffNoShowButton=()=>null;export const StaffAppointmentActions=()=>null;" : args.path.endsWith("settings-child-pages") ? "export const SettingsDetails=props=><details {...props}/>;" : args.path.endsWith("booking-setup-guide") ? "export const StaffBookingGuide=()=>null;" : "export const saveStaffHoursBooking=()=>{throw Error('Writes disabled in fixture')};" }));
     } }],
   });
   const script = built.outputFiles.find(file => file.path.endsWith(".js")).text;
@@ -143,12 +144,16 @@ test("staff Book and owner staff booking settings expose the staff-specific link
           assert.equal(await region.getByText("Accepting online bookings", { exact: true }).count(), 0, "owner status lives under Online booking, not under Booking link");
           assert.equal(await page.getByText("On · Online services assigned", { exact: true }).count(), 0, "owner does not repeat the old online-service status");
         }
-        const before = await layoutSnapshot(region);
+        const before = await layoutSnapshot(region, !owner);
+        if (!owner) {
+          assert.equal(await region.getByRole("button", { name: "QR code", exact: true }).count(), 0, "compact staff link keeps secondary sharing controls on the full link surface");
+          assert.equal(await region.getByRole("link", { name: "View page", exact: true }).count(), 0);
+        }
         await page.screenshot({ path: `artifacts/staff-booking-links/${owner ? "owner" : "staff"}-${width}-polished.png`, fullPage: true });
         await page.getByRole("button", { name: "Copy link", exact: true }).click();
         await page.getByRole("button", { name: "Copied", exact: true }).waitFor();
         assert.equal(await page.evaluate(() => window.copied), expectedUrl);
-        assertSameLayout(before, await layoutSnapshot(region));
+        assertSameLayout(before, await layoutSnapshot(region, !owner));
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
         await page.screenshot({ path: `artifacts/staff-booking-links/${owner ? "owner" : "staff"}-${width}-copied-polished.png`, fullPage: true });
       }

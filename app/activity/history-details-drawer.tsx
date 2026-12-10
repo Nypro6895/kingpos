@@ -123,13 +123,14 @@ export function HistoryDetailsDrawer({ activity, onClose, initialDetails, onChan
       {error ? <div role="alert" className="py-3"><p>{error}</p><button className="min-h-10 text-brand-teal" onClick={() => { setError(""); setRetry(retry+1); }} type="button">Try again</button></div> : null}
       <section className="border-b border-border-subtle py-3">
         <p className="text-lg font-semibold">{day}</p>
-        <p className="mt-1 font-medium">{time(startAt)}{booking ? `\u2013${time(booking.end_at)}` : ""}</p>
-        {duration !== null ? <p className="mt-1 text-xs text-text-secondary">{duration} min</p> : null}
+        <p className="mt-1 font-medium">{time(startAt)}</p>
+        {duration !== null ? <p className="mt-1 text-xs text-text-secondary">{!receipt ? "About " : ""}{duration} min</p> : null}
         {checkedInAt ? <p className="mt-1 text-xs text-text-secondary">Check-in · {date(checkedInAt)}</p> : null}
         {receipt ? <p className="mt-1 text-xs text-text-secondary">Receipt {receipt.ticketNumber} · {date(receipt.closedAt ?? receipt.openedAt)}{receipt.verifiedVisit ? " · Verified visit" : ""}</p> : null}
       </section>
+      {booking?.status === "cancelled" && booking.cancellation_reason === "Staff requested another date or time." ? <section className="my-3 border-b border-[#efd8ce] pb-3"><h3 className="text-sm font-semibold">Please choose another appointment time</h3><p className="mt-1 text-xs leading-relaxed text-text-secondary">The salon could not accept the original date or time. This appointment is cancelled. Choose another available time to send a new booking request.</p></section> : null}
       <section className="border-b border-border-subtle py-3"><h3 className="mb-1 text-xs font-normal">{receipt ? "Services received" : "Services"}</h3>
-        <ul className="divide-y divide-border-subtle">{services.map((service,index) => <li key={service.id ?? index} className="flex justify-between gap-3 py-2"><div className="min-w-0"><p className="font-semibold">{service.name}{service.quantity && service.quantity > 1 ? ` x${service.quantity}` : ""}</p><p className="mt-0.5 text-xs font-normal text-text-secondary">{[service.staffName, !receipt && booking?.lines?.[index]?.duration_minutes ? `${booking.lines[index].duration_minutes} min` : null].filter(Boolean).join(" · ")}</p></div>{service.lineTotal !== undefined ? <span className="shrink-0 font-semibold">{money(service.lineTotal)}</span> : null}</li>)}</ul>
+        <ul className="divide-y divide-border-subtle">{services.map((service,index) => <li key={service.id ?? index} className="flex justify-between gap-3 py-2"><div className="min-w-0"><p className="font-semibold">{service.name}{service.quantity && service.quantity > 1 ? ` x${service.quantity}` : ""}</p><p className="mt-0.5 text-xs font-normal text-text-secondary">{[service.staffName].filter(Boolean).join(" · ")}</p></div>{service.lineTotal !== undefined ? <span className="shrink-0 font-semibold">{money(service.lineTotal)}</span> : null}</li>)}</ul>
       </section>
       {receipt ? <dl className="grid grid-cols-2 gap-y-1.5 border-b border-border-subtle py-3 text-xs text-text-secondary">
         <dt>Subtotal</dt><dd className="text-right">{money(receipt.totals.subtotal)}</dd>
