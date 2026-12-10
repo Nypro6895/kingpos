@@ -1,3 +1,12 @@
+## 2026-12-10 — Vá dependency công cụ theo advisory mới
+- Phạm vi: lockfile / công cụ dev và CI web/iOS/Windows.
+- File chính: `package-lock.json`.
+- Thay đổi & lý do: cập nhật đúng hai dependency dev tương thích range sẵn có: `cross-spawn` 7.0.6→7.1.2 và minimatch lồng trong TypeScript ESLint 11.0.9→11.0.12; xử lý ba advisory Windows argument/command injection và advisory matcher-cache. Giữ mọi dependency khác và `package.json` nguyên vẹn.
+- Ảnh hưởng / rủi ro: thay đổi xử lý argv của công cụ Windows và cache glob của parser/lint; không đổi code app, quyền, dữ liệu, thanh toán hay DB. Không sửa `node_modules` dùng chung.
+- Cần làm khi deploy: dùng lock mới trong clean `npm ci` và đóng gói native từ source C; không migration hoặc biến môi trường mới.
+- Đã kiểm tra: npm audit mới có 0 vulnerability; diff chỉ 6 dòng version/resolved/integrity của hai entry. Clean install cô lập và smoke test thư viện/công cụ được ghi tại `security-lock-installed-proof.json` trong release artifacts.
+- Trạng thái: chờ deploy chung.
+
 ## 2026-12-10 — Owner web mở Portable theo phê duyệt
 - Phạm vi: web; giữ tuyến Owner trong native iOS/Android.
 - File chính: proxy.ts, lib/owner-pos-entry.ts, tests/owner-pos-browser-entry.test.mjs.
@@ -6,6 +15,15 @@
 - Cần làm khi deploy: phát hành cùng source và các migration Portable đã kiểm tra.
 - Đã kiểm tra: source gốc111 ca,92 viewport Chromium/WebKit; bản ghép chạy lại redirect và privacy regression.
 - Trạng thái: chờ deploy chung.
+## 2026-12-10 — Khôi phục kiểm tra bảo mật CI đã được rà soát
+- Phạm vi: công cụ/CI web và native source; không thay đổi runtime app.
+- File chính: `.github/workflows/security-checks.yml`, `scripts/security-audit.mjs`, `scripts/security-checks.mjs` và năm test pure còn thiếu: abuse-signals, abuse-prevention.integration, staff-tickets-security, market-safari-checkout, recovery-completion-runtime.
+- Thay đổi & lý do: khôi phục đúng byte nguồn đã duyệt từ security-hardening/MFA follow-up; package đang gọi helper không có trong retained deployment archive. Giữ nguyên driver chặn thiếu test và audit chặn báo cáo lỗi/high/critical, thêm lại workflow readonly Node22 theo đúng nguồn đã duyệt.
+- Ảnh hưởng / rủi ro: chỉ bổ sung kiểm tra CI, không thay quyền/dữ liệu/tiền/provider hoặc workflow phát hành. Đã đối chiếu96 file event gốc: không thiếu runtime/security source; không chép đè45 file runtime đã có revision mới.
+- Cần làm khi deploy: đưa8 file CI/test vào freezeC cùng lockfile đã vá của coordinator; không migration/env; không bật provider fixture.
+- Đã kiểm tra: `npm run security:test` đạt220, lỗi0, giữ2 test Auth/Storage opt-in ở trạng thái skip; `npm run security:audit` trên lock cuối trả tổng0 vulnerability, blocked0. Không gửi email/SMS hoặc gọi provider thực.
+- Trạng thái: chờ tích hợp freezeC.
+
 ## 2026-12-10 — Đồng nhất giải thích xóa tài khoản với Privacy
 - Phạm vi: web / iOS / Windows hosted copy; tiếng Anh và tiếng Việt.
 - File chính: `app/(legal)/deletion-status/[token]/page.tsx`, `app/account/account-deletion-panel.tsx`, `lib/vietnamese-context-copy.json`; hai test legal/Personal Settings liên quan.
