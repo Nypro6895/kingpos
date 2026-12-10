@@ -1,0 +1,30 @@
+{
+  "kind": "change",
+  "status": "working",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "source": {
+    "commit": "6cd31e298997c08b93af8028aa69cc3fdbe4ee29",
+    "snapshot": "C:\\Reylumi-worktrees\\portable-service-proxy-grants-20261210"
+  },
+  "files": [
+    "supabase/migrations/20261211220000_portable_public_service_proxy_grants.sql",
+    "DEPLOY_QUEUE.md"
+  ],
+  "changeId": "portable-public-service-proxy-grants-20261210",
+  "summary": "Restore explicit existing service proxy execution on two public Portable receipt wrappers; preserve all private and client ACLs",
+  "validation": [
+    {
+      "evidence": "C:/Reylumi/artifacts/release-20261210/portable-public-service-grants-preflight.json",
+      "name": "Actual SELECT-only production catalog: two public service EXECUTE grants missing, private helpers denied; public/global defaults absent",
+      "result": "passed"
+    }
+  ],
+  "id": "b8149261-6857-4ec7-bebb-f79c37808c45",
+  "recordedAt": "2026-12-10T21:29:28.803Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-service-proxy-grants-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

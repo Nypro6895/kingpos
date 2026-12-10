@@ -1,3 +1,11 @@
+## 2026-12-10 — Khôi phục quyền RPC công khai cho proxy Portable đã xác minh
+- Phạm vi: backend / DB; tương thích web, iOS và Windows hiện có, không đổi runtime app.
+- File chính: `supabase/migrations/20261211220000_portable_public_service_proxy_grants.sql`, `tests/portable-public-service-proxy-grants.full-schema.test.mjs`, `tests/helpers/portable-service-grants-isolated-fixture.mjs`.
+- Thay đổi & lý do: cấp EXECUTE tường minh cho service_role trên đúng hai wrapper receipt/replay công khai. Production không có default grant như ảnh fixture; proxy server đã xác minh thiết bị cần giữ quyền gọi RPC hiện có.
+- Ảnh hưởng / rủi ro: giữ nguyên quyền anon/authenticated, function body/OID, helper/context riêng, signature, salon, enrollment/generation, capability, ngày offline, idempotency và giao dịch tiền nguyên tử. Không đổi bảng/dữ liệu, không gửi thông báo hay giao dịch thật.
+- Cần làm khi deploy: chỉ migration mới 20261211220000 sau 36 migration đã kiểm tra; hai GRANT idempotent, không replay hoặc sửa ledger/SQL cũ. Xác minh public service EXECUTE true, private denied, ledger hash và financial/unknown-message preservation độc lập. Không cần build native mới chỉ vì quyền DB này.
+- Đã kiểm tra: full 528 migration cô lập, Auth/PostgREST thật, 7/7 test (6 luồng), 0 skip; tái hiện default-ACL production/HTTP42501 trước rồi sửa bằng đúng migration; receipt45, tip5, replay45 ngày, retry không trùng; sai signature/salon/capability/enrollment/tiền bị chặn; private HTTP403 và 0 bản ghi. Lint file test/helper 0. Không đổi UI.
+- Trạng thái: chờ deploy chung; bằng chứng service-proxy-grants-fullschema-r2.log trong release artifacts.
 ## 2026-12-10 — Khép các lỗi fixture QA của bản ghép D
 - Phạm vi: test/CI web, iOS và Windows hosted; không đổi runtime sản phẩm.
 - File chính: 19 file test/helper: admin/report, Library/Services, Payroll tax, Staff booking/share và Portable; danh sách/hash đầy đủ trong qa-fixture-reconciliation-handoff.json.
