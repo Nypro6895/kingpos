@@ -13,6 +13,11 @@ case "$task_simulator_family" in
   iphone|ipad) ;;
   *) echo "REYLUMI_SIMULATOR_FAMILY must be iphone or ipad." >&2; exit 1 ;;
 esac
+task_cold_pos_preflight="${REYLUMI_COLD_POS_PREFLIGHT:-0}"
+case "$task_cold_pos_preflight" in
+  0|1) ;;
+  *) echo "REYLUMI_COLD_POS_PREFLIGHT must be 0 or 1." >&2; exit 1 ;;
+esac
 # Integrity of an inherited manifest is insufficient: require this source's rebuilt package.
 node ../scripts/ios/local-bundle-release.mjs verify
 # These tests exercise the real installed client, not only a generated fixture.
@@ -120,6 +125,41 @@ print("Ad-hoc signature and actual embedded Simulator application/own Keychain e
 PY
 
 xcrun simctl bootstatus "$task_simulator_id" -b
+if [[ "$task_cold_pos_preflight" == "1" ]]; then
+  # Fail fast on the actual installed POS contract before costly diagnostics.
+  # Use the already verified build/device/signing; keep this log separate so
+  # the unchanged full inventory below still requires every case exactly once.
+  xcodebuild test-without-building \
+    -project Reylumi.xcodeproj -scheme Reylumi -configuration Debug \
+    -destination "platform=iOS Simulator,id=$task_simulator_id" \
+    -derivedDataPath "$task_run_dir/DerivedData" \
+    -resultBundlePath "$task_run_dir/ColdPOSPreflight.xcresult" \
+    -collect-test-diagnostics never \
+    "-only-testing:ReylumiTests/LocalAppWebViewTests/testActualInstalledPOSInitializerRetainsMoneyAndOutboxAcrossColdWebView" \
+    "${task_simulator_signing[@]}" 2>&1 | tee build/cold-pos-preflight.log
+  # COLD_POS_PREFLIGHT_EXACT_COVERAGE
+  python3 - <<'PY'
+import json, pathlib, re
+expected = "LocalAppWebViewTests/testActualInstalledPOSInitializerRetainsMoneyAndOutboxAcrossColdWebView"
+log = pathlib.Path("build/cold-pos-preflight.log").read_text()
+started = [suite + "/" + method for suite, method in re.findall(r"Test Case '-\[ReylumiTests\.(\w+) (test\w+)\]' started\.", log)]
+passed = [suite + "/" + method for suite, method in re.findall(r"Test Case '-\[ReylumiTests\.(\w+) (test\w+)\]' passed \(", log)]
+assert started == [expected] and passed == [expected], "Missing, duplicate, unexpected or unpassed cold POS preflight"
+assert not re.search(r"Test Case .* (?:failed|skipped)|\*\* TEST EXECUTE FAILED \*\*", log), "Cold POS preflight failed or skipped"
+assert log.count("** TEST EXECUTE SUCCEEDED **") == 1, "Missing successful cold POS preflight host"
+pathlib.Path("build/cold-pos-preflight-receipt.json").write_text(json.dumps({"selector": expected, "expectedCount": 1, "passedCount": 1, "failureCount": 0, "fullSuiteStillRequired": True}, indent=2))
+PY
+  # Terminate only this job's own app, then start the ordinary full inventory in
+  # its original host order. Do not erase persistent data or reuse this host.
+  python3 - "$task_simulator_id" <<'PY'
+import subprocess, sys
+result = subprocess.run(["xcrun", "simctl", "terminate", sys.argv[1], "com.reylumi.ios"], capture_output=True, text=True)
+message = (result.stdout + result.stderr).lower()
+already_exited = result.returncode == 3 and ("found nothing to terminate" in message or "no such process" in message)
+if result.returncode and not already_exited:
+    sys.exit("Cannot establish fresh Simulator test host after preflight: " + message)
+PY
+fi
 # Keep all tests, assertions and their timing budgets. Real WebKit/UIKit suites
 # get separate host processes so a preceding suite cannot retain WK processes
 # or windows into the next one. Persistent app data is not erased.

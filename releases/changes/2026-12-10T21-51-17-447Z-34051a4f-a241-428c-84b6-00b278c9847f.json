@@ -1,0 +1,29 @@
+{
+  "status": "working",
+  "summary": "Keep exact installed POS quote fixture compatible with explicit null customerVisitId while preserving all money and authority rejection",
+  "channels": [
+    "ios"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\native-pos-benefit-fixture-20261210",
+    "commit": "21d98b7e7c87f38d5545dd2179df89cf1868a2e1"
+  },
+  "changeId": "native-installed-pos-benefit-visit-fixture-20261210",
+  "validation": [
+    {
+      "evidence": "Actual iPadE workflow48650796674 job149525342921 live log lines365/390/391/394; key/crypto/money/outbox passed",
+      "name": "Actual live native E error traced to current benefitReceipt customerVisitId:null absent in strict fixture keys",
+      "result": "passed"
+    }
+  ],
+  "files": [
+    "ios/ReylumiTests/LocalAppWebViewTests.swift",
+    "DEPLOY_QUEUE.md"
+  ],
+  "kind": "change",
+  "id": "34051a4f-a241-428c-84b6-00b278c9847f",
+  "recordedAt": "2026-12-10T21:51:17.447Z",
+  "worktree": "C:\\Reylumi-worktrees\\native-pos-benefit-fixture-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

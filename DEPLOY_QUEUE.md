@@ -1,3 +1,11 @@
+## 2026-12-10 — Kiểm tra quote POS native và preflight lỗi sớm
+- Phạm vi: iOS / kiểm tra và CI; không đổi code runtime, quyền hoặc DB.
+- File chính: `ios/ReylumiTests/LocalAppWebViewTests.swift`, `ios/scripts/check-build.sh`.
+- Thay đổi & lý do: fixture chỉ nhận thêm trường customerVisitId bắt buộc null trong quote khách chưa liên kết, đúng DTO hiện tại. Preflight opt-in dùng cùng build/Simulator/DerivedData/signature để chạy sớm đúng bài cold POS; log riêng, xác minh đúng một start/pass rồi đóng host riêng trước toàn bộ suite gốc.
+- Ảnh hưởng / rủi ro: giữ mọi guard scope, customer, amount, field lạ, crypto, tiền 44.25, outbox/checkpoint, cold restore và no replay. Không tăng timeout, không giảm/lọc hoặc bỏ test của full suite, không xóa dữ liệu. Setup/full gate/archive byte-identical khi bỏ block opt-in; chỉ CI mới bật REYLUMI_COLD_POS_PREFLIGHT=1.
+- Cần làm khi deploy: CI source-pinned chạy preflight rồi toàn bộ iPhone và iPad, thu log/receipt riêng; chỉ sign/upload sau full gate. Không cần triển khai web lại cho patch QA này.
+- Đã kiểm tra: actual Owner receipt AST → OwnerCartBenefits → VisitRewards → rewardTransport → native role HTTP: DTO empty/44.25 đúng, 5 negative scope/field/visit/money/late reply đạt; 26/26 regression, 0 skip; bash syntax; validator log 1 ca hợp lệ và 7 ca âm đều đúng, full gate gốc nguyên vẹn. Windows không chạy được Xcode; native CI/máy thật còn phải xác minh.
+- Trạng thái: chờ CI native và deploy chung.
 ## 2026-12-10 — Chạy đúng quyền Node và trạng thái idle trong regression
 - Phạm vi: CI / QA web; không đổi hành vi sản phẩm.
 - File chính: scripts/test.mjs, tests/test-driver-permission-isolation.test.mjs, tests/portable-connection-compact.browser.test.mjs.
