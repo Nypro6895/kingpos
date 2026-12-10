@@ -321,6 +321,11 @@ html[data-portable-glass] [data-pos-saved-launcher] :is(span, small, svg) { colo
 html[data-portable-glass] [data-pos-saved-copy] { display: grid; gap: 3px; }
 html[data-portable-glass] [data-pos-saved-copy]>span { display: block; margin: 0; }
 html[data-portable-glass] [data-pos-saved-copy]>span:last-child:not([data-pos-saved-summary]) { display: none; }
+/* Adjacent ticket menus have a light surface and one title, unlike the filled tile. */
+html[data-portable-glass] [data-pos-draft-menu-bar] button:is([data-pos-waiting-launcher], [data-pos-saved-launcher]) { color: var(--pg-ink); }
+html[data-portable-glass] [data-pos-draft-menu-bar] button:is([data-pos-waiting-launcher], [data-pos-saved-launcher]) :where(span, small, svg) { color: inherit; }
+html[data-portable-glass] [data-pos-draft-menu-bar] button :is([data-pos-waiting-count], [data-pos-saved-count]) { color: #075c55; background: var(--pg-accent-soft); }
+html[data-portable-glass] [data-pos-draft-menu-bar] [data-pos-saved-copy]>span:first-child { display: block; }
 html[data-portable-glass] [data-pos-service-tile]>span { font-weight: 600; letter-spacing: -.1px; }
 html[data-portable-glass] [data-pos-service-tile]>small { color: var(--pg-muted); font-variant-numeric: tabular-nums; }
 html[data-portable-glass=customer] .customer-display-kiosk-surface:has(>.customer-gift-toolbar) { padding-top: 0; }

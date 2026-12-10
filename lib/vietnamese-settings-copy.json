@@ -238,5 +238,14 @@
   "Could not confirm the change. Refresh before trying again.": "Chưa xác nhận được thay đổi. Hãy tải lại trước khi thử lại.",
   "Invalid Phone Checkin settings.": "Cài đặt Phone Checkin không hợp lệ.",
   "Phone Checkin could not be updated.": "Chưa cập nhật được Phone Checkin.",
-  "Vietnamese plugin could not load.": "Không thể tải plugin Tiếng Việt."
+  "Vietnamese plugin could not load.": "Không thể tải plugin Tiếng Việt.",
+  "POS layout": "Bố cục POS",
+  "Two": "Hai vùng",
+  "Show POS service categories": "Hiện menu danh mục trên POS",
+  "Use a Bluetooth or USB keyboard for amounts. Search uses your device keyboard.": "Dùng bàn phím Bluetooth hoặc USB để nhập số tiền. Ô tìm kiếm dùng bàn phím của thiết bị.",
+  "Saved on this app or browser. Current is the default.": "Lưu riêng trên app hoặc trình duyệt này. Hiện tại là bố cục mặc định.",
+  "Supplemental keyboard": "Bàn phím bổ sung của POS",
+  "Promotion layout": "Vị trí hình giới thiệu",
+  "Staff turn board": "Bảng lượt nhân viên",
+  "Complete the amount before submitting.": "Hoàn tất giá trị của dòng trước khi gửi."
 }

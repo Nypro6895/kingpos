@@ -21,6 +21,11 @@ export type CustomerVisitRequestedService = {
 };
 
 export type CustomerVisitQueueItem = {
+  /** Due bookings are queue entries, never fabricated customer arrivals. */
+  queueKind?: "visit" | "booking";
+  queueNumber?: number | null;
+  visitId?: string | null;
+  appointmentUpdatedAt?: string | null;
   appointmentId: string | null;
   appointmentStartAt: string | null;
   assignedStaffId: string | null;

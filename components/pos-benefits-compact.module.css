@@ -1,0 +1,5 @@
+.root{position:relative;min-width:0}
+.root>details{position:relative}
+.root>details>summary.launcher{display:inline-flex;align-items:center;justify-content:center;min-height:44px;width:auto;height:auto;padding:9px 14px;gap:0;font-weight:600;cursor:pointer;list-style:none}
+.launcher::-webkit-details-marker{display:none}
+.popup{position:absolute;right:0;bottom:calc(100% + 8px);z-index:45;width:min(360px,calc(100vw - 32px));max-height:min(520px,calc(100dvh - 120px));overflow:auto;overscroll-behavior:contain}

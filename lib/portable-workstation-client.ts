@@ -195,7 +195,7 @@ export function connectWorkstation(callbacks: WorkstationCallbacks) {
 
 export type StaffReceiptCallbacks = {
   tip(request: { id: string; cartId: string; revision: string; amount: number }): boolean | undefined;
-  customer(request: { id: string; cartId: string; revision: string; customer: NonNullable<LocalReceiptPreview["payload"]["customer"]> }): boolean | undefined;
+  customer(request: { id: string; cartId: string; revision: string; customer: NonNullable<LocalReceiptPreview["payload"]["customer"]> }): boolean | undefined | Promise<boolean | undefined>;
   dismissCompleted(cartId: string): void;
   state?(): { dirty: boolean; pending: boolean; busy?: boolean };
 };
@@ -203,26 +203,45 @@ export type StaffReceiptCallbacks = {
 export function connectPairedStaffReceipt(callbacks: StaffReceiptCallbacks, expectedStaff?:PortableStaffSessionSnapshot, authorityScope?:string) {
   let latest: LocalReceiptPreview | null = null, wireRevision = "", version = 0, sent = "", sentState = "", sending = false, closed = false, benefitsRevision = 0;
   const acknowledgements = new Map<string, WorkstationAck>();
-  const connection = connectWorkstation({ role: "staff", expectedStaff, authorityScope, enrollmentLost:()=>{closed=true;}, session: () => { sent = ""; queueMicrotask(() => void publishLatest()); }, status: status => { if (status === "connected") { sent = ""; void publishLatest(); } }, event: async envelope => {
-    if (envelope.kind !== "intent" || connection.current()?.role !== "staff") return;
+  const pendingIntents = new Map<string, Promise<WorkstationAck>>();
+  const connection = connectWorkstation({ role: "staff", expectedStaff, authorityScope, enrollmentLost:()=>{closed=true;}, session: () => { sent = ""; queueMicrotask(() => void publishLatest()); }, status: status => { if (status === "connected") { sent = ""; void publishLatest(); } }, event: envelope => {
+    // A cashier decision must not hold the verified-frame queue: revocations,
+    // liveness and later frames still need to be processed while it is open.
+    void receiveIntent(envelope).catch(() => {});
+  } });
+  async function receiveIntent(envelope: PortableWorkstationEnvelope) {
+    if (closed || envelope.kind !== "intent" || connection.current()?.role !== "staff") return;
     const intent = envelope.payload as WorkstationIntent;
     if (!intent || typeof intent.id !== "string") return;
     const previous = acknowledgements.get(intent.id);
     if (previous) { await connection.send("ack", previous, intent.id); return; }
-    const current = latest;
-    let accepted = false;
-    if (current && intent.cartId === current.cartId && intent.revision === wireRevision && !current.completedAt) {
-      if (intent.kind === "tip" && Number.isFinite(intent.amount) && intent.amount >= 0 && intent.amount <= 100000) accepted = callbacks.tip({ ...intent, revision: current.revision }) === true;
-      if (intent.kind === "customer" && intent.customer && typeof intent.customer.name === "string") accepted = callbacks.customer({ ...intent, revision: current.revision }) === true;
-      if (intent.kind === "benefitsChanged" && intent.customerId === (current.payload.customer?.id ?? null) && (!intent.visitId || intent.visitId === current.payload.customer?.visitId)) {
-        notifyPortableBenefitsChanged({ domain: intent.domain, visitId: intent.visitId, remote: true }); accepted = true;
-      }
+    let pending = pendingIntents.get(intent.id);
+    if (!pending) {
+      pending = (async (): Promise<WorkstationAck> => {
+        const current = latest;
+        let accepted = false;
+        try {
+          if (current && intent.cartId === current.cartId && intent.revision === wireRevision && !current.completedAt) {
+            if (intent.kind === "tip" && Number.isFinite(intent.amount) && intent.amount >= 0 && intent.amount <= 100000) accepted = callbacks.tip({ ...intent, revision: current.revision }) === true;
+            // The writer may need customer-change confirmation and a shared
+            // attachment transaction. Its durable result must precede the ack.
+            if (intent.kind === "customer" && intent.customer && typeof intent.customer.name === "string") accepted = await callbacks.customer({ ...intent, revision: current.revision }) === true;
+            if (intent.kind === "benefitsChanged" && intent.customerId === (current.payload.customer?.id ?? null) && (!intent.visitId || intent.visitId === current.payload.customer?.visitId)) {
+              notifyPortableBenefitsChanged({ domain: intent.domain, visitId: intent.visitId, remote: true }); accepted = true;
+            }
+          }
+          if (intent.kind === "dismiss" && current?.completedAt && intent.cartId === current.cartId && intent.revision === wireRevision) { callbacks.dismissCompleted(intent.cartId); accepted = true; }
+        } catch { accepted = false; }
+        return { id: intent.id, cartId: intent.cartId, revision: intent.revision, accepted: accepted && !closed };
+      })();
+      pendingIntents.set(intent.id, pending);
     }
-    if (intent.kind === "dismiss" && current?.completedAt && intent.cartId === current.cartId && intent.revision === wireRevision) { callbacks.dismissCompleted(intent.cartId); accepted = true; }
-    const ack = { id: intent.id, cartId: intent.cartId, revision: intent.revision, accepted };
+    const ack = await pending;
+    pendingIntents.delete(intent.id);
+    if (closed) return;
     acknowledgements.set(intent.id, ack); if (acknowledgements.size > 256) acknowledgements.delete(acknowledgements.keys().next().value!);
     await connection.send("ack", ack, intent.id);
-  } });
+  }
   async function publishLatest() {
     if (sending || closed || !latest || connection.current()?.role !== "staff") return;
     sending = true;
@@ -287,7 +306,7 @@ export function createPairedDisplayTransport(id: string, onEnrollmentLost?: (rea
     const finish=beginCustomerRoleOperation();
     return new Promise<boolean>(resolve => {
       const complete=(value:boolean)=>{finish();resolve(value);};
-      const timer = setTimeout(() => { pending.delete(requestId); complete(false); }, 12000);
+      const timer = setTimeout(() => { pending.delete(requestId); complete(false); }, value.kind === "customer" ? 60000 : 12000);
       pending.set(requestId, { resolve:complete, timer });
       void connection!.send("intent", { ...value, id: requestId }, requestId).catch(() => { clearTimeout(timer); pending.delete(requestId); complete(false); });
     });

@@ -27,7 +27,7 @@ function fixture({prepared=false,clientScope=scope,holdRead=false}={}){
  const never=()=>{throw Error('Unexpected business handler');};
  const server=load('lib/app-local-portable-http-server.ts',{
   '@/lib/request-origin':origin,'server-only':{},'@/app/api/gift-cards/route':{POST:never},'@/app/api/rewards/route':{POST:never},'node:crypto':nodeCrypto,'next/headers':nextHeaders,'next/server':{NextRequest:Request,NextResponse:Reply},'./app-local-portable-context-server':context,'./app-local-portable-http-metadata':metadata,
-  '@/app/api/pos/portable/workspace/route':{GET:never},'@/app/api/pos/portable/staff/route':{GET:never},'@/app/api/pos/portable/tickets/route':{GET:never},'@/app/api/pos/connection/route':{GET:never},'@/app/api/pos/portable/offline-staff/route':{GET:never},'@/app/api/pos/portable/operations/route':{POST:never},'@/app/api/pos/portable/draft/route':{POST:never},
+  '@/app/api/pos/portable/workspace/route':{GET:never},'@/app/api/pos/portable/staff/route':{GET:never},'@/app/api/pos/portable/tickets/route':{GET:never},'@/app/api/pos/portable/waiting/route':{GET:never},'@/app/api/pos/connection/route':{GET:never},'@/app/api/pos/portable/offline-staff/route':{GET:never},'@/app/api/pos/portable/operations/route':{POST:never},'@/app/api/pos/portable/draft/route':{POST:never},
   '@/app/api/pos/portable/device/route':{GET:async()=>{handlers.push('GET');return route.GET();},POST:async request=>{handlers.push('POST');return route.POST(request);}},
  });
  const host={isNative:true,async read(name,args,options){

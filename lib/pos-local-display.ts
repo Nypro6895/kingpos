@@ -9,13 +9,17 @@ type LocalCustomerRequest = { cartId: string; revision: string; id: string; cust
 export function connectLocalReceipt(token: string, callbacks: {
   preview?: (preview: LocalReceiptPreview) => void;
   tip?: (request: LocalTipRequest) => boolean | undefined;
-  customer?: (request: LocalCustomerRequest) => boolean | undefined;
+  customer?: (request: LocalCustomerRequest) => boolean | undefined | Promise<boolean | undefined>;
   dismissCompleted?: (cartId: string) => void;
   displayPresent?: () => void;
 }) {
   if (typeof BroadcastChannel === "undefined") return { publish: (value: LocalReceiptPreview) => { void value; }, close: () => {} };
   const channel = new BroadcastChannel(`kingpos:receipt:v1:${token}`);
+  let closed = false;
+  const pendingCustomers = new Map<string, Promise<boolean | undefined>>();
+  const customerAcknowledgements = new Map<string, boolean>();
   channel.onmessage = ({data}) => {
+    if (closed) return;
     if (data?.kind === "display-present") callbacks.displayPresent?.();
     if (data?.kind === "dismiss-completed" && typeof data.cartId === "string") callbacks.dismissCompleted?.(data.cartId);
     if (data?.kind === "preview" && typeof data.value?.cartId === "string" && typeof data.value?.revision === "string" &&
@@ -29,11 +33,26 @@ export function connectLocalReceipt(token: string, callbacks: {
       if (accepted !== undefined) channel.postMessage({ kind: "tip-ack", id: data.value.id, accepted });
     }
     if (data?.kind === "customer" && typeof data.value?.id === "string" && typeof data.value.customer?.id === "string" && typeof data.value.customer?.name === "string" && callbacks.customer) {
-      const accepted = callbacks.customer(data.value);
-      if (accepted !== undefined) channel.postMessage({ kind: "customer-ack", id: data.value.id, accepted });
+      const id = data.value.id;
+      if (customerAcknowledgements.has(id)) {
+        channel.postMessage({ kind: "customer-ack", id, accepted: customerAcknowledgements.get(id) });
+        return;
+      }
+      let pending = pendingCustomers.get(id);
+      if (!pending) {
+        pending = Promise.resolve().then(() => callbacks.customer!(data.value)).catch(() => false);
+        pendingCustomers.set(id, pending);
+      }
+      void pending.then(accepted => {
+        pendingCustomers.delete(id);
+        if (closed || accepted === undefined) return;
+        customerAcknowledgements.set(id, accepted === true);
+        if (customerAcknowledgements.size > 256) customerAcknowledgements.delete(customerAcknowledgements.keys().next().value!);
+        channel.postMessage({ kind: "customer-ack", id, accepted: accepted === true });
+      });
     }
   };
-  return { publish: (value: LocalReceiptPreview) => channel.postMessage({kind:"preview",value}), close: () => channel.close() };
+  return { publish: (value: LocalReceiptPreview) => channel.postMessage({kind:"preview",value}), close: () => { closed = true; channel.close(); } };
 }
 export function dismissLocalReceipt(token: string, cartId: string) {
   const channel = new BroadcastChannel(`kingpos:receipt:v1:${token}`);
@@ -44,7 +63,7 @@ export function requestLocalReceiptCustomer(token: string, preview: LocalReceipt
     const channel = new BroadcastChannel(`kingpos:receipt:v1:${token}`);
     const id = crypto.randomUUID();
     const finish = (accepted: boolean) => { clearTimeout(timeout); channel.close(); resolve(accepted); };
-    const timeout = setTimeout(() => finish(false), 2000);
+    const timeout = setTimeout(() => finish(false), 60000);
     channel.onmessage = ({data}) => { if (data?.kind === "customer-ack" && data.id === id) finish(data.accepted === true); };
     channel.postMessage({kind:"customer",value:{id,cartId:preview.cartId,revision:preview.revision,customer}});
   });

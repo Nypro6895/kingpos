@@ -5,15 +5,18 @@ import {
   WorkspaceText,
   useWorkspaceTranslation,
 } from "@/components/workspace-language";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ActionFeedback } from "@/components/action-feedback";
 import { portableDeviceStorage } from "@/lib/portable-device-storage";
 import { portableBusinessDate } from "@/lib/portable-business-day";
 import { savedPosDraft } from "@/lib/held-pos-ticket";
+import { draftClock } from "./shared-draft-picker";
 
-type Saved<T> = { id: string; at: number; label: string; value: T };
-type OpenShared<T> = (load: () => Promise<T | null>) => Promise<boolean>;
+export type SavedPortableDraft<T> = { id: string; at: number; label: string; value: T };
+type Saved<T> = SavedPortableDraft<T>;
+type OpenSharedOptions = { currentPreserved?: boolean };
+type OpenShared<T> = (load: () => Promise<T | null>, options?: OpenSharedOptions) => Promise<boolean>;
 function SharedTicketsSlot<T>({
   render,
   onOpen,
@@ -21,7 +24,7 @@ function SharedTicketsSlot<T>({
   render: (open: OpenShared<T>) => ReactNode;
   onOpen: OpenShared<T>;
 }) {
-  return render((load) => onOpen(load));
+  return render((load,options) => onOpen(load,options));
 }
 export function PortableDraftControls<T>({
   scope,
@@ -30,6 +33,9 @@ export function PortableDraftControls<T>({
   active,
   disabled = false,
   compact = false,
+  menuBar = false,
+  saveActionTarget,
+  sharedOnly = false,
   activity,
   value,
   label,
@@ -41,21 +47,27 @@ export function PortableDraftControls<T>({
   parkShared,
   resolveSaved,
   onSavedChange,
+  migrateSaved,
   idleMinutes = 3,
   warningSeconds = 60,
 }: {
   compact?: boolean;
-  sharedSummary?: { open: number; ready: number };
+  menuBar?: boolean;
+  // undefined retains the inline layout; null waits for the receipt outlet.
+  saveActionTarget?: HTMLElement | null;
+  sharedOnly?: boolean;
+  timezone?: string;
+  sharedSummary?: { open: number; ready?: number };
   idleMinutes?: number;
   warningSeconds?: number;
   leading?: ReactNode;
   sharedTickets?:
     | ReactNode
     | ((
-        open: (load: () => Promise<T | null>) => Promise<boolean>,
+        open: OpenShared<T>,
       ) => ReactNode);
   scope: string;
-  businessDate?: string; timezone?: string;
+  businessDate?: string;
   active: boolean;
   disabled?: boolean;
   activity: string;
@@ -64,12 +76,17 @@ export function PortableDraftControls<T>({
   reset: () => Promise<unknown>;
   restore: (value: T) => boolean;
   onSavedChange?: (values: T[]) => void;
+  migrateSaved?: (row: SavedPortableDraft<T>) => Promise<boolean>;
   parkShared?: () => Promise<boolean | null | { value: T }>;
   resolveSaved?: (value: T) => Promise<T | null>;
 }) {
   const __vt = useWorkspaceTranslation();
 
   const key = `kingpos:parked-tickets:v1:${scope}`;
+  const migrationEnabled = sharedOnly && Boolean(migrateSaved);
+  const drawerId = useId();
+  const drawer = useRef<HTMLElement>(null);
+  const launcher = useRef<HTMLButtonElement>(null);
   const [saved, setSaved] = useState<Saved<T>[]>([]);
   const savedRows = useRef<Saved<T>[]>([]);
   const [pending, setPending] = useState<Saved<T> | null>(null);
@@ -93,6 +110,13 @@ export function PortableDraftControls<T>({
   const [saving, setSaving] = useState(false);
   const [transferring, setTransferring] = useState(false);
   const [closedEdits, setClosedEdits] = useState<Saved<T>[]>([]);
+  const [removingLocal, setRemovingLocal] = useState<Saved<T> | null>(null);
+  useTransientOverlay(() => setRemovingLocal(null), Boolean(removingLocal));
+  const [migrating, setMigrating] = useState(false);
+  const [migrationTick, setMigrationTick] = useState(0);
+  const migration = useRef(migrateSaved);
+  const migrationAttempts = useRef(new Set<string>());
+  useEffect(() => { migration.current = migrateSaved; }, [migrateSaved]);
   const transferFocus = useRef<HTMLDivElement>(null);
   const idleSave = useRef<() => Promise<boolean>>(async () => false);
   useEffect(() => {
@@ -102,6 +126,47 @@ export function PortableDraftControls<T>({
   useEffect(() => {
     current.current = { value, reset, active, disabled };
   }, [value, reset, active, disabled]);
+  useEffect(() => {
+    if (!open) return;
+    const returnFocus = launcher.current;
+    drawer.current?.focus();
+    return () => { returnFocus?.focus(); };
+  }, [open]);
+  useEffect(() => {
+    const retry = () => { migrationAttempts.current.clear(); setMigrationTick(t => t + 1); };
+    window.addEventListener("online", retry);
+    return () => window.removeEventListener("online", retry);
+  }, []);
+  useEffect(() => {
+    if (!open) { migrationAttempts.current.clear(); return; }
+    if (!migrationEnabled || !navigator.onLine) return;
+    let alive = true;
+    const timer = setTimeout(() => {
+      const candidates = savedRows.current.filter(row => !migrationAttempts.current.has(row.id));
+      setMigrating(candidates.length > 0);
+      if (!candidates.length) return;
+      void (async () => {
+        for (const row of candidates) {
+          if (!alive) break;
+          migrationAttempts.current.add(row.id);
+          try {
+            const acknowledged = await migration.current?.(row);
+            // Preserve the device copy unless the server explicitly acknowledges it.
+            if (acknowledged && alive) {
+              const remaining = savedRows.current.filter(item => item.id !== row.id);
+              portableDeviceStorage.setItem(key, JSON.stringify(remaining));
+              savedRows.current = remaining;
+              setSaved(remaining);
+            }
+          } catch {
+            // A failed import remains available below for recovery and a later retry.
+          }
+        }
+        if (alive) setMigrating(false);
+      })();
+    }, 0);
+    return () => { alive = false; clearTimeout(timer); };
+  }, [open, migrationEnabled, key, migrationTick]);
   useEffect(() => {
     let alive = true;
     queueMicrotask(() => {
@@ -206,6 +271,10 @@ export function PortableDraftControls<T>({
           return true;
         }
       }
+      if (sharedOnly) {
+        setError("Unable to sync this draft. Your ticket is still open. Reconnect and try Save again.");
+        return false;
+      }
       // Save first; never clear the working receipt after a storage failure.
       if (
         !persist([
@@ -230,15 +299,17 @@ export function PortableDraftControls<T>({
   useEffect(() => {
     idleSave.current = () => park(false);
   });
-  async function openShared(load: () => Promise<T | null>): Promise<boolean> {
-    if (opening.current || parkingRef.current) return false;
+  async function openShared(load: () => Promise<T | null>, options?: OpenSharedOptions): Promise<boolean> {
+    // A same-ticket refresh may already have durably saved or archived the
+    // current work. Do not park its stale revision a second time.
+    if ((current.current.disabled && !options?.currentPreserved) || opening.current || parkingRef.current) return false;
     opening.current = true;
     setTransferring(true);
     setError("");
     let previous = current.current.active ? current.current.value : null;
     let parked = false;
     try {
-      if (current.current.active) {
+      if (current.current.active && !options?.currentPreserved) {
         if (!(await park(false))) return false;
         previous = parkedValue.current;
         parked = true;
@@ -281,8 +352,42 @@ export function PortableDraftControls<T>({
     setDeadline(null);
     setTick((t) => t + 1);
   }
+  function openLocalSaved(row: Saved<T>) {
+    if (migrating || disabled || parkingRef.current || opening.current) return;
+    if (typeof sharedTickets === "function") {
+      void openShared(async () => {
+        const next = resolveSaved ? await resolveSaved(row.value) : row.value;
+        if (!next) persist(savedRows.current.filter(item => item.id !== row.id));
+        return next;
+      }).then(ok => {
+        if (ok) persist(savedRows.current.filter(item => item.id !== row.id));
+      });
+      return;
+    }
+    setOpen(false); setError("");
+    if (active) { setDeadline(null); setPending(row); return; }
+    handleOpenSaved(row);
+  }
   const button =
     "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-semibold shadow-sm transition hover:-translate-y-0.5 hover:bg-zinc-50 hover:shadow-md active:translate-y-0 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600";
+  const saveAction = active ? (
+    <button
+      type="button"
+      disabled={saving || disabled}
+      aria-busy={saving}
+      aria-label={__vt("Save for later")}
+      data-pos-saved-save
+      onClick={() => void park()}
+      style={saveActionTarget !== undefined ? { minHeight: "calc(44px / var(--kiosk-auto-scale, 1))" } : undefined}
+      className={saveActionTarget !== undefined
+        ? "inline-flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-2 py-2 text-sm font-semibold text-teal-800 underline-offset-4 transition hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+        : button + (menuBar ? " ml-auto !min-h-11 !rounded-lg !border-0 !px-3 !shadow-none text-teal-800" : " col-span-2 !min-h-10 !rounded-lg !shadow-none text-teal-800")}
+    >
+      <ActionFeedback pending={saving} pendingLabel="Saving…">
+        {compact ? <><svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 4h13l3 3v13H4V4Zm4 0v6h8V4M8 20v-7h8v7"/></svg><WorkspaceText text={saving ? "Saving…" : "Save"}/></> : <WorkspaceText text={saving ? "Saving…" : "Save for later"} />}
+      </ActionFeedback>
+    </button>
+  ) : null;
   return (
     <>
       {(saving || transferring) &&
@@ -305,23 +410,26 @@ export function PortableDraftControls<T>({
           </div>,
           document.body,
         )}
-      <div className="grid grid-cols-2 gap-2" data-pos-customer-shortcuts>
+      <div className={menuBar ? "flex flex-wrap items-center gap-1 border-y border-zinc-200 bg-white" : "grid grid-cols-2 gap-2"} data-pos-customer-shortcuts data-pos-draft-menu-bar={menuBar || undefined} style={menuBar ? { display: "flex", gap: 4, containerType: "inline-size", containerName: "pos-ticket-menus" } : undefined}>
         {leading}
         <button
+          ref={launcher}
           type="button"
           data-pos-saved-launcher
           aria-label={__vt(
             sharedSummary
-              ? `Saved tickets (${sharedSummary.open} open${saved.length ? `, ${saved.length} on device` : ""})`
+              ? `Saved tickets (${sharedSummary.open + saved.length})`
               : `Saved tickets (${saved.length})`,
           )}
           aria-expanded={open}
-          title={__vt(sharedSummary ? `${sharedSummary.open} open · ${sharedSummary.ready} ready${saved.length ? ` · ${saved.length} on device` : ""}` : `${saved.length} saved`)}
+          aria-controls={drawerId}
+          title={__vt(`${(sharedSummary?.open ?? 0) + saved.length} saved tickets`)}
           disabled={saving || disabled || transferring}
           onClick={() => setOpen(!open)}
-          className="flex min-h-20 min-w-0 items-center gap-3 rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 text-left transition hover:border-teal-300 hover:bg-teal-50 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-teal-700"
+          className={menuBar ? "flex min-h-12 min-w-0 items-center gap-2 border-b-2 px-3 text-left text-sm font-semibold text-zinc-800 transition hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-teal-700" : "flex min-h-20 min-w-0 items-center gap-3 rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 text-left transition hover:border-teal-300 hover:bg-teal-50 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-teal-700"}
+          style={menuBar ? { minHeight: 50, padding: "8px 12px", gap: 8, borderRadius: 0, borderWidth: "0 0 2px", borderColor: open ? "#0f766e" : "transparent", background: open ? "#f0fdfa" : "transparent" } : undefined}
         >
-          <svg
+          {!menuBar && <svg
             aria-hidden="true"
             className="h-5 w-5 shrink-0 text-teal-800"
             viewBox="0 0 24 24"
@@ -330,53 +438,31 @@ export function PortableDraftControls<T>({
             strokeWidth="1.7"
           >
             <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Zm3 5h6m-6 4h6" />
-          </svg>
+          </svg>}
           <span data-pos-saved-copy className="min-w-0">
             <span className="block text-sm font-semibold">
-              <WorkspaceText text={compact ? "Saved" : "Saved tickets"} />
+              <WorkspaceText text={compact && !menuBar ? "Saved" : "Saved tickets"} />
             </span>
-            <span data-pos-saved-summary className="mt-1 block text-xs text-zinc-500">
+            {!menuBar && <span data-pos-saved-summary className="mt-1 block text-xs text-zinc-500">
               <WorkspaceText
                 text={
                   sharedSummary
-                    ? `${sharedSummary.open} open · ${sharedSummary.ready} ready${saved.length ? ` · ${saved.length} on device` : ""}`
+                    ? `${sharedSummary.open} drafts${saved.length ? ` · ${saved.length} on device` : ""}`
                     : sharedTickets
-                      ? "Phone & POS tickets"
+                      ? "Draft tickets"
                       : saved.length
                         ? `${saved.length} saved`
                         : "None saved"
                 }
               />
-            </span>
-            {!compact && (
-              <span className="mt-1 block text-xs text-zinc-500">
-                <WorkspaceText
-                  text={saved.length ? `${saved.length} saved` : "None saved"}
-                />
-              </span>
-            )}
+            </span>}
           </span>
-          {compact && (sharedSummary?.open || saved.length) > 0 && <span data-pos-saved-count aria-hidden="true" className="hidden">{(sharedSummary?.open ?? 0) + saved.length}</span>}
+          {(menuBar || compact) && <span data-pos-saved-count aria-hidden="true" className={menuBar ? "min-w-5 rounded bg-teal-50 px-1.5 py-0.5 text-center text-xs tabular-nums text-teal-900" : "hidden"}>{(sharedSummary?.open ?? 0) + saved.length}</span>}
+          {menuBar && <svg aria-hidden="true" data-pos-ticket-menu-chevron className="h-3.5 w-3.5 text-zinc-500" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="m4 6 4 4 4-4"/></svg>}
         </button>
-        {active && (
-          <button
-            type="button"
-            disabled={saving || disabled}
-            aria-busy={saving}
-            aria-label={__vt("Save for later")}
-            data-pos-saved-save
-            onClick={() => void park()}
-            className={
-              button +
-              " col-span-2 !min-h-10 !rounded-lg !shadow-none text-teal-800"
-            }
-          >
-            <ActionFeedback pending={saving} pendingLabel="Saving…">
-              {compact ? <><svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 4h13l3 3v13H4V4Zm4 0v6h8V4M8 20v-7h8v7"/></svg><WorkspaceText text={saving ? "Saving…" : "Save"}/></> : <WorkspaceText text={saving ? "Saving…" : "Save for later"} />}
-            </ActionFeedback>
-          </button>
-        )}
+        {saveActionTarget === undefined ? saveAction : null}
       </div>
+      {saveActionTarget ? createPortal(saveAction, saveActionTarget) : null}
       {error && !pending && (
         <p role="alert" className="text-sm text-red-700">
           <WorkspaceText text={error} />
@@ -389,16 +475,27 @@ export function PortableDraftControls<T>({
             onClick={() => setOpen(false)}
           >
             <section
+              ref={drawer}
+              data-pos-saved-drawer
+              id={drawerId}
+              tabIndex={-1}
               role="dialog"
               aria-modal="true"
               aria-label={__vt("Saved tickets")}
-              className="fixed bottom-4 left-4 top-[88px] flex w-[min(560px,calc(100vw-32px))] flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl"
+              className="fixed bottom-4 left-4 top-[88px] flex w-[min(560px,calc(100vw-32px))] flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl outline-none"
               onClick={(event) => event.stopPropagation()}
+              onKeyDown={event => {
+                if (event.key === "Escape" && !saving && !transferring && !removingLocal) { event.stopPropagation(); setOpen(false); }
+                if (event.key === "Tab") {
+                  const nodes = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled]),summary,[href],input:not([disabled]),[tabindex="0"]')).filter(node => node.getClientRects().length > 0);
+                  const first = nodes[0], last = nodes[nodes.length - 1];
+                  if (event.shiftKey && (document.activeElement === first || document.activeElement === event.currentTarget)) { event.preventDefault(); last?.focus(); }
+                  else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+                }
+              }}
             >
               <header className="flex items-center justify-between border-b px-5 py-3">
-                <h2 className="font-semibold">
-                  <WorkspaceText text="Saved tickets" />
-                </h2>
+                <div><h2 className="font-semibold"><WorkspaceText text="Saved tickets" /></h2><p className="mt-1 text-xs text-zinc-500"><WorkspaceText text={sharedOnly ? "Draft tickets · All devices" : "Draft tickets"} /></p></div>
                 <button
                   type="button"
                   className={button}
@@ -408,6 +505,7 @@ export function PortableDraftControls<T>({
                 </button>
               </header>
               <div className="min-h-0 flex-1 overflow-auto px-4">
+                {migrating && <p role="status" className="py-3 text-xs text-teal-800"><WorkspaceText text="Syncing older saved tickets. Device copies are kept until synced." /></p>}
                 {typeof sharedTickets === "function" ? (
                   <SharedTicketsSlot
                     render={sharedTickets}
@@ -429,7 +527,7 @@ export function PortableDraftControls<T>({
                     {closedEdits.map((row) => (
                       <details key={row.id} className="py-2">
                         <summary>
-                          {row.label} · {new Date(row.at).toLocaleTimeString()}
+                          {row.label} · {draftClock(row.at, timezone)}
                         </summary>
                         <ClosedEditsSummary value={row.value} />
                       </details>
@@ -446,70 +544,24 @@ export function PortableDraftControls<T>({
                     : saved.map((row) => (
                         <li
                           key={row.id}
-                          className="flex items-center gap-3 py-2"
+                          className="py-4"
                         >
+                          <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2">
+                            <span className="truncate text-sm font-semibold"><WorkspaceText text={row.label} /></span>
                           <button
                             type="button"
-                            className="flex min-h-14 min-w-0 flex-1 items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition hover:bg-teal-50 active:bg-teal-100 focus-visible:outline-2 focus-visible:outline-teal-600"
-                            onClick={() => {
-                              if (typeof sharedTickets === "function") {
-                                void openShared(async () => {
-                                  const next = resolveSaved
-                                    ? await resolveSaved(row.value)
-                                    : row.value;
-                                  if (!next)
-                                    persist(
-                                      savedRows.current.filter(
-                                        (item) => item.id !== row.id,
-                                      ),
-                                    );
-                                  return next;
-                                }).then((ok) => {
-                                  if (ok)
-                                    persist(
-                                      savedRows.current.filter(
-                                        (item) => item.id !== row.id,
-                                      ),
-                                    );
-                                });
-                                return;
-                              }
-                              setOpen(false);
-                              setError("");
-                              if (active) {
-                                setDeadline(null);
-                                setPending(row);
-                                return;
-                              }
-                              handleOpenSaved(row);
-                            }}
+                            disabled={migrating || disabled || saving || transferring}
+                            className="min-h-11 rounded-lg border border-teal-700 bg-teal-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                            onClick={() => openLocalSaved(row)}
                           >
-                            <span className="truncate font-semibold">
-                              <WorkspaceText text={row.label} />
-                            </span>
-                            <time className="shrink-0 text-xs text-zinc-500">
-                              <WorkspaceText
-                                text={new Date(row.at).toLocaleTimeString([], {
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                })}
-                              />
-                            </time>
+                            <WorkspaceText text="Open ticket" />
                           </button>
-                          <button
-                            type="button"
-                            className={button + " text-red-700 hover:bg-red-50"}
-                            aria-label={__vt(
-                              `Delete saved ticket ${row.label}`,
-                            )}
-                            onClick={() =>
-                              persist(
-                                saved.filter((item) => item.id !== row.id),
-                              )
-                            }
-                          >
-                            <WorkspaceText text="Remove" />
-                          </button>
+                          <details className="relative" onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.open = false; event.stopPropagation(); } }}>
+                            <summary aria-label={__vt(`More actions for ${row.label}`)} className="grid min-h-11 min-w-11 cursor-pointer list-none place-items-center rounded-lg border border-zinc-200 text-zinc-600 [&::-webkit-details-marker]:hidden" onClick={event => { if (migrating || disabled || saving || transferring) event.preventDefault(); }}><svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></summary>
+                            <div className="absolute right-0 top-12 z-10 min-w-48 rounded-lg border border-zinc-200 bg-white p-1 shadow-lg"><button type="button" className="min-h-11 w-full rounded-md px-3 text-left text-sm text-red-700 hover:bg-red-50" onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); setRemovingLocal(row); }}><WorkspaceText text="Remove saved ticket" /></button></div>
+                          </details>
+                          </div>
+                          <p className="mt-2 flex items-center gap-1.5 text-xs text-zinc-500"><WorkspaceText text="Saved" /> <time>{draftClock(row.at, timezone)}</time><span>·</span><WorkspaceText text="On this device" /><span className="ml-auto"><WorkspaceText text="Draft" /></span></p>
                         </li>
                       ))}
                 </ul>
@@ -518,6 +570,13 @@ export function PortableDraftControls<T>({
           </div>,
           document.body,
         )}
+      {removingLocal && createPortal(<div className="fixed inset-0 z-[95] grid place-items-center bg-black/40 p-4" onClick={() => setRemovingLocal(null)}>
+        <section role="alertdialog" aria-modal="true" aria-label={__vt("Remove saved ticket?")} className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl" onClick={event => event.stopPropagation()} onKeyDown={event => { if (event.key === "Escape") { event.stopPropagation(); setRemovingLocal(null); } }}>
+          <h3 className="font-semibold"><WorkspaceText text="Remove saved ticket?" /></h3>
+          <p className="mt-2 text-sm text-zinc-600"><WorkspaceText text="This removes the saved draft on this device. It does not submit a payment." /></p>
+          <div className="mt-5 flex justify-end gap-2"><button autoFocus type="button" className={button} onClick={() => setRemovingLocal(null)}><WorkspaceText text="Keep ticket" /></button><button type="button" disabled={migrating} className={button + " text-red-700"} onClick={() => { if (persist(savedRows.current.filter(row => row.id !== removingLocal.id))) setRemovingLocal(null); }}><WorkspaceText text="Remove ticket" /></button></div>
+        </section>
+      </div>, document.body)}
       {pending &&
         createPortal(
           <div className="fixed inset-0 z-[95] grid place-items-center bg-black/40 p-4">

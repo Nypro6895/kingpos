@@ -8,3 +8,25 @@
 .device-add-ons-switch{display:flex;align-items:center;gap:8px;min-width:88px;min-height:44px!important;justify-content:center}.device-add-ons-switch>span{width:30px;height:18px;border-radius:12px;background:#a1a1aa;position:relative}.device-add-ons-switch>span::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:white}.device-add-ons-switch[aria-checked=true]>span{background:#087c72}.device-add-ons-switch[aria-checked=true]>span::after{left:15px}.device-add-ons-switch:focus-visible{outline:2px solid #087c72;outline-offset:3px}
 
 .portable-web-update-note{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);max-width:min(440px,90vw);padding:8px 14px;border:1px solid #b3e0d8;background:#f0fdfa;color:#075f58;border-radius:8px;font-size:12px;z-index:30;pointer-events:none}
+
+/* Group navigation changes geometry only; existing dialog, glass and controls
+   retain their theme, wallpaper, typography and touch targets. */
+.portable-settings-layout{display:grid;grid-template-columns:166px minmax(0,1fr);gap:22px}
+.portable-settings-nav{display:flex;flex-direction:column;gap:6px}
+.portable-settings-nav>button{min-height:44px;padding:10px 12px;border:1px solid transparent;border-radius:10px;text-align:left;background:transparent;color:inherit;font:inherit}
+.portable-settings-content{min-width:0}
+.portable-settings-content [hidden]{display:none!important}
+.portable-settings-content [data-settings-pane]>.device-setting-section:not(:first-child){margin-top:18px}
+.portable-settings-pane-heading{margin-bottom:12px}
+.portable-settings-pane-heading>h3{margin:0;font-size:16px;font-weight:600;outline:none}
+.portable-settings-back{display:none}
+.portable-settings-session{margin-top:12px}
+.portable-settings-session:empty{display:none}
+.portable-settings-layout[data-settings-navigation=detail]{display:block}
+.portable-settings-layout[data-settings-navigation=detail][data-settings-detail=false]>.portable-settings-content{display:none}
+.portable-settings-layout[data-settings-navigation=detail][data-settings-detail=true]>.portable-settings-nav{display:none}
+.portable-settings-layout[data-settings-navigation=detail]>.portable-settings-nav>button{display:flex;align-items:center;justify-content:space-between;width:100%}
+.portable-settings-layout[data-settings-navigation=detail]>.portable-settings-nav>button::after{content:'›';font-size:20px}
+.portable-settings-layout[data-settings-navigation=detail] .portable-settings-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:transparent;color:inherit;font:inherit}
+.portable-settings-layout[data-settings-navigation=detail] .portable-settings-back>span{font-size:24px}
+.portable-settings-layout[data-settings-navigation=detail] .portable-settings-pane-heading>h3{margin-top:4px}

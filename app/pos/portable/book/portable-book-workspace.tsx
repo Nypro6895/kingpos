@@ -217,7 +217,7 @@ export function PortableBookWorkspace({ action, data, searchCustomersAction, slo
           if (!link.ok) {setError(link.error);return;}
           if (link.data) {setEditing(next);setPayment(link.data);setShowCreate(true);return;}
         }
-        if (mode === "ticket") { openBookingInPortablePos(next); return; }
+        if (mode === "ticket") { await openBookingInPortablePos(next); return; }
         if (mode === "status") { setStatusTarget(next); setCancelReason(next.noShowNote ?? ""); return; }
         if (next.ticketId || !["pending", "scheduled", "confirmed"].includes(next.status)) {
           setError("This appointment has changed and can no longer be edited here. Its latest status is now shown."); return;

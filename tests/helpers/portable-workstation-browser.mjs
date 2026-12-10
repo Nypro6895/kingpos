@@ -105,6 +105,14 @@ export async function workstationBrowserServer(f, { actualUI = false, customerJo
                 if (!rows.length) ({ rows } = await f.db.query('insert into fixture_customer_checkins(phone,first_name) values($1,$2) returning *', [phone, args.p_identity_choice ? 'Maya' : args.p_customer_name ? args.p_customer_name.trim().split(/\s+/)[0] : 'Linh']));
                 return { data: { ok: true, mode: 'check_in', state: 'checked_in', visit: visit(rows[0]) }, error: null };
               }
+              if (modern && name === 'admit_portable_pos_role') {
+                const rows = await f.sql('select admit_portable_pos_role($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) as r', [args.p_access_id,args.p_passcode,args.p_device,args.p_secret,args.p_label,args.p_user_agent,args.p_request,args.p_confirm,args.p_expected_generation,args.p_legacy_resume], 'service_role');
+                return { data: rows[0].r, error: null };
+              }
+              if (modern && name === 'admit_portable_customer_role') {
+                const rows = await f.sql('select admit_portable_customer_role($1,$2,$3,$4,$5,$6,$7,$8,$9) as r', [args.p_access_id,args.p_passcode,args.p_request,args.p_secret,args.p_network,args.p_confirm,args.p_expected_connection,args.p_expected_workstation,args.p_expected_generation], 'service_role');
+                return { data: rows[0].r, error: null };
+              }
               if (modern && name === 'get_portable_device_admission') {
                 const rows = await f.sql('select get_portable_device_admission($1,$2) as r', [args.p_key, args.p_signature], 'anon');
                 return { data: rows[0].r, error: null };
@@ -178,7 +186,7 @@ export async function workstationBrowserServer(f, { actualUI = false, customerJo
     },
   };
   globalThis.__portableWorkstationFixture = fixture;
-  const serverBundle = await build({ ...(benefitsJourney || browserEntryPath ? { stdin: { resolveDir: process.cwd(), loader: 'ts', contents: `export {GET,POST} from '@/app/api/pos/workstation/route';${benefitsJourney ? "export {POST as rewardsPOST} from '@/app/api/rewards/route';" : ""}${browserEntryPath ? "export {getPortableWorkstationSession,handlePortableWorkstationRequest} from '@/lib/portable-workstation-server';" : ""}` } } : { entryPoints: ['app/api/pos/workstation/route.ts'] }), bundle: true, write: false, format: 'cjs', platform: 'node', plugins: [baselinePlugin, { name: 'isolated-api-boundaries', setup(builder) {
+  const serverBundle = await build({ ...(benefitsJourney || browserEntryPath ? { stdin: { resolveDir: process.cwd(), loader: 'ts', contents: `export {GET,POST} from '@/app/api/pos/workstation/route';${benefitsJourney ? "export {POST as rewardsPOST} from '@/app/api/rewards/route';" : ""}${browserEntryPath ? "export {getPortableWorkstationSession,handlePortableWorkstationRequest,admitPortablePosRole} from '@/lib/portable-workstation-server';" : ""}` } } : { entryPoints: ['app/api/pos/workstation/route.ts'] }), bundle: true, write: false, format: 'cjs', platform: 'node', plugins: [baselinePlugin, { name: 'isolated-api-boundaries', setup(builder) {
     builder.onResolve({ filter: /^(server-only|next\/headers|next\/server|@supabase\/supabase-js|@\/lib\/supabase\/server|@\/lib\/market-payments|@\/lib\/pos-settings|@\/app\/pos\/actions|@\/lib\/portable-workstation-customer-actions|@\/app\/service-relay\/actions|@\/lib\/gift-display-appearance|@\/lib\/pos-staff-realtime-server|@\/lib\/current-context|@\/lib\/market-plugins|@\/lib\/platform-admin\/auth|@\/lib\/platform-admin\/permissions)$/ }, args => customerJourney && args.path === '@/lib/portable-workstation-customer-actions' ? undefined : ({ path: args.path, namespace: 'workstation-server-fixture' }));
     builder.onLoad({ filter: /.*/, namespace: 'workstation-server-fixture' }, args => ({ contents: customerJourney && args.path === '@/app/pos/actions' ? selectedCheckinActions() : {
       'server-only': '',

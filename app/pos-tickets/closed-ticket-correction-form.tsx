@@ -150,6 +150,7 @@ export type EditablePosTicket = {
 };
 
 type DailyPosTicketCardProps = {
+  headerActions?: ReactNode;
   initiallyEditing?: boolean;
   detailEditor?: boolean;
   cancelHref?: string;
@@ -1049,6 +1050,7 @@ export function TicketDetailInlineHistory({ticket,salonId,businessDate,timeZone,
 }
 
 export function DailyPosTicketCard({
+  headerActions,
   initiallyEditing = false,
   detailEditor = false,
   cancelHref,
@@ -1792,6 +1794,7 @@ export function DailyPosTicketCard({
               <span className="shrink-0 text-xs text-zinc-600"><WorkspaceText text={formatTime(ticket.opened_at, timeZone)} /></span>
               <span className="min-w-0 flex-1 truncate"><CustomerName customer={ticket.customer} /></span>
               {ticket.source_booking_id ? <span className="shrink-0 text-xs text-sky-800"><WorkspaceText text="From appointment" /></span> : null}
+              {headerActions}
               {canCorrectClosedTicket ? (
                 <button type="button" aria-label="Edit" title="Edit" onClick={event=>{event.preventDefault();event.stopPropagation();startEdit();}}
                   className="-my-2 -mr-2 flex h-11 w-11 shrink-0 items-center justify-center text-zinc-600">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { portableBusinessDate } from "@/lib/portable-business-day";
 import { DraftOutbox, type DraftOutboxState, type DraftReply } from "@/lib/pos-draft-outbox";
 import { portableCheckpoint } from "@/lib/portable-operations";
@@ -39,6 +39,10 @@ export function usePortableDraft<Recovery>({ timezone, scope, operationScope, ve
   legacyTokens?:string[];
   registrationGeneration?:string;registeredDeviceId?:string;
 }) {
+  // RSC refreshes may serialize an identical token list as a new array. Only a
+  // change to its contents should retire the current writer and review request.
+  const legacyTokensKey = JSON.stringify([...new Set(legacyTokens)].sort());
+  const recoveryLegacyTokens = useMemo<string[]>(() => JSON.parse(legacyTokensKey), [legacyTokensKey]);
   const recoveryKey = useRef<string | null>(null);
   const checkpointRef = useRef<(() => void) | null>(null);
   const queue = useRef<DraftOutbox<PortableDraftPayload> | null>(null);
@@ -190,14 +194,14 @@ export function usePortableDraft<Recovery>({ timezone, scope, operationScope, ve
       }
       recoveryKey.current = key;
       const currentRaw=portableDeviceStorage.getItem(key);
-      if((!currentRaw||durableGeneration&&JSON.parse(currentRaw).savedAt===0)&&(legacyTokens.length||browserGeneration||durableGeneration)){
+      if((!currentRaw||durableGeneration&&JSON.parse(currentRaw).savedAt===0)&&(recoveryLegacyTokens.length||browserGeneration||durableGeneration)){
         const keys:string[]=[],browserPrefixes:string[]=[];
         if(durableGeneration)keys.push(...recoveryKeys);
         if(browserGeneration){
           const priorPrefix='kingpos:portable-draft:v1:'+scope+':paired-device';browserPrefixes.push(priorPrefix);
           for(let i=0;i<localStorage.length;i++){const candidate=localStorage.key(i);if(candidate===priorPrefix||candidate?.startsWith(priorPrefix+':'))keys.push(candidate);}
         }
-        for(const token of legacyTokens){const oldScope=scope.split(':')[0]+':'+token;browserPrefixes.push('kingpos:portable-draft:v1:'+oldScope+':paired-device');
+        for(const token of recoveryLegacyTokens){const oldScope=scope.split(':')[0]+':'+token;browserPrefixes.push('kingpos:portable-draft:v1:'+oldScope+':paired-device');
           keys.push('kingpos:portable-draft:v1:'+oldScope+':paired-device','kingpos:portable-draft:v1:'+oldScope+':native','kingpos:portable-draft:v1:'+oldScope+':'+tabId);
           if(!native&&!desktopDevice())for(let i=0;i<localStorage.length;i++){const candidate=localStorage.key(i);if(candidate?.startsWith('kingpos:portable-draft:v1:'+oldScope+':'))keys.push(candidate);}
         }
@@ -321,7 +325,7 @@ export function usePortableDraft<Recovery>({ timezone, scope, operationScope, ve
       const operation={id:head.id,scope:operationScope,kind:'draft',occurredAt:head.occurredAt,payload:{token:head.payload.token,expectedVersion:head.expectedVersion,snapshot:head.payload},enrollmentGeneration:head.enrollmentGeneration,originDeviceId:head.originDeviceId};
       const response=await fetch('/api/pos/portable/operations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...operation,action:'authorizeRecovery'}),cache:'no-store',signal:AbortSignal.timeout(15000)});
       const result=await response.json();if(!response.ok||!result.recoveryApproval)throw Error(result.message??'Recovery was not authorized.');
-      if(!active||locked||initializationEpoch!==writerEpoch)throw Error('The device connection changed. Saved work has been kept.');
+      if(!active||locked||initializationEpoch!==writerEpoch)throw Error('The POS view changed while review was finishing. Your draft is kept. Open Review again.');
       head.recoveryApproval=result.recoveryApproval;storedGeneration=authority.generation;storedDeviceId=authority.deviceId;outbox.state.blocked=null;persistRecovery.current?.();
       if(outbox.storageError)throw Error('The recovery authorization could not be saved.');setRegistrationReview(false);outbox.wake(0);
     };
@@ -422,7 +426,7 @@ export function usePortableDraft<Recovery>({ timezone, scope, operationScope, ve
     };
     void initialize();
     return () => { active = false; cleanup(); };
-  }, [scope, operationScope, timezone, initializationRevision, paired,legacyTokens,registrationGeneration,registeredDeviceId]);
+  }, [scope, operationScope, timezone, initializationRevision, paired,recoveryLegacyTokens,registrationGeneration,registeredDeviceId]);
 
   const enqueue = useCallback((payload: PortableDraftPayload) => { queue.current?.enqueue(payload); }, []);
   const flush = useCallback(async () => scope ? (await queue.current?.flush()) ?? false : true, [scope]);

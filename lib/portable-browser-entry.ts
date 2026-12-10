@@ -5,10 +5,10 @@ import { desktopDevice } from "@/lib/portable-device-storage";
 import { portableNativePlatform } from "@/lib/portable-native-platform";
 import { workstationRequest, type PortableCustomerSessionSnapshot } from "@/lib/portable-workstation-client";
 import type { PortableStaffSessionSnapshot } from "@/types/portable-workstation";
-import { PORTABLE_REENTRY_PARAMETER } from "@/lib/portable-session-reentry";
+import { PORTABLE_HANDOFF_PARAMETER, PORTABLE_REENTRY_PARAMETER } from "@/lib/portable-session-reentry";
 import { resetPortablePreparedSession } from "@/lib/portable-session-cache";
 
-export const PORTABLE_HANDOFF_PARAMETER = "portable_handoff";
+export { PORTABLE_HANDOFF_PARAMETER } from "@/lib/portable-session-reentry";
 export type PortableBrowserAuthority = { role: "staff" | "customer"; scope: string; expectedStaff?: PortableStaffSessionSnapshot; expectedCustomer?: PortableCustomerSessionSnapshot };
 const admissions = new Set<string>(), listeners = new Set<() => void>();
 let documentId: string | undefined;
@@ -36,7 +36,9 @@ export function clearPortableEntryQuery() {
   const url = new URL(location.href);
   if (!url.searchParams.has(PORTABLE_REENTRY_PARAMETER) && !url.searchParams.has(PORTABLE_HANDOFF_PARAMETER)) return;
   url.searchParams.delete(PORTABLE_REENTRY_PARAMETER); url.searchParams.delete(PORTABLE_HANDOFF_PARAMETER);
-  history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+  // Next copies its router state. Passing history.state (__NA) bypasses that
+  // integration and leaves useSearchParams pointing at the old admission URL.
+  history.replaceState(null, "", url.pathname + url.search + url.hash);
 }
 /** The receipt is consumed by the server, not by copied session/local storage. */
 export function consumePortableBrowserEntry(value: PortableBrowserAuthority, nonce: string): Promise<void> {

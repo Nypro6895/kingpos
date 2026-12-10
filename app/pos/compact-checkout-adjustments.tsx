@@ -13,6 +13,7 @@ type DiscountType = "fixed_amount" | "percentage";
 type Adjustment = "discount" | "tip";
 
 type Props = {
+  showLabels?: boolean;
   disabled: boolean;
   discountInput: string;
   discountType: DiscountType;
@@ -129,8 +130,8 @@ export function CompactCheckoutAdjustments(props: Props) {
         const label = kind === "discount" ? "Discount" : "Tip";
         const summary = value > 0 ? (kind === "discount" && props.discountType === "percentage" ? `${value}%` : `$${value.toFixed(2)}`) : "";
         return <button key={kind} type="button" aria-label={__vt(summary ? `${label}: ${summary}` : label)} aria-haspopup="dialog" title={__vt(label)} disabled={props.disabled} data-active={value > 0} onClick={event => { trigger.current = event.currentTarget; setMode(kind); }}>
-          <AdjustmentIcon mode={kind} />
-          {summary && <span>{summary}</span>}
+          {props.showLabels ? <span><WorkspaceText text={kind === "discount" ? "%" : "Tip"} /></span> : <AdjustmentIcon mode={kind} />}
+          {!props.showLabels && summary && <span>{summary}</span>}
         </button>;
       })}
     </div>

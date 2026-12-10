@@ -34,11 +34,12 @@ test('real Portable workspaces, portals and appearance remain usable on Windows 
         assert.equal(await custom.evaluate(n=>getComputedStyle(n).borderRadius),'18px');
         await page.screenshot({path:`${output}/${label}-custom-service.png`});await custom.getByRole('button',{name:'Cancel',exact:true}).click();
         await page.getByRole('button',{name:'Device settings',exact:true}).click();const settings=page.getByRole('dialog',{name:'Device settings'});await settings.waitFor();
+        await settings.getByRole('button',{name:'Appearance',exact:true}).click();
         await settings.getByRole('button',{name:'Ocean mist',exact:true}).click();
         assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('reylumi-portable-glass-v1')).wallpaper),'ocean');
         await settings.getByLabel('Glass clarity',{exact:true}).selectOption('readable');
         assert.equal(await page.locator('html').getAttribute('data-portable-glass-clarity'),'readable');
-        await settings.getByRole('button',{name:'Services',exact:true}).click();await settings.getByRole('switch',{name:'Show service add-ons',exact:true}).click();await settings.getByRole('switch',{name:'Show service add-ons',exact:true}).click();
+        await settings.getByRole('button',{name:'POS workspace',exact:true}).click();await settings.getByRole('switch',{name:'Show service add-ons',exact:true}).click();await settings.getByRole('switch',{name:'Show service add-ons',exact:true}).click();
         await settings.getByRole('button',{name:'Customer display',exact:true}).click();await settings.getByRole('button',{name:'Full screen promotion'}).click();await settings.getByRole('button',{name:'Beside check-in'}).click();
         if(desktop){await settings.getByRole('button',{name:'Application',exact:true}).click();await settings.getByText('Windows app update',{exact:true}).waitFor();await page.screenshot({path:`${output}/${label}-application.png`})}
         await settings.getByRole('button',{name:'Appearance',exact:true}).click();await page.screenshot({path:`${output}/${label}-settings.png`});

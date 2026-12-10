@@ -7,6 +7,7 @@ import { mergePortableStaff, usePortableWorkspaceState } from "@/app/pos/portabl
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PosDeskService, PosDeskStaff } from "@/types/pos-desk";
+import styles from "./pos-rapid-mobile.module.css";
 
 type RapidStage =
   | "amount"
@@ -74,6 +75,8 @@ export function PosRapidMobileBridge({ services, staff: serverStaff, staffCheckI
   const [receiptLines, setReceiptLines] = useState<ReceiptLineView[]>([]);
   const [serviceQuery, setServiceQuery] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
+  const [customerName, setCustomerName] = useState("");
+  const [queueMenu, setQueueMenu] = useState({ waiting: "0", saved: "0", waitingOpen: false, savedOpen: false, waitingDisabled: true, savedDisabled: true, canSave: false, saveDisabled: true });
 
   const orderedStaff = useMemo(
     () =>
@@ -113,9 +116,20 @@ export function PosRapidMobileBridge({ services, staff: serverStaff, staffCheckI
     );
   }, [engine]);
 
+  const syncQueuePosition = useCallback(() => {
+    const menu = bridgeRef.current?.querySelector<HTMLElement>("[data-pos-rapid-queue-bar]");
+    if (!menu?.getClientRects().length) return;
+    const belowMenu = menu.getBoundingClientRect().bottom + 6;
+    // On a short landscape window, use a compact dialog with its own Close
+    // action rather than leaving less than 180px for the scrollable content.
+    const top = belowMenu <= window.innerHeight - 180 ? belowMenu : 8;
+    document.documentElement.style.setProperty("--pos-mobile-queue-bottom", `${top}px`);
+  }, []);
+
   const sync = useCallback(() => {
     const root = engine();
     if (!root) return;
+    syncQueuePosition();
 
     const totalText = text(
       root.querySelector<HTMLElement>("[data-pos-receipt-total] span:last-child")
@@ -146,7 +160,21 @@ export function PosRapidMobileBridge({ services, staff: serverStaff, staffCheckI
     if (totalText) setTotal(totalText);
     if (inputText) setCurrentInput(inputText);
     setReceiptLines(lines);
-  }, [engine]);
+    setCustomerName(text(root.querySelector<HTMLElement>("[data-pos-selected-customer-name]")?.textContent));
+    const waiting = root.querySelector<HTMLButtonElement>("[data-pos-waiting-launcher]");
+    const saved = root.querySelector<HTMLButtonElement>("[data-pos-saved-launcher]");
+    const save = root.querySelector<HTMLButtonElement>("[data-pos-saved-save]");
+    const next = {
+      waiting: text(waiting?.querySelector("[data-pos-waiting-count]")?.textContent) || "0",
+      saved: text(saved?.querySelector("[data-pos-saved-count]")?.textContent) || "0",
+      waitingOpen: waiting?.getAttribute("aria-expanded") === "true",
+      savedOpen: saved?.getAttribute("aria-expanded") === "true",
+      waitingDisabled: !waiting || waiting.disabled,
+      savedDisabled: !saved || saved.disabled,
+      canSave: Boolean(save), saveDisabled: !save || save.disabled,
+    };
+    setQueueMenu(previous => JSON.stringify(previous) === JSON.stringify(next) ? previous : next);
+  }, [engine, syncQueuePosition]);
 
   useEffect(() => {
     const media = window.matchMedia(MOBILE_QUERY);
@@ -157,6 +185,36 @@ export function PosRapidMobileBridge({ services, staff: serverStaff, staffCheckI
   }, []);
 
   useEffect(() => {
+    if (!isMobile) return;
+    const menu = bridgeRef.current?.querySelector<HTMLElement>("[data-pos-rapid-queue-bar]");
+    if (!menu) return;
+    let frame = 0;
+    const update = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(syncQueuePosition);
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(menu);
+    for (let ancestor = bridgeRef.current?.parentElement; ancestor; ancestor = ancestor.parentElement) {
+      observer.observe(ancestor);
+    }
+    window.addEventListener("resize", update);
+    window.addEventListener("scroll", update, true);
+    window.visualViewport?.addEventListener("resize", update);
+    window.visualViewport?.addEventListener("scroll", update);
+    update();
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", update, true);
+      window.visualViewport?.removeEventListener("resize", update);
+      window.visualViewport?.removeEventListener("scroll", update);
+      document.documentElement.style.removeProperty("--pos-mobile-queue-bottom");
+    };
+  }, [isMobile, syncQueuePosition]);
+
+  useEffect(() => {
     const root = engine();
     if (!root) return;
 
@@ -165,7 +223,7 @@ export function PosRapidMobileBridge({ services, staff: serverStaff, staffCheckI
       window.cancelAnimationFrame(frame);
       frame = window.requestAnimationFrame(sync);
     });
-    observer.observe(root, { characterData: true, childList: true, subtree: true });
+    observer.observe(root, { characterData: true, childList: true, subtree: true, attributes: true, attributeFilter: ["aria-expanded", "disabled"] });
 
     return () => {
       window.cancelAnimationFrame(frame);
@@ -414,6 +472,30 @@ export function PosRapidMobileBridge({ services, staff: serverStaff, staffCheckI
     }
   }, [engine]);
 
+  const openQueue = useCallback((kind: "waiting" | "saved") => {
+    const root = engine();
+    const selected = root?.querySelector<HTMLButtonElement>(kind === "waiting" ? "[data-pos-waiting-launcher]" : "[data-pos-saved-launcher]");
+    if (!selected || selected.disabled) return;
+    syncQueuePosition();
+    setStage(null); setNotice(null);
+    const other = root?.querySelector<HTMLButtonElement>(kind === "waiting" ? "[data-pos-saved-launcher]" : "[data-pos-waiting-launcher]");
+    if (other?.getAttribute("aria-expanded") === "true") other.click();
+    selected.click();
+    window.setTimeout(sync, 0);
+  }, [engine, sync, syncQueuePosition]);
+
+  const saveForLater = useCallback(() => {
+    const button = engine()?.querySelector<HTMLButtonElement>("[data-pos-saved-save]");
+    if (!button || button.disabled) return;
+    setStage(null); button.click();
+  }, [engine]);
+
+  const removeCustomer = useCallback(() => {
+    const button = engine()?.querySelector<HTMLButtonElement>("[data-pos-change-customer]");
+    if (!button || button.disabled) return;
+    button.click(); window.setTimeout(sync, 0);
+  }, [engine, sync]);
+
   if (!isMobile) return <div ref={bridgeRef} />;
 
   return (
@@ -439,6 +521,19 @@ export function PosRapidMobileBridge({ services, staff: serverStaff, staffCheckI
         </span>
         <span className="text-2xl font-black tabular-nums text-zinc-950">{total}</span>
       </button>
+
+      <nav className={styles.mobileQueueBar} aria-label={__vt("Ticket menus")} data-pos-rapid-queue-bar>
+        <button type="button" data-pos-rapid-queue="waiting" aria-expanded={queueMenu.waitingOpen}
+          aria-label={__vt(`Open waiting list, ${queueMenu.waiting} waiting`)} disabled={queueMenu.waitingDisabled}
+          onClick={() => openQueue("waiting")}>
+          <WorkspaceText text="Waiting"/><span className={styles.queueCount}>{queueMenu.waiting}</span><span aria-hidden="true">⌄</span>
+        </button>
+        <button type="button" data-pos-rapid-queue="saved" aria-expanded={queueMenu.savedOpen}
+          aria-label={__vt(`Saved tickets (${queueMenu.saved})`)} disabled={queueMenu.savedDisabled}
+          onClick={() => openQueue("saved")}>
+          <WorkspaceText text="Saved tickets"/><span className={styles.queueCount}>{queueMenu.saved}</span><span aria-hidden="true">⌄</span>
+        </button>
+      </nav>
 
       {stage ? (
         <div className="fixed inset-0 z-[85] flex items-end bg-zinc-950/35">
@@ -615,8 +710,15 @@ export function PosRapidMobileBridge({ services, staff: serverStaff, staffCheckI
             ) : null}
 
             {stage === "receipt" ? (
-              <div className="flex min-h-0 flex-1 flex-col">
+              <div className="flex min-h-0 flex-1 flex-col" data-pos-rapid-receipt>
                 <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+                  <section className={styles.mobileReceiptCustomer} aria-label={__vt("Ticket customer")}>
+                    <div className="min-w-0"><span className="block text-xs text-zinc-500"><WorkspaceText text="Customer"/></span><strong className="block truncate text-sm" data-pos-rapid-customer-name>{customerName || __vt("No customer selected")}</strong></div>
+                    <div className="flex shrink-0 gap-1">
+                      <button type="button" className="min-h-11 px-2 text-sm font-semibold text-teal-800" onClick={() => openQueue("waiting")} disabled={queueMenu.waitingDisabled}><WorkspaceText text={customerName ? "Change" : "Add customer"}/></button>
+                      {customerName && <button type="button" className="min-h-11 px-2 text-sm text-zinc-600" onClick={removeCustomer} aria-label={__vt("Remove customer from receipt")}><WorkspaceText text="Remove"/></button>}
+                    </div>
+                  </section>
                   {receiptLines.length === 0 ? (
                     <p className="rounded-2xl border border-dashed border-zinc-300 px-4 py-8 text-center text-sm font-semibold text-zinc-500">
                       <WorkspaceText text="No services yet." />
@@ -680,11 +782,12 @@ export function PosRapidMobileBridge({ services, staff: serverStaff, staffCheckI
                     </div>
                   )}
                 </div>
-                <footer className="grid shrink-0 grid-cols-[1fr_auto] items-center gap-3 border-t border-zinc-200 bg-white px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+                <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-zinc-200 bg-white px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
                   <div>
                     <p className="text-[11px] font-bold uppercase text-zinc-500"><WorkspaceText text="Total" /></p>
                     <p className="text-2xl font-black tabular-nums text-zinc-950">{total}</p>
                   </div>
+                  {queueMenu.canSave && <button type="button" className="min-h-12 rounded-xl border border-zinc-200 px-3 text-sm font-semibold text-teal-800 disabled:opacity-40" disabled={queueMenu.saveDisabled} onClick={saveForLater}><WorkspaceText text="Save for later"/></button>}
                   <button
                     className="min-h-12 rounded-2xl bg-brand-orange px-6 font-black text-white shadow-lg disabled:opacity-40"
                     disabled={receiptLines.length === 0}

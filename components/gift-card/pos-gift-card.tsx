@@ -10,14 +10,15 @@ import {giftDismissArgs,giftScreenClosed,giftScreenPrompted,rememberGiftScreen} 
 import "./gift-card.css";
 import {usePairedCustomerActions} from "@/app/pos/customer-display/paired-customer-actions-context";
 import {notifyPortableBenefitsChanged,subscribePortableBenefitsChanged} from "@/lib/portable-benefits-events";
+import compactStyles from "../pos-benefits-compact.module.css";
 const emptySubscribe=()=>()=>{};const emptyScope=()=>"";
 
 export type GiftCheckout=()=>Promise<GiftReply|null>;
 export function giftLink(kind:"card"|"mobile",token:string){return giftPublicLink(kind,token,typeof location==="undefined"?undefined:location);}
 
-type GiftPosProps={token?:string;receipt:Record<string,unknown>;onCheckout?:(fn:GiftCheckout)=>void;onDelivery?:(session:GiftSession)=>void;onSession?:(session:GiftSession)=>void;transport?:GiftTransport};
+type GiftPosProps={token?:string;receipt:Record<string,unknown>;onCheckout?:(fn:GiftCheckout)=>void;onDelivery?:(session:GiftSession)=>void;onSession?:(session:GiftSession)=>void;transport?:GiftTransport;compact?:boolean};
 export function GiftPosControl(props:GiftPosProps){return <GiftPosState key={props.token??"unpaired"} {...props}/>;}
-function GiftPosState({token,receipt,onCheckout,onDelivery,onSession,transport}:GiftPosProps) {
+function GiftPosState({token,receipt,onCheckout,onDelivery,onSession,transport,compact}:GiftPosProps) {
   const api=useMemo(()=>transport??giftApi("pos"),[transport]);
   const [session,setSession]=useState<GiftSession>();const [available,setAvailable]=useState(false);const [installed,setInstalled]=useState(false);
   const [open,setOpen]=useState(false);const [error,setError]=useState("");const [busy,setBusy]=useState(false);
@@ -104,11 +105,14 @@ function GiftPosState({token,receipt,onCheckout,onDelivery,onSession,transport}:
   if(!available)return null;
   const selection=session?.status==="open"?session:undefined;
   async function reviewLastGift(){if(!lastDelivery)return;try{const reply=await api("read",{sessionId:lastDelivery.id});if(reply.session?.delivery&&!reply.session.collected){setReviewDelivery(reply.session);}else{setLastDelivery(undefined);setError("This gift card has already been collected or its delivery link has expired.");}}catch(e){setError(e instanceof Error?e.message:"Reconnect to open the gift card.");}}
-  return <div className="gc" data-gift-pos><GiftEntryCard busy={busy} canBuy={installed} onUse={()=>void action("open",{mode:"use",entry:"code"})} onBuy={()=>void action("open",{mode:"buy",entry:"code"})} summary={selection?.amount?"Applied: "+giftMoney(selection.amount):selection?.purchase?"To purchase: "+giftMoney(selection.purchase):undefined}/>
+  const controls=<><GiftEntryCard busy={busy} canBuy={installed} onUse={()=>void action("open",{mode:"use",entry:"code"})} onBuy={()=>void action("open",{mode:"buy",entry:"code"})} summary={selection?.amount?"Applied: "+giftMoney(selection.amount):selection?.purchase?"To purchase: "+giftMoney(selection.purchase):undefined}/>
     {!!selection?.purchase&&<fieldset className="gc-sale-payment"><legend>Payment received</legend><div>{([['cash','Cash'],['credit_card','Card'],['other','Other']] as const).map(([method,label])=><button key={method} type="button" disabled={busy} aria-pressed={payment?.sessionId===selection.id&&payment.method===method} onClick={()=>setPayment({sessionId:selection.id,method})}>{label}</button>)}</div><p>Record the payment, then Submit to save this ticket.</p></fieldset>}
-    {lastDelivery?.delivery&&!lastDelivery.collected&&<button className="gc-last-delivery" type="button" onClick={()=>void reviewLastGift()}>View last gift card · {giftMoney(lastDelivery.purchase)}</button>}
+    {lastDelivery?.delivery&&!lastDelivery.collected&&<button className="gc-last-delivery" type="button" onClick={()=>void reviewLastGift()}>View last gift card · {giftMoney(lastDelivery.purchase)}</button>}</>;
+  const idleError=!open&&error&&<p className="gc-note gc-error" role="alert">{error}</p>;
+  return <div className={compact?`gc ${compactStyles.root}`:"gc"} data-gift-pos data-pos-gift-launcher={compact||undefined}>
+    {compact?<details data-dismissible-popover><summary className={`gc customer-gift-card ${compactStyles.launcher}`}>Gift</summary><div className={compactStyles.popup} onClick={event=>event.stopPropagation()}>{controls}{idleError}</div></details>:controls}
     {reviewDelivery&&<GiftDeliveryReceipt key={reviewDelivery.id} session={reviewDelivery} review onClose={()=>setReviewDelivery(undefined)}/>}
-    {!open&&error&&<p className="gc-note gc-error" role="alert">{error}</p>}
+    {!compact&&idleError}
     {open&&session&&<GiftDialog key={session.id} loadAppearance={loadAppearance} session={session} staff installed={installed} busy={busy} error={error} action={action} onClose={dismiss} wallet={async()=>{const r=await api("wallet",{sessionId:session.id});return r.cards??[];}}>
       {session.status==="open"&&(session.amount>0||session.purchase>0)&&<p className="gc-approved-help">Amount due: {giftMoney(session.total+session.purchase-session.amount)}. Close this panel, then use Submit to complete the sale.</p>}
     </GiftDialog>}

@@ -1,0 +1,28 @@
+{
+  "kind": "change",
+  "changeId": "combined-portable-integration-20261210",
+  "status": "working",
+  "summary": "Integrate completed Portable patches against the exact live baseline; preserve published session fixes and resolve migration version collisions",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/release-portable-integration-20261210",
+    "baseCommit": "90552fc90c3c50c39bff16f79bfb34f38bd50077"
+  },
+  "validation": [
+    {
+      "name": "All5135 live baseline source files rehashed against approved manifest",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/retained-baseline-source-verification.json"
+    }
+  ],
+  "dependencies": [],
+  "id": "001bc168-073c-4b00-a460-2a0e9c4d937e",
+  "recordedAt": "2026-12-10T19:11:22.938Z",
+  "worktree": "C:\\Reylumi-worktrees\\release-portable-integration-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

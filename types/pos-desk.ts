@@ -50,6 +50,9 @@ export type PosDeskSubmitLine = {
 };
 
 export type PosDeskSubmitInput = {
+  newCustomer?: { name: string; phone: string; email: string };
+  sharedDraftId?: string;
+  sharedDraftRevision?: number;
   requestId?: string;
   rewardSettlementId?: string;
   rewardQuote?: string | null;

@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { rewardTransport } from "@/lib/rewardlumi-client";
 import { rewardMoney, type RewardTransport, type RewardView } from "@/types/rewardlumi";
 import styles from "./rewardlumi.module.css";
@@ -7,14 +7,15 @@ import { useNativeDialogNavigation, useTransientOverlay } from "@/components/ove
 import type { RewardOffer } from "@/types/rewardlumi";
 import { usePairedCustomerActions } from "@/app/pos/customer-display/paired-customer-actions-context";
 import { notifyPortableBenefitsChanged, subscribePortableBenefitsChanged } from "@/lib/portable-benefits-events";
+import compactStyles from "../pos-benefits-compact.module.css";
 
 const emptySubscribe = () => () => {};
 const emptyScope = () => "";
 
-export function VisitRewards({ scope, token, visitId, transport, receipt, onChange, presentation, onAvailabilityChange }: {
+export function VisitRewards({ scope, token, visitId, transport, receipt, onChange, presentation, onAvailabilityChange, compact }: {
   scope: "personal" | "display" | "pos"; token?: string; visitId?: string;
   transport?: RewardTransport; receipt?: unknown; onChange?: (view: RewardView | null) => void;
-  presentation?: "checkout" | "balance"; onAvailabilityChange?: (available: boolean) => void;
+  presentation?: "checkout" | "balance"; onAvailabilityChange?: (available: boolean) => void; compact?: boolean;
 }) {
   const paired = usePairedCustomerActions();
   const pairedScope = useSyncExternalStore(paired?.subscribe ?? emptySubscribe, paired?.getScopeKey ?? emptyScope, emptyScope);
@@ -80,11 +81,11 @@ export function VisitRewards({ scope, token, visitId, transport, receipt, onChan
     ? <p className="text-lg leading-7 text-zinc-600" data-checkin-reward-points>Your points: <strong className="font-semibold text-zinc-900">{view.available}</strong> points</p> : null;
   if (presentation === "checkout") return <CheckoutRewards view={view} error={error} busy={busy} loaded={loaded} selection={selection} setSelection={setSelection} act={act} retry={load} />;
   if (!view && !error) return null;
-  if (!view) return <section className={styles.panel} aria-label="Rewards"><p className={styles.muted}>{loaded ? error : "Loading rewards…"}</p><button onClick={() => void load()}>Retry rewards</button></section>;
+  if (!view) return <PosRewardsPresentation compact={compact&&scope==="pos"}><section className={styles.panel} aria-label="Rewards"><p className={styles.muted}>{loaded ? error : "Loading rewards…"}</p><button onClick={() => void load()}>Retry rewards</button></section></PosRewardsPresentation>;
   if (!view.enabled && !view.available && !view.request) return null;
   const request = view.request;
   const active = request && !["cancelled", "redeemed"].includes(request.status);
-  return <section className={styles.panel} aria-label="Visit rewards" data-reward-visit>
+  return <PosRewardsPresentation compact={compact&&scope==="pos"}><section className={styles.panel} aria-label="Visit rewards" data-reward-visit>
     <div className={styles.row}><h3><span className={styles.star}>★</span> Rewards</h3><strong>{view.available} points{view.reserved > 0 ? ` · ${view.reserved} held` : ""}</strong></div>
     {active ? <>
       <p className={styles.notice}><strong>{request.title} · {request.points} points</strong><br />
@@ -106,7 +107,13 @@ export function VisitRewards({ scope, token, visitId, transport, receipt, onChan
       {!view.offers.some(o => o.points <= view.available) && <p className={styles.muted}>{view.pending ? `${view.pending} points pending completed, paid bookings.` : "Earn points on qualifying paid visits."}</p>}
     </>}
     {error && <p role="alert" className={styles.error}>{error} <button onClick={() => void load()}>Refresh</button></p>}
-  </section>;
+  </section></PosRewardsPresentation>;
+}
+
+function PosRewardsPresentation({compact,children}:{compact?:boolean;children:ReactNode}) {
+  // A fast action may replace its clicked button before document-level outside
+  // dismissal runs. Keep that internal click inside the still-open panel.
+  return compact?<div className={compactStyles.root} data-pos-rewards-launcher><details data-dismissible-popover><summary className={`${styles.panel} ${compactStyles.launcher}`}>Rewards</summary><div className={compactStyles.popup} onClick={event=>event.stopPropagation()}>{children}</div></details></div>:children;
 }
 
 function CheckoutRewards({ view, error, busy, loaded, selection, setSelection, act, retry }: { view: RewardView | null; error: string; busy: boolean; loaded: boolean; selection: string | null; setSelection: (value: string | null) => void; act: (op: string, offer?: string) => Promise<boolean>; retry: () => Promise<void> }) {

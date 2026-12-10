@@ -2,7 +2,8 @@
 
 import { WorkspaceText } from "@/components/workspace-language";
 import { SubmitButton } from "@/components/submit-button";
-import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { useNativeDialogNavigation } from "@/components/overlay-dismissal";
+import { startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
 import { preparePortableDevice } from "@/lib/portable-device-preparation";
 import { reopenPortableSession } from "@/lib/portable-session-reentry";
 import { PORTABLE_SESSION_CLIENT_PROTOCOL } from "@/lib/portable-session-protocol";
@@ -15,6 +16,7 @@ import { PortableFullscreenButton } from "./portable-fullscreen-button";
 import { PortableInstallHelp } from "./portable-install-help";
 import { PortableNativeModeSettings } from "./portable-native-mode-settings";
 import "./device-input-settings.css";
+import styles from "./portable-login-form.module.css";
 import {
   forgetPortablePosAccessIdAction,
   signInPortablePosAction,
@@ -25,10 +27,32 @@ const initialState: PortablePosLoginState = {
   error: null,
 };
 
+/** Occupied-role confirmation is the only visible connection flow while open. */
+export function PortableTransferConfirmation({title,description,deviceLabel,pending,error,slow,requiresReload,onReload,onConfirm,onBack}:{title:string;description:string;deviceLabel?:string;pending:boolean;error?:string|null;slow?:boolean;requiresReload?:boolean;onReload?:()=>void;onConfirm:()=>void;onBack:()=>void}) {
+  const dialog=useRef<HTMLDialogElement>(null),back=useRef<HTMLButtonElement>(null);
+  const titleId=useId(),descriptionId=useId();
+  const [navigationClosed,setNavigationClosed]=useState(false);
+  useNativeDialogNavigation(dialog);
+  useEffect(()=>{const node=dialog.current;if(!node)return;node.showModal();back.current?.focus();return()=>{if(node.open)node.close();};},[]);
+  useEffect(()=>{const node=dialog.current;if(!pending&&node&&(document.activeElement===node||!node.contains(document.activeElement)))back.current?.focus();},[pending]);
+  if(navigationClosed)return <section className={styles.form} role="status"><p><WorkspaceText text={pending?"The sign-in result is still pending. Reload to check it before trying again.":"The sign-in result could not be confirmed. Reload to check it before trying again."}/></p>{error&&<p className={styles.error} role="alert"><WorkspaceText text={error}/></p>}{onReload&&<button type="button" className={styles.back} onClick={onReload}><WorkspaceText text="Reload sign-in"/></button>}{!pending&&<button type="button" className={styles.back} onClick={onBack}><WorkspaceText text="Go back"/></button>}</section>;
+  return <dialog ref={dialog} className={styles.dialog} role="alertdialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={descriptionId} onClose={event=>{if(event.currentTarget.open)return;if(pending)setNavigationClosed(true);else onBack();}} onCancel={event=>{event.preventDefault();if(!pending)onBack();}}>
+    <div className={styles.confirmation}>
+      <h2 id={titleId}><WorkspaceText text={title}/></h2>
+      <p id={descriptionId}><WorkspaceText text={description}/></p>
+      {deviceLabel&&<p className={styles.device}>{deviceLabel}</p>}
+      {error&&<p className={styles.error} role="alert"><WorkspaceText text={error}/></p>}
+      <button type="button" disabled={pending} className={styles.primary} onClick={onConfirm}><WorkspaceText text={pending?"Connecting":"Transfer here"}/></button>
+      <button ref={back} type="button" disabled={pending} className={styles.back} onClick={onBack}><WorkspaceText text="Go back"/></button>
+      {(requiresReload||pending&&slow)&&onReload&&<div className={styles.help} role="status"><p><WorkspaceText text="The connection is taking longer than expected. Reload to check the sign-in result before trying again."/></p><button type="button" className={styles.back} onClick={onReload}><WorkspaceText text="Reload sign-in"/></button></div>}
+    </div>
+  </dialog>;
+}
+
 export function PortablePosLoginForm({
   rememberedAccessId,
   returnTo = "/pos/portable",
-  submitLabel = "Open POS",
+  submitLabel = "Connect",
   localIdChange = false,
 }: {
   rememberedAccessId: string;
@@ -39,6 +63,8 @@ export function PortablePosLoginForm({
   const [slow, setSlow] = useState(false);
   const [preparationError,setPreparationError]=useState("");
   const [editingId,setEditingId]=useState(false);
+  const [accessIdValue,setAccessIdValue]=useState(rememberedAccessId),[pinValue,setPinValue]=useState("");
+  const pinRef=useRef<HTMLInputElement>(null),restoreFocus=useRef(false);
   const [transfer, setTransfer] = useState<Extract<PortableRoleAdmission, {kind:"transfer_required";role:"staff"}> | null>(null);
   const attempt = useRef<{ id: string; accessId: string; pin: string; form: FormData } | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -68,7 +94,8 @@ export function PortablePosLoginForm({
   useEffect(()=>{let active=true;void preparePortableBrowserDocument().catch(cause=>{if(active)setPreparationError(cause instanceof Error?cause.message:"Reload this screen before signing in.");});return()=>{active=false;};},[]);
   useEffect(() => { if (!pending) return; const timer = setTimeout(() => setSlow(true), 20000); return () => clearTimeout(timer); }, [pending]);
   const hasRememberedId = Boolean(rememberedAccessId)&&!editingId;
-  function cancelTransfer(){setTransfer(null);attempt.current=null;formRef.current?.reset();}
+  function cancelTransfer(){setTransfer(null);attempt.current=null;setPinValue("");restoreFocus.current=true;}
+  useEffect(()=>{if(!transfer&&restoreFocus.current){restoreFocus.current=false;pinRef.current?.focus();}},[transfer]);
   function confirmTransfer(){
     if(!transfer||!attempt.current||pending)return;
     const form=new FormData();for(const[key,value]of attempt.current.form)form.append(key,value);
@@ -76,99 +103,27 @@ export function PortablePosLoginForm({
     startTransition(()=>formAction(form));
   }
 
+  if(transfer)return <div className={styles.shell} data-portable-login-shell><PortableTransferConfirmation title="Transfer POS to this device?" description="The previous POS will be signed out. Its saved work stays on that device. The customer screen stays connected." deviceLabel={transfer.deviceLabel} pending={pending} error={state.error} slow={slow} requiresReload={state.requiresReload} onReload={()=>void reopenPortableSession("/pos/portable")} onConfirm={confirmTransfer} onBack={cancelTransfer}/></div>;
+
   return (
-    <div className="w-full max-w-sm" data-portable-login-shell>
+    <div className={styles.shell} data-portable-login-shell>
       <PortableFullscreenButton cornerExit />
       <PortableTouchKeyboard scopeSelector="[data-portable-login-shell]" />
-      <form
-        ref={formRef}
-        action={formAction}
-        className="grid gap-4 rounded-lg border border-zinc-200 bg-white p-5 shadow-sm"
-      >
-        {preparationError&&<p role="alert"><WorkspaceText text={preparationError}/></p>}
-        {state.error ? (
-          <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-800">
-            <WorkspaceText text={state.error} />
-          </p>
-        ) : null}
-        {state.requiresReload && <button type="button" className="min-h-12 rounded-lg border px-4" onClick={() => void reopenPortableSession(returnTo === "/pos/portable" ? returnTo : "/pos/portable")}><WorkspaceText text="Reload sign-in" /></button>}
-        {pending && slow && <div role="status" className="text-sm text-zinc-700"><p><WorkspaceText text="The connection is taking longer than expected. Reload to check the sign-in result before trying again." /></p><button type="button" className="min-h-12 underline" onClick={() => void reopenPortableSession()}><WorkspaceText text="Reload sign-in" /></button></div>}
-        {transfer&&<section className="grid gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4" role="group" aria-label="Confirm POS transfer"><h2 className="font-semibold"><WorkspaceText text="Transfer POS to this device?" /></h2><p><WorkspaceText text="The previous POS will be signed out. Its saved work stays on that device. The customer screen stays connected." /></p>{transfer.deviceLabel&&<p>{transfer.deviceLabel}</p>}<button type="button" disabled={pending} className="min-h-11 rounded-md bg-zinc-950 px-4 text-white" onClick={confirmTransfer}><WorkspaceText text="Transfer POS here" /></button><button type="button" disabled={pending} className="min-h-11 underline" onClick={cancelTransfer}><WorkspaceText text="Cancel" /></button></section>}
-
-        {hasRememberedId ? (
-          <div className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2">
-            <p className="text-xs font-semibold uppercase text-zinc-500">
-              <WorkspaceText text="Pair ID" />
-            </p>
-            <p className="mt-1 truncate text-sm font-semibold text-zinc-950">
-              {rememberedAccessId}
-            </p>
-            <input name="access_id" type="hidden" value={rememberedAccessId} />
-          </div>
-        ) : (
-          <label className="block">
-            <span className="text-sm font-semibold text-zinc-700"><WorkspaceText text="Pair ID" /></span>
-            <input
-              autoComplete="username"
-              className="mt-2 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-950 outline-none focus:border-zinc-950"
-              name="access_id"
-              required
-              disabled={pending||Boolean(transfer)}
-            />
-          </label>
-        )}
-
-        <label className="block">
-          <span className="text-sm font-semibold text-zinc-700"><WorkspaceText text="4-digit passcode" /></span>
-          <input
-            autoComplete="current-password"
-            inputMode="numeric" pattern="[0-9]{4}" minLength={4} maxLength={4}
-            className="mt-2 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-950 outline-none focus:border-zinc-950"
-            name="passcode"
-            required
-            disabled={pending||Boolean(transfer)}
-            type="password"
-          />
-        </label>
-
-        {!hasRememberedId ? (
-          <label className="flex items-center gap-2 text-sm font-medium text-zinc-700">
-            <input
-              className="size-4 rounded border-zinc-300"
-              defaultChecked
-              name="remember_id"
-              type="checkbox"
-              disabled={pending||Boolean(transfer)}
-            />
-            <WorkspaceText text="Save POS ID" />
-          </label>
-        ) : (
-          <input name="remember_id" type="hidden" value="on" />
-        )}
-        <input name="return_to" type="hidden" value={returnTo} />
-        <input name="client_protocol" type="hidden" value={PORTABLE_SESSION_CLIENT_PROTOCOL} />
-
-        <button
-          className="min-h-11 rounded-md bg-zinc-950 px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-zinc-300"
-          disabled={pending||Boolean(transfer)}
-          type="submit"
-        >
-          <WorkspaceText text={pending ? "Opening" : submitLabel} />
-        </button>
+      <form ref={formRef} action={formAction} className={styles.form} aria-label="Connect POS">
+        {preparationError&&<p className={styles.error} role="alert"><WorkspaceText text={preparationError}/></p>}
+        {state.error&&<p className={styles.error} role="alert"><WorkspaceText text={state.error}/></p>}
+        {state.requiresReload&&<button type="button" className={styles.back} onClick={()=>void reopenPortableSession(returnTo==="/pos/portable"?returnTo:"/pos/portable")}><WorkspaceText text="Reload sign-in"/></button>}
+        {pending&&slow&&<div className={styles.help} role="status"><p><WorkspaceText text="The connection is taking longer than expected. Reload to check the sign-in result before trying again."/></p><button type="button" className={styles.back} onClick={()=>void reopenPortableSession()}><WorkspaceText text="Reload sign-in"/></button></div>}
+        <label className={styles.field}><span><WorkspaceText text="Pair ID"/></span><input autoComplete="username" name="access_id" required readOnly={hasRememberedId} disabled={pending} value={hasRememberedId?rememberedAccessId:accessIdValue} onChange={event=>setAccessIdValue(event.target.value)} /></label>
+        <label className={styles.field}><span><WorkspaceText text="4-digit passcode"/></span><input ref={pinRef} autoComplete="current-password" inputMode="numeric" pattern="[0-9]{4}" minLength={4} maxLength={4} name="passcode" required disabled={pending} type="password" value={pinValue} onChange={event=>setPinValue(event.target.value)} /></label>
+        <input name="remember_id" type="hidden" value="on"/>
+        <input name="return_to" type="hidden" value={returnTo}/>
+        <input name="client_protocol" type="hidden" value={PORTABLE_SESSION_CLIENT_PROTOCOL}/>
+        <button className={styles.primary} disabled={pending} type="submit"><WorkspaceText text={pending?"Connecting":submitLabel}/></button>
       </form>
-
-      {hasRememberedId&&localIdChange?<button type="button" className="mt-3 min-h-11 text-sm font-semibold text-zinc-600 underline" disabled={pending} onClick={()=>{cancelTransfer();setEditingId(true);}}><WorkspaceText text="Use different POS ID" /></button>:hasRememberedId ? (
-        <form action={forgetPortablePosAccessIdAction} className="mt-3 text-center">
-          <SubmitButton pendingLabel="Opening…"
-            className="text-sm font-semibold text-zinc-600 underline-offset-4 hover:text-zinc-950 hover:underline"
-            type="submit"
-          >
-            <WorkspaceText text="Use different POS ID" />
-          </SubmitButton>
-        </form>
-      ) : null}
-      {returnTo === "/pos/portable" && <PortableInstallHelp />}
-      {returnTo === "/pos/portable" && <PortableNativeModeSettings />}
+      {hasRememberedId&&localIdChange?<button type="button" className={styles.changeId} disabled={pending} onClick={()=>{attempt.current=null;setAccessIdValue(rememberedAccessId);setPinValue("");setEditingId(true);}}><WorkspaceText text="Use different POS ID"/></button>:hasRememberedId?<form action={forgetPortablePosAccessIdAction} className={styles.changeIdForm}><SubmitButton className={styles.changeId} pendingLabel="Opening" type="submit"><WorkspaceText text="Use different POS ID"/></SubmitButton></form>:null}
+      {returnTo==="/pos/portable"&&<PortableInstallHelp compact/>}
+      {returnTo==="/pos/portable"&&<PortableNativeModeSettings/>}
     </div>
   );
 }

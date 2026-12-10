@@ -7,7 +7,8 @@ import { desktopDevice } from "@/lib/portable-device-storage";
 import { workstationRequest, pendingCustomerPair, discardPendingCustomerPair } from "@/lib/portable-workstation-client";
 import { getAppLocalHost } from "@/lib/app-local-host";
 import type { PortableRoleAdmission, PortableWorkstationSession } from "@/types/portable-workstation";
-import { PortablePosLoginForm } from "./portable-login-form";
+import { PortablePosLoginForm, PortableTransferConfirmation } from "./portable-login-form";
+import loginStyles from "./portable-login-form.module.css";
 import { PortableInstallHelp } from "./portable-install-help";
 import styles from "./portable-devices.module.css";
 import { PORTABLE_SESSION_CLIENT_PROTOCOL } from "@/lib/portable-session-protocol";
@@ -33,6 +34,8 @@ export function PortableEntry({ rememberedAccessId = "", initialRole = "staff", 
   const [pairId, setPairId] = useState(rememberedAccessId);
   const [passcode, setPasscode] = useState("");
   const [busy, setBusy] = useState(false);
+  const [slow,setSlow]=useState(false);
+  useEffect(()=>{if(!busy)return;const timer=setTimeout(()=>setSlow(true),20000);return()=>clearTimeout(timer);},[busy]);
   const [error, setError] = useState("");
   const [requiresReload, setRequiresReload] = useState(false);
   const [transfer,setTransfer]=useState<Extract<PortableRoleAdmission,{kind:"transfer_required";role:"customer"}>|null>(null);
@@ -59,7 +62,7 @@ export function PortableEntry({ rememberedAccessId = "", initialRole = "staff", 
   }
   async function connectCustomer(confirmed?:Extract<PortableRoleAdmission,{kind:"transfer_required";role:"customer"}>) {
     if (busy) return;
-    setBusy(true); setError(""); setRequiresReload(false);
+    setBusy(true);setSlow(false); setError(""); setRequiresReload(false);
     let attemptRequestId: string | undefined;
     try {
       await resetPortablePreparedSession();
@@ -92,23 +95,19 @@ export function PortableEntry({ rememberedAccessId = "", initialRole = "staff", 
   function pair(event:React.FormEvent<HTMLFormElement>){event.preventDefault();void connectCustomer();}
   function cancelTransfer(){const request=attemptRef.current?.requestId;if(request)void discardPendingCustomerPair(request);attemptRef.current=null;setTransfer(null);setPasscode("");setError("");}
   return <section className={styles.entry} aria-label={t("Reylumi POS")}>
-    {!desktop && <div className={styles.roles} role="group" aria-label={t("Use this device as")}>
+    {!desktop && !transfer && <div className={styles.roles} role="group" aria-label={t("Use this device as")}>
       <button type="button" disabled={busy} aria-pressed={role === "staff"} onClick={() => choose("staff")}><WorkspaceText text="POS" /></button>
       <button type="button" disabled={busy} aria-pressed={role === "customer"} onClick={() => choose("customer")}><WorkspaceText text="Customer screen" /></button>
     </div>}
-    {desktop || role === "staff" ? <PortablePosLoginForm rememberedAccessId={rememberedAccessId} localIdChange={requirePin} /> : <>
-      <form className={styles.pairForm} onSubmit={pair}>
-        <h1><WorkspaceText text="Connect customer screen" /></h1>
-        <p><WorkspaceText text="Enter the same pair ID and 4-digit passcode as the POS. One pair connects one POS and one customer screen." /></p>
-        <label><WorkspaceText text="Pair ID" /><input name="access_id" autoComplete="username" required disabled={busy||Boolean(transfer)} minLength={3} maxLength={48} value={pairId} onChange={event=>setPairId(event.target.value)} /></label>
-        <label><WorkspaceText text="4-digit passcode" /><input name="passcode" type="password" autoComplete="current-password" inputMode="numeric" pattern="[0-9]{4}" minLength={4} maxLength={4} required disabled={busy||Boolean(transfer)} value={passcode} onChange={event=>setPasscode(event.target.value.replace(/[^0-9]/g,''))} /></label>
-        {transfer&&<section role="group" aria-label="Confirm customer screen transfer" className="grid gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4"><h2 className="font-semibold"><WorkspaceText text="Transfer customer screen to this device?" /></h2><p><WorkspaceText text="The previous customer screen will be signed out. The POS stays signed in." /></p><button type="button" disabled={busy} className={styles.primary} onClick={()=>void connectCustomer(transfer)}><WorkspaceText text="Transfer customer screen here" /></button><button type="button" disabled={busy} className={styles.secondary} onClick={cancelTransfer}><WorkspaceText text="Cancel" /></button></section>}
-        {error && <p role="alert">{t(error)}</p>}
+    {desktop || role === "staff" ? <PortablePosLoginForm rememberedAccessId={rememberedAccessId} localIdChange={requirePin} /> : transfer ? <PortableTransferConfirmation title="Transfer customer screen to this device?" description="The previous customer screen will be signed out. The POS stays signed in." deviceLabel={transfer.deviceLabel} pending={busy} error={error} slow={slow} requiresReload={requiresReload} onReload={()=>void reopenPortableSession("/pos/portable/display")} onConfirm={()=>void connectCustomer(transfer)} onBack={cancelTransfer}/> : <>
+      <form className={loginStyles.form} onSubmit={pair} aria-label="Connect customer screen">
+        <label className={loginStyles.field}><WorkspaceText text="Pair ID" /><input name="access_id" autoComplete="username" required disabled={busy||Boolean(transfer)} minLength={3} maxLength={48} value={pairId} onChange={event=>setPairId(event.target.value)} /></label>
+        <label className={loginStyles.field}><WorkspaceText text="4-digit passcode" /><input name="passcode" type="password" autoComplete="current-password" inputMode="numeric" pattern="[0-9]{4}" minLength={4} maxLength={4} required disabled={busy||Boolean(transfer)} value={passcode} onChange={event=>setPasscode(event.target.value.replace(/[^0-9]/g,''))} /></label>
+        {error && <p className={loginStyles.error} role="alert">{t(error)}</p>}
         {requiresReload && <button type="button" onClick={() => void reopenPortableSession("/pos/portable/display")}><WorkspaceText text="Reload customer screen" /></button>}
-        <button className={styles.primary} type="submit" disabled={busy||Boolean(transfer)}><WorkspaceText text={busy ? "Connecting…" : "Connect this screen"} /></button>
-        <p><WorkspaceText text="Create IDs and manage sessions in the Owner app. Signing out an ID, changing its passcode or deleting it disconnects its POS and customer screen on every device." /></p>
+        <button className={loginStyles.primary} type="submit" disabled={busy}><WorkspaceText text={busy ? "Connecting" : "Connect"} /></button>
       </form>
-      <PortableInstallHelp />
+      <PortableInstallHelp compact />
     </>}
   </section>;
 }

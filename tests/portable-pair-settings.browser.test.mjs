@@ -61,6 +61,28 @@ async function openCreate(page){await page.getByRole('button',{name:'Create ID',
 async function openManage(page,id='front-counter'){await card(page,id).getByRole('button',{name:'Manage',exact:true}).click();await manageSheet(page).waitFor();await manageSheet(page).getByRole('heading',{name:id,exact:true}).waitFor();return manageSheet(page);}
 async function openAction(page,action,id='front-counter'){const sheet=await openManage(page,id);await sheet.getByRole('button',{name:action,exact:true}).click();const confirm=page.getByRole('alertdialog',{name:action,exact:true});await confirm.waitFor();return confirm;}
 
+test('Portable ID HTML validation blocks malformed IDs and accepts the existing character and length boundaries',{timeout:30000},async()=>fixture(async page=>{
+ const patternErrors=[];page.on('console',message=>{if(message.type()==='error'&&/pattern|regular expression|character class/i.test(message.text()))patternErrors.push(message.text());});
+ await card(page).waitFor();const form=await openCreate(page),id=form.getByLabel('ID',{exact:true});
+ await form.getByLabel('4-digit passcode',{exact:true}).fill('0123');
+ for(const value of ['ab','bad id','bad/id','café']){
+  await id.fill(value);assert.equal(await id.evaluate(element=>element.checkValidity()),false,value);
+  await form.getByRole('button',{name:'Create ID',exact:true}).click();
+  assert.equal(await page.evaluate(()=>window.calls.filter(call=>call.action==='create').length),0,`Invalid ID must not reach the action: ${value}`);
+ }
+ for(const value of ['Ab3','a.b','a_b','a-b','a'.repeat(48)]){
+  await id.fill(value);assert.equal(await id.evaluate(element=>element.checkValidity()),true,value);
+ }
+ // Programmatic assignment bypasses maxLength typing truncation; the pattern
+ // still rejects an overlong value rather than silently losing its constraint.
+ assert.equal(await id.evaluate(element=>{element.value='a'.repeat(49);return element.checkValidity();}),false);
+ await id.fill('valid._-id');await form.getByRole('button',{name:'Create ID',exact:true}).click();
+ await createSheet(page).waitFor({state:'hidden'});await card(page,'valid._-id').waitFor();
+ const calls=await page.evaluate(()=>window.calls.filter(call=>call.action==='create'));
+ assert.equal(calls.length,1);assert.equal(calls[0].accessId,'valid._-id');assert.equal(calls[0].passcode,'0123');
+ assert.deepEqual(patternErrors,[],'The browser must compile the HTML pattern without a console SyntaxError');
+}));
+
 test('compact Owner list shows only Manage; creation opens two fields and retries a leading-zero PIN with one request ID',{timeout:30000},async()=>fixture(async page=>{
  const id=card(page);await id.waitFor();assert.equal(await id.getByRole('button').count(),1);assert.equal(await id.getByRole('button',{name:'Manage',exact:true}).count(),1);assert.equal(await page.getByRole('form').count(),0);assert.equal(await page.getByRole('alertdialog').count(),0);
  const form=await openCreate(page);assert.equal(await form.locator('input').count(),2);assert.equal(await page.locator('input[type=checkbox]').count(),0);

@@ -1,4 +1,52 @@
 "use server";
+import type { PortableSharedDraft, SharedDraftSaveInput } from "@/types/portable-shared-draft";
+import { isValidSharedRecovery } from "@/lib/portable-shared-draft";
+
+export async function portableListSharedDrafts(): Promise<{ rows?: PortableSharedDraft[]; error?: string }> {
+  try {
+    const { keyId, signature, supabase } = await requirePortableCapability(PORTABLE_POS_CAPABILITIES.posUse);
+    const { data, error } = await supabase.rpc("get_pos_portable_shared_drafts", { p_key_id: keyId, p_session_signature: signature });
+    if (error) throw new Error(error.message);
+    if (!Array.isArray(data)) throw new Error("Could not refresh saved drafts.");
+    return { rows: data as PortableSharedDraft[] };
+  } catch (error) { return { error: error instanceof Error ? error.message : "Could not refresh saved drafts." }; }
+}
+
+export async function portableSaveSharedDraft(input: SharedDraftSaveInput): Promise<{ draft?: PortableSharedDraft; error?: string }> {
+  try {
+    const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!input || !uuid.test(input.id) || ![input.visitId,input.bookingId].every(id=>id==null || uuid.test(id)) || !Number.isSafeInteger(input.expectedRevision) || input.expectedRevision < 0 ||
+        !input.payload || typeof input.payload !== "object" || Array.isArray(input.payload) ||
+        !isValidSharedRecovery(input.payload) ||
+        JSON.stringify(input.payload).length > 128_000 || typeof input.label !== "string" || input.label.length > 300 ||
+        (input.state !== undefined && !["active", "saved"].includes(input.state))) throw new Error("Invalid draft. Your ticket has been kept.");
+    const { keyId, signature, portableSession, supabase } = await requirePortableCapability(PORTABLE_POS_CAPABILITIES.posUse);
+    const { data, error } = await supabase.rpc("save_pos_portable_shared_draft", {
+      p_key_id: keyId, p_session_signature: signature, p_id: input.id, p_expected_revision: input.expectedRevision,
+      p_payload: input.payload, p_label: input.label, p_state: input.state ?? "saved",
+      p_visit_id: input.visitId ?? null, p_booking_id: input.bookingId ?? null,
+    });
+    if (error) throw new Error(error.message);
+    if (!data) throw new Error("Could not save this draft. Your ticket has been kept.");
+    after(() => broadcastPosStaffChange(portableSession.salon_id, "waiting"));
+    after(() => broadcastPosStaffChange(portableSession.salon_id, "pos"));
+    return { draft: data as PortableSharedDraft };
+  } catch (error) { return { error: error instanceof Error ? error.message : "Could not save this draft. Your ticket has been kept." }; }
+}
+
+export async function portableCancelSharedDraft(input: { id: string; revision: number }): Promise<{ draft?: PortableSharedDraft; error?: string }> {
+  try {
+    if (!input || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.id) || !Number.isSafeInteger(input.revision) || input.revision < 1) throw new Error("Refresh Saved tickets before removing this draft.");
+    const { keyId, signature, portableSession, supabase } = await requirePortableCapability(PORTABLE_POS_CAPABILITIES.posUse);
+    const { data, error } = await supabase.rpc("cancel_pos_portable_shared_draft", {
+      p_key_id: keyId, p_session_signature: signature, p_id: input.id, p_expected_revision: input.revision,
+    });
+    if (error) throw new Error(error.message);
+    if (!data) throw new Error("Could not remove this saved draft.");
+    after(() => broadcastPosStaffChange(portableSession.salon_id, "pos"));
+    return { draft: data as PortableSharedDraft };
+  } catch (error) { return { error: error instanceof Error ? error.message : "Could not remove this saved draft." }; }
+}
 import { PORTABLE_SESSION_UPGRADE_MESSAGE, supportsPortableSessionProtocol } from "@/lib/portable-session-protocol";
 import type { PortableRoleAdmission } from "@/types/portable-workstation";
 import { sharedPosLines } from "@/lib/pos-shared-line-ids";
@@ -976,6 +1024,10 @@ function normalizePortableWaitingVisit(
     appointmentStartAt: normalizePortableNullableString(
       payload.appointmentStartAt,
     ),
+    queueKind: payload.queueKind === "booking" ? "booking" : "visit",
+    queueNumber: typeof payload.queueNumber === "number" ? payload.queueNumber : null,
+    visitId: payload.queueKind === "booking" ? null : normalizePortableNullableString(payload.visitId) ?? id,
+    appointmentUpdatedAt: normalizePortableNullableString(payload.appointmentUpdatedAt),
     assignedStaffId: normalizePortableNullableString(payload.assignedStaffId),
     assignedStaffName: normalizePortableNullableString(
       payload.assignedStaffName,
@@ -1966,7 +2018,7 @@ async function loadPortableReferenceData(input: {
   };
 }
 
-export async function getPortablePosDeskData(): Promise<{
+export async function getPortablePosDeskData(protocolVersion: 1 | 2 = 1): Promise<{
   pairedWorkstation: boolean;
   canAdjustStaffTurn: boolean;
   salonId: string;
@@ -1979,11 +2031,17 @@ export async function getPortablePosDeskData(): Promise<{
   today: string;
   waitingVisits: CustomerVisitQueueItem[];
 }> {
-  const { portableSession } = await requirePortableCapability(
+  const { portableSession, keyId, signature, supabase } = await requirePortableCapability(
     PORTABLE_POS_CAPABILITIES.posUse,
   );
+  const [deskData, queue] = await Promise.all([
+    loadPortablePosDeskData(),
+    supabase.rpc("get_pos_portable_waiting_queue_v2", {p_key_id:keyId,p_session_signature:signature}),
+  ]);
+  if(queue.error) throw new Error("Could not load the current waiting list.");
   return {
-    ...(await loadPortablePosDeskData()),
+    ...deskData,
+    waitingVisits:normalizePortableWaitingVisits(queue.data).filter(visit=>protocolVersion===2 || visit.queueKind!=="booking"),
     canAdjustStaffTurn: hasPortableCapability(
       portableSession,
       PORTABLE_POS_CAPABILITIES.turnAdjust,
@@ -3190,17 +3248,17 @@ export async function portableGetPosLiveDraft(
   return getPosLiveDraft(token);
 }
 
-export async function portableGetWaitingQueue() {
+export async function portableGetWaitingQueue(protocolVersion: 1 | 2 = 1) {
   try {
     const { keyId, signature, supabase } = await requirePortableCapability(
       PORTABLE_POS_CAPABILITIES.posUse,
     );
     const { data, error } = await supabase.rpc(
-      "get_pos_portable_waiting_queue",
+      "get_pos_portable_waiting_queue_v2",
       { p_key_id: keyId, p_session_signature: signature },
     );
     if (error) throw error;
-    return { ok: true as const, data: normalizePortableWaitingVisits(data) };
+    return { ok: true as const, data: normalizePortableWaitingVisits(data).filter(visit=>protocolVersion===2 || visit.queueKind!=="booking") };
   } catch {
     return { ok: false as const };
   }

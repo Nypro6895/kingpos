@@ -10,6 +10,7 @@ import { APP_LOCAL_PORTABLE_HTTP_READS, APP_LOCAL_PORTABLE_HTTP_COMMANDS } from 
 import { GET as workspaceGET } from "@/app/api/pos/portable/workspace/route";
 import { GET as staffGET } from "@/app/api/pos/portable/staff/route";
 import { GET as ticketsGET } from "@/app/api/pos/portable/tickets/route";
+import { GET as waitingGET } from "@/app/api/pos/portable/waiting/route";
 import { GET as connectionGET } from "@/app/api/pos/connection/route";
 import { GET as offlineStaffGET } from "@/app/api/pos/portable/offline-staff/route";
 import { POST as operationsPOST } from "@/app/api/pos/portable/operations/route";
@@ -27,11 +28,12 @@ export async function readAppLocalPortableHttpResource(name: string, args: Recor
   if (!Object.hasOwn(APP_LOCAL_PORTABLE_HTTP_READS, name)) return null;
   const rule = APP_LOCAL_PORTABLE_HTTP_READS[name as keyof typeof APP_LOCAL_PORTABLE_HTTP_READS], allowed: readonly string[] = rule.argumentKeys;
   if (!args || typeof args !== "object" || Array.isArray(args) || Object.entries(args).some(([key, value]) => !allowed.includes(key) || typeof value !== "string" || value.length > 4096)) fail(400, "Invalid POS filters.");
+  if (name === "portable.http.waiting" && args.protocol !== undefined && args.protocol !== "1" && args.protocol !== "2") fail(400, "Invalid POS filters.");
   if (options.signal?.aborted) throw options.signal.reason;
   await requireAppLocalPortableScope(options.scope);
   const current = await headers(), forwarded = new Headers(); if (current.get("cookie")) forwarded.set("cookie", current.get("cookie")!);
   const url = new URL(rule.path, "https://reylumi.com"); url.search = new URLSearchParams(args as Record<string, string>).toString();
-  const handlers = { "portable.http.device": () => prepareGET(), "portable.http.workspace": workspaceGET, "portable.http.staff": staffGET, "portable.http.tickets": ticketsGET, "portable.http.connection": connectionGET, "portable.http.offline-staff": () => offlineStaffGET() };
+  const handlers = { "portable.http.device": () => prepareGET(), "portable.http.workspace": workspaceGET, "portable.http.staff": staffGET, "portable.http.tickets": ticketsGET, "portable.http.waiting": waitingGET, "portable.http.connection": connectionGET, "portable.http.offline-staff": () => offlineStaffGET() };
   const data = await wire(await handlers[name as keyof typeof handlers](new Request(url, { headers: forwarded, signal: options.signal })));
   if (options.signal?.aborted) throw options.signal.reason;
   const etag = '"' + createHash("sha256").update(JSON.stringify([options.scope, name, args, data])).digest("hex") + '"';

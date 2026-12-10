@@ -70,7 +70,7 @@ export default async function RootLayout({
         <Suspense fallback={null}><ExperienceNavigation scope={experience.scope} /></Suspense>
         <SalonLanguagePreferences key={experience.scope} initial={{...PERSONAL_LANGUAGE, salonId: context.workspaceType === "salon" ? (context.salonMode === "staff" ? context.currentStaffSalon?.id : context.currentSalon?.id) ?? null : null}}><WorkspaceLanguageProvider scope={experience.scope} enabled={false} portableEnabled={false} expiresAt={null}>
         <Suspense fallback={null}><OptionalLanguageConfiguration context={context} scope={experience.scope} /></Suspense>
-        <AbuseNotice userId={context.user?.id ?? null} />
+        <Suspense fallback={null}><AbuseNotice userId={context.user?.id ?? null} /></Suspense>
         <WindowsPosDownloadPrompt authenticated={Boolean(context.user)} />
         <SessionExpiryPrompt authenticated={Boolean(context.user)} />
         <OwnerQueueRuntime scope={isSalonManageContext(context)&&context.currentSalon&&context.user?`owner:${context.currentSalon.id}:${context.user.id}`:null}/>

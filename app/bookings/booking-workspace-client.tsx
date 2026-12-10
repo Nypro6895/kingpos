@@ -72,7 +72,6 @@ import type { StaffBookingReadiness } from "@/lib/booking-setup";
 import type {
   BookingConfirmationMode,
   BookingSource,
-  BookingTicketCreationMode,
 } from "@/types/booking";
 import { BOOKING_SOURCES } from "@/types/booking";
 import type { SaveServiceConfigsResult } from "@/types/service";
@@ -1107,7 +1106,6 @@ function useBookingModalPortalHost() {
     container.dataset.bookingModalHost = "true";
     document.body.appendChild(container);
     // Synchronize the React portal target with the DOM node owned by this effect.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setHost(container);
     return () => container.remove();
   }, []);
@@ -1796,7 +1794,7 @@ function quickStatusActions(status: string) {
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 function AppointmentRowEditDialog({
-  booking,
+  booking: serverBooking,
   mode,
   onClose,
   options,

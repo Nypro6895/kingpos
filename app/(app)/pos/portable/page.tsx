@@ -20,6 +20,9 @@ import {
   portableResolveScannedCheckinReceipt,
   portableUpdatePosActiveDraft,
   portableUpdatePosLiveDraftCustomer,
+  portableListSharedDrafts,
+  portableSaveSharedDraft,
+  portableCancelSharedDraft,
 } from "@/app/pos/portable/actions";
 
 async function PortablePosPage() {
@@ -27,7 +30,7 @@ async function PortablePosPage() {
   let data: Awaited<ReturnType<typeof getPortablePosDeskData>>;
 
   try {
-    data = await getPortablePosDeskData();
+    data = await getPortablePosDeskData(2);
   } catch {
     return (
       <section className="grid h-full place-items-center px-6 text-center">
@@ -59,6 +62,7 @@ async function PortablePosPage() {
             heldTicketState={portablePosHeldTicketState}
             heldTicketUpdate={portableUpdatePosHeldTicket}
             heldTicketCancel={portableCancelPosHeldTicket}
+            sharedDraftActions={{ list: portableListSharedDrafts, save: portableSaveSharedDraft, cancel: portableCancelSharedDraft }}
             actions={{
               adjustStaffTurn: portableAdjustStaffTurn,
               cancelWaitingVisitForPos: portableCancelWaitingVisitForPos,

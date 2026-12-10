@@ -10,6 +10,7 @@ import { StaffScheduleInteractions } from "@/app/staff/appointments/staff-schedu
 import { StaffScheduleCalendar } from "@/app/staff/appointments/staff-schedule-calendar";
 import { bookingStatusLabel } from "@/lib/booking-no-show";
 import { StaffCreateAppointment } from "@/app/staff/appointments/staff-create-appointment";
+import { StaffBookingSettings } from "@/app/staff/appointments/staff-booking-settings-client";
 import { StaffBookingLink } from "@/components/booking-ui/staff-booking-link";
 import { staffBookingLinkStatus } from "@/lib/staff-booking-link";
 import type { StaffAppointmentLine, StaffAppointmentsSearchParams } from "@/lib/staff-appointments";

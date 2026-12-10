@@ -483,7 +483,10 @@
       "portableHoldPosDraft",
       "portablePosHeldTicketState",
       "portableUpdatePosHeldTicket",
-      "portableCancelPosHeldTicket"
+      "portableCancelPosHeldTicket",
+      "portableListSharedDrafts",
+      "portableSaveSharedDraft",
+      "portableCancelSharedDraft"
     ],
     "app/pos/checkin-receipt-actions.ts": [
       "issueCheckinReceipt"

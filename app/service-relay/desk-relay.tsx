@@ -23,6 +23,7 @@ import { WorkspaceText } from "@/components/workspace-language";
 import type { ScanDeskLine } from "@/types/staff-scan";
 import { validScanLines } from "@/lib/staff-scan";
 import type { RelayTicket, RelayWorkspace } from "@/types/service-relay";
+import { SharedDraftPicker, type SharedDraftRow } from "@/app/pos/portable/shared-draft-picker";
 import styles from "./service-relay.module.css";
 const money = (amount: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
@@ -36,6 +37,8 @@ export function DeskRelay({
   salonId,
   onOpen,
   embedded = false,
+  draftsOnly = false,
+  timezone,
   load = defaultLoad,
   submit = submitServiceRelay,
   save = saveServiceRelayAtDesk,
@@ -45,6 +48,8 @@ export function DeskRelay({
   salonId: string;
   onOpen?: (ticket: RelayTicket) => Promise<unknown>;
   embedded?: boolean;
+  draftsOnly?: boolean;
+  timezone?: string;
   load?: () => Promise<{ data?: RelayWorkspace; error?: string }>;
   submit?: Submit;
   save?: Save;
@@ -60,6 +65,7 @@ export function DeskRelay({
   const deletePending = useRef(false);
   const [cancelling, setCancelling] = useState(false);
   const loading = useRef(false);
+  const draftPickerMode = embedded && draftsOnly && Boolean(onOpen);
   const dialog = useRef<HTMLDialogElement>(null);
   useOverlayViewport(dialog, open);
   useNativeDialogNavigation(dialog);
@@ -83,7 +89,7 @@ export function DeskRelay({
     }
   }, [load]);
   useEffect(() => {
-    const timer = setTimeout(() => {
+    const timer = draftPickerMode ? null : setTimeout(() => {
       void refresh();
     }, 0);
     const unsubscribe = subscribePosChanges(salonId, (change) => {
@@ -91,18 +97,50 @@ export function DeskRelay({
         void refresh();
     });
     return () => {
-      clearTimeout(timer);
+      if (timer) clearTimeout(timer);
       unsubscribe();
     };
-  }, [salonId, refresh]);
+  }, [salonId, refresh, draftPickerMode]);
   useEffect(() => {
-    if (!data?.installed) return;
+    if (!data?.installed || draftPickerMode) return;
     const timer = setInterval(() => {
       if (navigator.onLine && document.visibilityState === "visible")
         void refresh();
     }, 15000);
     return () => clearInterval(timer);
-  }, [data?.installed, refresh]);
+  }, [data?.installed, refresh, draftPickerMode]);
+  if (embedded && draftsOnly && onOpen) {
+    const row = (ticket: RelayTicket): SharedDraftRow<RelayTicket> => {
+      const dates = ticket as RelayTicket & { updatedAt?: string; savedAt?: string; createdAt?: string };
+      return {
+        id: ticket.visitId, revision: ticket.revision, number: ticket.queueNumber,
+        customerName: ticket.customerName,
+        label: ticket.lines.length
+          ? ticket.lines.map(line => `${line.serviceName} · ${line.staffName}`).join(" / ")
+          : ticket.requestedServices.map(service => service.name).join(" · ") || "Services not selected",
+        detail: ticket.lines.length ? `Estimated ${money(Math.max(0, ticket.lines.reduce((sum, line) => sum + line.amount, 0) - (ticket.draftDiscount ?? 0)) + (ticket.draftTip ?? 0))}` : "Not priced",
+        // Legacy responses may have no timestamp. Never invent a save time.
+        updatedAt: dates.updatedAt ?? dates.savedAt ?? dates.createdAt ?? "",
+        value: ticket,
+      };
+    };
+    return <SharedDraftPicker<RelayTicket>
+      timezone={timezone}
+      rows={data?.tickets.map(row)}
+      load={async () => {
+        const result = await load();
+        if (!result.data || result.error) throw new Error(result.error ?? "Could not refresh saved tickets.");
+        setData(result.data);
+        return result.data.tickets.map(row);
+      }}
+      open={async draft => { if (!draft.value) return false; return await onOpen(draft.value) !== false; }}
+      remove={async draft => {
+        const result = await cancel({ visitId: draft.id, revision: draft.revision });
+        if (result.error || !result.ok) throw new Error(result.error ?? "Could not remove saved ticket.");
+        return true;
+      }}
+    />;
+  }
   if (!data?.installed)
     return embedded && data ? (
       <p>

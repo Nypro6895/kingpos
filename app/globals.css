@@ -811,6 +811,37 @@ body {
 
 }
 
+/* The Portable ticket menu uses compact, adjacent Waiting/Saved triggers. */
+.portable-kiosk-surface [data-pos-customer-shortcuts][data-pos-draft-menu-bar] :is([data-pos-waiting-launcher], [data-pos-saved-launcher]) {
+  width: auto;
+  min-width: 0;
+  min-height: 50px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px !important;
+  padding: 8px !important;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+  white-space: nowrap;
+  transform: none;
+  font-size: 13px;
+}
+.portable-kiosk-surface [data-pos-customer-shortcuts][data-pos-draft-menu-bar] [data-pos-saved-copy] > span:first-child { font-size: 13px; }
+@container pos-ticket-menus (max-width: 17rem) {
+  .portable-kiosk-surface [data-pos-customer-shortcuts][data-pos-draft-menu-bar] [data-pos-ticket-menu-chevron] { display: none; }
+  .portable-kiosk-surface [data-pos-customer-shortcuts][data-pos-draft-menu-bar] :is([data-pos-waiting-launcher], [data-pos-saved-launcher]) { gap: 4px !important; }
+}
+.portable-kiosk-surface [data-pos-customer-shortcuts][data-pos-draft-menu-bar] :is([data-pos-waiting-launcher], [data-pos-saved-launcher]) > svg { width: 16px; height: 16px; }
+.portable-kiosk-surface [data-pos-customer-shortcuts][data-pos-draft-menu-bar] :is([data-pos-waiting-launcher], [data-pos-saved-launcher])[aria-expanded="true"] {
+  border-bottom-color: #0f766e;
+  background: #f0fdfa;
+}
+
 @media (min-width: 981px) {
 
   .portable-kiosk-surface [data-pos-customer-shortcuts] :is([data-pos-waiting-launcher], [data-pos-saved-launcher]) {

@@ -13,7 +13,7 @@ function selectedAuth(){
  const declarations=source.statements.filter(node=>ts.isFunctionDeclaration(node)&&selectedNames.includes(node.name?.text));
  if(declarations.length!==selectedNames.length)throw Error('Actual Portable auth source changed; review selected bindings.');
  const constants=source.statements.filter(node=>ts.isVariableStatement(node)&&node.declarationList.declarations.some(d=>/^PORTABLE_POS_.*COOKIE$/.test(d.name.getText(source))));
- return `import {PORTABLE_SESSION_UPGRADE_MESSAGE,supportsPortableSessionProtocol} from '@/lib/portable-session-protocol';import {cookies,headers} from 'next/headers';import {redirect} from 'next/navigation';import {createSupabaseServerClient} from '@/lib/supabase/server';import {PORTABLE_POS_CAPABILITIES,DEFAULT_PORTABLE_POS_CAPABILITIES} from '@/lib/pos-portable-capabilities';const getPortableSalonLogoUrlFromPayload=()=>null;${constants.map(n=>n.getText(source)).join('\n')}\n${declarations.map(n=>n.getText(source)).join('\n')}`;
+ return `import {randomUUID} from 'node:crypto';import {PORTABLE_SESSION_UPGRADE_MESSAGE,supportsPortableSessionProtocol} from '@/lib/portable-session-protocol';import {cookies,headers} from 'next/headers';import {redirect} from 'next/navigation';import {createSupabaseServerClient} from '@/lib/supabase/server';import {PORTABLE_POS_CAPABILITIES,DEFAULT_PORTABLE_POS_CAPABILITIES} from '@/lib/pos-portable-capabilities';const getPortableSalonLogoUrlFromPayload=()=>null;${constants.map(n=>n.getText(source)).join('\n')}\n${declarations.map(n=>n.getText(source)).join('\n')}`;
 }
 const browserActions=`export async function signInPortablePosAction(previous,form){const result=await fetch('/__composed/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(form.entries()))}).then(r=>r.json());if(result.redirect){window.location.assign(result.redirect);return{error:null}}return result;}
  export async function forgetPortablePosAccessIdAction(){const result=await fetch('/__composed/forget',{method:'POST'}).then(r=>r.json());window.location.assign(result.redirect??'/pos/portable');}
@@ -22,6 +22,8 @@ const browserActions=`export async function signInPortablePosAction(previous,for
 
 /** Composed browser/SQL QA, not a real Next/RSC, native or physical Safari server. */
 export async function composedPortableServer(f,{baselineUI=null}={}){
+ // The composed auth adapter executes today's actual role admission RPCs.
+ await f.db.exec(fs.readFileSync('supabase/migrations/20261209060000_portable_role_transfer.sql','utf8'));
  const seedCreated=await f.manage('create',null,'composed-server-seed','9876');if(seedCreated.error)throw Error(seedCreated.error);
  const seed=await f.openPOS('composed-server-seed','9876');let extension;const requests=[],draftAttempts=[],ownerEvents=[],snapshots=new Map();
  const critical=['app/pos/portable/portable-workspace-state.tsx','app/pos/portable/portable-pair-session-guard.tsx','app/pos/portable/paired-workstation-bridge.tsx','app/pos/portable/portable-workspace-window.tsx','app/pos/single-workspace-window.tsx','app/pos/portable/use-portable-draft.ts','lib/portable-recovery-key.ts'];
@@ -55,6 +57,7 @@ export async function composedPortableServer(f,{baselineUI=null}={}){
   rpc(name,args){if(name!=='manage_portable_id')throw Error('Unexpected Owner RPC.');ownerEvents.push({boundary:'rpc',action:args.p_action,keyId:args.p_key,requestId:args.p_request});const promise=(async()=>{try{return{data:(await f.sql('select manage_portable_id($1,$2,$3,$4,$5,$6) as r',[args.p_action,args.p_salon,args.p_key,args.p_access_id,args.p_passcode,args.p_request]))[0].r,error:null};}catch(error){return{data:null,error};}})();promise.abortSignal=signal=>{if(!(signal instanceof AbortSignal))throw Error('Owner RPC requires a deadline signal.');return promise;};return promise;}
  }:null;
  fixture.composedHeaders=()=>scope.getStore()?.headers??new Headers();
+ fixture.composedRoleAdmission=(...args)=>api.exports.admitPortablePosRole(...args);
  fixture.composedWorkstationRead=(...args)=>api.exports.getPortableWorkstationSession(...args);
  fixture.composedWorkstationWrite=(...args)=>api.exports.handlePortableWorkstationRequest(...args);
  const dummyNames=['PortableReentryMarker','PortableGlassTheme','SalonIdentityContext','PortableOfflineShell','PortableNativeStorageBoundary','PortablePanels','PortableShellRefresh','PortableWorkspaceTabs','PortableWorkspaceStateProvider','WorkspaceLanguageProvider','WorkspaceText','PortableTouchKeyboard','ReceiptContextProvider','PortableEntry','PortablePosLoginForm'];
@@ -65,23 +68,27 @@ export async function composedPortableServer(f,{baselineUI=null}={}){
   '@/lib/permissions':`export const requirePermission=(...args)=>globalThis.__portableWorkstationFixture.ownerPermission(...args);`,
   '@/lib/settings-target-context':`export const withSettingsTarget=(...args)=>globalThis.__portableWorkstationFixture.ownerTarget(...args);`,
   'next/headers':`export const cookies=async()=>globalThis.__portableWorkstationFixture.cookies();export const headers=async()=>globalThis.__portableWorkstationFixture.composedHeaders();`,
-  'next/navigation':`export function redirect(to){throw Object.assign(Error('Fixture redirect'),{fixtureRedirect:to})}`,
+  'next/navigation':`export function redirect(to){throw Object.assign(Error('Fixture redirect'),{fixtureRedirect:to})}const clientHook=()=>{throw Error('Client navigation must not execute in the server Layout descriptor fixture')};export const useRouter=clientHook,usePathname=clientHook,useSearchParams=clientHook;`,
   'next/image':`export default function Image(){return null}`,
   'next/server':`export class NextResponse extends Response{constructor(body,init){super(body,init);this.cookies={set:(name,value,options)=>globalThis.__portableWorkstationFixture.cookies().set(name,value,options)}}static json(body,init){const response=new NextResponse(JSON.stringify(body),init);response.headers.set('Content-Type','application/json');return response}}`,
   '@/lib/supabase/server':`export const createSupabaseServerClient=()=>globalThis.__portableWorkstationFixture.client();export const createAuthenticatedSupabaseServerClient=async()=>globalThis.__portableWorkstationFixture.ownerClient();`,
-  '@/lib/portable-workstation-server':`export const prepareOwnerConnectionNotification=(...args)=>globalThis.__portableWorkstationFixture.ownerNotification(...args);export const getPortableWorkstationSession=(...args)=>globalThis.__portableWorkstationFixture.composedWorkstationRead(...args);export const handlePortableWorkstationRequest=(...args)=>globalThis.__portableWorkstationFixture.composedWorkstationWrite(...args);`,
+  '@/lib/portable-workstation-server':`export const admitPortablePosRole=(...args)=>globalThis.__portableWorkstationFixture.composedRoleAdmission(...args);export const prepareOwnerConnectionNotification=(...args)=>globalThis.__portableWorkstationFixture.ownerNotification(...args);export const getPortableWorkstationSession=(...args)=>globalThis.__portableWorkstationFixture.composedWorkstationRead(...args);export const handlePortableWorkstationRequest=(...args)=>globalThis.__portableWorkstationFixture.composedWorkstationWrite(...args);`,
   '@/lib/market-payments':`export const marketServiceClient=()=>({from(){return{select(){return this},eq(){return this},async maybeSingle(){return{data:null,error:null}}}}});`,
   '@/lib/reylumi-membership-runtime':`export const reylumiMembershipRuntime=async()=>null;export const membershipPluginActive=()=>false;`,
   '@/lib/receipt-brand-server':`export const loadPortableReceiptBrand=async()=>null;`,
  };
  const authSource=selectedAuth();const result=await build({stdin:{resolveDir:process.cwd(),loader:'tsx',contents:`import Layout from '@/app/(app)/pos/portable/layout';import * as auth from '@/app/pos/portable/actions';import * as owner from '@/app/pos/portable-pairs-actions';export{Layout,auth,owner};export {POST as prepareDevice,GET as checkDevice} from '@/app/api/pos/portable/device/route';`},bundle:true,write:false,format:'cjs',platform:'node',external:['react','react/jsx-runtime'],jsx:'automatic',define:{'process.env.KINGPOS_PORTABLE_DRAFT_OUTBOX':'"1"'},plugins:[{name:'composed-actual-server-branches',setup(builder){
   builder.onResolve({filter:/.*/},args=>{
-   if(args.path==='@/app/pos/portable/portable-session-boundary')return; // Keep the actual boundary and its lifecycle module, never a shell stub.
+   // This Node build inspects actual Layout elements, not client CSS or hooks.
+   // The separate browser build keeps the actual client components and styles.
+   if(args.path.endsWith('.css'))return{path:args.path,namespace:'composed-server-style'};
+   if(['@/app/pos/portable/portable-session-boundary','@/app/pos/portable/portable-browser-pin-gate'].includes(args.path))return; // Keep the actual authority wrappers, never a shell stub.
    if(args.path==='@/app/pos/portable/actions')return{path:args.path,namespace:'composed-server'};
    if(Object.hasOwn(modules,args.path))return{path:args.path,namespace:'composed-server'};
    if(args.importer.replaceAll('\\','/').endsWith('/pos/portable/layout.tsx')&&(/^@\/components\//.test(args.path)||/^\.\//.test(args.path)||args.path.startsWith('@/app/pos/portable/')))return{path:args.path,namespace:'composed-shell-stub'};
   });
   builder.onLoad({filter:/.*/,namespace:'composed-server'},args=>({contents:args.path==='@/app/pos/portable/actions'?authSource:modules[args.path],loader:'tsx',resolveDir:process.cwd()}));
+  builder.onLoad({filter:/.*/,namespace:'composed-server-style'},()=>({contents:'export default {};',loader:'js'}));
   builder.onLoad({filter:/.*/,namespace:'composed-shell-stub'},()=>({contents:dummy+'\nexport default function UnrelatedPanel(){return null}',loader:'tsx',resolveDir:process.cwd()}));
  }}]});
  const compiled={exports:{}};new Function('module','exports','require',result.outputFiles[0].text)(compiled,compiled.exports,require);

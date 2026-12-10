@@ -21,6 +21,12 @@ type ServiceCatalogProps = {
   onSelectAddOn?: (id: string) => void;
   onCustomService?: () => void;
   compact?: boolean;
+  /** Optional portable presentation; legacy callers keep their exact toolbar. */
+  twoPane?: boolean;
+  showCategories?: boolean;
+  onSearch?: () => void;
+  hideToolbar?: boolean;
+  externalQuery?: string;
 };
 
 export function ServiceCatalog(props: ServiceCatalogProps) {
@@ -31,7 +37,7 @@ export function ServiceCatalog(props: ServiceCatalogProps) {
   return props.compact ? <CompactServiceCatalog {...props} /> : <LegacyServiceCatalog {...props} />;
 }
 
-function CompactServiceCatalog({ services, preferences, selectedId, disabled, customServiceDisabled, onSelect, onSelectAddOn, onCustomService }: ServiceCatalogProps) {
+function CompactServiceCatalog({ services, preferences, selectedId, disabled, customServiceDisabled, onSelect, onSelectAddOn, onCustomService, twoPane = false, showCategories = true, onSearch, hideToolbar = false, externalQuery }: ServiceCatalogProps) {
   const t = useWorkspaceTranslation();
   const deviceShowAddOns = usePortableServiceAddOns();
   const showAddOns=deviceShowAddOns&&preferences.showAddOns!==false;
@@ -43,11 +49,14 @@ function CompactServiceCatalog({ services, preferences, selectedId, disabled, cu
   const searchButton = useRef<HTMLButtonElement>(null);
   const searchId = useId();
   useEffect(() => { if (searchOpen) search.current?.focus(); }, [searchOpen]);
+  // This presentation transition resets only its own filter, before paint.
+  if (twoPane && !showCategories && category !== null) setCategory(null);
 
   const main = services.filter(service => !isCatalogAddOn(service));
   const categories = [...new Set(main.map(service => service.category?.trim()).filter((name): name is string => Boolean(name)))];
-  const activeCategory = category && categories.includes(category) ? category : null;
-  const filtered = main.filter(service => (!activeCategory || service.category?.trim() === activeCategory) && searchTextMatches([service.name, service.category], query));
+  const activeCategory = !(twoPane && !showCategories) && category && categories.includes(category) ? category : null;
+  const effectiveQuery = externalQuery ?? (twoPane ? "" : query);
+  const filtered = main.filter(service => (!activeCategory || service.category?.trim() === activeCategory) && searchTextMatches([service.name, service.category], effectiveQuery));
   const groups = new Map<string, CatalogService[]>();
   for (const service of filtered) {
     const key = service.category?.trim() || "";
@@ -81,26 +90,26 @@ function CompactServiceCatalog({ services, preferences, selectedId, disabled, cu
   }
 
   return <div data-pos-service-catalog data-pos-compact-catalog>
-    <div className="pos-catalog-toolbar">
-      {!searchOpen && <><h2><WorkspaceText text="Services" /></h2><div className="pos-catalog-categories" aria-label={t("Service categories")}>
+    {!hideToolbar && <div className="pos-catalog-toolbar">
+      {(!searchOpen || twoPane) && <>{!twoPane && <h2><WorkspaceText text="Services" /></h2>}<div className="pos-catalog-categories" hidden={twoPane && !showCategories} aria-label={t("Service categories")}>
         <button type="button" disabled={disabled} aria-pressed={!activeCategory} onClick={() => setCategory(null)}><WorkspaceText text="All" /></button>
         {categories.map(name => <button key={name} type="button" disabled={disabled} aria-pressed={activeCategory === name} onClick={() => setCategory(name)}>{name}</button>)}
       </div></>}
-      {searchOpen && <><input id={searchId} ref={search} type="search" disabled={disabled} autoComplete="off" aria-label={t("Search services")} placeholder={t("Search services")}
+      {searchOpen && !twoPane && <><input id={searchId} ref={search} type="search" disabled={disabled} autoComplete="off" aria-label={t("Search services")} placeholder={t("Search services")}
         value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); closeSearch(); } }} />
         <button type="button" className="pos-catalog-icon" aria-label={t("Close search")} onClick={closeSearch}>×</button></>}
-      <button ref={searchButton} type="button" className="pos-catalog-icon" hidden={searchOpen} disabled={disabled}
-        aria-label={t("Search services")} title={t("Search services")} aria-expanded={searchOpen} aria-controls={searchOpen ? searchId : undefined} onClick={() => setSearchOpen(true)}>
+      <button ref={searchButton} type="button" className="pos-catalog-icon" hidden={searchOpen && !twoPane} disabled={disabled}
+        aria-label={t("Search services")} title={t("Search services")} aria-haspopup={twoPane ? "dialog" : undefined} aria-expanded={twoPane ? undefined : searchOpen} aria-controls={!twoPane && searchOpen ? searchId : undefined} onClick={() => twoPane ? onSearch?.() : setSearchOpen(true)}>
         <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
       </button>
-    </div>
+    </div>}
     {showAddOns && !parent && <p className="pos-catalog-addon-hint" role="status"><WorkspaceText text="Add-ons are on. Choose a main service to see its available add-ons." /></p>}
     <div className="pos-catalog-scroll">
       <div data-pos-service-tiles>
         {ordered.map(service => tile(service))}
         {onCustomService && <button type="button" data-pos-custom-service disabled={disabled || customServiceDisabled} onClick={onCustomService}><span aria-hidden="true">+ </span><WorkspaceText text="Custom service" /></button>}
       </div>
-      {!ordered.length && <p className="pos-catalog-empty"><WorkspaceText text={query || activeCategory ? "No matching services." : "Service catalog empty. Custom price entry stays available."} /></p>}
+      {!ordered.length && <p className="pos-catalog-empty"><WorkspaceText text={effectiveQuery || activeCategory ? "No matching services." : "Service catalog empty. Custom price entry stays available."} /></p>}
     </div>
       {parent && addOns.length > 0 && <section className="pos-catalog-addons" aria-label={`${t("Add-ons for")} ${parent.name}`}>
         <h3><WorkspaceText text="Add-ons for" /> <strong>{parent.name}</strong><small><WorkspaceText text="Optional" /></small></h3>

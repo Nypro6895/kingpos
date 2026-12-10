@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useNativeDialogNavigation } from "@/components/overlay-dismissal";
 import { useTransientOverlay } from "@/components/overlay-dismissal";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import { WorkspaceNavigationIcon } from "@/components/workspace-navigation-icon";
@@ -20,11 +20,20 @@ import { usePortableGlassEligible } from "@/components/portable-glass-theme";
 import { PortableAppearanceSettings } from "./portable-appearance-settings";
 import { PortableOwnRoleExit } from "./portable-browser-pin-gate";
 import { PortableDisplayModeSettings } from "./portable-display-mode-settings";
+import { PortablePosLayoutSettings, usePortablePosLayoutSettingsAvailable } from "./portable-pos-layout-settings";
+import { usePortablePosLayoutPreferences } from "@/lib/portable-pos-layout-preference";
 import "./device-input-settings.css";
 
 const subscribeDesktop = () => () => {};
 const readDesktop = () => Boolean(desktopDevice());
 const serverDesktop = () => false;
+const narrowQuery = "(max-width: 767px)";
+function subscribeNarrow(changed: () => void) {
+  const media = window.matchMedia(narrowQuery);
+  media.addEventListener("change", changed);
+  return () => media.removeEventListener("change", changed);
+}
+const readNarrow = () => window.matchMedia(narrowQuery).matches;
 
 function CustomerCheckInServiceSettings() {
  const t=useWorkspaceTranslation();const options=useCheckInServiceOptions();const [error,setError]=useState(false);
@@ -36,7 +45,6 @@ function CustomerCheckInServiceSettings() {
 export function ServiceDisplaySettings() {
   const t = useWorkspaceTranslation();
   const enabled = usePortableServiceAddOns();
-  const glass = usePortableGlassEligible();
   const [error, setError] = useState(false);
   return <section className="device-setting-section" aria-label={t("Services")}>
     <h3><WorkspaceText text="Services" /></h3>
@@ -47,7 +55,6 @@ export function ServiceDisplaySettings() {
     </div>
     <p role="status"><WorkspaceText text={enabled ? "Add-ons are on. Choose a main service to see its available add-ons." : "Add-ons are hidden on this device."} /></p>
     {error && <p role="alert"><WorkspaceText text="Unable to save this device setting. Please try again." /></p>}
-    {glass && <CustomerCheckInServiceSettings />}
   </section>;
 }
 
@@ -56,7 +63,7 @@ function ExternalIcon() { return <svg aria-hidden="true" width="18" height="18" 
 export function DeviceInputSettings() {
   const t = useWorkspaceTranslation(); const enabled = useSupplementalKeyboard(); const [error, setError] = useState(false);
   return <div data-touch-keyboard="off">
-    <div className="device-list-row"><span><WorkspaceText text="Keyboard" /></span><button type="button" aria-pressed={enabled} onClick={() => {
+    <div className="device-list-row"><span><WorkspaceText text="Supplemental keyboard" /></span><button type="button" aria-pressed={enabled} onClick={() => {
       try { setSupplementalKeyboard(!enabled); setError(false); } catch { setError(true); }
     }}>{t(enabled ? "Turn off keyboard" : "Turn on keyboard")}</button></div>
     {error && <p role="alert"><WorkspaceText text="Unable to save this device setting. Please try again." /></p>}
@@ -70,7 +77,7 @@ export function CustomerDisplayPreferencesEditor() {
   const preview = images[0] ?? DEFAULT_CUSTOMER_DISPLAY_PROMO_SLIDE_URL;
   return <>
     <div className="device-list-row"><span><WorkspaceText text="Promotion" /></span><button type="button" aria-pressed={preferences.adsEnabled} onClick={() => save({adsEnabled:!preferences.adsEnabled})}><WorkspaceText text={preferences.adsEnabled ? "Turn off" : "Turn on"} /></button></div>
-    <div className="device-list-row device-layout-row"><span><WorkspaceText text="Layout" /></span><div className="device-layout-options" role="group" aria-label={t("Promotion layout")}>
+    <div className="device-list-row device-layout-row"><span><WorkspaceText text="Promotion layout" /></span><div className="device-layout-options" role="group" aria-label={t("Promotion layout")}>
       {(["split", "full"] as const).map(layout => <button key={layout} type="button" aria-pressed={preferences.layout===layout} aria-label={t(layout === "split" ? "Beside check-in" : "Full screen promotion")} onClick={() => save({layout})}>
         <span className={`device-layout-thumbnail device-layout-${layout}`} aria-hidden="true"><img src={preview} alt="" />{layout === "split" && <span><i /><i /><i /><i /><i /><i /></span>}</span>
         <span><WorkspaceText text={layout === "split" ? "Split" : "Full"} /></span>
@@ -105,27 +112,49 @@ export function DeviceInputSettingsButton({ desktopOnly=false }: {desktopOnly?:b
   const t=useWorkspaceTranslation();const [open,setOpen]=useState(false);const [error,setError]=useState("");const dialog=useRef<HTMLDialogElement>(null);const desktop=useSyncExternalStore(subscribeDesktop,readDesktop,serverDesktop);
   const [updating,setUpdating]=useState(false);
   const glass = usePortableGlassEligible();
-  const [group, setGroup] = useState("appearance");
-  const settingsGroups = [{id:"appearance",label:"Appearance"},{id:"input",label:"Input"},{id:"services",label:"Services"},{id:"customer",label:"Customer display"},...(desktop?[{id:"application",label:"Application"}]:[])];
+  const narrow = useSyncExternalStore(subscribeNarrow, readNarrow, serverDesktop);
+  const listDetail = narrow || !glass;
+  const layoutAvailable = usePortablePosLayoutSettingsAvailable();
+  const layout = usePortablePosLayoutPreferences();
+  const [group, setGroup] = useState<string | null>("pos");
+  const settingsGroups = [{id:"pos",label:"POS workspace"},{id:"customer",label:"Customer display"},...(glass?[{id:"appearance",label:"Appearance"}]:[]),...(desktop?[{id:"application",label:"Application"}]:[])];
+  const selected = settingsGroups.find(item => item.id === group) ?? settingsGroups[0];
+  const paneTitle = useRef<HTMLHeadingElement>(null);
+  const navigation = useRef<HTMLElement>(null);
+  const paneId = useId();
   useTransientOverlay(() => setOpen(false), open);
   useNativeDialogNavigation(dialog);
-  useEffect(()=>{if(open)dialog.current?.showModal();},[open]);if(desktopOnly&&!desktop)return null;
-  return <><button type="button" aria-label={t("Device settings")} title={t("Device settings")} onClick={()=>setOpen(true)} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-zinc-600 transition hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-orange-500"><WorkspaceNavigationIcon name="gear" className="h-5 w-5" /></button>
+  useEffect(()=>{if(open)dialog.current?.showModal();},[open]);
+  useEffect(() => { if (open && listDetail && group) paneTitle.current?.focus({ preventScroll: true }); }, [open, listDetail, group]);
+  if(desktopOnly&&!desktop)return null;
+  function chooseGroup(id: string) { setGroup(id); dialog.current?.scrollTo({ top: 0 }); }
+  function back() {
+    const previous = selected.id;
+    setGroup(null); dialog.current?.scrollTo({ top: 0 });
+    requestAnimationFrame(() => navigation.current?.querySelector<HTMLButtonElement>(`[data-settings-group="${previous}"]`)?.focus({ preventScroll: true }));
+  }
+  return <><button type="button" aria-label={t("Device settings")} title={t("Device settings")} onClick={()=>{setGroup(listDetail?null:"pos");setOpen(true);}} className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-zinc-600 transition hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-orange-500"><WorkspaceNavigationIcon name="gear" className="h-5 w-5" /></button>
     {open&&createPortal(<dialog ref={dialog} onPointerDown={dialogOutsidePointerDown} onClick={dialogOutsideClick} aria-label={t("Device settings")} onClose={()=>setOpen(false)} className="portable-device-settings" data-touch-keyboard="off"><header><h2><WorkspaceText text="Settings" /></h2><button type="button" aria-label={t("Close settings")} onClick={()=>dialog.current?.close()}>×</button></header>
-      <div className={glass ? "portable-settings-layout" : undefined}>
-      {glass && <nav className="portable-settings-nav" aria-label={t("Settings groups")}>{settingsGroups.map(item=><button type="button" key={item.id} aria-pressed={group===item.id} onClick={()=>setGroup(item.id)}>{t(item.label)}</button>)}</nav>}
-      <div className={glass ? "portable-settings-content" : undefined}>
-      <PortableOwnRoleExit settingRow />
-      <div hidden={glass && group!=="appearance"}><PortableDisplayModeSettings />{glass && <PortableAppearanceSettings />}</div>
-      <div hidden={glass && group!=="input"}><DeviceInputSettings /></div>
-      <PortableNativeModeSettings />
-      <div hidden={glass && group!=="services"}><ServiceDisplaySettings /></div>
-      <section hidden={glass && group!=="customer"} className="device-setting-section" aria-label={t("Customer display")}><h3><WorkspaceText text="Customer display" /></h3>
+      <div className="portable-settings-layout" data-settings-navigation={listDetail?"detail":"sidebar"} data-settings-detail={listDetail && group ? "true" : "false"}>
+      <nav ref={navigation} className="portable-settings-nav" aria-label={t("Settings groups")}>{settingsGroups.map(item=><button type="button" key={item.id} data-settings-group={item.id} aria-label={t(item.label)} aria-pressed={selected.id===item.id && (!listDetail || Boolean(group))} aria-controls={paneId} onClick={()=>chooseGroup(item.id)}>{t(item.label)}</button>)}</nav>
+      <div id={paneId} className="portable-settings-content" aria-labelledby={paneId+"-title"}>
+      <div className="portable-settings-pane-heading"><button type="button" className="portable-settings-back" onClick={back}><span aria-hidden="true">‹</span><WorkspaceText text="Back to Settings" /></button><h3 id={paneId+"-title"} ref={paneTitle} tabIndex={-1}>{t(selected.label)}</h3></div>
+      <div hidden={selected.id!=="pos"} data-settings-pane="pos">
+        <PortablePosLayoutSettings />
+        <div hidden={layoutAvailable && layout.layout==="two"}><DeviceInputSettings /></div>
+        <ServiceDisplaySettings />
+        <PortableDisplayModeSettings />
+        <PortableNativeModeSettings />
+      </div>
+      <section hidden={selected.id!=="customer"} className="device-setting-section" aria-label={t("Customer display")} data-settings-pane="customer">
         {desktop&&<div className="device-list-row"><span><WorkspaceText text="Customer screen" /></span><button type="button" onClick={()=>{setError("");void desktopDevice()?.display?.open().catch(()=>setError("Open the POS tab first, then try again."));}}><WorkspaceText text="Open" /></button></div>}
+        {glass && <CustomerCheckInServiceSettings />}
         <CustomerDisplayPreferencesEditor />
       </section>
-      <div hidden={glass && group!=="application"}>{desktop&&<ApplicationSettings updatePanel={glass && updating ? <DesktopUpdate inline onClose={()=>setUpdating(false)} /> : undefined} onUpdate={()=>{if(!glass){dialog.current?.close();setOpen(false);}setUpdating(true);}} />}</div>{error&&<p role="alert"><WorkspaceText text={error}/></p>}
+      <div hidden={selected.id!=="appearance"} data-settings-pane="appearance">{glass && <PortableAppearanceSettings />}</div>
+      <div hidden={selected.id!=="application"} data-settings-pane="application">{desktop&&<ApplicationSettings updatePanel={glass && updating ? <DesktopUpdate inline onClose={()=>setUpdating(false)} /> : undefined} onUpdate={()=>{if(!glass){dialog.current?.close();setOpen(false);}setUpdating(true);}} />}</div>{error&&<p role="alert"><WorkspaceText text={error}/></p>}
       </div></div>
+      <footer className="portable-settings-session" data-portable-settings-session><PortableOwnRoleExit settingRow /></footer>
     </dialog>,document.body)}
     {updating&&!glass&&<DesktopUpdate onClose={()=>setUpdating(false)} />}
   </>;

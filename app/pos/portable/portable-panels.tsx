@@ -5,10 +5,10 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { loadPortablePanel } from "./load-panel";
 import { useEffect, useState, useRef, useMemo, type ReactNode } from "react";
 import { PosTabPlaceholder } from "@/app/pos/pos-tab-placeholder";
-import { PORTABLE_POS_ROUTE_LINKS } from "@/lib/pos-portable-routes";
+import { PORTABLE_POS_ROUTES, PORTABLE_POS_ROUTE_LINKS } from "@/lib/pos-portable-routes";
 import { usePortableWorkspaceState } from "./portable-workspace-state";
 import {boundedPortableRead,portableSessionIdentity} from '@/lib/portable-session-lifecycle';
-import {PORTABLE_REENTRY_PARAMETER} from '@/lib/portable-session-reentry';
+import {PORTABLE_HANDOFF_PARAMETER,PORTABLE_REENTRY_PARAMETER} from '@/lib/portable-session-reentry';
 
 type PortablePanelsProps = {
   allowedPaths: string[];
@@ -28,7 +28,12 @@ export function PortablePanels(props: PortablePanelsProps) {
 function ScopedPortablePanels({ panels, children, allowedPaths }: PortablePanelsProps) {
   const pathname = usePathname();
   const search = useSearchParams();
-  const panelSearch = [...search.keys()].every(key => key === PORTABLE_REENTRY_PARAMETER);
+  // POS has no query-driven page variant. Keep its retained writer even while
+  // admission markers are removed; rendering children as well would mount a
+  // second POS in this document. Other tabs retain their query-specific pages.
+  const panelSearch = pathname === PORTABLE_POS_ROUTES.pos || [...search.keys()].every(
+    key => key === PORTABLE_REENTRY_PARAMETER || key === PORTABLE_HANDOFF_PARAMETER,
+  );
   const [loaded,setLoaded] = useState<Record<string,ReactNode>>(() => panelSearch && allowedPaths.includes(pathname) ? {[pathname]:children} : {});
   const [failures,setFailures] = useState<Record<string,boolean>>({});
   const requests = useRef(new Map<string,Promise<ReactNode>>());

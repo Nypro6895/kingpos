@@ -76,10 +76,11 @@ function fixture(options={}) {
   return{send,calls};
 }
 
-test('Portable allowlist retains all30 existing IDs and adds only the reviewed guarded cancellation',()=>{
+test('Portable allowlist retains existing IDs, guarded cancellation, and reviewed shared-draft commands',()=>{
   assert.equal(before.ids.length,30);
-  assert.deepEqual(allowlist.ids,[...before.ids,cancelId]);
-  assert.equal(new Set(allowlist.ids).size,31);
+  const sharedIds = ['portableListSharedDrafts','portableSaveSharedDraft','portableCancelSharedDraft'].map(name=>commandId('app/pos/portable/actions.ts',name));
+  assert.deepEqual(allowlist.ids,[...before.ids,cancelId,...sharedIds]);
+  assert.equal(new Set(allowlist.ids).size,34);
   assert.equal(cancelId,'action.793d4e54fd1eae5c30244c72');
   for(const ownerId of ownerIds)assert(!allowlist.ids.includes(ownerId));
 });

@@ -4,10 +4,15 @@ import { readCheckInServiceOptions, CHECKIN_SERVICES_CHANGED } from '@/lib/custo
 import { serviceAddOnIds as checkInExtraIds } from '@/lib/pos-service-catalog';
 import { isCatalogAddOn as isCheckInAddOn } from '@/lib/service-addons';
 import {DraftRegistrationRecovery} from "@/app/pos/portable/draft-registration-recovery";
+import {WaitingCustomerLookup} from "@/app/pos/portable/waiting-customer-lookup";
 import { SalonName } from "@/components/salon-member-badge";
 import { optionalReceiptPrintSnapshot } from "@/lib/provisional-receipt-print";
 
-import { useTransientOverlay } from "@/components/overlay-dismissal";
+import { useNativeDialogNavigation, useTransientOverlay } from "@/components/overlay-dismissal";
+import { useOverlayViewport } from "@/components/use-overlay-viewport";
+import { usePortablePosLayoutPreferences } from "@/lib/portable-pos-layout-preference";
+import { usePortablePosLayoutSettingsAvailable } from "./portable/portable-pos-layout-settings";
+import "./pos-two-pane.css";
 import { useHeldTicketQueue } from "@/lib/use-held-ticket-queue";
 import { useClosedHeldTicket } from "@/lib/use-closed-held-ticket";
 import {
@@ -40,6 +45,7 @@ import { CustomerName } from "@/components/customer-name";
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -90,6 +96,9 @@ import {
 } from "@/app/pos/portable/portable-workspace-state";
 import { PortableCustomerAction } from "@/app/pos/portable/portable-customer-action";
 import { PortableDraftControls } from "@/app/pos/portable/portable-draft-controls";
+import { SharedDraftPicker, draftClock, type SharedDraftRow } from "@/app/pos/portable/shared-draft-picker";
+import { recoveryWithSharedLink, sharedRecoveryPayload, type SharedDraftLink } from "@/lib/portable-shared-draft";
+import type { PortableSharedDraft, SharedDraftSaveInput } from "@/types/portable-shared-draft";
 import { usePortableCloseGuard } from "@/app/pos/portable/use-portable-close-guard";
 import { portableBusinessDate } from "@/lib/portable-business-day";
 import {
@@ -144,9 +153,15 @@ type PosDeskDefaults = {
   tipSuggestions: number[];
 };
 
+type CustomerSelectionIntent = { cartId: string | null; revision: string; isCurrent?: () => boolean };
+
 type DraftState = {
+  sharedDraft?: SharedDraftLink;
+  sharedDraftAttemptId?: string;
+  customerQueueNumber?: number | null;
   heldRequestedServices?: { id: string; name: string }[];
   heldTicket?: HeldTicketLink;
+  convertedHeldTicket?: HeldTicketLink;
   sourceBookingId?: string | null;
   sourceBookingUpdatedAt?: string | null;
   amountInput: string;
@@ -552,6 +567,7 @@ function liveLineToSessionLine(
 }
 
 export function PosDeskClient({
+  sharedDraftActions,
   heldTicketLoad,
   heldTicketState,
   heldTicketUpdate,
@@ -573,6 +589,11 @@ export function PosDeskClient({
   today,
   waitingVisits = [],
 }: {
+  sharedDraftActions?: {
+    list: () => Promise<{ rows?: PortableSharedDraft[]; error?: string }>;
+    save: (input: SharedDraftSaveInput) => Promise<{ draft?: PortableSharedDraft; error?: string }>;
+    cancel: (input: { id: string; revision: number }) => Promise<{ draft?: PortableSharedDraft; error?: string }>;
+  };
   actions?: Partial<PosDeskClientActions>;
   heldTicketLoad?: typeof loadServiceRelay;
   heldTicketState?: typeof getPosHeldTicketState;
@@ -608,11 +629,20 @@ export function PosDeskClient({
     portableWorkspaceState?.preferences ?? preferences,
   );
   const replaceAmountLineRef = useRef<string | null>(null);
+  const layoutPreferences = usePortablePosLayoutPreferences();
+  const layoutAvailable = usePortablePosLayoutSettingsAvailable();
+  const twoPaneLayout = surface === "portable" && layoutAvailable && layoutPreferences.layout === "two";
+  const deskElement = useRef<HTMLDivElement>(null);
+  const amountInputs = useRef(new Map<string, HTMLInputElement>());
+  const requestedAmountFocus = useRef<string | null>(null);
+  const [amountFocusTick, setAmountFocusTick] = useState(0);
+  const twoServicePicker = useRef<HTMLDialogElement>(null);
   const supplementalKeyboard = useSupplementalKeyboard();
   const showSupplementalKeyboard =
-    surface !== "portable" || supplementalKeyboard;
+    !twoPaneLayout && (surface !== "portable" || supplementalKeyboard);
   const [services, setServices] = useState(initialServices);
   const [defaults, setDefaults] = useState(initialDefaults);
+  const [saveActionTarget, setSaveActionTarget] = useState<HTMLDivElement | null>(null);
   const staff = useMemo(
     () =>
       mergePortableStaff(
@@ -701,6 +731,13 @@ export function PosDeskClient({
   useTransientOverlay(() => setShowCustomService(false), showCustomService);
   const [parkedVisitIds, setParkedVisitIds] = useState<string[]>([]);
   const [showServicePicker, setShowServicePicker] = useState(false);
+  useTransientOverlay(() => setShowServicePicker(false), twoPaneLayout && showServicePicker);
+  useNativeDialogNavigation(twoServicePicker);
+  useOverlayViewport(twoServicePicker, twoPaneLayout && showServicePicker, "panel");
+  useEffect(() => {
+    const dialog = twoServicePicker.current;
+    if (twoPaneLayout && showServicePicker && dialog && !dialog.open) dialog.showModal();
+  }, [twoPaneLayout, showServicePicker]);
   const [turnAdjustStaff, setTurnAdjustStaff] = useState<PosDeskStaff | null>(
     null,
   );
@@ -724,6 +761,23 @@ export function PosDeskClient({
     null,
   );
   const [waitingDrawerOpen, setWaitingDrawerOpen] = useState(false);
+  const [pendingWaitingCustomer, setPendingWaitingCustomer] = useState<CustomerVisitQueueItem | null>(null);
+  const pendingWaitingIntent = useRef<CustomerSelectionIntent | null>(null);
+  const [pendingExternalCustomer, setPendingExternalCustomer] = useState<PosLiveDraftCustomer | null>(null);
+  const customerApproval = useRef<{ resolve: (approved:boolean)=>void; timer: ReturnType<typeof setTimeout> } | null>(null);
+  useEffect(()=>()=>{if(customerApproval.current){clearTimeout(customerApproval.current.timer);customerApproval.current.resolve(false);customerApproval.current=null;}},[]);
+  useTransientOverlay(()=>{pendingWaitingIntent.current=null;setPendingWaitingCustomer(null);},Boolean(pendingWaitingCustomer));
+  useTransientOverlay(()=>finishCustomerApproval(false),Boolean(pendingExternalCustomer));
+  const [pendingWaitingRemoval, setPendingWaitingRemoval] = useState<{ visit: CustomerVisitQueueItem; action: "left" | "remove" } | null>(null);
+  const [sharedDraftRows, setSharedDraftRows] = useState<PortableSharedDraft[]>([]);
+  const [sharedSnapshotReady, setSharedSnapshotReady] = useState(false);
+  const closedSharedArchiveRef = useRef<string | null>(null);
+  const sharedDraftRowsRef = useRef<PortableSharedDraft[]>([]);
+  const sharedEpochRef = useRef(0);
+  const sharedReadRef = useRef(0);
+  const [portableLegacyDraftCount, setPortableLegacyDraftCount] = useState(0);
+  const [sharedDraftError, setSharedDraftError] = useState<string | null>(null);
+  const sharedMutationRef = useRef(false);
   useTransientOverlay(() => setWaitingDrawerOpen(false), waitingDrawerOpen);
   const [waitingDrawerPlacement, setWaitingDrawerPlacement] =
     useState<WaitingDrawerPlacement | null>(null);
@@ -743,6 +797,7 @@ export function PosDeskClient({
   const [heldConflict, setHeldConflict] = useState<string | null>(null);
   const [isResetting, setIsResetting] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSharingDraft, setIsSharingDraft] = useState(false);
   const [liveDraftSyncNonce, setLiveDraftSyncNonce] = useState(0);
   const [posActivityTick, setPosActivityTick] = useState(0);
   const [, setLastAction] = useState("Ready");
@@ -769,12 +824,12 @@ export function PosDeskClient({
   const receiptRequestRef = useRef<string | null>(null);
   const tipInputRef = useRef<HTMLInputElement | null>(null);
   const waitingButtonRef = useRef<HTMLButtonElement | null>(null);
-  const receiptLocked = isResetting || isSubmitting;
+  const receiptLocked = isResetting || isSubmitting || isSharingDraft;
   const receiptLockMessage = isSubmitting
     ? "Receipt is submitting. Please wait."
     : isResetting
       ? "Receipt is resetting. Please wait."
-      : "Receipt is locked.";
+      : isSharingDraft ? "Ticket is syncing. Please wait." : "Receipt is locked.";
   const liveDraftToken = liveDraft?.token;
   const giftCheckout = useRef<GiftCheckout>(() => Promise.resolve(null));
   const [giftSession, setGiftSession] = useState<GiftSession | null>(null);
@@ -815,12 +870,51 @@ export function PosDeskClient({
   const staffRealtimeSalonId =
     liveDraft?.salon_id ?? activeSession?.salon_id ?? null;
   const sharedSummary = useHeldTicketQueue(
-    staffRealtimeSalonId,
-    heldTicketLoad,
+    sharedDraftActions ? null : staffRealtimeSalonId,
+    sharedDraftActions ? undefined : heldTicketLoad,
   );
   const isPortableSurface = surface === "portable";
-  const localFirstDraft = isPortableSurface && (offlineDraftSyncEnabled || pairedWorkstation);
+  const localFirstDraft = isPortableSurface && (Boolean(sharedDraftActions) || offlineDraftSyncEnabled || pairedWorkstation);
   const waitingScope = portableWorkspaceState?.scope;
+  const refreshSharedRows = useCallback(async () => {
+    if (!sharedDraftActions) return [];
+    if(sharedMutationRef.current)return sharedDraftRowsRef.current;
+    const epoch=sharedEpochRef.current,request=++sharedReadRef.current;
+    const result = await sharedDraftActions.list();
+    if(epoch!==sharedEpochRef.current || request!==sharedReadRef.current || sharedMutationRef.current)return sharedDraftRowsRef.current;
+    if (result.error || !result.rows) throw new Error(result.error ?? "Could not refresh saved drafts.");
+    sharedDraftRowsRef.current = result.rows;
+    setSharedDraftRows(result.rows);
+    setSharedSnapshotReady(true);
+    setSharedDraftError(null);
+    return result.rows;
+  }, [sharedDraftActions]);
+  const loadLegacySavedTickets = useCallback(async () => {
+    if (!heldTicketLoad) return { data: undefined, error: "Could not load service drafts." };
+    const result = await heldTicketLoad(true);
+    if (result.data) {
+      const linked = new Set(sharedDraftRowsRef.current.map(row => row.visitId).filter(Boolean));
+      const tickets = result.data.tickets.filter(ticket => ticket.lines.length > 0 && !linked.has(ticket.visitId));
+      setPortableLegacyDraftCount(tickets.length);
+      return { ...result, data: { ...result.data, tickets } };
+    }
+    return result;
+  }, [heldTicketLoad]);
+  useEffect(() => {
+    if (!isPortableSurface || !sharedDraftActions) return;
+    let active = true, running = false;
+    const refresh = async () => {
+      if (running || !navigator.onLine || document.visibilityState !== "visible") return;
+      running = true;
+      try { await refreshSharedRows(); if (active) await loadLegacySavedTickets(); }
+      catch (error) { if (active) setSharedDraftError(error instanceof Error ? error.message : "Reconnect to refresh drafts."); }
+      finally { running = false; }
+    };
+    void refresh();
+    const timer = window.setInterval(() => { void refresh(); }, 15000);
+    window.addEventListener("focus", refresh); window.addEventListener("online", refresh); window.addEventListener(WAITING_CHANGED, refresh);
+    return () => { active = false; window.clearInterval(timer); window.removeEventListener("focus", refresh); window.removeEventListener("online", refresh); window.removeEventListener(WAITING_CHANGED, refresh); };
+  }, [isPortableSurface, sharedDraftActions, refreshSharedRows, loadLegacySavedTickets]);
   const [receiptScan, setReceiptScan] = useState("");
   const [receiptScanBusy, setReceiptScanBusy] = useState(false);
   const [receiptScanError, setReceiptScanError] = useState("");
@@ -843,7 +937,7 @@ export function PosDeskClient({
       return;
     waitingRequestRunning.current = true;
     try {
-      const response = await fetch("/api/pos/portable/waiting", {
+      const response = await fetch("/api/pos/portable/waiting?protocol=2", {
         cache: "no-store",
         signal: AbortSignal.timeout(5000),
       });
@@ -1001,6 +1095,60 @@ export function PosDeskClient({
   const tipAmount = Number(draft.tipInput || 0);
   const discountAmount = Number(draft.discountInput || 0);
   const staffLines = draftStaffLines;
+  useLayoutEffect(() => {
+    if (!twoPaneLayout) { requestedAmountFocus.current = null; return; }
+    if (receiptLocked || !requestedAmountFocus.current) return;
+    const id = requestedAmountFocus.current;
+    if (draft.editingLineId !== id) return;
+    const input = amountInputs.current.get(id);
+    if (!input) return;
+    requestedAmountFocus.current = null;
+    input.focus({ preventScroll: true });
+    input.select();
+  }, [twoPaneLayout, amountFocusTick, draft.editingLineId, receiptLocked]);
+  useEffect(() => {
+    const element = deskElement.current;
+    if (!twoPaneLayout || !element) return;
+    const viewport = window.visualViewport;
+    let frame = 0;
+    function fit() {
+      if (!element) return;
+      if (viewport && Math.abs(viewport.scale - 1) > .01) {
+        element.style.removeProperty("--pos-two-visible-height");
+        element.removeAttribute("data-pos-two-keyboard-open");
+        return;
+      }
+      const height = viewport?.height ?? window.innerHeight;
+      const active = document.activeElement;
+      const textInput = active instanceof HTMLTextAreaElement || (active instanceof HTMLInputElement && !["button", "checkbox", "color", "file", "hidden", "image", "radio", "range", "reset", "submit"].includes(active.type));
+      const editable = textInput && !active.matches(":disabled") && !active.readOnly && active.inputMode !== "none";
+      const keyboard = editable && window.innerHeight - height > 100;
+      element.toggleAttribute("data-pos-two-keyboard-open", Boolean(keyboard));
+      if (!keyboard) {
+        element.style.removeProperty("--pos-two-visible-height");
+        return;
+      }
+      const visible = Math.max(180, (viewport?.offsetTop ?? 0) + height - element.getBoundingClientRect().top);
+      element.style.setProperty("--pos-two-visible-height", `${visible}px`);
+    }
+    function schedule() { cancelAnimationFrame(frame); frame = requestAnimationFrame(fit); }
+    fit();
+    viewport?.addEventListener("resize", schedule);
+    viewport?.addEventListener("scroll", schedule);
+    window.addEventListener("resize", schedule);
+    document.addEventListener("focusin", schedule);
+    document.addEventListener("focusout", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      viewport?.removeEventListener("resize", schedule);
+      viewport?.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      document.removeEventListener("focusin", schedule);
+      document.removeEventListener("focusout", schedule);
+      element.style.removeProperty("--pos-two-visible-height");
+      element.removeAttribute("data-pos-two-keyboard-open");
+    };
+  }, [twoPaneLayout]);
   const positiveStaffLines = useMemo(
     () => staffLines.filter(hasPositiveAmount),
     [staffLines],
@@ -1105,7 +1253,13 @@ export function PosDeskClient({
           tipValue: baseTotals.tip_value,
         })
       : baseTotals;
+  const pendingFinancialWork = Boolean(giftSession?.status === "open" && (giftSession.amount > 0 || giftSession.purchase > 0)) ||
+    Boolean(rewardView?.request && ["requested","suggested","confirmed"].includes(rewardView.request.status));
+  const pendingFinancialMessage = "Finish or remove the pending gift card or reward request before saving, resetting or changing this ticket. Your work is kept.";
   const rewardReceipt = {
+    sharedDraftId: draft.sharedDraft?.id,
+    sharedDraftRevision: draft.sharedDraft?.revision,
+    newCustomer: draft.newCustomer,
     customerId: draft.customerId ?? selectedCustomer?.id,
     customerVisitId: draft.customerVisitId ?? selectedCustomer?.visitId ?? null,
     discountType: draft.discountType,
@@ -1244,6 +1398,7 @@ export function PosDeskClient({
     "waiting",
     async () => {
       await refreshWaiting();
+      if (sharedDraftActions) await refreshSharedRows();
     },
     { enabled: !isPortableSurface || pathname === "/pos/portable" },
   );
@@ -1289,6 +1444,7 @@ export function PosDeskClient({
         ...emptyDraft,
         heldRequestedServices: found.requestedServices,
         heldTicket: { visitId: found.visitId, revision: found.revision },
+        customerQueueNumber: found.queueNumber,
         note: found.draftNote ?? "",
         customerId: customer.id,
         customerName: customer.name,
@@ -1303,6 +1459,29 @@ export function PosDeskClient({
       lines,
       customer,
     };
+  }
+  async function loadSharedRecovery(row:PortableSharedDraft) {
+    let value=recoveryWithSharedLink<typeof recovery>(row);
+    const booking=row.booking;
+    if(value.draft.sourceBookingId && booking && booking.updatedAt!==value.draft.sourceBookingUpdatedAt) {
+      if(booking.customerId===value.draft.customerId && !booking.receiptId && ["scheduled","confirmed","checked_in","in_service"].includes(booking.status) && !["requested","cancelled","declined"].includes(booking.confirmationStatus ?? "")) {
+        value={...value,draft:{...value.draft,sourceBookingUpdatedAt:booking.updatedAt}};
+        const appointmentTime=new Date(booking.startAt).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:portableWorkspaceState?.timezone});
+        setClosedNotice(`Appointment updated: ${appointmentTime}. This ticket's services are kept; review them before Submit.`);
+      } else {
+        setClosedNotice("This appointment changed or is no longer available. Review it in Book, or use Change on this receipt to detach the appointment while keeping services.");
+      }
+    }
+    if(!value.draft.heldTicket || !heldTicketLoad)return value;
+    const latest=await heldTicketLoad(true);
+    if(latest.error || !latest.data)throw new Error(latest.error ?? "Connect to open this service draft.");
+    const held=latest.data.tickets.find(ticket=>ticket.visitId===value.draft.heldTicket!.visitId);
+    if(!held)throw new Error("This service ticket was closed at another register. Refresh Saved tickets.");
+    if(held.revision===value.draft.heldTicket.revision)return value;
+    if(portableWorkspaceState)preserveHeldEdits(portableWorkspaceState.scope,value,`Edits · ${value.draft.customerName}`);
+    setClosedNotice("This service ticket changed at another register. Its latest version is open; your earlier draft edits are kept in Saved tickets.");
+    const next=recoveryFromHeld(held);
+    return {...next,draft:{...next.draft,sharedDraft:value.draft.sharedDraft}};
   }
   const restorePortableDraft = useCallback((saved: typeof recovery) => {
     if (
@@ -1355,6 +1534,98 @@ export function PosDeskClient({
     onVersion: onPortableVersion,
   });
   const pendingLocalTip = useRef<number | null>(null);
+  async function saveSharedRecovery(value: typeof recovery, state: "active" | "saved", importId?: string) {
+    if(pendingFinancialWork && !importId)throw new Error(pendingFinancialMessage);
+    if (!sharedDraftActions || !navigator.onLine) throw new Error("Reconnect to sync this ticket across devices. Your work is kept on this device.");
+    if (sharedMutationRef.current) throw new Error("This ticket is already syncing. Please wait.");
+    sharedMutationRef.current = true;
+    sharedEpochRef.current++;
+    setIsSharingDraft(true);
+    try {
+      const link = value.draft.sharedDraft;
+      const id = link?.id ?? value.draft.sharedDraftAttemptId ?? importId ?? (localCartId.current ??= crypto.randomUUID());
+      const startingCart = localCartId.current;
+      const startingPayload = currentPortablePayload.current;
+      if(!link && !importId && !value.draft.sharedDraftAttemptId) {
+        const attempted={...localRecovery.current,draft:{...localRecovery.current.draft,sharedDraftAttemptId:id}};
+        if(!persistLocalPortableDraft(JSON.parse(currentPortablePayload.current),attempted)) throw new Error("Could not preserve this save attempt. Your ticket is kept.");
+        checkpointPortableDraft(attempted);localRecovery.current=attempted;
+        setDraft(current=>({...current,sharedDraftAttemptId:id}));
+      }
+      const result = await sharedDraftActions.save({
+        id, expectedRevision: link?.revision ?? 0,
+        payload: sharedRecoveryPayload(value), state,
+        label: `${value.draft.customerName || "Walk-in ticket"} · ${value.lines.map(line => line.service_label).filter(Boolean).join(" / ")}`.slice(0,300),
+        visitId: value.draft.customerVisitId,
+        bookingId: value.draft.sourceBookingId ?? null,
+      });
+      if (result.error || !result.draft) throw new Error(result.error ?? "Could not sync this draft. Your ticket has been kept.");
+      const next = recoveryWithSharedLink<typeof recovery>(result.draft);
+      sharedDraftRowsRef.current = [...sharedDraftRowsRef.current.filter(row => row.id !== result.draft!.id), result.draft];
+      setSharedDraftRows(sharedDraftRowsRef.current);
+      setSharedDraftError(null);
+      if(!importId && (startingCart!==localCartId.current || startingPayload!==currentPortablePayload.current)) throw new Error("This ticket changed while syncing. Your shared draft is kept in Saved tickets; your current work has not been replaced.");
+      return next;
+    } finally { sharedEpochRef.current++;sharedMutationRef.current = false; setIsSharingDraft(false); }
+  }
+  function applySharedRecovery(value: typeof recovery) {
+    const payload = {
+      ...JSON.parse(currentPortablePayload.current), customer: value.customer,
+      selectedStaffId: value.draft.selectedStaffId,
+      staffLines: value.lines.map(line => ({id:line.id,staffId:line.staff_id,staffName:line.staff_name ?? "",serviceId:line.service_id,label:line.service_label,amount:line.amount,amountInput:line.amount_input,amountParts:line.amount_parts,sortOrder:line.sort_order})),
+    };
+    if (!persistLocalPortableDraft(payload, value)) throw new Error("Could not update this device. The shared draft is kept.");
+    currentPortablePayload.current = JSON.stringify(payload);
+    localRecovery.current = value;
+    if (value.draft.sharedDraft) {
+      localCartId.current = value.draft.sharedDraft.id;
+      receiptRequestRef.current = value.draft.sharedDraft.id;
+    }
+    checkpointPortableDraft(value);
+    restorePortableDraft(value);
+  }
+  function finishCustomerApproval(approved:boolean) {
+    const pending=customerApproval.current;
+    customerApproval.current=null;setPendingExternalCustomer(null);
+    if(pending){clearTimeout(pending.timer);pending.resolve(approved);}
+  }
+  async function approveCustomerChange(customer:PosLiveDraftCustomer) {
+    const current=localRecovery.current.draft;
+    if ((!current.customerId && !current.customerName) || (customer.id && current.customerId===customer.id)) return true;
+    if (customerApproval.current) return false;
+    return new Promise<boolean>(resolve=>{
+      const timer=setTimeout(()=>finishCustomerApproval(false),45000);
+      customerApproval.current={resolve,timer};setPendingExternalCustomer(customer);
+    });
+  }
+  async function syncCustomerIdentity(customer:PosLiveDraftCustomer, expected?:CustomerSelectionIntent) {
+    const original:CustomerSelectionIntent=expected ?? {cartId:localCartId.current,revision:currentPortablePayload.current};
+    if(original.isCurrent && !original.isCurrent()) return false;
+    if(!await approveCustomerChange(customer)) return false;
+    if((original.isCurrent && !original.isCurrent()) || submitLockedRef.current || resetInFlightRef.current || sharedMutationRef.current ||
+      original.cartId!==localCartId.current || original.revision!==currentPortablePayload.current) return false;
+    const value=localRecovery.current;
+    // Selecting the same profile again is not a request to detach its claimed
+    // visit/booking, which is correctly absent from the Waiting projection.
+    const preserveCurrentLinks=!!customer.id && value.draft.customerId===customer.id &&
+      (!customer.visitId || customer.visitId===value.draft.customerVisitId);
+    const matches=preserveCurrentLinks ? [] : currentWaitingVisits.filter(visit=>visit.customerId===customer.id && (!customer.visitId || (visit.visitId ?? visit.id)===customer.visitId));
+    if(matches.length>1 && !customer.visitId){setWaitingDrawerOpen(true);showError("Choose this customer's check-in or appointment from Waiting.");return false;}
+    const visit=matches[0];
+    const nextDraft:DraftState={...value.draft,customerId:customer.id,customerName:customer.name,customerLookup:customer.phone ?? "",newCustomer:undefined,
+      customerVisitId:preserveCurrentLinks ? value.draft.customerVisitId : customer.visitId ?? (visit?.queueKind === "booking" ? null : visit?.visitId ?? visit?.id ?? null),
+      sourceBookingId:preserveCurrentLinks ? value.draft.sourceBookingId : visit?.queueKind === "booking" ? visit.appointmentId : null,
+      sourceBookingUpdatedAt:preserveCurrentLinks ? value.draft.sourceBookingUpdatedAt : visit?.queueKind === "booking" ? visit.appointmentUpdatedAt ?? null : null,
+      customerQueueNumber:preserveCurrentLinks ? value.draft.customerQueueNumber : visit?.queueNumber,
+      ...(value.draft.heldTicket && value.draft.customerId!==customer.id ? {convertedHeldTicket:value.draft.heldTicket,heldTicket:undefined} : {}),
+    };
+    const next=await saveSharedRecovery({...value,draft:nextDraft,customer:{...(preserveCurrentLinks ? value.customer : {}),...customer,visitId:nextDraft.customerVisitId}},"active");
+    applySharedRecovery(next);
+    setCustomerResults([]);setCustomerSearchComplete(false);void refreshWaiting();
+    return true;
+  }
+  const sharedHandlers = useRef({save:saveSharedRecovery,apply:applySharedRecovery,customer:syncCustomerIdentity});
+  useEffect(()=>{sharedHandlers.current={save:saveSharedRecovery,apply:applySharedRecovery,customer:syncCustomerIdentity};});
   const workstationDirty = useRef(hasUnsavedDraftWork);
   const workstationPending = useRef(true);
   useEffect(() => { workstationDirty.current = hasUnsavedDraftWork; }, [hasUnsavedDraftWork]);
@@ -1392,8 +1663,8 @@ export function PosDeskClient({
   },[isPortableSurface,localFirstDraft,portableDraftReady,hasUnsavedDraftWork]);
   useEffect(() => {
     if (!isPortableSurface) return;
-    const receive = (event: Event) => {
-      const { appointment, respond } = (
+    const receive = async (event: Event) => {
+      const { appointment, respond, isCurrent } = (
         event as CustomEvent<BookingTicketRequest>
       ).detail;
       if (receiptLocked || (localFirstDraft && !portableDraftReady)) {
@@ -1416,20 +1687,20 @@ export function PosDeskClient({
       }
       if (
         !appointment.customerId ||
-        !appointment.lines?.length ||
-        appointment.lines.some((line) => !line.staffId || !line.serviceId)
+        (!sharedDraftActions && (!appointment.lines?.length ||
+        appointment.lines.some((line) => !line.staffId || !line.serviceId)))
       ) {
         respond(
           "Assign a professional to every service before creating a ticket.",
         );
         return;
       }
-      const lines: PosDeskSessionLine[] = appointment.lines.map(
+      const lines: PosDeskSessionLine[] = (appointment.lines ?? []).map(
         (line, index) => ({
           id: crypto.randomUUID(),
           service_id: line.serviceId,
           service_label: line.serviceName,
-          staff_id: line.staffId,
+          staff_id: line.staffId ?? "",
           staff_name:
             staff.find((member) => member.id === line.staffId)?.display_name ??
             appointment.staffName ??
@@ -1455,17 +1726,17 @@ export function PosDeskClient({
         customerId: appointment.customerId,
         customerLookup: appointment.customerPhone ?? "",
         customerName: appointment.customerName ?? "",
-        selectedStaffId: first.staff_id,
-        selectedServiceId: first.service_id,
-        editingLineId: first.id,
-        amountInput: first.amount_input,
+        selectedStaffId: first?.staff_id ?? null,
+        selectedServiceId: first?.service_id ?? null,
+        editingLineId: first?.id ?? null,
+        amountInput: first?.amount_input ?? "",
       };
       const nextRecovery = { draft: nextDraft, lines, customer };
       const subtotal = lines.reduce((sum, line) => sum + line.amount, 0);
       const payload = {
         ...JSON.parse(liveDraftPayloadKey),
         customer,
-        selectedStaffId: first.staff_id,
+        selectedStaffId: first?.staff_id ?? null,
         staffLines: lines.map((line) => ({
           id: line.id,
           staffId: line.staff_id,
@@ -1484,6 +1755,15 @@ export function PosDeskClient({
         total: subtotal,
         totalBeforeTip: subtotal,
       };
+      if (sharedDraftActions && localFirstDraft) {
+        try {
+          const saved=await sharedHandlers.current.save(nextRecovery,"active");
+          if(isCurrent && !isCurrent()) return;
+          sharedHandlers.current.apply(saved);
+          setKeypadMode("amount");respond();void refreshWaiting();
+        } catch(error){respond(error instanceof Error ? error.message : "Could not sync this booking ticket. Nothing was replaced.");}
+        return;
+      }
       if (
         localFirstDraft &&
         !persistLocalPortableDraft(payload, nextRecovery)
@@ -1511,6 +1791,8 @@ export function PosDeskClient({
     persistLocalPortableDraft,
     liveDraftPayloadKey,
     restorePortableDraft,
+    refreshWaiting,
+    sharedDraftActions,
   ]);
   const localCartId = useRef<string | null>(null);
   const completedLocalReceipt = useRef<LocalReceiptPreview | null>(null);
@@ -1556,7 +1838,7 @@ export function PosDeskClient({
 
   useEffect(() => {
     if (!localFirstDraft || !portableDraftReady || !liveDraftToken) return;
-    localCartId.current ??= crypto.randomUUID();
+    localCartId.current ??= localRecovery.current.draft.sharedDraft?.id ?? localRecovery.current.draft.sharedDraftAttemptId ?? crypto.randomUUID();
     const callbacks: StaffReceiptCallbacks & { displayPresent(): void } = {
       state: () => {
         const pending = portableWorkspaceState?.scope ? portableDraftStates.get(portableWorkspaceState.scope) : undefined;
@@ -1571,7 +1853,7 @@ export function PosDeskClient({
           pairedReceiptPublisher.current?.();
         }
       },
-      customer: (request) => {
+      customer: async (request) => {
         if (request.cartId !== localCartId.current) return undefined;
         if (
           submitLockedRef.current ||
@@ -1580,6 +1862,10 @@ export function PosDeskClient({
         )
           return false;
         const customer = request.customer;
+        if(sharedDraftActions) {
+          try{return await sharedHandlers.current.customer(customer,{cartId:request.cartId,revision:request.revision});}
+          catch(error){setError(error instanceof Error ? error.message : "Could not sync this customer. Your ticket is kept.");return false;}
+        }
         const nextPayload = {
           ...JSON.parse(currentPortablePayload.current),
           customer,
@@ -1704,6 +1990,7 @@ export function PosDeskClient({
     services,
     portableWorkspaceState?.scope,
     portableWorkspaceState?.enrollmentGeneration,
+    sharedDraftActions,
   ]);
   // Paired devices receive each committed React edit immediately. The existing
   // Windows BroadcastChannel cadence remains unchanged above.
@@ -1751,6 +2038,7 @@ export function PosDeskClient({
   );
 
   const updateDraft = useCallback((next: Partial<DraftState>) => {
+    if(sharedMutationRef.current) return;
     setDraft((current) => ({ ...current, ...next }));
     setError(null);
   }, []);
@@ -2017,6 +2305,10 @@ export function PosDeskClient({
         setLastAction("Customer save blocked");
         return;
       }
+      if (customer && sharedDraftActions && localFirstDraft) {
+        void sharedHandlers.current.customer({id:customer.id,name:customer.name,phone:customer.phone}).catch(error=>showError(error instanceof Error ? error.message : "Could not add this customer."));
+        return;
+      }
 
       const nextCustomer = customer
         ? {
@@ -2057,6 +2349,8 @@ export function PosDeskClient({
       receiptLocked,
       showError,
       updateDraft,
+      sharedDraftActions,
+      localFirstDraft,
     ],
   );
 
@@ -2560,6 +2854,13 @@ export function PosDeskClient({
     }));
     setKeypadMode("amount");
     setError(null);
+    requestTwoPaneAmountFocus(line.id);
+  }
+
+  function requestTwoPaneAmountFocus(id: string) {
+    if (!twoPaneLayout) return;
+    requestedAmountFocus.current = id;
+    setAmountFocusTick(value => value + 1);
   }
 
   function releaseCompletedDisplayHold() {
@@ -2783,6 +3084,7 @@ export function PosDeskClient({
       selectedStaffId: line.staff_id,
     });
     setKeypadMode("amount");
+    requestTwoPaneAmountFocus(line.id);
   }
 
   function removeLine(lineId: string) {
@@ -2994,6 +3296,30 @@ export function PosDeskClient({
     setShowServicePicker(false);
     setServiceSearch("");
     setKeypadMode("amount");
+    requestTwoPaneAmountFocus(updatedLine.id);
+  }
+
+  function changeTwoPaneAmount(id: string, raw: string) {
+    if (!twoPaneLayout || receiptLocked || draft.editingLineId !== id || !/^[\d./]*$/.test(raw)) return;
+    releaseCompletedDisplayHold();
+    updateSelectedStaffAmount(raw);
+  }
+
+  function handleTwoPaneAmountKey(event: ReactKeyboardEvent<HTMLInputElement>, id: string) {
+    if (event.key === "Enter") { event.preventDefault(); return; }
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (receiptLocked || draft.editingLineId !== id) return;
+    if (replaceAmountLineRef.current === id && /^[\d./]$/.test(event.key)) {
+      event.preventDefault();
+      const input = event.currentTarget;
+      releaseCompletedDisplayHold();
+      // Reuse the keypad's first-key replacement rule, including the initial
+      // slash exception. Later native edits retain their caret/selection.
+      updateSelectedStaffAmount(normalizeKeypadInput(event.key === "/" ? draft.amountInput : event.key === "." ? "0" : "", event.key));
+      requestAnimationFrame(() => input.setSelectionRange(input.value.length, input.value.length));
+    } else if (event.key.length === 1 && !/^[\d./]$/.test(event.key)) {
+      event.preventDefault();
+    }
   }
 
   function appendNumericInput(current: string, key: string) {
@@ -3134,6 +3460,23 @@ export function PosDeskClient({
     setShowServicePicker(false);
   }, [setKeypadMode]);
 
+  useEffect(()=>{
+    const link=draft.sharedDraft;
+    if(!link || !sharedSnapshotReady || !portableWorkspaceState || receiptLocked || sharedMutationRef.current || sharedDraftRows.some(row=>row.id===link.id))return;
+    let active=true;
+    queueMicrotask(()=>{if(!active)return;try {
+      const fingerprint=JSON.stringify(recovery);
+      if(closedSharedArchiveRef.current!==fingerprint) {
+        archiveClosedHeldEdits(portableWorkspaceState.scope,recovery,draft.customerName || "Ticket");
+        closedSharedArchiveRef.current=fingerprint;
+      }
+      const empty={draft:{...emptyDraft},lines:[],customer:null};
+      if(!persistLocalPortableDraft(JSON.parse(currentPortablePayload.current),empty))throw new Error("Could not preserve this device state. Your work is still open.");
+      checkpointPortableDraft(empty);localRecovery.current=empty;localCartId.current=crypto.randomUUID();receiptRequestRef.current=null;
+      clearDraft();setClosedNotice("This draft was closed at another register. Your unsent edits are kept in Saved tickets · Read only.");
+    } catch(error){setError(error instanceof Error ? error.message : "Could not preserve edits. Keep this ticket open.");}});
+    return()=>{active=false;};
+  },[draft.sharedDraft,draft.customerName,sharedSnapshotReady,portableWorkspaceState,receiptLocked,sharedDraftRows,recovery,persistLocalPortableDraft,checkpointPortableDraft,clearDraft]);
   const closeHeldTicket = () => {
     if (
       !draft.heldTicket ||
@@ -3162,7 +3505,7 @@ export function PosDeskClient({
     }
   };
   useClosedHeldTicket({
-    visitId: draft.heldTicket?.visitId,
+    visitId: draft.sharedDraft ? undefined : draft.heldTicket?.visitId,
     blocked: receiptLocked,
     read: heldTicketState,
     close: closeHeldTicket,
@@ -3208,6 +3551,8 @@ export function PosDeskClient({
 
   const resetReceipt = useCallback(
     async (reason: "idle" | "manual" | "submitted" = "manual") => {
+      if(sharedMutationRef.current) return false;
+      if(pendingFinancialWork && reason!=="submitted"){setError(pendingFinancialMessage);return false;}
       if (resetInFlightRef.current) {
         return;
       }
@@ -3256,7 +3601,7 @@ export function PosDeskClient({
         setIsResetting(false);
       }
     },
-    [clearDraft, localFirstDraft, showError, syncEmptyLiveDraft, liveDraftPayloadKey, persistLocalPortableDraft],
+    [clearDraft, localFirstDraft, showError, syncEmptyLiveDraft, liveDraftPayloadKey, persistLocalPortableDraft, pendingFinancialWork],
   );
 
   useEffect(() => {
@@ -3285,6 +3630,7 @@ export function PosDeskClient({
   ]);
 
   function submitReceipt() {
+    if(sharedMutationRef.current){showError("Ticket is syncing. Please wait.");return;}
     if (localFirstDraft && !portableDraftReady) return;
     if (
       portableWorkspaceState &&
@@ -3309,6 +3655,10 @@ export function PosDeskClient({
     }
 
     const positiveLines = staffLines.filter(hasPositiveAmount);
+    if(sharedDraftActions && staffLines.some(line=>!line.staff_id || !Number.isFinite(line.amount) || line.amount<=0)) {
+      showError("Complete staff and amounts on every line, or remove unfinished lines before Submit.");
+      return;
+    }
     if (draft.sourceBookingId && positiveLines.length !== staffLines.length) {
       showError(
         "Enter an amount for each appointment service before submitting the ticket.",
@@ -3420,6 +3770,9 @@ export function PosDeskClient({
           return;
         }
         const input = {
+          sharedDraftId: draft.sharedDraft?.id,
+          sharedDraftRevision: draft.sharedDraft?.revision,
+          newCustomer: draft.newCustomer,
           requestId:
             receiptRequestRef.current ??
             (receiptRequestRef.current = crypto.randomUUID()),
@@ -3503,7 +3856,7 @@ export function PosDeskClient({
           });
           return;
         }
-        if (localFirstDraft && portableWorkspaceState && !rewardView?.request) {
+        if (localFirstDraft && portableWorkspaceState?.offlineEnabled && !rewardView?.request && !draft.sharedDraft) {
           // Commit the business command before clearing the form. Network and
           // display-draft conflicts must never prevent saving the next ticket.
           const staffAttendance: Record<
@@ -3694,7 +4047,19 @@ export function PosDeskClient({
     });
   }
 
-  function clearSelectedCustomer() {
+  async function clearSelectedCustomer() {
+    if (receiptLocked || sharedMutationRef.current) return;
+    if (sharedDraftActions && localFirstDraft) {
+      try {
+        const nextDraft = { ...draft, customerId: null, customerLookup: "", customerName: "", customerVisitId: null,
+          sourceBookingId: null, sourceBookingUpdatedAt: null, newCustomer: undefined,
+          ...(draft.heldTicket ? {convertedHeldTicket:draft.heldTicket,heldTicket:undefined} : {}) };
+        applySharedRecovery(await saveSharedRecovery({...recovery,draft:nextDraft,customer:null}, "active"));
+        setCustomerResults([]);setCustomerSearchComplete(false);setShowCustomerCreateModal(false);
+        setLastAction("Customer cleared");
+      } catch (error) { showError(error instanceof Error ? error.message : "Could not remove customer. Your ticket is kept."); }
+      return;
+    }
     if (draft.heldTicket) {
       showError("Save this ticket before selecting another customer.");
       return;
@@ -3712,7 +4077,41 @@ export function PosDeskClient({
     setLastAction("Customer cleared");
   }
 
-  function selectWaitingVisit(visit: CustomerVisitQueueItem) {
+  async function selectWaitingVisit(visit: CustomerVisitQueueItem, confirmed = false, expected?:CustomerSelectionIntent) {
+    const intent:CustomerSelectionIntent=expected ?? {cartId:localCartId.current,revision:currentPortablePayload.current};
+    if((intent.isCurrent && !intent.isCurrent()) || intent.cartId!==localCartId.current || intent.revision!==currentPortablePayload.current) {
+      pendingWaitingIntent.current=null;setPendingWaitingCustomer(null);
+      showError("This ticket changed. Choose the customer again.");return;
+    }
+    if (receiptLocked || sharedMutationRef.current) { showError(receiptLockMessage); return; }
+    if(pendingFinancialWork){showError(pendingFinancialMessage);return;}
+    const currentCustomerId = draft.customerId ?? liveCustomer?.id;
+    if (!confirmed && (currentCustomerId || draft.customerName) && currentCustomerId !== visit.customerId) {
+      pendingWaitingIntent.current=intent;
+      setPendingWaitingCustomer(visit);
+      return;
+    }
+    if (sharedDraftActions && localFirstDraft) {
+      setWaitingVisitBusyId(visit.id);
+      try {
+        const visitId = visit.queueKind === "booking" ? null : visit.visitId ?? visit.id;
+        const customer = {id:visit.customerId,name:visit.customerName,phone:visit.customerPhone,requestedServices:visit.requestedServices,visitId};
+        const nextDraft: DraftState = {
+          ...draft, customerId:visit.customerId,customerLookup:visit.customerPhone ?? "",customerName:visit.customerName,customerVisitId:visitId,
+          customerQueueNumber:visit.queueNumber,
+          sourceBookingId:visit.queueKind === "booking" ? visit.appointmentId : null,sourceBookingUpdatedAt:visit.queueKind === "booking" ? visit.appointmentUpdatedAt ?? null : null,newCustomer:undefined,
+          selectedServiceId:draft.selectedServiceId ?? visit.requestedServices.find(service=>serviceIdSet.has(service.id))?.id ?? null,
+          ...(draft.heldTicket && draft.heldTicket.visitId !== visitId ? {convertedHeldTicket:draft.heldTicket,heldTicket:undefined} : {}),
+        };
+        applySharedRecovery(await saveSharedRecovery({...recovery,draft:nextDraft,customer}, "active"));
+        setRemovedWaitingVisitIds(current=>new Set([...current,visit.id]));
+        setWaitingDrawerOpen(false);pendingWaitingIntent.current=null;setPendingWaitingCustomer(null);
+        void refreshWaiting();
+        setLastAction("Waiting customer added to current ticket");
+      } catch (error) { showError(error instanceof Error ? error.message : "Could not add this customer. Your ticket is kept."); }
+      finally {setWaitingVisitBusyId(null);}
+      return;
+    }
     if (draft.heldTicket) {
       showError("Save this ticket before selecting another customer.");
       return;
@@ -3930,7 +4329,7 @@ export function PosDeskClient({
     setLastAction("Customer create opened");
   }
 
-  function createCustomerFromModal() {
+  async function createCustomerFromModal() {
     const name = customerCreateDraft.name.trim();
 
     if (!name) {
@@ -3939,6 +4338,22 @@ export function PosDeskClient({
       return;
     }
 
+    if (localFirstDraft && sharedDraftActions) {
+      const customer={name,phone:customerCreateDraft.phone,email:customerCreateDraft.email};
+      try {
+        const originalCart=localCartId.current,originalPayload=currentPortablePayload.current;
+        if(!await approveCustomerChange({id:null,name,phone:customer.phone || null}))return;
+        if(originalCart!==localCartId.current || originalPayload!==currentPortablePayload.current)return;
+        const value=localRecovery.current;
+        const nextDraft:DraftState={...value.draft,customerId:null,customerName:name,customerLookup:customer.phone || customer.email,customerVisitId:null,
+          sourceBookingId:null,sourceBookingUpdatedAt:null,customerQueueNumber:null,newCustomer:customer,
+          ...(value.draft.heldTicket ? {convertedHeldTicket:value.draft.heldTicket,heldTicket:undefined} : {}),
+        };
+        applySharedRecovery(await saveSharedRecovery({...value,draft:nextDraft,customer:{id:null,name,phone:customer.phone || null}},"active"));
+        setShowCustomerCreateModal(false);setCustomerCreateDraft(emptyCustomerCreateDraft);
+      } catch(error){showError(error instanceof Error ? error.message : "Could not sync this new customer. Your ticket is kept.");}
+      return;
+    }
     if (localFirstDraft) {
       const customer = {
         name,
@@ -4103,8 +4518,9 @@ export function PosDeskClient({
   }
 
   const rootClass = isPortableSurface
-    ? "portable-pos-auto-scale grid h-full min-h-0 w-full gap-2 overflow-hidden"
+    ? "portable-pos-auto-scale grid h-full min-h-0 w-full flex-1 gap-2 overflow-hidden"
     : "grid min-h-[calc(100vh-120px)] grid-cols-1 gap-4 xl:grid-cols-[380px_minmax(360px,1fr)_360px]";
+  const incompleteTwoPaneAmount = twoPaneLayout && staffLines.some(line => Boolean(line.amount_input.trim()) && !parsePosAmountInput(line.amount_input).isValid);
   const rootStyle = isPortableSurface
     ? {
         gridTemplateColumns:
@@ -4120,16 +4536,54 @@ export function PosDeskClient({
     (totals.discount_amount > 0 ||
       totals.tax_amount !== 0 ||
       totals.tip_amount > 0);
-  const waitingDrawerTitle = visitQueue.length
+  const receiptTotal = (
+    <div
+      className={isPortableSurface ? "ml-auto flex min-w-0 flex-col items-end gap-1 text-right font-semibold" : "flex items-end justify-between gap-3 border-t border-zinc-200 pt-2 text-xl font-semibold"}
+      data-pos-receipt-total
+    >
+      <span className="text-sm uppercase text-zinc-500">
+        <WorkspaceText text={giftSession?.status === "open" && giftSession.amount>0 ? "Amount due" : "Total"} />
+      </span>
+      <span className={isPortableSurface ? "max-w-full break-all text-2xl tabular-nums" : "text-2xl tabular-nums"}>
+        {formatMoney(giftSession?.status === "open" ? (giftSession.total+giftSession.purchase-giftSession.amount)/100 : totals.total)}
+      </span>
+    </div>
+  );
+  const waitingDrawerTitle = isPortableSurface ? "Waiting" : visitQueue.length
     ? `${visitQueue.length} customer${visitQueue.length === 1 ? "" : "s"} waiting`
     : "No customer waiting";
   const waitingRows = (
     <div className="grid gap-2">
-      {visitQueue.map((visit) => {
+      {visitQueue.map((visit, index) => {
         const selected = selectedWaitingVisitId === visit.id;
         const busy = waitingVisitBusyId === visit.id;
         const menuOpen = openWaitingVisitMenuId === visit.id;
         const meta = getWaitingVisitMetaParts(visit);
+
+        if (isPortableSurface) return (
+          <article key={visit.id} className="border-b border-zinc-200 py-3" data-pos-waiting-row>
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2">
+              <p className="min-w-0 truncate text-sm font-semibold"><span className="mr-2 text-xs font-medium text-zinc-500">#{visit.queueNumber ?? index + 1}</span>{visit.customerName}</p>
+              <button type="button" className="min-h-11 shrink-0 rounded-lg bg-teal-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                data-pos-waiting-row-select aria-label={__vt(`Start ticket for ${visit.customerName}`)} disabled={receiptLocked || busy || !liveDraftToken}
+                onClick={() => { void selectWaitingVisit(visit); }}><WorkspaceText text={busy ? "Opening…" : "Start ticket"}/></button>
+              <div className="relative">
+                <button type="button" className="min-h-11 min-w-11 rounded-lg border border-zinc-200" aria-label={__vt(`More actions for ${visit.customerName}`)} aria-expanded={menuOpen}
+                  onClick={()=>setOpenWaitingVisitMenuId(menuOpen ? null : visit.id)} disabled={receiptLocked || busy}>•••</button>
+                {menuOpen && <div className="absolute right-0 top-full z-30 mt-1 min-w-44 rounded-lg border border-zinc-200 bg-white p-1 shadow-xl">
+                  {visit.queueKind === "booking" ? <a className="block min-h-11 px-3 py-3 text-sm" href={`/pos/portable/book?date=${visit.appointmentStartAt ? portableBusinessDate(portableWorkspaceState?.timezone ?? "America/Chicago",visit.appointmentStartAt) : today}`}><WorkspaceText text="Manage booking"/></a> : <>
+                    <button type="button" className="block min-h-11 w-full px-3 text-left text-sm" onClick={()=>{setOpenWaitingVisitMenuId(null);setEditingVisit(visit);setVisitEditName(visit.customerName);setVisitEditPhone(visit.customerPhone ?? "");}}><WorkspaceText text="Edit customer details"/></button>
+                    <button type="button" className="block min-h-11 w-full px-3 text-left text-sm" onClick={()=>{setOpenWaitingVisitMenuId(null);setPendingWaitingRemoval({visit,action:"left"});}}><WorkspaceText text="Left salon"/></button>
+                    <button type="button" className="block min-h-11 w-full px-3 text-left text-sm text-red-700" onClick={()=>{setOpenWaitingVisitMenuId(null);setPendingWaitingRemoval({visit,action:"remove"});}}><WorkspaceText text="Remove from waiting"/></button>
+                  </>}
+                </div>}
+              </div>
+            </div>
+            <p className="mt-1 text-xs text-zinc-500"><WorkspaceText text={visit.queueKind === "booking" ? "Booking" : "Check-in"}/>{" "}{draftClock(visit.queueKind === "booking" ? visit.appointmentStartAt ?? visit.checkedInAt : visit.checkedInAt,portableWorkspaceState?.timezone)}</p>
+            <p className="mt-1 text-sm">{visit.serviceLabel || visit.requestedServices.map(service=>service.name).join(" / ") || __vt("Services not selected")}</p>
+            <p className="mt-1 text-xs text-zinc-500">{[visit.assignedStaffName,visit.customerPhone ? `•••• ${visit.customerPhone.replace(/\D/g,"").slice(-4)}` : null].filter(Boolean).join(" · ")}</p>
+          </article>
+        );
 
         return (
           <div
@@ -4240,7 +4694,14 @@ export function PosDeskClient({
       })}
     </div>
   );
-  const waitingButton = (
+  const waitingButton = isPortableSurface ? (
+    <button type="button" ref={waitingButtonRef} data-pos-waiting-launcher aria-expanded={waitingDrawerOpen}
+      aria-label={__vt(`Open waiting list, ${visitQueue.length} waiting`)}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 border-b-2 px-3 py-2 text-sm font-semibold ${waitingDrawerOpen ? "border-teal-700 bg-teal-50 text-teal-900" : "border-transparent text-zinc-700"}`}
+      onClick={()=>{updateWaitingDrawerPlacement();setWaitingDrawerOpen(value=>!value);void refreshWaiting();}}>
+      <WorkspaceText text="Waiting"/><span className="rounded bg-zinc-100 px-1.5 text-xs tabular-nums" data-pos-waiting-count>{visitQueue.length}</span><span aria-hidden="true" data-pos-ticket-menu-chevron>⌄</span>
+    </button>
+  ) : (
     <button
       aria-expanded={waitingDrawerOpen}
       aria-label={__vt(
@@ -4261,7 +4722,9 @@ export function PosDeskClient({
       ref={waitingButtonRef}
       type="button"
     >
-      {isPortableSurface ? (
+      {isPortableSurface && twoPaneLayout ? (
+        <><span><WorkspaceText text="Waiting" /></span>{visitQueue.length > 0 && <span data-pos-waiting-count>{visitQueue.length}</span>}</>
+      ) : isPortableSurface ? (
         <>
           <svg
             aria-hidden="true"
@@ -4355,11 +4818,11 @@ export function PosDeskClient({
               {waitingDrawerTitle}
             </h2>
             <p className="text-xs font-medium text-zinc-500">
-              <WorkspaceText text="Oldest check-in first" />
+              <WorkspaceText text={isPortableSurface ? "Check-ins and appointments due" : "Oldest check-in first"} />
             </p>
           </div>
           <button
-            className="min-h-10 rounded-md border border-zinc-300 bg-white px-3 text-sm font-semibold"
+            className="min-h-11 rounded-md border border-zinc-300 bg-white px-3 text-sm font-semibold"
             onClick={() => {
               setWaitingDrawerOpen(false);
               setOpenWaitingVisitMenuId(null);
@@ -4373,7 +4836,34 @@ export function PosDeskClient({
           className="min-h-0 flex-1 overflow-auto px-3 py-3"
           data-pos-waiting-drawer-scroll
         >
-          <form
+          {isPortableSurface && localFirstDraft && sharedDraftActions ? <WaitingCustomerLookup
+            key={`${portableWorkspaceState?.scope}:${portableWorkspaceState?.enrollmentGeneration}:${localCartId.current ?? "new"}`}
+            disabled={receiptLocked || !portableDraftReady}
+            search={searchCustomersAction}
+            selectCustomer={async (customer,isCurrent) => {
+              if(!isCurrent()) return false;
+              if(receiptLocked || !portableDraftReady || !localCartId.current) throw new Error("Wait for this POS ticket to be ready.");
+              const applied=await sharedHandlers.current.customer({id:customer.id,name:customer.name,phone:customer.phone},{cartId:localCartId.current,revision:currentPortablePayload.current,isCurrent});
+              if(applied){setWaitingDrawerOpen(false);setLastAction("Customer added to current ticket");}
+              return applied;
+            }}
+            scanReceipt={async (code,isCurrent) => {
+              const cartId=localCartId.current, revision=currentPortablePayload.current;
+              if(!isCurrent()) return false;
+              if(receiptLocked || !portableDraftReady || !cartId) throw new Error("Wait for this POS ticket to be ready.");
+              const result=await (actions?.resolveScannedCheckinReceipt ?? resolveScannedCheckinReceipt)(code);
+              if(!isCurrent()) return false;
+              if(cartId!==localCartId.current || revision!==currentPortablePayload.current || submitLockedRef.current || resetInFlightRef.current || sharedMutationRef.current) {
+                throw new Error("This ticket changed while reading the receipt. Scan it again for the current ticket.");
+              }
+              if(result.error || !result.visit) throw new Error(result.error ?? "Receipt could not be scanned. Please retry.");
+              await selectWaitingVisit(result.visit,false,{cartId,revision,isCurrent});
+              const selected=localRecovery.current.draft;
+              return selected.customerId===result.visit.customerId && (result.visit.queueKind==="booking"
+                ? selected.sourceBookingId===result.visit.appointmentId
+                : selected.customerVisitId===(result.visit.visitId ?? result.visit.id));
+            }}
+          /> : <form
             className="mb-3 flex flex-wrap gap-2"
             onSubmit={async (event) => {
               event.preventDefault();
@@ -4410,7 +4900,7 @@ export function PosDeskClient({
             </label>
             <input
               id="checkin-receipt-scan"
-              className="min-w-0 flex-1 rounded-md border p-2 text-sm"
+              className="min-h-11 min-w-0 flex-1 rounded-md border p-2 text-sm"
               placeholder={__vt("Scan QR with your scanner")}
               value={receiptScan}
               onChange={(event) => setReceiptScan(event.target.value)}
@@ -4418,7 +4908,7 @@ export function PosDeskClient({
             />
             <button
               type="submit"
-              className="rounded-md border px-3 text-sm"
+              className="min-h-11 rounded-md border px-3 text-sm"
               disabled={receiptScanBusy || receiptLocked || !receiptScan.trim()}
             >
               {receiptScanBusy ? (
@@ -4432,7 +4922,7 @@ export function PosDeskClient({
                 <WorkspaceText text={receiptScanError} />
               </p>
             )}
-          </form>
+          </form>}
           {visitQueue.length === 0 ? (
             <div className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-3 text-sm font-medium text-zinc-600">
               <WorkspaceText text="Waiting 0" />
@@ -4443,7 +4933,7 @@ export function PosDeskClient({
         </div>
         <div className="flex shrink-0 justify-end border-t border-zinc-200 px-4 py-3">
           <button
-            className="min-h-10 rounded-md border border-zinc-300 bg-white px-3 text-sm font-semibold text-zinc-700"
+            className="min-h-11 rounded-md border border-zinc-300 bg-white px-3 text-sm font-semibold text-zinc-700"
             onClick={() => {
               setOpenWaitingVisitMenuId(null);
               if (isPortableSurface) void refreshWaiting();
@@ -4465,8 +4955,32 @@ export function PosDeskClient({
       : null;
 
   return (
-    <>
+    <div className={localFirstDraft ? "flex h-full min-h-0 flex-col" : "contents"} data-pos-desk-frame>
       {localFirstDraft&&<DraftRegistrationRecovery required={registrationReview} candidates={legacyCandidates} recover={recoverRegistration} choose={chooseLegacy}/>}
+      {pendingWaitingCustomer && <div className="fixed inset-0 z-[85] grid place-items-center bg-black/30 p-4" role="alertdialog" aria-modal="true" aria-label={__vt("Change customer?")}>
+        <section className="w-full max-w-md space-y-4 rounded-xl bg-white p-5 shadow-xl">
+          <h2 className="font-semibold"><WorkspaceText text="Change customer?"/></h2>
+          <p>{draft.customerName || liveCustomer?.name}{" → "}{pendingWaitingCustomer.customerName}</p>
+          <p className="text-sm text-zinc-600"><WorkspaceText text="The services on this ticket stay the same."/></p>
+          <div className="flex justify-end gap-2"><button type="button" className="min-h-11 rounded-lg border px-3" disabled={receiptLocked} onClick={()=>{pendingWaitingIntent.current=null;setPendingWaitingCustomer(null);}}><WorkspaceText text="Cancel"/></button>
+            <button type="button" className="min-h-11 rounded-lg bg-teal-700 px-3 text-white disabled:opacity-50" disabled={receiptLocked} onClick={()=>{const intent=pendingWaitingIntent.current;if(intent)void selectWaitingVisit(pendingWaitingCustomer,true,intent);}}><WorkspaceText text={isSharingDraft ? "Changing…" : "Change customer"}/></button></div>
+        </section>
+      </div>}
+      {pendingExternalCustomer && <div className="fixed inset-0 z-[85] grid place-items-center bg-black/30 p-4" role="alertdialog" aria-modal="true" aria-label={__vt("Change customer?")}>
+        <section className="w-full max-w-md space-y-4 rounded-xl bg-white p-5 shadow-xl"><h2 className="font-semibold"><WorkspaceText text="Change customer?"/></h2>
+          <p>{draft.customerName || liveCustomer?.name}{" → "}{pendingExternalCustomer.name}</p><p className="text-sm text-zinc-600"><WorkspaceText text="The services on this ticket stay the same."/></p>
+          <div className="flex justify-end gap-2"><button type="button" className="min-h-11 rounded-lg border px-3" onClick={()=>finishCustomerApproval(false)}><WorkspaceText text="Cancel"/></button>
+          <button type="button" className="min-h-11 rounded-lg bg-teal-700 px-3 text-white" onClick={()=>finishCustomerApproval(true)}><WorkspaceText text="Change customer"/></button></div>
+        </section>
+      </div>}
+      {pendingWaitingRemoval && <div className="fixed inset-0 z-[85] grid place-items-center bg-black/30 p-4" role="alertdialog" aria-modal="true" aria-label={__vt("Remove customer from waiting?")}>
+        <section className="w-full max-w-md space-y-4 rounded-xl bg-white p-5 shadow-xl">
+          <h2 className="font-semibold"><WorkspaceText text={pendingWaitingRemoval.action === "left" ? "Mark customer as left salon?" : "Remove customer from waiting?"}/></h2>
+          <p>{pendingWaitingRemoval.visit.customerName}</p><p className="text-sm text-zinc-600"><WorkspaceText text="This updates the waiting list for all devices."/></p>
+          <div className="flex justify-end gap-2"><button type="button" className="min-h-11 rounded-lg border px-3" onClick={()=>setPendingWaitingRemoval(null)}><WorkspaceText text="Cancel"/></button>
+            <button type="button" className="min-h-11 rounded-lg border border-red-300 px-3 text-red-700" onClick={()=>{const pending=pendingWaitingRemoval;setPendingWaitingRemoval(null);void changeLocalVisit(pending.visit,pending.action);}}><WorkspaceText text="Confirm"/></button></div>
+        </section>
+      </div>}
       {editingVisit && (
         <div
           className="fixed inset-0 z-[80] grid place-items-center bg-black/30"
@@ -4698,7 +5212,25 @@ export function PosDeskClient({
         </div>
       ) : null}
 
-      {showServicePicker ? (
+      {showServicePicker && twoPaneLayout && <dialog
+        ref={twoServicePicker}
+        data-pos-two-service-picker
+        data-pos-service-picker
+        data-touch-keyboard="off"
+        className="overflow-hidden rounded-lg border border-white/70 bg-white/90 p-4 shadow-2xl backdrop-blur backdrop:bg-zinc-950/40"
+        aria-label={__vt("All services")}
+        onCancel={() => setShowServicePicker(false)}
+        onClose={() => setShowServicePicker(false)}
+        onClick={event => { if (event.target === event.currentTarget) {
+          const bounds = event.currentTarget.getBoundingClientRect();
+          if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) setShowServicePicker(false);
+        } }}
+      >
+        <header><h2 className="text-lg font-semibold"><WorkspaceText text="All services" /></h2><button type="button" className="rounded border border-zinc-300 bg-white px-3 py-2 text-sm font-medium" onClick={() => setShowServicePicker(false)}><WorkspaceText text="Close" /></button></header>
+        <input type="search" data-touch-keyboard="off" autoComplete="off" className="w-full rounded border border-zinc-300 px-3 py-2" aria-label={__vt("Search services")} placeholder={__vt("Search services")} value={serviceSearch} onChange={event => setServiceSearch(event.target.value)} onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); setShowServicePicker(false); } else if (event.key === "Enter") event.preventDefault(); }} />
+        <ServiceCatalog services={services} preferences={catalogPreferences} selectedId={draft.selectedServiceId} disabled={receiptLocked} compact hideToolbar externalQuery={serviceSearch} customServiceDisabled={Boolean(draft.heldTicket)} onSelect={selectService} onSelectAddOn={selectAddOn} onCustomService={() => { setShowServicePicker(false); setShowCustomService(true); setKeypadMode("amount"); }} />
+      </dialog>}
+      {showServicePicker && !twoPaneLayout ? (
         <div
           className="fixed inset-0 z-40 flex items-center justify-center bg-zinc-950/40 px-4"
           onClick={(event) => {
@@ -4999,8 +5531,11 @@ export function PosDeskClient({
         className={rootClass}
         data-pos-desk-root
         data-pos-desk-surface={surface}
+        data-pos-layout={twoPaneLayout ? "two" : "current"}
+        ref={deskElement}
         style={rootStyle}
       >
+        {twoPaneLayout && <><div className={panelClass} data-pos-two-frame="receipt" aria-hidden="true" /><div className={panelClass} data-pos-two-frame="workspace" aria-hidden="true" /></>}
         <section className={panelClass} data-pos-receipt-panel>
           <div
             className={
@@ -5071,7 +5606,9 @@ export function PosDeskClient({
                 ? "shrink-0 space-y-2 border-b border-zinc-200 py-2"
                 : "shrink-0 space-y-3 border-b border-zinc-200 py-3"
             }
+            data-pos-customer-header
           >
+            <div className="contents" data-pos-ticket-shortcuts>
             {!(
               isPortableSurface &&
               localFirstDraft &&
@@ -5089,9 +5626,27 @@ export function PosDeskClient({
             {localFirstDraft && portableWorkspaceState && (
               <PortableDraftControls
                 businessDate={portableWorkspaceState.businessDate}
+                menuBar={isPortableSurface}
+                saveActionTarget={isPortableSurface ? saveActionTarget : undefined}
+                sharedOnly={Boolean(sharedDraftActions)}
                 timezone={portableWorkspaceState.timezone}
-                sharedSummary={sharedSummary}
+                disabled={isSharingDraft}
+                sharedSummary={sharedDraftActions ? {open:sharedDraftRows.length+portableLegacyDraftCount} : sharedSummary}
+                migrateSaved={sharedDraftActions ? async row => { await saveSharedRecovery(row.value,"saved",row.id); return true; } : undefined}
                 resolveSaved={async (value) => {
+                  if (value.draft.sharedDraft && sharedDraftActions) {
+                    const rows=await refreshSharedRows(),found=rows.find(row=>row.id===value.draft.sharedDraft!.id);
+                    if (!found) {
+                      archiveClosedHeldEdits(portableWorkspaceState.scope,value,value.draft.customerName || "Ticket");
+                      setClosedNotice("This draft was closed at another register. Your unsent edits are kept in Saved tickets · Read only.");
+                      return null;
+                    }
+                    if(found.revision!==value.draft.sharedDraft.revision) {
+                      archiveClosedHeldEdits(portableWorkspaceState.scope,value,`Edits · ${value.draft.customerName}`);
+                      return await loadSharedRecovery(found);
+                    }
+                    return await loadSharedRecovery({...found,payload:sharedRecoveryPayload(value)});
+                  }
                   if (!value.draft.heldTicket || !heldTicketLoad) return value;
                   const state = await heldTicketState?.(
                     value.draft.heldTicket.visitId,
@@ -5126,7 +5681,53 @@ export function PosDeskClient({
                     : recoveryFromHeld(found);
                 }}
                 sharedTickets={
-                  heldTicketLoad && staffRealtimeSalonId
+                  sharedDraftActions ? (open) => <>
+                    {sharedDraftError && <p role="alert" className="my-2 text-sm text-red-700"><WorkspaceText text={sharedDraftError}/></p>}
+                    <SharedDraftPicker<typeof recovery>
+                      timezone={portableWorkspaceState.timezone}
+                      load={async()=> (await refreshSharedRows()).map((row):SharedDraftRow<typeof recovery>=>{
+                        const value=recoveryWithSharedLink<typeof recovery>(row);
+                        const estimate=calculateTicketTotals({items:value.lines.map(line=>({line_total:line.amount})),discountType:value.draft.discountType,discountValue:Number(value.draft.discountInput)||0,tipValue:Number(value.draft.tipInput)||0});
+                        return {id:row.id,revision:row.revision,number:value.draft.customerQueueNumber ?? undefined,customerName:value.draft.customerName || null,
+                          label:value.lines.map(line=>`${line.service_label || "Service not selected"} · ${line.staff_name || staff.find(member=>member.id===line.staff_id)?.display_name || "Staff not selected"}`).join(" / ") || "Services not selected",
+                          detail:value.lines.some(line=>line.amount>0) ? `Estimated ${formatMoney(estimate.total)}` : "Not priced",updatedAt:row.updatedAt};
+                      })}
+                      open={async row=>{
+                        const current=localRecovery.current;
+                        if(row.id===current.draft.sharedDraft?.id && hasUnsavedDraftWork) {
+                          if(pendingFinancialWork)throw new Error(pendingFinancialMessage);
+                          const fresh=(await refreshSharedRows()).find(item=>item.id===row.id);
+                          if(!fresh)throw new Error("This ticket was closed at another register. Refresh Saved tickets.");
+                          let next:typeof recovery;
+                          if(fresh.revision===current.draft.sharedDraft.revision) {
+                            next=await loadSharedRecovery({...fresh,payload:sharedRecoveryPayload(current)});
+                            next=await saveSharedRecovery(next,"saved");
+                            applySharedRecovery(next);
+                          } else {
+                            archiveClosedHeldEdits(portableWorkspaceState.scope,current,`Edits · ${current.draft.customerName}`);
+                            next=await loadSharedRecovery(fresh);
+                            setClosedNotice("This ticket changed at another register. Its latest version is open; your unsent edits are kept in Saved tickets · Read only.");
+                          }
+                          return open(async()=>next,{currentPreserved:true});
+                        }
+                        return open(async()=>{
+                          const fresh=(await refreshSharedRows()).find(item=>item.id===row.id);
+                          if(!fresh) throw new Error("This ticket was closed at another register. Refresh Saved tickets.");
+                          return await loadSharedRecovery(fresh);
+                        });
+                      }}
+                      remove={async row=>{
+                        sharedEpochRef.current++;
+                        let result;
+                        try{result=await sharedDraftActions.cancel({id:row.id,revision:row.revision});}
+                        finally{sharedEpochRef.current++;}
+                        if(result.error || !result.draft) throw new Error(result.error ?? "Could not remove this saved ticket.");
+                        await refreshSharedRows();return true;
+                      }}
+                    />
+                    {heldTicketLoad && staffRealtimeSalonId && portableLegacyDraftCount>0 && <DeskRelay salonId={staffRealtimeSalonId} embedded draftsOnly timezone={portableWorkspaceState.timezone} load={loadLegacySavedTickets} cancel={heldTicketCancel}
+                      onOpen={async ticket=>{await open(async()=>{const latest=await loadLegacySavedTickets();const found=latest.data?.tickets.find(item=>item.visitId===ticket.visitId);if(!found)throw new Error(latest.error ?? "This ticket is already closed.");return recoveryFromHeld(found);});}}/>}
+                  </> : heldTicketLoad && staffRealtimeSalonId
                     ? (open) => (
                         <DeskRelay
                           salonId={staffRealtimeSalonId}
@@ -5152,7 +5753,14 @@ export function PosDeskClient({
                     : undefined
                 }
                 parkShared={
-                  holdSharedDraft
+                  sharedDraftActions ? async()=>{
+                    try {
+                      const next=await saveSharedRecovery(recovery,"saved");
+                      applySharedRecovery(next);
+                      showToast({title:"Draft saved",detail:"Saved across all devices",tone:"success"});
+                      return {value:next};
+                    } catch(error) {showError(error instanceof Error ? error.message : "Could not sync this ticket. Your work is kept.");return false;}
+                  } : holdSharedDraft
                     ? async () => {
                         if (!draft.customerId) return null;
                         if (isSubmitting || isResetting) return false;
@@ -5281,7 +5889,7 @@ export function PosDeskClient({
                 }
                 leading={isPortableSurface ? waitingButton : undefined}
                 scope={portableWorkspaceState.scope}
-                active={hasUnsavedDraftWork && !isSubmitting && !isResetting}
+                active={hasUnsavedDraftWork && !isSubmitting && !isResetting && !isSharingDraft}
                 activity={`${idleResetKey}:${posActivityTick}`}
                 value={recovery}
                 label={__vt(
@@ -5296,20 +5904,24 @@ export function PosDeskClient({
                     )
                   )
                     return false;
-                  localCartId.current = crypto.randomUUID();
+                  localCartId.current = saved.draft.sharedDraft?.id ?? crypto.randomUUID();
+                  receiptRequestRef.current = saved.draft.sharedDraft?.id ?? null;
                   completedLocalReceipt.current = null;
                   restorePortableDraft(saved);
                   return true;
                 }}
               />
             )}
+            </div>
             <GiftDeliveryReceipt
               session={giftDelivery}
               onClose={() => setGiftDelivery(null)}
             />
 
+            <div className="contents" data-pos-rewards-slot>
             {(draft.customerId || selectedCustomer?.id) && (
               <VisitRewards
+                compact={twoPaneLayout}
                 key={draft.customerId ?? selectedCustomer?.id}
                 scope="pos"
                 token={liveDraftToken}
@@ -5317,10 +5929,12 @@ export function PosDeskClient({
                 onChange={setRewardView}
               />
             )}
+            </div>
+            <div className="contents" data-pos-customer-selector>
             {selectedCustomer ? (
-              <div className="flex items-center justify-between gap-2 rounded border border-emerald-200 bg-emerald-50 px-2 py-1.5">
+              <div className="flex items-center justify-between gap-2 rounded border border-emerald-200 bg-emerald-50 px-2 py-1.5" data-pos-selected-customer>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-zinc-950">
+                  <p className="truncate text-sm font-semibold text-zinc-950" data-pos-selected-customer-name>
                     <CustomerName customer={selectedCustomer} />
                   </p>
                   {selectedCustomer.phone ? (
@@ -5333,6 +5947,7 @@ export function PosDeskClient({
                   className="shrink-0 rounded border border-emerald-300 bg-white px-2 py-1 text-xs font-medium text-zinc-800"
                   disabled={receiptLocked}
                   onClick={clearSelectedCustomer}
+                  data-pos-change-customer
                   type="button"
                 >
                   <WorkspaceText text="Change" />
@@ -5341,6 +5956,8 @@ export function PosDeskClient({
             ) : (
               <div className="relative">
                 <input
+                  data-touch-keyboard={twoPaneLayout ? "off" : undefined}
+                  inputMode={twoPaneLayout ? "search" : undefined}
                   className="w-full rounded border border-zinc-300 px-3 py-2 text-sm"
                   disabled={receiptLocked}
                   onChange={(event) => {
@@ -5404,6 +6021,7 @@ export function PosDeskClient({
                 ) : null}
               </div>
             )}
+            </div>
           </div>
 
           <div
@@ -5440,12 +6058,15 @@ export function PosDeskClient({
                     <div
                       className="grid min-h-12 grid-cols-[minmax(0,1fr)_max-content_2.5rem] items-center gap-1 border-b border-zinc-200 px-1 py-1.5 last:border-b-0"
                       data-pos-receipt-line
+                      data-pos-receipt-line-id={line.id}
+                      data-pos-receipt-line-active={draft.editingLineId === line.id || undefined}
                       key={line.id}
                       title={__vt(`${rowTitle} ${formatMoney(line.amount)}`)}
                     >
                       <button
                         className="min-w-0 rounded px-1 py-2 text-left transition hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950"
                         data-pos-receipt-line-item
+                        disabled={twoPaneLayout ? receiptLocked : undefined}
                         onClick={() => editLine(line)}
                         type="button"
                       >
@@ -5473,12 +6094,27 @@ export function PosDeskClient({
                           ) : null}
                         </span>
                       </button>
-                      <p
+                      {twoPaneLayout ? <label className="flex items-center gap-1 text-right text-sm font-semibold tabular-nums text-zinc-950" data-pos-two-line-price>
+                        <span aria-hidden="true">$</span><input
+                          ref={input => { if (input) amountInputs.current.set(line.id, input); else amountInputs.current.delete(line.id); }}
+                          type="text" inputMode="none" data-touch-keyboard="off" autoComplete="off" spellCheck={false}
+                          aria-label={`${__vt("Amount")} ${staffLabel} - ${serviceLabel}`}
+                          data-pos-line-amount={line.id} disabled={receiptLocked}
+                          value={line.amount_input}
+                          aria-invalid={Boolean(line.amount_input && !parsePosAmountInput(line.amount_input).isValid)}
+                          onFocus={() => { if (draft.editingLineId !== line.id) editLine(line); else { replaceAmountLineRef.current = line.id; setKeypadMode("amount"); } }}
+                          onPointerDown={event => { if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.altKey) event.preventDefault(); }}
+                          onMouseDown={event => { if (event.button === 0 && !event.ctrlKey && !event.metaKey && !event.altKey) event.preventDefault(); }}
+                          onClick={event => { editLine(line); event.currentTarget.focus({ preventScroll: true }); event.currentTarget.select(); }}
+                          onKeyDown={event => handleTwoPaneAmountKey(event, line.id)}
+                          onChange={event => changeTwoPaneAmount(line.id, event.target.value)}
+                        />
+                      </label> : <p
                         className="whitespace-nowrap text-right text-sm font-semibold tabular-nums text-zinc-950"
                         data-pos-receipt-line-price
                       >
                         {formatMoney(line.amount)}
-                      </p>
+                      </p>}
                       <button
                         aria-label={__vt(`Remove ${rowTitle}`)}
                         className="grid h-10 w-10 shrink-0 place-items-center rounded-md text-lg font-semibold text-red-600 transition hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
@@ -5754,17 +6390,14 @@ export function PosDeskClient({
               </>
             )}
             {giftSession?.status === "open" && giftSession.amount>0 && <div className="flex justify-between gap-3 text-sm text-teal-800" data-pos-gift-payment><span><WorkspaceText text="Paid with Gift card" /></span><span>−{formatMoney(giftSession.amount/100)}</span></div>}
-            <div
-              className="flex items-end justify-between gap-3 border-t border-zinc-200 pt-2 text-xl font-semibold"
-              data-pos-receipt-total
-            >
-              <span className="text-sm uppercase text-zinc-500">
-                <WorkspaceText text={giftSession?.status === "open" && giftSession.amount>0 ? "Amount due" : "Total"} />
-              </span>
-              <span className="text-2xl tabular-nums">
-                {formatMoney(giftSession?.status === "open" ? (giftSession.total+giftSession.purchase-giftSession.amount)/100 : totals.total)}
-              </span>
-            </div>
+            {isPortableSurface ? (
+              <div className="flex items-end justify-between gap-2 border-t border-zinc-200 pt-2" data-pos-receipt-footer>
+                {localFirstDraft && portableWorkspaceState && (
+                  <div ref={setSaveActionTarget} className="shrink-0" data-pos-save-action-outlet />
+                )}
+                {receiptTotal}
+              </div>
+            ) : receiptTotal}
             {!isPortableSurface || draft.heldTicket ? (
               <textarea
                 className="mt-2 w-full rounded border border-zinc-300 px-3 py-2"
@@ -5791,9 +6424,10 @@ export function PosDeskClient({
             isPortableSurface ? "p-3" : "p-4",
           ].join(" ")}
         >
-          <div className="mb-3 flex shrink-0 items-center justify-between gap-3">
+          <div className="mb-3 flex shrink-0 items-center justify-between gap-3" data-pos-board-heading>
             <h2 className="text-base font-semibold text-zinc-950">
-              <WorkspaceText text="Staff Turn Board" />
+              <WorkspaceText text={twoPaneLayout ? "Staff turn board" : "Staff Turn Board"} />
+              {twoPaneLayout && getActiveLine() && <span data-pos-two-active-line> – {staff.find(member => member.id === getActiveLine()?.staff_id)?.display_name ?? getActiveLine()?.staff_name} – {formatMoney(getActiveLine()!.amount)}</span>}
             </h2>
             <p className="rounded-full border border-teal-100 bg-teal-50/80 px-2.5 py-1 text-xs font-semibold text-teal-900">
               <WorkspaceText text="Large turn:" />{" "}
@@ -5971,6 +6605,9 @@ export function PosDeskClient({
             )}
             {services.length > 0 || isPortableSurface ? (
               <ServiceCatalog
+                twoPane={twoPaneLayout}
+                showCategories={layoutPreferences.showCategories}
+                onSearch={twoPaneLayout ? () => { setServiceSearch(""); setShowServicePicker(true); } : undefined}
                 services={services.map((service) => ({
                   ...service,
                   requested: requestedServices.some(
@@ -6018,7 +6655,7 @@ export function PosDeskClient({
             data-pos-amount-scroll
           >
             {customerClaim && customerClaimUrl ? (
-              <div className="mb-3 grid justify-items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50/80 px-3 py-4 text-center shadow-sm">
+              <div className="mb-3 grid justify-items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50/80 px-3 py-4 text-center shadow-sm" data-pos-history-claim>
                 <div>
                   <p className="text-sm font-bold text-emerald-950">
                     <WorkspaceText text="Save receipt & visit history to ReyLUMI" />
@@ -6213,6 +6850,7 @@ export function PosDeskClient({
             </div>
             <div className="mt-3" data-pos-gift-card-slot>
             <GiftPosControl
+              compact={twoPaneLayout}
               token={liveDraftToken}
               onCheckout={registerGiftCheckout}
               onSession={setGiftSession}
@@ -6236,6 +6874,7 @@ export function PosDeskClient({
           >
             {isPortableSurface && (
               <CompactCheckoutAdjustments
+                showLabels={twoPaneLayout}
                 disabled={receiptLocked}
                 discountInput={draft.discountInput}
                 discountType={draft.discountType}
@@ -6279,9 +6918,10 @@ export function PosDeskClient({
                   (!localFirstDraft && isPending) ||
                   isResetting ||
                   isSubmitting ||
-                  (localFirstDraft && !portableDraftReady)
+                  (localFirstDraft && !portableDraftReady) || incompleteTwoPaneAmount
                 }
                 onClick={submitReceipt}
+                title={incompleteTwoPaneAmount ? __vt("Complete the amount before submitting.") : undefined}
                 aria-busy={isSubmitting}
                 type="button"
               >
@@ -6296,6 +6936,6 @@ export function PosDeskClient({
           </div>
         </section>
       </div>
-    </>
+    </div>
   );
 }

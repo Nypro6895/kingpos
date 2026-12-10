@@ -12,7 +12,7 @@ export type AppLocalPortableDescriptor = {
 export type AppLocalPortableContext = AppLocalContext & { portable: AppLocalPortableDescriptor };
 export const APP_LOCAL_PORTABLE_ROUTES = ["/pos/portable", "/pos/portable/check-in", "/pos/portable/book", "/pos/portable/ticket", "/pos/portable/today", "/pos/portable/report"] as const;
 export const APP_LOCAL_PORTABLE_READS = {
-  "portable.workspace": { argumentKeys: [], access: "scoped", retention: "scoped", capability: "portable.pos.use" },
+  "portable.workspace": { argumentKeys: ["protocol"], access: "scoped", retention: "scoped", capability: "portable.pos.use" },
   "portable.check-in": { argumentKeys: [], access: "scoped", retention: "scoped", capability: "portable.checkin.use" },
   "portable.book": { argumentKeys: ["date"], access: "scoped", retention: "scoped", capability: "portable.book.view" },
   "portable.ticket": { argumentKeys: ["date"], access: "scoped", retention: "scoped", capability: "portable.today.view" },

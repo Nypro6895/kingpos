@@ -351,6 +351,7 @@ function PortableDailyWorkLog({
               actions={{
                 correctClosedTicket: correctPortableClosedPosTicketInline,
               }}
+              headerActions={<PortableReceiptPrintActions ticket={ticket} iconOnly />}
               businessDateCompactLabel={selectedDateCompactLabel}
               canApplyFinancialCorrection={false}
               canEdit={canEdit}
@@ -364,7 +365,7 @@ function PortableDailyWorkLog({
               ticket={toEditableTicket(ticket, services)}
               timeZone={timeZone}
             />
-            <PortableReceiptPrintActions ticket={ticket} /></div>
+            </div>
           ))}
         </div>
       </section>

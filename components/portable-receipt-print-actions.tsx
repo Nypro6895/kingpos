@@ -7,7 +7,7 @@ import { portableTicketPrintReceipt } from "@/lib/portable-receipt-print";
 import { receiptDevicePrintAuthority } from "@/lib/provisional-receipt-print";
 import { portableBusinessDate } from "@/lib/portable-business-day";
 
-export function PortableReceiptPrintActions({ ticket }: { ticket: PortableTicketRow }) {
+export function PortableReceiptPrintActions({ ticket, iconOnly = false }: { ticket: PortableTicketRow; iconOnly?: boolean }) {
   const context = useReceiptContext(), usesSavedSnapshot = useRef(false);
   if (!context || ticket.status !== "closed") return null;
   let receipt;
@@ -32,5 +32,5 @@ export function PortableReceiptPrintActions({ ticket }: { ticket: PortableTicket
     return portableTicketPrintReceipt(ticket, context.brand.salonName);
   };
   const validatePrint = async () => { if (usesSavedSnapshot.current && !(await receiptDevicePrintAuthority(context.scope))) throw new Error("Reconnect and unlock POS before printing this saved receipt."); };
-  return <div className="px-3 pb-2"><ReceiptPrintActions receipt={receipt} receiptId={ticket.id} loadReceipt={loadReceipt} validatePrint={validatePrint} /></div>;
+  return <div className={iconOnly ? "shrink-0" : "px-3 pb-2"} onClick={iconOnly ? event => event.stopPropagation() : undefined}><ReceiptPrintActions iconOnly={iconOnly} receipt={receipt} receiptId={ticket.id} loadReceipt={loadReceipt} validatePrint={validatePrint} /></div>;
 }
