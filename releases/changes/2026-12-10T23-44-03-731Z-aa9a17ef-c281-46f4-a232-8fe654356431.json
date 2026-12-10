@@ -1,0 +1,162 @@
+{
+  "kind": "change",
+  "changeId": "portable-queue-shared-drafts-20261210",
+  "status": "ready",
+  "summary": "Coordinator H iOS integration, verified H 1.0.1 (114): Portable Waiting and shared drafts, verified through actual Next UI and real isolated backend; protected booking/Gift completion",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "DEPLOY_QUEUE.md",
+    "app/(app)/layout.tsx",
+    "app/(app)/pos/portable/page.tsx",
+    "app/api/pos/portable/waiting/route.ts",
+    "app/globals.css",
+    "app/pos/portable/actions.ts",
+    "app/pos/portable/book/portable-book-workspace.tsx",
+    "app/pos/portable/portable-draft-controls.tsx",
+    "app/pos/portable/portable-panels.tsx",
+    "app/pos/portable/shared-draft-picker.tsx",
+    "app/pos/pos-desk-client.tsx",
+    "app/pos/pos-rapid-mobile-bridge.tsx",
+    "app/pos/pos-rapid-mobile.module.css",
+    "app/service-relay/desk-relay.tsx",
+    "components/app-local-portable-workspace.tsx",
+    "lib/app-local-command-policy.json",
+    "lib/app-local-commands-server.generated.ts",
+    "lib/app-local-portable-actions.generated.json",
+    "lib/app-local-portable-http-metadata.ts",
+    "lib/app-local-portable-http-server.ts",
+    "lib/app-local-portable-metadata.ts",
+    "lib/app-local-portable-server.ts",
+    "lib/portable-booking-ticket.ts",
+    "lib/portable-shared-draft.ts",
+    "lib/portable-workstation-client.ts",
+    "lib/pos-local-display.ts",
+    "supabase/migrations/20261210011000_portable_shared_drafts_waiting.sql",
+    "supabase/migrations/20261210021000_shared_draft_gift_completion.sql",
+    "tests/portable-booking-ticket-ack.test.mjs",
+    "tests/portable-held-ticket-command-route.test.mjs",
+    "tests/portable-native-device-preparation.test.mjs",
+    "tests/portable-panels-entry-search.browser.test.mjs",
+    "tests/portable-queue-mobile-wrapper.browser.test.mjs",
+    "tests/portable-shared-customer-ack.test.mjs",
+    "tests/portable-shared-draft-command-route.test.mjs",
+    "tests/portable-shared-draft-gift.integration.test.mjs",
+    "tests/portable-shared-drafts.integration.test.mjs",
+    "tests/portable-waiting-current-ticket.browser.test.mjs",
+    "tests/portable-waiting-protocol.test.mjs",
+    "tests/pos-saved-delete-ui.test.mjs",
+    "types/customer-visit.ts",
+    "types/portable-shared-draft.ts",
+    "types/pos-desk.ts"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\native-h-ready\\frozen-source",
+    "commit": "2fb26145087852e5c307707a3b4315627390ea7a"
+  },
+  "integrationOfEvents": [
+    "baca8ec4-a0ab-4890-847c-4566a3a94914"
+  ],
+  "dependencies": [
+    "portable-ui-real-preview-hardening-20261210"
+  ],
+  "supersedesEvents": [],
+  "omittedFiles": [],
+  "renamedFiles": [
+    {
+      "from": "supabase/migrations/20261210010000_portable_shared_drafts_waiting.sql",
+      "to": "supabase/migrations/20261210011000_portable_shared_drafts_waiting.sql",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/portable-migration-version-mapping.json",
+      "note": "Use current exact H implementation after approved integration fixes, not old producer SQL bytes."
+    },
+    {
+      "from": "supabase/migrations/20261210020000_shared_draft_gift_completion.sql",
+      "to": "supabase/migrations/20261210021000_shared_draft_gift_completion.sql",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/portable-migration-version-mapping.json",
+      "note": "Use current exact H implementation after approved integration fixes, not old producer SQL bytes."
+    }
+  ],
+  "scopeNotes": "IOSONLY; original producer/web READY/history retained. Not recorded until coordinator confirms both complete H gates, signed archive, accepted upload and Apple VALID. No Store/physical/provider/account-erasure acceptance inferred.",
+  "validation": [
+    {
+      "name": "Exact immutable Git H source snapshot; explicit deleted/renamed/nonruntime paths",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/native-h-ready/plan.json"
+    },
+    {
+      "name": "H/G runtime and migration identity with H native QA/preflight-only differences",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/native-h-runtime-binding-proof.json"
+    },
+    {
+      "name": "Both H preflight plus287/287 full tests across16hosts and archives",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/native-h-publication-gates.json"
+    },
+    {
+      "name": "Signed H archive/source/native/bundle manifests, actual version/build, accepted upload and Apple VALID",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/native-h-publication-gates.json"
+    }
+  ],
+  "nativeVerification": {
+    "source": "2fb26145087852e5c307707a3b4315627390ea7a",
+    "version": "1.0.1",
+    "build": "114",
+    "appleBuildId": "cd5f32a9-22b9-4477-af4e-784ae96681b2",
+    "appleProcessingState": "VALID",
+    "gatePath": "C:/Reylumi/artifacts/release-20261210/native-h-publication-gates.json",
+    "testFlightAvailabilityVerified": true,
+    "existingTestFlightGroupVerified": true
+  },
+  "id": "aa9a17ef-c281-46f4-a232-8fe654356431",
+  "recordedAt": "2026-12-10T23:44:03.731Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "fileHashes": {
+    "DEPLOY_QUEUE.md": "99bf6b9c16957b67bc6bbdd84f19c207484e2bf8e68e89fd885ac9570e3525d8",
+    "app/(app)/layout.tsx": "19da11320cf22f9a541fddb5a566b56d7577b6c0c47d27a5a19bd371d4443308",
+    "app/(app)/pos/portable/page.tsx": "4439fd04a5d6884f98db8cce3133b7d931608bc0436af154e0b21e55f4144293",
+    "app/api/pos/portable/waiting/route.ts": "684c6822bd9ffc7fb0f138569919c655baeca1f86e8ee63fba63e1d5abbd2f9d",
+    "app/globals.css": "7b68a6448928f778686dc79dec0e42c60c695ec5f0efb8e746c4568da128cee6",
+    "app/pos/portable/actions.ts": "72f62f94668be07b2fdabd67125070953314b387f94129b29c538eba442c5508",
+    "app/pos/portable/book/portable-book-workspace.tsx": "b96895969c83eb30dd59f5f4bd47d390fc19640e48549e1033003057cb7d31b4",
+    "app/pos/portable/portable-draft-controls.tsx": "0724a4bec49fccad453bdbd101271bec78125c4e5949e275f00af3896fcdc17b",
+    "app/pos/portable/portable-panels.tsx": "290229413d3673d5d774ac7f474c2dd7c9385e08cc9399c0ce98c1c37734d64e",
+    "app/pos/portable/shared-draft-picker.tsx": "1a22df7f29990104f0a7a98c6043fb6f139e3da5f3510cd7e3ce79a15a0e59c5",
+    "app/pos/pos-desk-client.tsx": "cc14b12b3847fbec81745874b4e2eb302c4f92b5a50886c080e5c022dfb97eed",
+    "app/pos/pos-rapid-mobile-bridge.tsx": "154d43e88dfeef0ca9516fa3a5f6cd6e9600e8afed196a87d00acf685490886a",
+    "app/pos/pos-rapid-mobile.module.css": "da719d66c60642f11fc02104e9819ad5414f82a20f9be9c8625e35cb8c1fafcf",
+    "app/service-relay/desk-relay.tsx": "0f4530dec64f0fa762a828443e35bf4cb8b0553a6fc24223d7226b3daa76fa26",
+    "components/app-local-portable-workspace.tsx": "02c9b388ebc76b90217760db392f027b3ccdd6cc0aadba0e3733484f22c7165f",
+    "lib/app-local-command-policy.json": "662061d5f428a441d0a60dbe441d30da7efd89fb7c117945cb04cd5f52292722",
+    "lib/app-local-commands-server.generated.ts": "ddb618f6e12f097ad57f281325aed656ee9fdd43d71b7619f09fa27d87f51005",
+    "lib/app-local-portable-actions.generated.json": "e1e3f94aba9ec6d5a2010d910489f8eeb86a8872875160ba62f1852d662541e4",
+    "lib/app-local-portable-http-metadata.ts": "89293da1d34ed1f44887301574ee2974114a9dbf10a4695006db88a826d7f8e0",
+    "lib/app-local-portable-http-server.ts": "a99c9bcf949de75f48dea6ce2710a95b153bdb2a13eea35d01fae2d127066cdc",
+    "lib/app-local-portable-metadata.ts": "3b524b16bc8b7c6c69d553ec884429fe1e5f864fc59fd5ad3a97cef641a2216d",
+    "lib/app-local-portable-server.ts": "50cf87c121e754d7251605daf0ddfdfc94961f0c2f2e768cacfafdb3e0d0ffd5",
+    "lib/portable-booking-ticket.ts": "798394fa3609b2cb133581e8fa196c8bc2f6e20a1fda9636cebdb69a1a914c8f",
+    "lib/portable-shared-draft.ts": "5f47e1b6ca2fda79434ed7c2bbfa1bafb568c5e9b08548fef8317c343e670a50",
+    "lib/portable-workstation-client.ts": "7f581609ef4e0e1b67869dd2d4d737917ef060de4867d265027ee4125b3983a8",
+    "lib/pos-local-display.ts": "b75a6d8a5dfb2df2946cf78a2e6c201d9cf2cd8240f210cc555333b6137370d4",
+    "supabase/migrations/20261210011000_portable_shared_drafts_waiting.sql": "a10c9e7378221dfc84734befdf5667238e6deaed0f146162cfd6a885dba319f0",
+    "supabase/migrations/20261210021000_shared_draft_gift_completion.sql": "f4aeeb49c5669541945ed1b6c1eba2f89f3d15634e7ba21072cbafe91a0a850a",
+    "tests/portable-booking-ticket-ack.test.mjs": "8806140f113be68e6abe5668eed873abca52cfcdd945a3a0201c40b566f518bc",
+    "tests/portable-held-ticket-command-route.test.mjs": "7525ebe6b4d67ed54be584d56406c85df4e59a513e2724c3f24cd4ba83e1460e",
+    "tests/portable-native-device-preparation.test.mjs": "b62d49182674f568ca8cea50307fc082921ca85ebb6757e82ff25265e174597d",
+    "tests/portable-panels-entry-search.browser.test.mjs": "cb192fe0d1dd787ca3217811ddb48861b26040955318bb5eda4a276698925ff6",
+    "tests/portable-queue-mobile-wrapper.browser.test.mjs": "6e87be3d38b415a964d6efb0f5155b1f297a6595662de20f4556ba53f3516923",
+    "tests/portable-shared-customer-ack.test.mjs": "92aea415f3e468d9ee281605977e4bd258f2d90d80f0c323f1cf49c171aacc1e",
+    "tests/portable-shared-draft-command-route.test.mjs": "0d1072352cb3cb3c8c9e6a0dbc0f837eb30a80a5a528278695612e1ec04fab96",
+    "tests/portable-shared-draft-gift.integration.test.mjs": "3783e8ba6d195f47d3f1e3dc1d46e9b0853c17d29ba07868ac41d35cb3ecafc1",
+    "tests/portable-shared-drafts.integration.test.mjs": "771869f5382265a52313c27d1eef4af12812a9493347caaa0b5b822ae8ef9a58",
+    "tests/portable-waiting-current-ticket.browser.test.mjs": "73cbbbb357b5ea8357e0199aa33067be2f7625ee3f6460f2759d430b13b4e9b5",
+    "tests/portable-waiting-protocol.test.mjs": "8eeea9fb41c067c33d72b5a31867a92b7b10ca6059513c7809a643514850c9d6",
+    "tests/pos-saved-delete-ui.test.mjs": "da6a6fcd1574b717340362eada6819d9edc22e7a1e59847adc4d22ce9a8fb01c",
+    "types/customer-visit.ts": "ffae3b4c54f98e5bacd390ea34dae21a8758bd72900c4cfc6e7a464bcbd0fde0",
+    "types/portable-shared-draft.ts": "3b828ee71ffdff2440d7e72cc317e264de3e54882411d331c7cc7c87b087bd99",
+    "types/pos-desk.ts": "f929b5c9f76d57d1798662626614655b07d34865dcd8617e247bf2b8147a1119"
+  }
+}

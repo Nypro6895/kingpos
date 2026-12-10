@@ -1,0 +1,79 @@
+{
+  "kind": "change",
+  "changeId": "security-ci-helper-restoration-20261210",
+  "status": "ready",
+  "summary": "Coordinator H iOS integration, verified H 1.0.1 (114): Restore exact reviewed readonly security CI workflow,2 command helpers and5 missing synthetic regressions; preservefailclosedchecks and current runtime",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    ".github/workflows/security-checks.yml",
+    "scripts/security-audit.mjs",
+    "scripts/security-checks.mjs",
+    "tests/abuse-signals.test.mjs",
+    "tests/abuse-prevention.integration.test.mjs",
+    "tests/staff-tickets-security.test.mjs",
+    "tests/market-safari-checkout.test.mjs",
+    "tests/recovery-completion-runtime.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\native-h-ready\\frozen-source",
+    "commit": "2fb26145087852e5c307707a3b4315627390ea7a"
+  },
+  "integrationOfEvents": [
+    "8ac46caf-b616-4c0d-a02d-c2801b1df4f3"
+  ],
+  "dependencies": [],
+  "supersedesEvents": [],
+  "omittedFiles": [],
+  "renamedFiles": [],
+  "scopeNotes": "IOSONLY; original producer/web READY/history retained. Not recorded until coordinator confirms both complete H gates, signed archive, accepted upload and Apple VALID. No Store/physical/provider/account-erasure acceptance inferred.",
+  "validation": [
+    {
+      "name": "Exact immutable Git H source snapshot; explicit deleted/renamed/nonruntime paths",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/native-h-ready/plan.json"
+    },
+    {
+      "name": "H/G runtime and migration identity with H native QA/preflight-only differences",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/native-h-runtime-binding-proof.json"
+    },
+    {
+      "name": "Both H preflight plus287/287 full tests across16hosts and archives",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/native-h-publication-gates.json"
+    },
+    {
+      "name": "Signed H archive/source/native/bundle manifests, actual version/build, accepted upload and Apple VALID",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/native-h-publication-gates.json"
+    }
+  ],
+  "nativeVerification": {
+    "source": "2fb26145087852e5c307707a3b4315627390ea7a",
+    "version": "1.0.1",
+    "build": "114",
+    "appleBuildId": "cd5f32a9-22b9-4477-af4e-784ae96681b2",
+    "appleProcessingState": "VALID",
+    "gatePath": "C:/Reylumi/artifacts/release-20261210/native-h-publication-gates.json",
+    "testFlightAvailabilityVerified": true,
+    "existingTestFlightGroupVerified": true
+  },
+  "id": "e2eea366-5bab-4bdd-813c-69cd4fd2430d",
+  "recordedAt": "2026-12-10T23:44:05.142Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "fileHashes": {
+    ".github/workflows/security-checks.yml": "c4dd0e110c4800a01ca5ce751777fb42a19d9a874ce2b7e06af4f655e66f6314",
+    "scripts/security-audit.mjs": "e693d8625a83623fab6f88148aac3a347ca31b28cde5a3553fa063330d509386",
+    "scripts/security-checks.mjs": "eb82dd1cece097d572677976070e2bc105a4b3235124d5c72c52f0beaf7844ea",
+    "tests/abuse-signals.test.mjs": "8e276f605b306dbfb20938405359aca176c0cedbf0280015c258b5a5d545ce14",
+    "tests/abuse-prevention.integration.test.mjs": "476e4c622aa05de8025dcccb35b9f5044864ab9631ac0d7dff550fce732f5fd5",
+    "tests/staff-tickets-security.test.mjs": "392f1ee65ac1a7535b145343056bb97e5209902424322508416cccf93059d4bc",
+    "tests/market-safari-checkout.test.mjs": "18868f5c960cd3e9368481bb9052201a75f82aae6f352171acb746241e5380b3",
+    "tests/recovery-completion-runtime.test.mjs": "eadfbd1534094c451f2bded3b05836280566350e19cb5c9c5cbd61238dea71bd",
+    "DEPLOY_QUEUE.md": "99bf6b9c16957b67bc6bbdd84f19c207484e2bf8e68e89fd885ac9570e3525d8"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "kind": "change",
+  "changeId": "content-viewer-visual-viewport-20261210",
+  "status": "ready",
+  "summary": "Coordinator H iOS integration, verified H 1.0.1 (114): Fix actual iPad post-viewer pan/focused composer and restore actor-scoped acknowledged Profile/Explore follow sync with per-field stale-read protection and Activity fresh reads",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "components/content-viewer.tsx",
+    "components/explore-social.tsx",
+    "tests/ipad-explore-two-fixes.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\native-h-ready\\frozen-source",
+    "commit": "2fb26145087852e5c307707a3b4315627390ea7a"
+  },
+  "integrationOfEvents": [
+    "0e74bb44-9bc4-400a-b066-ff2d536d7aea"
+  ],
+  "dependencies": [],
+  "supersedesEvents": [],
+  "omittedFiles": [],
+  "renamedFiles": [],
+  "scopeNotes": "IOSONLY; original producer/web READY/history retained. Not recorded until coordinator confirms both complete H gates, signed archive, accepted upload and Apple VALID. No Store/physical/provider/account-erasure acceptance inferred.",
+  "validation": [
+    {
+      "name": "Exact immutable Git H source snapshot; explicit deleted/renamed/nonruntime paths",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/native-h-ready/plan.json"
+    },
+    {
+      "name": "H/G runtime and migration identity with H native QA/preflight-only differences",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/native-h-runtime-binding-proof.json"
+    },
+    {
+      "name": "Both H preflight plus287/287 full tests across16hosts and archives",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/native-h-publication-gates.json"
+    },
+    {
+      "name": "Signed H archive/source/native/bundle manifests, actual version/build, accepted upload and Apple VALID",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/native-h-publication-gates.json"
+    }
+  ],
+  "nativeVerification": {
+    "source": "2fb26145087852e5c307707a3b4315627390ea7a",
+    "version": "1.0.1",
+    "build": "114",
+    "appleBuildId": "cd5f32a9-22b9-4477-af4e-784ae96681b2",
+    "appleProcessingState": "VALID",
+    "gatePath": "C:/Reylumi/artifacts/release-20261210/native-h-publication-gates.json",
+    "testFlightAvailabilityVerified": true,
+    "existingTestFlightGroupVerified": true
+  },
+  "id": "5e1649d1-e271-48a9-843c-7cb240e7dfb5",
+  "recordedAt": "2026-12-10T23:44:02.726Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "fileHashes": {
+    "components/content-viewer.tsx": "61523c688befc0bcf66b975a441095a32e36c85af095dcda35f12e986622ba26",
+    "components/explore-social.tsx": "11dc6adde7c1a5f8495a11480fe09ed1cda56e1a1b3326fae2f8655095a97e70",
+    "tests/ipad-explore-two-fixes.test.mjs": "84966c084010ee2b6171b2ddd7b7085816bd9cc8fea6842f204f320a3c019ab0",
+    "DEPLOY_QUEUE.md": "99bf6b9c16957b67bc6bbdd84f19c207484e2bf8e68e89fd885ac9570e3525d8"
+  }
+}

@@ -1,3 +1,12 @@
+## 2026-12-10 — Đã phát hành TestFlight H cùng web G/backend
+- Phạm vi: iOS TestFlight / web / backend / Windows hosted; không phải App Store publication.
+- File chính: `releases/history/2026-12-10T23-46-15-339Z-65c941cf-f44a-4dfd-be9e-b3fa58524f78.json`; source H `2fb26145087852e5c307707a3b4315627390ea7a`; source web G `9e81c1a0922d18525cb14681a6548be7e4642a4f`.
+- Thay đổi & lý do: chốt 46 READY event iOS (44 producer và 2 native QA), gồm 24 revision IOSONLY mới và 22 READY giữ nguyên; web giữ nguyên 54 READY và receipt fdbcbd9b-3e9a-40fc-891a-5b1a09d595ca.
+- Ảnh hưởng / rủi ro: tái dùng rõ ràng preflight + full gate R6 trên cùng source H (iPhone/iPad mỗi loại 287/287, 16 host), xác minh fresh bundle/archive ký, upload accepted, Apple VALID và nhóm TestFlight hiện có. Không mời tester, đổi metadata Store hoặc ghi giao dịch thật.
+- Cần làm khi deploy: chỉ đóng đúng 46 UUID/kênh trong receipt H; giữ nguyên mọi mục lịch sử/chưa hoàn tất bên dưới. Máy thật/provider, xóa tài khoản E2E và Store vẫn còn riêng. Không chạy lại 37 migration.
+- Đã kiểm tra: iOS 1.0.1 (114), Apple build `cd5f32a9-22b9-4477-af4e-784ae96681b2`, TestFlight IN_BETA_TESTING chưa hết hạn và nhóm cũ được đối chiếu. Windows giữ shell/installer 0.7.10, web hosted G; không có EXE mới.
+- Trạng thái: WEB/BACKEND ĐÃ DEPLOY; iOS 1.0.1 (114) TESTFLIGHT AVAILABLE; APP STORE CHƯA ĐƯỢC TUYÊN BỐ PHÁT HÀNH.
+
 ## 2026-12-10 — Đã phát hành web G/backend; native H chưa upload
 - Phạm vi: web / backend / DB / Windows hosted; iOS giữ trạng thái chờ ký/upload/Apple.
 - File chính: `releases/history/2026-12-10T22-45-51-606Z-fdbcbd9b-3e9a-40fc-891a-5b1a09d595ca.json`; source G `9e81c1a0922d18525cb14681a6548be7e4642a4f`; deployment `dpl_J2swu79XYmi4yvUaR3osbyycMhLr`.

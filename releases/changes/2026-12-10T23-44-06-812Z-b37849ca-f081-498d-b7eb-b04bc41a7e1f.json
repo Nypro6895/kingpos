@@ -1,0 +1,111 @@
+{
+  "kind": "change",
+  "changeId": "staff-customer-notification-audit-20261209",
+  "status": "ready",
+  "summary": "Coordinator H iOS integration, verified H 1.0.1 (114): Staff/customer inbox lifecycle, stale response and customer privacy guards; booking worker rights and cron source prepared. Local only.",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "app/api/internal/booking-messages/route.ts",
+    "app/api/staff/cancel-booking-request/route.ts",
+    "app/api/staff/confirm-booking/route.ts",
+    "app/notifications/actions.ts",
+    "app/notifications/notification-list.tsx",
+    "app/staff/appointments/actions.ts",
+    "app/staff/appointments/staff-booking-visit.tsx",
+    "app/staff/appointments/staff-schedule-view.tsx",
+    "lib/booking-notifications.ts",
+    "lib/notification-feed-items.ts",
+    "lib/staff-appointments.ts",
+    "lib/vietnamese-workspace-copy.json",
+    "tests/helpers/staff-booking-response-db.mjs",
+    "tests/staff-appointment-cards-ui.test.mjs",
+    "tsconfig.json",
+    "types/notifications.ts",
+    "vercel.json",
+    "supabase/migrations/20261210020000_staff_customer_notification_followup.sql",
+    "tests/helpers/notification-feed-mapper.mjs",
+    "tests/helpers/staff-customer-notification-db.mjs",
+    "tests/staff-customer-booking-worker.test.mjs",
+    "tests/staff-customer-notification-action.test.mjs",
+    "tests/staff-customer-notification-content-ui.test.mjs",
+    "tests/staff-customer-notifications.integration.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\native-h-ready\\frozen-source",
+    "commit": "2fb26145087852e5c307707a3b4315627390ea7a"
+  },
+  "integrationOfEvents": [
+    "10d48a28-fac2-4bd7-9c6c-ddc20a10f23b"
+  ],
+  "dependencies": [
+    "staff-booking-cards-20261209"
+  ],
+  "supersedesEvents": [],
+  "omittedFiles": [],
+  "renamedFiles": [],
+  "scopeNotes": "IOSONLY; original producer/web READY/history retained. Not recorded until coordinator confirms both complete H gates, signed archive, accepted upload and Apple VALID. No Store/physical/provider/account-erasure acceptance inferred.",
+  "validation": [
+    {
+      "name": "Exact immutable Git H source snapshot; explicit deleted/renamed/nonruntime paths",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/native-h-ready/plan.json"
+    },
+    {
+      "name": "H/G runtime and migration identity with H native QA/preflight-only differences",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/native-h-runtime-binding-proof.json"
+    },
+    {
+      "name": "Both H preflight plus287/287 full tests across16hosts and archives",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/native-h-publication-gates.json"
+    },
+    {
+      "name": "Signed H archive/source/native/bundle manifests, actual version/build, accepted upload and Apple VALID",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/native-h-publication-gates.json"
+    }
+  ],
+  "nativeVerification": {
+    "source": "2fb26145087852e5c307707a3b4315627390ea7a",
+    "version": "1.0.1",
+    "build": "114",
+    "appleBuildId": "cd5f32a9-22b9-4477-af4e-784ae96681b2",
+    "appleProcessingState": "VALID",
+    "gatePath": "C:/Reylumi/artifacts/release-20261210/native-h-publication-gates.json",
+    "testFlightAvailabilityVerified": true,
+    "existingTestFlightGroupVerified": true
+  },
+  "id": "b37849ca-f081-498d-b7eb-b04bc41a7e1f",
+  "recordedAt": "2026-12-10T23:44:06.812Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "fileHashes": {
+    "app/api/internal/booking-messages/route.ts": "21f830aab819eb05c2342b9d4aef679f7ac9786798616def9113e96b4eb63162",
+    "app/api/staff/cancel-booking-request/route.ts": "1c53bade91611f0dd63b3b4d213b332d93955382411038f1e63df237b08d23ee",
+    "app/api/staff/confirm-booking/route.ts": "8528da30f4642d010d63542c6b09faffdf1ffbf8f3ac0c0888a70cfd058a1124",
+    "app/notifications/actions.ts": "fd0e9267ae720de50a26884fa9fd00485e6cd17be717afabd7f72531e7540961",
+    "app/notifications/notification-list.tsx": "03aa021f4e3e6577285b7958ab268cca85bebf28f7ff76bc27a360e22fbc4932",
+    "app/staff/appointments/actions.ts": "a55247dcb460bd2ecd298c806ebf37b631bbcba54b8e5528fbc3dc03eb52a88d",
+    "app/staff/appointments/staff-booking-visit.tsx": "c8091eee02af1c64cd9691b4e81353b37f56168f44dd450257faaa45b56819e1",
+    "app/staff/appointments/staff-schedule-view.tsx": "6dcd2695e8b27376813438bf8216081a54e416233bfdaebeb2840d4ce3b1898a",
+    "lib/booking-notifications.ts": "ef1630f2f0e4027f71a83af1688ed4b68364494e0b0b9dae961215ea230f7c3f",
+    "lib/notification-feed-items.ts": "4e8d7ba26dc064f660d2f2d066e03969271241482e5fcfffecccb0bff494232b",
+    "lib/staff-appointments.ts": "1af3b2bd39e7b16e228e400804ac70cc0b9c7143fe97ec94a833c3d02188cc17",
+    "lib/vietnamese-workspace-copy.json": "0c65cc01d2c7b53d5ae89d1e40697bec72a45a0a1e999c1cc2c7ae40eafd7868",
+    "tests/helpers/staff-booking-response-db.mjs": "cd623997b523372a17f864c6d515c050e6d705f3cb6af2eef69fbc7757a9a78b",
+    "tests/staff-appointment-cards-ui.test.mjs": "4de0408af09c8530f1cd13d015f2401c9ac9c64275243feb0e960f4c59a82446",
+    "tsconfig.json": "9796d98b1f9a89d08e77c12cd0e5b4457a50b4ea5282a44e0d09a29246e85738",
+    "types/notifications.ts": "7b85641882974ef232799e5af85b674ed84d592690c2b67e7baaa3f45c828869",
+    "vercel.json": "813533aa84c0174bdf9a0f28b9bef4944db9270bbff8cb280454fa4cacfdb8a5",
+    "supabase/migrations/20261210020000_staff_customer_notification_followup.sql": "1d7a4153e0ed53444ff64f311bb9e96c50c3e70f006e7c263a13e17b3742cb54",
+    "tests/helpers/notification-feed-mapper.mjs": "d7e16b43e88402984e3f1c61e7d4c8dbfca480ff8720240c97ecc7b83835d695",
+    "tests/helpers/staff-customer-notification-db.mjs": "9fdf3567fb8ce08b44199e22f5521c4b6d2488b3427347bf4f32dcffd22fccab",
+    "tests/staff-customer-booking-worker.test.mjs": "1f8b02d5c619a83377b43312cd98043f56fbe57a2a52e41e51f4785599c0d1ea",
+    "tests/staff-customer-notification-action.test.mjs": "6c678799e9fa741e43da85e2126aab8ad48d9f1f2097088b73a2035a977c7221",
+    "tests/staff-customer-notification-content-ui.test.mjs": "af8a8c9ff293e3c72e3d616f340acef8a9f6c889aa7c022dd90a67454f1f43c5",
+    "tests/staff-customer-notifications.integration.test.mjs": "66f4570ca4078d86a1f0fcde421208403b920cd6de982446493d8afa1ac9120c"
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "kind": "release",
+  "summary": "Verified iOS H 1.0.1 (114) on existing TestFlight group; explicit R6 full-gate reuse plus fresh recovery bundle/sign/upload and Apple VALID. Web G remains separately published; no App Store publication.",
+  "changes": [
+    "dccb5471-0b0f-48e3-834a-790e604a7ffd",
+    "a24bde28-99cd-4c29-9e06-54a56ddf5dbe",
+    "4863ea83-8574-41a3-afee-0e161a2958b3",
+    "dd989e9d-a0dc-4c4e-a4ab-4a707285f449",
+    "869b8413-6999-42cf-b0dd-f6e31f8815e9",
+    "1abfac72-14a7-43f4-8b9c-5434144d6d4d",
+    "4d1ff73e-ee95-44a2-a981-6d217516cfd7",
+    "cd2a5f0a-2f7d-4bd4-aa69-6dc2350e9798",
+    "43a5e65c-2737-4d6c-b0b0-180ae07e5e4c",
+    "635cc14b-a65d-48e5-8410-169157d46270",
+    "a591a6d0-888a-4216-b30f-a77a2126b8d1",
+    "fd60aa19-b8ca-4bb5-bb9d-2f2cd136cbe7",
+    "95f5fea1-6a5a-4099-bac9-0787c8319198",
+    "168e7d8b-443c-4f70-acbf-854f2d66caed",
+    "6fdb38c0-5566-4526-be63-4e2f8a4e5130",
+    "473db8da-5c73-441c-afc6-3193a4ed03ae",
+    "5e1649d1-e271-48a9-843c-7cb240e7dfb5",
+    "ad67ca20-2124-49ba-82e4-eabf37785a9e",
+    "b80568c0-2274-47da-a84a-68b943e5dcc6",
+    "ab4eb529-151f-4aee-8c78-f1f6fc1c713e",
+    "23c60414-00a5-443a-acdd-ba5a4feb5bc1",
+    "8dcbbe74-206f-44ca-ba48-9fb8db87ee8f",
+    "02c445d7-6fad-45a3-b8d8-6a29d69f39ec",
+    "054d7e77-ff09-496e-aa17-9e37d547442d",
+    "b615a3f5-e048-4417-9512-a5a858eb134c",
+    "392884d4-edbd-4377-a192-a135943e6ff5",
+    "7c6c7372-94bf-4046-b4c3-7784a5ea447e",
+    "b1f1ac3c-06ca-4497-b636-06d0ef2db2fd",
+    "aa9a17ef-c281-46f4-a232-8fe654356431",
+    "377f8706-7c2f-46a7-9ab4-877ec0f11eed",
+    "9f686465-401f-4497-81b8-1590247fb6d4",
+    "8ff79221-7059-4697-94aa-44fe8c9dd375",
+    "d1215264-6414-40d7-a760-995f72ab4480",
+    "8f57156d-c345-46d7-8fb9-60ce9cbe4786",
+    "e2eea366-5bab-4bdd-813c-69cd4fd2430d",
+    "a6556a1e-18c5-4046-bce9-5dae047cd0cb",
+    "be8f1b21-884e-4b8b-b43d-d9c81b705ebb",
+    "01a4a4e1-8152-465c-84b9-821aa66cb0d6",
+    "b146ca53-0888-4e9b-9985-cec7692fd92c",
+    "af44d3be-c77c-47bb-a159-8535c0e8a3fd",
+    "b37849ca-f081-498d-b7eb-b04bc41a7e1f",
+    "2b6d721e-e07c-4b05-a916-be396912bdd8",
+    "a17ae13c-defa-47b9-a492-a35adec1dae3",
+    "967b2100-6245-41ba-9fa4-5ffbef4cd7bd",
+    "03d2f687-183d-491d-989b-9c4461308527",
+    "c09d5f44-e10a-49d0-abc5-09660dfc6367"
+  ],
+  "targets": {
+    "ios": {
+      "status": "testflight-available",
+      "verified": true,
+      "version": "1.0.1",
+      "build": "114",
+      "commit": "2fb26145087852e5c307707a3b4315627390ea7a",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/native-h-ready/native-h-publication-verified.json",
+      "appleBuildId": "cd5f32a9-22b9-4477-af4e-784ae96681b2",
+      "readinessMapping": "C:/Reylumi/artifacts/release-20261210/native-h-ready/producer-to-ready-mapping.json",
+      "reusedFullGateEvidence": [
+        {
+          "path": "C:\\Reylumi\\artifacts\\release-20261210\\native-evidence-r6-iphone\\iphone-unsigned-gate-verification.json",
+          "sha256": "d843849676a934a8675c7b6392badb242a373544818d02b75a3cd54d837fc3a0"
+        },
+        {
+          "path": "C:\\Reylumi\\artifacts\\release-20261210\\native-evidence-r6-ipad\\ipad-full-gate-verification.json",
+          "sha256": "96b378d9453759ce19f8c68709c604ac00301cfbe3527b147d6538db3a902968"
+        },
+        {
+          "path": "C:\\Reylumi\\artifacts\\release-20261210\\native-evidence-r10-iphone\\native-upload-verification.json",
+          "sha256": "5e0a9c7f6318426fb27c92800d3fda4584b5aaf929aaa491f5aa1489ad46516c"
+        }
+      ],
+      "distributionRunId": 48671838359,
+      "orchestrationCommit": "c81eee91a5685d60b13a8819a2d0953b8f13c154",
+      "existingTestFlightGroupVerified": true,
+      "appStorePublicationClaimed": false
+    }
+  },
+  "id": "65c941cf-f44a-4dfd-be9e-b3fa58524f78",
+  "recordedAt": "2026-12-10T23:46:15.339Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210"
+}

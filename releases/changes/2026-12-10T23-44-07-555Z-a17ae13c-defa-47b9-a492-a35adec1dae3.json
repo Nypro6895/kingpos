@@ -1,0 +1,133 @@
+{
+  "kind": "change",
+  "changeId": "staff-services-audit-completion-20261208",
+  "status": "ready",
+  "summary": "Coordinator H iOS integration, verified H 1.0.1 (114): Fix Staff concurrency and targeted invite routing, separate Services arrangement from drafts, and close approved layout details locally",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "app/qr/actions.ts",
+    "app/services/service-addon-picker.tsx",
+    "app/services/services-compact.css",
+    "app/services/services-editor-compact.css",
+    "app/services/services-manager.tsx",
+    "app/settings/direct-settings-actions.ts",
+    "app/settings/direct-settings-panel.tsx",
+    "app/settings/settings-child-pages.tsx",
+    "app/settings/settings-hub-client.tsx",
+    "app/settings/settings-staff-workspace.css",
+    "app/settings/staff-team-panel.tsx",
+    "app/staff/actions.ts",
+    "app/staff/personal-qr-connector.tsx",
+    "app/staff/requests-workspace.tsx",
+    "app/staff/staff-management-workspace.tsx",
+    "app/staff/staff-settings-actions.ts",
+    "components/booking-ui/staff-booking-link.module.css",
+    "components/booking-ui/staff-booking-link.tsx",
+    "lib/app-local-host.ts",
+    "lib/staff-salon-connections.ts",
+    "lib/staff-settings-navigation.ts",
+    "lib/staff.ts",
+    "lib/vietnamese-settings-copy.json",
+    "lib/vietnamese-settings-staff.json",
+    "supabase/migrations/20261208050000_staff_targeted_personal_qr_invite.sql",
+    "supabase/migrations/20261210180000_service_order_grouped_addons_atomic.sql",
+    "tests/auth-read-availability.test.mjs",
+    "tests/service-addons-normal-services.integration.test.mjs",
+    "tests/service-create-options-ui.test.mjs",
+    "tests/service-owned-addons-ui.test.mjs",
+    "tests/settings-regression-hub.test.mjs",
+    "tests/settings-team-compact-ui.test.mjs",
+    "tests/staff-team-booking-write.test.mjs",
+    "types/staff-salon-connection.ts",
+    "types/staff.ts"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\native-h-ready\\frozen-source",
+    "commit": "2fb26145087852e5c307707a3b4315627390ea7a"
+  },
+  "integrationOfEvents": [
+    "48607d90-4c00-415a-8a24-9a87af871a98"
+  ],
+  "dependencies": [
+    "settings-staff-services-design-20261208"
+  ],
+  "supersedesEvents": [],
+  "omittedFiles": [],
+  "renamedFiles": [],
+  "scopeNotes": "IOSONLY; original producer/web READY/history retained. Not recorded until coordinator confirms both complete H gates, signed archive, accepted upload and Apple VALID. No Store/physical/provider/account-erasure acceptance inferred.",
+  "validation": [
+    {
+      "name": "Exact immutable Git H source snapshot; explicit deleted/renamed/nonruntime paths",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/native-h-ready/plan.json"
+    },
+    {
+      "name": "H/G runtime and migration identity with H native QA/preflight-only differences",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/native-h-runtime-binding-proof.json"
+    },
+    {
+      "name": "Both H preflight plus287/287 full tests across16hosts and archives",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/native-h-publication-gates.json"
+    },
+    {
+      "name": "Signed H archive/source/native/bundle manifests, actual version/build, accepted upload and Apple VALID",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/native-h-publication-gates.json"
+    }
+  ],
+  "nativeVerification": {
+    "source": "2fb26145087852e5c307707a3b4315627390ea7a",
+    "version": "1.0.1",
+    "build": "114",
+    "appleBuildId": "cd5f32a9-22b9-4477-af4e-784ae96681b2",
+    "appleProcessingState": "VALID",
+    "gatePath": "C:/Reylumi/artifacts/release-20261210/native-h-publication-gates.json",
+    "testFlightAvailabilityVerified": true,
+    "existingTestFlightGroupVerified": true
+  },
+  "id": "a17ae13c-defa-47b9-a492-a35adec1dae3",
+  "recordedAt": "2026-12-10T23:44:07.555Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "fileHashes": {
+    "app/qr/actions.ts": "0dca3606925a40bc54d77a031c70f933893e33fdd5f72fed794b41720e3de59a",
+    "app/services/service-addon-picker.tsx": "8e52fe30879d4b1515c8dbacecbc3fcd1c1f2f8b3fda78900afcdf2bd5adbd7a",
+    "app/services/services-compact.css": "e3385c53e875a831207f360456f84f9837071bf1a8e5ed0c33fec5192687fadb",
+    "app/services/services-editor-compact.css": "6eafff6393a9b7b9a7746eddc8c2fd4ecfa35314f43e4f217bff4b49bb252900",
+    "app/services/services-manager.tsx": "7781ba1b3aadb086d4882c84102984ef09c68b10b9694fdf3f3e977f1cfbdd29",
+    "app/settings/direct-settings-actions.ts": "9e90a0c5062c063f220121b847f736a69b18574e3e5d4464586e10b98e6add17",
+    "app/settings/direct-settings-panel.tsx": "629dc62cfc3f3e89eba9015e1ec48f433b2de9805bf698e500ce6750b3870d2e",
+    "app/settings/settings-child-pages.tsx": "62c9738440573164dad42a16329d5c89bc5c7aaf84ea6a287a5251f9619b9f73",
+    "app/settings/settings-hub-client.tsx": "5616a2b8327fd93048975e3cb308acad12ef681d24ab2ced8dd8a975a4ae4e46",
+    "app/settings/settings-staff-workspace.css": "93f25d7ff4016348b57cc1d3685e3b53cc11a8b66ad58d734c985c707733fe07",
+    "app/settings/staff-team-panel.tsx": "60d80e551538c4bbc38e5fe907907950087c3a7b35ad3ba6ac24600737144962",
+    "app/staff/actions.ts": "32805ae926fe4f47254460bb3d0b405cb6740dfbbd5edeba5ca6f17fc9fd4bf8",
+    "app/staff/personal-qr-connector.tsx": "696eccdc90c7b61b36cf0d7bcc279893d310137f677a525479e7e93edc879d88",
+    "app/staff/requests-workspace.tsx": "31ac4bc0b72a98764f41e76b5d8b4e37721b07c0e9ee4c4d8b9499080bd2888f",
+    "app/staff/staff-management-workspace.tsx": "270a7fbf7adec897761784573af3ee13ae9be99a5d0c1351679a856497e2c867",
+    "app/staff/staff-settings-actions.ts": "7b7324a12815d7c367f9661d48d5d22e4fcbc7399b1569d0bbcb4dc2d642d074",
+    "components/booking-ui/staff-booking-link.module.css": "6a6946db6393f7b4eac2a91d4032d32ccc153f5ecbc6af38d0eb84768b5a6ea0",
+    "components/booking-ui/staff-booking-link.tsx": "a4bcd87574ff945a95cf8677b49557a95b4d3a171b93514f8f210acf1f577f84",
+    "lib/app-local-host.ts": "5a00d3bce6febf86a85d291756c553d60353a1a7abb679e59063eab28c79d6ba",
+    "lib/staff-salon-connections.ts": "286761a7687f9a7794d69734cc3b58da2ea88a6754d549c647da1746ba0b8df7",
+    "lib/staff-settings-navigation.ts": "e66740451fd6c15ea4747b30c93531bcfa362c4d347606f2a08b2c2d3a20e817",
+    "lib/staff.ts": "5b2a4d08932228ad8bb6f6314c3b25f04adc36a84f0bb5fe732ddc7454983f65",
+    "lib/vietnamese-settings-copy.json": "035020153a5cbb7bbc6f5893d2a2c0375e10ca94d5a73db8eb3c2e8951ab4d4f",
+    "lib/vietnamese-settings-staff.json": "03acfb947465f83a6cc3fe4cfd44b77ece3b2635fb196a0e35bf7a484dfdf931",
+    "supabase/migrations/20261208050000_staff_targeted_personal_qr_invite.sql": "6242581edc5cb630c5641db1b2ec5a9a3f436706b2c415c89ea2df23e61f812a",
+    "supabase/migrations/20261210180000_service_order_grouped_addons_atomic.sql": "cc862a648954e07e6a378347e08ba75326ebcd6130d35e62c99d0d72e0f4154f",
+    "tests/auth-read-availability.test.mjs": "f74b64bce4289f882763235ff1a4a3446a7db2cd5cac2a51aa8a34ddda9d79c9",
+    "tests/service-addons-normal-services.integration.test.mjs": "7f6e195598ca76e9b40435f564fb5a7ec8a81c7394ca509b1a8e0b31ffa627c7",
+    "tests/service-create-options-ui.test.mjs": "c256c3cd7aa7549af01a0e6e7dd13a57f8191c3905664d7272be7b3ead44aa8f",
+    "tests/service-owned-addons-ui.test.mjs": "9d9a99962b83432bc159edbb470a49539136431309a9521f21b35619f71c61fa",
+    "tests/settings-regression-hub.test.mjs": "773fa74300ba84a1b3cbc9f467a47e546015ee8a4628ef8b65efa1952cda501b",
+    "tests/settings-team-compact-ui.test.mjs": "7cde94979d0b9295d63850ee16de9a24d8e3df1f2ef8da72e8481ebdfa765d09",
+    "tests/staff-team-booking-write.test.mjs": "77d4e073a1b31bee4755c7d58d29141ec0a387826cdbf549b633836ecd59981b",
+    "types/staff-salon-connection.ts": "67a7c2adb8ebeec291d5dd678b873853cbf2a9f8bc74dd0027427b55b499c016",
+    "types/staff.ts": "5a8bda5f1b1d94fefe8b6be84812e3681b2a8cbff200d967759376b9032a7da9"
+  }
+}
