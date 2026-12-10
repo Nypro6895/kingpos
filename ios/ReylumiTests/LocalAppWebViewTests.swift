@@ -15,6 +15,16 @@ private actor InstalledPOSFixtureHTTP: ReylumiLocalHTTPClient {
     static let relayLoader = "action.5290c94f98ce780e04f5d9ad"
     let viewer = UUID().uuidString.lowercased()
     let salon = "00000000-0000-4000-8000-000000000002"
+    let now = Date()
+    let timezone = "America/Chicago"
+    var businessDate: String {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: timezone)!
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: now)
+    }
     private(set) var commands: [Command] = []
     private(set) var benefitQuotes: [BenefitQuote] = []
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
@@ -28,13 +38,13 @@ private actor InstalledPOSFixtureHTTP: ReylumiLocalHTTPClient {
             object["display"] = ["name": "Fixture owner", "language": "en", "role": "OWNER"]
             object["access"] = ["ownerWorkspace": true, "staffWorkspace": false]
         } else if url.path == "/api/app-local/read", query.first(where: { $0.name == "name" })?.value == "owner.workspace" {
-            let now = Date(), today = String(ISO8601DateFormatter().string(from: now).prefix(10))
+            let now = self.now, today = businessDate
             let turns: [String: Int] = ["queueTurns": 2, "largeTurns": 2, "smallTurns": 0, "totalTurns": 2, "receiptLargeTurns": 0]
             let staff: [String: Any] = ["id": "00000000-0000-4000-8000-000000000003", "display_name": "Alice", "is_active": true, "job_title": "Technician", "today_status": "working", "turns": turns]
             let defaults: [String: Any] = ["adsFooter": "", "largeTurnThreshold": 25, "showServiceName": true, "showStaffName": true, "staffCheckInEnabled": false, "taxEnabled": false, "tipSuggestions": [10, 15, 20]]
             let preferences: [String: Any] = ["showStaff": true, "showServices": true, "showCustomer": true, "showTip": true, "showDiscount": true, "idleMinutes": 3, "idleWarningSeconds": 60]
             let reference: [String: Any] = [
-                "ownerScope": "owner:" + salon + ":" + viewer, "salonId": salon, "salonName": "Fixture salon", "timezone": "America/Chicago", "today": today,
+                "ownerScope": "owner:" + salon + ":" + viewer, "salonId": salon, "salonName": "Fixture salon", "timezone": timezone, "today": today,
                 "staff": [staff], "services": [], "defaults": defaults, "preferences": preferences
             ]
             object = ["schemaVersion": 1, "status": 200, "scope": AppLocalTestFixture.scope, "etag": "fixture-owner-r1", "updatedAt": now.timeIntervalSince1970 * 1000, "data": ["view": "workspace", "props": reference]]
@@ -298,13 +308,17 @@ final class LocalAppWebViewTests: XCTestCase {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("reylumi-pos-init-" + UUID().uuidString, isDirectory: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let origin = URL(string: "https://reylumi.com")!, viewer = await http.viewer, salon = await http.salon
-        let scope = "owner:" + salon + ":" + viewer, key = "kingpos:owner-cart:v1:" + scope, operation = UUID().uuidString
-        let parameters = String(decoding: try JSONSerialization.data(withJSONObject: ["scope": scope, "key": key, "operation": operation]), as: UTF8.self)
+        let day = await http.businessDate, timezone = await http.timezone, clockNow = await http.now.timeIntervalSince1970 * 1000
+        let scope = "owner:" + salon + ":" + viewer, legacyKey = "kingpos:owner-cart:v1:" + scope
+        let key = "kingpos:owner-cart:v2:" + scope + ":" + day, operation = UUID().uuidString
+        let parameters = String(decoding: try JSONSerialization.data(withJSONObject: ["scope": scope, "key": key, "legacyKey": legacyKey, "operation": operation, "businessDate": day, "timezone": timezone, "clockNow": clockNow]), as: UTF8.self)
         let defaults = UserDefaults(suiteName: "reylumi.tests.actual-pos." + UUID().uuidString)!
         let store = ReylumiLocalReadStore(origin: origin, directory: directory, service: "reylumi.tests.actual-pos." + UUID().uuidString)
-        // Installed app.js, storage, checkpoint and cryptography stay real. Only
-        // external network is disabled; the native transport above is synthetic.
+        // Installed app.js, storage, checkpoint and cryptography stay real. The
+        // synthetic server and realm share one salon clock so midnight during a
+        // slow CI run cannot turn a same-day cold restore into a next-day reset.
         let isolation = """
+        Date.now=()=>(\(parameters)).clockNow;
         window.__posExternalAttempts=0;
         window.fetch=()=>{window.__posExternalAttempts++;return Promise.reject(new TypeError('Fixture blocks external fetch'))};
         window.WebSocket=class extends EventTarget{static CONNECTING=0;static OPEN=1;static CLOSING=2;static CLOSED=3;readyState=3;constructor(){super();window.__posExternalAttempts++}send(){}close(){}};
@@ -324,12 +338,17 @@ final class LocalAppWebViewTests: XCTestCase {
         let window = makeWindow(controller!); defer { window.isHidden = true; window.rootViewController = nil }
         controller!.initializeWebContentIfNeeded()
         var web: WKWebView? = try XCTUnwrap(controller?.webView)
-        let ready = "!!document.querySelector('.owner-amount-field input[aria-label=Amount]')"
+        let ready = "!!document.querySelector('.owner-amount-field input[aria-label=Amount]') && localStorage.getItem(\(parameters).key)!==null"
         try await wait(ready, in: web!)
         let prepared = try await evaluateAsync("""
         (async()=>{
           const p=\(parameters),saved=JSON.parse(localStorage.getItem(p.key));
-          if(!window.__posUUIDAbsentBeforeEntry||typeof crypto.randomUUID!=='function'||!/^[a-f0-9-]{36}$/i.test(saved?.cart?.id))throw Error('Actual bootstrap/cart initialization failed');
+          if(!window.__posUUIDAbsentBeforeEntry)throw Error('Fixture did not remove randomUUID before installed entry');
+          if(typeof crypto.randomUUID!=='function')throw Error('Actual bootstrap did not restore randomUUID');
+          const day=new Intl.DateTimeFormat('en-CA',{timeZone:p.timezone,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(Date.now()));
+          if(day!==p.businessDate||p.key!==`kingpos:owner-cart:v2:${p.scope}:${day}`)throw Error('Fixture and installed cart business dates disagree');
+          if(localStorage.getItem(p.legacyKey)!==null)throw Error('New installed cart unexpectedly used legacy undated storage');
+          if(!/^[a-f0-9-]{36}$/i.test(saved?.cart?.id))throw Error('Actual day-scoped cart initialization failed');
           const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fixture-only'));
           if(digest.byteLength!==32)throw Error('Actual WebCrypto failed');
           window.__posInitialCartId=saved.cart.id;

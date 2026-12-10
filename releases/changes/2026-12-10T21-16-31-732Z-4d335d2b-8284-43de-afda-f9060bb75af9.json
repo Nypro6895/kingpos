@@ -1,0 +1,29 @@
+{
+  "validation": [
+    {
+      "evidence": "C:/Reylumi/artifacts/release-20261210/ipad-b-failure-summary.json",
+      "result": "passed",
+      "name": "Diagnosed actual iPad B 286 passed one failure: obsolete v1 fixture key vs production v2 salon day"
+    }
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\native-pos-bootstrap-recovery-20261210",
+    "commit": "134d66005ffc8825b584ae00fabeff55c28c2806"
+  },
+  "status": "working",
+  "summary": "Repair installed POS cold-WebView fixture for reviewed day-scoped cart storage without weakening durability or cryptography checks",
+  "kind": "change",
+  "channels": [
+    "ios"
+  ],
+  "changeId": "native-installed-pos-day-scoped-fixture-20261210",
+  "files": [
+    "ios/ReylumiTests/LocalAppWebViewTests.swift",
+    "DEPLOY_QUEUE.md"
+  ],
+  "id": "4d335d2b-8284-43de-afda-f9060bb75af9",
+  "recordedAt": "2026-12-10T21:16:31.732Z",
+  "worktree": "C:\\Reylumi-worktrees\\native-pos-bootstrap-recovery-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

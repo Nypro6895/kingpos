@@ -1,3 +1,11 @@
+## 2026-12-10 — Kiểm tra POS native dùng khóa giỏ theo ngày salon
+- Phạm vi: iOS / kiểm tra native; không đổi code chạy app.
+- File chính: `ios/ReylumiTests/LocalAppWebViewTests.swift`.
+- Thay đổi & lý do: sửa bài kiểm tra cold WebView còn đọc khóa v1 sau khi sản phẩm đã chuyển v2 theo ngày salon; đồng bộ ngày America/Chicago giữa HTTP fixture và đồng hồ synthetic, chờ khóa mới được ghi và tách thông báo lỗi crypto/ngày/lưu trữ.
+- Ảnh hưởng / rủi ro: giữ nguyên kiểm chứng UUID/WebCrypto thật, tiền 44.25, giỏ, IndexedDB/outbox/checkpoint, WebView được hủy, scoped benefit quote và không tự replay/thanh toán. Không đổi runtime, bridge, quyền, dữ liệu hoặc DB; không tăng timeout hay bỏ test.
+- Cần làm khi deploy: chạy lại đầy đủ native suite từ source đóng băng trước archive/upload; không migration hoặc biến môi trường mới.
+- Đã kiểm tra: 26/26 kiểm tra thật cart/day-boundary/submit-race/native bridge, 0 skip. JS warm/cold thực lấy từ Swift biên dịch và chạy với helper sản phẩm thật; tái hiện lỗi v1, v2 đúng, UUID bootstrap và ranh giới nửa đêm. Windows không chạy được Xcode; chưa xác nhận native simulator hoặc máy thật. Không đổi giao diện.
+- Trạng thái: chờ deploy chung.
 ## 2026-12-10 — Vá dependency công cụ theo advisory mới
 - Phạm vi: lockfile / công cụ dev và CI web/iOS/Windows.
 - File chính: `package-lock.json`.
