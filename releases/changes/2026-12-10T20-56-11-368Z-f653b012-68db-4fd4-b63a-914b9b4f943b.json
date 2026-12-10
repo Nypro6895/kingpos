@@ -1,0 +1,29 @@
+{
+  "kind": "change",
+  "changeId": "content-viewer-visual-viewport-20261210",
+  "status": "working",
+  "summary": "Retain full visual viewport height during iPad keyboard pan when no mobile navigation bounds the post viewer",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "components/content-viewer.tsx",
+    "tests/ipad-explore-two-fixes.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\combined-audit-release-20261210"
+  },
+  "validation": [
+    {
+      "name": "Actual viewer23viewports/no-navpan/visible-navclamp/keyboardclosing/followprivacy",
+      "result": "pending"
+    }
+  ],
+  "id": "f653b012-68db-4fd4-b63a-914b9b4f943b",
+  "recordedAt": "2026-12-10T20:56:11.368Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

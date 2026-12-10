@@ -1,0 +1,42 @@
+{
+  "kind": "change",
+  "changeId": "combined-security-lock-refresh-20261210",
+  "status": "ready",
+  "summary": "Patch only dev-tool cross-spawn7.1.2 and nested minimatch11.0.12; preserve all other dependencies and runtime source",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "package-lock.json"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\release-security-lock-20261210-isolated\\frozen-source",
+    "commit": "d3e8de222da6fefd1d7f9dcdef044aff3717351e"
+  },
+  "validation": [
+    {
+      "name": "Fresh npm audit: total0 vulnerabilities, including critical/high0",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/final-c-npm-audit.json"
+    },
+    {
+      "name": "Exactly2 compatible dev entries changed, only version/resolved/integrity; package.json and unrelated entries unchanged",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/security-lock-diff.json"
+    },
+    {
+      "name": "Isolated clean npmci, real Windows batch argv boundaries, minimatch cache poisoning and actual parent ESLint smoke; shared modules unchanged",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/security-lock-installed-proof.json"
+    }
+  ],
+  "id": "6fdb38c0-5566-4526-be63-4e2f8a4e5130",
+  "recordedAt": "2026-12-10T20:56:44.181Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "package-lock.json": "d98355298310f6030cd21a25592c58c570e250a4560a1d0895b549eca05b337b"
+  }
+}

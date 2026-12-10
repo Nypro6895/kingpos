@@ -18,7 +18,7 @@ import{publishSalonFollowChange}from'@/lib/salon-follow-state';
 window.requests=[];window.fetch=(url,init)=>new Promise(resolve=>window.requests.push({url,init,reply:(following)=>resolve({ok:true,json:async()=>({states:{'${sid}':{following,loved:true,saved:true,hidden:false}}})})}));
 window.replyAll=(following)=>{for(const r of window.requests.splice(0))r.reply(following)};
 function Profile({actor}){const s=useSalonFollowState('${sid}',actor,false);return <><output id='profile'>{String(s.following)}</output><output id='loading'>{String(s.loading)}</output><button id='commit' onClick={()=>s.commit(false)}>Commit unfollow</button></>}
-function Card(){const s=useSalonSocial('${sid}');return <output id='card'>{JSON.stringify(s.state)}</output>}
+function Card(){const s=useSalonSocial('${sid}');return <><output id='card'>{JSON.stringify(s.state)}</output><button id='card-follow' onClick={()=>s.change('${sid}','following',true)}>Follow from Explore</button><button id='card-unfollow' onClick={()=>s.change('${sid}','following',false)}>Unfollow from Explore</button></>}
 function App(){const[open,setOpen]=useState(false),[actor,setActor]=useState('actor-a'),[visible,setVisible]=useState(true);window.actor=setActor;window.visible=setVisible;window.publish=publishSalonFollowChange;return <><button id='open' onClick={()=>setOpen(true)}>Open</button><Activity mode={visible?'visible':'hidden'}><ExploreSocialProvider viewerId={actor}><Card/></ExploreSocialProvider><Profile actor={actor}/></Activity><ContentViewer open={open} onClose={()=>setOpen(false)} aria-label='Post preview'><article className='panel'><div className='media'>Photo</div><div className='body'><h2>Salon</h2><p style={{height:160}}>Post metadata and actions</p><textarea aria-label='Comment as viewer' style={{height:52,width:'100%'}}/><button id='close' onClick={()=>setOpen(false)}>Close</button></div></article></ContentViewer></>};createRoot(document.getElementById('root')).render(<App/>);`;
 
 async function assets(){
@@ -31,7 +31,7 @@ async function assets(){
   '@/components/explore-account-actions':`export const ExploreBookButton=()=>null;`,
   '@/app/salon-profile/post-actions':`export const PostActions=()=>null;`,
   '@/app/saved-post/save-post-button':`export const SavePostButton=()=>null;`,
-  '@/app/explore/social-actions':`export const setExploreSalonPreferenceAction=async()=>({error:null});`,
+  '@/app/explore/social-actions':`export const setExploreSalonPreferenceAction=async(id,field,active)=>{(window.exploreWrites??=[]).push({id,field,active});if(window.holdExploreWrite)await new Promise(resolve=>window.releaseExploreWrite=resolve);return {error:window.failExploreWrite?'Synthetic follow rejected':null};};`,
   '@/lib/post-share':`export const sharePostLink=async()=>{};`,
   'next/link':`export default function Link(){return null;}`,
  };
@@ -51,7 +51,7 @@ test('actual viewer keeps the focused composer inside the resized viewport witho
    assert.equal(JSON.parse(await p.locator('#card').textContent()).following,true,'Profile overrides stale public false with actor-scoped state used by Explore');
    await p.locator('#open').click();await p.getByLabel('Comment as viewer').focus();
    await p.evaluate(h=>{Object.defineProperty(visualViewport,'height',{configurable:true,get:()=>h});visualViewport.dispatchEvent(new Event('resize'));},keyboard);
-   await p.waitForFunction(h=>{const r=document.querySelector('textarea').getBoundingClientRect();return r.top>=0&&r.bottom<=h;},keyboard);
+   await p.waitForFunction(h=>{const r=document.querySelector('textarea').getBoundingClientRect();return r.top>=0&&r.bottom<=h;},keyboard,{timeout:5000}).catch(async error=>{throw Error(error.message+' '+JSON.stringify({width,height,keyboard,field:await p.locator('textarea').evaluate(e=>e.getBoundingClientRect().toJSON())}))});
    const visible=await p.locator('textarea').evaluate(field=>{const r=field.getBoundingClientRect();const panel=field.closest('.panel').getBoundingClientRect();const overlay=field.closest('.content-viewer').getBoundingClientRect();return r.top>=Math.max(panel.top,overlay.top)&&r.bottom<=Math.min(panel.bottom,overlay.bottom)&&field.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});
    assert.equal(visible,true,'Composer must be inside the actual clipping panel and receive touches, not just above the keyboard');
    assert.equal(await p.evaluate(()=>window.scrollY),0,'The underlying feed stays in place');
@@ -66,6 +66,7 @@ test('actual viewer keeps the focused composer inside the resized viewport witho
    await p.locator('#close').click();
    await p.evaluate(()=>window.dispatchEvent(new Event('focus')));await p.waitForFunction(()=>window.requests.length>0);await p.locator('#commit').click();await p.evaluate(()=>window.replyAll(true));
    await p.waitForFunction(()=>document.querySelector('#profile').textContent==='false');assert.equal(JSON.parse(await p.locator('#card').textContent()).following,false,'Stale in-flight profile response cannot undo a completed action');
+   if(width===1024){await p.evaluate(()=>window.holdExploreWrite=true);await p.locator('#card-follow').click();assert.equal(await p.locator('#profile').textContent(),'false','unacknowledged write cannot publish follow');await p.evaluate(()=>{window.holdExploreWrite=false;window.releaseExploreWrite()});await p.waitForFunction(()=>document.querySelector('#profile').textContent==='true'&&JSON.parse(document.querySelector('#card').textContent).following);await p.evaluate(()=>window.failExploreWrite=true);await p.locator('#card-unfollow').click();await p.waitForFunction(()=>window.exploreWrites.length===2);assert.equal(await p.locator('#profile').textContent(),'true','failed Explore write cannot publish unfollow');assert.equal(JSON.parse(await p.locator('#card').textContent()).following,true);await p.evaluate(salonId=>{window.failExploreWrite=false;window.publish({viewerId:'actor-a',salonId,following:false})},sid);await p.waitForFunction(()=>document.querySelector('#profile').textContent==='false');}
    await p.evaluate(()=>window.visible(false));await p.waitForFunction(()=>document.querySelector('#profile').getClientRects().length===0);await p.evaluate(()=>window.replyAll(false));
    await p.evaluate(()=>window.visible(true));await p.waitForFunction(()=>window.requests.length>=2);await p.evaluate(()=>window.replyAll(true));
    await p.waitForFunction(()=>document.querySelector('#profile').textContent==='true');await p.waitForFunction(()=>JSON.parse(document.querySelector('#card').textContent).following===true);
@@ -77,6 +78,27 @@ test('actual viewer keeps the focused composer inside the resized viewport witho
   const p=await browser.newPage();await p.setContent(`<style>${css}</style><div id='root'></div><script>${js}</script>`);await p.waitForFunction(()=>window.requests.length===2);
   await p.evaluate(salonId=>window.publish({viewerId:'actor-a',salonId,following:false}),sid);await p.evaluate(()=>window.replyAll(true));await p.waitForFunction(()=>JSON.parse(document.querySelector('#card').textContent).loved);
   assert.deepEqual(JSON.parse(await p.locator('#card').textContent()),{following:false,loved:true,saved:true,hidden:false},'A late initial Explore read preserves other preferences and the newer follow event');await p.close();
+  const sizes=[[320,568],[360,640],[375,667],[390,844],[414,896],[430,932],[568,320],[640,360],[667,375],[844,390],[896,414],[932,430],[768,1024],[820,1180],[1024,1366],[1024,768],[1180,820],[1366,1024],[1280,800],[1366,768],[1440,900],[1920,1080],[900,600]];
+  for(const[width,height]of sizes){
+   const p=await browser.newPage({viewport:{width,height}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
+   await p.setContent(`<meta name='viewport' content='width=device-width,initial-scale=1'><style>${css}</style><div id='root'></div><script>${js}</script>`);
+   await p.locator('#open').click();const viewer=p.getByRole('dialog',{name:'Post preview',exact:true});await viewer.waitFor();
+   assert.equal(await viewer.getAttribute('aria-modal'),'true');assert.equal(await p.evaluate(()=>document.body.style.overflow),'hidden');
+   const panTop=Math.round(height*.2),panHeight=Math.round(height*.6);
+   await p.evaluate(({panTop,panHeight,height})=>{Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>Math.round(height*.65)});Object.defineProperty(visualViewport,'offsetTop',{configurable:true,get:()=>panTop});Object.defineProperty(visualViewport,'height',{configurable:true,get:()=>panHeight});visualViewport.dispatchEvent(new Event('resize'));},{panTop,panHeight,height});
+   await p.waitForFunction(h=>document.querySelector('.content-viewer').style.getPropertyValue('--content-viewer-height')===h+'px',panHeight);
+   assert.equal(await viewer.evaluate(e=>e.getBoundingClientRect().height),panHeight,'no-nav pan retains full visual height '+width+'x'+height);
+   await p.evaluate(height=>{Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>height});Object.defineProperty(visualViewport,'offsetTop',{configurable:true,get:()=>0});Object.defineProperty(visualViewport,'height',{configurable:true,get:()=>height});visualViewport.dispatchEvent(new Event('resize'));},height);
+   await p.waitForFunction(h=>document.querySelector('.content-viewer').style.getPropertyValue('--content-viewer-height')===h+'px',height);
+   assert.equal(await p.evaluate(()=>window.scrollY),0);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   await p.keyboard.press('Escape');await viewer.waitFor({state:'hidden'});assert.equal(await p.evaluate(()=>document.body.style.overflow),'');assert.equal(await p.locator('#open').evaluate(e=>document.activeElement===e),true);
+   await p.evaluate(height=>{const nav=document.createElement('nav');nav.className='workspace-mobile-nav';nav.id='fixture-nav';Object.assign(nav.style,{position:'fixed',top:(height-56)+'px',left:'0',right:'0',height:'56px',zIndex:'101'});const button=document.createElement('button');button.textContent='Open workspace navigation';nav.append(button);document.body.append(nav);},height);
+   await p.locator('#open').click();await viewer.waitFor();assert.equal(await viewer.getAttribute('aria-modal'),'false');assert.equal(await viewer.evaluate(e=>e.getBoundingClientRect().height),height-56,'visible navigation bounds viewer '+width+'x'+height);
+   await p.evaluate(({panTop,panHeight})=>{document.querySelector('#fixture-nav').style.top=(panTop+panHeight-44)+'px';Object.defineProperty(visualViewport,'offsetTop',{configurable:true,get:()=>panTop});Object.defineProperty(visualViewport,'height',{configurable:true,get:()=>panHeight});visualViewport.dispatchEvent(new Event('resize'));},{panTop,panHeight});
+   await p.waitForFunction(h=>document.querySelector('.content-viewer').style.getPropertyValue('--content-viewer-height')===h+'px',panHeight-44);
+   await p.getByRole('button',{name:'Open workspace navigation',exact:true}).click();await viewer.waitFor({state:'hidden'});assert.equal(await p.evaluate(()=>document.body.style.overflow),'');assert.equal(await p.getByRole('button',{name:'Open workspace navigation',exact:true}).evaluate(e=>document.activeElement===e),true,'navigation dismissal retains navigation focus');
+   assert.deepEqual(errors,[]);results.push({width,height,phase:'no-nav pan, keyboard close, visible-nav clamp and navigation dismissal',passed:true});await p.close();
+  }
   fs.writeFileSync(out+'/runtime-results.json',JSON.stringify(results,null,2));
  }finally{await browser.close();}
 });

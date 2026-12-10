@@ -15,6 +15,9 @@ import type { AccountSavedPostStateTarget } from "@/types/saved-post";
 import type { PostCommentTarget } from "@/types/post-comments";
 import styles from "./explore-social.module.css";
 import { sharePostLink } from "@/lib/post-share";
+import { SALON_FOLLOW_CHANGED, publishSalonFollowChange, salonFollowChange } from "@/lib/salon-follow-state";
+
+const socialFields: SalonSocialField[] = ["following", "loved", "saved", "hidden"];
 
 type SocialContext = { states: Record<string, SalonSocialState>; busy: Set<string>; register: (id: string) => void; change: (id: string, field: SalonSocialField, active: boolean) => Promise<void>; authenticated: boolean; viewerId: string | null };
 const Context = createContext<SocialContext | null>(null);
@@ -28,14 +31,44 @@ function SocialProvider({ viewerId, children }: { viewerId: string | null; child
   const [undo, setUndo] = useState<string | null>(null);
   const [prompt, setPrompt] = useState(false);
   useTransientOverlay(() => setPrompt(false), prompt);
-  const registered = useRef(new Set<string>()), pending = useRef(new Set<string>()), changed = useRef(new Set<string>()), locks = useRef(new Set<string>());
+  const registered = useRef(new Set<string>()), pending = useRef(new Set<string>()), locks = useRef(new Set<string>());
+  const revisions = useRef(new Map<string, Partial<Record<SalonSocialField, number>>>());
+  const readEpoch = useRef(0), requests = useRef(new Set<AbortController>());
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null), alive = useRef(true);
   const flush = useRef<() => void>(() => {});
+  const cancelReads = useCallback(() => {
+    readEpoch.current++;
+    requests.current.forEach(request => request.abort()); requests.current.clear();
+  }, []);
+  const markField = useCallback((id: string, field: SalonSocialField) => {
+    const previous = revisions.current.get(id) ?? {};
+    revisions.current.set(id, { ...previous, [field]: (previous[field] ?? 0) + 1 });
+  }, []);
+  useEffect(() => {
+    const followed = (event: Event) => {
+      const value = salonFollowChange(event, viewerId);
+      if (!value) return;
+      markField(value.salonId, "following");
+      setStates(current => ({ ...current, [value.salonId]: { ...(current[value.salonId] ?? EMPTY_SALON_SOCIAL), following: value.following } }));
+    };
+    window.addEventListener(SALON_FOLLOW_CHANGED, followed);
+    return () => window.removeEventListener(SALON_FOLLOW_CHANGED, followed);
+  }, [viewerId, markField]);
   useEffect(() => {
     alive.current = true;
+    const refresh = () => {
+      if (!viewerId || document.visibilityState === "hidden") return;
+      cancelReads();
+      registered.current.forEach(id => pending.current.add(id));
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = pending.current.size ? setTimeout(() => flush.current(), 30) : null;
+    };
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    refresh();
     const frame = !viewerId ? requestAnimationFrame(() => { try { const ids: unknown = JSON.parse(localStorage.getItem("reylumi-hidden-salons:guest") ?? "[]"); if (Array.isArray(ids)) setStates(Object.fromEntries(ids.filter(isSalonId).map(id => [id, { ...EMPTY_SALON_SOCIAL, hidden: true }]))); } catch {} }) : null;
-    return () => { alive.current = false; if (timer.current) clearTimeout(timer.current); if (frame !== null) cancelAnimationFrame(frame); };
-  }, [viewerId]);
+    return () => { alive.current = false; cancelReads(); if (timer.current) clearTimeout(timer.current); timer.current = null; if (frame !== null) cancelAnimationFrame(frame); window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); };
+  }, [viewerId, cancelReads]);
   const register = useCallback((id: string) => {
     if (!viewerId || !isSalonId(id) || registered.current.has(id)) return;
     registered.current.add(id); pending.current.add(id);
@@ -46,11 +79,22 @@ function SocialProvider({ viewerId, children }: { viewerId: string | null; child
       timer.current = null;
       const ids = [...pending.current].slice(0, 60); ids.forEach(id => pending.current.delete(id));
       if (!ids.length) return;
+      const epoch = readEpoch.current, before = new Map(ids.map(id => [id, { ...revisions.current.get(id) }]));
       const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 12000);
+      requests.current.add(controller);
       void fetch(`/api/explore/salon-social?ids=${ids.join(",")}`, { cache: "no-store", signal: controller.signal }).then(async response => {
         const result = await response.json(); if (!response.ok) throw Error(result.error);
-        if (alive.current) setStates(current => ({ ...current, ...Object.fromEntries(Object.entries(result.states as Record<string, SalonSocialState>).filter(([id]) => !changed.current.has(id))) }));
-      }).catch(() => { if (alive.current) { ids.forEach(id => registered.current.delete(id)); setMessage("Preferences could not be loaded. Try the action again."); } }).finally(() => clearTimeout(timeout));
+        if (alive.current && epoch === readEpoch.current) setStates(current => {
+          const next = { ...current };
+          for (const [id, remote] of Object.entries(result.states as Record<string, SalonSocialState>)) {
+            if (!before.has(id)) continue;
+            const accepted = { ...remote };
+            for (const field of socialFields) if ((revisions.current.get(id)?.[field] ?? 0) !== (before.get(id)?.[field] ?? 0)) accepted[field] = current[id]?.[field] ?? EMPTY_SALON_SOCIAL[field];
+            next[id] = accepted;
+          }
+          return next;
+        });
+      }).catch(() => { if (alive.current && epoch === readEpoch.current) { ids.forEach(id => registered.current.delete(id)); setMessage("Preferences could not be loaded. Try the action again."); } }).finally(() => { clearTimeout(timeout); requests.current.delete(controller); });
       if (pending.current.size) timer.current = setTimeout(() => flush.current(), 30);
     };
   }, []);
@@ -62,7 +106,8 @@ function SocialProvider({ viewerId, children }: { viewerId: string | null; child
     try {
       if (viewerId) { const result = await setExploreSalonPreferenceAction(id, field, active); if (result.error) throw Error(result.error); }
       if (!alive.current) return;
-      changed.current.add(id);
+      if (viewerId && field === "following") publishSalonFollowChange({ viewerId, salonId: id, following: active });
+      else markField(id, field);
       setStates(current => {
         const next = { ...current, [id]: { ...(current[id] ?? EMPTY_SALON_SOCIAL), [field]: active } };
         if (!viewerId) { try { localStorage.setItem("reylumi-hidden-salons:guest", JSON.stringify(Object.keys(next).filter(key => next[key].hidden))); } catch {} }

@@ -1,0 +1,40 @@
+{
+  "kind": "change",
+  "changeId": "content-viewer-visual-viewport-20261210",
+  "status": "needs-integration",
+  "summary": "Fix actual iPad post-viewer pan/focused composer and restore actor-scoped acknowledged Profile/Explore follow sync with per-field stale-read protection and Activity fresh reads",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "components/content-viewer.tsx",
+    "components/explore-social.tsx",
+    "tests/ipad-explore-two-fixes.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi/artifacts/release-20261210/content-viewer-follow-frozen-source"
+  },
+  "validation": [
+    {
+      "name": "Actual components23viewport nav/no-nav/keyboard/focus/feed and bidirectional ACK/failure/stale/Activity/actor cases",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/content-viewer-follow-final-d-r4.log"
+    },
+    {
+      "name": "TypeScript noEmit noincremental",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/content-viewer-follow-typecheck.log"
+    },
+    {
+      "name": "Scoped ESLint0errors0warnings; CRLF-aware whitespace",
+      "result": "passed"
+    }
+  ],
+  "id": "0e74bb44-9bc4-400a-b066-ff2d536d7aea",
+  "recordedAt": "2026-12-10T21:07:03.958Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

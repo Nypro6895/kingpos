@@ -15,6 +15,15 @@
 - Cần làm khi deploy: phát hành cùng source và các migration Portable đã kiểm tra.
 - Đã kiểm tra: source gốc111 ca,92 viewport Chromium/WebKit; bản ghép chạy lại redirect và privacy regression.
 - Trạng thái: chờ deploy chung.
+## 2026-12-10 — Sửa khung xem bài viết và đồng bộ Follow theo tài khoản
+- Phạm vi: web / iOS / Windows hosted; Explore, hồ sơ salon và các trang dùng ContentViewer.
+- File chính: `components/content-viewer.tsx`, `components/explore-social.tsx`, `tests/ipad-explore-two-fixes.test.mjs`.
+- Thay đổi & lý do: giữ đủ chiều cao visual viewport khi bàn phím iPad dịch trang, chỉ giới hạn theo thanh điều hướng đang hiển thị; khôi phục logic đưa ô đang nhập vào vùng cuộn của viewer từ nguồn đã duyệt739f036. Đồng bộ Follow sau xác nhận server giữa Profile/Explore, chống phản hồi cũ theo revision từng trường; tải mới khi quay lại Activity, hủy read/timer khi ẩn, giữ Loved/Saved/Hidden và scope tài khoản.
+- Ảnh hưởng / rủi ro: không cuộn feed nền, giữ body lock, focus, đóng bằng điều hướng và accessibility; không đổi quyền, ghi tiền hoặc thêm provider. Các read mới vẫn dùng API xác thực hiện có và tối đa60 salon/lượt.
+- Cần làm khi deploy: build web và tái tạo bundle iOS đúng freezeD; không migration/env mới.
+- Đã kiểm tra: TypeScript noEmit đạt; lint phạm vi đạt0 lỗi/cảnh báo; actual browser test đạt với23viewport, no-nav pan, nav clamp, đóng bàn phím, focus/body/feed; ba composer/touch case và Follow hai chiều chỉ sau ACK, lỗi ghi, stale read, Activity resume, actor fence đều đạt. Chưa thay physical-device acceptance.
+- Trạng thái: chờ deploy chung.
+
 ## 2026-12-10 — Khôi phục kiểm tra bảo mật CI đã được rà soát
 - Phạm vi: công cụ/CI web và native source; không thay đổi runtime app.
 - File chính: `.github/workflows/security-checks.yml`, `scripts/security-audit.mjs`, `scripts/security-checks.mjs` và năm test pure còn thiếu: abuse-signals, abuse-prevention.integration, staff-tickets-security, market-safari-checkout, recovery-completion-runtime.
