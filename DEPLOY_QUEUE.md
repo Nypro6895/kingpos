@@ -1,3 +1,12 @@
+## 2026-12-10 — Đã phát hành web G/backend; native H chưa upload
+- Phạm vi: web / backend / DB / Windows hosted; iOS giữ trạng thái chờ ký/upload/Apple.
+- File chính: releases/history/2026-12-10T22-45-51-606Z-fdbcbd9b-3e9a-40fc-891a-5b1a09d595ca.json; source G9e81c1a0922d18525cb14681a6548be7e4642a4f; deployment dpl_J2swu79XYmi4yvUaR3osbyycMhLr.
+- Thay đổi & lý do:54 exact READY event web đã được normal release-journal ghi nhận;17 coordinator revision WEBONLY ánh xạ producer gốc,37 READY giữ nguyên. Không sửa producer hoặc suy ra native đã phát hành.
+- Ảnh hưởng / rủi ro: backend37 migration/519 ledger,11/11 postflight đạt và resetcron hoạt động. Fresh23:03UTC:387 dòng tài chính cũ không đổi,0 dòng tài chính mới;50 unknown cũ không đổi/không requeue. Tổng outbox hiện51 unknown và84 skipped, không khẳng định tổng vẫn50. Không gửi thông báo thủ công.
+- Cần làm khi deploy: web/backend đã xong, không áp lại37 migration. Hoàn tất recovery lấy dữ liệu ký, ký/export/upload và Apple cho H; chỉ đánh dấu iOS READY/publication theo gate thực. Giữ44 producer iOS và2 native QA chưa đóng bằng receipt iOS.
+- Đã kiểm tra: source G5.340 file/aggregateb74f...,18 HTTP live và AASA root/www đạt. Windows giữ installer0.7.10,111.796.592byte thực/SHA256+SHA512 feed khớp, không có installer mới. H iPhone+iPad mỗi loại đạt preflight+287/287/16host và archive unsigned; chưa upload. Bộ tổng2572/2597, hai lỗi hạ tầng đã sửa/chạy lại riêng đạt,23 skip; lint25 lỗi baseline/0 lỗi mới phạm vi sửa.
+- Trạng thái: WEB/BACKEND ĐÃ DEPLOY; WINDOWS HOSTED ĐÃ CẬP NHẬT, BINARY GIỮ0.7.10; iOS H CHƯA UPLOAD. Các hướng dẫn deploy ở mục dưới là lịch sử bước đã thực hiện theo receipt, không phải lệnh chạy lại.
+
 ## 2026-12-10 — Kiểm tra quote POS native và preflight lỗi sớm
 - Phạm vi: iOS / kiểm tra và CI; không đổi code runtime, quyền hoặc DB.
 - File chính: `ios/ReylumiTests/LocalAppWebViewTests.swift`, `ios/scripts/check-build.sh`.
@@ -5,7 +14,7 @@
 - Ảnh hưởng / rủi ro: giữ mọi guard scope, customer, amount, field lạ, crypto, tiền 44.25, outbox/checkpoint, cold restore và no replay. Không tăng timeout, không giảm/lọc hoặc bỏ test của full suite, không xóa dữ liệu. Setup/full gate/archive byte-identical khi bỏ block opt-in; chỉ CI mới bật REYLUMI_COLD_POS_PREFLIGHT=1.
 - Cần làm khi deploy: CI source-pinned chạy preflight rồi toàn bộ iPhone và iPad, thu log/receipt riêng; chỉ sign/upload sau full gate. Không cần triển khai web lại cho patch QA này.
 - Đã kiểm tra: actual Owner receipt AST → OwnerCartBenefits → VisitRewards → rewardTransport → native role HTTP: DTO empty/44.25 đúng, 5 negative scope/field/visit/money/late reply đạt; 26/26 regression, 0 skip; bash syntax; validator log 1 ca hợp lệ và 7 ca âm đều đúng, full gate gốc nguyên vẹn. Windows không chạy được Xcode; native CI/máy thật còn phải xác minh.
-- Trạng thái: chờ CI native và deploy chung.
+- Trạng thái: iPhone và iPad H đã đạt preflight +287/287 test mỗi loại/16 host và archive unsigned; bước lấy dữ liệu ký bằng GET lỗi trước upload, đang phục hồi. Chưa ký/upload/Apple/TestFlight; giữ nguyên phần iOS chờ.
 ## 2026-12-10 — Chạy đúng quyền Node và trạng thái idle trong regression
 - Phạm vi: CI / QA web; không đổi hành vi sản phẩm.
 - File chính: scripts/test.mjs, tests/test-driver-permission-isolation.test.mjs, tests/portable-connection-compact.browser.test.mjs.
@@ -13,7 +22,7 @@
 - Ảnh hưởng / rủi ro: giữ nguyên mọi assertion và timeout, giữ nhánh pending/recovery; driver vẫn tìm đủ test và trả lỗi nếu một runner thất bại.
 - Cần làm khi deploy: đồng bộ source QA/CI cùng bản release; không DB/env/permission thiết bị.
 - Đã kiểm tra: driver3/3; npm test actual9 ordinary+15 strict, strict-only15; Chromium17/17 và WebKit17/17; lint0. Bộ tổng2572/2597 đạt, hai ca hạ tầng đã sửa và chạy lại riêng;23 skip theo cấu hình, không gắn nhãn lại log cũ.
-- Trạng thái: chờ phát hành source chung.
+- Trạng thái: phạm vi web/backend/Windows hosted của mục này đã deploy trong source G và54 READY event; iOS bundled H đã kiểm tra nhưng còn chờ ký/upload/Apple.
 ## 2026-12-10 — Khôi phục quyền RPC công khai cho proxy Portable đã xác minh
 - Phạm vi: backend / DB; tương thích web, iOS và Windows hiện có, không đổi runtime app.
 - File chính: `supabase/migrations/20261211220000_portable_public_service_proxy_grants.sql`, `tests/portable-public-service-proxy-grants.full-schema.test.mjs`, `tests/helpers/portable-service-grants-isolated-fixture.mjs`.
@@ -21,7 +30,7 @@
 - Ảnh hưởng / rủi ro: giữ nguyên quyền anon/authenticated, function body/OID, helper/context riêng, signature, salon, enrollment/generation, capability, ngày offline, idempotency và giao dịch tiền nguyên tử. Không đổi bảng/dữ liệu, không gửi thông báo hay giao dịch thật.
 - Cần làm khi deploy: chỉ migration mới 20261211220000 sau 36 migration đã kiểm tra; hai GRANT idempotent, không replay hoặc sửa ledger/SQL cũ. Xác minh public service EXECUTE true, private denied, ledger hash và financial/unknown-message preservation độc lập. Không cần build native mới chỉ vì quyền DB này.
 - Đã kiểm tra: full 528 migration cô lập, Auth/PostgREST thật, 7/7 test (6 luồng), 0 skip; tái hiện default-ACL production/HTTP42501 trước rồi sửa bằng đúng migration; receipt45, tip5, replay45 ngày, retry không trùng; sai signature/salon/capability/enrollment/tiền bị chặn; private HTTP403 và 0 bản ghi. Lint file test/helper 0. Không đổi UI.
-- Trạng thái: chờ deploy chung; bằng chứng service-proxy-grants-fullschema-r2.log trong release artifacts.
+- Trạng thái: backend/DB đã deploy, đủ37 migration và519 ledger;11/11 postflight đạt, resetcron đã kích hoạt sau kiểm chứng. Phần iOS/binary H vẫn chưa upload; không chạy lại migration đã áp dụng.
 ## 2026-12-10 — Khép các lỗi fixture QA của bản ghép D
 - Phạm vi: test/CI web, iOS và Windows hosted; không đổi runtime sản phẩm.
 - File chính: 19 file test/helper: admin/report, Library/Services, Payroll tax, Staff booking/share và Portable; danh sách/hash đầy đủ trong qa-fixture-reconciliation-handoff.json.
@@ -29,7 +38,7 @@
 - Ảnh hưởng / rủi ro: chỉ sửa bộ kiểm thử cô lập; không đổi app/lib/components/DB/native/config/package, không gửi email/SMS, ghi tiền hoặc thay dữ liệu production. Không thay thế kiểm máy thật hoặc Store acceptance.
 - Cần làm khi deploy: commit riêng bản sửa QA; không cần deploy lại runtime D vì mục này, không migration/env. Bản phát hành dùng đúng source/hash riêng do coordinator xác minh.
 - Đã kiểm tra: sáu file ngoài Portable đạt25/25;14 suite Portable đạt hiệu lực78, lỗi còn lại0, giữ1 screenshot-only opt-in skip. Log tổng Portable77 đạt/1 lỗi/1 skip được giữ nguyên; ca snapshot transport duy nhất đã sửa được chạy lại1/1 đạt và vẫn chặn stale authority401. Lint phạm vi0 lỗi/cảnh báo; diff whitespace đạt. Cả127 problem record ban đầu (126 fail+1 cancelled) có disposition/proof riêng; không tuyên bố đã chạy lại toàn bộ2504 test xanh.
-- Trạng thái: QA hoàn tất, chờ ghép commit; không yêu cầu deploy lại sản phẩm.
+- Trạng thái: đã ghép source G và ghi nhận trong54 READY event web đã phát hành; sửa QA không đổi runtime. Native H đã kiểm tra nhưng chưa upload.
 
 ## 2026-12-10 — Kiểm tra POS native dùng khóa giỏ theo ngày salon
 - Phạm vi: iOS / kiểm tra native; không đổi code chạy app.
@@ -38,7 +47,7 @@
 - Ảnh hưởng / rủi ro: giữ nguyên kiểm chứng UUID/WebCrypto thật, tiền 44.25, giỏ, IndexedDB/outbox/checkpoint, WebView được hủy, scoped benefit quote và không tự replay/thanh toán. Không đổi runtime, bridge, quyền, dữ liệu hoặc DB; không tăng timeout hay bỏ test.
 - Cần làm khi deploy: chạy lại đầy đủ native suite từ source đóng băng trước archive/upload; không migration hoặc biến môi trường mới.
 - Đã kiểm tra: 26/26 kiểm tra thật cart/day-boundary/submit-race/native bridge, 0 skip. JS warm/cold thực lấy từ Swift biên dịch và chạy với helper sản phẩm thật; tái hiện lỗi v1, v2 đúng, UUID bootstrap và ranh giới nửa đêm. Windows không chạy được Xcode; chưa xác nhận native simulator hoặc máy thật. Không đổi giao diện.
-- Trạng thái: chờ deploy chung.
+- Trạng thái: iPhone và iPad H đã đạt preflight +287/287 test mỗi loại/16 host và archive unsigned; bước lấy dữ liệu ký bằng GET lỗi trước upload, đang phục hồi. Chưa ký/upload/Apple/TestFlight; giữ nguyên phần iOS chờ.
 ## 2026-12-10 — Vá dependency công cụ theo advisory mới
 - Phạm vi: lockfile / công cụ dev và CI web/iOS/Windows.
 - File chính: `package-lock.json`.
@@ -46,7 +55,7 @@
 - Ảnh hưởng / rủi ro: thay đổi xử lý argv của công cụ Windows và cache glob của parser/lint; không đổi code app, quyền, dữ liệu, thanh toán hay DB. Không sửa `node_modules` dùng chung.
 - Cần làm khi deploy: dùng lock mới trong clean `npm ci` và đóng gói native từ source C; không migration hoặc biến môi trường mới.
 - Đã kiểm tra: npm audit mới có 0 vulnerability; diff chỉ 6 dòng version/resolved/integrity của hai entry. Clean install cô lập và smoke test thư viện/công cụ được ghi tại `security-lock-installed-proof.json` trong release artifacts.
-- Trạng thái: chờ deploy chung.
+- Trạng thái: phạm vi web/backend/Windows hosted của mục này đã deploy trong source G và54 READY event; iOS bundled H đã kiểm tra nhưng còn chờ ký/upload/Apple.
 
 ## 2026-12-10 — Owner web mở Portable theo phê duyệt
 - Phạm vi: web; giữ tuyến Owner trong native iOS/Android.
@@ -55,7 +64,7 @@
 - Ảnh hưởng / rủi ro: Portable xác thực Pair ID riêng; không tự chuyển quyền/tiệm. Chủ xác nhận dữ liệu giỏ/Saved/pending cũ chỉ dùng testing nên không cần giữ đường vào cũ. Không xóa dữ liệu.
 - Cần làm khi deploy: phát hành cùng source và các migration Portable đã kiểm tra.
 - Đã kiểm tra: source gốc111 ca,92 viewport Chromium/WebKit; bản ghép chạy lại redirect và privacy regression.
-- Trạng thái: chờ deploy chung.
+- Trạng thái: web G đã live; không cần binary Windows hoặc iOS riêng cho redirect web này. Native H tổng thể vẫn chờ ký/upload/Apple.
 ## 2026-12-10 — Sửa khung xem bài viết và đồng bộ Follow theo tài khoản
 - Phạm vi: web / iOS / Windows hosted; Explore, hồ sơ salon và các trang dùng ContentViewer.
 - File chính: `components/content-viewer.tsx`, `components/explore-social.tsx`, `tests/ipad-explore-two-fixes.test.mjs`.
@@ -63,7 +72,7 @@
 - Ảnh hưởng / rủi ro: không cuộn feed nền, giữ body lock, focus, đóng bằng điều hướng và accessibility; không đổi quyền, ghi tiền hoặc thêm provider. Các read mới vẫn dùng API xác thực hiện có và tối đa60 salon/lượt.
 - Cần làm khi deploy: build web và tái tạo bundle iOS đúng freezeD; không migration/env mới.
 - Đã kiểm tra: TypeScript noEmit đạt; lint phạm vi đạt0 lỗi/cảnh báo; actual browser test đạt với23viewport, no-nav pan, nav clamp, đóng bàn phím, focus/body/feed; ba composer/touch case và Follow hai chiều chỉ sau ACK, lỗi ghi, stale read, Activity resume, actor fence đều đạt. Chưa thay physical-device acceptance.
-- Trạng thái: chờ deploy chung.
+- Trạng thái: phạm vi web/backend/Windows hosted của mục này đã deploy trong source G và54 READY event; iOS bundled H đã kiểm tra nhưng còn chờ ký/upload/Apple.
 
 ## 2026-12-10 — Khôi phục kiểm tra bảo mật CI đã được rà soát
 - Phạm vi: công cụ/CI web và native source; không thay đổi runtime app.
@@ -72,7 +81,7 @@
 - Ảnh hưởng / rủi ro: chỉ bổ sung kiểm tra CI, không thay quyền/dữ liệu/tiền/provider hoặc workflow phát hành. Đã đối chiếu96 file event gốc: không thiếu runtime/security source; không chép đè45 file runtime đã có revision mới.
 - Cần làm khi deploy: đưa8 file CI/test vào freezeC cùng lockfile đã vá của coordinator; không migration/env; không bật provider fixture.
 - Đã kiểm tra: `npm run security:test` đạt220, lỗi0, giữ2 test Auth/Storage opt-in ở trạng thái skip; `npm run security:audit` trên lock cuối trả tổng0 vulnerability, blocked0. Không gửi email/SMS hoặc gọi provider thực.
-- Trạng thái: chờ tích hợp freezeC.
+- Trạng thái: phạm vi web/backend/Windows hosted của mục này đã deploy trong source G và54 READY event; iOS bundled H đã kiểm tra nhưng còn chờ ký/upload/Apple.
 
 ## 2026-12-10 — Đồng nhất giải thích xóa tài khoản với Privacy
 - Phạm vi: web / iOS / Windows hosted copy; tiếng Anh và tiếng Việt.
@@ -81,7 +90,7 @@
 - Ảnh hưởng / rủi ro: chỉ sửa lời giải thích tại hai nơi hiển thị và bản dịch; thời gian chờ, quyền hủy, lưu giữ dữ liệu, xác thực và worker giữ nguyên.
 - Cần làm khi deploy: build web và bundle app từ source chung; không migration hoặc biến môi trường.
 - Đã kiểm tra: 20/20 kiểm tra legal/render pendingreceipt/export/Personal security-deletion đạt; thêm46 kiểm tra bố cục EN+VI ở23viewport mobile, xoay ngang, tablet, desktop và900x600 đạt, không tràn/cắt; lint đạt; không còn câu hứa24giờ về xóa tài khoản trong app/lib. Không chạy xóa tài khoản thật hoặc gửi email.
-- Trạng thái: chờ deploy chung; không đóng gate E2E xóa tài khoản thật trướcStore.
+- Trạng thái: web/Windows hosted đã deploy đúng source G; iOS bundled H chưa upload. Không đóng gate xóa tài khoản E2E thật trước Store.
 
 ## 2026-12-10 — Bảo vệ reset ngày: không gửi hủy giả, không lưu lịch sử việc chưa gửi
 - Phạm vi: DB / backend; áp dụng dữ liệu chung cho web, iOS và Windows.
@@ -90,7 +99,7 @@
 - Ảnh hưởng / rủi ro: chỉ việc chưa gửi từ ngày cũ bị reset; không xóa dữ liệu tài chính, không giảm quyền ghi của tiệm. Tiệm không hoạt động được bỏ qua để không làm hỏng toàn lượt cron. Read policy chỉ thu hẹp dữ liệu có marker, không cấp thêm quyền. Không đổi giao diện hoặc permission thiết bị.
 - Cần làm khi deploy: áp dụng đủ chain gồm migration Portable `20261211200000`; xác minh guards, RLS, grants và source cuối rồi coordinator mới bật đúng cron đã cài. Không bật cron giữa các migration; không gọi reset thử trên production.
 - Đã kiểm tra: toàn bộ527 migration, gồm1120 cuối, và 8 kiểm tra DB/Auth/PostgREST thực đạt ở `day-reset-full-schema-r8`; kiểm tra spoof403, queue/claim/in-flight push, lịch sử mọi vai trò, tiền/reward, hủy thật, tiệm tắt và cron tắt khi cài. ESLint test đạt. Môi trường Docker không mạng/host port/provider và tự dọn đúng container của test; không thay đổi UI nên không phát sinh kiểm tra viewport riêng.
-- Trạng thái: chờ deploy chung; cron phải giữ tắt đến postflight.
+- Trạng thái: backend/DB đã deploy, đủ37 migration và519 ledger;11/11 postflight đạt, resetcron đã kích hoạt sau kiểm chứng. Phần iOS/binary H vẫn chưa upload; không chạy lại migration đã áp dụng.
 
 ## 2026-12-10 — Saved hết ngày, giữ nguyên receipt offline đã Submit
 - Phạm vi: DB / backend; Portable web, iOS và Windows dùng chung RPC.
@@ -99,16 +108,16 @@
 - Ảnh hưởng / rủi ro: không phục hồi ticket bị người dùng xoá hoặc nguồn đã được sửa sau reset; không mở quyền, đổi giá hay tuyến thanh toán. Core receipt/Gift vẫn ghi tiền và earnings nguyên transaction; evidence chỉ giữ metadata tối thiểu, không sao chép tên/liên hệ/ghi chú và được xoá cùng nguồn. Không dùng GUC làm quyền bỏ qua. Guard Phone Checkin thông thường vẫn chặn thu trùng.
 - Cần làm khi deploy: áp đúng SQL/hash sau `20261211190000`; giữ cron reset inactive trong vòng apply, chỉ coordinator kích hoạt sau kiểm chứng DB/candidate và backlog. Không chạy claim/send hoặc giao dịch thật để test; không replay SQL lịch sử chỉ vì ledger khác encoding.
 - Đã kiểm tra: toàn chuỗi 527 migration thực với Postgres/Auth/PostgREST cô lập, network=none/cron off; 15/15 test, 0 skip. Đã thử đủ tiền/dòng/tip/earnings/ngày gốc, retry không trùng, shared/legacy liên kết visit-booking-relay và receipt 45 ngày, quyền/device/service proxy, sửa nguồn sau reset, quick-add rollback, xoá evidence và Gift collect/retry thật. Backend-only; không đổi layout trong mục này.
-- Trạng thái: chờ deploy chung.
+- Trạng thái: backend/DB đã deploy, đủ37 migration và519 ledger;11/11 postflight đạt, resetcron đã kích hoạt sau kiểm chứng. Phần iOS/binary H vẫn chưa upload; không chạy lại migration đã áp dụng.
 
 ## 2026-12-10 — Khớp manifest route/native command với bản ghép cuối
-+- Phạm vi: web server / iOS bundle metadata / Windows hosted; không ghi assets ký hoặc phát hành trong bước này.
-+- File chính: `scripts/generate-app-local-routes.mjs`, `lib/app-local-route-inventory.generated.json`, `lib/app-local-online-routes.json`, `lib/app-local-command-policy.json`, `lib/app-local-commands-server.generated.ts`, `app/staff/appointments/staff-schedule-view.tsx`, `tests/app-local-private-route-policy.test.mjs`.
-+- Thay đổi & lý do: sinh đủ 180 route thực thay cho inventory cũ 150; giữ nguyên 150 policy đã duyệt, bổ sung phạm vi HTTPS riêng cho tài liệu thuế, token phục hồi, portal Tax/developer và các trang chưa có renderer native; khớp renderer Beauty library/Rewards/Owner Attention đã có. Pin adapter `saveBookingEditAction` đang được UI mới gọi; thay import StaffBookingSettings đã bị xoá bởi link Settings sẵn có.
-+- Ảnh hưởng / rủi ro: không mở quyền đọc/ghi, không tạo cache tài liệu riêng, không đổi RLS/provider/native permission; Owner Attention giữ read metadata retention:none. Các API/action tiếp tục kiểm phiên/quyền/tiệm mới tại server. Portable allowlist 34 ID cũ vẫn khớp action thực, không mở thêm Owner action cho Portable.
-+- Cần làm khi deploy: build toàn bộ nguồn đã ghép và đóng gói native qua kênh hiện có; giữ HTTPS-only routes ngoài local renderer, dùng đúng source manifest. Không migration hoặc biến môi trường mới cho mục này.
-+- Đã kiểm tra: generator full và --check đạt; 435 pinned action exports hợp lệ; Safari16 verify-only qua 1254 module, 0 unsupported action, assetsWritten:false; 51 test route/quyền/command đạt, không skip; lint file sửa không lỗi/cảnh báo. TypeScript cuối và build chung được ghi ở release receipt của coordinator.
-+- Trạng thái: chờ deploy chung.
+- Phạm vi: web server / iOS bundle metadata / Windows hosted; không ghi assets ký hoặc phát hành trong bước này.
+- File chính: `scripts/generate-app-local-routes.mjs`, `lib/app-local-route-inventory.generated.json`, `lib/app-local-online-routes.json`, `lib/app-local-command-policy.json`, `lib/app-local-commands-server.generated.ts`, `app/staff/appointments/staff-schedule-view.tsx`, `tests/app-local-private-route-policy.test.mjs`.
+- Thay đổi & lý do: sinh đủ 180 route thực thay cho inventory cũ 150; giữ nguyên 150 policy đã duyệt, bổ sung phạm vi HTTPS riêng cho tài liệu thuế, token phục hồi, portal Tax/developer và các trang chưa có renderer native; khớp renderer Beauty library/Rewards/Owner Attention đã có. Pin adapter `saveBookingEditAction` đang được UI mới gọi; thay import StaffBookingSettings đã bị xoá bởi link Settings sẵn có.
+- Ảnh hưởng / rủi ro: không mở quyền đọc/ghi, không tạo cache tài liệu riêng, không đổi RLS/provider/native permission; Owner Attention giữ read metadata retention:none. Các API/action tiếp tục kiểm phiên/quyền/tiệm mới tại server. Portable allowlist 34 ID cũ vẫn khớp action thực, không mở thêm Owner action cho Portable.
+- Cần làm khi deploy: build toàn bộ nguồn đã ghép và đóng gói native qua kênh hiện có; giữ HTTPS-only routes ngoài local renderer, dùng đúng source manifest. Không migration hoặc biến môi trường mới cho mục này.
+- Đã kiểm tra: generator full và --check đạt; 435 pinned action exports hợp lệ; Safari16 verify-only qua 1254 module, 0 unsupported action, assetsWritten:false; 51 test route/quyền/command đạt, không skip; lint file sửa không lỗi/cảnh báo. TypeScript cuối và build chung được ghi ở release receipt của coordinator.
+- Trạng thái: phạm vi web/backend/Windows hosted của mục này đã deploy trong source G và54 READY event; iOS bundled H đã kiểm tra nhưng còn chờ ký/upload/Apple.
 
 ## 2026-12-10 — Integrate completed Portable workspace, drafts and receipt controls
 - Phạm vi: web / iOS bundled client / backend / DB; Windows uses the existing0.7.10 host.
@@ -117,7 +126,7 @@
 - Ảnh hưởng / rủi ro: Owner/POS shared desk, Portable browser/iPad/Windows and installed app-local renderer; authorization, version/replay, customer/booking identity, Gift transactions and acknowledgement-before-reset are preserved. New DB tables/functions and receipt wrappers require combined migration-chain QA and exact-ledger preflight. No native bridge/desktop CJS change in this cluster.
 - Cần làm khi deploy: apply exact reviewed migrations after their booking/arrival prerequisites; Portable versions11000/21000 replace colliding never-applied10000/20000 filenames without changing SQL bytes; regenerate app-local command maps after all clusters, build final web and iOS local bundle; live/provider/device acceptance by coordinator.
 - Đã kiểm tra: TypeScript passed; scoped ESLint0errors with5inherited warnings;56core draft/Gift/protocol/acknowledgement tests and8receipt tests passed; actual Chromium browser suites cover admission, lookup, menu contrast, footer and two-pane keyboard/durable recovery. All originally failing integration-fixture expectations were corrected and rerun passed; mobile/tablet/desktop viewport coverage comes from these real-component suites. Full combined Next/build and physical Safari/iOS/Windows/printer acceptance remain coordinator gates.
-- Trạng thái: chờ deploy
+- Trạng thái: phạm vi web/backend/Windows hosted của mục này đã deploy trong source G và54 READY event; iOS bundled H đã kiểm tra nhưng còn chờ ký/upload/Apple.
 
 ## 2026-12-10 — Tích hợp thông báo, Staff Book và sửa lịch hẹn đầy đủ
 - Phạm vi: web / iOS bundled UI / backend / DB; Windows dùng giao diện hosted, không đổi mã shell.
@@ -126,7 +135,7 @@
 - Ảnh hưởng / rủi ro: Owner, Staff, khách/guest; inbox, lịch hẹn, gift/reward/comment focus và command registry dùng chung. Giữ phân quyền/recipient scope, idempotent retry, private notes và suppression thanh toán. Cần QA toàn chuỗi migration/bản tích hợp; không gửi thư/SMS/push hay giao dịch thật trong QA.
 - Cần làm khi deploy: root ghép dependencies Owner booking/priority/continuity; kiểm toàn chuỗi DB additive theo hash; refresh native bundled assets/policy nếu build iOS; build/test bản tích hợp; xác minh alias/source trước promotion. Không đổi Windows binary chỉ vì UI hosted đổi.
 - Đã kiểm tra: full TypeScript; lint 0 lỗi, 2 cảnh báo có sẵn; 47 file focused với các lỗi closure/browser đã sửa và recheck; regression manual-deposit11/11, calendar/exact12/12, các file UI/Staff lỗi cũ26/26. Chromium19viewport320–1920 ×7states, Detail pixel equality, 44px controls, console checks trong fixture. PostgreSQL multi-session chưa chạy trong cụm; root kiểm bản ghép cuối. Chưa nghiệm thu native/thiết bị thật.
-- Trạng thái: chờ deploy
+- Trạng thái: phạm vi web/backend/Windows hosted của mục này đã deploy trong source G và54 READY event; iOS bundled H đã kiểm tra nhưng còn chờ ký/upload/Apple.
 
 ## 2026-12-10 — Tích hợp Settings, Staff, Services, mã liên kết và đóng cửa tạm thời
 - Phạm vi: web / iOS bundled UI / Windows hosted / backend / DB.
@@ -135,4 +144,4 @@
 - Ảnh hưởng / rủi ro: Owner, Staff và khách nhận mã; giữ API/auth/RLS/luồng mời và Apply hiện có. Đường Opening hours mới, `fromSettings` và trạng thái theo dõi salon của baseline được giữ khi giải quyết ba xung đột popup. Không chạy migration production, gửi thông báo hay phát sinh giao dịch trong task tích hợp.
 - Cần làm khi deploy: coordinator ghép với các patch booking/Portable và tái tạo bảng native command từ hợp đồng hợp nhất; áp dụng bốn migration theo thứ tự sau khi kiểm tra trên schema tích hợp; build web và bundle/native iOS mới, xác minh provider/máy thật theo release policy. Windows hosted nhận web mới; đánh giá binary riêng.
 - Đã kiểm tra: TypeScript trước bổ sung popup đạt; 31 kiểm tra logic/SQL cô lập đạt, 1 PostgreSQL integration opt-in chưa chạy; 26 browser checks đạt; kiểm tra popup gọn đạt; lint không lỗi, 4 cảnh báo kế thừa; ma trận viewport của các browser suite giữ theo source và bằng chứng cục bộ. TypeScript cuối, build và kiểm tra schema tổng hợp do coordinator xác nhận trên bản ghép cuối.
-- Trạng thái: chờ deploy chung.
+- Trạng thái: phạm vi web/backend/Windows hosted của mục này đã deploy trong source G và54 READY event; iOS bundled H đã kiểm tra nhưng còn chờ ký/upload/Apple.

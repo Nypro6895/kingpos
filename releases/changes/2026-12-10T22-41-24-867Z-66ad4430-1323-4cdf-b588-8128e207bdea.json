@@ -1,0 +1,71 @@
+{
+  "kind": "change",
+  "changeId": "content-viewer-visual-viewport-20261210",
+  "status": "ready",
+  "summary": "Coordinator verified WEB integration in live G: Fix actual iPad post-viewer pan/focused composer and restore actor-scoped acknowledged Profile/Explore follow sync with per-field stale-read protection and Activity fresh reads",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "components/content-viewer.tsx",
+    "components/explore-social.tsx",
+    "tests/ipad-explore-two-fixes.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\web-g\\coordinator-web-ready-source-g",
+    "commit": "9e81c1a0922d18525cb14681a6548be7e4642a4f"
+  },
+  "integrationOfEvents": [
+    "0e74bb44-9bc4-400a-b066-ff2d536d7aea"
+  ],
+  "supersedesEvents": [],
+  "dependencies": [],
+  "integrationEvidence": [
+    {
+      "path": "C:\\Reylumi-worktrees\\combined-audit-release-20261210\\releases\\changes\\2026-12-10T21-07-03-958Z-0e74bb44-9bc4-400a-b066-ff2d536d7aea.json",
+      "sha256": "1051935c1de35870d0f85f5df01c4c6d1cf13ae736e16f5f1591f92ddc6963fa",
+      "rootIntegrationCommit": "134d66005ffc8825b584ae00fabeff55c28c2806",
+      "integrationMode": "verified-final-D-source-and-ready-handoff"
+    }
+  ],
+  "omittedFiles": [],
+  "scopeNotes": "Web-only readiness reconciliation after source-bound G publication; producer and native selection remain immutable. Native/physical/provider/Store acceptance is not marked complete.",
+  "validation": [
+    {
+      "name": "Actual G production cloud build READY",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/candidate-ready.json"
+    },
+    {
+      "name": "Exact5340-file deployed source archive matches frozen G aggregate",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/candidate-actual-source-verification.json"
+    },
+    {
+      "name": "Live alias/source plus18HTTP checks verified",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/live-http-verification.json"
+    },
+    {
+      "name": "Backend37migrations,11postflight guards, preserved387financial/50unknown",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/backend-deployment-verified.json"
+    },
+    {
+      "name": "Scoped functional/security/browser/full-schema proof and two infrastructure reruns; no blanket full-suite-green assertion",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/assembled-validation.json"
+    }
+  ],
+  "id": "66ad4430-1323-4cdf-b588-8128e207bdea",
+  "recordedAt": "2026-12-10T22:41:24.867Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "fileHashes": {
+    "components/content-viewer.tsx": "61523c688befc0bcf66b975a441095a32e36c85af095dcda35f12e986622ba26",
+    "components/explore-social.tsx": "11dc6adde7c1a5f8495a11480fe09ed1cda56e1a1b3326fae2f8655095a97e70",
+    "tests/ipad-explore-two-fixes.test.mjs": "84966c084010ee2b6171b2ddd7b7085816bd9cc8fea6842f204f320a3c019ab0",
+    "DEPLOY_QUEUE.md": "d3a66a8c97396aa1aaa7f32742f5a93fe768fc5c11e5e0299216897c44cb8a28"
+  }
+}

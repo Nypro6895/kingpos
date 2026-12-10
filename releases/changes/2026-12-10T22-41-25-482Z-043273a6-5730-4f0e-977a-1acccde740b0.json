@@ -1,0 +1,79 @@
+{
+  "kind": "change",
+  "changeId": "owner-web-portable-entry-20261210",
+  "status": "ready",
+  "summary": "Coordinator verified WEB integration in live G: Supplemental error audit complete: no new redirect/native-route defect; More popover and new tab/native Owner/valid Portable session verified. One existing ID validation defect fixed in companion change. Legacy Owner browser local-data cutover gate remains mandatory.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "proxy.ts",
+    "lib/owner-pos-entry.ts",
+    "tests/owner-pos-browser-entry.test.mjs",
+    "scripts/qa-owner-web-portable-entry.mjs",
+    "scripts/qa-owner-web-portable-entry-supplement.mjs",
+    "DEPLOY_QUEUE.md",
+    "docs/owner-web-portable-entry-20261210.md"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\web-g\\coordinator-web-ready-source-g",
+    "commit": "9e81c1a0922d18525cb14681a6548be7e4642a4f"
+  },
+  "integrationOfEvents": [
+    "b6ed09b4-d114-4437-994c-316046be1bcf"
+  ],
+  "supersedesEvents": [],
+  "dependencies": [
+    "portable-pair-id-html-validation-20261210"
+  ],
+  "integrationEvidence": [
+    {
+      "path": "C:\\Reylumi\\artifacts\\release-20261210\\owner-web-portable-entry-20261210-integration.json",
+      "integrationMode": "scope-integration",
+      "rootIntegrationCommit": "9d8b62a84bd7182a6d7e4ec912f1011262d768da",
+      "sha256": "05aa2cddcfdc702841361d39972d21055cc4723db364c434b2979cf1d213a959"
+    }
+  ],
+  "omittedFiles": [],
+  "scopeNotes": "Web-only readiness reconciliation after source-bound G publication; producer and native selection remain immutable. Native/physical/provider/Store acceptance is not marked complete.",
+  "validation": [
+    {
+      "name": "Actual G production cloud build READY",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/candidate-ready.json"
+    },
+    {
+      "name": "Exact5340-file deployed source archive matches frozen G aggregate",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/candidate-actual-source-verification.json"
+    },
+    {
+      "name": "Live alias/source plus18HTTP checks verified",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/live-http-verification.json"
+    },
+    {
+      "name": "Backend37migrations,11postflight guards, preserved387financial/50unknown",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/backend-deployment-verified.json"
+    },
+    {
+      "name": "Scoped functional/security/browser/full-schema proof and two infrastructure reruns; no blanket full-suite-green assertion",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/assembled-validation.json"
+    }
+  ],
+  "id": "043273a6-5730-4f0e-977a-1acccde740b0",
+  "recordedAt": "2026-12-10T22:41:25.482Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "fileHashes": {
+    "proxy.ts": "dc29db5768a16a61b7236fa6f6ec5ee8d2c4ff597077607900ef13a2d7f94b3e",
+    "lib/owner-pos-entry.ts": "2e9c6947e29249022eadd96c47c5d9b897c6c074a25e57031b6bf05efeb810f9",
+    "tests/owner-pos-browser-entry.test.mjs": "5223b4374e39337828c52c8bdcec15a27c42332b8ccd4dd506dd378fee21822d",
+    "scripts/qa-owner-web-portable-entry.mjs": "503e3d09326f7a5bf9fbb185994ca168372311acd61ffd0677c43ee6ee2e32aa",
+    "scripts/qa-owner-web-portable-entry-supplement.mjs": "f6bb4dbc401aabe83e7ab5775700d173c88b5cbd62e20a746891b6b92c4aeb01",
+    "DEPLOY_QUEUE.md": "d3a66a8c97396aa1aaa7f32742f5a93fe768fc5c11e5e0299216897c44cb8a28",
+    "docs/owner-web-portable-entry-20261210.md": "69703b051dc51a5919a4c9d2fdaf482cd6227ddbb9125000051f4a8ccd10176d"
+  }
+}

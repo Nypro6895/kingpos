@@ -1,0 +1,79 @@
+{
+  "kind": "change",
+  "changeId": "owner-booking-simple-20261209",
+  "status": "ready",
+  "summary": "Coordinator verified WEB integration in live G: Completed and locally verified compact owner appointment editor; frozen source awaits release integration and hosted/native acceptance",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/bookings/booking-workspace-client.tsx",
+    "app/bookings/owner-appointment-editor.tsx",
+    "app/bookings/owner-appointment-editor.module.css",
+    "lib/owner-appointment-draft.ts",
+    "tests/owner-appointment-draft.test.mjs",
+    "tests/owner-appointment-editor-fixture.mjs",
+    "tests/owner-appointment-editor-fixture.test.mjs",
+    "docs/owner-booking-simple-20261209.md"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\web-g\\coordinator-web-ready-source-g",
+    "commit": "9e81c1a0922d18525cb14681a6548be7e4642a4f"
+  },
+  "integrationOfEvents": [
+    "c2949636-f803-4390-b484-f15569871f11"
+  ],
+  "supersedesEvents": [],
+  "dependencies": [],
+  "integrationEvidence": [
+    {
+      "path": "C:\\Reylumi\\artifacts\\release-20261210\\owner-booking-simple-20261209-integration.json",
+      "integrationMode": "scope-integration",
+      "rootIntegrationCommit": "9d8b62a84bd7182a6d7e4ec912f1011262d768da",
+      "sha256": "8e7eca5bccea0fd2d3479edfd749853ed5522340137b9c485466f8ec9db1b1d9"
+    }
+  ],
+  "omittedFiles": [],
+  "scopeNotes": "Web-only readiness reconciliation after source-bound G publication; producer and native selection remain immutable. Native/physical/provider/Store acceptance is not marked complete.",
+  "validation": [
+    {
+      "name": "Actual G production cloud build READY",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/candidate-ready.json"
+    },
+    {
+      "name": "Exact5340-file deployed source archive matches frozen G aggregate",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/candidate-actual-source-verification.json"
+    },
+    {
+      "name": "Live alias/source plus18HTTP checks verified",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/live-http-verification.json"
+    },
+    {
+      "name": "Backend37migrations,11postflight guards, preserved387financial/50unknown",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/backend-deployment-verified.json"
+    },
+    {
+      "name": "Scoped functional/security/browser/full-schema proof and two infrastructure reruns; no blanket full-suite-green assertion",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/assembled-validation.json"
+    }
+  ],
+  "id": "a593057a-735c-4018-9d04-9faf29038579",
+  "recordedAt": "2026-12-10T22:41:25.213Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "fileHashes": {
+    "app/bookings/booking-workspace-client.tsx": "bf5e4b467c85ea8bf5cb162bd79f7ff30c1659ca6c04a09ceb967838bfb659c6",
+    "app/bookings/owner-appointment-editor.tsx": "685c93e5f834f7cda61f9b52e453ff264743b5baeec2c5851d058fbf49607c61",
+    "app/bookings/owner-appointment-editor.module.css": "a28b2dd9d39b153a042044ced98007e11bd19d552534f6d02115d204b5316ee4",
+    "lib/owner-appointment-draft.ts": "7ff7427386e6ee2c0f33087f90511d4ee3b24906c08ffc5645101a87bdd03ed8",
+    "tests/owner-appointment-draft.test.mjs": "4e0887ccf454e36289280aad578ec7524ade67a819f1647e59df972f90f1e7cf",
+    "tests/owner-appointment-editor-fixture.mjs": "e6c9a8d58d6e7e896ed2775a240abdf9bb27c8a126647c0b077d189c28b7232f",
+    "tests/owner-appointment-editor-fixture.test.mjs": "93fec5ea26130406478d7fde0a178e9a018d6dd96af32b429cc013241693b904",
+    "docs/owner-booking-simple-20261209.md": "bbed0620a1bdf5cccf77cc10eba6127c13eaf3916aa48ccff7546082409dd17c"
+  }
+}

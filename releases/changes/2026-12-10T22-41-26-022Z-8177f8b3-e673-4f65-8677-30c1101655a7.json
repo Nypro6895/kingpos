@@ -1,0 +1,79 @@
+{
+  "kind": "change",
+  "changeId": "portable-ticket-receipt-icons-20261209",
+  "status": "ready",
+  "summary": "Coordinator verified WEB integration in live G: Completed: Portable ticket Preview/Print receipt are small icons beside Edit; all other layout unchanged. Queue for common deploy; apply only five-file patch onto current production baseline.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/pos/portable/ticket/portable-ticket-client.tsx",
+    "app/pos-tickets/closed-ticket-correction-form.tsx",
+    "components/portable-receipt-print-actions.tsx",
+    "components/receipt-print-actions.tsx",
+    "components/receipt-print.css"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\web-g\\coordinator-web-ready-source-g",
+    "commit": "9e81c1a0922d18525cb14681a6548be7e4642a4f"
+  },
+  "integrationOfEvents": [
+    "a4adb62d-8b3d-4caa-8320-16748187c284"
+  ],
+  "supersedesEvents": [],
+  "dependencies": [],
+  "integrationEvidence": [
+    {
+      "path": "C:\\Reylumi\\artifacts\\release-20261210\\portable-integration-complete-record.json",
+      "integrationMode": "scope-integration",
+      "rootIntegrationCommit": "c3332171fa8127ee3b19dc1413f251d8df5a7e49",
+      "sha256": "7a643f3f374a5da22f4bdb46bea3695c0efb99e3576d01cb6456aefed0f2543c"
+    },
+    {
+      "path": "C:\\Reylumi\\artifacts\\release-20261210\\portable-merge\\portable-ticket-receipt-icons-20261209\\receipt.json",
+      "integrationMode": "scope-integration",
+      "rootIntegrationCommit": "c3332171fa8127ee3b19dc1413f251d8df5a7e49",
+      "sha256": "2e9114377b8297a8aca3de1af91a4550de8a3b2527627639a5018391c686a410"
+    }
+  ],
+  "omittedFiles": [],
+  "scopeNotes": "Web-only readiness reconciliation after source-bound G publication; producer and native selection remain immutable. Native/physical/provider/Store acceptance is not marked complete.",
+  "validation": [
+    {
+      "name": "Actual G production cloud build READY",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/candidate-ready.json"
+    },
+    {
+      "name": "Exact5340-file deployed source archive matches frozen G aggregate",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/candidate-actual-source-verification.json"
+    },
+    {
+      "name": "Live alias/source plus18HTTP checks verified",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/live-http-verification.json"
+    },
+    {
+      "name": "Backend37migrations,11postflight guards, preserved387financial/50unknown",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/backend-deployment-verified.json"
+    },
+    {
+      "name": "Scoped functional/security/browser/full-schema proof and two infrastructure reruns; no blanket full-suite-green assertion",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/assembled-validation.json"
+    }
+  ],
+  "id": "8177f8b3-e673-4f65-8677-30c1101655a7",
+  "recordedAt": "2026-12-10T22:41:26.022Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "fileHashes": {
+    "app/pos/portable/ticket/portable-ticket-client.tsx": "e945b0cc110ee6b60d6e6fc6a8dbc47fa2322075f9fc9d25abefd34f109de36b",
+    "app/pos-tickets/closed-ticket-correction-form.tsx": "97d807bc36b2e33ce32a2f448d35d9597343998446261f9580cf9b9b37d34754",
+    "components/portable-receipt-print-actions.tsx": "ca48ef8e96ee4ec69364669a0bb06182d989759de5a8b03fa6aed47b90e0c6e9",
+    "components/receipt-print-actions.tsx": "ca64e6bf61ce5dc3b463d11446ad6fb404a87f5a2a904554e9dc23466e5cb239",
+    "components/receipt-print.css": "a7c3f0b9f4df9fff0eabebe7e78483f77f06bf333d02778f1b31baf243c664a2"
+  }
+}

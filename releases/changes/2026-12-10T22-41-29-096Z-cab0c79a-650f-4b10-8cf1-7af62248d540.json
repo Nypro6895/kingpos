@@ -1,0 +1,121 @@
+{
+  "kind": "change",
+  "changeId": "priority-live-reads-20261208",
+  "status": "ready",
+  "summary": "Coordinator verified WEB integration in live G: QUEUED FOR COMBINED DEPLOY ONLY: Book/Owner Today priority live reads, web plus new iOS bundle/build. Queue instruction for unchanged validated source45c67ce and ready event e959fa10-0d23-4e44-80c5-eb0ca399c299; do not deploy independently.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/bookings/page.tsx",
+    "app/api/pos/owner/bookings/route.ts",
+    "app/bookings/booking-glance.tsx",
+    "app/bookings/booking-workspace-client.tsx",
+    "app/bookings/owner-booking-read.tsx",
+    "app/bookings/owner-live-booking-workspace.tsx",
+    "app/pos/owner-local-panels.tsx",
+    "app/staff/today/today-dashboard-view.tsx",
+    "app/staff/today/today-progressive-client.tsx",
+    "docs/priority-live-reads-20261208.md",
+    "lib/app-local-bootstrap-server.ts",
+    "lib/app-local-owner-resources-server.ts",
+    "lib/app-local-prefetch-plan.ts",
+    "lib/app-local-resource.ts",
+    "lib/booking-glance.ts",
+    "lib/bookings.ts",
+    "lib/owner-local-workspace.ts",
+    "lib/today-priority.ts",
+    "lib/vietnamese-loading-copy.json",
+    "tests/booking-glance-runtime.test.mjs",
+    "tests/booking-hosted-streaming.test.mjs",
+    "tests/owner-book-shared-loading.test.mjs",
+    "tests/priority-live-loading-book-ui.test.mjs",
+    "tests/priority-live-loading-scheduler.test.mjs",
+    "tests/today-priority-live.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\web-g\\coordinator-web-ready-source-g",
+    "commit": "9e81c1a0922d18525cb14681a6548be7e4642a4f"
+  },
+  "integrationOfEvents": [
+    "a91fc8a6-f19a-4991-ac5a-f496799db1fa"
+  ],
+  "supersedesEvents": [
+    "e959fa10-0d23-4e44-80c5-eb0ca399c299"
+  ],
+  "dependencies": [],
+  "integrationEvidence": [
+    {
+      "path": "C:\\Reylumi\\artifacts\\release-20261210\\priority-live-reads-20261208-integration.json",
+      "integrationMode": "scope-integration",
+      "rootIntegrationCommit": "9d8b62a84bd7182a6d7e4ec912f1011262d768da",
+      "sha256": "325961a9ea733f786764fe6b2247f45e56487b4de1b9d26e929ec6cc674df058"
+    }
+  ],
+  "omittedFiles": [
+    {
+      "file": "releases/changes/2026-12-08T21-11-22-491Z-25964574-884d-479e-aac8-2e5a6c096024.json",
+      "reason": "Immutable producer/dependency journal metadata stays in original event; not executable implementation bytes.",
+      "sourceAtG": "missing"
+    }
+  ],
+  "scopeNotes": "Web-only readiness reconciliation after source-bound G publication; producer and native selection remain immutable. Native/physical/provider/Store acceptance is not marked complete.",
+  "validation": [
+    {
+      "name": "Actual G production cloud build READY",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/candidate-ready.json"
+    },
+    {
+      "name": "Exact5340-file deployed source archive matches frozen G aggregate",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/candidate-actual-source-verification.json"
+    },
+    {
+      "name": "Live alias/source plus18HTTP checks verified",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/live-http-verification.json"
+    },
+    {
+      "name": "Backend37migrations,11postflight guards, preserved387financial/50unknown",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/backend-deployment-verified.json"
+    },
+    {
+      "name": "Scoped functional/security/browser/full-schema proof and two infrastructure reruns; no blanket full-suite-green assertion",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/assembled-validation.json"
+    }
+  ],
+  "id": "cab0c79a-650f-4b10-8cf1-7af62248d540",
+  "recordedAt": "2026-12-10T22:41:29.096Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "fileHashes": {
+    "app/(app)/bookings/page.tsx": "0a3b7535284d3776ede94ea2aaba99e1a094e3b95c4f6eacc6f100bb190a0c0e",
+    "app/api/pos/owner/bookings/route.ts": "93e3843940d142e6ce466ec69f6882e56b90c7e046e31adf20934e96e1be7a14",
+    "app/bookings/booking-glance.tsx": "230d828290a83b2d984f12f79142e14529204e6358b2f89af0b8a6d1f6136f8a",
+    "app/bookings/booking-workspace-client.tsx": "bf5e4b467c85ea8bf5cb162bd79f7ff30c1659ca6c04a09ceb967838bfb659c6",
+    "app/bookings/owner-booking-read.tsx": "6a8e7b2be50a4fc408438bcd97b61d6efc87c5e16c023f96e0b0346db1e48686",
+    "app/bookings/owner-live-booking-workspace.tsx": "1c5b86ae388d9c6e06a91facf2838914a1c3ef822c60952ffd322ab67c70dfe0",
+    "app/pos/owner-local-panels.tsx": "cf35bccf258c443941b7a6fac84e103d2153979378ff7acff25e17e8944c85b1",
+    "app/staff/today/today-dashboard-view.tsx": "0c858f93011993ff55cb79dc78e25fb68510753b32647b413183612f9390331c",
+    "app/staff/today/today-progressive-client.tsx": "ca9a81fd25d24bdc061c06681f1eb2e08de3163a31b12c91766965601847147c",
+    "docs/priority-live-reads-20261208.md": "e6c378a4a72da8a1a27a2eec4f90cc8f7d218020f8631d08dcb27854a1815a11",
+    "lib/app-local-bootstrap-server.ts": "7a7f97cba0e1b77fd2a6a036cdc35eb202f9c18252ce49746c10cb4eba99d333",
+    "lib/app-local-owner-resources-server.ts": "3952e654c5c61667772a9add7b07ce8bb3b9abca010a40eb13b563af798e9655",
+    "lib/app-local-prefetch-plan.ts": "4e1987f90579ed6af45965b823cefb0184a8d5944a40c5fa949b826a14a7e1d1",
+    "lib/app-local-resource.ts": "1508660bd594949f539e3aaff0bada96ab8a90650b75176e0b4e7e92f1b65127",
+    "lib/booking-glance.ts": "0ae794197af6b46f98c7bc6d5c8c6a621e854d28a8cf0d5d9c37683d22aaca8c",
+    "lib/bookings.ts": "c46551a3826428aa6787d824ef392611fa96d6d79d4b184c0079fc90a259b0b6",
+    "lib/owner-local-workspace.ts": "611c86ffe3c127cc92ddf8f622c797eb6b6a9aeba562e7688b89cbc03bd7dad8",
+    "lib/today-priority.ts": "ae29fda0a9dcad24eed1364badcfed5d040b01ba627a2cff74710299eafe3f11",
+    "lib/vietnamese-loading-copy.json": "5d1f166fa6c24632a6b88b1f9e45cd817da2335cb108fe564c3b044de843509f",
+    "tests/booking-glance-runtime.test.mjs": "28508223b9655e191131cbe44d0a2346a1d0c72c5cbc4d2e3d791b82ef7631e8",
+    "tests/booking-hosted-streaming.test.mjs": "41d5f4cb6fe918fa591cec0f1529e4e9e4b6fbfc5fb15c952798a30491ee14d1",
+    "tests/owner-book-shared-loading.test.mjs": "abea7051f34591c7f7ad43be5829ed50ac358aeb977b64e7ee2d48dd9ee66131",
+    "tests/priority-live-loading-book-ui.test.mjs": "71f88ee0ec6d525563ca2d7c665345f7e4793711b744121fafbbb04b2388e7c8",
+    "tests/priority-live-loading-scheduler.test.mjs": "79d514a09e17553c67112a24312a780ad0aa58e3eb8e8292dec59635a62060dc",
+    "tests/today-priority-live.test.mjs": "19df9c84e0e679e59c9f1429a873526ef8bac8a953d8fe9114c7ee5447d4311f"
+  }
+}

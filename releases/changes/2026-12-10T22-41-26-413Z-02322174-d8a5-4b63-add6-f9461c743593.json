@@ -1,0 +1,225 @@
+{
+  "kind": "change",
+  "changeId": "post-booking-note-link-20261210",
+  "status": "ready",
+  "summary": "Coordinator verified WEB integration in live G: Store validated original-post links in booking customer notes and render clickable links in shared appointment viewers",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "DEPLOY_QUEUE.md",
+    "app/activity/history-details-drawer.tsx",
+    "app/booking/manage/[token]/guest-manage-client.tsx",
+    "app/bookings/booking-workspace-client.tsx",
+    "app/bookings/owner-agenda-row.tsx",
+    "app/staff/appointments/staff-schedule-view.tsx",
+    "components/booking-ui/booking-note.module.css",
+    "components/booking-ui/booking-note.tsx",
+    "lib/booking-post-note-server.ts",
+    "lib/booking-post-note.ts",
+    "lib/public-booking.ts",
+    "tests/booking-note-render.test.mjs",
+    "tests/booking-post-note.test.mjs"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\web-g\\coordinator-web-ready-source-g",
+    "commit": "9e81c1a0922d18525cb14681a6548be7e4642a4f"
+  },
+  "integrationOfEvents": [
+    "1a1353aa-dd63-483d-ac3e-0c9687991b9d"
+  ],
+  "supersedesEvents": [],
+  "dependencies": [],
+  "integrationEvidence": [
+    {
+      "path": "C:\\Reylumi\\artifacts\\release-20261210\\post-booking-note-link-20261210-integration.json",
+      "integrationMode": "scope-integration",
+      "rootIntegrationCommit": "76fe28b70b675f11c5e23152f03ce6b5fc8d6a58",
+      "sha256": "8e3240d99baa86fb2c60e6f7d4f8edf8001598103270e2ff1f08c184607f7d53"
+    }
+  ],
+  "omittedFiles": [
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/build.log",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/component-1440x900.png",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/component-320x568.png",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/component-390x844.png",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/component-568x320.png",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/component-820x1180.png",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/focused-tests.log",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/lint-and-suite-triage.json",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/lint-baseline-comparison.json",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/lint.log",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/native-bundle-scope.json",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/native-bundle.log",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/product-hashes.json",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/responsive-notes-report.json",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/responsive-notes.log",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/responsive-notes.mjs",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/staff-1440x900.png",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/staff-320x568.png",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/staff-390x844.png",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/staff-568x320.png",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/staff-820x1180.png",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/staff-booking-cards-compatibility.json",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/staff-booking-cards-compatibility.patch",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/targeted-eslint.json",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/tests.log",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/typecheck.log",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    },
+    {
+      "file": "qa-evidence/post-booking-note-link-20261210/verification.json",
+      "reason": "Generated QA/screenshots/logs are evidence, not shipped feature implementation; original event and focused proof preserve them.",
+      "sourceAtG": "missing"
+    }
+  ],
+  "scopeNotes": "Web-only readiness reconciliation after source-bound G publication; producer and native selection remain immutable. Native/physical/provider/Store acceptance is not marked complete.",
+  "validation": [
+    {
+      "name": "Actual G production cloud build READY",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/candidate-ready.json"
+    },
+    {
+      "name": "Exact5340-file deployed source archive matches frozen G aggregate",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/candidate-actual-source-verification.json"
+    },
+    {
+      "name": "Live alias/source plus18HTTP checks verified",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/live-http-verification.json"
+    },
+    {
+      "name": "Backend37migrations,11postflight guards, preserved387financial/50unknown",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/backend-deployment-verified.json"
+    },
+    {
+      "name": "Scoped functional/security/browser/full-schema proof and two infrastructure reruns; no blanket full-suite-green assertion",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/assembled-validation.json"
+    }
+  ],
+  "id": "02322174-d8a5-4b63-add6-f9461c743593",
+  "recordedAt": "2026-12-10T22:41:26.413Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "fileHashes": {
+    "DEPLOY_QUEUE.md": "d3a66a8c97396aa1aaa7f32742f5a93fe768fc5c11e5e0299216897c44cb8a28",
+    "app/activity/history-details-drawer.tsx": "e016d5787aaef4201ba87f4eff5907e4670b4eb33d1ca4979ca92767d8e42f4e",
+    "app/booking/manage/[token]/guest-manage-client.tsx": "e51927be8d96cdb322c64b33dd7bb11fd9454eb8ce5defddc1bd5f250b084ab6",
+    "app/bookings/booking-workspace-client.tsx": "bf5e4b467c85ea8bf5cb162bd79f7ff30c1659ca6c04a09ceb967838bfb659c6",
+    "app/bookings/owner-agenda-row.tsx": "e0912032d62a3f0062d104163dffb71cae9ec2c44bb5637554423dea59459e96",
+    "app/staff/appointments/staff-schedule-view.tsx": "6dcd2695e8b27376813438bf8216081a54e416233bfdaebeb2840d4ce3b1898a",
+    "components/booking-ui/booking-note.module.css": "45d4129037c8a055b9066c16bafa18d1c8b8596a267cee326a91daa1efb14517",
+    "components/booking-ui/booking-note.tsx": "4319dc20bd30d148ab81fa86da22fd371fce50abc1d7b3ae315222ee79cb5aaf",
+    "lib/booking-post-note-server.ts": "0da0e70d1381282e34be8944bc9709f957982a80b50f7916f7b5365502b53fd1",
+    "lib/booking-post-note.ts": "b533cbaccb1cb3b02f63ad76602d24725fda63f5beee17ea167f84c3012c1b06",
+    "lib/public-booking.ts": "d027c6a4a3499df388e621b24ae22e282b813e89ca666d73249f7a86c27caa24",
+    "tests/booking-note-render.test.mjs": "e1d89bbc1a3c827fcdfb05b7522ef26ee4abb0fb403641a5d50702bc56895252",
+    "tests/booking-post-note.test.mjs": "ff09f9f055b952778b0eab1c694e1fb1a503de970598802aeb6958c4d6026a41"
+  }
+}

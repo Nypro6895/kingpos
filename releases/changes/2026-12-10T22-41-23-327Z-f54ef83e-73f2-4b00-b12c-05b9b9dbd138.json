@@ -1,0 +1,75 @@
+{
+  "kind": "change",
+  "changeId": "account-deletion-status-copy-alignment-20261210",
+  "status": "ready",
+  "summary": "Coordinator verified WEB integration in live G: Align deletion pending copy in Settings/receipt and Vietnamese with approved Privacy processing/retries/receipt wording; remove unsupported24hour assurance without lifecycle changes",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(legal)/deletion-status/[token]/page.tsx",
+    "app/account/account-deletion-panel.tsx",
+    "lib/vietnamese-context-copy.json",
+    "tests/legal-privacy-implementation-20261118.test.mjs",
+    "tests/settings-personal-compact-ui.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\web-g\\coordinator-web-ready-source-g",
+    "commit": "9e81c1a0922d18525cb14681a6548be7e4642a4f"
+  },
+  "integrationOfEvents": [
+    "0edf9e88-a496-402d-aec9-7e846daf98fc"
+  ],
+  "supersedesEvents": [],
+  "dependencies": [],
+  "integrationEvidence": [
+    {
+      "path": "C:\\Reylumi\\artifacts\\release-20261210\\deletion-copy-handoff.json",
+      "integrationMode": "scope-integration",
+      "rootIntegrationCommit": "e0eacc95ec09a0d8ea9a43858eefc46f0c583497",
+      "sha256": "92bd74c21d982e9592315d4b1b41f07596a974757d30a6a2fa7d622434a81bf6"
+    }
+  ],
+  "omittedFiles": [],
+  "scopeNotes": "Web-only readiness reconciliation after source-bound G publication; producer and native selection remain immutable. Native/physical/provider/Store acceptance is not marked complete.",
+  "validation": [
+    {
+      "name": "Actual G production cloud build READY",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/candidate-ready.json"
+    },
+    {
+      "name": "Exact5340-file deployed source archive matches frozen G aggregate",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/candidate-actual-source-verification.json"
+    },
+    {
+      "name": "Live alias/source plus18HTTP checks verified",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/live-http-verification.json"
+    },
+    {
+      "name": "Backend37migrations,11postflight guards, preserved387financial/50unknown",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/backend-deployment-verified.json"
+    },
+    {
+      "name": "Scoped functional/security/browser/full-schema proof and two infrastructure reruns; no blanket full-suite-green assertion",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/assembled-validation.json"
+    }
+  ],
+  "id": "f54ef83e-73f2-4b00-b12c-05b9b9dbd138",
+  "recordedAt": "2026-12-10T22:41:23.327Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "fileHashes": {
+    "app/(legal)/deletion-status/[token]/page.tsx": "8ae0199b04b64d5ad45cbe0224babc7f543854e4cd9a957d63e71e1dc9264a6d",
+    "app/account/account-deletion-panel.tsx": "87f580f12f6748f69122341206275f72aefacbaabf288bfd6b3ea9e79ce48cb5",
+    "lib/vietnamese-context-copy.json": "27b4acf1f49a00816dd99f17b0bf57031ce922fa6564e0de744114119227d2cd",
+    "tests/legal-privacy-implementation-20261118.test.mjs": "ee5edf2b110afdcee0a4a118be9d5a1ca192d71289a02de85780343df853d82c",
+    "tests/settings-personal-compact-ui.test.mjs": "b6bb0e31a56083238f70bb957b324949297629f9f28841db4a022930dde04eee",
+    "DEPLOY_QUEUE.md": "d3a66a8c97396aa1aaa7f32742f5a93fe768fc5c11e5e0299216897c44cb8a28"
+  }
+}

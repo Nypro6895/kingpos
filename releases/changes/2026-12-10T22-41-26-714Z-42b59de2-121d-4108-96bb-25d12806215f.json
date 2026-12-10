@@ -1,0 +1,80 @@
+{
+  "kind": "change",
+  "changeId": "security-ci-helper-restoration-20261210",
+  "status": "ready",
+  "summary": "Coordinator verified WEB integration in live G: Restore exact reviewed readonly security CI workflow,2 command helpers and5 missing synthetic regressions; preservefailclosedchecks and current runtime",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    ".github/workflows/security-checks.yml",
+    "scripts/security-audit.mjs",
+    "scripts/security-checks.mjs",
+    "tests/abuse-signals.test.mjs",
+    "tests/abuse-prevention.integration.test.mjs",
+    "tests/staff-tickets-security.test.mjs",
+    "tests/market-safari-checkout.test.mjs",
+    "tests/recovery-completion-runtime.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\web-g\\coordinator-web-ready-source-g",
+    "commit": "9e81c1a0922d18525cb14681a6548be7e4642a4f"
+  },
+  "integrationOfEvents": [
+    "8ac46caf-b616-4c0d-a02d-c2801b1df4f3"
+  ],
+  "supersedesEvents": [],
+  "dependencies": [],
+  "integrationEvidence": [
+    {
+      "path": "C:\\Reylumi\\artifacts\\release-20261210\\security-ci-restoration-frozen-source",
+      "integrationMode": "scope-integration",
+      "rootIntegrationCommit": "e0eacc95ec09a0d8ea9a43858eefc46f0c583497"
+    }
+  ],
+  "omittedFiles": [],
+  "scopeNotes": "Web-only readiness reconciliation after source-bound G publication; producer and native selection remain immutable. Native/physical/provider/Store acceptance is not marked complete.",
+  "validation": [
+    {
+      "name": "Actual G production cloud build READY",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/candidate-ready.json"
+    },
+    {
+      "name": "Exact5340-file deployed source archive matches frozen G aggregate",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/candidate-actual-source-verification.json"
+    },
+    {
+      "name": "Live alias/source plus18HTTP checks verified",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/live-http-verification.json"
+    },
+    {
+      "name": "Backend37migrations,11postflight guards, preserved387financial/50unknown",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/backend-deployment-verified.json"
+    },
+    {
+      "name": "Scoped functional/security/browser/full-schema proof and two infrastructure reruns; no blanket full-suite-green assertion",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/assembled-validation.json"
+    }
+  ],
+  "id": "42b59de2-121d-4108-96bb-25d12806215f",
+  "recordedAt": "2026-12-10T22:41:26.714Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "fileHashes": {
+    ".github/workflows/security-checks.yml": "c4dd0e110c4800a01ca5ce751777fb42a19d9a874ce2b7e06af4f655e66f6314",
+    "scripts/security-audit.mjs": "e693d8625a83623fab6f88148aac3a347ca31b28cde5a3553fa063330d509386",
+    "scripts/security-checks.mjs": "eb82dd1cece097d572677976070e2bc105a4b3235124d5c72c52f0beaf7844ea",
+    "tests/abuse-signals.test.mjs": "8e276f605b306dbfb20938405359aca176c0cedbf0280015c258b5a5d545ce14",
+    "tests/abuse-prevention.integration.test.mjs": "476e4c622aa05de8025dcccb35b9f5044864ab9631ac0d7dff550fce732f5fd5",
+    "tests/staff-tickets-security.test.mjs": "392f1ee65ac1a7535b145343056bb97e5209902424322508416cccf93059d4bc",
+    "tests/market-safari-checkout.test.mjs": "18868f5c960cd3e9368481bb9052201a75f82aae6f352171acb746241e5380b3",
+    "tests/recovery-completion-runtime.test.mjs": "eadfbd1534094c451f2bded3b05836280566350e19cb5c9c5cbd61238dea71bd",
+    "DEPLOY_QUEUE.md": "d3a66a8c97396aa1aaa7f32742f5a93fe768fc5c11e5e0299216897c44cb8a28"
+  }
+}

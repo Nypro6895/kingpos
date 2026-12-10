@@ -1,0 +1,79 @@
+{
+  "kind": "change",
+  "changeId": "portable-pair-id-html-validation-20261210",
+  "status": "ready",
+  "summary": "Coordinator verified WEB integration in live G: Correct invalid HTML pattern /v hyphen syntax in shared Owner Portable ID settings; same accepted IDs and unchanged POS UI.129 regressions and9 actual browser flows pass. Native bundled Settings must receive updated bundle in an authorized future release.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/pos/settings/portable-pair-settings.tsx",
+    "tests/portable-pair-settings.browser.test.mjs",
+    "scripts/qa-owner-web-portable-entry-supplement.mjs",
+    "DEPLOY_QUEUE.md",
+    "docs/owner-web-portable-entry-20261210.md"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\web-g\\coordinator-web-ready-source-g",
+    "commit": "9e81c1a0922d18525cb14681a6548be7e4642a4f"
+  },
+  "integrationOfEvents": [
+    "31033d83-b915-460c-91cd-44d5fe08babb"
+  ],
+  "supersedesEvents": [],
+  "dependencies": [],
+  "integrationEvidence": [
+    {
+      "path": "C:\\Reylumi\\artifacts\\release-20261210\\portable-integration-complete-record.json",
+      "integrationMode": "scope-integration",
+      "rootIntegrationCommit": "c3332171fa8127ee3b19dc1413f251d8df5a7e49",
+      "sha256": "7a643f3f374a5da22f4bdb46bea3695c0efb99e3576d01cb6456aefed0f2543c"
+    },
+    {
+      "path": "C:\\Reylumi\\artifacts\\release-20261210\\portable-merge\\portable-pair-id-html-validation-20261210\\receipt.json",
+      "integrationMode": "scope-integration",
+      "rootIntegrationCommit": "c3332171fa8127ee3b19dc1413f251d8df5a7e49",
+      "sha256": "89f743b267d4ab8a954414f65a2a7df193448aaaa51a778b981acf8054e86fb6"
+    }
+  ],
+  "omittedFiles": [],
+  "scopeNotes": "Web-only readiness reconciliation after source-bound G publication; producer and native selection remain immutable. Native/physical/provider/Store acceptance is not marked complete.",
+  "validation": [
+    {
+      "name": "Actual G production cloud build READY",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/candidate-ready.json"
+    },
+    {
+      "name": "Exact5340-file deployed source archive matches frozen G aggregate",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/candidate-actual-source-verification.json"
+    },
+    {
+      "name": "Live alias/source plus18HTTP checks verified",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/live-http-verification.json"
+    },
+    {
+      "name": "Backend37migrations,11postflight guards, preserved387financial/50unknown",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/backend-deployment-verified.json"
+    },
+    {
+      "name": "Scoped functional/security/browser/full-schema proof and two infrastructure reruns; no blanket full-suite-green assertion",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/web-g/assembled-validation.json"
+    }
+  ],
+  "id": "924feb5b-55a7-42c1-beb3-310275163a21",
+  "recordedAt": "2026-12-10T22:41:25.731Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-audit-release-20261210",
+  "fileHashes": {
+    "app/pos/settings/portable-pair-settings.tsx": "fa45eb6ed2d18af37544b6572742a6d7874fc20c87eb91c7f1049d87c4166fd1",
+    "tests/portable-pair-settings.browser.test.mjs": "65dbb7e5b3f092457d7e71769145fbd3e770426ff53fe8c3d3deca76ee813908",
+    "scripts/qa-owner-web-portable-entry-supplement.mjs": "f6bb4dbc401aabe83e7ab5775700d173c88b5cbd62e20a746891b6b92c4aeb01",
+    "DEPLOY_QUEUE.md": "d3a66a8c97396aa1aaa7f32742f5a93fe768fc5c11e5e0299216897c44cb8a28",
+    "docs/owner-web-portable-entry-20261210.md": "69703b051dc51a5919a4c9d2fdaf482cd6227ddbb9125000051f4a8ccd10176d"
+  }
+}
