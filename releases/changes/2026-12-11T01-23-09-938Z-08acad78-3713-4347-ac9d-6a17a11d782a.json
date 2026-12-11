@@ -1,0 +1,33 @@
+{
+  "kind": "change",
+  "changeId": "shared-guest-navigation-legal-touch-targets-20261211",
+  "status": "working",
+  "summary": "Raise existing shared guest Search/Login/Create account and legal footer touch targets to44px without navigation or authority changes",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/guest-navigation-shell.tsx",
+    "components/legal-footer.tsx",
+    "docs/shared-guest-legal-touch-targets-20261211.md",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/store-shared-touch-20261211",
+    "commit": "1b50b372bdbbfe94180be164a4de395129d6c701"
+  },
+  "validation": [
+    {
+      "name": "ExactQactual46wholepagebaseline",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/recovery-ui/actual-route46-r1/actual-route46-triage.json"
+    }
+  ],
+  "dependencies": [],
+  "id": "08acad78-3713-4347-ac9d-6a17a11d782a",
+  "recordedAt": "2026-12-11T01:23:09.938Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-shared-touch-20261211",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

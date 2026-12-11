@@ -175,7 +175,7 @@ export function GuestNavigationShell({ children, authenticated = false, accountF
                 placeholder={__vt("Search salons, cities, or nail ideas")}
               />
               <NavigationSubmitButton
-                className="absolute right-1.5 top-1/2 hidden min-h-8 -translate-y-1/2 items-center justify-center rounded-full bg-brand-black px-4 text-xs font-semibold text-white transition hover:bg-brand-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange sm:inline-flex"
+                className="absolute right-1.5 top-1/2 hidden min-h-11 -translate-y-1/2 items-center justify-center rounded-full bg-brand-black px-4 text-xs font-semibold text-white transition hover:bg-brand-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange sm:inline-flex"
                 pendingLabel="Searching…"
                 type="submit"
               >
@@ -205,7 +205,7 @@ export function GuestNavigationShell({ children, authenticated = false, accountF
             <div className="flex shrink-0 items-center justify-end gap-2 lg:self-auto">
               {!isLoginPage ? (
                 <Link
-                  className="inline-flex min-h-10 items-center justify-center rounded-full border border-border-subtle bg-white px-4 text-sm font-semibold text-text-primary transition hover:border-brand-orange/40 hover:bg-brand-orange-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
+                  className="inline-flex min-h-11 items-center justify-center rounded-full border border-border-subtle bg-white px-4 text-sm font-semibold text-text-primary transition hover:border-brand-orange/40 hover:bg-brand-orange-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
                   href={`/login?next=${encodeURIComponent(nextPath)}`}
                 >
                   <WorkspaceText text="Login" />
@@ -213,7 +213,7 @@ export function GuestNavigationShell({ children, authenticated = false, accountF
               ) : null}
               {!isSignupPage ? (
                 <Link
-                  className="inline-flex min-h-10 items-center justify-center rounded-full bg-brand-orange px-4 text-sm font-semibold text-white transition hover:bg-brand-orange-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
+                  className="inline-flex min-h-11 items-center justify-center rounded-full bg-brand-orange px-4 text-sm font-semibold text-white transition hover:bg-brand-orange-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
                   href={`/signup?next=${encodeURIComponent(nextPath)}`}
                 >
                   <WorkspaceText text="Create account" />

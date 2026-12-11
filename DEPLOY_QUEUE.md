@@ -1,3 +1,12 @@
+## 2026-12-10 — Shared guest/header và legal footer đủ vùng bấm44px
+- Phạm vi: web / iOS
+- File chính: app/guest-navigation-shell.tsx; components/legal-footer.tsx; docs/shared-guest-legal-touch-targets-20261211.md
+- Thay đổi & lý do: Search/Login/Create account dùng min-h-11;6link footer dùng inline-flex/min-h-11/min-w-11, đóng9control nhỏ tìm thấy ở trang recovery thật.
+- Ảnh hưởng / rủi ro: chỉ class layout, giữ nhãn/href/focus/search/auth; header tăng4px và footer có thể xuống hàng. Chia sẻ legal/login/signup/Explore/Settings/AppLocalShell; cần kiểm nhiều khung. Không đổi quyền/API/dữ liệu/tiền.
+- Cần làm khi deploy: tích hợp web và native116 do shared bundled UI/CSS; không migration/biến môi trường/Windows binary.
+- Đã kiểm tra: đang xác minh build/type/lint/search/navigation/legal và actual23frames×2engines cùng các trang anh em.
+- Trạng thái: chờ deploy
+
 ## 2026-12-10 — Privacy GPS: đã duyệt đúng phạm vi, sẵn sàng ghép P
 - Phạm vi: web / iOS; app source P `46fedee6ebaa05cae20ac654fabb4c409bbdcfd4` cố định, metadata approval được ghi riêng.
 - File chính: `lib/legal-policies.ts`; bằng chứng mới `docs/store-privacy-clarification-approved-20261210.md`.
