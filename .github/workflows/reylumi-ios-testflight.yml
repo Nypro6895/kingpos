@@ -1,71 +1,46 @@
-name: Reylumi TestFlight
+name: Read existing ASC screenshots only
 on:
   workflow_dispatch:
-  push:
-    branches: [codex/reylumi-ios-webview]
-    paths:
-      - '.github/workflows/reylumi-ios-testflight.yml'
-      - 'ios/scripts/testflight.sh'
+    inputs:
+      operation:
+        type: choice
+        options: [read-current-screenshots]
+        default: read-current-screenshots
+        required: true
 permissions:
   contents: read
 concurrency:
-  group: reylumi-testflight
+  group: asc-current-screenshots-readonly-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  upload:
-    runs-on: macos-15
-    timeout-minutes: 45
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+  read-current-screenshots:
+    if: ${{ inputs.operation == 'read-current-screenshots' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
-          cache: npm
-      - run: npm ci
-      - name: Rebuild source-bound production bundle (Services pilot OFF)
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-          NEXT_PUBLIC_MAPTILER_KEY: ${{ vars.NEXT_PUBLIC_MAPTILER_KEY || secrets.NEXT_PUBLIC_MAPTILER_KEY }}
-          NEXT_PUBLIC_BOOKING_STRIPE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_BOOKING_STRIPE_PUBLISHABLE_KEY || secrets.NEXT_PUBLIC_BOOKING_STRIPE_PUBLISHABLE_KEY }}
-          KINGPOS_DISABLE_BACKGROUND_DISPATCH: '1'
-          NEXT_TELEMETRY_DISABLED: '1'
-        run: node scripts/ios/local-bundle-release.mjs prepare
-      - run: brew install xcodegen
-      - name: Test simulator and unsigned archive
-        working-directory: ios
-        run: bash scripts/check-build.sh
-      - name: Sign and upload to TestFlight
-        working-directory: ios
+          node-version: '22'
+      - name: Verify exact reviewed source pins before credentials
         shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';import{createHash}from'node:crypto';const hash=b=>createHash('sha256').update(b).digest('hex');const raw=fs.readFileSync('.github/store-readiness/current-screenshots-plan.json');if(hash(raw)!=='52b95b228ef37b07cd6809b7d9646671a2ef73cbd8c100633cba9fd7198ba6be')throw Error('Reviewed plan changed');const p=JSON.parse(raw);if(p.appSource!=='bebb822b6ba5095f95f7571c07c2e08a02384d2a'||p.appleMetadataMutationsAllowed!==false||Object.keys(p.files).length!==2)throw Error('Reviewed scope changed');for(const[file,sha]of Object.entries(p.files))if(hash(fs.readFileSync(file))!==sha)throw Error('Reviewed helper bytes changed');console.log('Exact reviewed GET-only scope verified');
+          NODE
+      - name: Offline safety guards
+        run: node --test .github/store-readiness/current-screenshots-guards.test.mjs
+      - name: Read current owned screenshot assets and verify unchanged readback
         env:
-          IOS_DISTRIBUTION_P12: ${{ secrets.IOS_DISTRIBUTION_P12 }}
-          IOS_DISTRIBUTION_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_PASSWORD }}
-          IOS_PROVISIONING_PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE }}
           APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
           APP_STORE_CONNECT_KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_APP_ID: ${{ vars.APP_STORE_CONNECT_APP_ID }}
-          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
-        run: bash scripts/testflight.sh
+        run: node .github/store-readiness/read-current-screenshots.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: reylumi-testflight-${{ github.run_number }}-${{ github.run_attempt }}
-          path: |
-            ios/build/test.log
-            ios/build/test-build.log
-            ios/build/test-execution-receipt.json
-            ios/build/archive.log
-            ios/build/build-receipt.json
-            ios/build/local-bundle-provenance.json
-            ios/build/archive-privacy-inventory.json
-            ios/build/archive-privacy-receipt.json
-            ios/build/notification-profile-selection.json
-            ios/build/testflight-*.log
-            ios/build/testflight-receipt.json
-            ios/build/testflight-processing.json
-            ios/build/release-version-preflight.json
+          name: reylumi-current-asc-screenshots-${{ github.run_number }}
+          path: artifacts/store-current-screenshots/
+          if-no-files-found: error
           retention-days: 7

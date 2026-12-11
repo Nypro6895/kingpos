@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "operation": "GET-only current ASC screenshot pixel audit",
+  "appSource": "bebb822b6ba5095f95f7571c07c2e08a02384d2a",
+  "appId": "6821394475",
+  "bundleId": "com.reylumi.ios",
+  "versionId": "618c4a3b-33d0-4370-a361-0de0ba5c59a8",
+  "version": "1.0.1",
+  "localizationId": "4c50d919-ce4a-4c81-83bd-02f11329fb6c",
+  "locale": "en-US",
+  "expectedSets": [
+    {
+      "displayType": "APP_IPHONE_61",
+      "count": 6
+    },
+    {
+      "displayType": "APP_IPAD_PRO_3GEN_129",
+      "count": 6
+    }
+  ],
+  "setIdBinding": "Discover only through exact owned localization; pin IDs/order/dimensions/template hashes BEFORE media GET, then require identical readback",
+  "files": {
+    ".github/store-readiness/read-current-screenshots.mjs": "58c4dca0ba081f31e5365788aea0386e041aad9be1ed083d3ffa8e1daedf344e",
+    ".github/store-readiness/current-screenshots-guards.test.mjs": "ac496de3d5509ccf0cdac196f92479c62f1ac73c5725e9003fd7e899240508a0"
+  },
+  "appleMetadataMutationsAllowed": false,
+  "reviewerCredentialReadsAllowed": false,
+  "appStoreSubmissionAllowed": false,
+  "nativeBuildUploadAllowed": false,
+  "pixelsRepresentFinalApp": false
+}
