@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "rootApproved": true,
+  "scope": "replace-only-four-screenshots",
+  "productSource": "73744c749b66da9b1eb98ff620b7c53eda012ebe",
+  "basePlanSha256": "77dcffda914bd94c5a063c94ed199047a523bd06959b4a5bcfe1ce5f9d1d62e8",
+  "captureProofSha256": "c1a4792a5d1ec637bf568c2a93db561a01c89e8db54990437442cd3ae8be8d81",
+  "pixelApprovalProofSha256": "70934ff2455e2d63d3312b421f3b7958c2934938b3dee7b562a54a6229afe666",
+  "expectedSelectedBuild": {
+    "id": "c73d5597-6ec9-43da-8218-98d7396b021e",
+    "build": "116"
+  },
+  "screenshots": [
+    {
+      "family": "iphone",
+      "slot": 2,
+      "oldScreenshotId": "087b38ab-e70d-45fb-8d31-991ee07223b4",
+      "setId": "8daa5a93-5c53-4848-b1a3-1047b834fd8f",
+      "file": "iphone-02.png",
+      "sha256": "0181002122ca6f157f146caa0975e39d1d7a9bf7f07ce96cbcaacf834ae0962b",
+      "bytes": 154626,
+      "md5": "a6095dce6e323ddd046970db7cbc6fec",
+      "pixelSha256": "2444707cabcdff510c12672a138b9d08c365423c3110e93f56038623dc446de7"
+    },
+    {
+      "family": "iphone",
+      "slot": 4,
+      "oldScreenshotId": "d418a9a5-42a4-41ba-a7ac-8d4efdb6a654",
+      "setId": "8daa5a93-5c53-4848-b1a3-1047b834fd8f",
+      "file": "iphone-04.png",
+      "sha256": "7fd1e6562d8ab64d27515c2e991ab0a49d03a1483ecf7fb8e1543a9e3d6ec024",
+      "bytes": 172963,
+      "md5": "0af9bde46819acc6993c26dfd6f0272b",
+      "pixelSha256": "03ff7891c5d10608633cce3bb02544541787feb52f05eb14aa99f1f9b451a726"
+    },
+    {
+      "family": "ipad",
+      "slot": 2,
+      "oldScreenshotId": "2e69bb81-c023-4d30-831c-422371f325b6",
+      "setId": "3e84922e-a9c1-40e1-9e8f-386900f28c5a",
+      "file": "ipad-02.png",
+      "sha256": "33170cd4f4b581de1ecfa3b13a0f688c47c08acd5e08d320b1063e1d340d42e6",
+      "bytes": 559482,
+      "md5": "c02a9061f6178afbe2c81c57e3946679",
+      "pixelSha256": "dba5a759e5a36380b28e1f5359490134c98a4566a7b46486e2508dae7814baef"
+    },
+    {
+      "family": "ipad",
+      "slot": 4,
+      "oldScreenshotId": "572d3baf-7a3b-4103-b659-efa45b147986",
+      "setId": "3e84922e-a9c1-40e1-9e8f-386900f28c5a",
+      "file": "ipad-04.png",
+      "sha256": "44dcd5ce460f876dc56f03ef64c39b8a6f9c49ac92e1af69249e6142b3ea42af",
+      "bytes": 188879,
+      "md5": "3416ab0f2b4c6df10b8babe8a1652596",
+      "pixelSha256": "fad29f920e5f6f712df6c4aebb97401cd7643467708a9a0b070f12366bbebbbb"
+    }
+  ]
+}

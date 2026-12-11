@@ -1,0 +1,38 @@
+{
+  "verified": true,
+  "reviewedByRoot": true,
+  "productSource": "73744c749b66da9b1eb98ff620b7c53eda012ebe",
+  "scope": "four-images-only",
+  "images": [
+    {
+      "file": "iphone-02.png",
+      "sha256": "0181002122ca6f157f146caa0975e39d1d7a9bf7f07ce96cbcaacf834ae0962b",
+      "rawCaptureSha256": "465e2c20a53a9283866285b17e984b6088567f4136716004cd4e33c824403c2a",
+      "pixelSha256": "2444707cabcdff510c12672a138b9d08c365423c3110e93f56038623dc446de7",
+      "approved": true
+    },
+    {
+      "file": "iphone-04.png",
+      "sha256": "7fd1e6562d8ab64d27515c2e991ab0a49d03a1483ecf7fb8e1543a9e3d6ec024",
+      "rawCaptureSha256": "3f23ceed1ffeb248f1ada6968d8a28f72ef54f79db596ccc287d4380eee33b12",
+      "pixelSha256": "03ff7891c5d10608633cce3bb02544541787feb52f05eb14aa99f1f9b451a726",
+      "approved": true
+    },
+    {
+      "file": "ipad-02.png",
+      "sha256": "33170cd4f4b581de1ecfa3b13a0f688c47c08acd5e08d320b1063e1d340d42e6",
+      "rawCaptureSha256": "64ad8a58f9655357e73d464b4076a4d3902177cc1a280c25856c7a85d6b7aa51",
+      "pixelSha256": "dba5a759e5a36380b28e1f5359490134c98a4566a7b46486e2508dae7814baef",
+      "approved": true
+    },
+    {
+      "file": "ipad-04.png",
+      "sha256": "44dcd5ce460f876dc56f03ef64c39b8a6f9c49ac92e1af69249e6142b3ea42af",
+      "rawCaptureSha256": "3f36057d11a5c97ef4cd2bd9ceff67ca21f98abed530412ffbb857c0333099a4",
+      "pixelSha256": "fad29f920e5f6f712df6c4aebb97401cd7643467708a9a0b070f12366bbebbbb",
+      "approved": true
+    }
+  ],
+  "approvalBasis": "Root explicitly reviewed and approved all4 actual raw frames; RGB copies have exactly identical decodedRGBA pixels. Proposal for Root final byte binding only.",
+  "providerOperationsPerformed": 0
+}

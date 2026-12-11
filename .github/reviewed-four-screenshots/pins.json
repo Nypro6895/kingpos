@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "scope": "replace-only-four-screenshots",
+  "productSource": "73744c749b66da9b1eb98ff620b7c53eda012ebe",
+  "frozen": true,
+  "files": [
+    {
+      "file": ".github/reviewed-four-screenshots/replace-four-screenshots.mjs",
+      "bytes": 32662,
+      "sha256": "bcd375cf95c357dfab7e23471143ad9d18a5a177d70a2c42e4a6e9e471096540"
+    },
+    {
+      "file": ".github/reviewed-four-screenshots/verify-input-pins.mjs",
+      "bytes": 1441,
+      "sha256": "506ab6be629193229fab7bdc46642a6530e0a8429d46d4781ab4dc2f570063d8"
+    },
+    {
+      "file": ".github/reviewed-four-screenshots/guards.test.mjs",
+      "bytes": 16315,
+      "sha256": "fc8ea7feb9ea5519eedadc5896d3d121741b48978258fff9696e30c0563a6073"
+    },
+    {
+      "file": ".github/reviewed-four-screenshots/base-plan.json",
+      "bytes": 24398,
+      "sha256": "77dcffda914bd94c5a063c94ed199047a523bd06959b4a5bcfe1ce5f9d1d62e8"
+    },
+    {
+      "file": ".github/reviewed-four-screenshots/binding.json",
+      "bytes": 2415,
+      "sha256": "4e95de0a4903d133385ffa54d72962428b72aa66caa7ccbd89569da0789e3dc0"
+    },
+    {
+      "file": ".github/reviewed-four-screenshots/capture-proof.json",
+      "bytes": 12265,
+      "sha256": "c1a4792a5d1ec637bf568c2a93db561a01c89e8db54990437442cd3ae8be8d81"
+    },
+    {
+      "file": ".github/reviewed-four-screenshots/pixel-approval.json",
+      "bytes": 1748,
+      "sha256": "70934ff2455e2d63d3312b421f3b7958c2934938b3dee7b562a54a6229afe666"
+    },
+    {
+      "file": ".github/reviewed-four-screenshots/images/iphone-02.png",
+      "bytes": 154626,
+      "sha256": "0181002122ca6f157f146caa0975e39d1d7a9bf7f07ce96cbcaacf834ae0962b"
+    },
+    {
+      "file": ".github/reviewed-four-screenshots/images/iphone-04.png",
+      "bytes": 172963,
+      "sha256": "7fd1e6562d8ab64d27515c2e991ab0a49d03a1483ecf7fb8e1543a9e3d6ec024"
+    },
+    {
+      "file": ".github/reviewed-four-screenshots/images/ipad-02.png",
+      "bytes": 559482,
+      "sha256": "33170cd4f4b581de1ecfa3b13a0f688c47c08acd5e08d320b1063e1d340d42e6"
+    },
+    {
+      "file": ".github/reviewed-four-screenshots/images/ipad-04.png",
+      "bytes": 188879,
+      "sha256": "44dcd5ce460f876dc56f03ef64c39b8a6f9c49ac92e1af69249e6142b3ea42af"
+    }
+  ]
+}
