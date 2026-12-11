@@ -1,0 +1,65 @@
+{
+  "kind": "release",
+  "summary": "Final shared Store touch-target fixes verified in iOS 1.0.1 (116): both fresh full iPhone/iPad gates, accepted signed upload, Apple VALID and distribution to both existing TestFlight groups.",
+  "changes": [
+    "84832c73-e393-4e59-bc28-0d734d9f3e7a",
+    "626d396a-3345-454b-901d-ad74f354ab5a"
+  ],
+  "targets": {
+    "ios": {
+      "status": "testflight-available",
+      "verified": true,
+      "version": "1.0.1",
+      "build": "116",
+      "commit": "bebb822b6ba5095f95f7571c07c2e08a02384d2a",
+      "orchestrationCommit": "c130381665986e78e57461d07e1d6bdee2cf70b7",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-final-evidence-r13-iphone/apple-existing-group-verification.json",
+      "appleBuildId": "c73d5597-6ec9-43da-8218-98d7396b021e",
+      "currentRunFullSuiteExecuted": true,
+      "priorTestsReused": false,
+      "testCasesPerFamily": 287,
+      "hostInvocationsPerFamily": 16,
+      "coldPosPreflightCasesPerFamily": 1,
+      "appStoreSubmitted": false,
+      "physicalAcceptance": false
+    }
+  },
+  "evidenceFiles": {
+    "iphoneUpload": {
+      "file": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-final-evidence-r13-iphone/native-upload-verification.json",
+      "sha256": "82f0eb446c1999a43f3f05cd2c8be8cf55bb6daecafa09e3b44d5a6e2763032c"
+    },
+    "iphoneFullGate": {
+      "file": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-final-evidence-r13-iphone/fresh-full-native-verification.json",
+      "sha256": "a4cc128709e9151d9971e3c6c225a6e6e33d687d839c73605b81ed547faf1821"
+    },
+    "ipadFullGate": {
+      "file": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-final-evidence-r13-ipad/fresh-full-native-verification.json",
+      "sha256": "16b96eb0d12fe8fbff438f7f60e7382de28b4f3df0859192f8291d5ad324f59c"
+    },
+    "bothFamilySourceBundleBinding": {
+      "file": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-final-orchestration-r13/native-final-full-family-binding.json",
+      "sha256": "86dcdada4d7dc910f850c19ab7e93e9eeab8e39aba44fd7f8336adf2c1ec79d3"
+    },
+    "appleAvailability": {
+      "file": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-final-evidence-r13-iphone/apple-existing-group-verification.json",
+      "sha256": "1ba32304236d2918ed3e2cf0fa7754fbffa910f93176f96a0bf736b9685d050a"
+    },
+    "rawAppleGet": {
+      "file": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-final-apple-evidence-r13/files/testflight-availability.json",
+      "sha256": "26da5797ffda4768cface0810320221efac2bdb6dfcd5629b5f4aa4bb1c41105"
+    },
+    "signedStoreInventory": {
+      "file": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-final-signed-store-inventory.json",
+      "sha256": "9092a7a2efd3fa56f3b2b02a8d9af088329217f8ccc8d0daae8f0e14dc332c8d"
+    }
+  },
+  "newSharedTouchUiPublished": true,
+  "gpsPrivacyPreviouslyPublishedInBuild115": true,
+  "appStoreMetadataOrTesterMutation": false,
+  "appStorePublicationClaimed": false,
+  "physicalAcceptanceClaimed": false,
+  "id": "8fa0bd9e-4a53-4282-9f22-afa5224a787c",
+  "recordedAt": "2026-12-11T02:51:42.741Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-readiness-release-20261210"
+}

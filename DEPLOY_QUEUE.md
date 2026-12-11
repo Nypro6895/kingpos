@@ -1,9 +1,18 @@
+## 2026-12-10 — Store follow-up: native T 1.0.1 (116) đã có trên TestFlight
+- Phạm vi: iOS iPhone / iPad; không phải App Store publication hay nghiệm thu máy thật.
+- File chính: source `bebb822b6ba5095f95f7571c07c2e08a02384d2a`; receipt `releases/history/2026-12-11T02-51-42-741Z-8fa0bd9e-4a53-4282-9f22-afa5224a787c.json`.
+- Thay đổi & lý do: phát hành bundled UI cuối cho vùng chạm shared/auth/Explore/legal và cuộn Signup; giữ toàn bộ nguồn native đã phát hành, câu Privacy GPS và hợp đồng recovery tương thích.
+- Ảnh hưởng / rủi ro: không đổi quyền thiết bị, API, tiền hoặc dữ liệu; hai READY iOS đóng chính xác theo receipt. GPS đã đóng riêng ở115; các revision chưa hoàn tất khác không bị đánh dấu phát hành.
+- Cần làm khi deploy: không build/upload hoặc áp migration lại cho bản116 này. Chọn đúng build Store, nghiệm thu máy thật, screenshot hiện hành và AppPrivacy/provider vẫn là gate riêng.
+- Đã kiểm tra: cả hai family chạy MỚI đầy đủ287/287 test,16host,1cold-POSpreflight, archive;4531source/95native/381bundle đúng hash. Signed upload accepted, AppleVALID build `c73d5597-6ec9-43da-8218-98d7396b021e`; GET độc lập xác nhận IN_BETA_TESTING và gắn với cả hai nhóm nội bộ hiện có, không mời tester/đổi nhóm.
+- Trạng thái: iOS1.0.1(116) TESTFLIGHT AVAILABLE; APP STORE CHƯA GỬI. iPhone/iPad thật phải đọc lại build đã cài; không suy từ kết quả CI/TestFlight. Bằng chứng `C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-final-evidence-r13-iphone/apple-existing-group-verification.json`.
+
 ## 2026-12-10 — Store follow-up: web T và recovery DB đã deploy
 - Phạm vi: web / backend / DB / Windows hosted; iOS ghi nhận riêng theo binary thực tế.
 - File chính: source `bebb822b6ba5095f95f7571c07c2e08a02384d2a`; Privacy GPS, pending-account-deletion recovery, shared header/footer, auth/Explore/legal touch targets.
 - Thay đổi & lý do: công bố câu GPS đã duyệt; sửa đường lấy receipt/hủy yêu cầu xóa trong grace bằng đăng nhập/MFA mới; hoàn tất vùng bấm 44px, cuộn Signup desktop và thao tác Explore compact.
 - Ảnh hưởng / rủi ro: chỉ recovery đổi logic với phạm vi riêng của người yêu cầu; giữ admission active-only, RLS/Storage, thu hồi session, quyền và dữ liệu tài chính. Các thay đổi UI chỉ trình bày, không đổi API/tiền. App114/115 tương thích; UI đóng gói mới vẫn cần native mới và nghiệm thu máy thật.
-- Cần làm khi deploy: KHÔNG chạy lại migration `20261211230000`; đã áp một lần, ledger520. Native cuối đang qua CI riêng, chưa gán trạng thái đã phát hành. GPS có trong TestFlight115; chưa App Store submission.
+- Cần làm khi deploy: KHÔNG chạy lại migration `20261211230000`; đã áp một lần, ledger520. Native cuối116 đã xác minh riêng theo receipt ở mục trên; chưa App Store submission.
 - Đã kiểm tra: exact uploaded5408files/build/types,1932 browser layout/state checks trên23khung hình Chromium/WebKit,80 focusedtests,16isolated recoverygroups,9actualNextHTTPcookiechecks; scopedlint0diagnosticmới. Candidate15/15 và live15/15 đạt. Sau deploy12catalogfields giữ nguyên,1743functions không đổi,387financial/51unknown giữ nguyên.
 - Trạng thái: WEB/BACKEND ĐÃ DEPLOY lúc `2026-12-11T02:31:23.718Z`, deployment `dpl_B4vwws6aMz2iVdZECB2WpDNbrhHn`, source aggregate `cc55a111dcaa979abe6305f0d33f030a1f845e896f67aa93411c7b0c407e9b51`. Đóng đúng4READYweb, không suy ra iOS. Bằng chứng `C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/release/web-final/web-release-verified.json`.
 - Windows: hosted theo webT, installer0.7.10 giữ nguyên; stream sau promotion111796592byte/SHA256/SHA512feed khớp. Không có EXE mới; máy đang cài0.7.8 chưa nghiệm thu0.7.10.
