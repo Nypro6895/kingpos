@@ -1,0 +1,29 @@
+{
+  "kind": "release",
+  "summary": "Verified GPS Privacy clarification in iOS1.0.1(115): fresh full iPhone/iPad gates, accepted upload, AppleVALID and existing TestFlight groups; final shared-touch update still pending",
+  "changes": [
+    "ac5e2467-4acf-48ac-b7a1-67111971d1d7"
+  ],
+  "targets": {
+    "ios": {
+      "status": "testflight-available",
+      "verified": true,
+      "version": "1.0.1",
+      "build": "115",
+      "commit": "46fedee6ebaa05cae20ac654fabb4c409bbdcfd4",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native115-evidence-r11-iphone/apple-existing-group-verification.json",
+      "appleBuildId": "ccd27b58-24e3-42d3-a7ee-dc2ccb3240c8",
+      "currentRunFullSuiteExecuted": true,
+      "priorTestsReused": false,
+      "testCasesPerFamily": 287,
+      "hostInvocationsPerFamily": 16,
+      "appStoreSubmitted": false,
+      "physicalAcceptance": false
+    }
+  },
+  "newSharedTouchUiPublished": false,
+  "appStoreMetadataOrTesterMutation": false,
+  "id": "8749d468-6ecb-4293-acfb-2bf0467eb00c",
+  "recordedAt": "2026-12-11T01:45:38.749Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-readiness-release-20261210"
+}
