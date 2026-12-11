@@ -1,11 +1,11 @@
-name: Reylumi TestFlight
+name: Reylumi fresh iphone Store UI source 05dfa36
 on:
   workflow_dispatch:
-  push:
-    branches: [codex/reylumi-ios-webview]
-    paths:
-      - '.github/workflows/reylumi-ios-testflight.yml'
-      - 'ios/scripts/testflight.sh'
+    inputs:
+      release_source_commit:
+        description: Exact new source requiring fresh full native gates
+        required: true
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -13,18 +13,49 @@ concurrency:
   cancel-in-progress: false
 jobs:
   upload:
-    runs-on: macos-15
-    timeout-minutes: 45
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release/store-booking-review-native-20261211-r14' && inputs.release_source_commit == '05dfa369ae994c65d207ec84e0ffada0afbf210b'
+    runs-on: macos-15-intel
+    timeout-minutes: 75
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      REYLUMI_COLD_POS_PREFLIGHT: '1'
+      REYLUMI_SIMULATOR_FAMILY: iphone
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 05dfa369ae994c65d207ec84e0ffada0afbf210b
+      - name: Verify exact new source and Xcode
+        run: |
+          test "$(git rev-parse HEAD)" = "05dfa369ae994c65d207ec84e0ffada0afbf210b"
+          python3 - <<'PY'
+          import subprocess
+          assert subprocess.check_output(['xcodebuild','-version'],text=True).strip()=='Xcode 26.3\nBuild version 17C529'
+          PY
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
+      - name: Bind reviewed GET tools to runner temporary paths
+        run: |
+          printf '%s\n' "RECOVERY_H_ASSETS=$RUNNER_TEMP/reylumi-profile-read" >> "$GITHUB_ENV"
+          printf '%s\n' "REYLUMI_PROFILE_FETCH_AUDIT=$RUNNER_TEMP/reylumi-approved-profile-fetch-audit.jsonl" >> "$GITHUB_ENV"
+      - name: Materialize reviewed scoped GET tools outside checkout
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from'node:fs';import path from'node:path';import{gunzipSync}from'node:zlib';import{createHash}from'node:crypto';
+          const assets=JSON.parse(gunzipSync(Buffer.from('H4sIAAAAAAAACrVYe3PbuBH/KptMJyQTmlJebiJX51Ft+eJe/DhJbnONcxqIXEpIQIAFQNkaW9+9A4CkSMm+S++m/9giHruLff52756SPJdiicleLkVKGe6lqOPFHhMkQRllX9XT3lOa5UJqSBWkUmTgcZFgL1XewTUvt3KiF81N8222rzne2gOx4EpDxexq9BH64C20zlWv0yE5jUieKy0kxoJzjLX5ZhjFIussX3ZK2VTn05uT9z/+tP9+/52h7ogqkuI5yRD6gFIKCf0foPOrf9ib0AxFoYdm8X4wE7L8OVnl6H7Zv8FfOpFGpX17+zDihtbhIXheAIeOpFvrgXehFyjtLfe6zvPnMI5FjgkcnYKWhCv7XImMkhllVK9AcLaK4NI9AWiCXFO96uQoM6oUFVwBkQhKU8auOTyHJWE0IRoTmK1ALxAKHi8In2MCH2CBLEcZwbkAYYQBif8pUGmgCiRqSTEBIYEwjRKTCJ53ahukBY81Fbw2QynTibG4LySdU05YCHdAioRq6IMfGGXerUPQTpdnCvqw3512u90QMnI70BqzXJvV1+E1B1AMMYc+ZMrc5HhjHp5Rhb5EJdgSzbJCXdqmWg0hU0FQsxnTOSesJmNt59ai8oSfqSAELm6gD8dEY2R+rqEPd+sA7owkNAV/I/WTfiU33N+3JDc7rwPQCyluwJrW905OPw2Pp5eji5PTj8PpaDg4no6Gk9Ev04+nZ6eT8XQ0/PnqdDQ89oIDw0qiLiQHolY83mjZBtK/qF4MSnWPkCQj1HLlU54XOgTKqS6ldfLadStRM1Lu7+3JwyhDvRCJ3fd+HE68aieSmFCJsbvqWZf1gkqsyrAtrgeOqYsgymORUT6HviOnrKpbRzLCC8LYypoCk9o3qquHESl3nj2rFyOJRAlehpSVrRmT3sHm5Vv0/aCyyBat8koqJPgMNRBnRujDy4P642/9poXr9RcvamX/IaaVLmLBtRSMoYS+dXF7/6he9TeODP22S288MtgiatU3qW857W44OfVW10u5HqRxZh+1Cd7HXrpDe+vRwQGsD5raqniXhg5aIvvBASBTCPWpJBkukeuPVGnkKH3PHvfC1jWTbASPsQdaFgjroMWx9stnz+BJLV7Nf7Py27ycRh5n1enATyZrmVS731UwEwVPrCcU8wVIVLngCvdmIllZRRdZbgLcpB9tszss0FRLFVUUf18J29EjMRNL/P1XBI8/o6yGmpQBysWNv9nVcrVx/upw9TboA7khVO/kijuIosjkhBBcUug1/cYtNWUAMEFp6tAK+vD5TfddCG9evQ/hrSkYb7uvzJ/X5s+bLxHlMSsSVH4lRqQ00YUKjL3rWG6FcptPgowYPtXZ5/Cy2+0e7L5Sy9Ug1TZea16lzQ6jOWrfs2f2iDnkNZ9j3HBzP2iqsCKfFJLYhN+Hzq/X18mLCk807x3CeZHNULYWnbzQcxUsJ9KWyc3+3pYNK4GeOFoRVSfGNuhXIgSmItTy/ACvut1uUJsjJUxhi5iN2EqLZ0Qvoozc+nYh3Hx3w5pm0BRmvflpAYN/B8pgoR54O6hyjtaRnaFCMMhvbI3dgy3rh4CM5AqTM9Vz74e9yqtDEIWORYa98lGH4CznGXDm6p3XBCvrbVs+scfr2ljxbvtMOy+aDH98cTa8jdHGve/ZIl6XaCjfCKYkh+BtkKYX7LpS+VaTTA6jmPAYWQBLQRNo7ZVbfhDFxKCzCok1CbqQtYjL2WyzuQZ7DRymDXYjv1TRCaGskCb+d8K6WdB3N1uVvf9YZd+KQejDk51KZOj7n9vXQ/BqkO41EkUDoVtXb7/iu/LGn/FUXjAWuo7ANBy9uvUo1fzHXdfCju/zXIdQLMNHfKGdDhtO4X6U/1qAd3B5Obr458OYd/jpw+BqPKnRrkEFa9P8GKlyKWJUKkK+jEbDXz5enZ1Of4OYc5WXXumRpS+iaSKJy1HKuBYz/eN4xeM2/avz8+FoOhmeXZb9mVVqbgGTuRGV3cSDUlXCnAwnRx+mg6vj00lJ5aBqFyyNhErjX76jHFjYupHw/t5xmhGFO8c8iStWZHTvkaba+l70VQnOLHb3UxXhLVVa2bdWpJ49M2pgJh021yOqxqtsJhiNP1L+zQ+C4HuMaF86vRxMPmy3LU77VcmHPsyZmBE2WVAVWYGjGeWJv1l117ZPQf87G8oeoME3JpGlyjT4yJMTyrDxyBD+Mb44j5SWlM9puvLtjQBegHd9bVL7HWRmvgBdsd/twjpwcbK+5k/Dp40INoqf4Z8eX5Tbd4C3GFeiwrp5NF5QlkxLh2vdMUQmwtwyTVzrUiFZOT/omKqxZ0FkQsmcC6VpHIHRLjhKyuJSvCWxBussBhBvOxjkxi1WoaXIcYkSYolEo4JvuFL1ACWsiRKIUWqa0phodOhOmcFBkZvRjwJixwRRPWQRhYztiKWhCd+bU5MsP3sSl3sWv5jU/WE4OPa+GFshj0VC+bwHXqHTdx6sg0hLmllMYyKuJGuDp/s2Scnr/fcE379/E++/TV51/4rxuzfYTVOSkC5JZ+mrl92Zt+X2w0+Do8n0w3R8cTU6Grad3Al/53rxQdtLw223tfMDl0idlvyWCV16+Coor/NLfJOYZs+jQnVULGmuVceFOhelbqngewk1Dj0r7EdpCuObXhBEC4npRlLXxosqFWbfEpN6XCbc4b6VE8NN/mlGggMhZaYlco51trTEao4heLVoYkYZGt1QM59qaFKide4+3EG8wPgbJgPdsz2wgbB+EGlxOr4Y2/A1mnH2DUHk6ABkz04udh25BlEmFLwd05wmve2liCYhWBkTlGeFLslbkOv8mfJ5CQAwqTecf++ul2M01YPPX0JYoqQprbdtzXMasOa1nYQb9/iFZOZ9hrtyIK0qJ4VkzrP/9zmnBy8eeK+pGSWnB2dB1d7D46BW0FydDz9dDo8mrWrx89VwPGkVBwteGiM2Y1MxUyiXVctzB04SZ1jvQcDUAEV2oZ6TDjdQyuyUAwfnZFFlkSgv1MJvcHUC2ob2sT7WWqltmoOm4NFGymZP6DqQg53uwGGmLUjdorf7JNsO/v+n0C086ORMTdVlqy0Jayu0zFkBVHvVqL+eE5RWKF1yjAzj0uQNFW+lVN8lGBuXVYoKq5AJmsatAswMyGRh+q8HW5bytF06EolT6ufB3r+nX15sKSxDpch8R2fVcg+8ytF/HE6M0/99OD2/mEyPLs5PTkdnw2PXtNSS31Jdcnxppau1ak51OjBZIOSSLonGOnkpTVbKjYQoB22K+Fcx8xSIGw6YLzBDSVgDTto8XOWLNhp0qgwCUwcKzij/1ly2sroKQaWrxaYIzQrKEguTJMaFVHS5NShKVXQjqcZNCa+vdZpVowFGDF71doCZs0xYRvSrFkRLGTEl/+bWq+GZiVPBMGJi7j9IyVapp+v/AuRzfsuRGgAA','base64')).toString()),expected={"approved-profile-fetch-loader.mjs":"43456d49e984a6b70feead016c3650266eed5cf8c249ce9c2bf30eb1d84ea466","profile-get-probe.mjs":"2e97523a166ab4c966ceb5f53dff1a7190145f44f9c6fd9955e7159cf4b0df33"};fs.mkdirSync(process.env.RECOVERY_H_ASSETS,{recursive:true});for(const[name,body]of Object.entries(assets)){if(createHash('sha256').update(body).digest('hex')!==expected[name])throw Error('REVIEWED_ASSET_CHANGED');fs.writeFileSync(path.join(process.env.RECOVERY_H_ASSETS,name),body,{flag:'wx',mode:0o600});}
+          NODE
+      - name: GET-only approved profile diagnostic before full build
+        env:
+          REYLUMI_APPROVED_PROFILE_READ_RETRY: '1'
+          NODE_OPTIONS: --import=${{ runner.temp }}/reylumi-profile-read/approved-profile-fetch-loader.mjs
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          APP_STORE_CONNECT_KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+        run: node "$RECOVERY_H_ASSETS/profile-get-probe.mjs"
       - run: npm ci
-      - name: Rebuild source-bound production bundle (Services pilot OFF)
+      - name: Rebuild exact new source-bound production bundle
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
@@ -33,39 +64,76 @@ jobs:
           KINGPOS_DISABLE_BACKGROUND_DISPATCH: '1'
           NEXT_TELEMETRY_DISABLED: '1'
         run: node scripts/ios/local-bundle-release.mjs prepare
-      - run: brew install xcodegen
+      - name: Verify actual compiled Booking review CSS
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';import path from 'node:path';import{createHash}from'node:crypto';import{createRequire}from'node:module';import{execFileSync}from'node:child_process';import{fileURLToPath}from'node:url';
+          const require=createRequire(path.join(process.cwd(),'package.json')),ts=require('typescript'),postcss=require('postcss'),hash=b=>createHash('sha256').update(b).digest('hex'),check=(v,m)=>{if(!v)throw Error(m)};
+          export function inspectCompiledReview(js,css){
+           const ast=ts.createSourceFile('actual-app.js',js,ts.ScriptTarget.Latest,true,ts.ScriptKind.JS),candidates=[],anchors=['root','shell','progress','service','check','staffGroup','auth','avatar','textLink'];
+           function visit(node){if(ts.isObjectLiteralExpression(node)){const values={};for(const property of node.properties)if(ts.isPropertyAssignment(property)&&(ts.isIdentifier(property.name)||ts.isStringLiteral(property.name))&&ts.isStringLiteral(property.initializer))values[property.name.text]=property.initializer.text;if(anchors.every(k=>typeof values[k]==='string'))candidates.push({auth:values.auth,textLink:values.textLink});}ts.forEachChild(node,visit);}visit(ast);
+           check(candidates.length===1&&Object.values(candidates[0]).every(x=>/^[A-Za-z_][A-Za-z0-9_-]*$/.test(x)),'Exact emitted Booking CSS-module mapping is not unique');
+           const mapped=candidates[0],selector='.'+mapped.auth+'>button.'+mapped.textLink,baseHeightSelector='.'+mapped.textLink,root=postcss.parse(css),matches=[],heights=[];
+           root.walkRules(rule=>{const parents=[];for(let p=rule.parent;p;p=p.parent)if(p.type==='atrule')parents.push(p.name);if(parents.some(name=>name!=='layer'))return;const selectors=rule.selector.split(',').map(x=>x.replace(/\s+/g,''));if(selectors.includes(selector)){const declarations={};rule.walkDecls(d=>declarations[d.prop]=d.value);matches.push(declarations);}if(selectors.includes(baseHeightSelector))rule.walkDecls('min-height',d=>heights.push(d.value));});
+           check(matches.length===1&&matches[0]['min-width']==='44px'&&matches[0]['justify-content']==='center'&&heights.at(-1)==='44px','Actual compiled Booking Edit/Done 44px rule missing');return{moduleMapping:mapped,compiledSelector:selector,targetRule:{minWidth:matches[0]['min-width'],justifyContent:matches[0]['justify-content']},retainedBaseMinHeight:heights.at(-1)};
+          }
+          export function verifyCurrentBundle(source){
+           check(/^[a-f0-9]{40}$/.test(source??''),'Exact source required');const repo=process.cwd(),cssSourcePath='app/book/[salonId]/booking-wizard.module.css',sourceCss=execFileSync('git',['cat-file','blob',source+':'+cssSourcePath],{cwd:repo});check(sourceCss.equals(fs.readFileSync(path.join(repo,cssSourcePath))),'Working Booking stylesheet differs from frozen Git source');
+           const folder=path.join(repo,'ios/Reylumi/LocalAppBundle'),css=fs.readFileSync(path.join(folder,'app.css')),js=fs.readFileSync(path.join(folder,'app.js')),manifestRaw=fs.readFileSync(path.join(folder,'manifest.json')),manifest=JSON.parse(manifestRaw);check(manifest.files.find(f=>f.path==='app.css')?.sha256===hash(css)&&manifest.files.find(f=>f.path==='app.js')?.sha256===hash(js),'Actual compiled bundle hashes differ from manifest');
+           const proof={verified:true,checkedAt:new Date().toISOString(),source,sourceCssPath,sourceCssSha256:hash(sourceCss),appCssSha256:hash(css),appJavaScriptSha256:hash(js),bundleBuildId:manifest.buildId,bundleManifestSha256:hash(manifestRaw),...inspectCompiledReview(js.toString(),css.toString()),appJavaScriptMayRemainByteIdentical:true,proofIsReadOnly:true,physicalHitboxMeasured:false,packageBytesChangedByProof:false};fs.mkdirSync(path.join(repo,'ios/build'),{recursive:true});fs.writeFileSync(path.join(repo,'ios/build/booking-review-css-proof.json'),JSON.stringify(proof,null,2)+'\n',{flag:'wx'});console.log(JSON.stringify(proof));return proof;
+          }
+          if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))verifyCurrentBundle(process.argv[2]);
+          verifyCurrentBundle('05dfa369ae994c65d207ec84e0ffada0afbf210b');
+          NODE
+      - name: Build exact tested XcodeGen2.49.0
+        run: |
+          brew update
+          brew install xcodegen
+          test "$(xcodegen --version)" = "Version: 2.49.0"
       - name: Test simulator and unsigned archive
         working-directory: ios
         run: bash scripts/check-build.sh
       - name: Sign and upload to TestFlight
         working-directory: ios
-        shell: bash
         env:
+          REYLUMI_APPROVED_PROFILE_READ_RETRY: '1'
+          NODE_OPTIONS: --import=${{ runner.temp }}/reylumi-profile-read/approved-profile-fetch-loader.mjs
           IOS_DISTRIBUTION_P12: ${{ secrets.IOS_DISTRIBUTION_P12 }}
           IOS_DISTRIBUTION_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_PASSWORD }}
           IOS_PROVISIONING_PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE }}
           APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
           APP_STORE_CONNECT_KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
-          APP_STORE_CONNECT_APP_ID: ${{ vars.APP_STORE_CONNECT_APP_ID }}
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          APP_STORE_CONNECT_APP_ID: ${{ vars.APP_STORE_CONNECT_APP_ID }}
         run: bash scripts/testflight.sh
+      - name: Preserve sanitized scoped GET audit
+        if: always()
+        run: |
+          mkdir -p ios/build
+          if [ -f "$REYLUMI_PROFILE_FETCH_AUDIT" ]; then cp "$REYLUMI_PROFILE_FETCH_AUDIT" ios/build/profile-get-fetch-audit.jsonl; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: reylumi-testflight-${{ github.run_number }}-${{ github.run_attempt }}
           path: |
             ios/build/test.log
+            ios/build/cold-pos-preflight.log
+            ios/build/cold-pos-preflight-receipt.json
             ios/build/test-build.log
             ios/build/test-execution-receipt.json
             ios/build/archive.log
             ios/build/build-receipt.json
+            ios/build/booking-review-css-proof.json
             ios/build/local-bundle-provenance.json
+            ios/build/profile-get-diagnostic.json
+            ios/build/profile-get-fetch-audit.jsonl
             ios/build/archive-privacy-inventory.json
-            ios/build/archive-privacy-receipt.json
+            ios/build/archive-privacy-inventory-receipt.json
             ios/build/notification-profile-selection.json
             ios/build/testflight-*.log
             ios/build/testflight-receipt.json
             ios/build/testflight-processing.json
             ios/build/release-version-preflight.json
+          if-no-files-found: error
           retention-days: 7
