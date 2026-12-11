@@ -1,0 +1,75 @@
+{
+  "kind": "release",
+  "summary": "Combined Save-flow, Portable TwoPane and Booking review touch-target changes verified in iOS 1.0.1 (117): fresh full iPhone/iPad gates, accepted signed upload, Apple VALID and both existing TestFlight groups. Native eligibility remains Current/Rapid; bundled TwoPane changes do not enable unsupported native TwoPane. Subsequent Help and manifest collection declarations remain separate Store follow-up.",
+  "changes": [
+    "157bb809-1872-48b5-9c0b-c2a70d8ab25e",
+    "d44aff0e-fa99-48eb-8689-3870a61f2f8d",
+    "eff917a9-e0cb-4d40-bb3e-d4d3653129ce"
+  ],
+  "targets": {
+    "ios": {
+      "status": "testflight-available",
+      "verified": true,
+      "version": "1.0.1",
+      "build": "117",
+      "commit": "73744c749b66da9b1eb98ff620b7c53eda012ebe",
+      "orchestrationCommit": "5c77c3fc52a79914c60c4b727f83cc0c455c26ad",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-combined-evidence-r16-iphone/apple-existing-group-verification.json",
+      "appleBuildId": "baa0bba2-6e96-4676-9f0e-5361f35f22eb",
+      "currentRunFullSuiteExecuted": true,
+      "priorTestsReused": false,
+      "testCasesPerFamily": 287,
+      "hostInvocationsPerFamily": 16,
+      "coldPosPreflightCasesPerFamily": 1,
+      "appStoreSubmitted": false,
+      "physicalAcceptance": false
+    }
+  },
+  "evidenceFiles": {
+    "iphoneUpload": {
+      "file": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-combined-evidence-r16-iphone/native-upload-verification.json",
+      "sha256": "72537cf8e4649cfa6050037444ad449711b08c0141b4f6103275f20db18e26cf"
+    },
+    "iphoneFullGate": {
+      "file": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-combined-evidence-r16-iphone/fresh-full-native-verification.json",
+      "sha256": "c9ce62cda0ac4ec5b4275c4108fed861b7f1124303c321031d1458b0a217bc60"
+    },
+    "ipadFullGate": {
+      "file": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-combined-evidence-r16-ipad/fresh-full-native-verification.json",
+      "sha256": "c656fae3ad018e542ba19f85f7a02222d476edb84b7129581dd0ea8dfa03ae94"
+    },
+    "bothFamilySourceBundleBinding": {
+      "file": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-combined-orchestration-r16/native-final-full-family-binding.json",
+      "sha256": "1532363362f8658748db7f0acd7a09426dd261c7356c7208d4ce4eb184a387cc"
+    },
+    "appleAvailability": {
+      "file": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-combined-evidence-r16-iphone/apple-existing-group-verification.json",
+      "sha256": "dd27a95b85233f1f8a5a39dede8c3cd80fa9c8c3d476cacbba3885140060314b"
+    },
+    "rawAppleGet": {
+      "file": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-combined-apple-evidence-r16/files/testflight-availability.json",
+      "sha256": "dcc4886079e1e1cb2e124afbd35ca7bc8f9494599a695c8140640dcbb1591d43"
+    },
+    "signedStoreInventory": {
+      "file": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-combined-signed-store-inventory.json",
+      "sha256": "0c19fae2a494606161b9a1a989419983dbcb54830ba396c2a7af3afbc6f5b2ee"
+    },
+    "signedSdkInventory": {
+      "file": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-combined-evidence-r16-iphone/files/native-sdk-link-inventory.json",
+      "sha256": "4ea285a628228515e7e9721b8c12e4b6af4e843eb500e5e1240a602c8a5594ab"
+    }
+  },
+  "actualWholeIPASha256": "ec1e6b8ffcdded895ec0657a45ea4afd66a416c63d1d9e7442a8e1cc5ea7b7d3",
+  "measuredSdkExtensionVerified": true,
+  "legacyBaseVerifierUnmodified": true,
+  "sourceToMachOBinaryEquivalenceClaimed": false,
+  "xcodeAggregatedPrivacyReportGenerated": false,
+  "providerTrackingAttested": false,
+  "appStoreMetadataOrTesterMutation": false,
+  "appStorePublicationClaimed": false,
+  "physicalAcceptanceClaimed": false,
+  "subsequentHelpCopyCorrectionNotIncluded": true,
+  "id": "8fdf7480-aedc-4546-b768-0b1b49a0f63b",
+  "recordedAt": "2026-12-11T05:26:45.088Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-readiness-release-20261210"
+}
