@@ -1,0 +1,46 @@
+{
+  "kind": "change",
+  "changeId": "store-privacy-precise-gps-clarification-20261210",
+  "status": "ready",
+  "summary": "User-delegated coordinator approval of exact tested GPS privacy sentence and Precise Location YES/linked; immutable native source P, no blanket tracking/provider attestation — assembled web Q; queue sections reconciled",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/legal-policies.ts",
+    "docs/store-privacy-clarification-20261210.md",
+    "DEPLOY_QUEUE.md"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\release\\coordinator-ready-source-q",
+    "commit": "1b50b372bdbbfe94180be164a4de395129d6c701"
+  },
+  "dependencies": [],
+  "supersedesEvents": [
+    "ac5e2467-4acf-48ac-b7a1-67111971d1d7"
+  ],
+  "integrationOfEvents": [
+    "ac5e2467-4acf-48ac-b7a1-67111971d1d7"
+  ],
+  "validation": [
+    {
+      "name": "Exact producer files preserved; only DEPLOY_QUEUE combined with other approved sections",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/release/sealed-release-source.json"
+    },
+    {
+      "name": "Frozen Q production build/typecheck/scoped36/lint0 plus exact component/Auth/Storage/native compatibility evidence",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/release/assembled-validation.json"
+    }
+  ],
+  "id": "e577712b-bca9-41ac-930d-75b9e28a0d70",
+  "recordedAt": "2026-12-11T01:04:28.007Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-readiness-release-20261210",
+  "fileHashes": {
+    "lib/legal-policies.ts": "c5587d5bd7da270c01d6029b08060381b9509a30f1e3f30533a4c5476c55ec4d",
+    "docs/store-privacy-clarification-20261210.md": "edac93691d7d14ce361da399d4b2473dcedbba4515aa1d907c288e01bfefee78",
+    "DEPLOY_QUEUE.md": "1fb48538b2c686090253984f3f046592d527b843b93ed00ea8de3e98606d2d3c"
+  }
+}
