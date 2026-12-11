@@ -1,0 +1,18 @@
+{
+  "appId": "6821394475",
+  "versionId": "618c4a3b-33d0-4370-a361-0de0ba5c59a8",
+  "version": "1.0.1",
+  "expectedOldBuild": "103",
+  "expectedOldBuildId": "b57fb86e-02df-4a97-b9cb-da5139e42405",
+  "targetBuild": "116",
+  "targetBuildId": "c73d5597-6ec9-43da-8218-98d7396b021e",
+  "appSourceCommit": "bebb822b6ba5095f95f7571c07c2e08a02384d2a",
+  "orchestrationCommit": "c130381665986e78e57461d07e1d6bdee2cf70b7",
+  "fullFreshNativeGateVerified": true,
+  "freshGateProofSha256": "a4cc128709e9151d9971e3c6c225a6e6e33d687d839c73605b81ed547faf1821",
+  "familyBindingProofSha256": "86dcdada4d7dc910f850c19ab7e93e9eeab8e39aba44fd7f8336adf2c1ec79d3",
+  "uploadProofSha256": "1c4884357dbd73a245cfcedcaf8635f823f28d0a357eb673d762edfc4c20e838",
+  "groupProofSha256": "fe5e94d5261eb97e8a4a1a53bc29975619ad9c1793a5fa8c18f50163224263c3",
+  "originalUploadProofSha256": "82f0eb446c1999a43f3f05cd2c8be8cf55bb6daecafa09e3b44d5a6e2763032c",
+  "originalGroupProofSha256": "1ba32304236d2918ed3e2cf0fa7754fbffa910f93176f96a0bf736b9685d050a"
+}
