@@ -1,0 +1,19 @@
+The installed source revoked all Auth sessions when a deletion request changed the user to `pending_deletion`. The later active-only session gate also rejected receipt and cancellation requests, so the advertised grace-period recovery could not run.
+
+The new authenticated request wrapper validates the existing active session/MFA gate, calls the unchanged original request, and saves its own minimal receipt in the same transaction. All sessions still revoke. A separate HTTPS recovery page requires a fresh provider-verified sign-in and live session, current MFA assurance, future grace, and an unstarted erasure. It exposes only the current user's receipt/cancel operation. It never becomes a general application or Storage client.
+
+The general session function, all application/Storage RLS policies, original request RPC, and all-session status-revocation trigger remain unchanged. Existing receipt/cancel RPC signatures, OIDs, owners and ACLs remain. The pre-request hook keeps its prior-hook chain and routes only three exact authenticated POST RPC paths to independently guarded lifecycle functions. Due, attempted, failed, queued, leased (including expired lease), completed and partially erased states cannot be cancelled.
+
+The short-lived HttpOnly receipt cookie contains only the opaque status-read token, is scoped to the fixed recovery page, and cannot cancel or authenticate. A different active actor cannot fall back to a prior receipt; a valid pending actor's own RPC wins. Pending MFA/unknown identity hides the saved capability. Successful cancellation clears it. Initial request/response failures never create a success cookie or redirect.
+
+The existing app action ID is preserved. Its exact successful Next redirect maps to the already-supported `value` plus `redirect` command envelope, preserving installed-client callback behavior. Other actions, destinations, errors and epoch resets keep their original behavior. The new page is HTTPS-only; no native source, bundled client, local registry, offline authority or new device permission is added. The route generator receives an explicit online-only source mapping; generated native manifests are left to the coordinator's exact source/bundle audit.
+
+Validation is retained under `C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/`:
+
+- `backend/recovery-fullschema-r8.log` and its acceptance/invariant receipts: 529-schema real Auth/Storage/PostgREST, actual product erasure worker, retained PDF byte identity/ownership transfer, revoked old JWT, fresh password/MFA recovery, permissions, and independent database sessions proving both cancel-wins and worker-wins orderings. `recovery-catalog-post529.json` exports actual function hashes and explicit role ACLs for production postflight comparison; numeric OIDs/creator names are local-only, while each environment must preserve its own existing identities.
+- `backend/recovery-scoped-tests-r3.log`: 51 passing own lifecycle, actor-switch, MFA, maintenance and signed-request tests.
+- `recovery-ui/r2/report.json`: actual recovery component/CSS, 368 checks at 23 frames in Chromium/WebKit and 14 interaction flows; explicit expected error responses retained. Physical keyboard/cutout/device acceptance is separate.
+- `next-deletion-cookie-http-proof.json`: nine actual production Next HTTP cookie/redirect checks using exact extracted action/adapter. Provider/context boundaries in that framework proof are synthetic; real Auth/Storage evidence is separate above.
+- `backend/recovery-build-r2.log`, `recovery-tsc-r4.log`, `recovery-lint-r3.log` and `recovery-lint-final.log`: production build (576 offline assets), typecheck and scoped lint passed. Standard webpack cache serialization notices remain in the build log.
+
+The task does not run a production erasure worker, remove real accounts, send mail, charge/refund money, alter provider settings, deploy, or claim App Store or physical-device acceptance.

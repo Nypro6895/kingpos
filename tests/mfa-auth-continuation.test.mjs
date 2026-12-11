@@ -181,7 +181,7 @@ test("enrollment promotes fresh AAL2 before shared audit and uses the new token 
   }
 });
 
-function verifyFixture({ level = "verified", gate = true, gateError, originAllowed = true, bodyDeadlineMs } = {}) {
+function verifyFixture({ level = "verified", gate = true, gateError, originAllowed = true, bodyDeadlineMs, recovery = false } = {}) {
   const events = [];
   const reads = { pending: 0 };
   const requestBody = load("lib/request-body.ts", {}, bodyDeadlineMs ? { setTimeout: (callback, ms) => setTimeout(callback, Math.min(ms, bodyDeadlineMs)) } : {});
@@ -200,7 +200,8 @@ function verifyFixture({ level = "verified", gate = true, gateError, originAllow
       validateSupabaseAppSession: async token => { assert.equal(token, "aal2-token"); events.push("app-gate"); if (gateError) throw new (gateError === "rejected" ? Rejected : Error)(); return gate; } },
     "@/lib/supabase/mfa-assurance": { readMfaAssurance: async () => { events.push("assurance"); return level; } },
     "@/lib/supabase/auth-rejection": { AuthRejectionError: Rejected },
-    "@/lib/post-auth-routing": { getPostAuthWorkspaceNavigation: async () => { events.push("private-navigation"); return { redirectTo: "/pos" }; }, fallbackPostAuthWorkspaceNavigation: () => ({ redirectTo: "/explore" }) },
+    "@/lib/pending-account-deletion-recovery": { readPendingAccountDeletionRecovery: async token => { assert.equal(token, "aal2-token"); events.push("lifecycle-gate"); return recovery ? { recovery: { status: "pending_deletion" } } : null; } },
+    "@/lib/post-auth-routing": { getPostAuthWorkspaceNavigation: async () => { events.push("private-navigation"); return { redirectTo: recovery ? "/account-deletion/recovery" : "/pos" }; }, fallbackPostAuthWorkspaceNavigation: () => ({ redirectTo: "/explore" }) },
   });
   return { events, reads, run: request => api.POST(request || new Request("https://fixture.invalid/api/auth/mfa/verify", { method: "POST", body: new URLSearchParams({ factor_id: sid, challenge_id: cid, code: "123456" }) })) };
 }
@@ -271,6 +272,23 @@ test("MFA verify promotes only fresh AAL2 after actual application gate; no-MFA 
     assert.equal(denied.status, options.gateError === "unavailable" ? 503 : 401); assert.equal(denied.changes.length, 0);
     assert.equal(f.events.includes("private-navigation"), false);
   }
+});
+
+test("verified MFA pending deletion continues only through the independent own lifecycle gate", async () => {
+  for (const options of [{ gate: false }, { gateError: "rejected" }]) {
+    const f = verifyFixture({ ...options, recovery: true }), response = await f.run();
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).redirectTo, "/account-deletion/recovery");
+    assert.ok(f.events.indexOf("assurance") < f.events.indexOf("lifecycle-gate"));
+    assert.ok(f.events.indexOf("lifecycle-gate") < f.events.indexOf("private-navigation"));
+    assert.equal(response.changes.find(change => change.name === "access").value, "aal2-token");
+  }
+  const unavailable = verifyFixture({ gateError: "unavailable", recovery: true });
+  assert.equal((await unavailable.run()).status, 503);
+  assert.equal(unavailable.events.includes("lifecycle-gate"), false);
+  const unverified = verifyFixture({ level: "required", gate: false, recovery: true });
+  assert.equal((await unverified.run()).status, 403);
+  assert.equal(unverified.events.includes("lifecycle-gate"), false);
 });
 
 test("client resume joins only the current pending identity and never borrows another in-flight DTO", async () => {

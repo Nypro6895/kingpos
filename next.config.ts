@@ -95,7 +95,14 @@ const nextConfig: NextConfig = {
     runtimeServerDeploymentId: false,
   },
   allowedDevOrigins: ["*.trycloudflare.com"],
-  headers: async () => [{ source: "/:path*", headers: browserSecurityHeaders(process.env) }],
+  headers: async () => [
+    { source: "/:path*", headers: browserSecurityHeaders(process.env) },
+    ...["/account-deletion/recovery", "/api/account-deletion/recovery"].map(source => ({ source, headers: [
+      { key: "Cache-Control", value: "private, no-store, max-age=0" },
+      { key: "Referrer-Policy", value: "no-referrer" },
+      { key: "X-Robots-Tag", value: "noindex, nofollow" },
+    ] })),
+  ],
   outputFileTracingIncludes: {
     "/api/vendor/maplibre-gl": ["./node_modules/maplibre-gl/dist/maplibre-gl.js", "./node_modules/maplibre-gl/package.json"],
     "/api/vendor/maplibre-gl/*": ["./node_modules/maplibre-gl/dist/maplibre-gl.js", "./node_modules/maplibre-gl/package.json"],

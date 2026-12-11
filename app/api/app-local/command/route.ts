@@ -189,7 +189,19 @@ async function command(request: Request, trace: AppLocalCommandTrace) {
       // Each compile-pinned original handler performs its own current permissions,
       // record ownership, PIN and business validation. This transport never queues
       // or retries writes; the original idempotent POS outbox remains separate.
-      const value = await trace.measure("handler", () => runAppLocalCommand(input.name, values));
+      let value: unknown;
+      try { value = await trace.measure("handler", () => runAppLocalCommand(input.name, values)); }
+      catch (error) {
+        const digest = error && typeof error === "object" && "digest" in error ? String(error.digest) : "";
+        // Installed 114 already supports value+redirect. A successful original
+        // Next action redirects before its web callback; keep the old native
+        // callback's value usable too. No error/other action maps to success.
+        if (input.name === "action.9adc68948447bec8b29a9131" && digest.startsWith("NEXT_REDIRECT;")
+          && digest.split(";").slice(2, -2).join(";") === "/account-deletion/recovery") {
+          return Response.json({ ok: true, data: { value: { error: null, message: "Account deletion scheduled. You can cancel during the grace period." }, redirect: "/account-deletion/recovery" } }, { headers: responseHeaders });
+        }
+        throw error;
+      }
       return Response.json({ ok: true, data: { value } }, { headers: responseHeaders });
     });
   } catch (error) {

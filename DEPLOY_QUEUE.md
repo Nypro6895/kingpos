@@ -15,6 +15,14 @@
 - Cần làm khi deploy: chủ app duyệt đúng câu/khai báo pháp lý trước; sau đó coordinator ghép theo baseline và đánh giá bundle/native. Không migration, không biến môi trường; tuyệt đối chưa publish/attest từ worktree này.
 - Đã kiểm tra: 13/13 legal/render/approved-retention PASS; scoped lint 0; actual Next route đúng source HTTP 200; 23 khung hình × 2 browser locale = 46 PASS, no new errors ngoài cảnh báo Next dev connection() có sẵn ở source base; chưa physical acceptance. Báo cáo và hash ở `docs/store-privacy-clarification-20261210.md`.
 - Trạng thái: chờ chủ app duyệt nội dung pháp lý; chưa deploy.
+## 2026-12-10 — Khôi phục receipt/hủy yêu cầu xóa tài khoản qua đường riêng
+- Phạm vi: web / backend / DB; đường HTTPS tương thích app đã cài, cần coordinator xác minh native metadata riêng.
+- File chính: `supabase/migrations/20261211230000_pending_account_deletion_recovery.sql`, `lib/pending-account-deletion-recovery.ts`, `lib/account-deletion.ts`, `lib/post-auth-routing.ts`, `app/account/actions.ts`, `app/api/app-local/command/route.ts`, `app/(app)/api/auth/mfa/verify/route.ts`, `app/(legal)/account-deletion/recovery/page.tsx`, `app/account-deletion/recovery/recovery-panel.tsx`, `app/api/account-deletion/recovery/route.ts`, `next.config.ts`, online-only route generator và các test recovery.
+- Thay đổi & lý do: sửa lỗi thực request xóa làm thu hồi toàn bộ Auth session, khiến receipt và hủy trong grace bị chặn. Wrapper lưu receipt cùng transaction; trang HTTPS riêng yêu cầu đăng nhập/MFA mới để chỉ quản lý yêu cầu của chính người đó.
+- Ảnh hưởng / rủi ro: giữ nguyên toàn bộ body/ACL admission active-only, RLS/Storage, RPC request cũ và trigger thu hồi tất cả phiên; giữ OID/ACL/signature receipt/cancel. Chặn due/attempted/processing/lease, không phục hồi người dùng đã xóa một phần. Cookie chỉ là quyền đọc receipt ngắn hạn, bị ẩn sau đổi tài khoản; không cấp quyền hủy.
+- Cần làm khi deploy: chỉ áp dụng forward migration mới sau preflight đúng hash; deploy hosted source tương ứng, không replay migration cũ, không chạy worker xóa thật để QA. Giữ native/client/registry đã đóng gói; đối chiếu riêng metadata/bundle trước quyết định build mới.
+- Đã kiểm tra: real full-schema 529 migration + Auth/Storage/PostgREST, 16 nhóm E2E và 2 thứ tự race; 51 scoped tests, lint 0/0, typecheck; UI 23 khung hình × Chromium/WebKit × 8 trạng thái (368) và 14 flows; actual Next HTTP cookie/redirect 9/9. Production build cuối đạt (576 offline assets); không tuyên bố nghiệm thu máy thật hoặc email/provider.
+- Trạng thái: chờ deploy; coordinator giữ quyền deploy, không có production mutation trong task này.
 
 ## 2026-12-10 — Đã phát hành TestFlight H cùng web G/backend
 - Phạm vi: iOS TestFlight / web / backend / Windows hosted; không phải App Store publication.

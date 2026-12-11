@@ -13,6 +13,7 @@ const live = new Set(['/', '/activity', '/activity/receipts/[ticketId]', '/my-bo
 // These existing HTTPS pages have no reviewed local renderer. Listing them does
 // not add a cached DTO, offline authority, capability or new native permission.
 const onlinePages = new Map([
+  ['/account-deletion/recovery', { roles: allRoles, reason: 'Own deletion status and cancellation stay on HTTPS with a fresh provider session, MFA and unstarted grace-period checks. A saved receipt is status-read only; no pending account workspace admission or offline recovery authority.' }],
   ['/account/tax-documents', { roles: ['customer', 'owner', 'staff'], reason: 'Private personal tax documents require the original authenticated HTTPS session and fresh recipient authorization; no local or offline document snapshot.' }],
   ['/account-recovery/verify-contact', { roles: allRoles, reason: 'Recovery-contact token confirmation remains on its original HTTPS page and does not establish account ownership or a local session.' }],
   ['/forum', { roles: ['customer', 'owner', 'staff'], reason: 'The signed-in forum retains its original HTTPS account, moderation and write authority; no new local renderer or retained private content.' }],
