@@ -4,6 +4,8 @@ import {ServicePhoto} from "@/components/service-photo";
 import { isCatalogAddOn } from "@/lib/service-addons";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import { mergePortableStaff, usePortableWorkspaceState } from "@/app/pos/portable/portable-workspace-state";
+import { usePortablePosLayoutPreferences } from "@/lib/portable-pos-layout-preference";
+import { usePortablePosLayoutSettingsAvailable } from "@/app/pos/portable/portable-pos-layout-settings";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PosDeskService, PosDeskStaff } from "@/types/pos-desk";
@@ -62,12 +64,22 @@ export function PosRapidMobileBridge({ services, staff: serverStaff, staffCheckI
   const __vt = useWorkspaceTranslation();
 
   const workspace = usePortableWorkspaceState();
+  const layoutPreferences = usePortablePosLayoutPreferences();
+  const layoutAvailable = usePortablePosLayoutSettingsAvailable();
+  const twoPane = layoutAvailable && layoutPreferences.layout === "two";
   const staff = useMemo(() => mergePortableStaff(serverStaff, workspace, undefined, staffCheckInEnabled), [serverStaff, workspace, staffCheckInEnabled]);
   const bridgeRef = useRef<HTMLDivElement | null>(null);
   const allowServiceClickRef = useRef(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const [mobileViewport, setIsMobile] = useState(false);
+  const isMobile = mobileViewport && !twoPane;
   const [stage, setStage] = useState<RapidStage>(null);
-  useTransientOverlay(() => setStage(null), Boolean(stage));
+  useTransientOverlay(() => setStage(null), Boolean(stage) && !twoPane);
+  useEffect(() => {
+    if (!twoPane) return;
+    let current = true;
+    queueMicrotask(() => { if (current) setStage(null); });
+    return () => { current = false; };
+  }, [twoPane]);
   const [pendingService, setPendingService] = useState<PosDeskService | null>(null);
   const [editingLineIndex, setEditingLineIndex] = useState<number | null>(null);
   const [currentInput, setCurrentInput] = useState("$0");

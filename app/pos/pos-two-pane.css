@@ -3,20 +3,22 @@
    nodes reuse the existing panel classes; mounted editors/benefits never move
    between React parents when this preference changes. */
 [data-pos-desk-root][data-pos-layout="two"] {
+  --kiosk-auto-scale: 1;
   position: relative;
   isolation: isolate;
-  grid-template-columns: minmax(0,1fr) minmax(0,1.46fr) !important;
+  grid-template-columns: minmax(0,calc((100% - 8px)/2.46)) max-content max-content minmax(0,1fr) !important;
   grid-template-rows: auto auto minmax(0,1fr) auto auto !important;
   max-height: var(--pos-two-visible-height,100%);
   gap: 8px;
 }
 html[data-portable-glass] [data-pos-desk-root][data-pos-desk-surface="portable"][data-pos-layout="two"] {
-  grid-template-columns: minmax(0,1fr) minmax(0,1.46fr) !important;
+  grid-template-columns: minmax(0,calc((100% - 8px)/2.46)) max-content max-content minmax(0,1fr) !important;
   grid-template-rows: auto auto minmax(0,1fr) auto auto !important;
 }
+[data-portable-shell]:has([data-pos-desk-root][data-pos-layout="two"]) [data-pos-workspace-shell] .portable-workspace-header-actions>button {min-width:44px;min-height:44px}
 [data-pos-layout="two"] [data-pos-two-frame] {grid-row:1 / 6;z-index:-1;pointer-events:none;min-width:0}
 [data-pos-layout="two"] [data-pos-two-frame="receipt"] {grid-column:1}
-[data-pos-layout="two"] [data-pos-two-frame="workspace"] {grid-column:2}
+[data-pos-layout="two"] [data-pos-two-frame="workspace"] {grid-column:2 / -1}
 [data-pos-layout="two"] :is([data-pos-receipt-panel],[data-pos-customer-header],[data-pos-amount-panel],[data-pos-amount-scroll],[data-pos-checkout-footer]) {display:contents!important}
 [data-pos-layout="two"] [data-pos-receipt-header] {display:none!important}
 [data-pos-layout="two"] [data-pos-customer-selector] {display:block;grid-column:1;grid-row:1;width:calc(100% - 164px);min-width:0;margin:12px 0 0 12px}
@@ -30,9 +32,12 @@ html[data-portable-glass] [data-pos-desk-root][data-pos-desk-surface="portable"]
 html[data-portable-glass] [data-pos-layout="two"] [data-pos-customer-shortcuts] :is([data-pos-waiting-launcher],[data-pos-saved-launcher]) {width:auto!important;flex:0 0 auto;white-space:nowrap;color:var(--pg-accent)!important}
 html[data-portable-glass] [data-pos-layout="two"] [data-pos-saved-launcher] :is(span,small,svg) {color:inherit!important}
 html[data-portable-glass] [data-pos-layout="two"] [data-pos-saved-copy] {display:contents!important}
+html[data-portable-glass] [data-pos-desk-root][data-pos-layout="two"] [data-pos-saved-copy]>span:first-child {display:inline!important}
 html[data-portable-glass] [data-pos-layout="two"] [data-pos-saved-summary] {display:none!important}
 [data-pos-layout="two"] [data-pos-receipt-lines] {grid-column:1;grid-row:3;min-height:0;height:100%;overflow:auto;padding:0 12px;margin:0}
 [data-pos-layout="two"] [data-pos-receipt-totals] {grid-column:1;grid-row:4;min-width:0;margin:0 12px;padding-top:8px}
+[data-pos-layout="two"] [data-pos-receipt-footer] {display:block}
+[data-pos-layout="two"] [data-pos-receipt-total] {width:100%;margin-left:0;flex-direction:row;align-items:baseline;justify-content:space-between;text-align:left}
 [data-pos-layout="two"] [data-pos-checkout-actions] {grid-column:1;grid-row:5;min-width:0;align-self:end;margin:0 12px 12px}
 [data-pos-layout="two"] [data-pos-history-claim] {grid-column:1;grid-row:2;min-width:0;margin:0 12px}
 [data-pos-layout="two"] [data-pos-receipt-line] {grid-template-columns:minmax(0,1fr) 88px 44px;gap:6px;min-width:0}
@@ -40,7 +45,7 @@ html[data-portable-glass] [data-pos-layout="two"] [data-pos-saved-summary] {disp
 [data-pos-layout="two"] [data-pos-two-line-price] {min-width:0;width:88px;min-height:44px}
 [data-pos-layout="two"] [data-pos-two-line-price] input {font:inherit;font-size:16px;min-width:0;width:100%;min-height:44px;text-align:right;background:transparent;border:0;border-radius:0;padding:4px 0}
 [data-pos-layout="two"] [data-pos-two-line-price] input:focus {outline-offset:2px}
-[data-pos-layout="two"] [data-pos-staff-turn-board] {grid-column:2!important;grid-row:1 / 5!important;min-height:0;min-width:0;padding:12px 12px 0!important;border:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;overflow:visible!important}
+[data-pos-layout="two"] [data-pos-staff-turn-board] {grid-column:2 / -1!important;grid-row:1 / 5!important;min-height:0;min-width:0;padding:12px 12px 0!important;border:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;overflow:visible!important}
 [data-pos-layout="two"] [data-pos-board-heading] {gap:8px;margin-bottom:8px;min-width:0}
 [data-pos-layout="two"] [data-pos-board-heading] h2 {font-weight:400;min-width:0;font-size:14px;line-height:1.4}
 [data-pos-layout="two"] [data-pos-staff-grid] {grid-template-columns:repeat(auto-fill,68px)!important;grid-auto-rows:64px!important;height:auto!important;max-height:140px!important;overflow:auto;gap:6px;flex-shrink:0;padding:2px}
@@ -48,7 +53,7 @@ html[data-portable-glass] [data-pos-layout="two"] [data-pos-saved-summary] {disp
 [data-pos-layout="two"] [data-pos-staff-name] {font-size:12px!important;line-height:15px;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
 [data-pos-layout="two"] [data-pos-staff-grid]>button>span.tabular-nums {font-size:21px!important;line-height:22px;margin-top:0}
 [data-pos-layout="two"] [data-pos-staff-grid]>button>span:last-child {font-size:11px;line-height:12px;margin-top:1px}
-[data-pos-layout="two"] [data-pos-service-workspace] {margin-top:8px;padding-top:8px;flex:1;min-height:0;overflow:hidden}
+[data-pos-layout="two"] [data-pos-service-workspace] {margin-top:8px;padding-top:0;border-top:0;flex:1;min-height:0;overflow:hidden}
 [data-pos-layout="two"] .pos-catalog-toolbar {min-height:44px;gap:10px;flex-shrink:0}
 [data-pos-layout="two"] .pos-catalog-categories {gap:16px;min-height:44px;scrollbar-width:thin}
 [data-pos-layout="two"] .pos-catalog-categories[hidden] {display:none!important}
@@ -59,10 +64,12 @@ html[data-portable-glass] [data-pos-layout="two"] .pos-catalog-categories button
 [data-pos-layout="two"] .pos-catalog-icon {margin-left:auto;width:44px;height:44px;min-width:44px;flex-shrink:0}
 [data-pos-layout="two"] [data-pos-compact-catalog] [data-pos-service-tiles] {grid-template-columns:repeat(auto-fill,114px)!important;grid-auto-rows:minmax(62px,auto)!important;justify-content:start;gap:6px;max-height:none}
 [data-pos-layout="two"] [data-pos-compact-catalog] :is([data-pos-service-tile],[data-pos-custom-service]) {width:114px;min-height:62px!important;height:auto;grid-row:auto!important}
-[data-pos-layout="two"] .pos-catalog-scroll {flex:1;min-height:0}
-[data-pos-layout="two"] [data-pos-gift-card-slot] {grid-column:2;grid-row:5;justify-self:start;align-self:end;min-width:0;max-width:31%;margin:0 0 12px 12px;z-index:3}
-[data-pos-layout="two"] [data-pos-rewards-slot] {display:block;grid-column:2;grid-row:5;justify-self:center;align-self:end;min-width:0;max-width:31%;margin-bottom:12px;z-index:3}
-[data-pos-layout="two"] [data-pos-compact-adjustments] {grid-column:2;grid-row:5;justify-self:end;align-self:end;min-width:0;margin:0 12px 12px 0;padding:0;display:flex;gap:4px;z-index:3}
+/* Sparse lists keep contextual add-ons beside their main tiles. Dense lists
+   scroll above the existing bounded extras instead of pushing them away. */
+[data-pos-layout="two"] .pos-catalog-scroll {flex:0 1 auto;min-height:62px}
+[data-pos-layout="two"] [data-pos-gift-card-slot] {grid-column:2;grid-row:5;justify-self:start;align-self:end;min-width:0;margin:0 0 12px 12px;z-index:3}
+[data-pos-layout="two"] [data-pos-rewards-slot] {display:block;grid-column:3;grid-row:5;justify-self:start;align-self:end;min-width:0;margin-bottom:12px;z-index:3}
+[data-pos-layout="two"] [data-pos-compact-adjustments] {grid-column:4;grid-row:5;justify-self:start;align-self:end;min-width:0;margin:0 12px 12px 0;padding:0;display:flex;gap:4px;z-index:3}
 [data-pos-layout="two"] [data-pos-compact-adjustments]>button {min-width:44px;min-height:44px}
 [data-pos-layout="two"] :is([data-pos-gift-launcher],[data-pos-rewards-launcher])>details>summary {display:inline-flex!important;flex-direction:row!important;align-items:center;justify-content:center;min-height:44px!important;height:44px!important;width:auto!important;padding:8px!important;gap:6px!important}
 [data-pos-layout="two"] [data-pos-gift-launcher]>details>div {left:0;right:auto}
@@ -86,17 +93,24 @@ dialog[data-pos-two-service-picker]:not([open]) {display:none}
 [data-pos-two-service-picker] [data-pos-service-tiles] {grid-template-columns:repeat(auto-fill,114px)!important;grid-auto-rows:minmax(62px,auto)!important;justify-content:start}
 [data-pos-two-service-picker] :is([data-pos-service-tile],[data-pos-custom-service]) {width:114px;min-height:62px;height:auto}
 
-@media(max-width:650px) {
+@media(max-width:650px), (max-height:480px) {
   html[data-portable-glass] [data-pos-desk-root][data-pos-desk-surface="portable"][data-pos-layout="two"],
-  [data-pos-desk-root][data-pos-layout="two"] {grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto minmax(150px,.65fr) auto auto minmax(220px,1fr) auto!important;overflow-y:auto!important}
-  [data-pos-layout="two"] [data-pos-two-frame="receipt"] {grid-column:1;grid-row:1 / 7}
-  [data-pos-layout="two"] [data-pos-two-frame="workspace"] {grid-column:1;grid-row:7 / 9}
-  [data-pos-layout="two"] [data-pos-customer-selector] {grid-column:1;grid-row:1;width:auto;margin:12px 12px 0}
-  [data-pos-layout="two"] [data-pos-ticket-shortcuts] {grid-column:1;grid-row:2;width:auto;justify-self:end;margin:0 12px}
-  [data-pos-layout="two"] [data-pos-history-claim] {grid-column:1;grid-row:3}
-  [data-pos-layout="two"] [data-pos-receipt-lines] {grid-column:1;grid-row:4}
-  [data-pos-layout="two"] [data-pos-receipt-totals] {grid-column:1;grid-row:5}
-  [data-pos-layout="two"] [data-pos-checkout-actions] {grid-column:1;grid-row:6}
-  [data-pos-layout="two"] [data-pos-staff-turn-board] {grid-column:1!important;grid-row:7!important}
-  [data-pos-layout="two"] :is([data-pos-gift-card-slot],[data-pos-rewards-slot],[data-pos-compact-adjustments]) {grid-column:1;grid-row:8}
+  [data-pos-desk-root][data-pos-layout="two"] {grid-template-columns:max-content max-content minmax(0,1fr)!important;grid-template-rows:auto auto auto minmax(150px,.65fr) auto auto minmax(min-content,1fr) auto!important;overflow-y:auto!important;transform:none!important}
+  [data-pos-layout="two"] [data-pos-two-frame="receipt"] {grid-column:1 / -1;grid-row:1 / 7}
+  [data-pos-layout="two"] [data-pos-two-frame="workspace"] {grid-column:1 / -1;grid-row:7 / 9}
+  [data-pos-layout="two"] [data-pos-customer-selector] {grid-column:1 / -1;grid-row:1;width:auto;margin:12px 12px 0}
+  [data-pos-layout="two"] [data-pos-ticket-shortcuts] {grid-column:1 / -1;grid-row:2;width:auto;justify-self:end;margin:0 12px}
+  [data-pos-layout="two"] [data-pos-history-claim] {grid-column:1 / -1;grid-row:3}
+  [data-pos-layout="two"] [data-pos-receipt-lines] {grid-column:1 / -1;grid-row:4}
+  [data-pos-layout="two"] [data-pos-receipt-totals] {grid-column:1 / -1;grid-row:5}
+  [data-pos-layout="two"] [data-pos-checkout-actions] {grid-column:1 / -1;grid-row:6}
+  [data-pos-desk-root][data-pos-layout="two"] [data-pos-staff-turn-board] {grid-column:1 / -1!important;grid-row:7!important;min-height:min-content}
+  [data-pos-desk-root][data-pos-layout="two"] [data-pos-service-workspace] {height:220px;min-height:220px;flex:1 0 220px}
+  [data-pos-layout="two"] :is([data-pos-gift-card-slot],[data-pos-rewards-slot],[data-pos-compact-adjustments]) {grid-row:8}
+  [data-pos-layout="two"] [data-pos-gift-card-slot] {grid-column:1}
+  [data-pos-layout="two"] [data-pos-rewards-slot] {grid-column:2}
+  [data-pos-layout="two"] [data-pos-compact-adjustments] {grid-column:3}
+  /* Footer controls stay mounted in their own tracks. In the stacked view,
+     viewport placement keeps their existing popovers clear of either edge. */
+  [data-pos-layout="two"] :is([data-pos-gift-launcher],[data-pos-rewards-launcher])>details>div {position:fixed;left:16px;right:auto;bottom:64px;transform:none}
 }

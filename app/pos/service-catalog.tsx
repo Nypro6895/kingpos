@@ -89,7 +89,7 @@ function CompactServiceCatalog({ services, preferences, selectedId, disabled, cu
     </button>;
   }
 
-  return <div data-pos-service-catalog data-pos-compact-catalog>
+  return <div data-pos-service-catalog data-pos-compact-catalog data-pos-catalog-layout={twoPane ? "two" : undefined}>
     {!hideToolbar && <div className="pos-catalog-toolbar">
       {(!searchOpen || twoPane) && <>{!twoPane && <h2><WorkspaceText text="Services" /></h2>}<div className="pos-catalog-categories" hidden={twoPane && !showCategories} aria-label={t("Service categories")}>
         <button type="button" disabled={disabled} aria-pressed={!activeCategory} onClick={() => setCategory(null)}><WorkspaceText text="All" /></button>

@@ -4673,7 +4673,7 @@ export function PosDeskClient({
       aria-label={__vt(`Open waiting list, ${visitQueue.length} waiting`)}
       className={`inline-flex min-h-11 items-center justify-center gap-2 border-b-2 px-3 py-2 text-sm font-semibold ${waitingDrawerOpen ? "border-teal-700 bg-teal-50 text-teal-900" : "border-transparent text-zinc-700"}`}
       onClick={()=>{updateWaitingDrawerPlacement();setWaitingDrawerOpen(value=>!value);void refreshWaiting();}}>
-      <WorkspaceText text="Waiting"/><span className="rounded bg-zinc-100 px-1.5 text-xs tabular-nums" data-pos-waiting-count>{visitQueue.length}</span><span aria-hidden="true" data-pos-ticket-menu-chevron>⌄</span>
+      <WorkspaceText text="Waiting"/><span className={twoPaneLayout ? "tabular-nums" : "rounded bg-zinc-100 px-1.5 text-xs tabular-nums"} data-pos-waiting-count>{visitQueue.length}</span>{!twoPaneLayout && <span aria-hidden="true" data-pos-ticket-menu-chevron>⌄</span>}
     </button>
   ) : (
     <button
@@ -5599,6 +5599,7 @@ export function PosDeskClient({
             )}
             {localFirstDraft && portableWorkspaceState && (
               <PortableDraftControls
+                presentation={twoPaneLayout ? "links" : undefined}
                 businessDate={portableWorkspaceState.businessDate}
                 menuBar={isPortableSurface}
                 saveActionTarget={isPortableSurface ? saveActionTarget : undefined}

@@ -1,0 +1,46 @@
+{
+  "kind": "change",
+  "changeId": "portable-two-pane-live-parity-20261210",
+  "status": "working",
+  "summary": "Integrate completed Two-pane presentation onto the verified new explicit-Save business base, preserving Current/native gating and all U features.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/pos/portable/portable-draft-controls.tsx",
+    "app/pos/pos-desk-client.tsx",
+    "app/pos/pos-rapid-mobile-bridge.tsx",
+    "app/pos/pos-rapid-mobile.module.css",
+    "app/pos/pos-two-pane.css",
+    "app/pos/service-catalog.tsx",
+    "tests/helpers/portable-pos-layout-browser.mjs",
+    "tests/helpers/portable-pos-layout-ui-entry.tsx",
+    "tests/portable-pos-layout.browser.test.mjs",
+    "tests/portable-two-pane-live-parity.browser.test.mjs",
+    "docs/portable-two-pane-save-integration-20261211.md",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/release-pos-save-flow-integration-20261211",
+    "commit": "f1665091bfdc985cdcf0f8cd88083a0cb21553fe"
+  },
+  "integrationOfEvents": [
+    "c0e32f9d-a8a0-4d2f-b04f-c50274ab418f"
+  ],
+  "dependencies": [
+    "pos-explicit-save-customer-consistency-20261210"
+  ],
+  "validation": [
+    {
+      "name": "Producer completed source/frozen hashes, UI intent and new Save-base overlap review",
+      "result": "pending"
+    }
+  ],
+  "notes": "Apply only current-relative presentation hunks from original T-based f2ad; preserve new explicitSave/active grouping/Save&open/financial callbacks, 56px menu height, SQL530/Recovery and U booking44. Coordinator needs one final assembled source. No deployment/provider/native upload by this integration.",
+  "id": "5d13a560-4077-402c-b158-12ac995e4a9e",
+  "recordedAt": "2026-12-11T03:47:59.741Z",
+  "worktree": "C:\\Reylumi-worktrees\\release-pos-save-flow-integration-20261211",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

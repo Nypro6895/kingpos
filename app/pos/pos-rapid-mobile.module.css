@@ -10,15 +10,15 @@
 }
 
 @media (max-width: 767px) {
-  :global(body):has(.rapidHost) :global([data-testid="customer-desktop-header"] form[role="search"]) {
+  :global(body):has(.rapidHost > .engine > [data-pos-desk-root][data-pos-layout="current"]) :global([data-testid="customer-desktop-header"] form[role="search"]) {
     display: none;
   }
 
-  :global(body):has(.rapidHost) :global([data-testid="customer-desktop-header"] > div) {
+  :global(body):has(.rapidHost > .engine > [data-pos-desk-root][data-pos-layout="current"]) :global([data-testid="customer-desktop-header"] > div) {
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .rapidHost {
+  .rapidHost:not(:has([data-pos-layout="two"])) {
     overflow: hidden;
     padding-top: 7.5rem;
   }
@@ -57,16 +57,16 @@
   .mobileQueueBar > button:disabled { opacity: 0.5; }
   .queueCount { min-width: 20px; border-radius: 4px; background: #f4f4f5; padding: 1px 5px; font-size: 12px; font-variant-numeric: tabular-nums; }
   .mobileReceiptCustomer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #e4e4e7; }
-  :global(body):has(.rapidHost) :global([data-pos-waiting-drawer]),
-  :global(body):has(.rapidHost) :global([data-pos-saved-drawer]) {
+  :global(body):has(.rapidHost > .engine > [data-pos-desk-root][data-pos-layout="current"]) :global([data-pos-waiting-drawer]),
+  :global(body):has(.rapidHost > .engine > [data-pos-desk-root][data-pos-layout="current"]) :global([data-pos-saved-drawer]) {
     top: var(--pos-mobile-queue-bottom, 124px) !important;
   }
 
-  .engine {
+  .engine:not(:has([data-pos-layout="two"])) {
     overflow: hidden;
   }
 
-  .engine :global([data-pos-desk-root]) {
+  .engine:not(:has([data-pos-layout="two"])) :global([data-pos-desk-root]) {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
     gap: 0 !important;
@@ -75,7 +75,7 @@
     overflow: hidden !important;
   }
 
-  .engine :global(.portable-pos-auto-scale) {
+  .engine:not(:has([data-pos-layout="two"])) :global(.portable-pos-auto-scale) {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
     gap: 0 !important;
@@ -83,12 +83,12 @@
     overflow: hidden !important;
   }
 
-  .engine :global([data-pos-receipt-panel]),
-  .engine :global([data-pos-amount-panel]) {
+  .engine:not(:has([data-pos-layout="two"])) :global([data-pos-receipt-panel]),
+  .engine:not(:has([data-pos-layout="two"])) :global([data-pos-amount-panel]) {
     display: none !important;
   }
 
-  .engine :global([data-pos-staff-turn-board]) {
+  .engine:not(:has([data-pos-layout="two"])) :global([data-pos-staff-turn-board]) {
     display: flex !important;
     min-height: 0 !important;
     height: 100% !important;
@@ -100,11 +100,11 @@
     padding: 0.65rem !important;
   }
 
-  .engine :global([data-pos-staff-turn-board] > :not([data-pos-service-workspace])) {
+  .engine:not(:has([data-pos-layout="two"])) :global([data-pos-staff-turn-board] > :not([data-pos-service-workspace])) {
     display: none !important;
   }
 
-  .engine :global([data-pos-service-workspace]) {
+  .engine:not(:has([data-pos-layout="two"])) :global([data-pos-service-workspace]) {
     display: flex !important;
     min-height: 0 !important;
     flex: 1 1 auto !important;
@@ -115,12 +115,12 @@
     padding-top: 0 !important;
   }
 
-  .engine :global([data-pos-service-workspace] > div:first-child) {
+  .engine:not(:has([data-pos-layout="two"])) :global([data-pos-service-workspace] > div:first-child) {
     flex: 0 0 auto;
     margin-bottom: 0.5rem !important;
   }
 
-  .engine :global([data-pos-service-tiles]) {
+  .engine:not(:has([data-pos-layout="two"])) :global([data-pos-service-tiles]) {
     display: grid !important;
     min-height: 0 !important;
     max-height: none !important;
@@ -135,29 +135,29 @@
     scrollbar-width: thin;
   }
 
-  .engine :global([data-pos-service-tile]) {
+  .engine:not(:has([data-pos-layout="two"])) :global([data-pos-service-tile]) {
     min-height: 3.5rem !important;
     width: 100% !important;
     border-radius: 0.9rem !important;
     padding: 0.65rem 0.75rem !important;
   }
 
-  .engine :global([data-pos-service-more]) {
+  .engine:not(:has([data-pos-layout="two"])) :global([data-pos-service-more]) {
     min-height: 2.5rem !important;
   }
 
-  .engine :global([data-pos-service-workspace] > [data-pos-compact-catalog]) {
+  .engine:not(:has([data-pos-layout="two"])) :global([data-pos-service-workspace] > [data-pos-compact-catalog]) {
     flex: 1 1 auto;
     margin-bottom: 0 !important;
   }
 
-  .engine :global([data-pos-compact-catalog] [data-pos-service-tiles]) {
+  .engine:not(:has([data-pos-layout="two"])) :global([data-pos-compact-catalog] [data-pos-service-tiles]) {
     overflow: visible !important;
     grid-auto-rows: minmax(54px, auto) !important;
     padding-bottom: 2px;
   }
 
-  .engine :global([data-pos-service-picker]) {
+  .engine:not(:has([data-pos-layout="two"])) :global([data-pos-service-picker]) {
     max-height: min(88dvh, 46rem) !important;
     margin-top: auto !important;
     border-radius: 1.25rem 1.25rem 0 0 !important;
@@ -166,7 +166,7 @@
 }
 
 @media (min-width: 520px) and (max-width: 767px) {
-  .engine :global([data-pos-service-tiles]) {
+  .engine:not(:has([data-pos-layout="two"])) :global([data-pos-service-tiles]) {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
 }

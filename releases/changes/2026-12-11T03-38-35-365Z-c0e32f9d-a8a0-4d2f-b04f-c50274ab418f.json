@@ -1,0 +1,144 @@
+{
+  "kind": "change",
+  "changeId": "portable-two-pane-live-parity-20261210",
+  "status": "ready",
+  "summary": "Correct approved Two-pane Portable POS presentation on verified current live source; retain shared Saved migration/revision/callbacks and Current/native behavior. Browser52 viewport cases, actualNextCSS and isolated Windows acceptance passed; no deployment.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "DEPLOY_QUEUE.md",
+    "app/pos/portable/portable-draft-controls.tsx",
+    "app/pos/pos-desk-client.tsx",
+    "app/pos/pos-rapid-mobile-bridge.tsx",
+    "app/pos/pos-rapid-mobile.module.css",
+    "app/pos/pos-two-pane.css",
+    "app/pos/service-catalog.tsx",
+    "tests/helpers/portable-pos-layout-browser.mjs",
+    "tests/helpers/portable-pos-layout-ui-entry.tsx",
+    "tests/portable-pos-layout.browser.test.mjs",
+    "tests/portable-two-pane-live-parity.browser.test.mjs"
+  ],
+  "source": {
+    "commit": "f2ad2011f455c98155ac17d2a319ac82a4926886",
+    "snapshot": "C:\\Reylumi-worktrees\\portable-two-pane-live-parity-20261210\\artifacts\\portable-two-pane-parity-20261210\\frozen-source-f2ad2011f455"
+  },
+  "validation": [
+    {
+      "name": "Live baseline5408 uploaded files verified against bebb",
+      "result": "passed",
+      "evidence": "artifacts/portable-two-pane-parity-20261210/live-source-proof/verification.json"
+    },
+    {
+      "name": "Final exact-lock production Next build",
+      "result": "passed",
+      "evidence": "artifacts/portable-two-pane-parity-20261210/build-final.log"
+    },
+    {
+      "name": "Typecheck final",
+      "result": "passed",
+      "evidence": "artifacts/portable-two-pane-parity-20261210/typecheck-final.log"
+    },
+    {
+      "name": "Scoped lint no new errors or warnings",
+      "result": "passed",
+      "evidence": "artifacts/portable-two-pane-parity-20261210/lint-completion.json"
+    },
+    {
+      "name": "52 real-shell browser viewport cases plus20 flows and4 actualNextCSS cases",
+      "result": "passed",
+      "evidence": "artifacts/portable-two-pane-live-parity-20261210/final-browser-qa-receipt.json"
+    },
+    {
+      "name": "Real isolated Windows14 groups plus4 rich viewport cases",
+      "result": "passed",
+      "evidence": "artifacts/portable-two-pane-parity-20261210/windows-independent/verification.json"
+    },
+    {
+      "name": "Existing recovery/Gift/Rewards/add-on regressions15 of15",
+      "result": "passed",
+      "evidence": "artifacts/portable-two-pane-parity-20261210/related-regressions.log"
+    },
+    {
+      "name": "Chromium amount and durable draft groups2 of2",
+      "result": "passed",
+      "evidence": "artifacts/portable-two-pane-parity-20261210/amount-draft-chromium-final.log"
+    },
+    {
+      "name": "WebKit amount and durable draft groups2 of2",
+      "result": "passed",
+      "evidence": "artifacts/portable-two-pane-parity-20261210/amount-draft-webkit-final.log"
+    },
+    {
+      "name": "13 financial handlers and8 domain files unchanged",
+      "result": "passed",
+      "evidence": "artifacts/portable-two-pane-parity-20261210/business-preservation.json"
+    },
+    {
+      "name": "93 callbacks/elements and shared state/migration region preserved",
+      "result": "passed",
+      "evidence": "artifacts/portable-two-pane-live-parity-20261210/product-callback-preservation.json"
+    }
+  ],
+  "notes": {
+    "verification": "artifacts/portable-two-pane-parity-20261210/verification.json",
+    "sourceBaseline": {
+      "deployment": "dpl_B4vwws6aMz2iVdZECB2WpDNbrhHn",
+      "commit": "bebb822b6ba5095f95f7571c07c2e08a02384d2a"
+    },
+    "productCheckpoint": "8552a523afe19c8563dfad04419017e53d9487ec",
+    "fixtureFingerprint": "5d78f92e3a0ac160b25c8c791b604bff643000f699976259226ea6bf5b9a88b8",
+    "fileHashes": {
+      "DEPLOY_QUEUE.md": "8fac8421bafcd5a02a3c576ec8417ab3107b0f9d89ee9121adf38ab748d5f174",
+      "app/pos/portable/portable-draft-controls.tsx": "29b18059320bb76cfd89584c4fc45a58372a39e85912ab3aa19f0b3436fb1bcc",
+      "app/pos/pos-desk-client.tsx": "3456852d71248e90030a1a5134297293117c9f90a6f2bb07e4fbda05dc229129",
+      "app/pos/pos-rapid-mobile-bridge.tsx": "45ad32abeaa077e90d5eb8d7ee1004194803c26b938861d9ef9ce6cce4c1905a",
+      "app/pos/pos-rapid-mobile.module.css": "136ea01d5e17b96dc40db9219a399d0a69211f2e720d9af89eb8cfcb5f4b9fee",
+      "app/pos/pos-two-pane.css": "428d456baf6829e5d6ef9adfd943f5e4d2977ea73616b4482c75a7d3117acb3e",
+      "app/pos/service-catalog.tsx": "25c2a0502bf51d927615f6702693d972fb3a2f21276ab0d375f00b079319a2ab",
+      "tests/helpers/portable-pos-layout-browser.mjs": "85d26c73a1ec99eb055d6f25ee2aa67f1cdd573c743245200ead33afab417448",
+      "tests/helpers/portable-pos-layout-ui-entry.tsx": "30591e42b16f715f4c84911b798b863ea7e59cd1fa3eeba2925980beccea77a1",
+      "tests/portable-pos-layout.browser.test.mjs": "1546f325b909b52f3d77943e68683c0f43d303b827314e0dc207c29265a087d4",
+      "tests/portable-two-pane-live-parity.browser.test.mjs": "98d651d902065cfd697248bf344f1d2365c6ead0823c24447a255be022ff85c9"
+    },
+    "limitations": [
+      "WebKit software checks do not establish current physical iPad acceptance.",
+      "New isolated Electron source acceptance does not certify the installed production renderer or physical keyboard transport.",
+      "QA used synthetic data/transport with no provider or finalized financial writes."
+    ],
+    "physical": {
+      "newRevisionDriven": false,
+      "evidence": "artifacts/portable-two-pane-parity-20261210/physical-device-preflight.json",
+      "reason": "Target wired iPad had another active QA lease; no takeover performed."
+    },
+    "deployQueue": "DEPLOY_QUEUE.md",
+    "nativeRebundleAssessment": {
+      "swiftBridgeChanged": false,
+      "sharedBundledModules": true,
+      "nativeBehavior": "Current retained by the existing support gate",
+      "requiresNativeRebundleIfIncludedInFutureNativeRelease": true,
+      "currentTaskChannel": "web",
+      "nativeUploadPerformed": false
+    },
+    "priorWorkingEvent": "a346ae9f-72de-4c20-974e-a9ad9c438bfb",
+    "oldWorktreeExperimentsExcluded": true
+  },
+  "id": "c0e32f9d-a8a0-4d2f-b04f-c50274ab418f",
+  "recordedAt": "2026-12-11T03:38:35.365Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-two-pane-live-parity-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "DEPLOY_QUEUE.md": "8fac8421bafcd5a02a3c576ec8417ab3107b0f9d89ee9121adf38ab748d5f174",
+    "app/pos/portable/portable-draft-controls.tsx": "29b18059320bb76cfd89584c4fc45a58372a39e85912ab3aa19f0b3436fb1bcc",
+    "app/pos/pos-desk-client.tsx": "3456852d71248e90030a1a5134297293117c9f90a6f2bb07e4fbda05dc229129",
+    "app/pos/pos-rapid-mobile-bridge.tsx": "45ad32abeaa077e90d5eb8d7ee1004194803c26b938861d9ef9ce6cce4c1905a",
+    "app/pos/pos-rapid-mobile.module.css": "136ea01d5e17b96dc40db9219a399d0a69211f2e720d9af89eb8cfcb5f4b9fee",
+    "app/pos/pos-two-pane.css": "428d456baf6829e5d6ef9adfd943f5e4d2977ea73616b4482c75a7d3117acb3e",
+    "app/pos/service-catalog.tsx": "25c2a0502bf51d927615f6702693d972fb3a2f21276ab0d375f00b079319a2ab",
+    "tests/helpers/portable-pos-layout-browser.mjs": "85d26c73a1ec99eb055d6f25ee2aa67f1cdd573c743245200ead33afab417448",
+    "tests/helpers/portable-pos-layout-ui-entry.tsx": "30591e42b16f715f4c84911b798b863ea7e59cd1fa3eeba2925980beccea77a1",
+    "tests/portable-pos-layout.browser.test.mjs": "1546f325b909b52f3d77943e68683c0f43d303b827314e0dc207c29265a087d4",
+    "tests/portable-two-pane-live-parity.browser.test.mjs": "98d651d902065cfd697248bf344f1d2365c6ead0823c24447a255be022ff85c9"
+  }
+}

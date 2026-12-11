@@ -34,6 +34,7 @@ export function PortableDraftControls<T>({
   disabled = false,
   compact = false,
   menuBar = false,
+  presentation,
   saveActionTarget,
   sharedOnly = false,
   value,
@@ -50,6 +51,8 @@ export function PortableDraftControls<T>({
 }: {
   compact?: boolean;
   menuBar?: boolean;
+  /** Two-pane keeps the same actions in quiet header links and its Saved drawer. */
+  presentation?: "links";
   // undefined retains the inline layout; null waits for the receipt outlet.
   saveActionTarget?: HTMLElement | null;
   sharedOnly?: boolean;
@@ -385,7 +388,7 @@ export function PortableDraftControls<T>({
           </div>,
           document.body,
         )}
-      <div className={menuBar ? "flex flex-wrap items-center gap-1 border-y border-zinc-200 bg-white" : "grid grid-cols-2 gap-2"} data-pos-customer-shortcuts data-pos-draft-menu-bar={menuBar || undefined} style={menuBar ? { display: "flex", gap: 4, containerType: "inline-size", containerName: "pos-ticket-menus" } : undefined}>
+      <div className={presentation === "links" ? "flex min-h-11 items-center justify-end gap-2" : menuBar ? "flex flex-wrap items-center gap-1 border-y border-zinc-200 bg-white" : "grid grid-cols-2 gap-2"} data-pos-customer-shortcuts data-pos-draft-presentation={presentation} data-pos-draft-menu-bar={menuBar && presentation !== "links" || undefined} style={menuBar && presentation !== "links" ? { display: "flex", gap: 4, containerType: "inline-size", containerName: "pos-ticket-menus" } : undefined}>
         {leading}
         <button
           ref={launcher}
@@ -401,10 +404,10 @@ export function PortableDraftControls<T>({
           title={__vt(`${(sharedSummary?.open ?? 0) + saved.length} saved tickets${sharedSummary?.active ? ` · ${sharedSummary.active} in progress` : ""}`)}
           disabled={saving || disabled || transferring}
           onClick={() => setOpen(!open)}
-          className={menuBar ? "flex min-h-12 min-w-0 items-center gap-2 border-b-2 px-3 text-left text-sm font-semibold text-zinc-800 transition hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-teal-700" : "flex min-h-20 min-w-0 items-center gap-3 rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 text-left transition hover:border-teal-300 hover:bg-teal-50 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-teal-700"}
-          style={menuBar ? { minHeight: "3.5rem", padding: "8px 12px", gap: 8, borderRadius: 0, borderWidth: "0 0 2px", borderColor: open ? "#0f766e" : "transparent", background: open ? "#f0fdfa" : "transparent" } : undefined}
+          className={presentation === "links" ? "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 bg-transparent p-0 text-xs font-medium text-teal-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-teal-700" : menuBar ? "flex min-h-12 min-w-0 items-center gap-2 border-b-2 px-3 text-left text-sm font-semibold text-zinc-800 transition hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-teal-700" : "flex min-h-20 min-w-0 items-center gap-3 rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 text-left transition hover:border-teal-300 hover:bg-teal-50 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-teal-700"}
+          style={menuBar && presentation !== "links" ? { minHeight: "3.5rem", padding: "8px 12px", gap: 8, borderRadius: 0, borderWidth: "0 0 2px", borderColor: open ? "#0f766e" : "transparent", background: open ? "#f0fdfa" : "transparent" } : undefined}
         >
-          {!menuBar && <svg
+          {!menuBar && presentation !== "links" && <svg
             aria-hidden="true"
             className="h-5 w-5 shrink-0 text-teal-800"
             viewBox="0 0 24 24"
@@ -415,10 +418,10 @@ export function PortableDraftControls<T>({
             <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Zm3 5h6m-6 4h6" />
           </svg>}
           <span data-pos-saved-copy className="min-w-0">
-            <span className="block text-sm font-semibold">
-              <WorkspaceText text={compact && !menuBar ? "Saved" : "Saved tickets"} />
+            <span className={presentation === "links" ? "text-xs font-medium" : "block text-sm font-semibold"}>
+              <WorkspaceText text={presentation === "links" || compact && !menuBar ? "Saved" : "Saved tickets"} />
             </span>
-            {!menuBar && <span data-pos-saved-summary className="mt-1 block text-xs text-zinc-500">
+            {!menuBar && presentation !== "links" && <span data-pos-saved-summary className="mt-1 block text-xs text-zinc-500">
               <WorkspaceText
                 text={
                   sharedSummary
@@ -432,12 +435,12 @@ export function PortableDraftControls<T>({
               />
             </span>}
           </span>
-          {(menuBar || compact) && <span data-pos-saved-count aria-hidden="true" className={menuBar ? "min-w-5 rounded bg-teal-50 px-1.5 py-0.5 text-center text-xs tabular-nums text-teal-900" : "hidden"}>{(sharedSummary?.open ?? 0) + saved.length}</span>}
-          {menuBar && <svg aria-hidden="true" data-pos-ticket-menu-chevron className="h-3.5 w-3.5 text-zinc-500" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="m4 6 4 4 4-4"/></svg>}
+          {(menuBar || compact || presentation === "links") && <span data-pos-saved-count aria-hidden="true" className={presentation === "links" ? "tabular-nums" : menuBar ? "min-w-5 rounded bg-teal-50 px-1.5 py-0.5 text-center text-xs tabular-nums text-teal-900" : "hidden"}>{(sharedSummary?.open ?? 0) + saved.length}</span>}
+          {menuBar && presentation !== "links" && <svg aria-hidden="true" data-pos-ticket-menu-chevron className="h-3.5 w-3.5 text-zinc-500" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="m4 6 4 4 4-4"/></svg>}
         </button>
-        {saveActionTarget === undefined ? saveAction : null}
+        {presentation !== "links" && saveActionTarget === undefined ? saveAction : null}
       </div>
-      {saveActionTarget ? createPortal(saveAction, saveActionTarget) : null}
+      {presentation !== "links" && saveActionTarget ? createPortal(saveAction, saveActionTarget) : null}
       {error && !pending && (
         <p role="alert" className="text-sm text-red-700">
           <WorkspaceText text={error} />
@@ -469,8 +472,9 @@ export function PortableDraftControls<T>({
                 }
               }}
             >
-              <header className="flex items-center justify-between border-b px-5 py-3">
+              <header className={presentation === "links" ? "flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3" : "flex items-center justify-between border-b px-5 py-3"}>
                 <div><h2 className="font-semibold"><WorkspaceText text="Saved tickets" /></h2><p className="mt-1 text-xs text-zinc-500"><WorkspaceText text={sharedOnly ? "Saved tickets · All devices" : "Saved tickets"} /></p>{Boolean(sharedSummary?.active) && <p className="mt-1 text-xs text-zinc-500"><WorkspaceText text={`${sharedSummary?.active} in progress · Available for recovery`} /></p>}</div>
+                {presentation === "links" ? saveAction : null}
                 <button
                   type="button"
                   className={button}

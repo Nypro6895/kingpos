@@ -1,11 +1,20 @@
+## 2026-12-11 — Two-pane ghép với explicit Save, giữ guard và Current
+- Phạm vi: web / iOS bundle / Windows hosted
+- File chính: app/pos/portable/portable-draft-controls.tsx; app/pos/pos-desk-client.tsx; app/pos/pos-rapid-mobile-bridge.tsx; app/pos/pos-rapid-mobile.module.css; app/pos/pos-two-pane.css; app/pos/service-catalog.tsx; docs/portable-two-pane-save-integration-20261211.md
+- Thay đổi & lý do: ghép READY c0e32f9d lên business base Save f166; giữ active/Saved, xác nhận Save and open, menu 56 px; áp quiet links, cùng Save action trong drawer và layout Two đã duyệt.
+- Ảnh hưởng / rủi ro: không đổi API/quyền/tiền/Swift; 93 callback, 13 handler tài chính, 8 domain và toàn bộ state/park/restore Save giữ nguyên. Current/native unsupported vẫn theo gate cũ.
+- Cần làm khi deploy: ghép cùng Save flow trong snapshot cuối; web/Windows hosted và bundle iOS mới, không có installer Windows mới. DB chỉ migration Save ở mục kế tiếp.
+- Đã kiểm tra: Chromium 19 PASS; WebKit 5 layout cases từ file đã hoàn tất +14 final-file rerun PASS sạch (giữ raw cleanup-timeout cũ); 26 khung hình mỗi engine +actual Next CSS; EN/VI 276 layout checks; guard suite 49 PASS/1 screenshot-only skip; build/type/scoped lint/bundle verify PASS. Browser không thay máy thật.
+- Trạng thái: READY — chờ coordinator phát hành nguồn kết hợp; chưa deploy.
+
 ## 2026-12-11 — POS: Save rõ ràng, recovery riêng và receipt Walk-in cũ
 - Phạm vi: web / iOS / Windows hosted / backend DB
 - File chính: app/pos/portable/{portable-draft-controls,shared-draft-picker}.tsx; app/pos/{owner-pos-client,pos-desk-client}.tsx; app/globals.css; app/settings/pos-settings-panel.tsx; lib/pos-user-messages.ts; lib/vietnamese-context-copy.json; supabase/migrations/20261211233000_portable_saved_walkin_receipt_identity.sql
 - Thay đổi & lý do: ghép completed event 198f9672 lên U; phân biệt In progress với Saved, chỉ clear sau Save acknowledgement, xác nhận khi chuyển ticket và bỏ tự lưu/reset do idle; xử lý đúng legacy anonymous receipt; bổ sung VI cho copy mới.
 - Ảnh hưởng / rủi ro: giữ toàn bộ U/recovery, quyền và phép tính tiền; migration không quét/xóa dữ liệu, chỉ chuẩn hóa draft vô danh đang bind; row có tên/liên hệ/journey vẫn bắt buộc UUID chính xác. Không chạm bản ghi production.
 - Cần làm khi deploy: sau full union 530 migration QA, coordinator áp riêng migration mới; giữ Recovery230000; publish web và rebuild bundled iOS. Không có Windows installer mới.
-- Đã kiểm tra: audit36 frozen files/hash và three-way nguồn; focused/component/EN-VI/DB530/build/type/lint đang chạy, sẽ ghi completion trước READY.
-- Trạng thái: đang tích hợp; chưa deploy.
+- Đã kiểm tra: audit 36 frozen files/hash; full 530 SQL Saved/day/recovery 22 PASS/0 skip và catalog 6 PASS; focused 70 PASS/1 screenshot-only skip, financial 24 PASS; final union EN/VI 276 layout checks, build 576/type/scoped lint/bundle verify PASS.
+- Trạng thái: READY — ghép cùng Two-pane trong nguồn cuối; chờ coordinator deploy web/DB và bundled iOS mới.
 
 ## 2026-12-11 — Booking account Edit/Done: đủ vùng chạm 44 × 44
 - Phạm vi: web / iOS
