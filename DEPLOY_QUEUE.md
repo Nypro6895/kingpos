@@ -4,7 +4,7 @@
 - Thay đổi & lý do: Search/Login/Create account dùng min-h-11;6link footer dùng inline-flex/min-h-11/min-w-11, đóng9control nhỏ tìm thấy ở trang recovery thật.
 - Ảnh hưởng / rủi ro: chỉ class layout, giữ nhãn/href/focus/search/auth; header tăng4px và footer có thể xuống hàng. Chia sẻ legal/login/signup/Explore/Settings/AppLocalShell; cần kiểm nhiều khung. Không đổi quyền/API/dữ liệu/tiền.
 - Cần làm khi deploy: tích hợp web và native116 do shared bundled UI/CSS; không migration/biến môi trường/Windows binary.
-- Đã kiểm tra: đang xác minh build/type/lint/search/navigation/legal và actual23frames×2engines cùng các trang anh em.
+- Đã kiểm tra: build576assets/12918916bytes, tsc, scopedlint0,39tests0skip; recovery46frames/4actual links0finding; sibling184frames/1284shared-target observations>=44,8flows. Raw sibling vẫn có lỗi control auth/Explore ngoài2file, coordinator/Store xử lý riêng; không gọi là toàn trang đạt. Máy thật chưa kiểm.
 - Trạng thái: chờ deploy
 
 ## 2026-12-10 — Privacy GPS: đã duyệt đúng phạm vi, sẵn sàng ghép P
