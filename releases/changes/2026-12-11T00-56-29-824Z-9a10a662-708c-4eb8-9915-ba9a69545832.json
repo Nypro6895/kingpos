@@ -1,0 +1,98 @@
+{
+  "kind": "change",
+  "changeId": "pending-account-deletion-recovery-20261210",
+  "status": "ready",
+  "summary": "Own lifecycle-only deletion recovery after fresh sign-in, atomic receipt handoff and preserved all-session revocation; HTTPS/server-only producer.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "DEPLOY_QUEUE.md",
+    "app/(app)/api/auth/mfa/verify/route.ts",
+    "app/(legal)/account-deletion/recovery/page.tsx",
+    "app/account-deletion/recovery/recovery-panel.tsx",
+    "app/account/actions.ts",
+    "app/api/account-deletion/recovery/route.ts",
+    "app/api/app-local/command/route.ts",
+    "docs/pending-account-deletion-recovery-20261210.md",
+    "lib/account-deletion.ts",
+    "lib/pending-account-deletion-recovery.ts",
+    "lib/post-auth-routing.ts",
+    "next.config.ts",
+    "releases/changes/2026-12-11T00-15-42-280Z-dcb4fc2b-fc77-4a70-b0d6-9f5b5f2c1906.json",
+    "scripts/generate-app-local-routes.mjs",
+    "supabase/migrations/20261211230000_pending_account_deletion_recovery.sql",
+    "tests/helpers/pending-account-deletion-recovery.mjs",
+    "tests/mfa-auth-continuation.test.mjs",
+    "tests/pending-account-deletion-recovery.full-schema.test.mjs",
+    "tests/pending-account-deletion-recovery.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\backend\\frozen-source-q-0c16d7d",
+    "commit": "0c16d7dec5be28797d06a6f799b26dc311ddf920"
+  },
+  "validation": [
+    {
+      "name": "529-schema actual Auth/Storage/PostgREST worker and16security/race groups",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\backend\\recovery-fullschema-r8\\account-erasure-e2e-acceptance.json"
+    },
+    {
+      "name": "Actual post529function hashes, explicit ACLs and preservation invariants",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\backend\\recovery-fullschema-r8\\recovery-catalog-post529.json"
+    },
+    {
+      "name": "51 scoped lifecycle/actor-switch/MFA/maintenance/request-signature tests",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\backend\\recovery-scoped-tests-r3.log"
+    },
+    {
+      "name": "Scoped lint0errors0warnings and typecheck",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\backend\\recovery-tsc-r4.log"
+    },
+    {
+      "name": "Production build576offlineassets",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\backend\\recovery-build-r2.log"
+    },
+    {
+      "name": "23frames Chromium/WebKit8states368checks14flows",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\recovery-ui\\final-proof.json"
+    },
+    {
+      "name": "Actual Next HTTP cookie+fixed redirect9checks",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\next-deletion-cookie-http-proof.json"
+    }
+  ],
+  "dependencies": [],
+  "id": "9a10a662-708c-4eb8-9915-ba9a69545832",
+  "recordedAt": "2026-12-11T00:56:29.824Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-erasure-recovery-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "DEPLOY_QUEUE.md": "75099a52bcfe1a3627f8b3a2cf2a4b636beab1a0baf66c1beb0f106ad56074c1",
+    "app/(app)/api/auth/mfa/verify/route.ts": "d146d940cba264377648a600ead0c74fe72c21ebce7509356c1cea91050732c6",
+    "app/(legal)/account-deletion/recovery/page.tsx": "6ce6664449e762d2237f7d3acfe924dc05900bf62988aa53388f1d534cc5cb79",
+    "app/account-deletion/recovery/recovery-panel.tsx": "bf185c0348fcf2b23db009ad178cfe799551f8980b2800308434b1c02d01a09c",
+    "app/account/actions.ts": "686c5c4ff12028e652800a3799458e28c918c95c7637ebde161a523b82c4a4e7",
+    "app/api/account-deletion/recovery/route.ts": "6418aa6b5982a8de2d323c45119f0fd3a5fbabc0e4c63764e022a28026c7e6af",
+    "app/api/app-local/command/route.ts": "f0dbaa17afa5e6e549b510ec371792c3935ae9a0c607b1d9c2d8169827104079",
+    "docs/pending-account-deletion-recovery-20261210.md": "fd1f30eec0cfb97ac30b5d9036515d66575a662fcc2bdccfd3cc6197aab5243b",
+    "lib/account-deletion.ts": "04ad9f161f136441cfc64783f7313050965df028e11b6c29d197ca7dc37e6adf",
+    "lib/pending-account-deletion-recovery.ts": "ed39d8dc518013e03ca4f96eb83aa08e977547409a83c9dc360fa68d64f60fb8",
+    "lib/post-auth-routing.ts": "fed78b2f533c1cd5bf7defdb93abf0f15305e13c0fbc8a5ca053d06ac9bbf5ec",
+    "next.config.ts": "2bb9463994a69e28ea8ee40b06e1713dd516f7d440d53a360f240336b448c117",
+    "releases/changes/2026-12-11T00-15-42-280Z-dcb4fc2b-fc77-4a70-b0d6-9f5b5f2c1906.json": "92ca174726eec7a3101cd8efad00b45045a514b4ad6faec73c1593f27bf28e7f",
+    "scripts/generate-app-local-routes.mjs": "a980fe75be9c61461db986c6de5d1f31c561f0f1cb5b6833e171d9ca329df0c4",
+    "supabase/migrations/20261211230000_pending_account_deletion_recovery.sql": "24edb8c71734fcea3dc92fca46e81983ed3366347fdef19e2531b5d47c91de4f",
+    "tests/helpers/pending-account-deletion-recovery.mjs": "46b7c9da718f8e762164896a5715ffed90de3bfa56d6cfdefece2f0dce337cef",
+    "tests/mfa-auth-continuation.test.mjs": "a3e41816324e4755ae7c6bd5ad5e704b18fc055a3696d24dbfcfe41b4e810c04",
+    "tests/pending-account-deletion-recovery.full-schema.test.mjs": "18b6c8eee590aba1a0f2d768dc7fc732ca3b80dc34b9ad4811403d780dff10ed",
+    "tests/pending-account-deletion-recovery.test.mjs": "b90f053afe40aaf7faefa779f384dc1ee4d252895a46262e5a3b00334a7857e3"
+  }
+}
