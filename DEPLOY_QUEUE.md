@@ -5,7 +5,8 @@
 - Ảnh hưởng / rủi ro: chỉ nội dung Help và CSS của Help dùng chung hosted/local; không đổi flag khả dụng, quyền Owner/salon, API, tiền, dữ liệu, hay migration. Nội dung các guide khác và TSX giữ nguyên.
 - Cần làm khi deploy: coordinator ghép đúng baseline live; publish web và build iOS mới vì guide/CSS đóng gói trong app. Không có Windows installer mới hoặc migration.
 - Đã kiểm tra: shared hosted/local EN/VI 368 phép đo, 8 luồng đổi ngôn ngữ/tìm lại bài; actual production Next EN/VI 92 phép đo, 23 khung hình × Chromium/WebKit, không lỗi nội dung/tràn/vùng chạm/JS. Build 576 asset, typecheck, scoped lint 0 lỗi/0 cảnh báo, diff check PASS. 40 POST CSP-report bị fence QA chặn được đối chiếu chính xác; report-only CSP cũ giữ nguyên. Browser không thay máy thật.
-- Trạng thái: READY — chờ coordinator deploy web và native mới; producer chưa deploy/push/upload.
+- Trạng thái: WEB ĐÃ DEPLOY lúc 2026-12-11T06:21:18.759Z, deployment `dpl_49LngYvScUwunouzJUY5qMm3EswV`, source `90cb82aaa45c63930d642fd9a2a70468b9e0957f`. iOS Help còn chờ R17; native đã xác minh hiện tại là V 1.0.1(117). Windows hosted nhận Help; không có EXE mới. Chưa nghiệm thu máy thật hoặc gửi App Store.
+- Bằng chứng web-only: READY `28dffb82-68d2-412d-82e2-a2c0b22c4b36`; `C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/release/web-help-final/independent-live-alias-source-verification.json` (candidate/live mỗi 19 GET, root và www đúng W).
 
 ## 2026-12-11 — Native V 1.0.1 (117) đã có trên TestFlight
 - Phạm vi: iOS iPhone / iPad; không phải App Store publication hay nghiệm thu máy thật.

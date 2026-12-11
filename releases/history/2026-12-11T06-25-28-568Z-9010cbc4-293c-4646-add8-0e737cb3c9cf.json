@@ -1,0 +1,25 @@
+{
+  "kind": "release",
+  "summary": "Publish Help-only W: truthful shared EN/VI Check Writer availability and 44 px standalone Help actions",
+  "changes": [
+    "28dffb82-68d2-412d-82e2-a2c0b22c4b36"
+  ],
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_49LngYvScUwunouzJUY5qMm3EswV",
+      "baselineDeploymentId": "dpl_A3Fj7Rm3pHpx4iNTiEJCuNsEDVqD",
+      "sourceSha256": "502428fc7df04047262716f57a80403bc507a8264fe9d3ebbafba0de42477bbb",
+      "overlaySha256": "c1fe5db5e5ed49b352cba7f28b07165a315babbd4b6c15656dc87fa6245781a1",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/release/web-help-final/independent-live-alias-source-verification.json"
+    }
+  },
+  "sourceCommit": "90cb82aaa45c63930d642fd9a2a70468b9e0957f",
+  "sourceFiles": 5430,
+  "occurredAt": "2026-12-11T06:21:18.759Z",
+  "notes": "WEB ONLY. Original Help READY ios channel remains pending fresh W/R17 proof. Native verified baseline is V 1.0.1 (117), not Help. Windows hosted receives W; installer 0.7.10 unchanged/no new EXE or physical install acceptance. No new W migration or productionDB operation; verifiedV DB receipt reused by unchanged source. No App Store submission or provider/privacy attestation.",
+  "id": "9010cbc4-293c-4646-add8-0e737cb3c9cf",
+  "recordedAt": "2026-12-11T06:25:28.568Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-readiness-release-20261210"
+}
