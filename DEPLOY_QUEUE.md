@@ -1,3 +1,13 @@
+## 2026-12-11 — Store draft: bốn ảnh mới và chọn118 đã xác minh
+- Phạm vi: iOS Store metadata / tài liệu QA; không đổi app, web, DB hoặc Windows binary.
+- File chính: DEPLOY_QUEUE.md; docs/store-followup-release-20261210.md; releases/history/2026-12-11T08-13-42-824Z-b93d0632-8a3a-49a5-a509-dbdef0ee6764.json.
+- Thay đổi & lý do: thay đúng hai slot02Booking/04POS của mỗi family, giữ tám ảnh còn lại; chọn1.0.1(118) đã VALID thay116, đọc lại đúng build và version attributes. Tổng6 ảnh iPhone +6 ảnh iPad. Chuẩn hóa danh sách deploy và10ca máy thật còn thiếu.
+- Ảnh hưởng / rủi ro: chỉ marketing assets/relationship.build. Không đổi quyền, giá, thanh toán, API, dữ liệu người dùng hoặc chạy migration. Chỉ dọn hai reservation thử zero-PUT của chính lượt QA. Bảo toàn ID/thứ tự/pixel/profile/payload hình ảnh của tám ảnh không thay; chỉ so sánh token TIFF/XML không hiển thị, không viết lại ảnh đọc về.
+- Cần làm khi deploy: không upload binary, thay ảnh hoặc chọn118 lại. Còn Privacy/provider facts, sandbox/hardware, reviewer demo và nghiệm thu máy thật; lần gửi Store đầu tiên chưa thực hiện.
+- Đã kiểm tra:17token +13cleanup +13transaction +50transport guards; actual workflow48741866302 SUCCESS với4ảnh COMPLETE/checksum/pixel,2reorder/4exact oldslot deletes và6+6readback; workflow48742224234 SUCCESS với đúng1buildPATCH116→118 và GETreadback, không submission/attestation. Hàng chờ190revision giống byte hoàn toàn, không có runtime mới. Web alias W được kiểm lại; source/native118 receipts giữ nguyên.
+- Trạng thái: ĐÃ CẬP NHẬT VÀ ĐỌC LẠI STORE DRAFT; CHƯA GỬI APP STORE; CHƯA STORE-READY. Receipt bổ sungb93d0632-8a3a-49a5-a509-dbdef0ee6764 không đóng READY event nào.
+- Bằng chứng: C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/store-final-consolidation-r8/proof.json; các checklist/current pointers ở cùng thư mục followup. iPad118 chỉ xác nhận guest/rotation giới hạn; iPhone lần đọc gần nhất117. Gói Windows trên đĩa đã0.7.10 ngoài thao tác QA này; chưa nghiệm thu UI/ngoại vi thật.
+
 ## 2026-12-11 — Help Print Check đúng trạng thái hiện tại; vùng chạm 44 px
 - Phạm vi: web / iOS bundle / Windows hosted
 - File chính: lib/help-expanded.json; app/help/help-expanded-copy.json; app/help/help.module.css; tests/check-writer-help.browser.test.mjs; docs/check-writer-help-availability-20261211.md

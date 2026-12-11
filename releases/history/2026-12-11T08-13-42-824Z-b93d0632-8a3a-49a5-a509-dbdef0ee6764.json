@@ -1,0 +1,65 @@
+{
+  "kind": "release",
+  "summary": "Supplemental Store draft metadata receipt: four screenshot slots replaced and118 selected; existing web/TestFlight release unchanged, no new binary upload or App Store submission",
+  "changes": [],
+  "metadataOperationsOnly": true,
+  "productCodeChanged": false,
+  "newNativeUploadPerformed": false,
+  "targets": {
+    "ios": {
+      "status": "testflight-available",
+      "verified": true,
+      "version": "1.0.1",
+      "build": "118",
+      "commit": "90cb82aaa45c63930d642fd9a2a70468b9e0957f",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\store-final-consolidation-r8\\proof.json",
+      "availabilityFromExistingRelease": "97380320-0c5d-4453-a0e9-a1fdefbbafc7",
+      "noNewUpload": true
+    }
+  },
+  "storeDraft": {
+    "state": "PREPARE_FOR_SUBMISSION",
+    "selectedBuild": "118",
+    "selectedBuildId": "e53fa054-1124-497c-9874-5c729e19d8a4",
+    "screenshotCounts": [
+      6,
+      6
+    ],
+    "replaced": 4,
+    "preserved": 8,
+    "imageReceiptSha256": "5de15268732943b5a6b57c05c2594cc4782ad0f6730486cf1ea8839f94696b77",
+    "buildSelectionReceiptSha256": "a67eb6a4e51c7377ed85877274c27b4a3bed0e50f3920c836ad5bdf438d5804b",
+    "submitted": false,
+    "attested": false,
+    "reviewerNotesWritten": false
+  },
+  "validation": [
+    {
+      "name": "four newCOMPLETE images/approvedpixels and8preserved IDs/rendering payload,6+6 final",
+      "result": "passed"
+    },
+    {
+      "name": "selected118 independentGET and unchanged versionattributes, onlyone buildrelationshipPATCH",
+      "result": "passed"
+    },
+    {
+      "name": "17token+13cleanup+13transaction+50transport focusedchecks",
+      "result": "passed"
+    }
+  ],
+  "consolidationProofSha256": "f0e643bc34eaac955962ebde72b5054428b56f9fe320b725894d4d6043c6c2bc",
+  "remaining": [
+    "App Privacy/provider collection-tracking facts and labels",
+    "physical functional acceptance on final iPhone/iPad/Windows",
+    "safe reviewer demo workspace/native roles, processor-approved sandbox and supported hardware",
+    "first App Store submission not performed"
+  ],
+  "pendingReview": {
+    "rows": 190,
+    "byteIdenticalToPrevious": true,
+    "newRuntimeRevisions": 0
+  },
+  "id": "b93d0632-8a3a-49a5-a509-dbdef0ee6764",
+  "recordedAt": "2026-12-11T08:13:42.824Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-readiness-release-20261210"
+}
