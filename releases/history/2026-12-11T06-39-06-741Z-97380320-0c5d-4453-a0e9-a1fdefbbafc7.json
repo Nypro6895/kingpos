@@ -1,0 +1,75 @@
+{
+  "kind": "release",
+  "summary": "Help Check Writer availability copy and shared Help44px targets verified in iOS1.0.1(118): fresh full iPhone/iPad gates, accepted signed upload, AppleVALID and both existing TestFlight groups.",
+  "changes": [
+    "28dffb82-68d2-412d-82e2-a2c0b22c4b36"
+  ],
+  "targets": {
+    "ios": {
+      "status": "testflight-available",
+      "verified": true,
+      "version": "1.0.1",
+      "build": "118",
+      "commit": "90cb82aaa45c63930d642fd9a2a70468b9e0957f",
+      "orchestrationCommit": "93f56985905f0c8f9e8c3fa1523621f96213a7f1",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-help-evidence-r17-iphone/apple-existing-group-verification.json",
+      "appleBuildId": "e53fa054-1124-497c-9874-5c729e19d8a4",
+      "currentRunFullSuiteExecuted": true,
+      "priorTestsReused": false,
+      "testCasesPerFamily": 287,
+      "hostInvocationsPerFamily": 16,
+      "coldPosPreflightCasesPerFamily": 1,
+      "appStoreSubmitted": false,
+      "physicalAcceptance": false
+    }
+  },
+  "evidenceFiles": {
+    "iphoneUpload": {
+      "file": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-help-evidence-r17-iphone/native-upload-verification.json",
+      "sha256": "a0260dc114a0c5a3636e6e1bf3d54788fe32425d8c6d37cc324d2f9c2d1343ec"
+    },
+    "iphoneFullGate": {
+      "file": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-help-evidence-r17-iphone/fresh-full-native-verification.json",
+      "sha256": "733c4b6c0e46e084eb38d15182d95961d9c8963d20cbe2f29d2795112289fecf"
+    },
+    "ipadFullGate": {
+      "file": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-help-evidence-r17-ipad/fresh-full-native-verification.json",
+      "sha256": "0de2cc9fc02f01663ebf047c1b409761d134317913b1c6c0b53d99e1c446bb1c"
+    },
+    "bothFamilySourceBundleBinding": {
+      "file": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-help-orchestration-r17/native-final-full-family-binding.json",
+      "sha256": "0654317a91cf0036f0b3f3e224c6c072045527cb9e94bebec351a7959915fe98"
+    },
+    "appleAvailability": {
+      "file": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-help-evidence-r17-iphone/apple-existing-group-verification.json",
+      "sha256": "68fdb04a5a974ec29f0eddcf1568f2e6c0e010d3892cbef62e3d31f61f8e2b44"
+    },
+    "rawAppleGet": {
+      "file": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-help-apple-evidence-r17/files/testflight-availability.json",
+      "sha256": "c0dccef0ee01cacb9f233e62deb864e5f7b0fce5da12a0dfdfefb300ff2163a1"
+    },
+    "signedStoreInventory": {
+      "file": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-help-signed-store-inventory.json",
+      "sha256": "640dc7a5ef397247f4ea3e38ca7095c824e21ccf0b4174abe9552880f15df95c"
+    },
+    "signedSdkInventory": {
+      "file": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/native-help-evidence-r17-iphone/files/native-sdk-link-inventory.json",
+      "sha256": "e9a413159f16b5b9eb01ed6ddd3499447e959175e8f9d23b429cfa8acdaf4030"
+    }
+  },
+  "actualWholeIPASha256": "0de4c50bb99c311510ebe72da26c55d011dd845a7e2d7e2f460e58762a7e885d",
+  "measuredSdkExtensionVerified": true,
+  "legacyBaseVerifierUnmodified": true,
+  "sourceToMachOBinaryEquivalenceClaimed": false,
+  "xcodeAggregatedPrivacyReportGenerated": false,
+  "providerTrackingAttested": false,
+  "appStoreMetadataOrTesterMutation": false,
+  "appStorePublicationClaimed": false,
+  "physicalAcceptanceClaimed": false,
+  "earlierCombinedReadyAlreadyPublishedIn117": true,
+  "onlyNewHelpReadyClosed": true,
+  "lastVerifiedStoreDraftSelection": "116; no new selection/readback asserted by this native release receipt",
+  "id": "97380320-0c5d-4453-a0e9-a1fdefbbafc7",
+  "recordedAt": "2026-12-11T06:39:06.741Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-readiness-release-20261210"
+}
