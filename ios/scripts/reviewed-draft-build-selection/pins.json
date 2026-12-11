@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "sourceCommitT": "90cb82aaa45c63930d642fd9a2a70468b9e0957f",
+  "baseSourceCommitT": "90cb82aaa45c63930d642fd9a2a70468b9e0957f",
+  "files": [
+    {
+      "path": "ios/scripts/select-reviewed-draft-build.mjs",
+      "bytes": 11324,
+      "sha256": "5295f7c412d5436f7058e44b14ed546829924d76e2c2be31501b311267f0e05d"
+    },
+    {
+      "path": "ios/scripts/verify-reviewed-draft-pins.mjs",
+      "bytes": 1264,
+      "sha256": "df9475708321ba1a33d28a965e6e3a6340443ae3954b814d26d27e3e656f3869"
+    },
+    {
+      "path": "ios/scripts/reviewed-draft-build-selection/plan.json",
+      "bytes": 1216,
+      "sha256": "b04568bb24ad12a65399ddbf008426aec7a775e088f382637815b73f6dcde364"
+    },
+    {
+      "path": "ios/scripts/reviewed-draft-build-selection/native-upload-verification.json",
+      "bytes": 420,
+      "sha256": "9c45f585149a1687cb4a92f10241dae9df7574e4dbdbc734848b32b45ead5f08"
+    },
+    {
+      "path": "ios/scripts/reviewed-draft-build-selection/apple-existing-group-verification.json",
+      "bytes": 547,
+      "sha256": "b579bb6a163740a402bcda77c75c685383583694e012fc72110b1d11f04d5d95"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "verified": true,
+  "appSource": "90cb82aaa45c63930d642fd9a2a70468b9e0957f",
+  "orchestrationCommit": "93f56985905f0c8f9e8c3fa1523621f96213a7f1",
+  "runId": 48723466788,
+  "version": "1.0.1",
+  "build": "118",
+  "upload": "accepted",
+  "appleProcessing": "VALID",
+  "appleBuildId": "e53fa054-1124-497c-9874-5c729e19d8a4",
+  "originalProofSha256": "a0260dc114a0c5a3636e6e1bf3d54788fe32425d8c6d37cc324d2f9c2d1343ec"
+}

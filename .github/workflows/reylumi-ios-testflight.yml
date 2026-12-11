@@ -1,71 +1,47 @@
-name: Reylumi TestFlight
+name: Reviewed ASC draft build selection
 on:
   workflow_dispatch:
-  push:
-    branches: [codex/reylumi-ios-webview]
-    paths:
-      - '.github/workflows/reylumi-ios-testflight.yml'
-      - 'ios/scripts/testflight.sh'
+    inputs:
+      mode:
+        type: choice
+        options: [inspect, apply]
+        default: inspect
+        required: true
 permissions:
   contents: read
 concurrency:
-  group: reylumi-testflight
+  group: reylumi-reviewed-asc-draft-build-selection
   cancel-in-progress: false
 jobs:
-  upload:
-    runs-on: macos-15
-    timeout-minutes: 45
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+  select-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
-          cache: npm
-      - run: npm ci
-      - name: Rebuild source-bound production bundle (Services pilot OFF)
+          node-version: '22'
+      - name: Verify reviewed helper and sanitized proof pins
         env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-          NEXT_PUBLIC_MAPTILER_KEY: ${{ vars.NEXT_PUBLIC_MAPTILER_KEY || secrets.NEXT_PUBLIC_MAPTILER_KEY }}
-          NEXT_PUBLIC_BOOKING_STRIPE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_BOOKING_STRIPE_PUBLISHABLE_KEY || secrets.NEXT_PUBLIC_BOOKING_STRIPE_PUBLISHABLE_KEY }}
-          KINGPOS_DISABLE_BACKGROUND_DISPATCH: '1'
-          NEXT_TELEMETRY_DISABLED: '1'
-        run: node scripts/ios/local-bundle-release.mjs prepare
-      - run: brew install xcodegen
-      - name: Test simulator and unsigned archive
-        working-directory: ios
-        run: bash scripts/check-build.sh
-      - name: Sign and upload to TestFlight
-        working-directory: ios
-        shell: bash
+          EXPECTED_SELECTION_PINS_SHA256: 56f1021feba27f9675bbfbe3607864e39966f61af1416c380b5d6e3374c13f69
+          EXPECTED_PIN_VERIFIER_SHA256: df9475708321ba1a33d28a965e6e3a6340443ae3954b814d26d27e3e656f3869
+        run: |
+          node --input-type=module -e 'import fs from "node:fs";import crypto from "node:crypto";if(crypto.createHash("sha256").update(fs.readFileSync("ios/scripts/verify-reviewed-draft-pins.mjs")).digest("hex")!==process.env.EXPECTED_PIN_VERIFIER_SHA256)throw Error("PIN_VERIFIER_MISMATCH");'
+          node ios/scripts/verify-reviewed-draft-pins.mjs
+      - name: Inspect or select only the reviewed build relationship
         env:
-          IOS_DISTRIBUTION_P12: ${{ secrets.IOS_DISTRIBUTION_P12 }}
-          IOS_DISTRIBUTION_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_PASSWORD }}
-          IOS_PROVISIONING_PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE }}
+          SELECT_MODE: ${{ inputs.mode }}
           APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
           APP_STORE_CONNECT_KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_APP_ID: ${{ vars.APP_STORE_CONNECT_APP_ID }}
-          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
-        run: bash scripts/testflight.sh
+        run: node ios/scripts/select-reviewed-draft-build.mjs --mode="$SELECT_MODE" --plan=ios/scripts/reviewed-draft-build-selection/plan.json --upload=ios/scripts/reviewed-draft-build-selection/native-upload-verification.json --group=ios/scripts/reviewed-draft-build-selection/apple-existing-group-verification.json --out=ios/build/reviewed-draft-build-selection.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: reylumi-testflight-${{ github.run_number }}-${{ github.run_attempt }}
-          path: |
-            ios/build/test.log
-            ios/build/test-build.log
-            ios/build/test-execution-receipt.json
-            ios/build/archive.log
-            ios/build/build-receipt.json
-            ios/build/local-bundle-provenance.json
-            ios/build/archive-privacy-inventory.json
-            ios/build/archive-privacy-receipt.json
-            ios/build/notification-profile-selection.json
-            ios/build/testflight-*.log
-            ios/build/testflight-receipt.json
-            ios/build/testflight-processing.json
-            ios/build/release-version-preflight.json
+          name: reviewed-draft-build-selection-${{ github.run_number }}
+          path: ios/build/reviewed-draft-build-selection.json
+          if-no-files-found: warn
           retention-days: 7
