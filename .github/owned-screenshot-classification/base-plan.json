@@ -1,0 +1,541 @@
+{
+  "schemaVersion": 1,
+  "planVersion": 1,
+  "generatedAt": "2026-12-11T04:13:36.335129+00:00",
+  "status": "READ_ONLY_MINIMAL_PLAN_NEW_V_IMAGE_BYTES_UNAVAILABLE",
+  "latestRootDecision": "Replace02Bookingand04OwnerPOSforiPhoneandiPadonly; preserve8others",
+  "preparationPerformed": {
+    "newDownloads": 0,
+    "providerCalls": 0,
+    "captures": 0,
+    "uploads": 0,
+    "metadataMutations": 0,
+    "broadPrepareStoreDraftInvoked": false
+  },
+  "appId": "6821394475",
+  "bundleId": "com.reylumi.ios",
+  "appStoreVersionId": "618c4a3b-33d0-4370-a361-0de0ba5c59a8",
+  "marketingVersion": "1.0.1",
+  "localization": "en-US",
+  "localizationId": "4c50d919-ce4a-4c81-83bd-02f11329fb6c",
+  "oldScreenshotReadbackContext": {
+    "selectedBuildAtOriginalRead": "103",
+    "selectedBuildIdAtOriginalRead": "b57fb86e-02df-4a97-b9cb-da5139e42405",
+    "warning": "Historicalcontextonly; NEVERrestore/select103fromthiscachedimagepacket"
+  },
+  "independentCurrentBuildGuard": {
+    "latestLocallyVerifiedSelectedBuild": "116",
+    "buildResourceId": "c73d5597-6ec9-43da-8218-98d7396b021e",
+    "sourceCommit": "bebb822b6ba5095f95f7571c07c2e08a02384d2a",
+    "proof": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\asc-build-selection-finalT\\run-r1\\download-48702112883\\reviewed-draft-build-selection.json",
+    "proofSha256": "742d1d81343395c4ac8e6942fa836ece6c89d31ee97b284e21b5f8f9318b0530",
+    "verifiedAt": "2026-12-11T02:57:26.801Z",
+    "screenshotPlanMayChangeBuildRelationship": false,
+    "futureVSelectedBuild": "UNBOUND; actualVbuild/readbackmustbesuppliedseparately",
+    "executionPrecondition": "Coordinatorfreshreadmustmatchexpectedselectedbuildanddraftoruseanexplicitnewreviewedbinding; planningdoesnotrefetchorassertlivecurrentstate"
+  },
+  "screenshotSets": [
+    {
+      "family": "iphone",
+      "displayType": "APP_IPHONE_61",
+      "screenshotSetId": "8daa5a93-5c53-4848-b1a3-1047b834fd8f",
+      "existingCount": 6,
+      "finalRequiredCount": 6,
+      "existingOrderedScreenshotIds": [
+        "964bc443-cc68-465f-a14d-828fae91ca20",
+        "087b38ab-e70d-45fb-8d31-991ee07223b4",
+        "0b527db0-5f9f-4b65-932e-0a18c7a4890f",
+        "d418a9a5-42a4-41ba-a7ac-8d4efdb6a654",
+        "aae00b2e-85af-42f3-9b7b-b3d72a845ba1",
+        "7f99ac06-ebcb-48d8-b7c9-ebf266f330dc"
+      ],
+      "oldReplacementScreenshotIds": [
+        "087b38ab-e70d-45fb-8d31-991ee07223b4",
+        "d418a9a5-42a4-41ba-a7ac-8d4efdb6a654"
+      ],
+      "preserveOriginalSlots": [
+        1,
+        3,
+        5,
+        6
+      ],
+      "targetOrderedSlots": [
+        {
+          "order": 1,
+          "kind": "preserve-exact",
+          "screenshotId": "964bc443-cc68-465f-a14d-828fae91ca20",
+          "sha256": "e07244ee4d5822d37722fd949ec620beec86a9dfe64e69cbddbcc81b86c99ecb",
+          "assetTemplateSha256": "ed2d32e224a9fe0b48ad63a62851e21152ca2a9ef5e61c48cc365a1e454b7d79"
+        },
+        {
+          "order": 2,
+          "kind": "replacement-pending",
+          "oldScreenshotId": "087b38ab-e70d-45fb-8d31-991ee07223b4",
+          "newScreenshotId": null,
+          "placeholder": "NEW_V_IPHONE_02"
+        },
+        {
+          "order": 3,
+          "kind": "preserve-exact",
+          "screenshotId": "0b527db0-5f9f-4b65-932e-0a18c7a4890f",
+          "sha256": "a5b3e710ff77acef6646d0deb480c3383c772b531ccf91d15ec84c9f19f6af7f",
+          "assetTemplateSha256": "27eb02af51ae7e94c6f0a162600b81d4d529d9d571dc389139b9e712cabffc9c"
+        },
+        {
+          "order": 4,
+          "kind": "replacement-pending",
+          "oldScreenshotId": "d418a9a5-42a4-41ba-a7ac-8d4efdb6a654",
+          "newScreenshotId": null,
+          "placeholder": "NEW_V_IPHONE_04"
+        },
+        {
+          "order": 5,
+          "kind": "preserve-exact",
+          "screenshotId": "aae00b2e-85af-42f3-9b7b-b3d72a845ba1",
+          "sha256": "8b0357dfb08f88b8e8f83644d91b9aea1aeb84098f9a1f189778d190a3dde49f",
+          "assetTemplateSha256": "aaa3eae650cde2985058b6ed0dd0fb0ce53ed2dee766ef9eaca237e9036bd6a7"
+        },
+        {
+          "order": 6,
+          "kind": "preserve-exact",
+          "screenshotId": "7f99ac06-ebcb-48d8-b7c9-ebf266f330dc",
+          "sha256": "451a93f8b2793631df24d70db8af10751fa633d07e435bf1c55d4323682253c0",
+          "assetTemplateSha256": "afb704f50e78479b71036a62aa8c4056e67745c6074fc22e4854b7c9010eaa53"
+        }
+      ]
+    },
+    {
+      "family": "ipad",
+      "displayType": "APP_IPAD_PRO_3GEN_129",
+      "screenshotSetId": "3e84922e-a9c1-40e1-9e8f-386900f28c5a",
+      "existingCount": 6,
+      "finalRequiredCount": 6,
+      "existingOrderedScreenshotIds": [
+        "cd66ca3d-ad63-4236-a865-a7de264c6f80",
+        "2e69bb81-c023-4d30-831c-422371f325b6",
+        "8cde8962-3535-4532-abdb-0cb7c7b94bc8",
+        "572d3baf-7a3b-4103-b659-efa45b147986",
+        "20534915-2844-4f64-84b5-bf8c32c96e76",
+        "e664641a-234b-4b61-bb0c-14516d96e13b"
+      ],
+      "oldReplacementScreenshotIds": [
+        "2e69bb81-c023-4d30-831c-422371f325b6",
+        "572d3baf-7a3b-4103-b659-efa45b147986"
+      ],
+      "preserveOriginalSlots": [
+        1,
+        3,
+        5,
+        6
+      ],
+      "targetOrderedSlots": [
+        {
+          "order": 1,
+          "kind": "preserve-exact",
+          "screenshotId": "cd66ca3d-ad63-4236-a865-a7de264c6f80",
+          "sha256": "517a9604092357cbadf3329a7c6d5a63ee24b732b8ebbb6039c9e72161a7e53f",
+          "assetTemplateSha256": "a8dd2749312e60dc74ad27768f30dbd485f8e4e76d07d9929efd7938d5bbbf53"
+        },
+        {
+          "order": 2,
+          "kind": "replacement-pending",
+          "oldScreenshotId": "2e69bb81-c023-4d30-831c-422371f325b6",
+          "newScreenshotId": null,
+          "placeholder": "NEW_V_IPAD_02"
+        },
+        {
+          "order": 3,
+          "kind": "preserve-exact",
+          "screenshotId": "8cde8962-3535-4532-abdb-0cb7c7b94bc8",
+          "sha256": "db2c6a77b2f576a1177446258f59d0f1c0c06eecd81cf27479b16b7307cbf0e1",
+          "assetTemplateSha256": "1b64d3448d432f3ad65cdb54b18d698cc3f22c9b758bd76a13e39698219ef74b"
+        },
+        {
+          "order": 4,
+          "kind": "replacement-pending",
+          "oldScreenshotId": "572d3baf-7a3b-4103-b659-efa45b147986",
+          "newScreenshotId": null,
+          "placeholder": "NEW_V_IPAD_04"
+        },
+        {
+          "order": 5,
+          "kind": "preserve-exact",
+          "screenshotId": "20534915-2844-4f64-84b5-bf8c32c96e76",
+          "sha256": "6f743c4ce21b110429980f07f1ac7d099bc2225e243d370b6afb346a7d97d285",
+          "assetTemplateSha256": "493c57f7fbac2d671653bf25f6fd3b1b584620a99b54f2a69d74d7125d62725e"
+        },
+        {
+          "order": 6,
+          "kind": "preserve-exact",
+          "screenshotId": "e664641a-234b-4b61-bb0c-14516d96e13b",
+          "sha256": "9e4ff71617473d8fda797b79d1290f873e03b528a576d9d54875eddcbd879e9e",
+          "assetTemplateSha256": "ca5727c3f83c04eab262e3a131ca3c14cbd77e6e8e4b22b345d37b89c71a6e3a"
+        }
+      ]
+    }
+  ],
+  "replacements": [
+    {
+      "displayType": "APP_IPHONE_61",
+      "setId": "8daa5a93-5c53-4848-b1a3-1047b834fd8f",
+      "screenshotId": "087b38ab-e70d-45fb-8d31-991ee07223b4",
+      "order": 2,
+      "file": "iphone-02.png",
+      "bytes": 232493,
+      "sha256": "1c73881c3631213f78620accdba91fed4a367fcb10651bf77f3b2b547878b72b",
+      "width": 1206,
+      "height": 2622,
+      "hasAlphaChannel": false,
+      "family": "iphone",
+      "zeroBasedArrayIndex": 1,
+      "scene": "Booking review",
+      "assetDeliveryState": "COMPLETE",
+      "assetTemplateSha256": "07974c87e8b35d64cd43f54cbf61a7754654b99f96cf27058889b76c9f34bc8b",
+      "cachedFile": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\asc-current-screenshots-run-r2\\download-48700829258\\files\\iphone-02.png",
+      "oldAssetSourceCommit": "unknown; existingASCasset comparedagainstT, not claimed capturedfromT/V",
+      "decision": "replace-only-this-slot",
+      "latestRootReason": "02Bookingwizardfinalreview44px",
+      "newAsset": {
+        "frozenVSource": null,
+        "captureOwner": "native_release_audit",
+        "file": null,
+        "sha256": null,
+        "bytes": null,
+        "widthRequired": 1206,
+        "heightRequired": 2622,
+        "alphaAllowed": false,
+        "newScreenshotResourceId": null,
+        "pixelReviewApproved": false,
+        "binaryQABinding": null
+      },
+      "scopeNote": "PublicBookingClient Review&confirm, retainconditionalbookingCTA"
+    },
+    {
+      "displayType": "APP_IPHONE_61",
+      "setId": "8daa5a93-5c53-4848-b1a3-1047b834fd8f",
+      "screenshotId": "d418a9a5-42a4-41ba-a7ac-8d4efdb6a654",
+      "order": 4,
+      "file": "iphone-04.png",
+      "bytes": 228505,
+      "sha256": "313081b9bf22c98cf17a41679aad890d50ec0aeda43d2884eed08cd1cd31de50",
+      "width": 1206,
+      "height": 2622,
+      "hasAlphaChannel": false,
+      "family": "iphone",
+      "zeroBasedArrayIndex": 3,
+      "scene": "Owner POS",
+      "assetDeliveryState": "COMPLETE",
+      "assetTemplateSha256": "ced866f771e58aca60f86abbfbde610d21a25ba01aee18d1352d84aeced37b49",
+      "cachedFile": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\asc-current-screenshots-run-r2\\download-48700829258\\files\\iphone-04.png",
+      "oldAssetSourceCommit": "unknown; existingASCasset comparedagainstT, not claimed capturedfromT/V",
+      "decision": "replace-only-this-slot",
+      "latestRootReason": "04actualOwnerPosClientexplicitSaveflowfinalV",
+      "newAsset": {
+        "frozenVSource": null,
+        "captureOwner": "native_release_audit",
+        "file": null,
+        "sha256": null,
+        "bytes": null,
+        "widthRequired": 1206,
+        "heightRequired": 2622,
+        "alphaAllowed": false,
+        "newScreenshotResourceId": null,
+        "pixelReviewApproved": false,
+        "binaryQABinding": null
+      },
+      "scopeNote": "OwnerPOS mustremainOwnerPosClient, notPortableTwoPane"
+    },
+    {
+      "displayType": "APP_IPAD_PRO_3GEN_129",
+      "setId": "3e84922e-a9c1-40e1-9e8f-386900f28c5a",
+      "screenshotId": "2e69bb81-c023-4d30-831c-422371f325b6",
+      "order": 2,
+      "file": "ipad-02.png",
+      "bytes": 631315,
+      "sha256": "2d8e5617d6a63cae12a5633e7ab781b84751e5c8fb59bc3d46f421e5d7bc7bfc",
+      "width": 2752,
+      "height": 2064,
+      "hasAlphaChannel": false,
+      "family": "ipad",
+      "zeroBasedArrayIndex": 1,
+      "scene": "Booking review",
+      "assetDeliveryState": "COMPLETE",
+      "assetTemplateSha256": "502d828f34e11460df1ebe8d44656ca11853f5efc6d666e8f8d5443926db66ca",
+      "cachedFile": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\asc-current-screenshots-run-r2\\download-48700829258\\files\\ipad-02.png",
+      "oldAssetSourceCommit": "unknown; existingASCasset comparedagainstT, not claimed capturedfromT/V",
+      "decision": "replace-only-this-slot",
+      "latestRootReason": "02Bookingwizardfinalreview44px",
+      "newAsset": {
+        "frozenVSource": null,
+        "captureOwner": "native_release_audit",
+        "file": null,
+        "sha256": null,
+        "bytes": null,
+        "widthRequired": 2752,
+        "heightRequired": 2064,
+        "alphaAllowed": false,
+        "newScreenshotResourceId": null,
+        "pixelReviewApproved": false,
+        "binaryQABinding": null
+      },
+      "scopeNote": "PublicBookingClient Review&confirm, retainconditionalbookingCTA"
+    },
+    {
+      "displayType": "APP_IPAD_PRO_3GEN_129",
+      "setId": "3e84922e-a9c1-40e1-9e8f-386900f28c5a",
+      "screenshotId": "572d3baf-7a3b-4103-b659-efa45b147986",
+      "order": 4,
+      "file": "ipad-04.png",
+      "bytes": 268212,
+      "sha256": "fe69c2f7bc6d7cecf70197dea8d2d1eae2ab4d1e7caa68728536bcb48a63bd53",
+      "width": 2752,
+      "height": 2064,
+      "hasAlphaChannel": false,
+      "family": "ipad",
+      "zeroBasedArrayIndex": 3,
+      "scene": "Owner POS",
+      "assetDeliveryState": "COMPLETE",
+      "assetTemplateSha256": "62c3986480f12d4e5a8a88d6c7f2f29a863f5beba35dc9526787a0085388928b",
+      "cachedFile": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\asc-current-screenshots-run-r2\\download-48700829258\\files\\ipad-04.png",
+      "oldAssetSourceCommit": "unknown; existingASCasset comparedagainstT, not claimed capturedfromT/V",
+      "decision": "replace-only-this-slot",
+      "latestRootReason": "04actualOwnerPosClientexplicitSaveflowfinalV",
+      "newAsset": {
+        "frozenVSource": null,
+        "captureOwner": "native_release_audit",
+        "file": null,
+        "sha256": null,
+        "bytes": null,
+        "widthRequired": 2752,
+        "heightRequired": 2064,
+        "alphaAllowed": false,
+        "newScreenshotResourceId": null,
+        "pixelReviewApproved": false,
+        "binaryQABinding": null
+      },
+      "scopeNote": "OwnerPOS mustremainOwnerPosClient, notPortableTwoPane"
+    }
+  ],
+  "preserveUnchanged": [
+    {
+      "displayType": "APP_IPHONE_61",
+      "setId": "8daa5a93-5c53-4848-b1a3-1047b834fd8f",
+      "screenshotId": "964bc443-cc68-465f-a14d-828fae91ca20",
+      "order": 1,
+      "file": "iphone-01.png",
+      "bytes": 1581230,
+      "sha256": "e07244ee4d5822d37722fd949ec620beec86a9dfe64e69cbddbcc81b86c99ecb",
+      "width": 1206,
+      "height": 2622,
+      "hasAlphaChannel": false,
+      "family": "iphone",
+      "zeroBasedArrayIndex": 0,
+      "scene": "Explore / Demo Guest",
+      "assetDeliveryState": "COMPLETE",
+      "assetTemplateSha256": "ed2d32e224a9fe0b48ad63a62851e21152ca2a9ef5e61c48cc365a1e454b7d79",
+      "cachedFile": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\asc-current-screenshots-run-r2\\download-48700829258\\files\\iphone-01.png",
+      "oldAssetSourceCommit": "unknown; existingASCasset comparedagainstT, not claimed capturedfromT/V",
+      "decision": "preserve-resource-id-order-and-asset-digest"
+    },
+    {
+      "displayType": "APP_IPHONE_61",
+      "setId": "8daa5a93-5c53-4848-b1a3-1047b834fd8f",
+      "screenshotId": "0b527db0-5f9f-4b65-932e-0a18c7a4890f",
+      "order": 3,
+      "file": "iphone-03.png",
+      "bytes": 280623,
+      "sha256": "a5b3e710ff77acef6646d0deb480c3383c772b531ccf91d15ec84c9f19f6af7f",
+      "width": 1206,
+      "height": 2622,
+      "hasAlphaChannel": false,
+      "family": "iphone",
+      "zeroBasedArrayIndex": 2,
+      "scene": "Owner Today",
+      "assetDeliveryState": "COMPLETE",
+      "assetTemplateSha256": "27eb02af51ae7e94c6f0a162600b81d4d529d9d571dc389139b9e712cabffc9c",
+      "cachedFile": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\asc-current-screenshots-run-r2\\download-48700829258\\files\\iphone-03.png",
+      "oldAssetSourceCommit": "unknown; existingASCasset comparedagainstT, not claimed capturedfromT/V",
+      "decision": "preserve-resource-id-order-and-asset-digest"
+    },
+    {
+      "displayType": "APP_IPHONE_61",
+      "setId": "8daa5a93-5c53-4848-b1a3-1047b834fd8f",
+      "screenshotId": "aae00b2e-85af-42f3-9b7b-b3d72a845ba1",
+      "order": 5,
+      "file": "iphone-05.png",
+      "bytes": 193447,
+      "sha256": "8b0357dfb08f88b8e8f83644d91b9aea1aeb84098f9a1f189778d190a3dde49f",
+      "width": 1206,
+      "height": 2622,
+      "hasAlphaChannel": false,
+      "family": "iphone",
+      "zeroBasedArrayIndex": 4,
+      "scene": "Payroll staff summary",
+      "assetDeliveryState": "COMPLETE",
+      "assetTemplateSha256": "aaa3eae650cde2985058b6ed0dd0fb0ce53ed2dee766ef9eaca237e9036bd6a7",
+      "cachedFile": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\asc-current-screenshots-run-r2\\download-48700829258\\files\\iphone-05.png",
+      "oldAssetSourceCommit": "unknown; existingASCasset comparedagainstT, not claimed capturedfromT/V",
+      "decision": "preserve-resource-id-order-and-asset-digest"
+    },
+    {
+      "displayType": "APP_IPHONE_61",
+      "setId": "8daa5a93-5c53-4848-b1a3-1047b834fd8f",
+      "screenshotId": "7f99ac06-ebcb-48d8-b7c9-ebf266f330dc",
+      "order": 6,
+      "file": "iphone-06.png",
+      "bytes": 274974,
+      "sha256": "451a93f8b2793631df24d70db8af10751fa633d07e435bf1c55d4323682253c0",
+      "width": 1206,
+      "height": 2622,
+      "hasAlphaChannel": false,
+      "family": "iphone",
+      "zeroBasedArrayIndex": 5,
+      "scene": "Payroll detail / Avery",
+      "assetDeliveryState": "COMPLETE",
+      "assetTemplateSha256": "afb704f50e78479b71036a62aa8c4056e67745c6074fc22e4854b7c9010eaa53",
+      "cachedFile": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\asc-current-screenshots-run-r2\\download-48700829258\\files\\iphone-06.png",
+      "oldAssetSourceCommit": "unknown; existingASCasset comparedagainstT, not claimed capturedfromT/V",
+      "decision": "preserve-resource-id-order-and-asset-digest"
+    },
+    {
+      "displayType": "APP_IPAD_PRO_3GEN_129",
+      "setId": "3e84922e-a9c1-40e1-9e8f-386900f28c5a",
+      "screenshotId": "cd66ca3d-ad63-4236-a865-a7de264c6f80",
+      "order": 1,
+      "file": "ipad-01.png",
+      "bytes": 808508,
+      "sha256": "517a9604092357cbadf3329a7c6d5a63ee24b732b8ebbb6039c9e72161a7e53f",
+      "width": 2752,
+      "height": 2064,
+      "hasAlphaChannel": false,
+      "family": "ipad",
+      "zeroBasedArrayIndex": 0,
+      "scene": "Explore / Demo Guest",
+      "assetDeliveryState": "COMPLETE",
+      "assetTemplateSha256": "a8dd2749312e60dc74ad27768f30dbd485f8e4e76d07d9929efd7938d5bbbf53",
+      "cachedFile": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\asc-current-screenshots-run-r2\\download-48700829258\\files\\ipad-01.png",
+      "oldAssetSourceCommit": "unknown; existingASCasset comparedagainstT, not claimed capturedfromT/V",
+      "decision": "preserve-resource-id-order-and-asset-digest"
+    },
+    {
+      "displayType": "APP_IPAD_PRO_3GEN_129",
+      "setId": "3e84922e-a9c1-40e1-9e8f-386900f28c5a",
+      "screenshotId": "8cde8962-3535-4532-abdb-0cb7c7b94bc8",
+      "order": 3,
+      "file": "ipad-03.png",
+      "bytes": 460664,
+      "sha256": "db2c6a77b2f576a1177446258f59d0f1c0c06eecd81cf27479b16b7307cbf0e1",
+      "width": 2752,
+      "height": 2064,
+      "hasAlphaChannel": false,
+      "family": "ipad",
+      "zeroBasedArrayIndex": 2,
+      "scene": "Owner Today",
+      "assetDeliveryState": "COMPLETE",
+      "assetTemplateSha256": "1b64d3448d432f3ad65cdb54b18d698cc3f22c9b758bd76a13e39698219ef74b",
+      "cachedFile": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\asc-current-screenshots-run-r2\\download-48700829258\\files\\ipad-03.png",
+      "oldAssetSourceCommit": "unknown; existingASCasset comparedagainstT, not claimed capturedfromT/V",
+      "decision": "preserve-resource-id-order-and-asset-digest"
+    },
+    {
+      "displayType": "APP_IPAD_PRO_3GEN_129",
+      "setId": "3e84922e-a9c1-40e1-9e8f-386900f28c5a",
+      "screenshotId": "20534915-2844-4f64-84b5-bf8c32c96e76",
+      "order": 5,
+      "file": "ipad-05.png",
+      "bytes": 309825,
+      "sha256": "6f743c4ce21b110429980f07f1ac7d099bc2225e243d370b6afb346a7d97d285",
+      "width": 2752,
+      "height": 2064,
+      "hasAlphaChannel": false,
+      "family": "ipad",
+      "zeroBasedArrayIndex": 4,
+      "scene": "Payroll staff summary",
+      "assetDeliveryState": "COMPLETE",
+      "assetTemplateSha256": "493c57f7fbac2d671653bf25f6fd3b1b584620a99b54f2a69d74d7125d62725e",
+      "cachedFile": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\asc-current-screenshots-run-r2\\download-48700829258\\files\\ipad-05.png",
+      "oldAssetSourceCommit": "unknown; existingASCasset comparedagainstT, not claimed capturedfromT/V",
+      "decision": "preserve-resource-id-order-and-asset-digest"
+    },
+    {
+      "displayType": "APP_IPAD_PRO_3GEN_129",
+      "setId": "3e84922e-a9c1-40e1-9e8f-386900f28c5a",
+      "screenshotId": "e664641a-234b-4b61-bb0c-14516d96e13b",
+      "order": 6,
+      "file": "ipad-06.png",
+      "bytes": 412072,
+      "sha256": "9e4ff71617473d8fda797b79d1290f873e03b528a576d9d54875eddcbd879e9e",
+      "width": 2752,
+      "height": 2064,
+      "hasAlphaChannel": false,
+      "family": "ipad",
+      "zeroBasedArrayIndex": 5,
+      "scene": "Payroll detail / Avery",
+      "assetDeliveryState": "COMPLETE",
+      "assetTemplateSha256": "ca5727c3f83c04eab262e3a131ca3c14cbd77e6e8e4b22b345d37b89c71a6e3a",
+      "cachedFile": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\asc-current-screenshots-run-r2\\download-48700829258\\files\\ipad-06.png",
+      "oldAssetSourceCommit": "unknown; existingASCasset comparedagainstT, not claimed capturedfromT/V",
+      "decision": "preserve-resource-id-order-and-asset-digest"
+    }
+  ],
+  "baselineAll12Aggregate": "d7c3333bf4df69bb90b37382172210a5e48e7899e5cd981ec56bc360f92a0b6b",
+  "preserve8Aggregate": "459a933cad04a89cb1908abf4679df4669e34e51fc8c865579b1b9fe9c2cf48c",
+  "newVAssetsAvailable": false,
+  "newVAssetHashesApproved": false,
+  "readyForProviderMutation": false,
+  "invariants": {
+    "setsCreatedOrDeleted": 0,
+    "finalFamilyCountsUnchanged": true,
+    "finalTotalImages": 12,
+    "retainedResourceIds": 8,
+    "retainedAssetBytesAndDigests": true,
+    "retainedOrderSlots": [
+      1,
+      3,
+      5,
+      6
+    ],
+    "replacementSlots": [
+      2,
+      4
+    ],
+    "replaceAll12": false,
+    "refreshPayroll06": false,
+    "physicalAcceptanceImpliedByScreenshot": false
+  },
+  "beforeExecutionRequirements": [
+    "Nativeagentprovides4actualfrozenVimagefiles+hashes/dimensions/noalpha/capturemethod/sourcebinding; thisagentdoesnotcapture",
+    "Rootpixelreviewapprovesthe4exactnewPNGs; old8preservedbydecision, notclaimedfreshVcaptures",
+    "Coordinatorread-onlyfreshpreimagecomparesapp/version/localization/setIDs,all12orderedIDs,oldcompleteassetfingerprintsandindependentselectedbuildguard; unexpecteddriftstops",
+    "Scopedoperationmaytargetonlythese4oldIDsandthe4newassetIDsreturnedbyactualupload; keep8IDs/order/digestsunchanged, setsunchanged, final6each",
+    "Postreadbackmustprove4newassetscompleteandhash-bound, exact6-itemrelationshiporderperfam, preserved8IDs/fingerprints, selectedbuildrelationshipunchangedunlessseparatelyauthorized",
+    "Unknownupload/metadataoutcomepreservesreceiptandrequiresreconciliation; no blindretry, globalsetresetorbroaddrafthelper"
+  ],
+  "sourceEvidence": [
+    {
+      "file": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\asc-current-screenshots-run-r2\\download-48700829258\\files\\screenshot-readback.json",
+      "sha256": "3ff02dadede60c316b6eba7abae4553c7e9091663169ed2136080e65ccbc90bf",
+      "bytes": 7945
+    },
+    {
+      "file": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\asc-current-screenshots-run-r2\\download-48700829258\\files\\set-bindings-before.json",
+      "sha256": "6f17f4d563280bbffbfa7e459d3f1597886144c736105364c4114967895c9fc0",
+      "bytes": 4003
+    },
+    {
+      "file": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\store-gates-final-t\\screenshot-visual-review-r2.json",
+      "sha256": "2c4968c07a2b356c89a4f0b2181ed60794c3c2c20c83077b8594ddaf1cfca28e",
+      "bytes": 14100
+    },
+    {
+      "file": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\store-gates-final-t\\screenshot-visual-review-r2.md",
+      "sha256": "5581f437133ac46e324d5852e7f42bfe5a395f60d744983528246d3c49370471",
+      "bytes": 2416
+    },
+    {
+      "file": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\asc-build-selection-finalT\\run-r1\\download-48702112883\\reviewed-draft-build-selection.json",
+      "sha256": "742d1d81343395c4ac8e6942fa836ece6c89d31ee97b284e21b5f8f9318b0530",
+      "bytes": 2284
+    }
+  ]
+}
