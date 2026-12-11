@@ -343,7 +343,7 @@ export function LoginForm({
           </button>
 
           <button
-            className="inline-flex w-full justify-center text-sm font-extrabold text-text-secondary underline-offset-4 transition hover:text-text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange motion-reduce:transition-none"
+            className="inline-flex min-h-11 w-full items-center justify-center text-sm font-extrabold text-text-secondary underline-offset-4 transition hover:text-text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange motion-reduce:transition-none"
             onClick={() => {
               setError(null);
               setMfaChallenge(null);
@@ -387,7 +387,7 @@ export function LoginForm({
               <WorkspaceText text="Password" />
             </label>
             <Link
-              className="text-sm font-extrabold text-brand-orange underline-offset-4 transition hover:text-brand-orange-hover hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange motion-reduce:transition-none"
+              className="inline-flex min-h-11 items-center text-sm font-extrabold text-brand-orange underline-offset-4 transition hover:text-brand-orange-hover hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange motion-reduce:transition-none"
               href={serverNextPath === "/tax" ? "/tax/forgot-password" : `/forgot-password?next=${encodeURIComponent(serverNextPath)}`}
             >
               <WorkspaceText text="Forgot password?" />
@@ -396,7 +396,7 @@ export function LoginForm({
           <div className="relative">
             <input
               aria-invalid={Boolean(error)}
-              className={[fieldClassName(Boolean(error)), "pr-12"].join(" ")}
+              className={[fieldClassName(Boolean(error)), "pr-14"].join(" ")}
               id="password"
               name="password"
               type={showPassword ? "text" : "password"}
@@ -405,7 +405,7 @@ export function LoginForm({
             />
             <button
               aria-label={__vt(showPassword ? "Hide password" : "Show password")}
-              className="absolute right-2 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full text-text-secondary transition hover:bg-surface-muted hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange motion-reduce:transition-none"
+              className="absolute right-2 top-1/2 grid h-11 w-11 -translate-y-1/2 mt-1 place-items-center rounded-full text-text-secondary transition hover:bg-surface-muted hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange motion-reduce:transition-none"
               onClick={() => setShowPassword((value) => !value)}
               type="button"
             >
@@ -414,7 +414,7 @@ export function LoginForm({
           </div>
         </div>
 
-        <label className="flex min-h-8 items-center gap-3 text-sm font-bold text-text-secondary">
+        <label className="flex min-h-11 items-center gap-3 text-sm font-bold text-text-secondary">
           <input
             className="size-4 shrink-0 accent-brand-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
             name="remember_me"
@@ -443,7 +443,7 @@ export function LoginForm({
 
       {showRecoveryHelp ? (
         <Link
-          className="mt-5 inline-flex w-full justify-center text-sm font-extrabold text-text-secondary underline-offset-4 transition hover:text-text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange motion-reduce:transition-none"
+          className="mt-5 inline-flex min-h-11 w-full items-center justify-center text-sm font-extrabold text-text-secondary underline-offset-4 transition hover:text-text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange motion-reduce:transition-none"
           href={`/account-recovery?next=${encodeURIComponent(serverNextPath)}`}
         >
           <WorkspaceText text="Lost access or recovery code?" />

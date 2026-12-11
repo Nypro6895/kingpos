@@ -406,7 +406,7 @@ export function MobileDiscoveryShortcuts({
         {shortcuts.map((shortcut) => {
           const active = shortcutActive(shortcut, activeResultKind);
           const className = [
-            "inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 text-sm font-semibold shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange",
+            "inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 text-sm font-semibold shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange",
             active
               ? "bg-brand-orange-soft text-brand-orange ring-1 ring-brand-orange/35"
               : "bg-surface-elevated text-text-secondary ring-1 ring-divider-subtle/85 hover:text-text-primary hover:ring-brand-orange/25",

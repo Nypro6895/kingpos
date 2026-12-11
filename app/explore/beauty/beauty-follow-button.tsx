@@ -76,7 +76,7 @@ export function BeautyFollowButton({
       <button
         aria-pressed={isFollowing}
         className={[
-          "inline-flex min-h-10 items-center justify-center rounded-full px-4 text-sm font-extrabold shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange disabled:cursor-wait disabled:opacity-70",
+          "inline-flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-extrabold shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange disabled:cursor-wait disabled:opacity-70",
           isFollowing
             ? "bg-brand-teal text-white hover:bg-brand-teal/90"
             : "bg-brand-orange text-white hover:bg-brand-orange-hover",

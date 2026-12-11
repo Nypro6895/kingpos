@@ -166,7 +166,7 @@ async function SignupPage({ searchParams }: SignupPageProps) {
                 >
                   Already have an account?{" "}
                   <Link
-                    className="font-extrabold text-brand-orange underline-offset-4 transition hover:text-brand-orange-hover hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
+                    className="inline-flex min-h-11 items-center font-extrabold text-brand-orange underline-offset-4 transition hover:text-brand-orange-hover hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
                     href={`/login?next=${encodeURIComponent(nextPath)}`}
                   >
                     Log in

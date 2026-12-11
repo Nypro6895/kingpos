@@ -312,7 +312,7 @@ export function LegalDocumentPage({ document }: { document: LegalDocument }) {
         <aside className="hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:border-r lg:border-divider-subtle lg:pr-4">
           <div className="grid gap-4">
             <Link
-              className="inline-flex min-h-10 items-center gap-2 rounded-md px-2 text-sm font-semibold text-brand-orange transition hover:bg-brand-orange-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
+              className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-sm font-semibold text-brand-orange transition hover:bg-brand-orange-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
               href="/legal"
             >
               <ArrowIcon />
@@ -333,14 +333,14 @@ export function LegalDocumentPage({ document }: { document: LegalDocument }) {
         <article className="min-w-0">
           <div className="border-b border-divider-subtle pb-5 lg:hidden">
             <Link
-              className="inline-flex min-h-10 items-center gap-2 text-sm font-bold text-brand-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-brand-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
               href="/legal"
             >
               <ArrowIcon />
               Legal hub
             </Link>
             <details className="mt-3 border-y border-divider-subtle bg-white py-3">
-              <summary className="cursor-pointer text-sm font-extrabold text-text-primary">
+              <summary className="flex min-h-11 cursor-pointer items-center text-sm font-extrabold text-text-primary">
                 On this page
               </summary>
               <div className="mt-2 border-t border-divider-subtle pt-2">

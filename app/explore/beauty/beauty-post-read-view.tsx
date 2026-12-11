@@ -186,11 +186,11 @@ export function BeautyPostReadView({item,commentViewer,profileId,postId,services
   const verifiedLabel = verificationLabel(item);
   return <main className="min-h-screen bg-surface-muted px-3 py-4 sm:px-6">
     <article className="mx-auto grid w-full max-w-3xl gap-4" id={"post-" + item.id}>
-      <div className="flex items-center justify-between gap-3 text-sm"><Link href={fromLibrary ? "/beauty/library" : "/explore/beauty/" + profileId} className="min-w-0 truncate py-2 font-semibold text-text-secondary">{fromLibrary ? "Back to Library" : `Back to ${item.author.name}`}</Link><span className="shrink-0 text-xs text-text-muted">{formatDate(item.publishedAt)}</span></div>
+      <div className="flex items-center justify-between gap-3 text-sm"><Link href={fromLibrary ? "/beauty/library" : "/explore/beauty/" + profileId} className="inline-flex min-h-11 min-w-0 items-center truncate py-2 font-semibold text-text-secondary">{fromLibrary ? "Back to Library" : `Back to ${item.author.name}`}</Link><span className="shrink-0 text-xs text-text-muted">{formatDate(item.publishedAt)}</span></div>
       <section className="min-w-0 overflow-hidden rounded-2xl border border-divider-subtle bg-surface">
         <header className="flex min-w-0 items-center gap-3 px-3 py-3 sm:px-4">
-          <Link href={"/explore/beauty/" + profileId} aria-label={"Open " + item.author.name} className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-brand-orange-soft text-sm font-semibold text-brand-orange">
-            {item.author.avatarUrl ? <Image alt="" src={item.author.avatarUrl} fill sizes="40px" className="object-cover" /> : initialsFor(item.author.name)}
+          <Link href={"/explore/beauty/" + profileId} aria-label={"Open " + item.author.name} className="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-full bg-brand-orange-soft text-sm font-semibold text-brand-orange">
+            {item.author.avatarUrl ? <Image alt="" src={item.author.avatarUrl} fill sizes="44px" className="object-cover" /> : initialsFor(item.author.name)}
           </Link>
           <div className="min-w-0 flex-1 text-sm"><PostHeaderTitle item={item} /></div>
           {verifiedLabel ? <span className="rounded-full bg-brand-teal-soft px-2 py-1 text-[11px] font-semibold text-brand-teal">{verifiedLabel}</span> : null}

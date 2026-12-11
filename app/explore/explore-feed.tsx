@@ -731,7 +731,7 @@ function FeedShareButton({
           item.author.name,
           "Reylumi",
         )}`}
-        className="grid h-8 w-8 place-items-center rounded-full bg-white text-text-secondary ring-1 ring-divider-subtle transition hover:bg-surface-muted hover:text-brand-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
+        className="grid h-11 w-11 place-items-center rounded-full bg-white text-text-secondary ring-1 ring-divider-subtle transition hover:bg-surface-muted hover:text-brand-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
         onClick={(event) => {
           void sharePost(event);
         }}
@@ -1089,7 +1089,7 @@ function FeedHeroIntro({
           ) : null}
         </div>
         <Link prefetch={false}
-          className="inline-flex min-h-10 w-fit items-center rounded-[0.65rem] bg-white px-4 text-sm font-semibold text-text-primary transition hover:bg-brand-orange hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="inline-flex min-h-11 w-fit items-center rounded-[0.65rem] bg-white px-4 text-sm font-semibold text-text-primary transition hover:bg-brand-orange hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           href={href}
         >
           Explore look
@@ -1378,7 +1378,7 @@ export function ExploreFeedCard({featured=false,item,onCommentCountChange,viewer
 
  if(social.state.hidden||(commentTarget&&hiddenPosts.includes(postIdentity(commentTarget))))return null;
  const header=<div className="flex min-w-0 items-center gap-2 px-3 py-2" data-feed-identity>
-  <Link prefetch={false} href={authorHref} aria-label={`Open ${item.sourceType === "salon" ? item.salon?.name ?? authorName : authorName}`} className="shrink-0">{<FeedAvatar item={item}/>}</Link>
+  <Link prefetch={false} href={authorHref} aria-label={`Open ${item.sourceType === "salon" ? item.salon?.name ?? authorName : authorName}`} className="grid min-h-11 min-w-11 shrink-0 place-items-center">{<FeedAvatar item={item}/>}</Link>
   <div className="min-w-0 flex-1">
    <div className="flex min-w-0 flex-wrap items-center gap-x-1 text-sm">
     <PostIdentity source={item.sourceType} salonName={item.salon?.name} salonHref={item.salon?.href} authorName={personName || item.author.name} authorHref={item.sourceType === "personal" ? authorHref : null} authorRole={item.salonAuthorRole} />

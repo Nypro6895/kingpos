@@ -510,8 +510,17 @@
   min-height: 65vh;
 }
 .tax-auth > .tax-brand {
-  display: block;
+  display: flex;
+  min-height: 44px;
+  align-items: center;
   margin-bottom: 28px;
+}
+.tax-auth > a:not(.tax-brand),
+.tax-auth > p > a {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
 }
 .tax-auth > h1 {
   margin-top: 20px;

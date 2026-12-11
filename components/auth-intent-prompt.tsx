@@ -102,7 +102,7 @@ export function AuthIntentPrompt({
           </div>
           <button
             aria-label={__vt("Close")}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-surface-muted text-text-secondary transition hover:text-brand-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface-muted text-text-secondary transition hover:text-brand-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
             onClick={onClose}
             type="button"
           >
