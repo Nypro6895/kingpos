@@ -11,6 +11,7 @@ import {
   type CurrentWorkspaceOption,
 } from "@/lib/current-context";
 import { cookies } from "next/headers";
+import { ACCOUNT_DELETION_RECOVERY_PATH, readPendingAccountDeletionRecovery } from "@/lib/pending-account-deletion-recovery";
 
 export type PostAuthWorkspaceNavigation = {
   redirectTo: string;
@@ -22,10 +23,13 @@ export async function getPostAuthWorkspaceNavigation(input: {
   requestedPath?: string | null;
 }): Promise<PostAuthWorkspaceNavigation> {
   const cookieStore = await cookies();
-  const context = await getCurrentBusinessContext({
-    accessToken: input.accessToken,
-    cookieStore,
+  const context = await getCurrentBusinessContext({ accessToken: input.accessToken, cookieStore }).catch(async (error: unknown) => {
+    // Only a provider- and database-verified pending session gets this separate
+    // destination. No pending identity is returned as a general app context.
+    if (await readPendingAccountDeletionRecovery(input.accessToken)) return null;
+    throw error;
   });
+  if (!context) return { redirectTo: ACCOUNT_DELETION_RECOVERY_PATH, workspace: null };
   const preferredWorkspaceId =
     cookieStore.get(SELECTED_WORKSPACE_COOKIE)?.value ??
     context.currentWorkspace?.id ??

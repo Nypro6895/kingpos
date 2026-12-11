@@ -408,7 +408,7 @@ export async function requestAccountDeletion(input: {
   reason?: string | null;
 }) {
   const { supabase } = await requireCurrentUserAndSupabase();
-  const { data, error } = await supabase.rpc("request_account_deletion", {
+  const { data, error } = await supabase.rpc("request_account_deletion_with_receipt", {
     p_backup_acknowledged: input.backupAcknowledged,
     p_continue_without_transfer: input.continueWithoutTransfer,
     p_reason: input.reason ?? null,

@@ -29,6 +29,7 @@ import {
 } from "@/lib/post-auth-routing";
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
+import { readPendingAccountDeletionRecovery } from "@/lib/pending-account-deletion-recovery";
 
 const REMEMBERED_LOGIN_MAX_AGE_SECONDS = REMEMBER_LOGIN_SECONDS;
 
@@ -89,10 +90,15 @@ export async function POST(request: Request) {
   // A successful verify response alone must never promote an AAL1 session.
   if (assurance === "unavailable") return errorResponse("Two-factor authentication status could not be checked. Please try again later.", 503);
   if (assurance !== "verified") return errorResponse("Two-factor verification is required.", 403);
+  let generallyAllowed = false;
   try {
-    if (!await validateSupabaseAppSession(verification.data.access_token)) return errorResponse("Your session is no longer available. Log in again.", 401);
+    generallyAllowed = await validateSupabaseAppSession(verification.data.access_token);
   } catch (error) {
-    return errorResponse(error instanceof AuthRejectionError ? "Your session is no longer available. Log in again." : "Your account could not be checked. Please try again later.", error instanceof AuthRejectionError ? 401 : 503);
+    if (!(error instanceof AuthRejectionError)) return errorResponse("Your account could not be checked. Please try again later.", 503);
+  }
+  if (!generallyAllowed) {
+    try { if (!await readPendingAccountDeletionRecovery(verification.data.access_token)) return errorResponse("Your session is no longer available. Log in again.", 401); }
+    catch { return errorResponse("Your account could not be checked. Please try again later.", 503); }
   }
 
   const loginSessionId = randomUUID();

@@ -1,0 +1,40 @@
+{
+  "kind": "change",
+  "changeId": "pending-account-deletion-recovery-20261210",
+  "status": "working",
+  "summary": "Restore own deletion receipt/cancel during grace through a session- and MFA-verified lifecycle-only path; general pending account admission stays denied.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "supabase/migrations/20261211230000_pending_account_deletion_recovery.sql",
+    "lib/pending-account-deletion-recovery.ts",
+    "app/(legal)/account-deletion/recovery/page.tsx",
+    "app/account/actions.ts",
+    "app/account/account-deletion-panel.tsx",
+    "lib/post-auth-routing.ts",
+    "app/(app)/api/auth/mfa/verify/route.ts",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "commit": "fb6ce9b18b5b3bec192602670d5b9ec117d7e6d7"
+  },
+  "validation": [
+    {
+      "name": "Full 528-schema actual Auth/PostgREST reproduction on source114H",
+      "result": "failed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/backend/account-erasure-r2/account-erasure-e2e-failure.json"
+    },
+    {
+      "name": "Narrow design review with coordinator before logic edits",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "dcb4fc2b-fc77-4a70-b0d6-9f5b5f2c1906",
+  "recordedAt": "2026-12-11T00:15:42.280Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-erasure-recovery-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

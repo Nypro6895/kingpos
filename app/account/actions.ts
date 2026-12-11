@@ -44,6 +44,9 @@ import {
   createOwnerTransferInvite,
 } from "@/lib/owner-transfer";
 import { getCurrentKingUser } from "@/lib/users/current-user";
+import { ACCOUNT_DELETION_RECOVERY_PATH, ACCOUNT_DELETION_RECEIPT_COOKIE, isDeletionReceiptToken } from "@/lib/pending-account-deletion-recovery";
+import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import type { KingUser } from "@/types/user";
 import { revalidatePath } from "next/cache";
 
@@ -798,11 +801,17 @@ export async function requestAccountDeletionAction(
   }
 
   try {
-    await requestAccountDeletion({
+    const scheduled = await requestAccountDeletion({
       backupAcknowledged,
       continueWithoutTransfer,
       reason: readActionOptionalString(input, "reason"),
     });
+    if (scheduled?.ok !== true || scheduled.status !== "pending_deletion" || !isDeletionReceiptToken(scheduled.receiptToken)) {
+      throw new Error("Your deletion request could not be confirmed. Sign in again to check its status before retrying.");
+    }
+    // Scheduling atomically saves the receipt before all Auth sessions revoke.
+    // This short-lived own receipt cookie grants status-read only, never cancel.
+    (await cookies()).set(ACCOUNT_DELETION_RECEIPT_COOKIE, scheduled.receiptToken, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: ACCOUNT_DELETION_RECOVERY_PATH, maxAge: 30 * 60 });
   } catch (error) {
     return {
       error:
@@ -816,10 +825,7 @@ export async function requestAccountDeletionAction(
   revalidatePath("/settings");
   revalidatePath("/", "layout");
 
-  return {
-    error: null,
-    message: "Account deletion scheduled. You can cancel during the grace period.",
-  };
+  redirect(ACCOUNT_DELETION_RECOVERY_PATH);
 }
 
 export async function cancelAccountDeletionAction(): Promise<AccountDeletionActionResult> {
