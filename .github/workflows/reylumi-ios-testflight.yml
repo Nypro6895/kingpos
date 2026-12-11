@@ -1,71 +1,41 @@
-name: Reylumi TestFlight
+name: Read one owned screenshot upload origin
 on:
   workflow_dispatch:
-  push:
-    branches: [codex/reylumi-ios-webview]
-    paths:
-      - '.github/workflows/reylumi-ios-testflight.yml'
-      - 'ios/scripts/testflight.sh'
 permissions:
   contents: read
 concurrency:
-  group: reylumi-testflight
+  group: owned-screenshot-upload-origin-b540
   cancel-in-progress: false
 jobs:
-  upload:
-    runs-on: macos-15
-    timeout-minutes: 45
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+  diagnose-upload-origin:
+    if: github.event_name == 'workflow_dispatch' && github.ref_name == 'release/screenshot-upload-origin-b540-20261211-r2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: npm
-      - run: npm ci
-      - name: Rebuild source-bound production bundle (Services pilot OFF)
+      - name: Verify exact reviewed read-only helper and two-file overlay
         env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-          NEXT_PUBLIC_MAPTILER_KEY: ${{ vars.NEXT_PUBLIC_MAPTILER_KEY || secrets.NEXT_PUBLIC_MAPTILER_KEY }}
-          NEXT_PUBLIC_BOOKING_STRIPE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_BOOKING_STRIPE_PUBLISHABLE_KEY || secrets.NEXT_PUBLIC_BOOKING_STRIPE_PUBLISHABLE_KEY }}
-          KINGPOS_DISABLE_BACKGROUND_DISPATCH: '1'
-          NEXT_TELEMETRY_DISABLED: '1'
-        run: node scripts/ios/local-bundle-release.mjs prepare
-      - run: brew install xcodegen
-      - name: Test simulator and unsigned archive
-        working-directory: ios
-        run: bash scripts/check-build.sh
-      - name: Sign and upload to TestFlight
-        working-directory: ios
-        shell: bash
+          EXPECTED_HELPER_SHA256: 63728d9eed4113abfbf7f47dd1dd72f30f1641ca3c82480b59793e60ad724e09
+        run: |
+          node --input-type=module -e 'import fs from "node:fs";import crypto from "node:crypto";import{execFileSync}from"node:child_process";const file=".github/owned-screenshot-origin/diagnose-one-upload-origin.mjs";if(crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex")!==process.env.EXPECTED_HELPER_SHA256)throw Error("HELPER_PIN");if(execFileSync("git",["rev-parse","HEAD^"],{encoding:"utf8"}).trim()!=="73744c749b66da9b1eb98ff620b7c53eda012ebe")throw Error("SOURCE_PARENT");const files=execFileSync("git",["diff","--name-only","HEAD^","HEAD"],{encoding:"utf8"}).trim().split("\n").sort();if(JSON.stringify(files)!==JSON.stringify([file,".github/workflows/reylumi-ios-testflight.yml"].sort()))throw Error("ONLY_TWO_REVIEWED_PATHS");'
+          node --check .github/owned-screenshot-origin/diagnose-one-upload-origin.mjs
+      - name: GET only the one existing owned reservation
         env:
-          IOS_DISTRIBUTION_P12: ${{ secrets.IOS_DISTRIBUTION_P12 }}
-          IOS_DISTRIBUTION_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_PASSWORD }}
-          IOS_PROVISIONING_PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE }}
           APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
           APP_STORE_CONNECT_KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_APP_ID: ${{ vars.APP_STORE_CONNECT_APP_ID }}
-          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
-        run: bash scripts/testflight.sh
+        run: node .github/owned-screenshot-origin/diagnose-one-upload-origin.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: reylumi-testflight-${{ github.run_number }}-${{ github.run_attempt }}
-          path: |
-            ios/build/test.log
-            ios/build/test-build.log
-            ios/build/test-execution-receipt.json
-            ios/build/archive.log
-            ios/build/build-receipt.json
-            ios/build/local-bundle-provenance.json
-            ios/build/archive-privacy-inventory.json
-            ios/build/archive-privacy-receipt.json
-            ios/build/notification-profile-selection.json
-            ios/build/testflight-*.log
-            ios/build/testflight-receipt.json
-            ios/build/testflight-processing.json
-            ios/build/release-version-preflight.json
+          name: owned-screenshot-origin-${{ github.run_number }}
+          path: artifacts/owned-screenshot-origin/diagnostic.json
+          if-no-files-found: warn
           retention-days: 7
