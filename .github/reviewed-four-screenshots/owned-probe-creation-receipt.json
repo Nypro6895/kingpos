@@ -1,0 +1,242 @@
+{
+  "schemaVersion": 1,
+  "scope": "delete-own-empty-one-probe-metadata-only",
+  "source": "73744c749b66da9b1eb98ff620b7c53eda012ebe",
+  "status": "own-empty-deleted-one-probe-reserved-metadata-only-no-upload",
+  "verified": true,
+  "noAutomaticMutationRetry": true,
+  "originalMediaDownloads": 0,
+  "originalContentVerified": false,
+  "originalPixelProfileApproval": false,
+  "failedReceiptSha256": "9c050e72925945435e878db1dbe9b5bb9ee2c97ecc4e8ba9cb0d6a57a079ef57",
+  "deletedOwnReservationId": "b5400019-6963-882b-8011-28571baaca40",
+  "newProbeId": "89c00019-6963-882b-803b-a34fc79e8058",
+  "ownDeleteAttempted": true,
+  "ownDeleteAcknowledged": true,
+  "own404Readback": true,
+  "probePostAttempted": true,
+  "probePostAcknowledged": true,
+  "originFacts": [
+    {
+      "method": "PUT",
+      "protocol": "https:",
+      "hostname": "northamerica-1.object-storage.apple.com",
+      "port": "443",
+      "urlSyntaxSafe": true,
+      "requestHeaderNames": [
+        "Content-Type"
+      ],
+      "queryParameterNames": [
+        "X-Amz-Algorithm",
+        "X-Amz-Credential",
+        "X-Amz-Date",
+        "X-Amz-Expires",
+        "X-Amz-Signature",
+        "X-Amz-SignedHeaders",
+        "apple-asset-repo-correlation-key",
+        "partNumber",
+        "uploadId"
+      ],
+      "firstKnownStaticPathPrefix": "/[REDACTED_NONSTATIC_PREFIX]",
+      "remainingPathRedacted": true
+    }
+  ],
+  "originApprovedForUpload": false,
+  "uploadPuts": 0,
+  "commitPatches": 0,
+  "reorders": 0,
+  "deletedOriginalIds": [],
+  "buildChanged": false,
+  "submitted": false,
+  "attested": false,
+  "signedUrlsStored": false,
+  "pathValuesStored": false,
+  "headerValuesStored": false,
+  "queryValuesStored": false,
+  "operations": [
+    {
+      "method": "GET",
+      "path": "/v1/apps/6821394475",
+      "attemptedAt": "2026-12-11T07:51:16.163Z",
+      "completed": true,
+      "httpStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appStoreVersions/618c4a3b-33d0-4370-a361-0de0ba5c59a8/appStoreVersionLocalizations",
+      "attemptedAt": "2026-12-11T07:51:16.528Z",
+      "completed": true,
+      "httpStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appStoreVersionLocalizations/4c50d919-ce4a-4c81-83bd-02f11329fb6c/appScreenshotSets",
+      "attemptedAt": "2026-12-11T07:51:16.800Z",
+      "completed": true,
+      "httpStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appStoreVersions/618c4a3b-33d0-4370-a361-0de0ba5c59a8",
+      "attemptedAt": "2026-12-11T07:51:16.890Z",
+      "completed": true,
+      "httpStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appStoreVersions/618c4a3b-33d0-4370-a361-0de0ba5c59a8/build",
+      "attemptedAt": "2026-12-11T07:51:17.495Z",
+      "completed": true,
+      "httpStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appScreenshotSets/8daa5a93-5c53-4848-b1a3-1047b834fd8f/appScreenshots",
+      "attemptedAt": "2026-12-11T07:51:17.756Z",
+      "completed": true,
+      "httpStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appScreenshotSets/3e84922e-a9c1-40e1-9e8f-386900f28c5a/appScreenshots",
+      "attemptedAt": "2026-12-11T07:51:17.891Z",
+      "completed": true,
+      "httpStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appScreenshots/b5400019-6963-882b-8011-28571baaca40",
+      "attemptedAt": "2026-12-11T07:51:18.021Z",
+      "completed": true,
+      "httpStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appStoreVersions/618c4a3b-33d0-4370-a361-0de0ba5c59a8",
+      "attemptedAt": "2026-12-11T07:51:18.140Z",
+      "completed": true,
+      "httpStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appStoreVersions/618c4a3b-33d0-4370-a361-0de0ba5c59a8/build",
+      "attemptedAt": "2026-12-11T07:51:18.734Z",
+      "completed": true,
+      "httpStatus": 200
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/appScreenshots/b5400019-6963-882b-8011-28571baaca40",
+      "attemptedAt": "2026-12-11T07:51:19.058Z",
+      "completed": true,
+      "httpStatus": 204
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appScreenshots/b5400019-6963-882b-8011-28571baaca40",
+      "attemptedAt": "2026-12-11T07:51:19.197Z",
+      "completed": true,
+      "httpStatus": 404
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appScreenshotSets/8daa5a93-5c53-4848-b1a3-1047b834fd8f/appScreenshots",
+      "attemptedAt": "2026-12-11T07:51:19.357Z",
+      "completed": true,
+      "httpStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appScreenshotSets/3e84922e-a9c1-40e1-9e8f-386900f28c5a/appScreenshots",
+      "attemptedAt": "2026-12-11T07:51:19.447Z",
+      "completed": true,
+      "httpStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appStoreVersions/618c4a3b-33d0-4370-a361-0de0ba5c59a8",
+      "attemptedAt": "2026-12-11T07:51:19.843Z",
+      "completed": true,
+      "httpStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appStoreVersions/618c4a3b-33d0-4370-a361-0de0ba5c59a8/build",
+      "attemptedAt": "2026-12-11T07:51:20.492Z",
+      "completed": true,
+      "httpStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/v1/appScreenshots",
+      "attemptedAt": "2026-12-11T07:51:20.864Z",
+      "completed": true,
+      "httpStatus": 201
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appScreenshotSets/8daa5a93-5c53-4848-b1a3-1047b834fd8f/appScreenshots",
+      "attemptedAt": "2026-12-11T07:51:21.348Z",
+      "completed": true,
+      "httpStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appScreenshotSets/3e84922e-a9c1-40e1-9e8f-386900f28c5a/appScreenshots",
+      "attemptedAt": "2026-12-11T07:51:21.442Z",
+      "completed": true,
+      "httpStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appStoreVersions/618c4a3b-33d0-4370-a361-0de0ba5c59a8",
+      "attemptedAt": "2026-12-11T07:51:21.524Z",
+      "completed": true,
+      "httpStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appStoreVersions/618c4a3b-33d0-4370-a361-0de0ba5c59a8/build",
+      "attemptedAt": "2026-12-11T07:51:22.171Z",
+      "completed": true,
+      "httpStatus": 200
+    }
+  ],
+  "selected116Before": {
+    "attributesSha256": "899a25397e57e22918fe41b752e43dd7273f4622cd6003b738ff256edcba7d9f",
+    "selectedBuildId": "c73d5597-6ec9-43da-8218-98d7396b021e",
+    "selectedBuild": "116"
+  },
+  "originalsBefore": {
+    "originalCount": 12,
+    "idsOrderTemplateDimensionsStateVerified": true,
+    "mediaDownloaded": false,
+    "contentVerified": false
+  },
+  "ownPreconditions": {
+    "id": "b5400019-6963-882b-8011-28571baaca40",
+    "fileNameMatches": true,
+    "fileSizeMatches": true,
+    "setMatches": true,
+    "awaitingUpload": true,
+    "checksumFieldReturned": true,
+    "checksumPresent": false,
+    "imageAssetPresent": true,
+    "sealedSessionPutAttempts": 0
+  },
+  "originalsAfterDelete": {
+    "originalCount": 12,
+    "idsOrderTemplateDimensionsStateVerified": true,
+    "mediaDownloaded": false,
+    "contentVerified": false
+  },
+  "probeAssetState": "AWAITING_UPLOAD",
+  "originalsAfterProbe": {
+    "originalCount": 12,
+    "idsOrderTemplateDimensionsStateVerified": true,
+    "mediaDownloaded": false,
+    "contentVerified": false
+  },
+  "newProbeSetReadbackVerified": true,
+  "checkedAt": "2026-12-11T07:51:22.423Z"
+}

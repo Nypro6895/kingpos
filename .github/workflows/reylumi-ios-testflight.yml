@@ -1,71 +1,62 @@
-name: Reylumi TestFlight
+name: Reviewed four screenshot replacement only
 on:
   workflow_dispatch:
-  push:
-    branches: [codex/reylumi-ios-webview]
-    paths:
-      - '.github/workflows/reylumi-ios-testflight.yml'
-      - 'ios/scripts/testflight.sh'
+    inputs:
+      mode:
+        type: choice
+        options: [inspect, apply]
+        default: inspect
+        required: true
 permissions:
   contents: read
 concurrency:
-  group: reylumi-testflight
+  group: reylumi-reviewed-four-screenshot-replacement
   cancel-in-progress: false
 jobs:
-  upload:
-    runs-on: macos-15
-    timeout-minutes: 45
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+  replace-four:
+    if: github.event_name == 'workflow_dispatch' && github.ref_name == 'release/reviewed-four-screenshots-final-token-origin-20261211-r1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: npm
-      - run: npm ci
-      - name: Rebuild source-bound production bundle (Services pilot OFF)
+      - name: Verify exact committed helper, proof and four image bytes
         env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-          NEXT_PUBLIC_MAPTILER_KEY: ${{ vars.NEXT_PUBLIC_MAPTILER_KEY || secrets.NEXT_PUBLIC_MAPTILER_KEY }}
-          NEXT_PUBLIC_BOOKING_STRIPE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_BOOKING_STRIPE_PUBLISHABLE_KEY || secrets.NEXT_PUBLIC_BOOKING_STRIPE_PUBLISHABLE_KEY }}
-          KINGPOS_DISABLE_BACKGROUND_DISPATCH: '1'
-          NEXT_TELEMETRY_DISABLED: '1'
-        run: node scripts/ios/local-bundle-release.mjs prepare
-      - run: brew install xcodegen
-      - name: Test simulator and unsigned archive
-        working-directory: ios
-        run: bash scripts/check-build.sh
-      - name: Sign and upload to TestFlight
-        working-directory: ios
-        shell: bash
+          EXPECTED_PINS_SHA256: d47f8b3839c0d9729f1fa5970d9a5fef66e531ab1e206aee1a0289c47b9a0b30
+          EXPECTED_VERIFIER_SHA256: 506ab6be629193229fab7bdc46642a6530e0a8429d46d4781ab4dc2f570063d8
+        run: |
+          node --input-type=module -e 'import fs from "node:fs";import crypto from "node:crypto";if(crypto.createHash("sha256").update(fs.readFileSync(".github/reviewed-four-screenshots/verify-input-pins.mjs")).digest("hex")!==process.env.EXPECTED_VERIFIER_SHA256)throw Error("VERIFIER_BYTES");'
+          node .github/reviewed-four-screenshots/verify-input-pins.mjs
+          node .github/reviewed-four-screenshots/guards.test.mjs --transport-only
+      - name: Delete only the reviewed uncommitted zero-PUT probe
+        if: inputs.mode == 'apply'
         env:
-          IOS_DISTRIBUTION_P12: ${{ secrets.IOS_DISTRIBUTION_P12 }}
-          IOS_DISTRIBUTION_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_PASSWORD }}
-          IOS_PROVISIONING_PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE }}
           APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
           APP_STORE_CONNECT_KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_APP_ID: ${{ vars.APP_STORE_CONNECT_APP_ID }}
-          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
-        run: bash scripts/testflight.sh
+        run: |
+          node .github/reviewed-four-screenshots/cleanup-owned-probe.mjs
+      - name: Inspect or replace only the four reviewed screenshot slots
+        env:
+          SCREENSHOT_MODE: ${{ inputs.mode }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          APP_STORE_CONNECT_KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_APP_ID: ${{ vars.APP_STORE_CONNECT_APP_ID }}
+        run: |
+          node .github/reviewed-four-screenshots/replace-four-screenshots.mjs --mode="$SCREENSHOT_MODE" --base=.github/reviewed-four-screenshots/base-plan.json --binding=.github/reviewed-four-screenshots/binding.json --images=.github/reviewed-four-screenshots/images --capture-proof=.github/reviewed-four-screenshots/capture-proof.json --pixel-approval=.github/reviewed-four-screenshots/pixel-approval.json --out=artifacts/four-screenshot-replacement/receipt.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: reylumi-testflight-${{ github.run_number }}-${{ github.run_attempt }}
+          name: reviewed-four-screenshot-replacement-${{ github.run_number }}
           path: |
-            ios/build/test.log
-            ios/build/test-build.log
-            ios/build/test-execution-receipt.json
-            ios/build/archive.log
-            ios/build/build-receipt.json
-            ios/build/local-bundle-provenance.json
-            ios/build/archive-privacy-inventory.json
-            ios/build/archive-privacy-receipt.json
-            ios/build/notification-profile-selection.json
-            ios/build/testflight-*.log
-            ios/build/testflight-receipt.json
-            ios/build/testflight-processing.json
-            ios/build/release-version-preflight.json
+            artifacts/four-screenshot-replacement/cleanup-receipt.json
+            artifacts/four-screenshot-replacement/receipt.json
+          if-no-files-found: warn
           retention-days: 7

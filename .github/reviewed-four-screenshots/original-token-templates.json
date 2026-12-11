@@ -1,0 +1,2308 @@
+{
+  "schemaVersion": 1,
+  "status": "PROPOSED_EXACT_KNOWN_NON_RENDERING_COMMENT_TOKEN_TEMPLATE",
+  "basePlanSha256": "77dcffda914bd94c5a063c94ed199047a523bd06959b4a5bcfe1ce5f9d1d62e8",
+  "cachedPixelMapSha256": "dd8a759f0caf2fb5865fdd575a418f9161b2ffc5ba028ae64ff515c1f44571a4",
+  "currentDiagnosticSha256": "99501e63fa689c9819fa2e577760d75a703f288b94df164fd6bb2ddf725ac1d6",
+  "observedCurrentOnlyChangedChunkTypes": [
+    "eXIf",
+    "iTXt"
+  ],
+  "actualCurrentTokenShapeNotYetRead": true,
+  "tokenValuesStored": false,
+  "images": [
+    {
+      "screenshotId": "cd66ca3d-ad63-4236-a865-a7de264c6f80",
+      "file": "ipad-01.png",
+      "assetTemplateSha256": "a8dd2749312e60dc74ad27768f30dbd485f8e4e76d07d9929efd7938d5bbbf53",
+      "bytes": 808508,
+      "sha256": "517a9604092357cbadf3329a7c6d5a63ee24b732b8ebbb6039c9e72161a7e53f",
+      "width": 2752,
+      "height": 2064,
+      "pixelSha256": "8669574a6d991c69b961b6f2a997b64bf5b75aa5f6d215ef14ce3189fe1e486c",
+      "exifTokenOffset": 88,
+      "itxtTokenOffsets": [
+        368,
+        477
+      ],
+      "normalizedExifSha256": "93a09ae47f9e66cd10d84cf36121dbbd5b7e63dd77dbf82b2717a5e4610d25ca",
+      "normalizedItxtSha256": "ebfc3f0058ac2c482291de5461f363245a030aa541593a2743c1b1bf04b9d388",
+      "chunks": [
+        {
+          "type": "IHDR",
+          "bytes": 13,
+          "sha256": "678a84333dce8df3477df22a02add7e96c4c86073e588a41b535b26267795f6d"
+        },
+        {
+          "type": "sRGB",
+          "bytes": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+        },
+        {
+          "type": "eXIf",
+          "bytes": 114,
+          "sha256": "1f9980e3a2a974852eb4d403dceff354202588c3dbe77a267beb52acc5b3f1e2"
+        },
+        {
+          "type": "iTXt",
+          "bytes": 575,
+          "sha256": "3c4e9eda1d5fb8baef81007e9086d1f208f367d26f4949bff412d27768741c3a"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "5bfc2e0dde8d1f62af3993fbf0758fc2f787a51c8705ed52e3aa5aaea675a14e"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "2403d513beb473270849f3a487495b582e2d19e520aca74e4383066bbce80682"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "5767fcb4149489e624665bd3cb86d703f41444ecb8bfde8aa710fd56f71a3adf"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "7cf083c220be33ab6ff0498f2e4eb0a045d6993791d5eb73cb85c7cf0e351527"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "226da2b420444db9536cce4e62ba5c22746a77830a11461b4378f6c6667ce77d"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "2dfac8b68f761afc74e8f15890818321154c6065997ccb8733704b6043d10f94"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "0c5acfe9b05522f1d3f1e3b89f5c1b8e49b4b374cccb30a27dac12ba2853be73"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "7019549d2fbaa2d14be16637894614631e0d62f7eebd0cf6ca9f2691a180468e"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "1416b4b68a0eb6e54aee30c6fee096bdd3b72ffba8baba6fb32c055a3151bbd3"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "8625a31ce138e2d65b59dd785a21e9b394aaec5e2a55acb4219daad6d480c5c0"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "9dc9be75d98506831809de5211ba1a38b64635bc43968c2236404182f90305b2"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "f891f09da99f040a0266eed3ad2bacc80b24c1629a1bf2bf05c4f1d1ed25bf2e"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "a210ac0bca8e645ecafb4d3e858a8a68a07c9c50f8402e8bdc3798ab78f1117c"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "51ada0d36385d8d71f9f1e2767cc3803c3882f8ff38ba19bcc61863cbbada10a"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "2da749699573be3248cf8baebe67737b091399f28e4ec7e032c2e904e2fb9283"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "7ef53bdc0d0830727f478c292b4f82685cca6cd2c73425f825cd9c507222be70"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "3639274275cc48c2913d19f864536486f6b2e2679a988bc9400556120cf3e03a"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "5bdcd0af52317f6e47189d1966b81e40c5ad4af9483693c2a41821e1a1b1e4a7"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "0f442ea73c135a02505af791950d668ec9bdbb7a20b12d838efc74901c46f637"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "9144b897123df7a46b3a7548d74dcc8f77541840dd5d69dcde350ee018755979"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "9a7180f8819ce28b847f11ff717d79a5dbfa3d3a82cebb4fb55ddcc18711777b"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "081cac67ae59ebeaa39175ad9fe7d493a6266f2b07b489f8fa691eab3263ed44"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "2b8759755c655f9778cfb491f3a86b9d5073efdf05553e1fce75e59cd3323e8d"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "e90decebaf66ac0f1fc44c6794a39daeca86016b6196b7490b9bc4992e18771b"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "98bf118caa4f56d2758d22fe374a5ef7b7a6e1f9edd5059fdbfb13ab4d07ce4b"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "6bb3732273c4e9df9b5195dcc719c2b78ad265f4eda63b27f6ce6491ee57697b"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "1c919bc34a5f24faafdcd2727a4cee69cd98d67bca33626e10a6db197ea129b1"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "c16e93765a7886b1adc5688093cdbc3b9f3b4f3f664f3665226def58717eed8a"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "9fc45f12fb9648a97d878578084d0fa539c026eacf17cdb56b5611c7cb4bf6af"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "21f41fa5e781f64c1a21c8b217813cb643047de5982d4bd8613b4361ffed40c3"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "523220707ad3049f465672d94c3034d6f4675215a5c513c8d94a85e4b873f8d2"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "3883a5e89799d401638c2964a5c385dfbaf6f1aa58d80dcd3f102bc9e8f08089"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "67fe336fcbacca996f266713fd105eb65fb8cdc94e8c4a7ef2662ccb1759a329"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "a4ea3e2e99ea606152075ebbf728bce9bd40c92d0f4639319c23dfb73b4d08a2"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "4fcd012a13684aa32a16f7f4ce2c0e25977845ffd2192b948ecd741d3f8346e3"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "d8d0e6afc780c00a8d2ef0964d69424406e40e2cac90933cb2a0f76308800b43"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "3b0b1877b0aaa9ef3a7cade7bd49bce28e76ae3c5c238c2eceab375cae803863"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "ccce63244d864487b42d5a8bb99f1b979c9888d156ac31a1d311992ec2659e08"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "accd7f10f2999d938474566fc251c5c91141dde9fba23d9eecbd8dad4ae4b011"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "5c95109ac7584a7926e95e4e7d601c17a67b9b459b9371c3462d63ebf8ad8160"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "3ed203ac37d2984d32dce98bd73c2945f1c5566c4c7c53c06aea938e8477777c"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "1481ddcf347c968bbf8a8c6761f86dc7bee96aba0c1659f067765751ce52dfe3"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "a2849eb01f5c4dd90a50b348a4f3707a4e17011da9118ac8bc3c138da3607e0a"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "8798069ed46780c3cbc5d06a9ef730d65fedc802fc00e182209947356511d99f"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "19bcb5aa5a69c834b241cca6797a62c070012b9e5b167a588fd9d69553055eb0"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "d33e70dd0334d479d9cde34813efef26fb8b94e96928475c6f9f4f6634a18928"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "e01fdbfc8c0ee0f56271117f0640d0a3346a456e8aaf5e1a10b1ae944aa21d68"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "6e1e4c5d8b56a7beb03d3275da7de20e241c51c6559f992c8fa6815bf51c6c7a"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "2c9376058530877cba035db6d7f98d33eda27bfacae9a5d65d383297bf143d2d"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 4321,
+          "sha256": "01eb9fdba495ce8f5f79c13a2d84d7091f76c37a2dab13f50b65c014e40686d4"
+        },
+        {
+          "type": "IEND",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "screenshotId": "2e69bb81-c023-4d30-831c-422371f325b6",
+      "file": "ipad-02.png",
+      "assetTemplateSha256": "502d828f34e11460df1ebe8d44656ca11853f5efc6d666e8f8d5443926db66ca",
+      "bytes": 631315,
+      "sha256": "2d8e5617d6a63cae12a5633e7ab781b84751e5c8fb59bc3d46f421e5d7bc7bfc",
+      "width": 2752,
+      "height": 2064,
+      "pixelSha256": "be3cea5d6eb3b6d6ba8ff5e491541c126c04747cac7d066084c9a24666610a15",
+      "exifTokenOffset": 88,
+      "itxtTokenOffsets": [
+        368,
+        477
+      ],
+      "normalizedExifSha256": "93a09ae47f9e66cd10d84cf36121dbbd5b7e63dd77dbf82b2717a5e4610d25ca",
+      "normalizedItxtSha256": "ebfc3f0058ac2c482291de5461f363245a030aa541593a2743c1b1bf04b9d388",
+      "chunks": [
+        {
+          "type": "IHDR",
+          "bytes": 13,
+          "sha256": "678a84333dce8df3477df22a02add7e96c4c86073e588a41b535b26267795f6d"
+        },
+        {
+          "type": "sRGB",
+          "bytes": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+        },
+        {
+          "type": "eXIf",
+          "bytes": 114,
+          "sha256": "51add2293cc8ef916ef7d3031f04d017d9087afd6c84d94b7f6b56f07b87c690"
+        },
+        {
+          "type": "iTXt",
+          "bytes": 575,
+          "sha256": "0be583265a6bd3b46ddf79ff8125ec56c221081b381793f785db93b1a12268b6"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "aff3082c61cefc2582e01fb7ff5ec14f853a11a10ce605b518e3889fb88b4d36"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "795355b1ce986f72d457abb65e0fffce8a9ca8eb6b27172092c59aed6f0f04e2"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "c257903db293eb9ae4a4a0558a9fc50860c52bdcd96346be371d4a2b7215b47d"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "c101ca54ddb5b067f10472f423308577ce7958d59246544d0e61714984aafd0a"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "7f850da6e1603fd3d55d3e8548ea3fda73db7069cc86d9e5494d010496e5937e"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "12fc0f73860d16f8be1af42fa0b9587d118d4f9ff3bb57bb5a9bf5fa7edc359a"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "43f9f73a7c34ea94745a486211c25dfa27d8e5116c0880d67258591277521b34"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "c26a96f8efbca18dacc06119793ece982745c404a7f1618cce4fecbe2ee5159a"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "f915a7cf9c1b033b32df3889e5866f335ed1f938762cd9bbdc33d888d3767a27"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "539fe13fb4f37d894f3875a76c8e32df87e56d3e2a3a3d560ccb466d8e4378de"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "6a164160f516a3a474709433bdee8551d587efeecf4c22d7ac9a27ca3a5690e6"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "74c7ca142f501b67d0650e0c8415b19779d267c1afd2e920fa83fb67de3815e5"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "97c496d3b798a47b5a44921a0cc656414ed2f74682a1eddcd97c4e1a7d611e6d"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "5818a9cb2c9dec665ef2e36e11ad94ca52f8998e39098288bd75238dc9d938f0"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "932a186af0d6195cbe651e02b43a097ff2c4273dc32def33734283b47092d743"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "c22fce7d9a051f00b40ac3524073f7c81976d1b4f2453437f7c093276ef8e242"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "5db159f4aade9f5043ad9576d98a77147650443289be99c54ff53a50010c76d4"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "8e7fd1878adba0a5c7008b35389e7fc9632efa5a4db9ee23414a6d5e13eb8993"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "60d7a7f78e37d81dc445e4d6e089e06f2b7b06228ed92b3edb3d39b701a29a5d"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "7428bde70978da523cc8f66271e25025d747af14c12dfec09bdf6f2b2685b20a"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "f525bc4a6bc387c2e62b86da5134dc93ede05d31556592725e8da1ec7fe9e852"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "b2cad94310eef469b8372e48861b838a4af5269c7467804ef94363ad316f9c31"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "3f33292ae932428da0cfa843485a28e854418decd2aa3361e1ba9baec5daa5f8"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "359dddaf723c50a1bb82e30b9f870cd11b3b0b946972041b7baa8f955b4aae95"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "13b6361dfc1d0ba77be94735e0ca88a7a2e25b556798eac9a09cb42c11a12c06"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "89e656a3638c5a7eaeda1cf3a2e8ce94d088b651aa98e580e1b84d87deab052e"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "07db44380ebc5bd5060f25ee943ce4193a2fc170ae80e658a99ee2ce06224c26"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "bed6ce7b62a6c9080e7fb9982b031e963a632d34fbc7025e882263486181563f"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "dc63e74f97718755584e774d7a104aaa5fc963bd1a9fd63f44a9b9ae3c6271bb"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "ed5575bc654524c11591a379af001613d45acaae30075f1f1813f16377d1ed90"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "cf7ea326be26c5e356e7ae598e97191af7367dd882683e12843cfc8467d06677"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "545a248e5ce0812bf4ab64a9b8fb3b1ce082ee0d5df1a8d74381f935dc0f140f"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "398e3df273a8139f7b567e4f1cd0a1efcdee243c24d5fe84a80dcc296bcb97f8"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "e9a96a85a12ed4b47804d7b4fb96d7eb5e45ee362e87d9f441d60e00f973ea68"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "66ea293e47110f098798b76c4288e778ba8e81584d5f548bb6d751a2b22abb05"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "2fb9e291485014d77dce9e051639a4b818782ccc43de12eac97a560b3a6d7ec8"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "9351017473b0250c0f1b0b14997ba32b7529cce356ff902594272ac0323e8a5d"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "9780762c54190ce9d24837d54a93dd824366067a7551e185039d5243887cd901"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 7484,
+          "sha256": "dbc458f297c09cf5cad47e97b247024424d40481c680792acd72764088896cb0"
+        },
+        {
+          "type": "IEND",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "screenshotId": "8cde8962-3535-4532-abdb-0cb7c7b94bc8",
+      "file": "ipad-03.png",
+      "assetTemplateSha256": "1b64d3448d432f3ad65cdb54b18d698cc3f22c9b758bd76a13e39698219ef74b",
+      "bytes": 460664,
+      "sha256": "db2c6a77b2f576a1177446258f59d0f1c0c06eecd81cf27479b16b7307cbf0e1",
+      "width": 2752,
+      "height": 2064,
+      "pixelSha256": "b581ebc165af08dca07748e3eeb9fb044834d527bbb80926e96ef3dcca07bdc6",
+      "exifTokenOffset": 88,
+      "itxtTokenOffsets": [
+        368,
+        477
+      ],
+      "normalizedExifSha256": "93a09ae47f9e66cd10d84cf36121dbbd5b7e63dd77dbf82b2717a5e4610d25ca",
+      "normalizedItxtSha256": "ebfc3f0058ac2c482291de5461f363245a030aa541593a2743c1b1bf04b9d388",
+      "chunks": [
+        {
+          "type": "IHDR",
+          "bytes": 13,
+          "sha256": "678a84333dce8df3477df22a02add7e96c4c86073e588a41b535b26267795f6d"
+        },
+        {
+          "type": "sRGB",
+          "bytes": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+        },
+        {
+          "type": "eXIf",
+          "bytes": 114,
+          "sha256": "4f1bad84d133ffeee58b8e7e969e171551cf720427e4d2f1fbcafeb6b077f70c"
+        },
+        {
+          "type": "iTXt",
+          "bytes": 575,
+          "sha256": "ae32d0aec9900f32b281b29cef52304c60e447b8f8f5e6977245be0f33646923"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "5110db69a9139babf9742952cc2b97ed4ed78a9f32b18ea2318cc717ca249fe3"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "f301c5ed5161e20db8b1ab4b2f6b5887b3c29931faa809f1d1e1179731cc4109"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "d33cb4dde884d11d34d2a642fff7d48d3c9b8fe4c2b2d4f06a36e1ca3dcf76bc"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "f5fc2d7c1deea90162e8972f1aad2bf726d3aa48b3bd2f72f6b22df606a37309"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "a346f1ab6619ec3e084fdbf65b0cc39ebba2e5e9a96de6666067b184fbb43756"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "173faaedb4906569ab4a6e887fe6e19d43956731f14d27300d0ea525d7220162"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "11ef52e038ca1b027225513d9b9122a9bd93e724ad76821e141f1bed5e9f37f3"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "c937dd68db714b17154b345bd7497f4616b72fd9bffd06935974430a37211a07"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "36869ca9b8ccbd8ce5edcc5317c58b9eb12a36cafe3bd4d852401fcd02775640"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "21163ea9be05e74cf87056b210ed4e3bf4b450657c4831d48c8c1209367620bd"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "401aedbada9cef680fad5df0dbf8cf0ce370273d684b510b942c02230cf39890"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "4ba9add144e741d5cb00b55dc62cceb4d3ce042ce779bc9926622d5b0a4a7489"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "6ab6f7bf4b6913174dd036adc1b7927fb8e69a61baf2a95c999de9ff91f1a73d"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "6a880e55fb718b7d2ddb4ad44f25c2cf4afe4b002c628027fc9eb033a009db87"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "11d2cc85c2f9aebbb16377bcbde15f1815c77f91ad8584b5da0e51f6c3daf8b9"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "89a9ae0259c9d03d27921daaeef41fac0dee2a43f18697029a8db02ee3cf71d5"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "cf6264d12ea046d0d2f618b408a7fac43fa736136216b0e3792b1d0b5e9b10aa"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "6a19cc307bf06aa459155c278084fa148e383dc3876dcb28d861713301d4e564"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "2783b33036c95ecea977c30ffd6f8abad599dec9bec0e9977ec180fb2f55c1a8"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "03f6657cd00b4d2a9b6ee86ac2ccc5c4b45be3e595ba07c1472ff7d560d568bd"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "9f8d95c926ee79d6f0745d36dfa68c016776fb001a562e0a95b8a07dd923a941"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "27ad598eeb299f0fe9d11ba25e0c44caa6acea14f397bc82175236f2c0d6ae6e"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "8d110a83e1960a59801938ba026b1eda7c02ef3967e93f9eba6007f06a7aa2f1"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "ccfacb85adb3cb367cd45236c0ee17336bf5f4d9d5d262a6d9d39bf91a3375e7"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "f0ef86003fb67a456a72936f771f3861ec21a7cd9ff76a79d2b6f2b15be9d87a"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "f1f38e7b700e74c1f690355ba43e4b286d3dba08cd397b27f885a8e3c83a9918"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "dde47997defb6dbb975a5e3a8f58869c7e05582773ecd454430695d8ab0acf8d"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "23a589dc71a63b8c1106141add5f0702452a9d01faf9fb278f65fdafce80909b"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 793,
+          "sha256": "7a04e39d41a40c9772e87e785c8b48938448c8fbba4da01bae66c2459b288201"
+        },
+        {
+          "type": "IEND",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "screenshotId": "572d3baf-7a3b-4103-b659-efa45b147986",
+      "file": "ipad-04.png",
+      "assetTemplateSha256": "62c3986480f12d4e5a8a88d6c7f2f29a863f5beba35dc9526787a0085388928b",
+      "bytes": 268212,
+      "sha256": "fe69c2f7bc6d7cecf70197dea8d2d1eae2ab4d1e7caa68728536bcb48a63bd53",
+      "width": 2752,
+      "height": 2064,
+      "pixelSha256": "2fc0c423003a4c4629788087ba1a8f79428f72c4ed3afd1b93c3fc8019c6a6f4",
+      "exifTokenOffset": 88,
+      "itxtTokenOffsets": [
+        368,
+        477
+      ],
+      "normalizedExifSha256": "93a09ae47f9e66cd10d84cf36121dbbd5b7e63dd77dbf82b2717a5e4610d25ca",
+      "normalizedItxtSha256": "ebfc3f0058ac2c482291de5461f363245a030aa541593a2743c1b1bf04b9d388",
+      "chunks": [
+        {
+          "type": "IHDR",
+          "bytes": 13,
+          "sha256": "678a84333dce8df3477df22a02add7e96c4c86073e588a41b535b26267795f6d"
+        },
+        {
+          "type": "sRGB",
+          "bytes": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+        },
+        {
+          "type": "eXIf",
+          "bytes": 114,
+          "sha256": "17effe5139fd7b61f7894d1458ddb221d5b32069e5d32a182b7b8faf87da9abb"
+        },
+        {
+          "type": "iTXt",
+          "bytes": 575,
+          "sha256": "b745790cc7c055ded1aabf6d22f07607977ba7ba82577c89b35557c36c67a305"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "40eeb4b6866b55d12b14fc3cd2f345c5c48a01322b9a97e7c262130e7ec00704"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "5d88c6eed2179440cb444ac3dae9e7e1f864e3ad17cf08048fe59baba223ef0f"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "598540ef9b75d0c33d521566a058ddb63f437ecf5f0dfc06fbb35a454511acec"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "53c7771cd07d1f0b3a6e768517b2592603d69edc20564cf0a8adca103ad4e328"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "e5554d5b046b4f858a3889d4ae5263bb8a902f46f4fbe91dd573745b1097538c"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "e4b56f81375f8bba67f26ece35328e91ad1b9019c546ffd4d83c018687d08f5f"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "5a3d91d5c1162ff7a6c74d1c8f6e0547c3955a457027a72312ace30b91a9e7b0"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "dc3f17eb6b9b4323c9f4bd667c3deed6629e3f038221c728771d72ccda6e14da"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "fe382e985c9870c7eeb8db63420837bdb105c4128a93d1b062fd4b4911820780"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "2d28c7b2a8e4d713b316f752decc1766e422401782ac0e0405571c0e167e1408"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "282fd82da083e6316f2d35eaaa19e0d28895d92b8b419b26f4de4e4d9e7f051f"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "27d3dd5b4a3a9de9b7ee3494c1a60e843427906420e33618ac255854217de776"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "e47fddc1e63b25f5d5a94d1655cca4876c96418bb73c7e45f6cd5497ba0e4734"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "e213ec833511f418674686a764bf5c04b76595a3f1f1abd5674de5767c59eb80"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "6dcc42b52415fe8260aec60aa226200738668f1739b7697de71ac2ce65cf6603"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "aa17ed7fe1ab7995cd2a3d7c9e0f0b2729bd5e40656de627c862fb3ad4fddd66"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 5093,
+          "sha256": "8ba7720e8be3f69cf9f97cb89cc2cb8cfb533591be7b21de5ebc17e90a9dd7f9"
+        },
+        {
+          "type": "IEND",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "screenshotId": "20534915-2844-4f64-84b5-bf8c32c96e76",
+      "file": "ipad-05.png",
+      "assetTemplateSha256": "493c57f7fbac2d671653bf25f6fd3b1b584620a99b54f2a69d74d7125d62725e",
+      "bytes": 309825,
+      "sha256": "6f743c4ce21b110429980f07f1ac7d099bc2225e243d370b6afb346a7d97d285",
+      "width": 2752,
+      "height": 2064,
+      "pixelSha256": "d8f2b2a8f97e6308fa5f7f360d3001014dea5512fc543774dd298cf72a284211",
+      "exifTokenOffset": 88,
+      "itxtTokenOffsets": [
+        368,
+        477
+      ],
+      "normalizedExifSha256": "93a09ae47f9e66cd10d84cf36121dbbd5b7e63dd77dbf82b2717a5e4610d25ca",
+      "normalizedItxtSha256": "ebfc3f0058ac2c482291de5461f363245a030aa541593a2743c1b1bf04b9d388",
+      "chunks": [
+        {
+          "type": "IHDR",
+          "bytes": 13,
+          "sha256": "678a84333dce8df3477df22a02add7e96c4c86073e588a41b535b26267795f6d"
+        },
+        {
+          "type": "sRGB",
+          "bytes": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+        },
+        {
+          "type": "eXIf",
+          "bytes": 114,
+          "sha256": "699ed462b3f6d555fa311fe2a685f3253d4d18d1f620e5213198911549ce7ea4"
+        },
+        {
+          "type": "iTXt",
+          "bytes": 575,
+          "sha256": "e35283faf884d6d20dae07f5507dbe0f059db047343c0ac382f7a50aae25b6ea"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "5110db69a9139babf9742952cc2b97ed4ed78a9f32b18ea2318cc717ca249fe3"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "f301c5ed5161e20db8b1ab4b2f6b5887b3c29931faa809f1d1e1179731cc4109"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "d33cb4dde884d11d34d2a642fff7d48d3c9b8fe4c2b2d4f06a36e1ca3dcf76bc"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "f5fc2d7c1deea90162e8972f1aad2bf726d3aa48b3bd2f72f6b22df606a37309"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "5fcd19e34b3347ea8673885bcd1b5b6688b386ccb38c0f02828b21551fba6063"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "1c45767230a37ea3734a0733f9e01d24dd644c0a00316df5382ff40e289a8955"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "de283ea466436089f3ce1c1e7ece1fb49e9353a9c9b80f27617d6f283af5c8be"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "1548483adc20c1003e842f174c04ebce0f642914fda4de6ee73a0a714d58e871"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "b3db0db31a50138b2aa33af8a9b87734a24cb105c7eb99705baa7261d5c96a89"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "02cd067f5f495a71e0946debafe824745a8570bcaa4e886e88a8a11ec170548f"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "f5aec9723f5d42cf204e1a30713abeed886ae5c6e0b971634c86f63ed76a2e4e"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "ba4e8b1ac810d2070fb2b264039033eb601a73079549a6a84c632975fff4c8e6"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "70687a257610590d6b66967fdc303ed2e761ae8995072663b9f1bc7776b5cd94"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "9af305b223b3179f86bd3feb289563a78e38dd700d310ed0d092ecd195d2f061"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "33cfed86e6bff6af232a2de9c847d55e37d396ef761ae7cb9c3d1bc5d6b4cd2c"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "2b3eb7ce288f218d46e078e09ce185510f03e6e34cbf089c360d8b2b8214dc45"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "352620a48da1322c6eb6b5262edaac0c2eea88a04cca6b4cf5ffb5c421c00f2c"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "32e8d377da5d70ad72fab328a40e9a1c81047afb792e5d2c4a689ea9ff80c761"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 13914,
+          "sha256": "52948f2581650ce536804e83610d83e60a22b4ca53c50c100d7f54a3c9fda4a6"
+        },
+        {
+          "type": "IEND",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "screenshotId": "e664641a-234b-4b61-bb0c-14516d96e13b",
+      "file": "ipad-06.png",
+      "assetTemplateSha256": "ca5727c3f83c04eab262e3a131ca3c14cbd77e6e8e4b22b345d37b89c71a6e3a",
+      "bytes": 412072,
+      "sha256": "9e4ff71617473d8fda797b79d1290f873e03b528a576d9d54875eddcbd879e9e",
+      "width": 2752,
+      "height": 2064,
+      "pixelSha256": "01acff03b0e5dabfb1bab8d28620e58db7600c966c7df2b60d642b2fad0ec6a6",
+      "exifTokenOffset": 88,
+      "itxtTokenOffsets": [
+        368,
+        477
+      ],
+      "normalizedExifSha256": "93a09ae47f9e66cd10d84cf36121dbbd5b7e63dd77dbf82b2717a5e4610d25ca",
+      "normalizedItxtSha256": "ebfc3f0058ac2c482291de5461f363245a030aa541593a2743c1b1bf04b9d388",
+      "chunks": [
+        {
+          "type": "IHDR",
+          "bytes": 13,
+          "sha256": "678a84333dce8df3477df22a02add7e96c4c86073e588a41b535b26267795f6d"
+        },
+        {
+          "type": "sRGB",
+          "bytes": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+        },
+        {
+          "type": "eXIf",
+          "bytes": 114,
+          "sha256": "688af0fdc1534ad4a3d1e1c2b17c33b9edc4ad08f0feb7c1e0ff56fea652e488"
+        },
+        {
+          "type": "iTXt",
+          "bytes": 575,
+          "sha256": "e45babf132983865ef685a667da1d66e52e082eebda4a771307e9e9ca090ec13"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "5110db69a9139babf9742952cc2b97ed4ed78a9f32b18ea2318cc717ca249fe3"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "f301c5ed5161e20db8b1ab4b2f6b5887b3c29931faa809f1d1e1179731cc4109"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "d33cb4dde884d11d34d2a642fff7d48d3c9b8fe4c2b2d4f06a36e1ca3dcf76bc"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "f5fc2d7c1deea90162e8972f1aad2bf726d3aa48b3bd2f72f6b22df606a37309"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "5fcd19e34b3347ea8673885bcd1b5b6688b386ccb38c0f02828b21551fba6063"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "1c45767230a37ea3734a0733f9e01d24dd644c0a00316df5382ff40e289a8955"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "de283ea466436089f3ce1c1e7ece1fb49e9353a9c9b80f27617d6f283af5c8be"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "1548483adc20c1003e842f174c04ebce0f642914fda4de6ee73a0a714d58e871"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "86354838f20a8e44a6c7de19f3fd4b7a106ef73fa4872a61a3e79d37dc410260"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "e4cfc1b6dcba99bef076e8e2e8b1bd29c128116869db8d315ff9ff23a1b56768"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "914f9b833a994f1b8c813e74fd5e1178930af4aa05871d849d61c0786da24097"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "3c3065dee79cdceb82a10500e188b07b3483f9dd1a5bbcf8bd211957de70840b"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "8c4b53b57c8b32f8de9db694d246fccb91221e7cfcd3772573ff5fc183bc78ad"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "94d1f071dad4f025430edc582e8d62965b29582514aada5b56ec983b52ba3de4"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "eb11367bb48bf87801ec586e57b5f085fb034bb7e0d66e4e0ed8d655e0cb022a"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "a529bc04efe0ac364a413bb207386f6ad5939007ead1ba8779b33d9cd4cca32f"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "06e087d43ec5ca64043e183cfce7919ac38d8dba9257854152464d9ec87edf1d"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "905975eb9d8ac8a76366bfffa11de87c22bf61297db951a1aefaafdfe1135b0e"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "df8d514016cb60309c4c648b2f717f33775ff496942d817bcd62d8ac510bdd75"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "3478c93efd5b7c369cd456737660b4994d3b4e42aff68eae976e13a5f599d9a8"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "9957c05e1ee9d4c2f662cf5894409bd51ce25022f141c3bc39aed4980ae3c413"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "cb3d8606eb8871a7f146bf664b7629d834d80b7a88f50f0c2de8e00354ddc844"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "a121a1cc4447b26db34282593ed174440e5e01b8d4a65d6fe5e9ac53d568f583"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "183ddf7ec6c87fe7775bc9caff6b6f88f70fa4a2c87fac02b07ef48be12b0a29"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "69f31db0d09f150d063c9df04e91d01785d9dc876945293e9f3bff81deca0c48"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 1389,
+          "sha256": "0097328e9d94fbc378b9093e5e315fb7da31e2e024542fc98500514fbffdad63"
+        },
+        {
+          "type": "IEND",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "screenshotId": "964bc443-cc68-465f-a14d-828fae91ca20",
+      "file": "iphone-01.png",
+      "assetTemplateSha256": "ed2d32e224a9fe0b48ad63a62851e21152ca2a9ef5e61c48cc365a1e454b7d79",
+      "bytes": 1581230,
+      "sha256": "e07244ee4d5822d37722fd949ec620beec86a9dfe64e69cbddbcc81b86c99ecb",
+      "width": 1206,
+      "height": 2622,
+      "pixelSha256": "31789aa3f4a28a55133cd0ceec823ae5dc8b05a94785534dd24ac7d41c38686b",
+      "exifTokenOffset": 88,
+      "itxtTokenOffsets": [
+        368,
+        477
+      ],
+      "normalizedExifSha256": "47709378129dcba7d38ae6a8829ca108fee74bd73eb9d7bf4110c759ba93a351",
+      "normalizedItxtSha256": "ebfc3f0058ac2c482291de5461f363245a030aa541593a2743c1b1bf04b9d388",
+      "chunks": [
+        {
+          "type": "IHDR",
+          "bytes": 13,
+          "sha256": "5381bb1c5a8c1d510ae2738d981b135c49a620e6bed84532ed1c24026229628e"
+        },
+        {
+          "type": "sRGB",
+          "bytes": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+        },
+        {
+          "type": "eXIf",
+          "bytes": 114,
+          "sha256": "ddd84ec6e5d4532ed26085503a0b785e678bbe83d2c3f6da9a4b8b8f92eb5d9f"
+        },
+        {
+          "type": "iTXt",
+          "bytes": 575,
+          "sha256": "1135c2fe8b3c51e5a61165cd6bceadd59ce1f3f1e32efb924b865a68bb9b0852"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "caa6550c17a56a5b6c1a43ed2c159e9643d8076f3d6e5db9fb53051e982ffe87"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "0cf1a6b37a44331c0851863bf6c302d94b0a57b909d60633b1f92d753b672cae"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "f6ce4588c3f70b3aa72952e7d91816cf4b6d487e8bf12368cfeca52d9903864e"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "91791b4ab428c04849ae1aee911a56f2a72f5e9b5eeb132b6b102db09e52b9e0"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "735544a7188093d8d143fb069c48993430d91eb0e5c66942c2fbc86a606ea926"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "c73eddc6ebbf2a8664c093d6ad0f853ed467c007b8cde9afe5013bbca708fd42"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "7daf94176e5068017d28e5d3ee406a282feaf94024783598b064535aa492cfa5"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "5be8c4edf6c89a5c1fde0048a50c9a9a769fcee6be24096b11fc1431e228662d"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "51b00dcb83559cd758d9e815b885d35b9e033741c81a23472148622e076f5da8"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "e455cf9f55156982506ea386224f1b9aea4f6d74671e20b8fda36453007bdc6d"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "cc46bf5d798841e8ac10262f64a0672ab96f7c37ecbc279daa608c203cf798e7"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "a68f7653343622da9ebd172073b04023ebd0644994db6ca54cc605110f2a24d7"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "c3713cb50d07cbac6b40ef4b1c3ebf58b6881008961a5a12b904dcf66d06abea"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "73c077cda2abeaadb2764182349789f6d29feacf730bed40df858b9c1584cdf6"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "82e3848715c35492812348378b1d30a9ca8d0539f9aeaad435ee60db7ad5ef63"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "85b622a46efbd3c9dbb38cddf67148df0e75517c0dd00323da03de2e445f12ec"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "7af736ae4df8112b9904df5c357e09f2383f566e48abbf5aac7a274909407fd5"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "91bae6d55039dbf204342fa3dbc1d5e33cdada16552e4080d9ca6576eb61811a"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "c9ac9bbf4496f77f1d01de69ea6ed350ff7cad2b1e89aacdc7092ff24c24539f"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "5d050d9b47fd19ff8cf8e034765f3cbaa71e1bb93ac45c6eb216da06e4931f1f"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "b9aa65077244df3097b5b5dfec8a74c457e6a0d271e6ba7e81f8491c411f6995"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "115eb879f983e07671da27625ec3740626ca1804c7738f0f20fc2a263f3ea267"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "f6a6294970e7643dd644574fb55c2774e8e7075061b968eaca223ebb0981ffee"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "e3303a4a32df69d075d808749ec44432dbd8bddd805ddc8f6a27d3ece8a23585"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "3fc0764e5992e27cecb4ce90c7bf8a557aac729fd81af18e80af7d214bc2f31d"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "d8113bde9019e1d76ea1ec8d24341240f90a321c7baad7a5dd88bdd6616ee1d6"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "f5d2adb6782d014ce114c6a6b691c74c30bc427c4891273c7dc34258fd1d91a9"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "2efcbd1de02fa894c786dd9e565bde1ab32d7c0a1d6a37c28e2da7118953960d"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "b313c9833afe127a208aeaf94a869bb2def5ce577878d354819d2b58f56dcf61"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "77c387140dd59d1305e4a28b1387cfea81d07162defdb2705a84fb3a47560115"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "2fe4369b4e9029c118e900a3a325fb57624697bfe792310355484303ebe552dc"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "b81263f64c94ef92fa17a99833c40c734a9750807233d2b3081e3122f6afaffb"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "0873b4568172bb3d2f8aa93fb3e90a47d2ff33a4bd8ddc16b57ec0ddb6c2659b"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "e358dd1a6c4b5a9162feb540752d02c7899534f01d73638ba3bee5f5a04d9af0"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "cbaa09fb6c66830203904559f90ce007ff5aa8aa171dd69fe80a9323c9b7b8de"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "49c4613bd7b360aeaf28b5532330459376815426b9e88b60d4e69f94dc9bc53c"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "ba1542c01a0b2b544fe1d807a67082b4d7ea4997493f8fc9ba2fd2bc70186515"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "2f789465b054b21f72db127e53077b2559fd4b7227de319d8ed8f2da25926aa7"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "8d20f6eee8747db25bddc196e45f892ffc273bc7c8afea8c8b5d7af3a63fab65"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "1022d2c40c8176c26dfe2ae67b8babf91948cdbb787b96adf2fc58feb59a7b15"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "b26363a05edb5d58c3f4cf1860a34e1851c385d47e45cc065eb40916b7a8e2e2"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "52c164d10478178977d4f99dc1f4b5f5492392d16784562b50d263410ffb2f50"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "c3f85bfffa8f25a2c72167b3145dc19d9469588b19acd7195a1ae84275c8517e"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "01ba32c0eff4c3f9f6ebe7f524d92884dd048c366b177abe336d9c9931710ff9"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "21d3ed6eee75d1b067b561cf33851c609ba77b3c3647f195cc197ba99dfa00c3"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "577655c56b4cf5c2d158cacd1bd3928fa7c4543c9e6f0f46f714f4c75e5792d1"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "b45a3d3ce034c9e9a5adc7b868ed9920132457bd38910b3d6cdb770277127976"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "b8a253dbb2f856df9746ae5e3b1dbc689e3a7dbf5a4347daa3e4a32fb71729d6"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "5aa2a053d44c0d97ee8f088a9e9c9bddbb3ad127add1711bbea47cfd41321fee"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "4ae7abf61474d77c2a7b012a62ab58eac5371b41dfd107d9f62b04a160a9a8f4"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "8b2a3d623b8b1b7e00d2daa27a1da214e29efbac9bb0dc1a7380949454168b74"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "bfb4131e75194abe11f21425affe35fa153e43800c556e0a83075461e07f918f"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "9f6891a8ca52005dcc96a3db2154ee15d4622b91330c77cdc33584e713d64aa9"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "2a3a1591830aa24d2b0a271fe34a87305f82684510c5ee8037a75143911247f6"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "cb00c234bf4ac23f25c4aa3d509f5b42ab7340af812eada0ea7e7e4e4e5e6adf"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "52ca0b4b6fb4e980e4cc9c3b3731aa0a7daab1818b51fc2350e115f0380cfff5"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "f3625a7f6dbd0b6103669959d37c3dc9b569d52c91c87c8dd7687c962131b6f1"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "141f68012b6ea6a74815f87abdb469387019c8cf1e5813b14c5b8b51f7de8a7c"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "1b44668569ca50f5e98cdbf518b42c2c3bad7e4c6d75887aca5d3f2a2218a345"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "743e58297955987eb90034165dc2b53038dae95bedb09aa5c5dba6aa008a3e72"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "882969d42d3fa820dfd9dd2ac2e025c2025cdeb7ef07dc47035e1ed8fa6a8830"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "fcd0145b46e538fa668ab9483e335dac349344cf4757f19298c8636441599210"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "012bf53261c4692c1f3e1e8d9ab3d1931c5851dd6cfdd17f226365fdc3dcbdeb"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "2a1ac54289ba2253af40b1fa6f2a56e8a9d8762fcae0f3d6113bc5e7b27db458"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "cd940570397c85243cae765663fc9b7a9effc27aebf1f742bf72c4ec85d00075"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "c3aab36b997aab75d7f3b0dd4271a063864c8858ba37136a7a2b97fc44d37238"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "ff8df154c8a4463970d19aa6a92dc914a5e8dddd36e05338fe9836e7d5d773e4"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "fcb52fd446a7053c71bf6876514c91554030c8ad56955cca6c1031c1e120a0d2"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "4d529f369fccbdfd3fb85dcdedd33030c6a44f4e784e56307ab92b21ce95104c"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "4ad1a4926d4c867706d205c2bca68712550ba50b9c354292a40b35df798c2b32"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "e29d3380ac2d86f0df61b551dd629e6b010e12daeae9a9e76e1d11c5d4fb3928"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "17a6ad4e3bc83821ebe8e75b1629d2c956704512ee7051f8f64eea10a59cf126"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "c8768fab3fbcf77f7e8b312e34304e723a2aaaff7c98fbbb27125657bb6175ac"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "b833c0cb2e75b96aa557d7d9077e48564c70941d02560920febbe7137465a959"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "bbd07a3b13681038d3f5e30b142a5836e1887b6d6da6b46a254e5fed509b1373"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "18a0764d786d765f58fd7a9080ba3a82c7c1901d664813436f555c7e7f582779"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "274bc815652a4c70ee1b7976841946c9b52e0a9b4c0a8a3f13865e8aa421f3ec"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "ba37cc1d15a006b215e974ab8e0e125b04b1250eba757b9078fe979e5265d4ce"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "693693ed010fc9361d7c160428757e0fad0ccd7d31c3ba05a2d239d939fbc327"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "681016c74a7ff990ab0f47f082e956640a99da737178a2d05bb3284b017ec722"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "51eb092e1e6c98584986733295caed0e1c0bacb931819dd160bcbd2186ce8eb7"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "090437215edbd1dac45f21660d29f1ede9e3bac0419bf43ca5505fedaa7cf4c1"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "7d09eecd4a86bcf746014ef60bdf778f6ee9213cf22d4d27ea5ea0579fab1c95"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "d7de21991646a928f2f4ec147d2936dd8ba8ef585cbd1838a2865085b6b6b542"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "c5466e99122f8a53fc971e24363bd50914b533a09362e339cdc72b01e4730633"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "bf1af8d2f4b815205d4fedc37e8776c5ce83034e8ad51d24692ed251ce3cb795"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "7840387bc3a68b2aaebbd29831b4439c7953baeca50f78eec791de8245b387c1"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "5cf788bcfc1dec84e93e4efddcea2087fde6a0fbc2f7341f06b763a3ad70c047"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "5f1d67e0f790614755bbefd30ea7f12c33f7273a60e9da9b592485cf68e5e0c1"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "323eff90c6621f741af9f120d53528cbf2afb422f0c8531eb7c3bc59ed70c137"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "fc75087f4a857a8e295eb20a0cbb375483d4f3fb27e8fc3396ccf95f5703d4ea"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "725e572686dee32a7b84892424623d590771e42ba24469081f8f0422a1bf0afa"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "303ae8899a761706e3b3cbeb919da5f753f50d55bfb76e9f9bae23a4a38566f0"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "def04f9b0cd928dfc45673239a18199383a14a74b47f1057c809219397bfe3cf"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "df19157e618767d581e9ae1d333c0ef8ccfa8a29cc765bb563b7677380a14e0c"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "5ec440bfa2c4f7d1c062cb23bba9bf97a9f8d8d7e3e583f04e9dca9711cbd210"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 6431,
+          "sha256": "bb12897cc71c89434e594312c718b8231d3915532ce61f67012a7de071426e4d"
+        },
+        {
+          "type": "IEND",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "screenshotId": "087b38ab-e70d-45fb-8d31-991ee07223b4",
+      "file": "iphone-02.png",
+      "assetTemplateSha256": "07974c87e8b35d64cd43f54cbf61a7754654b99f96cf27058889b76c9f34bc8b",
+      "bytes": 232493,
+      "sha256": "1c73881c3631213f78620accdba91fed4a367fcb10651bf77f3b2b547878b72b",
+      "width": 1206,
+      "height": 2622,
+      "pixelSha256": "1b0dd0001512cfcbb8499fefa88e41565af6631963f857e150817912198cba12",
+      "exifTokenOffset": 88,
+      "itxtTokenOffsets": [
+        368,
+        477
+      ],
+      "normalizedExifSha256": "47709378129dcba7d38ae6a8829ca108fee74bd73eb9d7bf4110c759ba93a351",
+      "normalizedItxtSha256": "ebfc3f0058ac2c482291de5461f363245a030aa541593a2743c1b1bf04b9d388",
+      "chunks": [
+        {
+          "type": "IHDR",
+          "bytes": 13,
+          "sha256": "5381bb1c5a8c1d510ae2738d981b135c49a620e6bed84532ed1c24026229628e"
+        },
+        {
+          "type": "sRGB",
+          "bytes": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+        },
+        {
+          "type": "eXIf",
+          "bytes": 114,
+          "sha256": "e371aec820481d33fe12749dd5bd7e1e37c0d9d11d58463ab7afa0a5d092a9a9"
+        },
+        {
+          "type": "iTXt",
+          "bytes": 575,
+          "sha256": "e6a56df8cf9b5519a245cfaee5eb5c24868d8ca4d2c68ff282d9a2e9827acd55"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "4a04b59718a9743399ccbc97657f0ecdbe44d9beae2f5cd330dfdf3f0f6bb9ff"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "7d8a0539f9bb2234682e07f33a25dc58034eac47f4bf10d63dd5c626a71dd0bb"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "546c651046f66c6b224b981d2a21423b7c120b4f793fd20faf1a1f0e0129974c"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "372b78c341345348ac0d89d8a20c03d2061d89a4b29e0dcaf7571a7fc5e80ad3"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "408006a8c06f1bfdc7eb1caa6bbaa9c93bca505b59ea44623ad0cdfccdf5034d"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "4dd0d7030c34cc5ed879113b63076498ebd546761c3b4fd7f493987b94a0f2bf"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "2e5c10331e91673d3d00c7e143389d5b6cd7c77a046cdd746df5e87496770f6e"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "cb637ab014d8ba1539171eaebfe80a1e883bd508c382b5e9583a9c083c51824d"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "cb4cf2a027da82df4653f366ee674a610c1e072e81e5b76fa4169722e579cfc5"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "185cb2b9b6938e576f7c5ff6c25b67bfe5650d0704425764ca16b40392e57c59"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "56948429d0a9ec77838468f7638c9652d27b89a7384c7dad8306721492eea2cb"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "d2f3650ba78219f0fd590b78509d2047fa7eaf7b64b4c522e57d14bdb0844199"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "fb158225985a1cc2e9a88f48a3eb983fb8a0c51405a107444c5b9774240d760c"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "81c212c993dec880f87b2ae86cde47ab928e55bb5ac517999dc56bbce1d04585"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 2166,
+          "sha256": "644a32a6af3ed5d98c8302dac3e5eec50444a455eb1f970da2853b83d80969c0"
+        },
+        {
+          "type": "IEND",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "screenshotId": "0b527db0-5f9f-4b65-932e-0a18c7a4890f",
+      "file": "iphone-03.png",
+      "assetTemplateSha256": "27eb02af51ae7e94c6f0a162600b81d4d529d9d571dc389139b9e712cabffc9c",
+      "bytes": 280623,
+      "sha256": "a5b3e710ff77acef6646d0deb480c3383c772b531ccf91d15ec84c9f19f6af7f",
+      "width": 1206,
+      "height": 2622,
+      "pixelSha256": "2cceacecfe69053190c4c60a42ef0733aecccb55f9e9d1f513ddf7b53b363b77",
+      "exifTokenOffset": 88,
+      "itxtTokenOffsets": [
+        368,
+        477
+      ],
+      "normalizedExifSha256": "47709378129dcba7d38ae6a8829ca108fee74bd73eb9d7bf4110c759ba93a351",
+      "normalizedItxtSha256": "ebfc3f0058ac2c482291de5461f363245a030aa541593a2743c1b1bf04b9d388",
+      "chunks": [
+        {
+          "type": "IHDR",
+          "bytes": 13,
+          "sha256": "5381bb1c5a8c1d510ae2738d981b135c49a620e6bed84532ed1c24026229628e"
+        },
+        {
+          "type": "sRGB",
+          "bytes": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+        },
+        {
+          "type": "eXIf",
+          "bytes": 114,
+          "sha256": "53f29d503d9fa9c34c5760f19a1f9d76c8d765033aa104025bde51b61b8cb3f6"
+        },
+        {
+          "type": "iTXt",
+          "bytes": 575,
+          "sha256": "86980e0fe8f37a22134e8c62ca2ccc781913026b45c6c70a731acd10b9a20a7d"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "e38eced7a20ec83d7c13c6f9cc853f18c7886e90e04cc8d52dba6b331e458b35"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "a204ece157b47820fee58b61f1196221b45baa469bd253f6bbfb43755527fc62"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "c7704d892067adf0d1d754ff151e6e04ff2225fed7ee98857ba78305b9ce28f3"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "ea1047762ef66d2ab8836a2ff9eb692decddc3a94794c7ca767c2a722cf1dead"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "450ec4813fd4a1386fb58854dfdebb45eac14b412d24d18a38e47cbedced476e"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "8a14b24e7c41ede14f4b95577180d56a321070beee367ccc4f988ba87655d4b8"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "999755a76a780b6ee5d82b6c73e749b3913291d4f00f53165f088ddd300eea93"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "f50c1f4bdcc2f816fcaf466f200c867a04ff2abd29da2e52c4bc0f06ac2f4f0c"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "73dc35a45ec24e3d81718b46d22db878ebd2fa0361187242f2df8ed318562b82"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "a68219e095205df59945e3e5b4a49fef565fb05796ad0cd07c82ab7cc88d699a"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "de4b6491f39f4157c8f16e9e31b39da9c4bc47bd33020b5a72fc223a30bef7f6"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "9c3a083b9855b92a06523a4ae50129c678c4e84afca84f20f4b16b8aa7ac3935"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "356c64069c36c3e6a7e4648dc95a9f09cae0b07c6f802fabf9a1be97eee0f8a6"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "68345136fda76dc408147e441a9ab6f86ee44601ebf55a4d77716435e714a7c1"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "cbeb664d85cad742ff531acf5ab03c90ff5cf0e51fbdaa811065674a45af8383"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "c3936a090dae1c9a3e918d1a67659be88d8a7ce94bece9ae5ad8cc870cba827a"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "61b4c37dd200f4f094073c2212a72c65bf21f436a6ace579c365a4e94c620ec7"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 1108,
+          "sha256": "8a03ebcd4bc0fbd9b8d7a86eab428eca15e6485351183c341c59c07ecebfa7c5"
+        },
+        {
+          "type": "IEND",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "screenshotId": "d418a9a5-42a4-41ba-a7ac-8d4efdb6a654",
+      "file": "iphone-04.png",
+      "assetTemplateSha256": "ced866f771e58aca60f86abbfbde610d21a25ba01aee18d1352d84aeced37b49",
+      "bytes": 228505,
+      "sha256": "313081b9bf22c98cf17a41679aad890d50ec0aeda43d2884eed08cd1cd31de50",
+      "width": 1206,
+      "height": 2622,
+      "pixelSha256": "509535168d84e9d495e017587afedcee151a08db5b2f0ac1b8de5a46e00d86d4",
+      "exifTokenOffset": 88,
+      "itxtTokenOffsets": [
+        368,
+        477
+      ],
+      "normalizedExifSha256": "47709378129dcba7d38ae6a8829ca108fee74bd73eb9d7bf4110c759ba93a351",
+      "normalizedItxtSha256": "ebfc3f0058ac2c482291de5461f363245a030aa541593a2743c1b1bf04b9d388",
+      "chunks": [
+        {
+          "type": "IHDR",
+          "bytes": 13,
+          "sha256": "5381bb1c5a8c1d510ae2738d981b135c49a620e6bed84532ed1c24026229628e"
+        },
+        {
+          "type": "sRGB",
+          "bytes": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+        },
+        {
+          "type": "eXIf",
+          "bytes": 114,
+          "sha256": "ddfe4bae1e2fcf38d13affc37824fb7d83bbd0f345ef2fba7773e36acb74cfae"
+        },
+        {
+          "type": "iTXt",
+          "bytes": 575,
+          "sha256": "b220fc696427cf5340e7b3b5baa932d5ef54b5ce81d021c655cd4ec3be8ffaba"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "c8eeca7b137c61b7efd94d9845cbb228f0790d99905142a4ef3a6d574b85542a"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "68c0d7f01188e770ae316d7a544f901a4bb333ae7fd016213757fcd8402974c5"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "7d08e79949bf16f5a851a6e1bdecd0bdf8d8864b0b884628341049c50f853ae4"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "fa7b732fd2da669744d06907961f21f1fd975a958b4e25f98d4876afecae2b25"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "902429e719463b13efec0236e8707b9c222eae06cb99c030ebb56c9dca5635ce"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "6399cf69589024737504aa42c730007d2504603a926e2ba1db1ea44ce6a6a9e4"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "1a01419860ca7c9abe2c4fbcbdcee0944f91e3fbcc3243890df750ac368761fe"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "6982af6e7b60356a29930e736acfb39f25c411da78394376dfadd71e4d115b40"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "bf03c3bb40fbe22b5a93f87d20368fcf0f58091144ac7bd389bd35df119e118c"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "b4fc87c560c2acdc17a77ddaf36d18d5ca9285e0a58db8e337049a993d7e53b9"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "a68d5749866ac91845c67309ca0c1452bad106437f8ef6d075a925b788cd893c"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "bc9e8cdf2b99d26f3ab2d16a670c8d5372e62be2db0aa08b4ed8d5aefff41fb2"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "4a09796c7ef1b070bda0e7b01579e85f4f7c1b27c1499b5d6589648645c9809a"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 14574,
+          "sha256": "1c55c390757bde8c8ac0788a6c6db1d8f93817d2fcb80f81e8d92264628b1d37"
+        },
+        {
+          "type": "IEND",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "screenshotId": "aae00b2e-85af-42f3-9b7b-b3d72a845ba1",
+      "file": "iphone-05.png",
+      "assetTemplateSha256": "aaa3eae650cde2985058b6ed0dd0fb0ce53ed2dee766ef9eaca237e9036bd6a7",
+      "bytes": 193447,
+      "sha256": "8b0357dfb08f88b8e8f83644d91b9aea1aeb84098f9a1f189778d190a3dde49f",
+      "width": 1206,
+      "height": 2622,
+      "pixelSha256": "7c7ed9f01483cd52464f768ed8390392efe52c8639feb575f65082534904840a",
+      "exifTokenOffset": 88,
+      "itxtTokenOffsets": [
+        368,
+        477
+      ],
+      "normalizedExifSha256": "47709378129dcba7d38ae6a8829ca108fee74bd73eb9d7bf4110c759ba93a351",
+      "normalizedItxtSha256": "ebfc3f0058ac2c482291de5461f363245a030aa541593a2743c1b1bf04b9d388",
+      "chunks": [
+        {
+          "type": "IHDR",
+          "bytes": 13,
+          "sha256": "5381bb1c5a8c1d510ae2738d981b135c49a620e6bed84532ed1c24026229628e"
+        },
+        {
+          "type": "sRGB",
+          "bytes": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+        },
+        {
+          "type": "eXIf",
+          "bytes": 114,
+          "sha256": "6f07bd5970e2ec6ee7be85f7c3a6424769ad0cab19b0f7bc4d421911266aa1bf"
+        },
+        {
+          "type": "iTXt",
+          "bytes": 575,
+          "sha256": "295d4780ba0872884ba277a39795d9363915cadc0d3dd72d5307108c9c869012"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "e38eced7a20ec83d7c13c6f9cc853f18c7886e90e04cc8d52dba6b331e458b35"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "a204ece157b47820fee58b61f1196221b45baa469bd253f6bbfb43755527fc62"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "c7704d892067adf0d1d754ff151e6e04ff2225fed7ee98857ba78305b9ce28f3"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "db5abee5627e3c39fa541a33e684abcb612fd0070a1ece5f86b529c804ee69f4"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "99d9225161da0ecfa5ecb85ab90a9d47292e1e0e7080395ac2353e915777c176"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "c31da10ce2081cd14f84c351e689ddf2549b23480f528c1d89b409770c868be0"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "3b6b7b408ad6529c66f356aa1206cd78d10abc0bd49a53937a6b78e2b2df8691"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "b31d834a926443212970ce430026dd53bacf47d193e43a80ce21d2a5732ab92c"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "3e08c1e64c7ad7939d0c739ec2475ff6741083999b24d9eff26e269a24517ccf"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "61295b8126d2e3a8080a054ce70638afbb49e67ecf42408cae97e3dc75881ab3"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "3c5e03725cd606e0cc56349b235f13e5adea06b3ca1187525130bf9be692f1ad"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 12308,
+          "sha256": "9b3bd5d8b2c1cdadde70de13727eed0e2e3b09ba9a07dab5b9aefbaca54dc595"
+        },
+        {
+          "type": "IEND",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    {
+      "screenshotId": "7f99ac06-ebcb-48d8-b7c9-ebf266f330dc",
+      "file": "iphone-06.png",
+      "assetTemplateSha256": "afb704f50e78479b71036a62aa8c4056e67745c6074fc22e4854b7c9010eaa53",
+      "bytes": 274974,
+      "sha256": "451a93f8b2793631df24d70db8af10751fa633d07e435bf1c55d4323682253c0",
+      "width": 1206,
+      "height": 2622,
+      "pixelSha256": "dc79f9eb2628b7a65d0f2180218ba9e4ae4c09c592b3ec82298c04af93a5fc61",
+      "exifTokenOffset": 88,
+      "itxtTokenOffsets": [
+        368,
+        477
+      ],
+      "normalizedExifSha256": "47709378129dcba7d38ae6a8829ca108fee74bd73eb9d7bf4110c759ba93a351",
+      "normalizedItxtSha256": "ebfc3f0058ac2c482291de5461f363245a030aa541593a2743c1b1bf04b9d388",
+      "chunks": [
+        {
+          "type": "IHDR",
+          "bytes": 13,
+          "sha256": "5381bb1c5a8c1d510ae2738d981b135c49a620e6bed84532ed1c24026229628e"
+        },
+        {
+          "type": "sRGB",
+          "bytes": 1,
+          "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+        },
+        {
+          "type": "eXIf",
+          "bytes": 114,
+          "sha256": "5292de85c79683e1baa28c6856b37b14fbe46a0e89e3d2ecf5029f72251d0dd3"
+        },
+        {
+          "type": "iTXt",
+          "bytes": 575,
+          "sha256": "2a411039345fb9f3130666f422e5d20b35296af20d58d2db0b5f10df622bd8e8"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "e38eced7a20ec83d7c13c6f9cc853f18c7886e90e04cc8d52dba6b331e458b35"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "a204ece157b47820fee58b61f1196221b45baa469bd253f6bbfb43755527fc62"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "c7704d892067adf0d1d754ff151e6e04ff2225fed7ee98857ba78305b9ce28f3"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "ace02b51295948a8f875019101649677197bc601846fc6c524ab0f739bccea16"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "3cb62c228da39bf79259382d94294690f88cbe939190b03ddee4ec4e076359d4"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "e6b6d4b76ff31d7e8635f0c39fbdb5c342a8144741b2a0d276cd7b19293f09df"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "4d2779daf51d40754f0e501ff015b66994cd53c87f457cab6bcfd067dc9ebde0"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "3cc0c6abe17ec4ba3049117043b8588c87cb6a36a06cdbf579ec16725f19f515"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "ff57515db2f2455b721c42665dd02ec7cde66590f649e97ba41b3ecc170a77f9"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "7004755e25ff0c6a72d8438d7677063a3ae2edeb0c678923350c93ab954130ac"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "5075a7b348ddbeff1ff259d3cfdf92521c4540e6b1c79f30f37740f321840c6d"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "603b24a65ba1b18d0e1bac618b121ac3ccd5597abad069d8f80e31faef29c724"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "2583f700d7b8711e77cfc89c0c000f15471d3adc2b8ad109cf640a46289d3410"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "8b992721edd9a66cca5e75b555eef43a294feda5f6767dc6eb3703e31392d195"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "7c760886883479c563d7c51d543e1eaa7fb37b75a13d9b57421666098fe83bf8"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 16384,
+          "sha256": "1946659df3740bc5b2304d2f9791cc8fcfca9535327b04b6375cbcd3627a93fd"
+        },
+        {
+          "type": "IDAT",
+          "bytes": 11855,
+          "sha256": "7c243ffe68ca630430bd1964560ddf18cc84802f9b554103f84513a98cb55781"
+        },
+        {
+          "type": "IEND",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    }
+  ]
+}
