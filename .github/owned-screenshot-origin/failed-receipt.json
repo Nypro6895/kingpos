@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "productSource": "73744c749b66da9b1eb98ff620b7c53eda012ebe",
+  "mode": "apply",
+  "status": "failed-or-unknown-readback-required-no-auto-retry",
+  "verified": false,
+  "submitted": false,
+  "attested": false,
+  "buildChanged": false,
+  "noAutomaticMutationRetry": true,
+  "newImages": [
+    {
+      "id": "b5400019-6963-882b-8011-28571baaca40",
+      "setId": "8daa5a93-5c53-4848-b1a3-1047b834fd8f",
+      "file": "iphone-02.png",
+      "oldId": "087b38ab-e70d-45fb-8d31-991ee07223b4",
+      "slot": 2,
+      "sourceSha256": "0181002122ca6f157f146caa0975e39d1d7a9bf7f07ce96cbcaacf834ae0962b",
+      "sourceMd5": "a6095dce6e323ddd046970db7cbc6fec",
+      "complete": false
+    }
+  ],
+  "deletedOldIds": [],
+  "reorderedSets": [],
+  "preservedIds": [
+    "964bc443-cc68-465f-a14d-828fae91ca20",
+    "0b527db0-5f9f-4b65-932e-0a18c7a4890f",
+    "aae00b2e-85af-42f3-9b7b-b3d72a845ba1",
+    "7f99ac06-ebcb-48d8-b7c9-ebf266f330dc",
+    "cd66ca3d-ad63-4236-a865-a7de264c6f80",
+    "8cde8962-3535-4532-abdb-0cb7c7b94bc8",
+    "20534915-2844-4f64-84b5-bf8c32c96e76",
+    "e664641a-234b-4b61-bb0c-14516d96e13b"
+  ],
+  "operations": [
+    {
+      "method": "GET",
+      "path": "/v1/apps/6821394475",
+      "attemptedAt": "2026-12-11T06:47:52.799Z",
+      "completed": true
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appStoreVersions/618c4a3b-33d0-4370-a361-0de0ba5c59a8",
+      "attemptedAt": "2026-12-11T06:47:53.397Z",
+      "completed": true
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appStoreVersions/618c4a3b-33d0-4370-a361-0de0ba5c59a8/build",
+      "attemptedAt": "2026-12-11T06:47:54.201Z",
+      "completed": true
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appStoreVersions/618c4a3b-33d0-4370-a361-0de0ba5c59a8/appStoreVersionLocalizations",
+      "attemptedAt": "2026-12-11T06:47:54.507Z",
+      "completed": true
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appStoreVersionLocalizations/4c50d919-ce4a-4c81-83bd-02f11329fb6c/appScreenshotSets",
+      "attemptedAt": "2026-12-11T06:47:54.786Z",
+      "completed": true
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appScreenshotSets/8daa5a93-5c53-4848-b1a3-1047b834fd8f/appScreenshots",
+      "attemptedAt": "2026-12-11T06:47:54.924Z",
+      "completed": true
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appScreenshotSets/3e84922e-a9c1-40e1-9e8f-386900f28c5a/appScreenshots",
+      "attemptedAt": "2026-12-11T06:47:55.070Z",
+      "completed": true
+    },
+    {
+      "method": "GET",
+      "path": "/v1/apps/6821394475",
+      "attemptedAt": "2026-12-11T06:47:55.435Z",
+      "completed": true
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appStoreVersions/618c4a3b-33d0-4370-a361-0de0ba5c59a8",
+      "attemptedAt": "2026-12-11T06:47:55.555Z",
+      "completed": true
+    },
+    {
+      "method": "GET",
+      "path": "/v1/appStoreVersions/618c4a3b-33d0-4370-a361-0de0ba5c59a8/build",
+      "attemptedAt": "2026-12-11T06:47:56.126Z",
+      "completed": true
+    },
+    {
+      "method": "POST",
+      "path": "/v1/appScreenshots",
+      "attemptedAt": "2026-12-11T06:47:56.445Z",
+      "completed": true
+    }
+  ],
+  "before": {
+    "versionAttributes": {
+      "platform": "IOS",
+      "versionString": "1.0.1",
+      "appStoreState": "PREPARE_FOR_SUBMISSION",
+      "appVersionState": "PREPARE_FOR_SUBMISSION",
+      "copyright": "2026 Reylumi LLC",
+      "reviewType": "APP_STORE",
+      "releaseType": "MANUAL",
+      "earliestReleaseDate": null,
+      "usesIdfa": null,
+      "downloadable": true,
+      "createdDate": "2026-10-10T09:33:46-07:00"
+    },
+    "selectedBuild": {
+      "id": "c73d5597-6ec9-43da-8218-98d7396b021e",
+      "build": "116"
+    }
+  },
+  "errorCode": "UPLOAD_ORIGIN_DENIED"
+}
