@@ -1,0 +1,53 @@
+{
+  "kind": "change",
+  "changeId": "store-privacy-precise-gps-clarification-20261210",
+  "status": "ready",
+  "summary": "User-delegated coordinator approval of exact tested GPS privacy sentence and Precise Location YES/linked; immutable native source P, no blanket tracking/provider attestation",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "lib/legal-policies.ts",
+    "docs/store-privacy-clarification-20261210.md",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\privacy-approval\\approved-source-p",
+    "commit": "46fedee6ebaa05cae20ac654fabb4c409bbdcfd4"
+  },
+  "validation": [
+    {
+      "name": "Exact frozen P product bytes match tested c558 source",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/privacy-patch/scope-and-qa-proof.json"
+    },
+    {
+      "name": "Owning legal/render suites 13/13; actual-page viewport checks 46/46; scoped lint 0/0",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/privacy-patch/handoff.json"
+    },
+    {
+      "name": "User-delegated decision accepted by coordinator for exact GPS sentence and Precise Location YES/linked",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/privacy-approval/approval-decision.json"
+    }
+  ],
+  "dependencies": [],
+  "integrationOfEvents": [
+    "47a70efa-c0d6-4ea9-a475-b27f38d3b357"
+  ],
+  "supersedesEvents": [],
+  "approvalEvidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/privacy-approval/approval-decision.json",
+  "approvalScope": "Exact GPS sentence + proposed Precise Location collected/linked only; no blanket tracking/provider attestation",
+  "nativeAppSourceCommit": "46fedee6ebaa05cae20ac654fabb4c409bbdcfd4",
+  "id": "ac5e2467-4acf-48ac-b7a1-67111971d1d7",
+  "recordedAt": "2026-12-11T00:39:07.730Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-privacy-clarification-20261210",
+  "deletedFiles": [],
+  "fileHashes": {
+    "lib/legal-policies.ts": "c5587d5bd7da270c01d6029b08060381b9509a30f1e3f30533a4c5476c55ec4d",
+    "docs/store-privacy-clarification-20261210.md": "edac93691d7d14ce361da399d4b2473dcedbba4515aa1d907c288e01bfefee78",
+    "DEPLOY_QUEUE.md": "4a6b1a3e5d37340dd3bcc170c2f6195114ff019d1ebae11388b7a7061edecf89"
+  }
+}

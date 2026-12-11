@@ -1,3 +1,12 @@
+## 2026-12-10 — Privacy GPS: đã duyệt đúng phạm vi, sẵn sàng ghép P
+- Phạm vi: web / iOS; app source P `46fedee6ebaa05cae20ac654fabb4c409bbdcfd4` cố định, metadata approval được ghi riêng.
+- File chính: `lib/legal-policies.ts`; bằng chứng mới `docs/store-privacy-clarification-approved-20261210.md`.
+- Thay đổi & lý do: người dùng ủy quyền quyết định; coordinator duyệt đúng câu GPS đã kiểm tra và đề xuất Precise Location collected=YES / linked=YES dựa trên source thực tế. Không sửa thêm câu, ngày policy hay nội dung khác.
+- Ảnh hưởng / rủi ro: chỉ copy cho hành vi có sẵn; không quyền/collection/retention mới, không xác nhận tracking/provider toàn app. Các record chờ duyệt trước đây được giữ làm lịch sử.
+- Cần làm khi deploy: coordinator ghép đúng source P, chạy full native 115 và các release gates; không Store submission/attestation bởi agent này. Không migration hoặc biến môi trường cho câu copy.
+- Đã kiểm tra: source product SHA256 `c5587d5bd7da270c01d6029b08060381b9509a30f1e3f30533a4c5476c55ec4d` không đổi; 13/13 legal/render, 46/46 viewport checks, scoped lint 0/0 từ patch đã kiểm tra.
+- Trạng thái: đã duyệt phạm vi trên; READY để coordinator tích hợp, chưa deploy/attest bởi agent này.
+
 ## 2026-12-10 — Privacy: làm rõ GPS lưu trong phiên tìm kiếm, chờ duyệt pháp lý
 - Phạm vi: web / iOS; Windows dùng nội dung hosted sau bản web được duyệt.
 - File chính: `lib/legal-policies.ts`, `docs/store-privacy-clarification-20261210.md`.
