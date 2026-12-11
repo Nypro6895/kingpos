@@ -1,54 +1,42 @@
-name: Reylumi iOS Build Check
-
-# Validate the dedicated iOS branch without merging or deploying the website.
+name: Reylumi fresh ipad combined Store source 73744c7
 on:
   workflow_dispatch:
     inputs:
-      simulator_family:
-        description: 'Simulator family for the full native test suite (no upload)'
-        required: false
-        type: choice
-        default: iphone
-        options:
-          - iphone
-          - ipad
-  push:
-    branches: [codex/reylumi-ios-webview]
-    paths:
-      - 'ios/**'
-      - '.github/workflows/reylumi-ios-check.yml'
-
+      release_source_commit:
+        description: Exact new source requiring fresh full native gates
+        required: true
+        type: string
 permissions:
   contents: read
-
-run-name: iOS check (${{ inputs.simulator_family || 'iphone' }}) - ${{ github.sha }}
-
 concurrency:
-  group: reylumi-ios-check-${{ github.ref }}
-  cancel-in-progress: true
-
+  group: reylumi-reviewed-ipad-73744c749b66
+  cancel-in-progress: false
 jobs:
-  simulator-and-archive:
-    runs-on: macos-15
-    timeout-minutes: 45
+  test-and-archive:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release/store-combined-native-20261211-r15' && inputs.release_source_commit == '73744c749b66da9b1eb98ff620b7c53eda012ebe'
+    runs-on: macos-15-intel
+    timeout-minutes: 75
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
-      REYLUMI_SIMULATOR_FAMILY: ${{ inputs.simulator_family || 'iphone' }}
-    defaults:
-      run:
-        working-directory: ios
-        shell: bash
+      REYLUMI_COLD_POS_PREFLIGHT: '1'
+      REYLUMI_SIMULATOR_FAMILY: ipad
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 73744c749b66da9b1eb98ff620b7c53eda012ebe
+      - name: Verify exact new source and Xcode
+        run: |
+          test "$(git rev-parse HEAD)" = "73744c749b66da9b1eb98ff620b7c53eda012ebe"
+          python3 - <<'PY'
+          import subprocess
+          assert subprocess.check_output(['xcodebuild','-version'],text=True).strip()=='Xcode 26.3\nBuild version 17C529'
+          PY
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
       - run: npm ci
-        working-directory: .
-      - name: Rebuild source-bound production bundle (Services pilot OFF)
-        working-directory: .
+      - name: Rebuild exact new source-bound production bundle
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
@@ -57,25 +45,48 @@ jobs:
           KINGPOS_DISABLE_BACKGROUND_DISPATCH: '1'
           NEXT_TELEMETRY_DISABLED: '1'
         run: node scripts/ios/local-bundle-release.mjs prepare
-      - name: Install XcodeGen
-        run: brew install xcodegen
-      - name: Generate, test and archive
+      - name: Verify actual compiled Booking review CSS
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';import path from 'node:path';import{createHash}from'node:crypto';import{createRequire}from'node:module';import{execFileSync}from'node:child_process';import{fileURLToPath}from'node:url';
+          const require=createRequire(path.join(process.cwd(),'package.json')),ts=require('typescript'),postcss=require('postcss'),hash=b=>createHash('sha256').update(b).digest('hex'),check=(v,m)=>{if(!v)throw Error(m)};
+          export function inspectCompiledReview(js,css){
+           const ast=ts.createSourceFile('actual-app.js',js,ts.ScriptTarget.Latest,true,ts.ScriptKind.JS),candidates=[],anchors=['root','shell','progress','service','check','staffGroup','auth','avatar','textLink'];
+           function visit(node){if(ts.isObjectLiteralExpression(node)){const values={};for(const property of node.properties)if(ts.isPropertyAssignment(property)&&(ts.isIdentifier(property.name)||ts.isStringLiteral(property.name))&&ts.isStringLiteral(property.initializer))values[property.name.text]=property.initializer.text;if(anchors.every(k=>typeof values[k]==='string'))candidates.push({auth:values.auth,textLink:values.textLink});}ts.forEachChild(node,visit);}visit(ast);
+           check(candidates.length===1&&Object.values(candidates[0]).every(x=>/^[A-Za-z_][A-Za-z0-9_-]*$/.test(x)),'Exact emitted Booking CSS-module mapping is not unique');
+           const mapped=candidates[0],selector='.'+mapped.auth+'>button.'+mapped.textLink,baseHeightSelector='.'+mapped.textLink,root=postcss.parse(css),matches=[],heights=[];
+           root.walkRules(rule=>{const parents=[];for(let p=rule.parent;p;p=p.parent)if(p.type==='atrule')parents.push(p.name);if(parents.some(name=>name!=='layer'))return;const selectors=rule.selector.split(',').map(x=>x.replace(/\s+/g,''));if(selectors.includes(selector)){const declarations={};rule.walkDecls(d=>declarations[d.prop]=d.value);matches.push(declarations);}if(selectors.includes(baseHeightSelector))rule.walkDecls('min-height',d=>heights.push(d.value));});
+           check(matches.length===1&&matches[0]['min-width']==='44px'&&matches[0]['justify-content']==='center'&&heights.at(-1)==='44px','Actual compiled Booking Edit/Done 44px rule missing');return{moduleMapping:mapped,compiledSelector:selector,targetRule:{minWidth:matches[0]['min-width'],justifyContent:matches[0]['justify-content']},retainedBaseMinHeight:heights.at(-1)};
+          }
+          export function verifyCurrentBundle(source){
+           check(/^[a-f0-9]{40}$/.test(source??''),'Exact source required');const repo=process.cwd(),cssSourcePath='app/book/[salonId]/booking-wizard.module.css',sourceCss=execFileSync('git',['cat-file','blob',source+':'+cssSourcePath],{cwd:repo});check(sourceCss.equals(fs.readFileSync(path.join(repo,cssSourcePath))),'Working Booking stylesheet differs from frozen Git source');
+           const folder=path.join(repo,'ios/Reylumi/LocalAppBundle'),css=fs.readFileSync(path.join(folder,'app.css')),js=fs.readFileSync(path.join(folder,'app.js')),manifestRaw=fs.readFileSync(path.join(folder,'manifest.json')),manifest=JSON.parse(manifestRaw);check(manifest.files.find(f=>f.path==='app.css')?.sha256===hash(css)&&manifest.files.find(f=>f.path==='app.js')?.sha256===hash(js),'Actual compiled bundle hashes differ from manifest');
+           const proof={verified:true,checkedAt:new Date().toISOString(),source,sourceCssPath:cssSourcePath,sourceCssSha256:hash(sourceCss),appCssSha256:hash(css),appJavaScriptSha256:hash(js),bundleBuildId:manifest.buildId,bundleManifestSha256:hash(manifestRaw),...inspectCompiledReview(js.toString(),css.toString()),appJavaScriptMayRemainByteIdentical:true,proofIsReadOnly:true,physicalHitboxMeasured:false,packageBytesChangedByProof:false};fs.mkdirSync(path.join(repo,'ios/build'),{recursive:true});fs.writeFileSync(path.join(repo,'ios/build/booking-review-css-proof.json'),JSON.stringify(proof,null,2)+'\n',{flag:'wx'});console.log(JSON.stringify(proof));return proof;
+          }
+          if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))verifyCurrentBundle(process.argv[2]);
+          verifyCurrentBundle('73744c749b66da9b1eb98ff620b7c53eda012ebe');
+          NODE
+      - name: Build exact tested XcodeGen2.49.0
+        run: |
+          brew update
+          brew install xcodegen
+          test "$(xcodegen --version)" = "Version: 2.49.0"
+      - name: Full iPad simulator suite and unsigned archive
+        working-directory: ios
         run: bash scripts/check-build.sh
-      - name: Save build results
+      - uses: actions/upload-artifact@v4
         if: always()
-        uses: actions/upload-artifact@v4
         with:
-          name: reylumi-ios-check-${{ github.run_number }}
+          name: reylumi-reviewed-ipad-${{ github.run_number }}
           path: |
-            ios/build/build-receipt.json
-            ios/build/local-bundle-provenance.json
-            ios/build/test-execution-receipt.json
-            ios/build/check.*/SimulatorTests*.xcresult
-            ios/build/check.*/TestInventory.json
-            ios/build/check.*/devices.json
-            ios/build/test-build.log
             ios/build/test.log
+            ios/build/cold-pos-preflight.log
+            ios/build/cold-pos-preflight-receipt.json
+            ios/build/test-build.log
+            ios/build/test-execution-receipt.json
             ios/build/archive.log
-            ios/build/check.*/Reylumi-unsigned.xcarchive
-          if-no-files-found: warn
+            ios/build/build-receipt.json
+            ios/build/booking-review-css-proof.json
+            ios/build/local-bundle-provenance.json
+          if-no-files-found: error
           retention-days: 7

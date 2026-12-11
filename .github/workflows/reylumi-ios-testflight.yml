@@ -1,11 +1,11 @@
-name: Reylumi TestFlight
+name: Reylumi fresh iphone combined Store source 73744c7
 on:
   workflow_dispatch:
-  push:
-    branches: [codex/reylumi-ios-webview]
-    paths:
-      - '.github/workflows/reylumi-ios-testflight.yml'
-      - 'ios/scripts/testflight.sh'
+    inputs:
+      release_source_commit:
+        description: Exact new source requiring fresh full native gates
+        required: true
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -13,18 +13,49 @@ concurrency:
   cancel-in-progress: false
 jobs:
   upload:
-    runs-on: macos-15
-    timeout-minutes: 45
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release/store-combined-native-20261211-r15' && inputs.release_source_commit == '73744c749b66da9b1eb98ff620b7c53eda012ebe'
+    runs-on: macos-15-intel
+    timeout-minutes: 75
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      REYLUMI_COLD_POS_PREFLIGHT: '1'
+      REYLUMI_SIMULATOR_FAMILY: iphone
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 73744c749b66da9b1eb98ff620b7c53eda012ebe
+      - name: Verify exact new source and Xcode
+        run: |
+          test "$(git rev-parse HEAD)" = "73744c749b66da9b1eb98ff620b7c53eda012ebe"
+          python3 - <<'PY'
+          import subprocess
+          assert subprocess.check_output(['xcodebuild','-version'],text=True).strip()=='Xcode 26.3\nBuild version 17C529'
+          PY
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
+      - name: Bind reviewed GET tools to runner temporary paths
+        run: |
+          printf '%s\n' "RECOVERY_H_ASSETS=$RUNNER_TEMP/reylumi-profile-read" >> "$GITHUB_ENV"
+          printf '%s\n' "REYLUMI_PROFILE_FETCH_AUDIT=$RUNNER_TEMP/reylumi-approved-profile-fetch-audit.jsonl" >> "$GITHUB_ENV"
+      - name: Materialize reviewed scoped GET tools outside checkout
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from'node:fs';import path from'node:path';import{gunzipSync}from'node:zlib';import{createHash}from'node:crypto';
+          const assets=JSON.parse(gunzipSync(Buffer.from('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','base64')).toString()),expected={"approved-profile-fetch-loader.mjs":"43456d49e984a6b70feead016c3650266eed5cf8c249ce9c2bf30eb1d84ea466","profile-get-probe.mjs":"0086c247a43264117228ff78687a64ca9936286648e5e2f67b40bbb4ca183fd0"};fs.mkdirSync(process.env.RECOVERY_H_ASSETS,{recursive:true});for(const[name,body]of Object.entries(assets)){if(createHash('sha256').update(body).digest('hex')!==expected[name])throw Error('REVIEWED_ASSET_CHANGED');fs.writeFileSync(path.join(process.env.RECOVERY_H_ASSETS,name),body,{flag:'wx',mode:0o600});}
+          NODE
+      - name: GET-only approved profile diagnostic before full build
+        env:
+          REYLUMI_APPROVED_PROFILE_READ_RETRY: '1'
+          NODE_OPTIONS: --import=${{ runner.temp }}/reylumi-profile-read/approved-profile-fetch-loader.mjs
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          APP_STORE_CONNECT_KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+        run: node "$RECOVERY_H_ASSETS/profile-get-probe.mjs"
       - run: npm ci
-      - name: Rebuild source-bound production bundle (Services pilot OFF)
+      - name: Rebuild exact new source-bound production bundle
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
@@ -33,39 +64,247 @@ jobs:
           KINGPOS_DISABLE_BACKGROUND_DISPATCH: '1'
           NEXT_TELEMETRY_DISABLED: '1'
         run: node scripts/ios/local-bundle-release.mjs prepare
-      - run: brew install xcodegen
+      - name: Verify actual compiled Booking review CSS
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';import path from 'node:path';import{createHash}from'node:crypto';import{createRequire}from'node:module';import{execFileSync}from'node:child_process';import{fileURLToPath}from'node:url';
+          const require=createRequire(path.join(process.cwd(),'package.json')),ts=require('typescript'),postcss=require('postcss'),hash=b=>createHash('sha256').update(b).digest('hex'),check=(v,m)=>{if(!v)throw Error(m)};
+          export function inspectCompiledReview(js,css){
+           const ast=ts.createSourceFile('actual-app.js',js,ts.ScriptTarget.Latest,true,ts.ScriptKind.JS),candidates=[],anchors=['root','shell','progress','service','check','staffGroup','auth','avatar','textLink'];
+           function visit(node){if(ts.isObjectLiteralExpression(node)){const values={};for(const property of node.properties)if(ts.isPropertyAssignment(property)&&(ts.isIdentifier(property.name)||ts.isStringLiteral(property.name))&&ts.isStringLiteral(property.initializer))values[property.name.text]=property.initializer.text;if(anchors.every(k=>typeof values[k]==='string'))candidates.push({auth:values.auth,textLink:values.textLink});}ts.forEachChild(node,visit);}visit(ast);
+           check(candidates.length===1&&Object.values(candidates[0]).every(x=>/^[A-Za-z_][A-Za-z0-9_-]*$/.test(x)),'Exact emitted Booking CSS-module mapping is not unique');
+           const mapped=candidates[0],selector='.'+mapped.auth+'>button.'+mapped.textLink,baseHeightSelector='.'+mapped.textLink,root=postcss.parse(css),matches=[],heights=[];
+           root.walkRules(rule=>{const parents=[];for(let p=rule.parent;p;p=p.parent)if(p.type==='atrule')parents.push(p.name);if(parents.some(name=>name!=='layer'))return;const selectors=rule.selector.split(',').map(x=>x.replace(/\s+/g,''));if(selectors.includes(selector)){const declarations={};rule.walkDecls(d=>declarations[d.prop]=d.value);matches.push(declarations);}if(selectors.includes(baseHeightSelector))rule.walkDecls('min-height',d=>heights.push(d.value));});
+           check(matches.length===1&&matches[0]['min-width']==='44px'&&matches[0]['justify-content']==='center'&&heights.at(-1)==='44px','Actual compiled Booking Edit/Done 44px rule missing');return{moduleMapping:mapped,compiledSelector:selector,targetRule:{minWidth:matches[0]['min-width'],justifyContent:matches[0]['justify-content']},retainedBaseMinHeight:heights.at(-1)};
+          }
+          export function verifyCurrentBundle(source){
+           check(/^[a-f0-9]{40}$/.test(source??''),'Exact source required');const repo=process.cwd(),cssSourcePath='app/book/[salonId]/booking-wizard.module.css',sourceCss=execFileSync('git',['cat-file','blob',source+':'+cssSourcePath],{cwd:repo});check(sourceCss.equals(fs.readFileSync(path.join(repo,cssSourcePath))),'Working Booking stylesheet differs from frozen Git source');
+           const folder=path.join(repo,'ios/Reylumi/LocalAppBundle'),css=fs.readFileSync(path.join(folder,'app.css')),js=fs.readFileSync(path.join(folder,'app.js')),manifestRaw=fs.readFileSync(path.join(folder,'manifest.json')),manifest=JSON.parse(manifestRaw);check(manifest.files.find(f=>f.path==='app.css')?.sha256===hash(css)&&manifest.files.find(f=>f.path==='app.js')?.sha256===hash(js),'Actual compiled bundle hashes differ from manifest');
+           const proof={verified:true,checkedAt:new Date().toISOString(),source,sourceCssPath:cssSourcePath,sourceCssSha256:hash(sourceCss),appCssSha256:hash(css),appJavaScriptSha256:hash(js),bundleBuildId:manifest.buildId,bundleManifestSha256:hash(manifestRaw),...inspectCompiledReview(js.toString(),css.toString()),appJavaScriptMayRemainByteIdentical:true,proofIsReadOnly:true,physicalHitboxMeasured:false,packageBytesChangedByProof:false};fs.mkdirSync(path.join(repo,'ios/build'),{recursive:true});fs.writeFileSync(path.join(repo,'ios/build/booking-review-css-proof.json'),JSON.stringify(proof,null,2)+'\n',{flag:'wx'});console.log(JSON.stringify(proof));return proof;
+          }
+          if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))verifyCurrentBundle(process.argv[2]);
+          verifyCurrentBundle('73744c749b66da9b1eb98ff620b7c53eda012ebe');
+          NODE
+      - name: Build exact tested XcodeGen2.49.0
+        run: |
+          brew update
+          brew install xcodegen
+          test "$(xcodegen --version)" = "Version: 2.49.0"
       - name: Test simulator and unsigned archive
         working-directory: ios
         run: bash scripts/check-build.sh
       - name: Sign and upload to TestFlight
         working-directory: ios
-        shell: bash
         env:
+          REYLUMI_APPROVED_PROFILE_READ_RETRY: '1'
+          NODE_OPTIONS: --import=${{ runner.temp }}/reylumi-profile-read/approved-profile-fetch-loader.mjs
           IOS_DISTRIBUTION_P12: ${{ secrets.IOS_DISTRIBUTION_P12 }}
           IOS_DISTRIBUTION_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_PASSWORD }}
           IOS_PROVISIONING_PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE }}
           APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
           APP_STORE_CONNECT_KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
-          APP_STORE_CONNECT_APP_ID: ${{ vars.APP_STORE_CONNECT_APP_ID }}
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          APP_STORE_CONNECT_APP_ID: ${{ vars.APP_STORE_CONNECT_APP_ID }}
         run: bash scripts/testflight.sh
+      - name: Inspect actual signed Mach-O SDK and privacy inputs
+        run: |
+          python3 - --source '73744c749b66da9b1eb98ff620b7c53eda012ebe' <<'PY'
+          """Read-only final archive/IPA inspection. No signing, provider calls or app edits."""
+          import argparse, hashlib, json, os, pathlib, plistlib, re, shlex, stat, subprocess, tempfile, zipfile
+          
+          MAGIC = {bytes.fromhex(h) for h in ['feedface', 'cefaedfe', 'feedfacf', 'cffaedfe', 'cafebabe', 'bebafeca', 'cafebabf', 'bfbafeca']}
+          LIMIT = 64 * 1024 * 1024
+          sha = lambda b: hashlib.sha256(b).hexdigest()
+          
+          def parse_libraries(text):
+              result = []
+              for line in text.splitlines():
+                  match = re.match(r'^\s+(.+?)\s+\(compatibility version ([^,]+), current version ([^)]+)\)', line)
+                  if match:
+                      result.append({'installName': match[1], 'compatibilityVersion': match[2], 'currentVersion': match[3]})
+              return result
+          
+          def parse_uuids(text):
+              return [{'uuid': m[1], 'architecture': m[2]} for m in re.finditer(r'UUID: ([0-9A-Fa-f-]{36}) \(([^)]+)\)', text)]
+          
+          def parse_linker(text):
+              results = []
+              for line in text.splitlines():
+                  if not re.search(r'/(?:clang|clang\+\+|ld)\s', line) or ' -o ' not in line:
+                      continue
+                  tokens = shlex.split(line)
+                  frameworks, libraries, archives, lists, responses = [], [], [], [], []
+                  for i, token in enumerate(tokens):
+                      if token in ['-framework', '-weak_framework'] and i + 1 < len(tokens):
+                          frameworks.append({'name': tokens[i+1], 'weak': token == '-weak_framework'})
+                      elif token.startswith('-l') and len(token) > 2 and token not in ['-linker-signed', '-ld_classic']:
+                          libraries.append(token[2:])
+                      elif token.endswith('.a'):
+                          archives.append(token)
+                      elif token == '-filelist' and i + 1 < len(tokens):
+                          lists.append(tokens[i+1])
+                      elif token.startswith('@') and token.endswith('.resp'):
+                          responses.append(token[1:])
+                  results.append({'frameworks': frameworks, 'libraries': libraries, 'staticArchives': archives, 'fileLists': lists, 'responseFiles': responses})
+              return results
+          
+          def command(args):
+              p = subprocess.run(args, capture_output=True, text=True, timeout=30, check=False)
+              if p.returncode != 0:
+                  raise RuntimeError('Inspection tool failed: ' + args[0] + '/' + args[1])
+              if len(p.stdout.encode()) > LIMIT:
+                  raise RuntimeError('Oversized inspection output')
+              return p.stdout
+          
+          def safe_leaf(name):
+              p = pathlib.PurePosixPath(name)
+              assert not p.is_absolute() and '..' not in p.parts and '\\' not in name
+              return p
+          
+          def relative_input(value, checkout):
+              # Record provenance without leaking runner/user-directory prefixes.
+              p = pathlib.Path(value)
+              if p.is_relative_to(checkout):
+                  return p.relative_to(checkout).as_posix()
+              if value.startswith('/Applications/Xcode_26.3.app/'):
+                  return '<Xcode26.3>/' + value[len('/Applications/Xcode_26.3.app/'):]
+              if value.startswith(('/usr/', '/System/')) or value.startswith('@'):
+                  return value
+              return '<external>/' + p.name
+          
+          def main():
+              parser = argparse.ArgumentParser()
+              parser.add_argument('--source', required=True)
+              args = parser.parse_args()
+              assert re.fullmatch('[a-f0-9]{40}', args.source)
+              checkout = pathlib.Path.cwd().resolve()
+              assert command(['git', 'rev-parse', 'HEAD']).strip() == args.source
+              archive = checkout / 'ios/build/Reylumi.xcarchive/Products/Applications/Reylumi.app'
+              ipa = checkout / 'ios/build/export/Reylumi.ipa'
+              output = checkout / 'ios/build/native-sdk-link-inventory.json'
+              assert archive.is_dir() and not archive.is_symlink() and ipa.is_file() and not output.exists()
+              inventory_path = checkout / 'ios/build/archive-privacy-inventory.json'
+              receipt_path = checkout / 'ios/build/archive-privacy-inventory-receipt.json'
+              privacy_receipt = json.loads(receipt_path.read_text())
+              assert privacy_receipt['sourceCommit'] == args.source and privacy_receipt['status'] == 'collected'
+              assert privacy_receipt['inventorySha256'] == sha(inventory_path.read_bytes())
+              bundle = json.loads((checkout / 'ios/build/local-bundle-provenance.json').read_text())
+              assert bundle['source']['commit'] == args.source
+              identities, executables, manifests, framework_infos = [], [], [], []
+              def inspect(kind, name, content, actual_path):
+                  if content[:4] not in MAGIC:
+                      return
+                  libraries = parse_libraries(command(['xcrun', 'otool', '-L', str(actual_path)]))
+                  uuids = parse_uuids(command(['xcrun', 'dwarfdump', '--uuid', str(actual_path)]))
+                  assert uuids, 'Mach-O UUID unavailable'
+                  executables.append({'input': kind, 'path': name, 'bytes': len(content), 'sha256': sha(content), 'uuids': uuids, 'linkedDynamicLibraries': libraries})
+              def metadata(kind, name, content):
+                  if name.endswith('/Info.plist') or name == 'Info.plist':
+                      info = plistlib.loads(content)
+                      if name == 'Info.plist':
+                          assert info['CFBundleIdentifier'] == 'com.reylumi.ios' and info['CFBundleShortVersionString'] == '1.0.1' and int(info['CFBundleVersion']) > 116
+                          identities.append({'input': kind, 'bundle': info['CFBundleIdentifier'], 'version': info['CFBundleShortVersionString'], 'build': info['CFBundleVersion'], 'infoSha256': sha(content)})
+                      elif '.framework/' in name:
+                          framework_infos.append({'input': kind, 'path': name, 'sha256': sha(content), 'bundle': info.get('CFBundleIdentifier'), 'name': info.get('CFBundleName'), 'version': info.get('CFBundleShortVersionString')})
+                  if name.endswith('PrivacyInfo.xcprivacy'):
+                      claims = plistlib.loads(content)
+                      manifests.append({'input': kind, 'path': name, 'sha256': sha(content), 'claims': claims})
+              archive_files = sorted(p for p in archive.rglob('*') if p.is_file())
+              assert len(archive_files) < 10000
+              for p in archive_files:
+                  assert not p.is_symlink() and p.resolve().is_relative_to(archive)
+                  name = p.relative_to(archive).as_posix()
+                  with p.open('rb') as stream:
+                      magic = stream.read(4)
+                  if magic in MAGIC:
+                      inspect('signed-archive', name, p.read_bytes(), p)
+                  elif name.endswith(('Info.plist', 'PrivacyInfo.xcprivacy')):
+                      metadata('signed-archive', name, p.read_bytes())
+              temp_parent = pathlib.Path(os.environ['RUNNER_TEMP']).resolve()
+              with tempfile.TemporaryDirectory(prefix='reylumi-sdk-inspect-', dir=temp_parent) as temp:
+                  with zipfile.ZipFile(ipa) as z:
+                      assert len(z.infolist()) < 10000 and sum(i.file_size for i in z.infolist()) < 512 * 1024 * 1024
+                      seen = set()
+                      for entry in z.infolist():
+                          safe_leaf(entry.filename)
+                          assert entry.filename not in seen and not stat.S_ISLNK(entry.external_attr >> 16)
+                          seen.add(entry.filename)
+                          if entry.is_dir() or not entry.filename.startswith('Payload/Reylumi.app/'):
+                              continue
+                          assert entry.file_size <= LIMIT
+                          name = entry.filename[len('Payload/Reylumi.app/'):]
+                          with z.open(entry) as stream:
+                              magic = stream.read(4)
+                          if magic in MAGIC:
+                              content = z.read(entry)
+                              p = pathlib.Path(temp) / str(len(executables))
+                              p.write_bytes(content)
+                              inspect('exported-ipa', name, content, p)
+                          elif name.endswith(('Info.plist', 'PrivacyInfo.xcprivacy')):
+                              metadata('exported-ipa', name, z.read(entry))
+              assert len(identities) == 2 and identities[0]['build'] == identities[1]['build']
+              assert any(e['input'] == 'signed-archive' and e['path'] == 'Reylumi' for e in executables)
+              assert any(e['input'] == 'exported-ipa' and e['path'] == 'Reylumi' for e in executables)
+              linker_log = checkout / 'ios/build/testflight-archive.log'
+              linker = parse_linker(linker_log.read_text())
+              assert linker, 'Actual archive linker command unavailable'
+              for row in linker:
+                  files = []
+                  for raw in row['fileLists']:
+                      p = pathlib.Path(raw)
+                      assert p.resolve().is_relative_to(checkout / 'ios/build/DerivedData-signed') and p.is_file() and not p.is_symlink()
+                      content = p.read_bytes()
+                      lines = [s.strip().strip('"') for s in content.decode().splitlines() if s.strip()]
+                      files.append({'path': relative_input(raw, checkout), 'sha256': sha(content), 'objects': [relative_input(s, checkout) for s in lines]})
+                  row['fileLists'] = files
+                  responses = []
+                  for raw in row['responseFiles']:
+                      p = pathlib.Path(raw)
+                      assert p.resolve().is_relative_to(checkout / 'ios/build/DerivedData-signed') and p.is_file() and not p.is_symlink()
+                      content = p.read_bytes()
+                      parsed = parse_linker('/clang ' + content.decode() + ' -o <observed>')
+                      assert len(parsed) == 1 and not parsed[0]['responseFiles'] and not parsed[0]['fileLists'], 'Nested linker response requires review'
+                      parsed = parsed[0]
+                      parsed['staticArchives'] = [relative_input(s, checkout) for s in parsed['staticArchives']]
+                      responses.append({'path': relative_input(raw, checkout), 'sha256': sha(content), 'observedInputs': parsed})
+                  row['responseFiles'] = responses
+                  row['staticArchives'] = [relative_input(s, checkout) for s in row['staticArchives']]
+              report = {'schemaVersion': 1, 'sourceCommit': args.source, 'readOnly': True, 'providerCalls': 0, 'bundleBuildId': bundle['bundle']['buildId'], 'identities': identities, 'ipaSha256': sha(ipa.read_bytes()), 'executables': executables, 'embeddedFrameworkMetadata': framework_infos, 'privacyManifests': manifests, 'archiveLinkerInputs': linker, 'archiveLogSha256': sha(linker_log.read_bytes()), 'existingPrivacyInventorySha256': sha(inventory_path.read_bytes()), 'xcodeAggregatedPrivacyReport': {'generated': False, 'reason': 'Apple documents Organizer Generate Privacy Report; no documented headless command was established. This measured inventory is not that report.'}, 'limits': ['Dynamic load commands identify linked binary dependencies, not data collection behavior.', 'Static inputs and object provenance are observed; unnamed or inlined SDK code cannot be classified exhaustively.', 'Manifest declarations are supplied claims. No provider tracking attestation or App Store submission is implied.']}
+              output.write_text(json.dumps(report, indent=2) + '\n')
+              print(json.dumps({'collected': True, 'source': args.source, 'build': identities[0]['build'], 'executables': len(executables), 'manifests': len(manifests), 'frameworkMetadata': len(framework_infos), 'file': output.name, 'sha256': sha(output.read_bytes())}))
+          
+          if __name__ == '__main__':
+              main()
+          PY
+      - name: Preserve sanitized scoped GET audit
+        if: always()
+        run: |
+          mkdir -p ios/build
+          if [ -f "$REYLUMI_PROFILE_FETCH_AUDIT" ]; then cp "$REYLUMI_PROFILE_FETCH_AUDIT" ios/build/profile-get-fetch-audit.jsonl; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: reylumi-testflight-${{ github.run_number }}-${{ github.run_attempt }}
           path: |
             ios/build/test.log
+            ios/build/cold-pos-preflight.log
+            ios/build/cold-pos-preflight-receipt.json
             ios/build/test-build.log
             ios/build/test-execution-receipt.json
             ios/build/archive.log
             ios/build/build-receipt.json
+            ios/build/booking-review-css-proof.json
             ios/build/local-bundle-provenance.json
+            ios/build/profile-get-diagnostic.json
+            ios/build/profile-get-fetch-audit.jsonl
             ios/build/archive-privacy-inventory.json
-            ios/build/archive-privacy-receipt.json
+            ios/build/native-sdk-link-inventory.json
+            ios/build/archive-privacy-inventory-receipt.json
             ios/build/notification-profile-selection.json
             ios/build/testflight-*.log
             ios/build/testflight-receipt.json
             ios/build/testflight-processing.json
             ios/build/release-version-preflight.json
+          if-no-files-found: error
           retention-days: 7
