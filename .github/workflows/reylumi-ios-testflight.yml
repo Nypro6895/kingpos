@@ -1,11 +1,11 @@
-name: Reylumi TestFlight
+name: Reylumi fresh iphone Store UI source 7898f6c
 on:
   workflow_dispatch:
-  push:
-    branches: [codex/reylumi-ios-webview]
-    paths:
-      - '.github/workflows/reylumi-ios-testflight.yml'
-      - 'ios/scripts/testflight.sh'
+    inputs:
+      release_source_commit:
+        description: Exact new source requiring fresh full native gates
+        required: true
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -13,18 +13,49 @@ concurrency:
   cancel-in-progress: false
 jobs:
   upload:
-    runs-on: macos-15
-    timeout-minutes: 45
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release/store-touch-target-native116-20261210-r12' && inputs.release_source_commit == '7898f6c52690fcdc7cb5cd56b1a022553d7b20ec'
+    runs-on: macos-15-intel
+    timeout-minutes: 75
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      REYLUMI_COLD_POS_PREFLIGHT: '1'
+      REYLUMI_SIMULATOR_FAMILY: iphone
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 7898f6c52690fcdc7cb5cd56b1a022553d7b20ec
+      - name: Verify exact new source and Xcode
+        run: |
+          test "$(git rev-parse HEAD)" = "7898f6c52690fcdc7cb5cd56b1a022553d7b20ec"
+          python3 - <<'PY'
+          import subprocess
+          assert subprocess.check_output(['xcodebuild','-version'],text=True).strip()=='Xcode 26.3\nBuild version 17C529'
+          PY
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
+      - name: Bind reviewed GET tools to runner temporary paths
+        run: |
+          printf '%s\n' "RECOVERY_H_ASSETS=$RUNNER_TEMP/reylumi-profile-read" >> "$GITHUB_ENV"
+          printf '%s\n' "REYLUMI_PROFILE_FETCH_AUDIT=$RUNNER_TEMP/reylumi-approved-profile-fetch-audit.jsonl" >> "$GITHUB_ENV"
+      - name: Materialize reviewed scoped GET tools outside checkout
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from'node:fs';import path from'node:path';import{gunzipSync}from'node:zlib';import{createHash}from'node:crypto';
+          const assets=JSON.parse(gunzipSync(Buffer.from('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','base64')).toString()),expected={"approved-profile-fetch-loader.mjs":"43456d49e984a6b70feead016c3650266eed5cf8c249ce9c2bf30eb1d84ea466","profile-get-probe.mjs":"97a96db502e024b661678d20798a2075f2768051e1079c3dbb01ca4d36cbf2f7"};fs.mkdirSync(process.env.RECOVERY_H_ASSETS,{recursive:true});for(const[name,body]of Object.entries(assets)){if(createHash('sha256').update(body).digest('hex')!==expected[name])throw Error('REVIEWED_ASSET_CHANGED');fs.writeFileSync(path.join(process.env.RECOVERY_H_ASSETS,name),body,{flag:'wx',mode:0o600});}
+          NODE
+      - name: GET-only approved profile diagnostic before full build
+        env:
+          REYLUMI_APPROVED_PROFILE_READ_RETRY: '1'
+          NODE_OPTIONS: --import=${{ runner.temp }}/reylumi-profile-read/approved-profile-fetch-loader.mjs
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          APP_STORE_CONNECT_KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+        run: node "$RECOVERY_H_ASSETS/profile-get-probe.mjs"
       - run: npm ci
-      - name: Rebuild source-bound production bundle (Services pilot OFF)
+      - name: Rebuild exact new source-bound production bundle
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
@@ -33,39 +64,54 @@ jobs:
           KINGPOS_DISABLE_BACKGROUND_DISPATCH: '1'
           NEXT_TELEMETRY_DISABLED: '1'
         run: node scripts/ios/local-bundle-release.mjs prepare
-      - run: brew install xcodegen
+      - name: Build exact tested XcodeGen2.49.0
+        run: |
+          brew update
+          brew install xcodegen
+          test "$(xcodegen --version)" = "Version: 2.49.0"
       - name: Test simulator and unsigned archive
         working-directory: ios
         run: bash scripts/check-build.sh
       - name: Sign and upload to TestFlight
         working-directory: ios
-        shell: bash
         env:
+          REYLUMI_APPROVED_PROFILE_READ_RETRY: '1'
+          NODE_OPTIONS: --import=${{ runner.temp }}/reylumi-profile-read/approved-profile-fetch-loader.mjs
           IOS_DISTRIBUTION_P12: ${{ secrets.IOS_DISTRIBUTION_P12 }}
           IOS_DISTRIBUTION_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_PASSWORD }}
           IOS_PROVISIONING_PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE }}
           APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
           APP_STORE_CONNECT_KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
-          APP_STORE_CONNECT_APP_ID: ${{ vars.APP_STORE_CONNECT_APP_ID }}
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          APP_STORE_CONNECT_APP_ID: ${{ vars.APP_STORE_CONNECT_APP_ID }}
         run: bash scripts/testflight.sh
+      - name: Preserve sanitized scoped GET audit
+        if: always()
+        run: |
+          mkdir -p ios/build
+          if [ -f "$REYLUMI_PROFILE_FETCH_AUDIT" ]; then cp "$REYLUMI_PROFILE_FETCH_AUDIT" ios/build/profile-get-fetch-audit.jsonl; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: reylumi-testflight-${{ github.run_number }}-${{ github.run_attempt }}
           path: |
             ios/build/test.log
+            ios/build/cold-pos-preflight.log
+            ios/build/cold-pos-preflight-receipt.json
             ios/build/test-build.log
             ios/build/test-execution-receipt.json
             ios/build/archive.log
             ios/build/build-receipt.json
             ios/build/local-bundle-provenance.json
+            ios/build/profile-get-diagnostic.json
+            ios/build/profile-get-fetch-audit.jsonl
             ios/build/archive-privacy-inventory.json
-            ios/build/archive-privacy-receipt.json
+            ios/build/archive-privacy-inventory-receipt.json
             ios/build/notification-profile-selection.json
             ios/build/testflight-*.log
             ios/build/testflight-receipt.json
             ios/build/testflight-processing.json
             ios/build/release-version-preflight.json
+          if-no-files-found: error
           retention-days: 7
