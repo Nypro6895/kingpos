@@ -1,3 +1,12 @@
+## 2026-12-10 — Privacy: làm rõ GPS lưu trong phiên tìm kiếm, chờ duyệt pháp lý
+- Phạm vi: web / iOS; Windows dùng nội dung hosted sau bản web được duyệt.
+- File chính: `lib/legal-policies.ts`, `docs/store-privacy-clarification-20261210.md`.
+- Thay đổi & lý do: thêm đúng một câu tiếng Anh đã chuẩn bị để nói rõ tọa độ GPS, kể cả tọa độ chính xác, có thể được lưu cùng phiên và mã tài khoản/người xem nhằm giữ nhất quán khoảng cách, kết quả, sắp xếp và phân trang.
+- Ảnh hưởng / rủi ro: chỉ copy pháp lý cho hành vi đang có; không đổi ngày policy, pháp nhân, quyền, collection/tracking, retention, bảo mật, thanh toán hay dữ liệu cũ. Policy hiện không có bản VN; không tạo bản dịch giả trong sản phẩm.
+- Cần làm khi deploy: chủ app duyệt đúng câu/khai báo pháp lý trước; sau đó coordinator ghép theo baseline và đánh giá bundle/native. Không migration, không biến môi trường; tuyệt đối chưa publish/attest từ worktree này.
+- Đã kiểm tra: 13/13 legal/render/approved-retention PASS; scoped lint 0; actual Next route đúng source HTTP 200; 23 khung hình × 2 browser locale = 46 PASS, no new errors ngoài cảnh báo Next dev connection() có sẵn ở source base; chưa physical acceptance. Báo cáo và hash ở `docs/store-privacy-clarification-20261210.md`.
+- Trạng thái: chờ chủ app duyệt nội dung pháp lý; chưa deploy.
+
 ## 2026-12-10 — Đã phát hành TestFlight H cùng web G/backend
 - Phạm vi: iOS TestFlight / web / backend / Windows hosted; không phải App Store publication.
 - File chính: `releases/history/2026-12-10T23-46-15-339Z-65c941cf-f44a-4dfd-be9e-b3fa58524f78.json`; source H `2fb26145087852e5c307707a3b4315627390ea7a`; source web G `9e81c1a0922d18525cb14681a6548be7e4642a4f`.

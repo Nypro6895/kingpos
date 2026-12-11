@@ -1,0 +1,35 @@
+{
+  "kind": "change",
+  "changeId": "store-privacy-precise-gps-clarification-20261210",
+  "status": "working",
+  "summary": "Prepare exact precise-GPS search-session privacy clarification for owner legal review; do not publish or attest",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "lib/legal-policies.ts",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/store-privacy-clarification-20261210",
+    "commit": "fb6ce9b18b5b3bec192602670d5b9ec117d7e6d7"
+  },
+  "validation": [
+    {
+      "name": "Exact legal-copy scope and render/viewport QA",
+      "result": "pending"
+    },
+    {
+      "name": "Owner approval of legal/public disclosure",
+      "result": "pending",
+      "evidence": "Prepared candidate; no publication or ASC attestation authorized by this patch task"
+    }
+  ],
+  "dependencies": [],
+  "id": "19a57f27-378b-45b7-9c6b-5fa32df461a7",
+  "recordedAt": "2026-12-11T00:22:11.905Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-privacy-clarification-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}
