@@ -1,0 +1,56 @@
+{
+  "kind": "change",
+  "changeId": "check-writer-help-current-availability-20261211",
+  "status": "ready",
+  "summary": "Correct shared EN/VI Check Writer Help to unavailable creation/printing; preserve authorized history and enlarge standalone Help actions to44px",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "lib/help-expanded.json",
+    "app/help/help-expanded-copy.json",
+    "app/help/help.module.css",
+    "tests/check-writer-help.browser.test.mjs",
+    "docs/check-writer-help-availability-20261211.md",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "commit": "95b403e02f37a1c4fb5b96622863c7b3fbaae05c",
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\help-check-writer-correction\\frozen-source-95b403e02f37"
+  },
+  "integrationOfEvents": [
+    "191e0df1-2f65-448a-94f0-bcff75d10ae4"
+  ],
+  "validation": [
+    {
+      "name": "Source/caller/history and independent semantics; unchanged API/availability/security gates",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/help-check-writer-correction/source-scope-and-csp-baseline-proof.json"
+    },
+    {
+      "name": "Shared hosted/local EN/VI368 measurements+8flows and actualNext92 measurements across23frames×Chromium/WebKit",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/help-check-writer-correction/qa-summary.json"
+    },
+    {
+      "name": "Production/offline build576assets, typecheck, scopedlint0, diffcheck",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/help-check-writer-correction/qa-summary.json"
+    }
+  ],
+  "notes": "Root authorized truthful Help and finite44px CSS batch. No financial, permission, schema, API or availability changes. Native bundle rebuild required. No producer deploy/push/Store actions. Baseline failures retained; raw CSP fence diagnostics classified, not silenced.",
+  "id": "28dffb82-68d2-412d-82e2-a2c0b22c4b36",
+  "recordedAt": "2026-12-11T05:41:50.448Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-check-writer-help-20261211",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "lib/help-expanded.json": "d56824e0b85b7e42ecc2e5fe7ecb4a1e603d701d781907ff0bfb2a34a3013525",
+    "app/help/help-expanded-copy.json": "e5d4b2024cc45e8c03a347899339f8d16ca7f36b388f978643c57688e331afac",
+    "app/help/help.module.css": "68a3810b142ce1fddf81fda368a4aeff0c9e025d954ea99c6bf335d7e680bef1",
+    "tests/check-writer-help.browser.test.mjs": "29ca05962e2a5b8142ec2a5f7dc1c083955d3151b4c1886c4de5f22e0ee8acb4",
+    "docs/check-writer-help-availability-20261211.md": "9fe8feb270a35f64c6f74dd2df5c3f3f8c00ce4e69bbb7c6df4d459644e8e159",
+    "DEPLOY_QUEUE.md": "17ecb95a6d2db1cfb28b3adb99646fad5915d23c967c9914c72b68b9677579a8"
+  }
+}
