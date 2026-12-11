@@ -1,3 +1,12 @@
+## 2026-12-11 — POS: Save rõ ràng, recovery riêng và receipt Walk-in cũ
+- Phạm vi: web / iOS / Windows hosted / backend DB
+- File chính: app/pos/portable/{portable-draft-controls,shared-draft-picker}.tsx; app/pos/{owner-pos-client,pos-desk-client}.tsx; app/globals.css; app/settings/pos-settings-panel.tsx; lib/pos-user-messages.ts; lib/vietnamese-context-copy.json; supabase/migrations/20261211233000_portable_saved_walkin_receipt_identity.sql
+- Thay đổi & lý do: ghép completed event 198f9672 lên U; phân biệt In progress với Saved, chỉ clear sau Save acknowledgement, xác nhận khi chuyển ticket và bỏ tự lưu/reset do idle; xử lý đúng legacy anonymous receipt; bổ sung VI cho copy mới.
+- Ảnh hưởng / rủi ro: giữ toàn bộ U/recovery, quyền và phép tính tiền; migration không quét/xóa dữ liệu, chỉ chuẩn hóa draft vô danh đang bind; row có tên/liên hệ/journey vẫn bắt buộc UUID chính xác. Không chạm bản ghi production.
+- Cần làm khi deploy: sau full union 530 migration QA, coordinator áp riêng migration mới; giữ Recovery230000; publish web và rebuild bundled iOS. Không có Windows installer mới.
+- Đã kiểm tra: audit36 frozen files/hash và three-way nguồn; focused/component/EN-VI/DB530/build/type/lint đang chạy, sẽ ghi completion trước READY.
+- Trạng thái: đang tích hợp; chưa deploy.
+
 ## 2026-12-11 — Booking account Edit/Done: đủ vùng chạm 44 × 44
 - Phạm vi: web / iOS
 - File chính: app/book/[salonId]/booking-wizard.module.css; tests/booking-embedded-saved-contact.test.mjs; docs/booking-review-account-edit-touch-20261211.md

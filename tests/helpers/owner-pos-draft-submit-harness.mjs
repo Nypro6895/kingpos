@@ -128,9 +128,9 @@ export function createPosDraftSubmitHarness({ sourceRoot = resolve('.'), branch 
   }
   function renderDrafts() {
     const props = draftProps(); beginRender('drafts'); const tree = drafts.PortableDraftControls(props);
-    // Commit only the production value/reset/active/disabled ref-sync effect.
+    // Commit the complete production current-props ref-sync effect.
     // Network, timers and all other effects stay inert in this callback fixture.
-    engines.drafts.refs[slots.drafts.useRef.indexOf('current')].current = { value: props.value, reset: props.reset, active: props.active, disabled: props.disabled };
+    engines.drafts.refs[slots.drafts.useRef.indexOf('current')].current = { value: props.value, reset: props.reset, restore: props.restore, active: props.active, disabled: props.disabled, parkShared: props.parkShared, label: props.label };
     return tree;
   }
   function click(button, { force = false } = {}) { if (!button) throw Error('Expected production button was not rendered'); if (button.props.disabled && !force) return false; button.props.onClick(); return true; }
@@ -158,6 +158,9 @@ export function createPosDraftSubmitHarness({ sourceRoot = resolve('.'), branch 
     async takeoverSaved(options) {
       if (!openSaved(options) || !selectSaved(options)) return false;
       if (elements(renderDrafts()).some(node => node.props?.['aria-label'] === 'Open saved ticket')) return confirmTakeover(options);
+      const sharedConfirmation = elements(renderDrafts()).find(node => node.props?.['aria-label'] === 'Save current ticket before opening another?');
+      // A shared switch must follow the same explicit save decision as a user.
+      if (sharedConfirmation && !click(control('Save and open', sharedConfirmation), options)) return false;
       await result.flush();
       return state('cart').id === cartB.id;
     },

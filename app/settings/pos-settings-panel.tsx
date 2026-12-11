@@ -125,22 +125,9 @@ export function PosSettingsPanel({
               ))}
             </div>
           )}
-          <Field
-            name="idleMinutes"
-            label={__vt("Idle timeout (minutes)")}
-            type="number"
-            min={1}
-            max={60}
-            value={p.idleMinutes}
-          />
-          <Field
-            name="idleWarningSeconds"
-            label={__vt("Idle warning (seconds)")}
-            type="number"
-            min={15}
-            max={300}
-            value={p.idleWarningSeconds}
-          />
+          <p className="text-sm text-zinc-600">
+            <WorkspaceText text="Tickets stay open until you choose Save for later, Submit or Reset. Recovery copies are kept automatically." />
+          </p>
         </SettingsGroupForm>
       </SettingsDetails>
       <SettingsDetails inline>

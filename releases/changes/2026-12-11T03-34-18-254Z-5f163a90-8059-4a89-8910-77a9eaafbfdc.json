@@ -1,0 +1,52 @@
+{
+  "kind": "change",
+  "changeId": "pos-explicit-save-customer-consistency-20261210",
+  "status": "working",
+  "summary": "Integrate the completed explicit POS Save flow into exact U, retaining account recovery, day/replay/financial guards and Vietnamese UI coverage.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/globals.css",
+    "app/pos/owner-pos-client.tsx",
+    "app/pos/portable/portable-draft-controls.tsx",
+    "app/pos/portable/shared-draft-picker.tsx",
+    "app/pos/pos-desk-client.tsx",
+    "app/settings/pos-settings-panel.tsx",
+    "lib/pos-user-messages.ts",
+    "lib/vietnamese-context-copy.json",
+    "supabase/migrations/20261211233000_portable_saved_walkin_receipt_identity.sql",
+    "tests/helpers/owner-pos-draft-submit-harness.mjs",
+    "tests/portable-explicit-save-controls.browser.test.mjs",
+    "tests/portable-queue-mobile-wrapper.browser.test.mjs",
+    "tests/portable-saved-walkin-receipt.full-schema.test.mjs",
+    "tests/portable-shared-draft-picker-status.browser.test.mjs",
+    "tests/portable-waiting-current-ticket.browser.test.mjs",
+    "tests/pos-ticket-customer-error-message.test.mjs",
+    "docs/pos-ticket-save-flow-audit-20261210.md",
+    "docs/pos-ticket-save-flow-integration-20261211.md",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/release-pos-save-flow-integration-20261211",
+    "commit": "05dfa369ae994c65d207ec84e0ffada0afbf210b"
+  },
+  "integrationOfEvents": [
+    "198f9672-e51f-4d80-b2be-3e23923a398e"
+  ],
+  "validation": [
+    {
+      "name": "Read-only source/hash/three-way/dependency/schema compatibility audit",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/saveflow-integration-audit/source-audit.json"
+    }
+  ],
+  "dependencies": [],
+  "notes": "Only current-relative intended deltas; preserve all U and Recovery. Producer raw QA remains in immutable3a Git/snapshot and linked artifacts, not copied wholesale. New READY requires actual combined-source browser/tests/type/build/lint and full530-schema financial/recovery proof. No production mutation/deploy/push.",
+  "id": "5f163a90-8059-4a89-8910-77a9eaafbfdc",
+  "recordedAt": "2026-12-11T03:34:18.254Z",
+  "worktree": "C:\\Reylumi-worktrees\\release-pos-save-flow-integration-20261211",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -1,0 +1,129 @@
+{
+  "kind": "change",
+  "changeId": "pos-explicit-save-customer-consistency-20261210",
+  "status": "needs-integration",
+  "summary": "Explicit Save for later, separate active recovery, preserve edits on switching, and reconcile only legacy anonymous receipt identities",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "DEPLOY_QUEUE.md",
+    "app/globals.css",
+    "app/pos/owner-pos-client.tsx",
+    "app/pos/portable/portable-draft-controls.tsx",
+    "app/pos/portable/shared-draft-picker.tsx",
+    "app/pos/pos-desk-client.tsx",
+    "app/settings/pos-settings-panel.tsx",
+    "docs/pos-ticket-save-flow-audit-20261210.md",
+    "lib/pos-user-messages.ts",
+    "qa-evidence/pos-ticket-save-flow-20261210/all-tests-first-run.log",
+    "qa-evidence/pos-ticket-save-flow-20261210/booking-payment-recheck.log",
+    "qa-evidence/pos-ticket-save-flow-20261210/build-final.log",
+    "qa-evidence/pos-ticket-save-flow-20261210/dependency-link-repair.json",
+    "qa-evidence/pos-ticket-save-flow-20261210/desk-final.log",
+    "qa-evidence/pos-ticket-save-flow-20261210/lint-baseline.json",
+    "qa-evidence/pos-ticket-save-flow-20261210/native-bundle-verify.log",
+    "qa-evidence/pos-ticket-save-flow-20261210/owner-submit-harness-result.json",
+    "qa-evidence/pos-ticket-save-flow-20261210/save-and-open-phone.png",
+    "qa-evidence/pos-ticket-save-flow-20261210/saved-and-in-progress-phone.png",
+    "qa-evidence/pos-ticket-save-flow-20261210/saved-desktop.png",
+    "qa-evidence/pos-ticket-save-flow-20261210/strict-driver-recheck.log",
+    "qa-evidence/pos-ticket-save-flow-20261210/suite-rerun-resolution.json",
+    "qa-evidence/pos-ticket-save-flow-20261210/validation.json",
+    "qa-evidence/saved-walkin-receipt-current/exact-current.log",
+    "qa-evidence/saved-walkin-receipt-current/portable-saved-walkin-receipt-fixture.json",
+    "qa-evidence/saved-walkin-receipt-current/portable-saved-walkin-receipt-results.json",
+    "qa-evidence/saved-walkin-receipt-current/source-run.json",
+    "releases/changes/2026-12-11T02-49-14-658Z-ed39626f-0824-4f8c-8dc8-05bcfa845cf4.json",
+    "supabase/migrations/20261211233000_portable_saved_walkin_receipt_identity.sql",
+    "tests/helpers/owner-pos-draft-submit-harness.mjs",
+    "tests/portable-explicit-save-controls.browser.test.mjs",
+    "tests/portable-queue-mobile-wrapper.browser.test.mjs",
+    "tests/portable-saved-walkin-receipt.full-schema.test.mjs",
+    "tests/portable-shared-draft-picker-status.browser.test.mjs",
+    "tests/portable-waiting-current-ticket.browser.test.mjs",
+    "tests/pos-ticket-customer-error-message.test.mjs"
+  ],
+  "dependencies": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\pos-ticket-save-flow-20261210-frozen-3a6428aa",
+    "commit": "3a6428aabc35c0e239238403d1286887f6a7c7b9",
+    "baselineCommit": "fb6ce9b18b5b3bec192602670d5b9ec117d7e6d7",
+    "archiveSha256": "4655226f46a51ffb586864dc4f18f0da1eab364a1ada6a8e11798dd4dd6fefcb"
+  },
+  "fileHashes": {
+    "DEPLOY_QUEUE.md": "98f9e72d78885a75e30fc6fc55d1da9e49bd3a3ab44ec7d5d9819f71a05649d4",
+    "app/globals.css": "fb8193e4372132a7839cc8f704a0a0ab975540b15936cc7fc567d9fc5f65f047",
+    "app/pos/owner-pos-client.tsx": "914526c2e25049dfe9ae00d5504bc185795b298b8689329cba93aa76d726cddc",
+    "app/pos/portable/portable-draft-controls.tsx": "d3c1f5b7f72b2220efcc1ba7457775d9e3d05bb736a9353717fc3544176f60a4",
+    "app/pos/portable/shared-draft-picker.tsx": "9d79e8554569f7db57a62068951b65209c61214760f3866370a885784cd394d2",
+    "app/pos/pos-desk-client.tsx": "e4bde2a5a72a311b1b53e97f389da1fd3b14fd4ec5ad08ca6e9fec38eec3eb9d",
+    "app/settings/pos-settings-panel.tsx": "47d5866d9410de047007e5c0148a5e2f568c0e226ad2e04c5dd6e1c2a680637e",
+    "docs/pos-ticket-save-flow-audit-20261210.md": "0b853394383517242cced86ff0b091ea592042085d064f019d0b9477481e0377",
+    "lib/pos-user-messages.ts": "342544ced0ced3e9e3e1cd3a393d08e48888c1765430de209edd9e35516937a2",
+    "qa-evidence/pos-ticket-save-flow-20261210/all-tests-first-run.log": "058cdf1a1fb6938bdb87b60e67c07b2678632982cbd8e3e14acaed25acc5893c",
+    "qa-evidence/pos-ticket-save-flow-20261210/booking-payment-recheck.log": "a089f2f750b3539131a69699a747614344f1f589c2fd1564ff9a82a715342762",
+    "qa-evidence/pos-ticket-save-flow-20261210/build-final.log": "5771ece5739b4a496dbda5d9d4a26fedd13cdd358c4b9bd780cb2c61863039bc",
+    "qa-evidence/pos-ticket-save-flow-20261210/dependency-link-repair.json": "85c43445d7ae6ad4243a17de1ea6fd4668b0c6848e28c9356831506d4ebb947f",
+    "qa-evidence/pos-ticket-save-flow-20261210/desk-final.log": "fee20f0a0535053193a0fb4f74d7072c8397c7ec644c2ddf00f1d82ff61de3e2",
+    "qa-evidence/pos-ticket-save-flow-20261210/lint-baseline.json": "3696da0e48907f3bf61d836b5bc2d09549b471f9a3d494201062f34d3b10f068",
+    "qa-evidence/pos-ticket-save-flow-20261210/native-bundle-verify.log": "5f018864fd702d832f8e353ed558a5f26c8384dc73ad32ac4010c8035b99d7d6",
+    "qa-evidence/pos-ticket-save-flow-20261210/owner-submit-harness-result.json": "97d55183e2ce033b2f48695f978dc68148d9fa3a956b55e9f76a43f5bcefd9f8",
+    "qa-evidence/pos-ticket-save-flow-20261210/save-and-open-phone.png": "b3d6a958d8c0668f81e13e16fd09cfe2098269272f4f4048cf5cdec5235905d2",
+    "qa-evidence/pos-ticket-save-flow-20261210/saved-and-in-progress-phone.png": "7f71bc63b590115dd4fcb377ab6170cad8207e3b9775fe9a72c73dba2e6fc305",
+    "qa-evidence/pos-ticket-save-flow-20261210/saved-desktop.png": "591c476485ccf9c342c8ffc7538cf4291dbc5a33754cd3fdeba3dcc09edc92b2",
+    "qa-evidence/pos-ticket-save-flow-20261210/strict-driver-recheck.log": "819a9293dc10681a0b0af470395b92def14e10702f94f107944ebe89c2a55013",
+    "qa-evidence/pos-ticket-save-flow-20261210/suite-rerun-resolution.json": "071a14076c404e9f776c9e29e0034848d9ab512e6213a3fab18d41ef9c95f8b0",
+    "qa-evidence/pos-ticket-save-flow-20261210/validation.json": "561017a53c4bd661afbdbdcc0f4b9fda6ade544139f7c15335179e155d328321",
+    "qa-evidence/saved-walkin-receipt-current/exact-current.log": "047c995a09f59e921173d12920e651ee4fedcd4e69752a938742f45544347e36",
+    "qa-evidence/saved-walkin-receipt-current/portable-saved-walkin-receipt-fixture.json": "e30375c26006b7f734779e3c168f73c31553e27a05739c69e25a806f4c365ea7",
+    "qa-evidence/saved-walkin-receipt-current/portable-saved-walkin-receipt-results.json": "ca0096af77b4429686e621a1567b03e9a1e72a415ad8d28d537571abeb1ce235",
+    "qa-evidence/saved-walkin-receipt-current/source-run.json": "be82ffec77da45fc964928c154d49c0c12fe7d5388d56fe5bd365f0a2d881248",
+    "releases/changes/2026-12-11T02-49-14-658Z-ed39626f-0824-4f8c-8dc8-05bcfa845cf4.json": "f6ce46fa9d96a8835c78553cb3dcf4cd37603dca48abe1284a017e8796f0eba2",
+    "supabase/migrations/20261211233000_portable_saved_walkin_receipt_identity.sql": "972800c7a0a434f69d48462f761ab696d1006f92cbb5accbf3e3c221f316ad2e",
+    "tests/helpers/owner-pos-draft-submit-harness.mjs": "ae2adbe08c5ec054572b5da31a4d46dd2387df31396223f02dcafbdec4121293",
+    "tests/portable-explicit-save-controls.browser.test.mjs": "978022af9fa4528be7afc738b1591788f9245d549d7a3b15212c39fbdcd4102a",
+    "tests/portable-queue-mobile-wrapper.browser.test.mjs": "4ef34c7b2d74a88d9562f4d39f2a2eb2dfb0e2f7e3281fd6ad033cac34024b7e",
+    "tests/portable-saved-walkin-receipt.full-schema.test.mjs": "d737baae51c90ca04dd54ff932793f878d34681a833f15b9c72a9c15644d1f7b",
+    "tests/portable-shared-draft-picker-status.browser.test.mjs": "8ac4ab243c2733002df7ad09ee8c90d4f69115aec1f6b614a5d1a16eeebbec42",
+    "tests/portable-waiting-current-ticket.browser.test.mjs": "57b673c8f99c54273813f4a02766aa861225ab9be6eddb5868880a47d7508239",
+    "tests/pos-ticket-customer-error-message.test.mjs": "48dbc84f3de7f84a3d24af56f75cf55230f2aa4bef8cd9f26f23e74bc45a7d5c"
+  },
+  "validation": [
+    {
+      "name": "Focused ticket flows and responsive UI",
+      "result": "passed",
+      "evidence": "qa-evidence/pos-ticket-save-flow-20261210/validation.json"
+    },
+    {
+      "name": "Exact-source receipt chain, 529 migrations, five subcases / six TAP tests",
+      "result": "passed",
+      "evidence": "qa-evidence/saved-walkin-receipt-current/source-run.json"
+    },
+    {
+      "name": "Build, TypeScript, Safari16 bundle verify-only and scoped lint",
+      "result": "passed",
+      "evidence": "qa-evidence/pos-ticket-save-flow-20261210/validation.json"
+    },
+    {
+      "name": "Repository lint, 25 existing errors in unchanged baseline files",
+      "result": "failed",
+      "evidence": "qa-evidence/pos-ticket-save-flow-20261210/lint-baseline.json"
+    },
+    {
+      "name": "Initial broad suite: 2585 pass, 11 fail, 24 skipped; all observed failure groups passed focused reruns",
+      "result": "failed",
+      "evidence": "qa-evidence/pos-ticket-save-flow-20261210/suite-rerun-resolution.json"
+    },
+    {
+      "name": "Hosted acceptance, iOS binary build/upload and physical devices",
+      "result": "pending"
+    }
+  ],
+  "id": "198f9672-e51f-4d80-b2be-3e23923a398e",
+  "recordedAt": "2026-12-11T03:18:00.834Z",
+  "worktree": "C:\\Reylumi-worktrees\\pos-ticket-save-flow-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

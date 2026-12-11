@@ -1493,8 +1493,6 @@ function OwnerPosWorkspace({
               label={getCustomerDisplayName(cart.customer ?? {})}
               reset={reset}
               restore={(value) => !busyRef.current && persist(value)}
-              idleMinutes={preferences.idleMinutes}
-              warningSeconds={preferences.idleWarningSeconds}
             />
             <button disabled={busy} onClick={() => void reset()}>
               <span aria-hidden="true">↺</span>

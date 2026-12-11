@@ -36,7 +36,6 @@ export function PortableDraftControls<T>({
   menuBar = false,
   saveActionTarget,
   sharedOnly = false,
-  activity,
   value,
   label,
   reset,
@@ -48,8 +47,6 @@ export function PortableDraftControls<T>({
   resolveSaved,
   onSavedChange,
   migrateSaved,
-  idleMinutes = 3,
-  warningSeconds = 60,
 }: {
   compact?: boolean;
   menuBar?: boolean;
@@ -57,7 +54,8 @@ export function PortableDraftControls<T>({
   saveActionTarget?: HTMLElement | null;
   sharedOnly?: boolean;
   timezone?: string;
-  sharedSummary?: { open: number; ready?: number };
+  sharedSummary?: { open: number; active?: number; ready?: number };
+  // Accepted for older hosts; idle time no longer saves or clears a ticket.
   idleMinutes?: number;
   warningSeconds?: number;
   leading?: ReactNode;
@@ -100,10 +98,7 @@ export function PortableDraftControls<T>({
   }, [saved]);
   const [open, setOpen] = useState(false);
   useTransientOverlay(() => setOpen(false), open);
-  const [deadline, setDeadline] = useState<number | null>(null);
-  const [seconds, setSeconds] = useState(60);
   const [error, setError] = useState("");
-  const [tick, setTick] = useState(0);
   const parkingRef = useRef(false);
   const parkedValue = useRef(value);
   const opening = useRef(false);
@@ -118,14 +113,28 @@ export function PortableDraftControls<T>({
   const migrationAttempts = useRef(new Set<string>());
   useEffect(() => { migration.current = migrateSaved; }, [migrateSaved]);
   const transferFocus = useRef<HTMLDivElement>(null);
-  const idleSave = useRef<() => Promise<boolean>>(async () => false);
+  const [confirmSharedOpen, setConfirmSharedOpen] = useState(false);
+  const sharedOpenDecision = useRef<((confirmed: boolean) => void) | null>(null);
+  function decideSharedOpen(confirmed: boolean) {
+    const decide = sharedOpenDecision.current;
+    sharedOpenDecision.current = null;
+    setConfirmSharedOpen(false);
+    if (!confirmed) setOpen(false);
+    decide?.(confirmed);
+  }
+  useTransientOverlay(() => decideSharedOpen(false), confirmSharedOpen);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; sharedOpenDecision.current?.(false); };
+  }, []);
   useEffect(() => {
     if (saving || transferring) transferFocus.current?.focus();
   }, [saving, transferring]);
-  const current = useRef({ value, reset, active, disabled });
+  const current = useRef({ value, reset, restore, active, disabled, parkShared, label });
   useEffect(() => {
-    current.current = { value, reset, active, disabled };
-  }, [value, reset, active, disabled]);
+    current.current = { value, reset, restore, active, disabled, parkShared, label };
+  }, [value, reset, restore, active, disabled, parkShared, label]);
   useEffect(() => {
     if (!open) return;
     const returnFocus = launcher.current;
@@ -200,39 +209,6 @@ export function PortableDraftControls<T>({
       alive = false;
     };
   }, [key, open, scope, businessDate, timezone]);
-  useEffect(() => {
-    if (!active || pending || disabled || saving) {
-      const clear = setTimeout(() => setDeadline(null), 0);
-      return () => clearTimeout(clear);
-    }
-    const timer = setTimeout(() => {
-      setSeconds(warningSeconds);
-      setDeadline(Date.now() + warningSeconds * 1000);
-    }, idleMinutes * 60000);
-    return () => clearTimeout(timer);
-  }, [
-    active,
-    activity,
-    tick,
-    pending,
-    disabled,
-    saving,
-    idleMinutes,
-    warningSeconds,
-  ]);
-  useEffect(() => {
-    if (!deadline) return;
-    const timer = setInterval(() => {
-      setSeconds(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
-      if (Date.now() >= deadline) {
-        clearInterval(timer);
-        setDeadline(null);
-        if (current.current.active && !current.current.disabled)
-          void idleSave.current();
-      }
-    }, 250);
-    return () => clearInterval(timer);
-  }, [deadline]);
   function persist(rows: Saved<T>[]) {
     try {
       portableDeviceStorage.setItem(key, JSON.stringify(rows));
@@ -246,15 +222,16 @@ export function PortableDraftControls<T>({
     }
   }
   async function park(openAfter = true): Promise<boolean> {
-    if (disabled || parkingRef.current) return false;
+    if (current.current.disabled || parkingRef.current || !mounted.current) return false;
     parkingRef.current = true;
     setSaving(true);
-    setDeadline(null);
     setError("");
     parkedValue.current = current.current.value;
     try {
-      if (parkShared) {
-        const shared = await parkShared();
+      const share = current.current.parkShared;
+      if (share) {
+        const shared = await share();
+        if (!mounted.current) return false;
         if (shared === false) {
           setOpen(false);
           setError(
@@ -264,9 +241,8 @@ export function PortableDraftControls<T>({
         }
         if (shared === true || (shared && typeof shared === "object")) {
           if (typeof shared === "object") parkedValue.current = shared.value;
-          setDeadline(null);
           const result = await current.current.reset();
-          if (result === false) return false;
+          if (result === false || !mounted.current) return false;
           if (openAfter) setOpen(true);
           return true;
         }
@@ -279,61 +255,62 @@ export function PortableDraftControls<T>({
       if (
         !persist([
           ...savedRows.current,
-          savedPosDraft(current.current.value, label),
+          savedPosDraft(current.current.value, current.current.label),
         ])
       ) {
-        setDeadline(null);
-        setTick((t) => t + 1);
         return false;
       }
-      setDeadline(null);
       return (await current.current.reset()) !== false;
     } catch {
-      setError("Unable to save shared ticket. Your ticket is still open.");
+      if (mounted.current) setError("Unable to save shared ticket. Your ticket is still open.");
       return false;
     } finally {
       parkingRef.current = false;
-      setSaving(false);
+      if (mounted.current) setSaving(false);
     }
   }
-  useEffect(() => {
-    idleSave.current = () => park(false);
-  });
   async function openShared(load: () => Promise<T | null>, options?: OpenSharedOptions): Promise<boolean> {
     // A same-ticket refresh may already have durably saved or archived the
     // current work. Do not park its stale revision a second time.
     if ((current.current.disabled && !options?.currentPreserved) || opening.current || parkingRef.current) return false;
     opening.current = true;
-    setTransferring(true);
     setError("");
     let previous = current.current.active ? current.current.value : null;
     let parked = false;
     try {
       if (current.current.active && !options?.currentPreserved) {
+        const confirmed = await new Promise<boolean>(resolve => {
+          sharedOpenDecision.current = resolve;
+          setConfirmSharedOpen(true);
+        });
+        if (!confirmed || current.current.disabled || !mounted.current) return false;
+        setTransferring(true);
         if (!(await park(false))) return false;
         previous = parkedValue.current;
         parked = true;
       }
+      setTransferring(true);
       // Fetch after saving: saving the old ticket may have changed this very
       // ticket's revision. Opening is a read, never a checkout or removal.
       const next = await load();
-      if (!next || !restore(next)) {
-        if (parked && previous) restore(previous);
+      if (!mounted.current) return false;
+      if (!next || !current.current.restore(next)) {
+        if (parked && previous) current.current.restore(previous);
         setError("Unable to open this ticket. Both tickets have been kept.");
         return false;
       }
       setOpen(false);
       setPending(null);
-      setDeadline(null);
       setError("");
       return true;
     } catch {
-      if (parked && previous) restore(previous);
+      if (!mounted.current) return false;
+      if (parked && previous) current.current.restore(previous);
       setError("Unable to open this ticket. Both tickets have been kept.");
       return false;
     } finally {
       opening.current = false;
-      setTransferring(false);
+      if (mounted.current) setTransferring(false);
     }
   }
   function handleOpenSaved(row: Saved<T>, currentTicket?: Saved<T>) {
@@ -349,8 +326,6 @@ export function PortableDraftControls<T>({
     }
     persist(rows.filter((item) => item.id !== row.id));
     setPending(null);
-    setDeadline(null);
-    setTick((t) => t + 1);
   }
   function openLocalSaved(row: Saved<T>) {
     if (migrating || disabled || parkingRef.current || opening.current) return;
@@ -365,7 +340,7 @@ export function PortableDraftControls<T>({
       return;
     }
     setOpen(false); setError("");
-    if (active) { setDeadline(null); setPending(row); return; }
+    if (active) { setPending(row); return; }
     handleOpenSaved(row);
   }
   const button =
@@ -418,16 +393,16 @@ export function PortableDraftControls<T>({
           data-pos-saved-launcher
           aria-label={__vt(
             sharedSummary
-              ? `Saved tickets (${sharedSummary.open + saved.length})`
+              ? `Saved tickets (${sharedSummary.open + saved.length})${sharedSummary.active ? ` · ${sharedSummary.active} in progress` : ""}`
               : `Saved tickets (${saved.length})`,
           )}
           aria-expanded={open}
           aria-controls={drawerId}
-          title={__vt(`${(sharedSummary?.open ?? 0) + saved.length} saved tickets`)}
+          title={__vt(`${(sharedSummary?.open ?? 0) + saved.length} saved tickets${sharedSummary?.active ? ` · ${sharedSummary.active} in progress` : ""}`)}
           disabled={saving || disabled || transferring}
           onClick={() => setOpen(!open)}
           className={menuBar ? "flex min-h-12 min-w-0 items-center gap-2 border-b-2 px-3 text-left text-sm font-semibold text-zinc-800 transition hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-teal-700" : "flex min-h-20 min-w-0 items-center gap-3 rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 text-left transition hover:border-teal-300 hover:bg-teal-50 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-teal-700"}
-          style={menuBar ? { minHeight: 50, padding: "8px 12px", gap: 8, borderRadius: 0, borderWidth: "0 0 2px", borderColor: open ? "#0f766e" : "transparent", background: open ? "#f0fdfa" : "transparent" } : undefined}
+          style={menuBar ? { minHeight: "3.5rem", padding: "8px 12px", gap: 8, borderRadius: 0, borderWidth: "0 0 2px", borderColor: open ? "#0f766e" : "transparent", background: open ? "#f0fdfa" : "transparent" } : undefined}
         >
           {!menuBar && <svg
             aria-hidden="true"
@@ -495,7 +470,7 @@ export function PortableDraftControls<T>({
               }}
             >
               <header className="flex items-center justify-between border-b px-5 py-3">
-                <div><h2 className="font-semibold"><WorkspaceText text="Saved tickets" /></h2><p className="mt-1 text-xs text-zinc-500"><WorkspaceText text={sharedOnly ? "Draft tickets · All devices" : "Draft tickets"} /></p></div>
+                <div><h2 className="font-semibold"><WorkspaceText text="Saved tickets" /></h2><p className="mt-1 text-xs text-zinc-500"><WorkspaceText text={sharedOnly ? "Saved tickets · All devices" : "Saved tickets"} /></p>{Boolean(sharedSummary?.active) && <p className="mt-1 text-xs text-zinc-500"><WorkspaceText text={`${sharedSummary?.active} in progress · Available for recovery`} /></p>}</div>
                 <button
                   type="button"
                   className={button}
@@ -577,6 +552,33 @@ export function PortableDraftControls<T>({
           <div className="mt-5 flex justify-end gap-2"><button autoFocus type="button" className={button} onClick={() => setRemovingLocal(null)}><WorkspaceText text="Keep ticket" /></button><button type="button" disabled={migrating} className={button + " text-red-700"} onClick={() => { if (persist(savedRows.current.filter(row => row.id !== removingLocal.id))) setRemovingLocal(null); }}><WorkspaceText text="Remove ticket" /></button></div>
         </section>
       </div>, document.body)}
+      {confirmSharedOpen && createPortal(
+        <div className="fixed inset-0 z-[95] grid place-items-center bg-black/40 p-4" onClick={() => decideSharedOpen(false)}>
+          <section
+            role="alertdialog"
+            aria-modal="true"
+            aria-label={__vt("Save current ticket before opening another?")}
+            className="max-h-full w-full max-w-md overflow-auto rounded-xl bg-white p-5 shadow-xl"
+            onClick={event => event.stopPropagation()}
+            onKeyDown={event => {
+              if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); decideSharedOpen(false); }
+              if (event.key === "Tab") {
+                const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not([disabled])');
+                const first = buttons[0], last = buttons[buttons.length - 1];
+                if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+                if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+              }
+            }}
+          >
+            <h2 className="font-semibold"><WorkspaceText text="Save current ticket before opening another?" /></h2>
+            <p className="mt-2 text-sm text-zinc-600"><WorkspaceText text="Your current ticket has unfinished work. Save it for later to open the other ticket, or keep editing." /></p>
+            <div className="mt-5 flex flex-wrap justify-end gap-2">
+              <button autoFocus type="button" className={button} onClick={() => decideSharedOpen(false)}><WorkspaceText text="Keep editing" /></button>
+              <button type="button" disabled={disabled} className={button.replace("bg-white", "bg-teal-700").replace("hover:bg-zinc-50", "hover:bg-teal-800") + " border-teal-700 text-white"} onClick={() => decideSharedOpen(true)}><WorkspaceText text="Save and open" /></button>
+            </div>
+          </section>
+        </div>, document.body,
+      )}
       {pending &&
         createPortal(
           <div className="fixed inset-0 z-[95] grid place-items-center bg-black/40 p-4">
@@ -612,10 +614,9 @@ export function PortableDraftControls<T>({
                   onClick={() => {
                     setPending(null);
                     setError("");
-                    setTick((t) => t + 1);
                   }}
                 >
-                  <WorkspaceText text="Cancel" />
+                  <WorkspaceText text="Keep editing" />
                 </button>
                 <button
                   type="button"
@@ -635,75 +636,10 @@ export function PortableDraftControls<T>({
                     })
                   }
                 >
-                  <WorkspaceText text="Save" />
+                  <WorkspaceText text="Save and open" />
                 </button>
               </div>
             </section>
-          </div>,
-          document.body,
-        )}
-      {deadline &&
-        active &&
-        createPortal(
-          <div
-            className="fixed inset-0 z-[90] grid place-items-center bg-black/30 p-4"
-            role="dialog"
-            aria-modal="true"
-            aria-label={__vt("Unfinished ticket")}
-          >
-            <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-              <h2 className="text-lg font-semibold">
-                <WorkspaceText text="Keep this ticket?" />
-              </h2>
-              <p className="mb-5 mt-2 text-sm leading-6 text-zinc-600">
-                <WorkspaceText text="You haven’t used this ticket for" />{" "}
-                {idleMinutes}{" "}
-                <WorkspaceText text="minutes. Save it for later or continue working. It will be saved in" />{" "}
-                <strong className="tabular-nums">{seconds}s</strong>.
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  className={
-                    button
-                      .replace("bg-white", "bg-teal-700")
-                      .replace("hover:bg-zinc-50", "hover:bg-teal-800") +
-                    " border-teal-700 text-white"
-                  }
-                  disabled={saving || disabled}
-                  aria-busy={saving}
-                  onClick={() => void park()}
-                >
-                  <ActionFeedback pending={saving} pendingLabel="Saving…">
-                    <WorkspaceText text="Save for later" />
-                  </ActionFeedback>
-                </button>
-                <button
-                  type="button"
-                  className={button}
-                  onClick={() => {
-                    setDeadline(null);
-                    setTick((t) => t + 1);
-                  }}
-                >
-                  <WorkspaceText text="Continue" />
-                </button>
-                <button
-                  type="button"
-                  disabled={saving || disabled}
-                  className={
-                    button +
-                    " text-red-700 hover:border-red-200 hover:bg-red-50"
-                  }
-                  onClick={() => {
-                    setDeadline(null);
-                    void current.current.reset();
-                  }}
-                >
-                  <WorkspaceText text="Discard" />
-                </button>
-              </div>
-            </div>
           </div>,
           document.body,
         )}

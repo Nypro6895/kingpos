@@ -55,7 +55,7 @@ const bundle = await build({
     const visits=[{id:'visit-jamie',queueNumber:12,customerId:'customer-jamie',customerName:'Jamie',customerPhone:'4145552084',checkedInAt:'2026-12-10T20:12:00Z',source:'walk_in',status:'waiting',requestedServices:[]},{id:'visit-morgan',queueNumber:13,customerId:'customer-morgan',customerName:'Morgan',customerPhone:'4145557316',checkedInAt:'2026-12-10T20:20:00Z',source:'walk_in',status:'waiting',requestedServices:[]}];
     window.fixtureVisits=visits;window.fixtureBookingMeta=null;window.submitCalls=0;window.saveCalls=[];window.sharedRows=[];window.failSaved=false;window.listCalls=0;window.listCompletions=0;
     const shared={list:async()=>{window.listCalls++;const rows=structuredClone(window.sharedRows).map(row=>window.fixtureBookingMeta?.id===row.bookingId?{...row,booking:structuredClone(window.fixtureBookingMeta)}:row);if(window.delayNextList){window.delayNextList=false;await new Promise(resolve=>window.releaseFixtureList=resolve)}window.listCompletions++;return {rows}},save:async input=>{window.saveCalls.push(structuredClone(input));if(window.failSaved&&input.state==='saved')return {error:'Fixture save rejected'};if(input.bookingId&&window.fixtureBookingMeta?.id===input.bookingId&&input.payload.draft.sourceBookingUpdatedAt!==window.fixtureBookingMeta.updatedAt)return {error:'This appointment changed. Refresh Waiting before opening its ticket.'};const prior=window.sharedRows.find(row=>row.id===input.id);if(prior&&prior.revision!==input.expectedRevision)return {error:'Draft changed'};const draft={...input,salonId:'salon',revision:(prior?.revision??0)+1,createdAt:'2026-12-10T20:12:00Z',updatedAt:'2026-12-10T20:25:00Z',...(input.bookingId&&window.fixtureBookingMeta?.id===input.bookingId?{booking:structuredClone(window.fixtureBookingMeta)}:{})};window.sharedRows=[...window.sharedRows.filter(row=>row.id!==draft.id),draft];return {draft}},cancel:async()=>({error:'Fixture cannot cancel'})};
-    window.mountDesk=(existing,options={})=>{window.fixtureRoot?.unmount();window.saveCalls=[];window.sharedRows=[];window.failSaved=false;window.listCalls=0;window.listCompletions=0;window.persistDraftFixture=Boolean(options.persistDraft);window.delayNextList=Boolean(options.delayList);const customer=existing?{id:'customer-taylor',name:'Taylor',phone:'4145550000'}:null;window.fixtureRoot=createRoot(document.getElementById('root'));window.fixtureRoot.render(<PosDeskClient surface='portable' offlineDraftSyncEnabled={options.outbox!==false} pairedWorkstation={false} activeSession={null} salonName='Fixture Salon' today={today} staff={[staff]} services={[{id:'manicure',name:'Manicure',category:null,base_price:25},{id:'pedicure',name:'Pedicure',category:null,base_price:40}]} waitingVisits={visits} sharedDraftActions={shared} defaults={{adsFooter:'',largeTurnThreshold:35,showServiceName:true,showStaffName:true,staffCheckInEnabled:false,taxEnabled:false,tipSuggestions:[0]}} liveDraft={{token:'draft-token',salon_id:'salon',version:1,status:'draft',customer,tip:0,selected_staff_id:null,staff_lines:[{id:'line-man',staffId:'staff',staffName:'Nene',serviceId:'manicure',label:'Manicure',amount:25,amountInput:'25',amountParts:[25],sortOrder:0},{id:'line-ped',staffId:'staff',staffName:'Nene',serviceId:'pedicure',label:'Pedicure',amount:40,amountInput:'40',amountParts:[40],sortOrder:1}]}}/>);};
+    window.mountDesk=(existing,options={})=>{window.fixtureRoot?.unmount();window.saveCalls=[];window.sharedRows=[];window.failSaved=false;window.listCalls=0;window.listCompletions=0;window.persistDraftFixture=Boolean(options.persistDraft);window.delayNextList=Boolean(options.delayList);const customer=existing?{id:'customer-taylor',name:'Taylor',phone:'4145550000'}:null;window.fixtureRoot=createRoot(document.getElementById('root'));window.fixtureRoot.render(<PosDeskClient surface={options.surface??'portable'} offlineDraftSyncEnabled={options.outbox!==false} pairedWorkstation={false} activeSession={null} salonName='Fixture Salon' today={today} staff={[staff]} services={[{id:'manicure',name:'Manicure',category:null,base_price:25},{id:'pedicure',name:'Pedicure',category:null,base_price:40}]} waitingVisits={visits} sharedDraftActions={shared} defaults={{adsFooter:'',largeTurnThreshold:35,showServiceName:true,showStaffName:true,staffCheckInEnabled:false,taxEnabled:false,tipSuggestions:[0]}} liveDraft={{token:'draft-token',salon_id:'salon',version:1,status:'draft',customer,tip:0,selected_staff_id:null,staff_lines:[{id:'line-man',staffId:'staff',staffName:'Nene',serviceId:'manicure',label:'Manicure',amount:25,amountInput:'25',amountParts:[25],sortOrder:0},{id:'line-ped',staffId:'staff',staffName:'Nene',serviceId:'pedicure',label:'Pedicure',amount:40,amountInput:'40',amountParts:[40],sortOrder:1}]}}/>);};
   `},bundle:true,write:false,format:'iife',jsx:'automatic',plugins:[{name:'isolated-pos-transports',setup(b){
     b.onResolve({filter:/.*/},a=>a.path in stubs?{path:a.path,namespace:'fixture'}:undefined);
     b.onLoad({filter:/.*/,namespace:'fixture'},a=>({contents:stubs[a.path],loader:'jsx',resolveDir:process.cwd()}));
@@ -105,6 +105,26 @@ test('Waiting attaches to the existing unassigned receipt, retains services and 
   assert.deepEqual(await lines(page),before);assert.equal(await page.getByRole('alertdialog',{name:'Change customer?',exact:true}).count(),0);
   await page.locator('[data-pos-waiting-launcher]').click();assert.equal(await page.getByRole('button',{name:'Start ticket for Jamie',exact:true}).count(),0);assert.equal(await page.getByRole('button',{name:'Start ticket for Morgan',exact:true}).count(),1);
   const calls=await page.evaluate(()=>window.saveCalls);assert.equal(calls.filter(call=>call.state==='saved').length,0,'attaching never forces Save for later');assert.ok(calls.some(call=>call.state==='active'&&call.visitId==='visit-jamie'),'attachment has a shared identity before Save/Submit');
+}));
+
+test('an active customer claim is recoverable but never counted or labelled as saved before explicit Save',{timeout:30000},()=>fixture(async page=>{
+  await page.evaluate(()=>window.mountDesk(false));await page.locator('[data-pos-receipt-line]').first().waitFor();
+  await waiting(page);await page.getByRole('button',{name:'Start ticket for Jamie',exact:true}).click();
+  await page.waitForFunction(()=>window.fixtureRecovery.draft.customerName==='Jamie');
+  await page.waitForFunction(()=>document.querySelector('[data-pos-saved-count]')?.textContent==='0');
+  const before=await page.evaluate(()=>window.fixtureRecovery.lines);
+  await page.locator('[data-pos-saved-launcher]').click();
+  const drawer=page.getByRole('dialog',{name:'Saved tickets',exact:true});await drawer.waitFor();
+  await drawer.getByRole('heading',{name:/^In progress/}).waitFor();
+  assert.equal(await drawer.getByText('Saved for later',{exact:true}).count(),0);
+  assert.equal(await page.evaluate(()=>window.saveCalls.filter(call=>call.state==='saved').length),0);
+  await drawer.getByRole('button',{name:'Open ticket',exact:true}).click();await drawer.waitFor({state:'hidden'});
+  assert.deepEqual(await page.evaluate(()=>window.fixtureRecovery.lines),before);
+  assert.equal(await page.evaluate(()=>window.saveCalls.length),1,'opening the active current ticket is a read');
+  await page.getByRole('button',{name:'Save for later',exact:true}).click();await drawer.waitFor();
+  await page.waitForFunction(()=>document.querySelector('[data-pos-saved-count]')?.textContent==='1');
+  assert.equal(await page.evaluate(()=>window.saveCalls.filter(call=>call.state==='saved').length),1);
+  await drawer.getByText('Saved for later',{exact:true}).first().waitFor();
 }));
 
 test('Waiting asks before replacing a different customer and keeps receipt services on Cancel and Confirm',{timeout:30000},()=>fixture(async page=>{
@@ -235,7 +255,7 @@ test('pending Gift work blocks shared Save without discarding the current receip
   assert.equal(await page.evaluate(()=>localStorage.getItem('kingpos:parked-tickets:v1:salon:key')),null);
 }));
 
-test('opening the current saved booking rebases changed appointment metadata while preserving unsent services and saves once',{timeout:30000},()=>fixture(async page=>{
+test('opening the current booking rebases metadata and retains unsent services without saving',{timeout:30000},()=>fixture(async page=>{
   await page.evaluate(()=>{
     const old='2026-12-10T20:00:00Z';window.fixtureVisits=[{...window.fixtureVisits[0],id:'booking:appointment',queueKind:'booking',appointmentId:'appointment',appointmentUpdatedAt:old,appointmentStartAt:'2026-12-10T20:30:00Z'}];
     window.fixtureBookingMeta={id:'appointment',updatedAt:old,startAt:'2026-12-10T20:30:00Z',status:'confirmed',confirmationStatus:'confirmed',customerId:'customer-jamie',receiptId:null};window.mountDesk(false);
@@ -247,9 +267,37 @@ test('opening the current saved booking rebases changed appointment metadata whi
   await page.getByRole('button',{name:'Save for later',exact:true}).click();await page.getByRole('alert').filter({hasText:/Unable to save shared ticket|appointment changed/}).first().waitFor();assert.deepEqual(await page.evaluate(()=>window.fixtureRecovery.lines),unsent);
   await page.locator('[data-pos-saved-launcher]').click();const drawer=page.getByRole('dialog',{name:'Saved tickets',exact:true});await drawer.getByRole('button',{name:'Open ticket',exact:true}).waitFor();await drawer.getByRole('button',{name:'Open ticket',exact:true}).click();await drawer.waitFor({state:'hidden'});
   await page.waitForFunction(()=>window.fixtureRecovery.draft.sourceBookingUpdatedAt==='2026-12-10T20:20:00Z');
-  const reopened=await page.evaluate(()=>window.fixtureRecovery);assert.deepEqual(reopened.lines,unsent);assert.equal(reopened.draft.note,'Unsent booking edits');assert.equal(reopened.draft.sharedDraft.id,link.id);assert.equal(reopened.draft.sharedDraft.revision,link.revision+1);
-  const calls=await page.evaluate(()=>window.saveCalls);assert.equal(calls.length,3,'attach, rejected direct Save, and one refreshed Save; no second park');assert.deepEqual(calls.map(call=>call.id),[link.id,link.id,link.id]);assert.equal(calls[2].payload.draft.sourceBookingUpdatedAt,'2026-12-10T20:20:00Z');assert.deepEqual(calls[2].payload.lines,unsent);
+  const reopened=await page.evaluate(()=>window.fixtureRecovery);assert.deepEqual(reopened.lines,unsent);assert.equal(reopened.draft.note,'Unsent booking edits');assert.equal(reopened.draft.sharedDraft.id,link.id);assert.equal(reopened.draft.sharedDraft.revision,link.revision);
+  const calls=await page.evaluate(()=>window.saveCalls);assert.equal(calls.length,2,'opening the current row only reads; it does not save or park');assert.deepEqual(calls.map(call=>call.id),[link.id,link.id]);
+  await page.getByRole('button',{name:'Save for later',exact:true}).click();
+  await page.getByRole('dialog',{name:'Saved tickets',exact:true}).waitFor();
+  const explicit=await page.evaluate(()=>window.saveCalls);assert.equal(explicit.length,3);assert.equal(explicit[2].state,'saved');assert.equal(explicit[2].payload.draft.sourceBookingUpdatedAt,'2026-12-10T20:20:00Z');assert.deepEqual(explicit[2].payload.lines,unsent);
   await page.getByText(/Appointment updated:/).waitFor();assert.equal(await page.evaluate(()=>localStorage.getItem('kingpos:closed-ticket-edits:v1:salon:key')),null,'unchanged server revision must retain current work rather than archive it');
+}));
+
+test('a delayed same-ticket read cannot overwrite edits made while it was loading',{timeout:30000},()=>fixture(async page=>{
+  await page.evaluate(()=>window.mountDesk(false));await page.locator('[data-pos-receipt-line]').first().waitFor();
+  await waiting(page);await page.getByRole('button',{name:'Start ticket for Jamie',exact:true}).click();await page.waitForFunction(()=>window.fixtureRecovery.draft.customerName==='Jamie');
+  await page.locator('[data-pos-saved-launcher]').click();const drawer=page.getByRole('dialog',{name:'Saved tickets',exact:true});await drawer.getByRole('button',{name:'Open ticket',exact:true}).waitFor();
+  await page.evaluate(()=>{window.delayNextList=true;delete window.releaseFixtureList;});
+  await drawer.getByRole('button',{name:'Open ticket',exact:true}).click();await page.waitForFunction(()=>typeof window.releaseFixtureList==='function');
+  await page.evaluate(()=>{const value=window.fixtureRecovery;window.restoreFixtureDraft({...value,draft:{...value.draft,note:'New edits during refresh'}});});
+  await page.waitForFunction(()=>window.fixtureRecovery.draft.note==='New edits during refresh');await page.evaluate(()=>window.releaseFixtureList());
+  await drawer.getByRole('alert').filter({hasText:'This ticket changed while opening'}).waitFor();
+  assert.equal(await page.evaluate(()=>window.fixtureRecovery.draft.note),'New edits during refresh');
+  assert.equal(await page.evaluate(()=>window.saveCalls.length),1);
+}));
+
+test('standard POS also keeps its unfinished ticket after the former idle timeout',{timeout:30000},()=>fixture(async page=>{
+  await page.clock.install();await page.evaluate(()=>window.mountDesk(true,{surface:'standard'}));await page.getByRole('button',{name:'Submit',exact:true}).waitFor();
+  await page.evaluate(()=>{
+    const value=window.fixtureRecovery;
+    window.restoreFixtureDraft({...value,draft:{...value.draft,customerName:'Taylor',customerId:'customer-taylor'},lines:[{id:'standard-line',staff_id:'staff',staff_name:'Nene',service_id:'manicure',service_label:'Manicure',amount:25,amount_input:'25',amount_parts:[25],sort_order:0}]});
+  });
+  await page.waitForFunction(()=>window.fixtureRecovery.lines[0]?.id==='standard-line');await page.getByText('Manicure',{exact:true}).waitFor();
+  const before=await page.evaluate(()=>window.fixtureRecovery);
+  await page.clock.fastForward(4*60*1000);assert.deepEqual(await page.evaluate(()=>window.fixtureRecovery),before);
+  assert.equal(await page.evaluate(()=>window.saveCalls.length),0);
 }));
 
 test('opening the same current saved row cannot bypass the pending Gift guard',{timeout:30000},()=>fixture(async page=>{

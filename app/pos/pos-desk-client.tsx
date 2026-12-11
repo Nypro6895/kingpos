@@ -270,7 +270,6 @@ const EMPTY_REQUESTED_SERVICES: NonNullable<
   PosLiveDraftCustomer["requestedServices"]
 > = [];
 
-const POS_IDLE_RESET_MS = 3 * 60 * 1000;
 const POS_TOAST_DISMISS_MS = 5000;
 const WAITING_DRAWER_MARGIN = 12;
 const WAITING_DRAWER_DESKTOP_WIDTH = 420;
@@ -1624,8 +1623,8 @@ export function PosDeskClient({
     setCustomerResults([]);setCustomerSearchComplete(false);void refreshWaiting();
     return true;
   }
-  const sharedHandlers = useRef({save:saveSharedRecovery,apply:applySharedRecovery,customer:syncCustomerIdentity});
-  useEffect(()=>{sharedHandlers.current={save:saveSharedRecovery,apply:applySharedRecovery,customer:syncCustomerIdentity};});
+  const sharedHandlers = useRef({save:saveSharedRecovery,apply:applySharedRecovery,customer:syncCustomerIdentity,financialPending:pendingFinancialWork});
+  useEffect(()=>{sharedHandlers.current={save:saveSharedRecovery,apply:applySharedRecovery,customer:syncCustomerIdentity,financialPending:pendingFinancialWork};});
   const workstationDirty = useRef(hasUnsavedDraftWork);
   const workstationPending = useRef(true);
   useEffect(() => { workstationDirty.current = hasUnsavedDraftWork; }, [hasUnsavedDraftWork]);
@@ -3550,7 +3549,7 @@ export function PosDeskClient({
   ]);
 
   const resetReceipt = useCallback(
-    async (reason: "idle" | "manual" | "submitted" = "manual") => {
+    async (reason: "saved" | "manual" | "submitted" = "manual") => {
       if(sharedMutationRef.current) return false;
       if(pendingFinancialWork && reason!=="submitted"){setError(pendingFinancialMessage);return false;}
       if (resetInFlightRef.current) {
@@ -3581,8 +3580,8 @@ export function PosDeskClient({
         clearDraft();
         receiptRequestRef.current = null;
 
-        if (reason === "idle") {
-          setLastAction("Idle reset");
+        if (reason === "saved") {
+          setLastAction("Ticket saved for later");
         } else if (reason === "manual") {
           setLastAction("Receipt reset");
         }
@@ -3603,31 +3602,6 @@ export function PosDeskClient({
     },
     [clearDraft, localFirstDraft, showError, syncEmptyLiveDraft, liveDraftPayloadKey, persistLocalPortableDraft, pendingFinancialWork],
   );
-
-  useEffect(() => {
-    if (
-      isPortableSurface ||
-      !hasUnsavedDraftWork ||
-      isResetting ||
-      isSubmitting
-    ) {
-      return;
-    }
-
-    const timeoutId = window.setTimeout(() => {
-      void resetReceipt("idle");
-    }, POS_IDLE_RESET_MS);
-
-    return () => window.clearTimeout(timeoutId);
-  }, [
-    hasUnsavedDraftWork,
-    idleResetKey,
-    isPortableSurface,
-    isResetting,
-    isSubmitting,
-    posActivityTick,
-    resetReceipt,
-  ]);
 
   function submitReceipt() {
     if(sharedMutationRef.current){showError("Ticket is syncing. Please wait.");return;}
@@ -5631,7 +5605,10 @@ export function PosDeskClient({
                 sharedOnly={Boolean(sharedDraftActions)}
                 timezone={portableWorkspaceState.timezone}
                 disabled={isSharingDraft}
-                sharedSummary={sharedDraftActions ? {open:sharedDraftRows.length+portableLegacyDraftCount} : sharedSummary}
+                sharedSummary={sharedDraftActions ? {
+                  open: sharedDraftRows.filter(row => row.state === "saved").length + portableLegacyDraftCount,
+                  active: sharedDraftRows.filter(row => row.state === "active").length,
+                } : sharedSummary}
                 migrateSaved={sharedDraftActions ? async row => { await saveSharedRecovery(row.value,"saved",row.id); return true; } : undefined}
                 resolveSaved={async (value) => {
                   if (value.draft.sharedDraft && sharedDraftActions) {
@@ -5688,7 +5665,7 @@ export function PosDeskClient({
                       load={async()=> (await refreshSharedRows()).map((row):SharedDraftRow<typeof recovery>=>{
                         const value=recoveryWithSharedLink<typeof recovery>(row);
                         const estimate=calculateTicketTotals({items:value.lines.map(line=>({line_total:line.amount})),discountType:value.draft.discountType,discountValue:Number(value.draft.discountInput)||0,tipValue:Number(value.draft.tipInput)||0});
-                        return {id:row.id,revision:row.revision,number:value.draft.customerQueueNumber ?? undefined,customerName:value.draft.customerName || null,
+                        return {id:row.id,revision:row.revision,state:row.state === "active" ? "active" : "saved",isCurrent:row.id === localRecovery.current.draft.sharedDraft?.id,number:value.draft.customerQueueNumber ?? undefined,customerName:value.draft.customerName || null,
                           label:value.lines.map(line=>`${line.service_label || "Service not selected"} · ${line.staff_name || staff.find(member=>member.id===line.staff_id)?.display_name || "Staff not selected"}`).join(" / ") || "Services not selected",
                           detail:value.lines.some(line=>line.amount>0) ? `Estimated ${formatMoney(estimate.total)}` : "Not priced",updatedAt:row.updatedAt};
                       })}
@@ -5696,16 +5673,24 @@ export function PosDeskClient({
                         const current=localRecovery.current;
                         if(row.id===current.draft.sharedDraft?.id && hasUnsavedDraftWork) {
                           if(pendingFinancialWork)throw new Error(pendingFinancialMessage);
+                          const startingCart=localCartId.current;
+                          const assertCurrent=()=>{
+                            if(sharedHandlers.current.financialPending)throw new Error(pendingFinancialMessage);
+                            if(localRecovery.current!==current || localCartId.current!==startingCart || submitLockedRef.current || resetInFlightRef.current || sharedMutationRef.current)
+                              throw new Error("This ticket changed while opening. Your current work is kept. Open it again when ready.");
+                          };
                           const fresh=(await refreshSharedRows()).find(item=>item.id===row.id);
+                          assertCurrent();
                           if(!fresh)throw new Error("This ticket was closed at another register. Refresh Saved tickets.");
                           let next:typeof recovery;
                           if(fresh.revision===current.draft.sharedDraft.revision) {
                             next=await loadSharedRecovery({...fresh,payload:sharedRecoveryPayload(current)});
-                            next=await saveSharedRecovery(next,"saved");
+                            assertCurrent();
                             applySharedRecovery(next);
                           } else {
-                            archiveClosedHeldEdits(portableWorkspaceState.scope,current,`Edits · ${current.draft.customerName}`);
                             next=await loadSharedRecovery(fresh);
+                            assertCurrent();
+                            archiveClosedHeldEdits(portableWorkspaceState.scope,current,`Edits · ${current.draft.customerName}`);
                             setClosedNotice("This ticket changed at another register. Its latest version is open; your unsent edits are kept in Saved tickets · Read only.");
                           }
                           return open(async()=>next,{currentPreserved:true});
@@ -5876,10 +5861,6 @@ export function PosDeskClient({
                       }
                     : undefined
                 }
-                idleMinutes={portableWorkspaceState.preferences.idleMinutes}
-                warningSeconds={
-                  portableWorkspaceState.preferences.idleWarningSeconds
-                }
                 onSavedChange={(values) =>
                   setParkedVisitIds(
                     values
@@ -5895,8 +5876,9 @@ export function PosDeskClient({
                 label={__vt(
                   `${selectedCustomer?.name ?? "Ticket"} · $${totals.total.toFixed(2)}`,
                 )}
-                reset={() => resetReceipt("idle")}
+                reset={() => resetReceipt("saved")}
                 restore={(saved) => {
+                  if(submitLockedRef.current || resetInFlightRef.current || sharedMutationRef.current || sharedHandlers.current.financialPending)return false;
                   if (
                     !persistLocalPortableDraft(
                       JSON.parse(liveDraftPayloadKey),

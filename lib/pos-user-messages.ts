@@ -3,6 +3,8 @@ export function isPosConnectionError(message: string) {
 }
 
 export function posUserMessage(message: string) {
+  if (message === "Receipt and shared customer do not match")
+    return "This ticket's customer could not be verified. Nothing was submitted. Keep the ticket open and use Change to select the customer again before retrying.";
   if (isPosConnectionError(message)) return "Unable to connect right now. Please try again when you are online.";
   if (/passcode|\bpin\b/i.test(message)) return "Check the staff code and try again.";
   if (/session.*expir|not authorized|permission denied|jwt/i.test(message)) return "Please sign in again to continue.";

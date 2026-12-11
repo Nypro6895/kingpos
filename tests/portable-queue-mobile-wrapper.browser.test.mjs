@@ -46,16 +46,22 @@ async function visibleBox(locator,width,label) {
  assert.equal(await locator.isVisible(),true,label+' is visible');
  const box=await locator.boundingBox();assert.ok(box,label+' has geometry');
  assert.ok(box.x>=-1 && box.x+box.width<=width+1,label+' fits the viewport: '+JSON.stringify(box));
- assert.ok(box.height>=40,label+' keeps a usable touch target: '+JSON.stringify(box));return box;
+ assert.ok(box.height>=43.5,label+' keeps a 44px touch target within subpixel rounding: '+JSON.stringify(box));return box;
 }
 async function menu(page,width,kind) {
  return width<768 ? page.locator(`[data-pos-rapid-queue="${kind}"]`) : page.locator(kind==='waiting'?'[data-pos-waiting-launcher]':'[data-pos-saved-launcher]');
 }
 
-for(const width of [390,768,1365])test(`actual Portable wrapper at ${width}px keeps ticket menus and drawer actions visible`,{timeout:60000},async()=>{
+const requiredViewports = [
+ [320,700],[700,320],[360,800],[800,360],[375,812],[812,375],
+ [390,844],[844,390],[414,896],[896,414],[430,932],[932,430],
+ [768,1024],[1024,768],[820,1180],[1180,820],[1024,1366],[1366,1024],
+ [900,650],[1280,800],[1366,768],[1440,900],[1920,1080],
+];
+for(const [width,height] of requiredViewports)test(`actual Portable wrapper at ${width}x${height} keeps ticket menus and drawer actions visible`,{timeout:60000},async()=>{
  const browser=await chromium.launch({executablePath:process.env.TEST_BROWSER_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
  try{
-  const page=await browser.newPage({viewport:{width,height:width===768?1024:900},timezoneId:'America/Chicago'});page.setDefaultTimeout(7000);
+  const page=await browser.newPage({viewport:{width,height},timezoneId:'America/Chicago'});page.setDefaultTimeout(7000);
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.route('**/*',async route=>{
    const url=new URL(route.request().url());
@@ -82,7 +88,7 @@ for(const width of [390,768,1365])test(`actual Portable wrapper at ${width}px ke
   const row=page.locator('[data-pos-waiting-row]').filter({hasText:'Jamie'});assert.match(await row.innerText(),/#12\s*Jamie/);
   const nameBox=await row.locator('p').first().boundingBox(),startBox=await start.boundingBox();
   assert.ok(nameBox&&startBox&&Math.abs((nameBox.y+nameBox.height/2)-(startBox.y+startBox.height/2))<8,'Start ticket shares the customer name row');
-  await page.screenshot({path:resolve(output,`wrapper-waiting-${width}.png`)});
+  await page.screenshot({path:resolve(output,`wrapper-waiting-${width}x${height}.png`)});
   await start.click();const change=page.getByRole('alertdialog',{name:'Change customer?',exact:true});await change.waitFor();await visibleBox(change.getByRole('button',{name:'Change customer',exact:true}),width,'Change confirmation');
   await change.getByRole('button',{name:'Change customer',exact:true}).click();await change.waitFor({state:'hidden'});
   await page.waitForFunction(()=>window.fixtureRecovery?.draft?.customerName==='Jamie');
@@ -101,7 +107,7 @@ for(const width of [390,768,1365])test(`actual Portable wrapper at ${width}px ke
   if(width<768){const bar=await page.locator('[data-pos-rapid-queue-bar]').boundingBox(),drawerBox=await page.locator('[data-pos-saved-drawer]').boundingBox();assert.ok(bar&&drawerBox&&drawerBox.y>=bar.y+bar.height,'Phone Saved drawer starts below its menu bar');}
   const draftRow=savedDialog.locator('[data-pos-shared-draft]').filter({hasText:'Jamie'});const draftName=await draftRow.locator(':scope > div > div').first().boundingBox(),openBox=await open.boundingBox();
   assert.ok(draftName&&openBox&&Math.abs((draftName.y+draftName.height/2)-(openBox.y+openBox.height/2))<9,'Open ticket shares the saved customer name row');
-  await page.screenshot({path:resolve(output,`wrapper-saved-${width}.png`)});
+  await page.screenshot({path:resolve(output,`wrapper-saved-${width}x${height}.png`)});
   if(width<768){
    await open.click();await savedDialog.waitFor({state:'hidden'});await page.locator('[data-pos-rapid-total]').click();
    await page.locator('[data-pos-rapid-customer-name]').filter({hasText:'Jamie'}).waitFor();
@@ -109,7 +115,7 @@ for(const width of [390,768,1365])test(`actual Portable wrapper at ${width}px ke
    await page.locator('[data-pos-rapid-customer-name]').filter({hasText:'No customer selected'}).waitFor();
    assert.equal(await page.locator('[data-pos-receipt-line]').count(),2,'Removing customer retains both service lines');
   }
-  assert.deepEqual(errors,[]);await writeFile(resolve(output,`wrapper-${width}.json`),JSON.stringify({passed:true,width,actualMobileBridge:true,actualAdaptiveWorkspace:true,actualGlobalAndModuleCSS:true,waiting:first,saved:second,pageErrors:errors},null,2));
+  assert.deepEqual(errors,[]);await writeFile(resolve(output,`wrapper-${width}x${height}.json`),JSON.stringify({passed:true,width,height,actualMobileBridge:true,actualAdaptiveWorkspace:true,actualGlobalAndModuleCSS:true,waiting:first,saved:second,pageErrors:errors},null,2));
  }finally{await browser.close();}
 });
 

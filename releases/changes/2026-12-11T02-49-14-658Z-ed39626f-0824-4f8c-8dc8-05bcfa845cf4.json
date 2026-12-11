@@ -1,0 +1,30 @@
+{
+  "source": {
+    "commit": "fb6ce9b",
+    "snapshot": "C:\\Reylumi-worktrees\\pos-ticket-save-flow-20261210"
+  },
+  "kind": "change",
+  "validation": [
+    {
+      "name": "Audit and regression",
+      "result": "pending"
+    }
+  ],
+  "summary": "Make saved-ticket actions explicit and keep receipt/shared customer identity consistent",
+  "dependencies": [],
+  "files": [
+    "app/pos/pos-desk-client.tsx",
+    "app/pos/portable/portable-draft-controls.tsx",
+    "app/pos/portable/shared-draft-picker.tsx"
+  ],
+  "channels": [
+    "web"
+  ],
+  "changeId": "pos-explicit-save-customer-consistency-20261210",
+  "status": "working",
+  "id": "ed39626f-0824-4f8c-8dc8-05bcfa845cf4",
+  "recordedAt": "2026-12-11T02:49:14.658Z",
+  "worktree": "C:\\Reylumi-worktrees\\pos-ticket-save-flow-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}
