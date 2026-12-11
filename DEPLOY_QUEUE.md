@@ -4,8 +4,8 @@
 - Thay đổi & lý do: nút Edit/Done độc lập trong review booking nhúng đang rộng khoảng 23 px; bổ sung min-width 44 px riêng cho nút trong account summary, dùng mức chạm sẵn có.
 - Ảnh hưởng / rủi ro: chỉ presentation của một nút; không đổi JSX/handler, dữ liệu, API, quyền, logic booking hay tiền. Kiểm nội dung account wrap trên khung nhỏ.
 - Cần làm khi deploy: ghép đúng baseline live; build lại bundled iOS vì stylesheet thuộc app; không migration hoặc biến môi trường.
-- Đã kiểm tra: diagnostic thực T xác nhận không có pseudo/ancestor mở rộng; đang chạy matrix Chromium/WebKit, test/type/build/lint trước READY.
-- Trạng thái: đang làm; chưa deploy
+- Đã kiểm tra: 35 test liên quan PASS/0 skip; 23 khung hình × Chromium/WebKit, 276 trạng thái các bước, cộng 50 review/readiness cases và 4 flows với native marker; mọi Edit/Done 44 × 44, không tràn/lỗi mới. Production Next/offline build 576 assets, typecheck và scoped ESLint PASS/0 warning. Browser không thay máy thật.
+- Trạng thái: READY — chờ coordinator ghép và deploy web/iOS mới; chưa deploy bản sửa này.
 
 ## 2026-12-10 — Store follow-up: native T 1.0.1 (116) đã có trên TestFlight
 - Phạm vi: iOS iPhone / iPad; không phải App Store publication hay nghiệm thu máy thật.
