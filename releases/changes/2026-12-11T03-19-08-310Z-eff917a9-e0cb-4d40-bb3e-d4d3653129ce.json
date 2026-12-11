@@ -1,0 +1,58 @@
+{
+  "kind": "change",
+  "changeId": "booking-review-account-edit-touch-target-20261211",
+  "status": "ready",
+  "summary": "Signed-in embedded booking account Edit/Done now has a scoped44x44 hit target; booking behavior and inline links preserved.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/book/[salonId]/booking-wizard.module.css",
+    "tests/booking-embedded-saved-contact.test.mjs",
+    "docs/booking-review-account-edit-touch-20261211.md",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\booking-review-touch\\frozen-d03c8325a004",
+    "commit": "d03c8325a00459f31b30967e389bae1f92a7eb93"
+  },
+  "validation": [
+    {
+      "name": "Actual Chromium/WebKit23frames each,276 all-step states +50 native-marker review cases and4flows, no overflow/error/denial; Edit/Done44x44",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\booking-review-touch\\all-steps-r1\\proof.json"
+    },
+    {
+      "name": "35 relevant actual-component/continuity/contact tests,0failed0skipped",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\booking-review-touch\\focused-tests-r1.log"
+    },
+    {
+      "name": "Production Next/offline build576assets +standaloneTypeScript +scopedESLint0diagnostics",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\booking-review-touch\\qa-summary.json"
+    },
+    {
+      "name": "Raw Git blob immutable4-file snapshot and tested CSS/test source equality",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\booking-review-touch\\qa-summary.json"
+    }
+  ],
+  "dependencies": [],
+  "integrationOfEvents": [
+    "ad12ca65-518c-47cb-be6c-2bd20dc16a51"
+  ],
+  "notes": "Exactly one runtimeCSSrule; no JSX/handler/API/authority/payment/schema changes. Existing test adds actual44x44/contact/Done regression. Browser is not physical/native acceptance. Separate originalT narrow-hitbox/capture proofs preserved. Coordinator must assemble new live baseline and native bundle; this agent performed no deployment.",
+  "id": "eff917a9-e0cb-4d40-bb3e-d4d3653129ce",
+  "recordedAt": "2026-12-11T03:19:08.310Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-booking-review-touch-20261211",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/book/[salonId]/booking-wizard.module.css": "43a53dd2ac8fce02e8cd495dd3206e453cedc1498835cd086c72c1021caef0f1",
+    "tests/booking-embedded-saved-contact.test.mjs": "627165444bd2a274eaf34667731ca06cc6d70ce7c4e6457170036b0d6bf18bf6",
+    "docs/booking-review-account-edit-touch-20261211.md": "8a105d7d5c2c085003cabd8a68f2c41932fa4160a798e8018bf4a25f088d9866",
+    "DEPLOY_QUEUE.md": "1f6317a71bc59bfc293e115a450efd9a98ec46208d011412d018ceac0b75ba66"
+  }
+}
