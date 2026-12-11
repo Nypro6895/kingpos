@@ -1,0 +1,111 @@
+{
+  "screenshotAllowance": {
+    "reviewedByRoot": true,
+    "ownedSimulatorScreenshotMaxMs": 90000,
+    "previousMaxMs": 30000,
+    "reason": "Immutable R5 exact committed stack reached simctl io screenshot after OS boot, install, launch and all actual renderer readiness/source/nonce/network checks. Only owned framebuffer IO completion allowance changes; app90s, launch30s, all four raw pixels/dimensions/security/source checks and job25min remain unchanged."
+  },
+  "installAllowance": {
+    "reviewedByRoot": true,
+    "ownedSimulatorInstallMaxMs": 180000,
+    "previousMaxMs": 60000,
+    "reason": "Immutable R4 stack showed simctl install supervisor termination after boot reached ready02:18. Only OS installer completion allowance changes; app launch and90s actual renderer readiness are unchanged."
+  },
+  "statusBarPolicy": {
+    "reviewedByRoot": true,
+    "cosmeticOverride": false,
+    "useActualClockWifiBattery": true,
+    "reason": "R3 boot reached Finished at01:55; optional status_bar override then timed out before app installation. Remove only that cosmetic call; preserve all source, app-readiness, framebuffer and network acceptance gates."
+  },
+  "bootstrapAllowance": {
+    "reviewedByRoot": true,
+    "bootstatusMaxMs": 420000,
+    "appReadinessMaxMs": 90000,
+    "jobMinutes": 25,
+    "reason": "Observed R2 OS data migration reached186s before the previous180s supervisor limit; only CoreSimulator bootstrap allowance changes. Fresh owned sims, app readiness, pixels, network, nonces and product full-suite gates remain unchanged."
+  },
+  "schemaVersion": 1,
+  "productSource": "73744c749b66da9b1eb98ff620b7c53eda012ebe",
+  "scenes": [
+    2,
+    4
+  ],
+  "fixtureCapture": true,
+  "finalBinaryQA": false,
+  "physicalDevice": false,
+  "applicationProviderCallsAllowed": false,
+  "storeUploadsAllowed": false,
+  "full287TestsExecutedByCaptureJob": false,
+  "previousProductFullGateSource": "bebb822b6ba5095f95f7571c07c2e08a02384d2a",
+  "previousProductFullGateBuild": "116",
+  "newProductFullNativeGatePending": true,
+  "rootCombinedReviewManifestSha256": "f78327b7967337f3c3f13a3a71343c6d3f2bb1f56cfe46af67ab966d92d627b2",
+  "readyEventIds": [
+    "157bb809-1872-48b5-9c0b-c2a70d8ab25e",
+    "d44aff0e-fa99-48eb-8689-3870a61f2f8d",
+    "eff917a9-e0cb-4d40-bb3e-d4d3653129ce"
+  ],
+  "existingProductFullGateProofSha256": "86dcdada4d7dc910f850c19ab7e93e9eeab8e39aba44fd7f8336adf2c1ec79d3",
+  "sourceAssetManifestSha256": "6d2d9a64af3e1ca67926e81e868a829db70b325199254d874a1997f054f0bbf5",
+  "families": [
+    "iphone",
+    "ipad"
+  ],
+  "inputs": [
+    {
+      "file": ".github/store-combined-capture/build-booking-fixture.mjs",
+      "bytes": 10210,
+      "sha256": "38f59b1cc87dd9dbe187dde9fb1c3f6f42e2cc8900afa94d7cd27972929010fb"
+    },
+    {
+      "file": ".github/store-combined-capture/fixtures/today-support.mjs",
+      "bytes": 8659,
+      "sha256": "34b70da117645259d5de3fd43233783a00bf89d774100d95494f7b58bba2f040"
+    },
+    {
+      "file": ".github/store-combined-capture/fixtures/explore-build.mjs",
+      "bytes": 7951,
+      "sha256": "becc3bf6bd17558bd753fa411baaba355f986ad3ca51b5201b88f5fafc4b3343"
+    },
+    {
+      "file": ".github/store-combined-capture/fixtures/pos-build.mjs",
+      "bytes": 4120,
+      "sha256": "5d6c00c8b2657d0d1bbae95772531b0bc726feb6a028c3818dcc3fac705a58ed"
+    },
+    {
+      "file": ".github/store-combined-capture/data/shared-demo-salon.json",
+      "bytes": 87446,
+      "sha256": "8dab740d321d9da6e2c0b224d8bec11c919ebad17103ab7f7a72f8182f9e617a"
+    },
+    {
+      "file": ".github/store-combined-capture/assets/demo-nails.png",
+      "bytes": 2297418,
+      "sha256": "b9dc0db4bf3bf78ee1c05ca8de6af811cbaedeffe312be0eaa912c4e1efec9f6"
+    },
+    {
+      "file": ".github/store-combined-capture/AppViewport.js",
+      "bytes": 3973,
+      "sha256": "664784d98338d016a54da7fce5f0f9949915f64ccea28fe9f426e5275b2bec47"
+    },
+    {
+      "file": ".github/store-combined-capture/CaptureApp.swift",
+      "bytes": 19811,
+      "sha256": "6c5bb029239b45a93a0c8fe41b95f0c760eeaf588fa24b112fcd7cfe575a53a4"
+    },
+    {
+      "file": ".github/store-combined-capture/Info.plist",
+      "bytes": 1668,
+      "sha256": "60f882a4319135fbe99dc91f5678a16ea621409951fa346f699eb34884b38eac"
+    },
+    {
+      "file": ".github/store-combined-capture/static-fixture-server.cjs",
+      "bytes": 3326,
+      "sha256": "ca77aa8f30f923f73dc73bd0df2b54efdf181d760c6c188ecb447198d0e2c75a"
+    },
+    {
+      "file": ".github/store-combined-capture/run-store-simulator-capture.mjs",
+      "bytes": 15574,
+      "sha256": "d9656d590b1165b8e23a474163bca02246a53c0eca695abe1dba616cde17f63e"
+    }
+  ]
+}
