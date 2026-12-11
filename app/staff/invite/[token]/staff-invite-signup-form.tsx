@@ -8,7 +8,7 @@ import Link from "next/link";
 import { DUPLICATE_SIGNUP_PHONE_MESSAGE, SIGNUP_PHONE_SUPPORT_PATH } from "@/lib/signup-phone-policy";
 
 const inputClassName =
-  "mt-2 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-950 outline-none focus:border-zinc-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950";
+  "mt-2 min-h-11 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-950 outline-none focus:border-zinc-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950";
 
 export function StaffInviteSignupForm({
   maskedEmail,
@@ -99,7 +99,7 @@ export function StaffInviteSignupForm({
       </label>
 
       <button
-        className="w-fit rounded-md bg-zinc-950 px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
+        className="min-h-11 w-fit rounded-md bg-zinc-950 px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
         disabled={isSubmitting}
         type="submit"
       >

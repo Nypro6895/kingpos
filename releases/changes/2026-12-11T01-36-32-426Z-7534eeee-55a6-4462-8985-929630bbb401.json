@@ -1,0 +1,46 @@
+{
+  "kind": "change",
+  "changeId": "store-auth-explore-touch-targets-20261211",
+  "status": "working",
+  "summary": "Repair confirmed public auth and Explore touch targets while preserving compact layout and authentication behavior",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/(app)/auth-screen.module.css",
+    "app/(app)/signup/page.tsx",
+    "app/login/login-form.tsx",
+    "app/signup/signup-form.tsx",
+    "app/forgot-password/forgot-password-form.tsx",
+    "app/account-recovery/account-recovery-form.tsx",
+    "components/auth-intent-prompt.tsx",
+    "app/explore/nail-inspiration.tsx",
+    "app/explore/explore-editorial-sections.module.css",
+    "app/explore/explore-client.tsx",
+    "app/explore/explore-feed.tsx",
+    "app/explore/customer-explore-utility-panel.tsx",
+    "app/explore/beauty/beauty-follow-button.tsx",
+    "app/explore/beauty/beauty-post-read-view.tsx",
+    "app/explore/beauty/beauty-profile-read-view.tsx"
+  ],
+  "source": {
+    "commit": "7898f6c52690fcdc7cb5cd56b1a022553d7b20ec",
+    "snapshot": "C:/Reylumi-worktrees/store-auth-explore-touch-20261211"
+  },
+  "validation": [
+    {
+      "name": "Actual owned-route baseline184 Chromium/WebKit checks identifies under44 controls",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/auth-explore-touch/../shared-touch-sibling-ui/proof.json"
+    }
+  ],
+  "dependencies": [
+    "store-shared-touch-targets-20261211"
+  ],
+  "id": "7534eeee-55a6-4462-8985-929630bbb401",
+  "recordedAt": "2026-12-11T01:36:32.426Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-auth-explore-touch-20261211",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

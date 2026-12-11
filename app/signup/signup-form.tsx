@@ -225,7 +225,7 @@ export function SignupForm({ nextPath = "/explore", initialError }: { nextPath?:
           </label>
           <div className="relative">
             <input
-              className={fieldClassName("pr-12")}
+              className={fieldClassName("pr-14")}
               id="password"
               name="password"
               placeholder="Create a password"
@@ -235,7 +235,7 @@ export function SignupForm({ nextPath = "/explore", initialError }: { nextPath?:
             />
             <button
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-2 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full text-text-secondary transition hover:bg-surface-muted hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange motion-reduce:transition-none"
+              className="absolute right-2 top-1/2 grid h-11 w-11 -translate-y-1/2 mt-1 place-items-center rounded-full text-text-secondary transition hover:bg-surface-muted hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange motion-reduce:transition-none"
               onClick={() => setShowPassword((value) => !value)}
               type="button"
             >

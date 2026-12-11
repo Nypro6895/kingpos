@@ -1,3 +1,12 @@
+## 2026-12-10 — Store: vùng chạm auth, Privacy và Explore
+- Phạm vi: web / iOS / giao diện Windows dùng chung
+- File chính: 24 file trong manifest `auth-explore-touch/r4/product-files.json`; báo cáo `docs/store-public-auth-touch-targets-20261211.md`.
+- Thay đổi & lý do: tăng các thao tác đã xác nhận lên 44 × 44 px; cho cuộn panel Signup desktop; bố trí thao tác bài Explore compact thành hai cột để không tràn ở ô rộng 138 px.
+- Ảnh hưởng / rủi ro: chỉ lớp trình bày; giữ nguyên xác thực, phân quyền, API, tiền và nội dung chính sách. Các form dùng chung ở Tax và lời mời nhân viên được bao phủ. Chưa xác nhận máy thật.
+- Cần làm khi deploy: coordinator tích hợp lên nguồn mới nhất, build web và native mới theo đánh giá bundled source; không có migration hay biến môi trường mới.
+- Đã kiểm tra: build, typecheck, 80 test liên quan; lint đối chiếu đúng baseline không có lỗi/cảnh báo mới; Chromium/WebKit trên 23 khung hình, trạng thái MFA/prompt/menu và cuộn bàn phím mô phỏng. Số liệu cuối và hash trong proof R4.
+- Trạng thái: QA hoàn tất, chờ coordinator tích hợp / deploy; READY ghi bằng snapshot cố định sau commit.
+
 ## 2026-12-10 — Shared guest/header và legal footer đủ vùng bấm44px
 - Phạm vi: web / iOS
 - File chính: app/guest-navigation-shell.tsx; components/legal-footer.tsx; docs/shared-guest-legal-touch-targets-20261211.md

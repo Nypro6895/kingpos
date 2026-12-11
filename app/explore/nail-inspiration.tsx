@@ -59,12 +59,12 @@ export function NailInspirationFilters({ filters, onChange, search }: { filters:
       {(Object.keys(NAIL_FACETS) as NailFacet[]).map(facet => <label key={facet} className="relative min-w-0">
         <span className="sr-only">Nail {facet}</span>
         <select aria-label={`Nail ${facet}`} value={filters[facet] ?? ""} onChange={event => onChange({ ...filters, [facet]: event.target.value })}
-          className={`min-h-10 max-w-[10rem] rounded-full border px-3 pr-6 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand-orange ${filters[facet] ? "border-brand-orange bg-brand-orange-soft text-brand-orange" : "border-divider-subtle bg-white text-text-secondary"}`}>
+          className={`min-h-11 max-w-[10rem] rounded-full border px-3 pr-6 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand-orange ${filters[facet] ? "border-brand-orange bg-brand-orange-soft text-brand-orange" : "border-divider-subtle bg-white text-text-secondary"}`}>
           <option value="">{label(facet)}</option>
           {NAIL_FACETS[facet].map(value => <option key={value} value={value}>{label(value)}</option>)}
         </select>
       </label>)}
-      {Object.values(filters).some(Boolean) ? <button type="button" onClick={() => onChange({})} className="min-h-10 px-2 text-sm font-semibold text-brand-teal">Clear nail filters</button> : null}
+      {Object.values(filters).some(Boolean) ? <button type="button" onClick={() => onChange({})} className="min-h-11 px-2 text-sm font-semibold text-brand-teal">Clear nail filters</button> : null}
     </div>
     </fieldset>
   </details>;
@@ -78,7 +78,7 @@ export function NailInspirationCard({ look, salon, location = "", initialSaved, 
   const detailHref = `/explore/inspiration/${look.id}${location ? `?location=${encodeURIComponent(location)}` : ""}`;
   const actions = salon ? <div className="flex flex-wrap items-center gap-2">
     <ExploreBookButton href={salon.bookingEnabled ? salon.bookingHref : null} name={salon.name} contactHref={nailSalonHref(salon)} phoneHref={phone} className="!min-h-11 !px-5 !text-sm" />
-  </div> : <Link href={nailSalonSearchHref(location)} prefetch={false} className="inline-flex min-h-10 items-center rounded-full bg-brand-orange px-4 text-sm font-semibold text-white">Browse nail salons{location ? " in this area" : " nearby"}</Link>;
+  </div> : <Link href={nailSalonSearchHref(location)} prefetch={false} className="inline-flex min-h-11 items-center rounded-full bg-brand-orange px-4 text-sm font-semibold text-white">Browse nail salons{location ? " in this area" : " nearby"}</Link>;
   return <article className="overflow-hidden border-divider-subtle bg-white rounded-none border-0 shadow-none" data-testid="nail-inspiration-post" data-nail-look={look.id} data-salon-id={salon?.id}>
     <div className="relative">
       {salon ? <Link href={nailSalonHref(salon)} prefetch={false} onClick={onOpen} aria-label={`View ${salon.name}`} className="relative block aspect-[4/5] w-full bg-surface-muted focus-visible:outline-2 focus-visible:outline-brand-orange">
@@ -220,7 +220,7 @@ export function useNailInspiration(discovery: ExploreFeedDiscoveryOptions, filte
   const posts = visibleSuggestions.map(({ look, salon }) => <NailInspirationCard key={salon.id} look={look} salon={salon} location={discovery.location} initialSaved={savedKeys.includes(`look:nail-${look.id}`)} onOpen={() => recordNailLookView(look.id, viewerId)} />);
   const footer = supported ? <div className="grid justify-items-center gap-2 py-3 text-center text-sm text-text-secondary" data-testid="nail-inspiration-status">
     {status === "loading" && canLoad ? <p role="status">Finding salons for your nail inspiration…</p> : null}
-    {status === "error" && canLoad ? <><p role="status">{error}</p><button type="button" onClick={() => setAttempt(value => value + 1)} className="min-h-10 rounded-full bg-surface-muted px-4 font-semibold">Retry nearby inspiration</button></> : null}
+    {status === "error" && canLoad ? <><p role="status">{error}</p><button type="button" onClick={() => setAttempt(value => value + 1)} className="min-h-11 rounded-full bg-surface-muted px-4 font-semibold">Retry nearby inspiration</button></> : null}
     {hasMore ? <div className="relative w-full" data-testid="nail-inspiration-load-more">
       <ExploreAutoLoad onLoad={loadMore} progressKey={visible.length} />
       <button type="button" onClick={loadMore} className="sr-only rounded-full bg-brand-orange-soft px-5 py-3 font-semibold text-brand-orange focus:not-sr-only">More nail inspiration</button>

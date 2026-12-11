@@ -122,7 +122,7 @@ export function ForgotPasswordForm({ nextPath = "/explore" }: { nextPath?: strin
       </form>
 
       <Link
-        className="mt-5 inline-flex w-full justify-center text-sm font-extrabold text-brand-orange underline-offset-4 transition hover:text-brand-orange-hover hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange motion-reduce:transition-none"
+        className="mt-5 inline-flex min-h-11 w-full items-center justify-center text-sm font-extrabold text-brand-orange underline-offset-4 transition hover:text-brand-orange-hover hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange motion-reduce:transition-none"
         href={`/login?next=${encodeURIComponent(nextPath)}`}
       >
         Back to login

@@ -76,7 +76,7 @@ export function LegalTableOfContentsClient({
         return (
           <a
             aria-current={isActive ? "location" : undefined}
-            className={`grid min-h-9 grid-cols-[2rem_minmax(0,1fr)] items-center gap-2 rounded-md px-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange ${
+            className={`grid min-h-11 grid-cols-[2rem_minmax(0,1fr)] items-center gap-2 rounded-md px-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange ${
               isActive
                 ? "bg-brand-orange-soft text-brand-orange"
                 : "text-text-secondary hover:bg-brand-orange-soft hover:text-brand-orange"

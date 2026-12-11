@@ -1248,7 +1248,7 @@ function CarouselArrow({
     <button
       aria-label={label}
       className={[
-        "absolute top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-lg font-semibold text-text-secondary shadow-[0_10px_28px_rgba(35,25,22,0.09)] ring-1 ring-divider-subtle transition hover:bg-brand-orange-soft hover:text-brand-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange lg:grid",
+        "absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-lg font-semibold text-text-secondary shadow-[0_10px_28px_rgba(35,25,22,0.09)] ring-1 ring-divider-subtle transition hover:bg-brand-orange-soft hover:text-brand-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange lg:grid",
         direction === "previous" ? "left-2" : "right-2",
       ].join(" ")}
       onClick={onClick}
@@ -2192,7 +2192,7 @@ function DesktopDiscoveryFilterBar({
       <div className="no-scrollbar flex min-w-0 gap-2 overflow-x-auto p-0.5">
           {chips.map((chip) => (
             <button
-              className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full bg-surface-muted px-3 text-xs font-semibold text-text-primary ring-1 ring-divider-subtle transition hover:bg-brand-orange-soft hover:text-brand-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-surface-muted px-3 text-xs font-semibold text-text-primary ring-1 ring-divider-subtle transition hover:bg-brand-orange-soft hover:text-brand-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
               key={chip.label}
               onClick={() => applyChip(chip)}
               type="button"

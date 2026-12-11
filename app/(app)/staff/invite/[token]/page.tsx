@@ -172,14 +172,14 @@ async function StaffInvitePage({
               </p>
             )}
             <Link
-              className="rounded-md bg-zinc-950 px-4 py-2 text-sm font-medium text-white"
+              className="inline-flex min-h-11 items-center justify-center rounded-md bg-zinc-950 px-4 py-2 text-sm font-medium text-white"
               href={`/login?next=${encodeURIComponent(nextPath)}`}
             >
               <WorkspaceText text="Login" />
             </Link>
             {!invite.target.has_account_target ? (
               <Link
-                className="rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-950"
+                className="inline-flex min-h-11 items-center justify-center rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-950"
                 href={`/signup?next=${encodeURIComponent(nextPath)}`}
               >
                 <WorkspaceText text="Create account" />
@@ -191,7 +191,7 @@ async function StaffInvitePage({
             <form action={acceptStaffInviteTokenFormAction}>
               <input name="token" type="hidden" value={token} />
               <SubmitButton pendingLabel="Processing…"
-                className="rounded-md bg-zinc-950 px-4 py-2 text-sm font-medium text-white"
+                className="inline-flex min-h-11 items-center justify-center rounded-md bg-zinc-950 px-4 py-2 text-sm font-medium text-white"
                 type="submit"
               >
                 <WorkspaceText text="Accept invitation" />
@@ -200,7 +200,7 @@ async function StaffInvitePage({
             <form action={declineStaffInviteTokenFormAction}>
               <input name="token" type="hidden" value={token} />
               <SubmitButton pendingLabel="Processing…"
-                className="rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-950"
+                className="inline-flex min-h-11 items-center justify-center rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-950"
                 type="submit"
               >
                 <WorkspaceText text="Decline" />

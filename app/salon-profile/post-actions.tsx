@@ -107,8 +107,8 @@ export function PostActions({ plain = false, extraActions = [], onOpen, onShare,
       setOpen(expanded);
     }} className="relative" style={{ position: "relative", zIndex: open ? 45 : 2 }}>
       <summary ref={summaryRef} aria-label={t(salon && !target ? "Salon actions" : "Post actions")} aria-haspopup="menu" aria-expanded={open} aria-disabled={disabled || busy} onClick={event => { if (disabled || busy) event.preventDefault(); }}
-        className={`${plain ? "!bg-transparent !shadow-none " : ""}grid size-9 cursor-pointer list-none place-items-center rounded-full bg-white/95 text-zinc-700 shadow-sm hover:bg-white [&::-webkit-details-marker]:hidden`}
-        style={{ display: "grid", placeItems: "center", width: 36, height: 36, borderRadius: 18, background: plain ? "transparent" : "rgba(255,255,255,.95)", cursor: "pointer", listStyle: "none" }}>
+        className={`${plain ? "!bg-transparent !shadow-none " : ""}grid size-11 cursor-pointer list-none place-items-center rounded-full bg-white/95 text-zinc-700 shadow-sm hover:bg-white [&::-webkit-details-marker]:hidden`}
+        style={{ display: "grid", placeItems: "center", width: 44, height: 44, borderRadius: 18, background: plain ? "transparent" : "rgba(255,255,255,.95)", cursor: "pointer", listStyle: "none" }}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
       </summary>
       {open ? createPortal(<div ref={menuRef} role="menu" className="grid w-52 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg" style={{ position: "fixed", left: position.left, top: menuTop, zIndex: 100, width: 208, maxHeight: `min(80dvh, calc(100dvh - ${menuTop + 8}px))`, overflowY: "auto", background: "white", padding: 6, borderRadius: 12, boxShadow: "0 8px 24px #0002", border: "1px solid #e7e5e4" }}>

@@ -249,7 +249,7 @@ export function ExploreBookButton({
       <button
         type="button"
         aria-label={__vt(`Book ${name}`)}
-        className={`inline-flex min-h-8 items-center justify-center gap-1.5 rounded-full bg-brand-orange px-3 text-xs font-semibold text-white shadow-sm ${className}`}
+        className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-brand-orange px-3 text-xs font-semibold text-white shadow-sm ${className}`}
         onClick={(event) => {
           event.preventDefault();
           event.stopPropagation();
@@ -376,7 +376,7 @@ function FavoriteLoveButton({ kind, itemKey, name, className, initialActive, aut
         disabled={busy}
         aria-label={__vt(`Love ${name}`)}
         aria-pressed={active}
-        className={`inline-grid h-8 w-8 place-items-center rounded-full bg-white text-brand-orange shadow-sm ring-1 ring-orange-100 ${className}`}
+        className={`inline-grid h-11 w-11 place-items-center rounded-full bg-white text-brand-orange shadow-sm ring-1 ring-orange-100 ${className}`}
         onClick={(event) => {
           event.preventDefault();
           event.stopPropagation();
