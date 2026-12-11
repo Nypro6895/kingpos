@@ -21,7 +21,7 @@ export function LegalFooter({ className = "" }: { className?: string }) {
         >
           {LEGAL_FOOTER_LINKS.map((link) => (
             <Link
-              className="rounded-full px-1.5 py-1 transition hover:text-brand-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-1.5 py-1 transition hover:text-brand-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
               href={link.href}
               key={link.href}
               prefetch={false}
