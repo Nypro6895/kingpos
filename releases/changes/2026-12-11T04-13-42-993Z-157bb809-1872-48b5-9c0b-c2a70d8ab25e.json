@@ -1,0 +1,90 @@
+{
+  "kind": "change",
+  "changeId": "pos-explicit-save-customer-consistency-20261210",
+  "status": "ready",
+  "summary": "Explicit POS Save and legacy anonymous receipt fix integrated into current U/Two-pane with full530financial/recovery proof.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/globals.css",
+    "app/pos/owner-pos-client.tsx",
+    "app/pos/portable/portable-draft-controls.tsx",
+    "app/pos/portable/shared-draft-picker.tsx",
+    "app/pos/pos-desk-client.tsx",
+    "app/settings/pos-settings-panel.tsx",
+    "lib/pos-user-messages.ts",
+    "lib/vietnamese-context-copy.json",
+    "supabase/migrations/20261211233000_portable_saved_walkin_receipt_identity.sql",
+    "tests/helpers/owner-pos-draft-submit-harness.mjs",
+    "tests/portable-explicit-save-controls.browser.test.mjs",
+    "tests/portable-queue-mobile-wrapper.browser.test.mjs",
+    "tests/portable-saved-walkin-receipt.full-schema.test.mjs",
+    "tests/portable-shared-draft-picker-status.browser.test.mjs",
+    "tests/portable-waiting-current-ticket.browser.test.mjs",
+    "tests/pos-ticket-customer-error-message.test.mjs",
+    "docs/pos-ticket-save-flow-audit-20261210.md",
+    "docs/pos-ticket-save-flow-integration-20261211.md",
+    "DEPLOY_QUEUE.md",
+    "tests/pos-explicit-save-vietnamese.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\saveflow-integration-audit\\frozen-b0bd8daa8972",
+    "commit": "b0bd8daa89727e4f04c7cc91ddd1f9f8ccad739d"
+  },
+  "integrationOfEvents": [
+    "198f9672-e51f-4d80-b2be-3e23923a398e"
+  ],
+  "dependencies": [],
+  "supersedesEvents": [],
+  "validation": [
+    {
+      "name": "Exact rawGit frozen combined source; all530 SQL and actual recovery worker hashes bind final source",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\saveflow-integration-audit\\qa-summary.json"
+    },
+    {
+      "name": "Actual assembled Current/Two, Chromium/WebKit and276 EN/VI responsive checks; explicit replacement of historical teardown failure",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\saveflow-integration-audit\\qa-summary.json"
+    },
+    {
+      "name": "93 callbacks/13financial handlers/8domains/newSave state-action preserved;530 financial/day/recovery22 +catalog6",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\saveflow-integration-audit\\qa-summary.json"
+    },
+    {
+      "name": "Production build576, TypeScript, zero new scoped lint diagnostics and Safari16bundle435actions1254modules0unsupported",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\saveflow-integration-audit\\qa-summary.json"
+    }
+  ],
+  "notes": "Coordinator cohort: both completed intents share final merged bytes; preserve U booking44/GPS/Recovery/API/Explore/native gates. Publish together from coherent source. No provider/production/deploy/push/native upload by this agent. Historical source-specific failures and physical/Store/provider gates are not converted to passes.",
+  "id": "157bb809-1872-48b5-9c0b-c2a70d8ab25e",
+  "recordedAt": "2026-12-11T04:13:42.993Z",
+  "worktree": "C:\\Reylumi-worktrees\\release-pos-save-flow-integration-20261211",
+  "deletedFiles": [],
+  "fileHashes": {
+    "app/globals.css": "fb8193e4372132a7839cc8f704a0a0ab975540b15936cc7fc567d9fc5f65f047",
+    "app/pos/owner-pos-client.tsx": "914526c2e25049dfe9ae00d5504bc185795b298b8689329cba93aa76d726cddc",
+    "app/pos/portable/portable-draft-controls.tsx": "e72e41408cef3b266f407282c062f6532564b09ee5c73f4610ad1faba042d407",
+    "app/pos/portable/shared-draft-picker.tsx": "9d79e8554569f7db57a62068951b65209c61214760f3866370a885784cd394d2",
+    "app/pos/pos-desk-client.tsx": "f61929de411122f60a6f401ca4f2ca9355fbbc2c24d6088ab07ec91501c1b42c",
+    "app/settings/pos-settings-panel.tsx": "a657fe2ef0e29e16fc66e033dfe4092e7976b16cf47d61926f84bd8ac8fe2c5f",
+    "lib/pos-user-messages.ts": "6b18f33a2ffdd7f5d7a4aa2c8dbb072cd148ac7807bb3c5e3883d66a132f280e",
+    "lib/vietnamese-context-copy.json": "db0d4ba0121fcc5563b97ff68e28a59922b3837963bd0476bc09c5eb2db2eb23",
+    "supabase/migrations/20261211233000_portable_saved_walkin_receipt_identity.sql": "972800c7a0a434f69d48462f761ab696d1006f92cbb5accbf3e3c221f316ad2e",
+    "tests/helpers/owner-pos-draft-submit-harness.mjs": "ae2adbe08c5ec054572b5da31a4d46dd2387df31396223f02dcafbdec4121293",
+    "tests/portable-explicit-save-controls.browser.test.mjs": "978022af9fa4528be7afc738b1591788f9245d549d7a3b15212c39fbdcd4102a",
+    "tests/portable-queue-mobile-wrapper.browser.test.mjs": "4ef34c7b2d74a88d9562f4d39f2a2eb2dfb0e2f7e3281fd6ad033cac34024b7e",
+    "tests/portable-saved-walkin-receipt.full-schema.test.mjs": "c2b931f949de459b572010e79df9050c26191a29e5a47cdbf6a15d27be7afe82",
+    "tests/portable-shared-draft-picker-status.browser.test.mjs": "8ac4ab243c2733002df7ad09ee8c90d4f69115aec1f6b614a5d1a16eeebbec42",
+    "tests/portable-waiting-current-ticket.browser.test.mjs": "57b673c8f99c54273813f4a02766aa861225ab9be6eddb5868880a47d7508239",
+    "tests/pos-ticket-customer-error-message.test.mjs": "48dbc84f3de7f84a3d24af56f75cf55230f2aa4bef8cd9f26f23e74bc45a7d5c",
+    "docs/pos-ticket-save-flow-audit-20261210.md": "0b853394383517242cced86ff0b091ea592042085d064f019d0b9477481e0377",
+    "docs/pos-ticket-save-flow-integration-20261211.md": "f42dd42c8ec0078e308909e3d82728df037d39e8e89f33b592d1cae81d7c9fd8",
+    "DEPLOY_QUEUE.md": "bc0ce8dd353a521133e0f23a6c7627bec07965a4032b239e869f80c3ba6021ec",
+    "tests/pos-explicit-save-vietnamese.test.mjs": "d5e2230a8d2acf9b06f32050af39226fdd5f4fdd136b82c762431d230debb555"
+  }
+}

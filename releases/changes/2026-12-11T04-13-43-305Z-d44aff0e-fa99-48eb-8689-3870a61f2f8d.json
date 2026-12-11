@@ -1,0 +1,78 @@
+{
+  "kind": "change",
+  "changeId": "portable-two-pane-live-parity-20261210",
+  "status": "ready",
+  "summary": "Approved Two-pane presentation integrated onto verified explicit-Save business callbacks, with actual Current/Two/EN-VI/NextCSS proof.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/pos/portable/portable-draft-controls.tsx",
+    "app/pos/pos-desk-client.tsx",
+    "app/pos/pos-rapid-mobile-bridge.tsx",
+    "app/pos/pos-rapid-mobile.module.css",
+    "app/pos/pos-two-pane.css",
+    "app/pos/service-catalog.tsx",
+    "tests/helpers/portable-pos-layout-browser.mjs",
+    "tests/helpers/portable-pos-layout-ui-entry.tsx",
+    "tests/portable-pos-layout.browser.test.mjs",
+    "tests/portable-two-pane-live-parity.browser.test.mjs",
+    "docs/portable-two-pane-save-integration-20261211.md",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\saveflow-integration-audit\\frozen-b0bd8daa8972",
+    "commit": "b0bd8daa89727e4f04c7cc91ddd1f9f8ccad739d"
+  },
+  "integrationOfEvents": [
+    "c0e32f9d-a8a0-4d2f-b04f-c50274ab418f"
+  ],
+  "dependencies": [
+    "pos-explicit-save-customer-consistency-20261210"
+  ],
+  "supersedesEvents": [
+    "c0e32f9d-a8a0-4d2f-b04f-c50274ab418f"
+  ],
+  "validation": [
+    {
+      "name": "Exact rawGit frozen combined source; all530 SQL and actual recovery worker hashes bind final source",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\saveflow-integration-audit\\qa-summary.json"
+    },
+    {
+      "name": "Actual assembled Current/Two, Chromium/WebKit and276 EN/VI responsive checks; explicit replacement of historical teardown failure",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\saveflow-integration-audit\\qa-summary.json"
+    },
+    {
+      "name": "93 callbacks/13financial handlers/8domains/newSave state-action preserved;530 financial/day/recovery22 +catalog6",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\saveflow-integration-audit\\qa-summary.json"
+    },
+    {
+      "name": "Production build576, TypeScript, zero new scoped lint diagnostics and Safari16bundle435actions1254modules0unsupported",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\saveflow-integration-audit\\qa-summary.json"
+    }
+  ],
+  "notes": "Coordinator cohort: both completed intents share final merged bytes; preserve U booking44/GPS/Recovery/API/Explore/native gates. Publish together from coherent source. No provider/production/deploy/push/native upload by this agent. Historical source-specific failures and physical/Store/provider gates are not converted to passes.",
+  "id": "d44aff0e-fa99-48eb-8689-3870a61f2f8d",
+  "recordedAt": "2026-12-11T04:13:43.305Z",
+  "worktree": "C:\\Reylumi-worktrees\\release-pos-save-flow-integration-20261211",
+  "deletedFiles": [],
+  "fileHashes": {
+    "app/pos/portable/portable-draft-controls.tsx": "e72e41408cef3b266f407282c062f6532564b09ee5c73f4610ad1faba042d407",
+    "app/pos/pos-desk-client.tsx": "f61929de411122f60a6f401ca4f2ca9355fbbc2c24d6088ab07ec91501c1b42c",
+    "app/pos/pos-rapid-mobile-bridge.tsx": "45ad32abeaa077e90d5eb8d7ee1004194803c26b938861d9ef9ce6cce4c1905a",
+    "app/pos/pos-rapid-mobile.module.css": "136ea01d5e17b96dc40db9219a399d0a69211f2e720d9af89eb8cfcb5f4b9fee",
+    "app/pos/pos-two-pane.css": "428d456baf6829e5d6ef9adfd943f5e4d2977ea73616b4482c75a7d3117acb3e",
+    "app/pos/service-catalog.tsx": "25c2a0502bf51d927615f6702693d972fb3a2f21276ab0d375f00b079319a2ab",
+    "tests/helpers/portable-pos-layout-browser.mjs": "b450c22cce8a53294fe8dd2e1438c962e542f6f1b7cafd960db648d7de3c19a6",
+    "tests/helpers/portable-pos-layout-ui-entry.tsx": "afe60dc99c9d65095e9f5f563e043c4a3acec2204076b413b5eab4c72e72d961",
+    "tests/portable-pos-layout.browser.test.mjs": "1546f325b909b52f3d77943e68683c0f43d303b827314e0dc207c29265a087d4",
+    "tests/portable-two-pane-live-parity.browser.test.mjs": "1d3128e222f413598c0fa20d74875fdc3f16812b50cc7e89ed9a6ced10ccc3fc",
+    "docs/portable-two-pane-save-integration-20261211.md": "fcc0ae2f33acf36eac743342c5963ffbde00519050413abf3edd1e257ace6649",
+    "DEPLOY_QUEUE.md": "bc0ce8dd353a521133e0f23a6c7627bec07965a4032b239e869f80c3ba6021ec"
+  }
+}
