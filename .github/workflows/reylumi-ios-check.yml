@@ -1,81 +1,69 @@
-name: Reylumi iOS Build Check
-
-# Validate the dedicated iOS branch without merging or deploying the website.
+name: Booking02 and OwnerPOS04 reviewed-source Simulator capture only
 on:
   workflow_dispatch:
     inputs:
-      simulator_family:
-        description: 'Simulator family for the full native test suite (no upload)'
-        required: false
+      operation:
         type: choice
-        default: iphone
-        options:
-          - iphone
-          - ipad
-  push:
-    branches: [codex/reylumi-ios-webview]
-    paths:
-      - 'ios/**'
-      - '.github/workflows/reylumi-ios-check.yml'
-
+        options: [capture-store02-04]
+        default: capture-store02-04
+        required: true
 permissions:
   contents: read
-
-run-name: iOS check (${{ inputs.simulator_family || 'iphone' }}) - ${{ github.sha }}
-
 concurrency:
-  group: reylumi-ios-check-${{ github.ref }}
-  cancel-in-progress: true
-
+  group: reylumi-store-combined02-04-capture-r2
+  cancel-in-progress: false
 jobs:
-  simulator-and-archive:
-    runs-on: macos-15
-    timeout-minutes: 45
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
-      REYLUMI_SIMULATOR_FAMILY: ${{ inputs.simulator_family || 'iphone' }}
-    defaults:
-      run:
-        working-directory: ios
-        shell: bash
+  capture-store02-04:
+    if: github.event_name == 'workflow_dispatch' && inputs.operation == 'capture-store02-04' && github.ref_name == 'release/store-combined-capture-20261211-r2'
+    runs-on: macos-15-intel
+    timeout-minutes: 25
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: npm
-      - run: npm ci
-        working-directory: .
-      - name: Rebuild source-bound production bundle (Services pilot OFF)
-        working-directory: .
+      - name: Verify all frozen capture helper and Demo bytes
         env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-          NEXT_PUBLIC_MAPTILER_KEY: ${{ vars.NEXT_PUBLIC_MAPTILER_KEY || secrets.NEXT_PUBLIC_MAPTILER_KEY }}
-          NEXT_PUBLIC_BOOKING_STRIPE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_BOOKING_STRIPE_PUBLISHABLE_KEY || secrets.NEXT_PUBLIC_BOOKING_STRIPE_PUBLISHABLE_KEY }}
-          KINGPOS_DISABLE_BACKGROUND_DISPATCH: '1'
-          NEXT_TELEMETRY_DISABLED: '1'
-        run: node scripts/ios/local-bundle-release.mjs prepare
-      - name: Install XcodeGen
-        run: brew install xcodegen
-      - name: Generate, test and archive
-        run: bash scripts/check-build.sh
-      - name: Save build results
-        if: always()
-        uses: actions/upload-artifact@v4
+          EXPECTED_CAPTURE_PLAN_SHA256: cb5d75e3014d78da3b8502b35b84450a02c65445dfec3dd93adf00285e048286
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';import crypto from 'node:crypto';import{execFileSync}from'node:child_process';
+          const hash=b=>crypto.createHash('sha256').update(b).digest('hex'),file='.github/store-combined-capture/capture-plan.json',raw=fs.readFileSync(file),p=JSON.parse(raw);
+          if(hash(raw)!==process.env.EXPECTED_CAPTURE_PLAN_SHA256||p.productSource!=='73744c749b66da9b1eb98ff620b7c53eda012ebe'||JSON.stringify(p.scenes)!=='[2,4]'||p.finalBinaryQA!==false||p.storeUploadsAllowed!==false)throw Error('CAPTURE_PLAN_MISMATCH');
+          for(const item of p.inputs){if(!item.file.startsWith('.github/store-combined-capture/')||item.file.includes('..'))throw Error('INPUT_PATH');const bytes=fs.readFileSync(item.file);if(bytes.length!==item.bytes||hash(bytes)!==item.sha256)throw Error('INPUT_BYTES');}
+          const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();if(git('rev-parse','HEAD^')!=='73744c749b66da9b1eb98ff620b7c53eda012ebe')throw Error('PRODUCT_PARENT');
+          const actual=git('diff','--name-only','73744c749b66da9b1eb98ff620b7c53eda012ebe','HEAD').split('\n').sort(),expected=[...p.inputs.map(x=>x.file),file,'.github/workflows/reylumi-ios-check.yml'].sort();if(JSON.stringify(actual)!==JSON.stringify(expected))throw Error('UNREVIEWED_PATH');
+          console.log(JSON.stringify({captureInputsVerified:true,files:p.inputs.length,fixtureCapture:true,finalBinaryQA:false,providerCredentialsUsed:false}));
+          NODE
+      - uses: actions/checkout@v4
         with:
-          name: reylumi-ios-check-${{ github.run_number }}
-          path: |
-            ios/build/build-receipt.json
-            ios/build/local-bundle-provenance.json
-            ios/build/test-execution-receipt.json
-            ios/build/check.*/SimulatorTests*.xcresult
-            ios/build/check.*/TestInventory.json
-            ios/build/check.*/devices.json
-            ios/build/test-build.log
-            ios/build/test.log
-            ios/build/archive.log
-            ios/build/check.*/Reylumi-unsigned.xcarchive
+          ref: 73744c749b66da9b1eb98ff620b7c53eda012ebe
+          path: product-source
+          persist-credentials: false
+      - name: Verify pristine approved product and exact Xcode
+        working-directory: product-source
+        run: |
+          test "$(git rev-parse HEAD)" = "73744c749b66da9b1eb98ff620b7c53eda012ebe"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          sudo xcode-select -s /Applications/Xcode_26.3.app/Contents/Developer
+          test "$(xcodebuild -version)" = "$(printf 'Xcode 26.3\nBuild version 17C529')"
+      - name: Install frozen product build dependencies
+        working-directory: product-source
+        run: npm ci --no-audit --no-fund
+      - name: Build reviewed renderers and capture four native Simulator frames
+        working-directory: product-source
+        env:
+          REYLUMI_CAPTURE_OUTPUT: ${{ github.workspace }}/product-source/ios/build/store-capture
+          REYLUMI_DISABLE_BACKGROUND_DISPATCH: '1'
+          NEXT_PUBLIC_REYLUMI_DISABLE_BACKGROUND_DISPATCH: '1'
+        run: node "$GITHUB_WORKSPACE/.github/store-combined-capture/run-store-simulator-capture.mjs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reylumi-store02-04-capture-${{ github.run_number }}
+          path: product-source/ios/build/store-capture
           if-no-files-found: warn
           retention-days: 7
