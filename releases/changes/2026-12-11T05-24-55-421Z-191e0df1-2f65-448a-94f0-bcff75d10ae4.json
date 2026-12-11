@@ -1,0 +1,33 @@
+{
+  "kind": "change",
+  "changeId": "check-writer-help-current-availability-20261211",
+  "status": "working",
+  "summary": "Correct shared EN/VI Help to current unavailable Print Check, preserving authorized history/safety and all product gates",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "lib/help-expanded.json",
+    "app/help/help-expanded-copy.json",
+    "tests/check-writer-help-availability.test.mjs",
+    "tests/check-writer-help.browser.test.mjs",
+    "docs/check-writer-help-availability-20261211.md",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "commit": "73744c749b66da9b1eb98ff620b7c53eda012ebe"
+  },
+  "validation": [
+    {
+      "name": "Source/history/callers and availability reviewed; local render QA pending",
+      "result": "pending"
+    }
+  ],
+  "notes": "Root authorized minimal Help text only; no provider/financial/runtimeflag/permission edits, no deploy by this producer.",
+  "id": "191e0df1-2f65-448a-94f0-bcff75d10ae4",
+  "recordedAt": "2026-12-11T05:24:55.421Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-check-writer-help-20261211",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

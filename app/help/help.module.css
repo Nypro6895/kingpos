@@ -10,7 +10,7 @@
 .homeHeader,.articleTop { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
 .homeHeader { margin-bottom:1.1rem; }
 .languageSelector { display:flex; flex-shrink:0; padding:3px; border:1px solid #ced7d7; border-radius:.7rem; background:#fff; }
-.languageSelector button { min-height:38px; min-width:43px; padding:.3rem .65rem; border:0; border-radius:.5rem; background:transparent; color:#505b5d; font-size:.875rem; font-weight:600; cursor:pointer; }
+.languageSelector button { min-height:44px; min-width:44px; padding:.3rem .65rem; border:0; border-radius:.5rem; background:transparent; color:#505b5d; font-size:.875rem; font-weight:600; cursor:pointer; }
 .languageSelector button[aria-pressed="true"] { background:var(--teal); color:#fff; }
 .catalogSection { margin:0; }
 .search { display:flex; align-items:center; position:relative; margin-bottom:.8rem; color:#717b7d; }
@@ -44,7 +44,7 @@
 .hero { padding:.4rem 0 1rem; max-width:48rem; }
 .hero p { margin-top:.6rem; color:#626d70; font-size:1rem; }
 .contents { display:flex; flex-wrap:wrap; gap:.25rem 1rem; margin:0 0 1rem; font-size:.8rem; }
-.contents a { display:inline-flex; align-items:center; min-height:44px; color:var(--teal); text-decoration:underline; }
+.contents a { display:inline-flex; align-items:center; min-height:44px; min-width:44px; color:var(--teal); text-decoration:underline; }
 .prerequisite { padding:1rem; border-left:3px solid var(--orange); background:#fff8f1; border-radius:0 .7rem .7rem 0; scroll-margin-top:6rem; }
 .prerequisite h2 { font-size:.875rem; }
 .prerequisite p { margin:.4rem 0 .8rem; font-size:.9rem; }
@@ -76,6 +76,7 @@
 .imageLinks { display:flex; flex-wrap:wrap; gap:.2rem 1rem; margin-top:.5rem; font-size:.8rem; }
 .imageLinks a { min-height:44px; display:inline-flex; align-items:center; color:var(--teal); text-decoration:underline; }
 .articleFooter { display:grid; gap:1.5rem; padding-top:1rem; font-size:.9rem; }
+.support a,.articleFooter > p > a { display:inline-flex; align-items:center; min-height:44px; }
 .related { scroll-margin-top:6rem; }
 .related ul { list-style:none; margin:.5rem 0 0; padding:0; }
 .related a { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.75rem 0; min-height:44px; border-bottom:1px solid var(--line); text-decoration:none; }

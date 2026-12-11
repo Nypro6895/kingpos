@@ -1498,8 +1498,8 @@
     },
     {
       "slug": "check-writer",
-      "title": "Check Writer",
-      "summary": "Prepare, review and print checks.",
+      "title": "Check Writer: availability and history",
+      "summary": "Print Check is not available. Existing history remains restricted to authorized users.",
       "roles": [
         "owner"
       ],
@@ -1507,50 +1507,55 @@
         "href": "/check-writer",
         "label": "Open Check Writer"
       },
-      "prerequisite": "Use the Owner workspace with active Check Writer access. Unlock it when required.",
+      "prerequisite": "Use the intended salon and an account that already has permission to review its check history. Paid or trial access does not enable creation or printing in this release.",
       "steps": [
         {
-          "title": "Review a check before printing",
-          "body": "Open Check Writer. Choose the available payroll source or New check, then verify the payee and amount."
+          "title": "Check current availability",
+          "body": "Check creation, printing and reprinting are unavailable in this release."
         },
         {
-          "title": "Review print history",
-          "body": "Open History to check whether a check was already created before starting another one."
+          "title": "Review existing history, if authorized",
+          "body": "Open Check Writer for the intended salon. If your account already has access, use History to review existing records and the safety actions offered."
         }
       ],
       "sections": [
         {
           "id": "prepare",
-          "title": "Review a check before printing",
+          "title": "Check current availability",
           "steps": [
-            "Open Check Writer. Choose the available payroll source or New check, then verify the payee and amount.",
-            "Review check settings and the preview. Test alignment on plain paper before using check stock."
+            "Check creation, printing and reprinting are unavailable in this release.",
+            "Existing paid or trial access does not reopen these features."
           ],
-          "check": "The preview has the correct payee, amount and alignment.",
-          "example": "A printed check is not proof that a bank payment has cleared.",
+          "check": "Creation and printing remain unavailable.",
+          "example": "An existing subscription or trial does not enable printing in this release.",
           "issues": [
-            "Keep the unlock check. Do not put bank details in screenshots or support messages."
+            "If you need to review an existing record, check the selected salon and your current permissions."
           ]
         },
         {
           "id": "history",
-          "title": "Review print history",
+          "title": "Review existing history safely",
           "steps": [
-            "Open History to check whether a check was already created before starting another one.",
-            "Use only the available recovery or reprint action after reviewing the existing result."
+            "If you already have access, open History and find the intended existing check record.",
+            "Use only the safety actions offered for that record. Recovering an interrupted creation does not enable another print."
           ],
-          "check": "You can identify the intended check without creating a duplicate.",
-          "example": "An interrupted print can still have a saved check record.",
+          "check": "Review the correct existing record without creating or printing another check.",
+          "example": "An interrupted print or creation can still have a saved record.",
           "issues": [
-            "Do not bypass access or create another check solely because printing did not finish."
+            "Do not bypass access or create another check because an earlier operation did not finish.",
+            "Do not put bank details in screenshots or support messages."
           ]
         }
       ],
-      "notes": [],
+      "notes": [
+        "A saved check record is not proof that a bank payment has cleared."
+      ],
       "evidence": {
         "sourceFiles": [
           "app/(app)/check-writer/page.tsx",
-          "app/check-writer/check-writer.tsx"
+          "app/check-writer/check-writer.tsx",
+          "lib/check-writer-availability.ts",
+          "app/api/check-writer/route.ts"
         ],
         "sourceReviewed": true,
         "productionFlowVerified": false,

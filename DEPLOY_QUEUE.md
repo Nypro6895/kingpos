@@ -1,3 +1,12 @@
+## 2026-12-11 — Help Print Check đúng trạng thái hiện tại; vùng chạm 44 px
+- Phạm vi: web / iOS bundle / Windows hosted
+- File chính: lib/help-expanded.json; app/help/help-expanded-copy.json; app/help/help.module.css; tests/check-writer-help.browser.test.mjs; docs/check-writer-help-availability-20261211.md
+- Thay đổi & lý do: bỏ lời hướng dẫn tạo/in séc đã không còn khả dụng; giữ hướng dẫn History có điều kiện quyền và các cảnh báo an toàn; bổ sung 19 bản dịch VI. Sửa vùng chạm độc lập của chọn ngôn ngữ, Tasks và Contact support lên mức 44 px sẵn có.
+- Ảnh hưởng / rủi ro: chỉ nội dung Help và CSS của Help dùng chung hosted/local; không đổi flag khả dụng, quyền Owner/salon, API, tiền, dữ liệu, hay migration. Nội dung các guide khác và TSX giữ nguyên.
+- Cần làm khi deploy: coordinator ghép đúng baseline live; publish web và build iOS mới vì guide/CSS đóng gói trong app. Không có Windows installer mới hoặc migration.
+- Đã kiểm tra: shared hosted/local EN/VI 368 phép đo, 8 luồng đổi ngôn ngữ/tìm lại bài; actual production Next EN/VI 92 phép đo, 23 khung hình × Chromium/WebKit, không lỗi nội dung/tràn/vùng chạm/JS. Build 576 asset, typecheck, scoped lint 0 lỗi/0 cảnh báo, diff check PASS. 40 POST CSP-report bị fence QA chặn được đối chiếu chính xác; report-only CSP cũ giữ nguyên. Browser không thay máy thật.
+- Trạng thái: READY — chờ coordinator deploy web và native mới; producer chưa deploy/push/upload.
+
 ## 2026-12-11 — Native V 1.0.1 (117) đã có trên TestFlight
 - Phạm vi: iOS iPhone / iPad; không phải App Store publication hay nghiệm thu máy thật.
 - File chính: source `73744c749b66da9b1eb98ff620b7c53eda012ebe`; receipt `releases/history/2026-12-11T05-26-45-088Z-8fdf7480-aedc-4546-b768-0b1b49a0f63b.json`.
