@@ -1,0 +1,31 @@
+{
+  "kind": "release",
+  "summary": "Published Store-readiness follow-up source T: precise-GPS Privacy clarification, secure pending-account-deletion recovery, shared/auth/Explore/legal touch targets. Exact four READY web revisions, source/archive/build/15liveHTTP and post-publication DB/financial checks verified; native final and physical acceptance remain separate.",
+  "changes": [
+    "e577712b-bca9-41ac-930d-75b9e28a0d70",
+    "6caf2a22-f69f-4a96-a9d1-eca423f7fd25",
+    "84832c73-e393-4e59-bc28-0d734d9f3e7a",
+    "626d396a-3345-454b-901d-ad74f354ab5a"
+  ],
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_B4vwws6aMz2iVdZECB2WpDNbrhHn",
+      "baselineDeploymentId": "dpl_J2swu79XYmi4yvUaR3osbyycMhLr",
+      "sourceSha256": "cc55a111dcaa979abe6305f0d33f030a1f845e896f67aa93411c7b0c407e9b51",
+      "overlaySha256": "0c84bc06aecfbe083a595f0196b077ebc6a8a5f5bccd863f256d51e9bf9e89b0",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/release/web-final/web-release-verified.json",
+      "sourceCommit": "bebb822b6ba5095f95f7571c07c2e08a02384d2a",
+      "backendEvidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/db/database-final-verification.json",
+      "windowsInstallerVersion": "0.7.10",
+      "newWindowsInstaller": false,
+      "readinessMapping": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/release/web-final/selected-web-ready-events.json"
+    }
+  },
+  "physicalAcceptance": false,
+  "appStoreSubmitted": false,
+  "id": "8b435bc8-5eff-4267-9425-fad822b099bd",
+  "recordedAt": "2026-12-11T02:32:37.996Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-readiness-release-20261210"
+}

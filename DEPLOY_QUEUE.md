@@ -1,3 +1,14 @@
+## 2026-12-10 — Store follow-up: web T và recovery DB đã deploy
+- Phạm vi: web / backend / DB / Windows hosted; iOS ghi nhận riêng theo binary thực tế.
+- File chính: source `bebb822b6ba5095f95f7571c07c2e08a02384d2a`; Privacy GPS, pending-account-deletion recovery, shared header/footer, auth/Explore/legal touch targets.
+- Thay đổi & lý do: công bố câu GPS đã duyệt; sửa đường lấy receipt/hủy yêu cầu xóa trong grace bằng đăng nhập/MFA mới; hoàn tất vùng bấm 44px, cuộn Signup desktop và thao tác Explore compact.
+- Ảnh hưởng / rủi ro: chỉ recovery đổi logic với phạm vi riêng của người yêu cầu; giữ admission active-only, RLS/Storage, thu hồi session, quyền và dữ liệu tài chính. Các thay đổi UI chỉ trình bày, không đổi API/tiền. App114/115 tương thích; UI đóng gói mới vẫn cần native mới và nghiệm thu máy thật.
+- Cần làm khi deploy: KHÔNG chạy lại migration `20261211230000`; đã áp một lần, ledger520. Native cuối đang qua CI riêng, chưa gán trạng thái đã phát hành. GPS có trong TestFlight115; chưa App Store submission.
+- Đã kiểm tra: exact uploaded5408files/build/types,1932 browser layout/state checks trên23khung hình Chromium/WebKit,80 focusedtests,16isolated recoverygroups,9actualNextHTTPcookiechecks; scopedlint0diagnosticmới. Candidate15/15 và live15/15 đạt. Sau deploy12catalogfields giữ nguyên,1743functions không đổi,387financial/51unknown giữ nguyên.
+- Trạng thái: WEB/BACKEND ĐÃ DEPLOY lúc `2026-12-11T02:31:23.718Z`, deployment `dpl_B4vwws6aMz2iVdZECB2WpDNbrhHn`, source aggregate `cc55a111dcaa979abe6305f0d33f030a1f845e896f67aa93411c7b0c407e9b51`. Đóng đúng4READYweb, không suy ra iOS. Bằng chứng `C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/release/web-final/web-release-verified.json`.
+- Windows: hosted theo webT, installer0.7.10 giữ nguyên; stream sau promotion111796592byte/SHA256/SHA512feed khớp. Không có EXE mới; máy đang cài0.7.8 chưa nghiệm thu0.7.10.
+- Hạn chế còn tách riêng: máy thật đang106, chưa test release này; provider/tracking/AppPrivacy toàn app, payment/printer và Store submission chưa đóng. Log SDKWebGL context-limit cũ được giữ, không gọi là đã sửa.
+
 ## 2026-12-10 — Store: vùng chạm auth, Privacy và Explore
 - Phạm vi: web / iOS / giao diện Windows dùng chung
 - File chính: 24 file trong manifest `auth-explore-touch/r4/product-files.json`; báo cáo `docs/store-public-auth-touch-targets-20261211.md`.
