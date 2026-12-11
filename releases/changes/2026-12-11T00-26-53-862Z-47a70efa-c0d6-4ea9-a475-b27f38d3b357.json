@@ -1,0 +1,52 @@
+{
+  "kind": "change",
+  "changeId": "store-privacy-precise-gps-clarification-20261210",
+  "status": "needs-integration",
+  "summary": "Exact one-sentence retained GPS disclosure prepared and tested; awaiting owner legal/public-copy approval, not publication",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "lib/legal-policies.ts",
+    "docs/store-privacy-clarification-20261210.md",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/privacy-patch/frozen-source",
+    "commit": "a763e99d9a42fe83b810202121a16534582fcfaa"
+  },
+  "validation": [
+    {
+      "name": "Exact source-only one sentence; dates/operator/all other product bytes preserved",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/privacy-patch/scope-and-qa-proof.json"
+    },
+    {
+      "name": "Owning legal/privacy/render and approved-retention suites13/13",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/privacy-patch/legal-tests.log"
+    },
+    {
+      "name": "Actual local source route23viewports x2browser locales46/46; legal text remains existing EN-only",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/privacy-patch/viewport-report.json"
+    },
+    {
+      "name": "Scoped ESLint0 and CRLF-aware whitespace check",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/privacy-patch/scoped-eslint.log"
+    },
+    {
+      "name": "Owner approval of exact legal/public disclosure and final App Privacy answers",
+      "result": "pending",
+      "evidence": "No legal approval recorded. Do not integrate, publish, upload or attest this candidate until coordinator obtains that decision."
+    }
+  ],
+  "dependencies": [],
+  "id": "47a70efa-c0d6-4ea9-a475-b27f38d3b357",
+  "recordedAt": "2026-12-11T00:26:53.862Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-privacy-clarification-20261210",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}
