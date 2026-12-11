@@ -1,5 +1,14 @@
 # Store follow-up release
 
+Current combined web source V is `73744c749b66da9b1eb98ff620b7c53eda012ebe`, published at `2026-12-11T04:32:00.663Z` as deployment `dpl_A3Fj7Rm3pHpx4iNTiEJCuNsEDVqD`. Web release event `6e9097af-2e47-44f9-8d0b-c03f292b8ed1` closes exactly READY157bb809/d44aff0e/eff917a9 for web. It preserves all T/G source and adds explicit acknowledged Save, distinct active recovery, guarded ticket switching without idle save/reset, approved Two-pane presentation over the preserved Save/financial logic, narrow legacy anonymous receipt binding and embedded Booking Edit/Done44px. Native Two-pane eligibility remains Current/Rapid as before.
+
+Actual uploaded5425files match source aggregate `b51ab03beadaf2ccf6e9ca7de753a167c4197b16ccedcd458fa1fef0809c18e9`; candidate/live each15HTTP checks, production build576/typecheck, focused browser/financial/EN-VI layout and isolated full530 backend checks passed. Scoped lint has0errors and1proven baseline warning,0new diagnostics; the preserved initial producer failures/teardown timeout are not relabeled global green. Only forward SQL233000 was applied once: ledger521, aggregate `e5318cabff457f1723e806862f1e67b561b73dd61a5fb887e8d2437d4f22f45e`. Both reviewed body deltas are exact;1748other functions,Recovery7,schemas/policies/grants,393financial rows and51unknown-message rows are unchanged across apply/promotion, including all prior387financial rows. No test payment/message/account deletion was executed on production.
+
+Windows hosted receives V; the public installer remains0.7.10 and its fresh111796592-byte stream matches SHA2565a530a… and both feed SHA512 fields. Native V full tests/archive/upload run R16 is separate and still pending;116 remains the verified accepted/TestFlight/draft baseline until a new receipt exists. Four simulator marketing replacements02/04×iPhone/iPad are being prepared, preserving eight other assets. Neither marketing sidecar nor browser evidence establishes final-binary or physical acceptance. AppPrivacy/provider/tracking, physical/private-role flows, sandbox/hardware and first App Store submission remain separate gates.
+
+Immutable V evidence: `C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/release/web-combined-final/web-release-verified.json` and `independent-live-verification.json`. The following T/116 records are retained release history.
+
+
 Web source `bebb822b6ba5095f95f7571c07c2e08a02384d2a` was published at `2026-12-11T02:31:23.718Z` to deployment `dpl_B4vwws6aMz2iVdZECB2WpDNbrhHn`. Exact uploaded source5408files has aggregate `cc55a111dcaa979abe6305f0d33f030a1f845e896f67aa93411c7b0c407e9b51`. The prior G source and unrelated changes were preserved.
 
 The four exact READY web revisions are recorded by release event `8b435bc8-5eff-4267-9425-fad822b099bd`:

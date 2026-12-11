@@ -1,0 +1,30 @@
+{
+  "kind": "release",
+  "summary": "Published combined source V: explicit acknowledged POS Save and separate active recovery, approved Two-pane presentation over preserved Save/financial callbacks, strict legacy anonymous receipt fix and44px embedded Booking Edit/Done. Exact three READY web revisions; uploaded5425-source, candidate/live15checks, one520to521 migration and preserved393financial/51unknown rows verified. Native publication and physical/Store acceptance remain separate.",
+  "changes": [
+    "157bb809-1872-48b5-9c0b-c2a70d8ab25e",
+    "d44aff0e-fa99-48eb-8689-3870a61f2f8d",
+    "eff917a9-e0cb-4d40-bb3e-d4d3653129ce"
+  ],
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_A3Fj7Rm3pHpx4iNTiEJCuNsEDVqD",
+      "baselineDeploymentId": "dpl_B4vwws6aMz2iVdZECB2WpDNbrhHn",
+      "sourceSha256": "b51ab03beadaf2ccf6e9ca7de753a167c4197b16ccedcd458fa1fef0809c18e9",
+      "overlaySha256": "d80a74dc679516002d727b07b5cdd0e6ffd4cdc860d5679e807f099dcc62185b",
+      "sourceCommit": "73744c749b66da9b1eb98ff620b7c53eda012ebe",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/release/web-combined-final/web-release-verified.json",
+      "backendEvidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/db/saved530-database-final-verification.json",
+      "windowsInstallerVersion": "0.7.10",
+      "newWindowsInstaller": false,
+      "readinessMapping": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/release/web-combined-final/selected-web-ready-events.json"
+    }
+  },
+  "physicalAcceptance": false,
+  "appStoreSubmitted": false,
+  "id": "6e9097af-2e47-44f9-8d0b-c03f292b8ed1",
+  "recordedAt": "2026-12-11T04:37:12.746Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-readiness-release-20261210"
+}

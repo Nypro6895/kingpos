@@ -1,3 +1,13 @@
+## 2026-12-11 — Web V: Save, Two-pane, Booking44 và migration receipt đã deploy
+- Phạm vi: web / backend DB / Windows hosted; iOS theo receipt riêng.
+- File chính: source `73744c749b66da9b1eb98ff620b7c53eda012ebe`; controls/picker/POS/settings/VI, Two-pane styles, Booking stylesheet, migration `20261211233000`.
+- Thay đổi & lý do: ba READY157bb809/d44aff0e/eff917a9 đã ghép trên đúng liveT; tách In progress/Saved, chỉ clear sau Save acknowledgement, xác nhận chuyển ticket, bỏ idle auto-save/reset; narrow legacy anonymous receipt fix; bố cục Two và vùng bấm Booking44.
+- Ảnh hưởng / rủi ro: hành vi Save thay đổi có chủ đích; giữ revision/financial/cancel/retry guards, quyền/API/Swift/native eligibility. Two-pane chỉ trên surface được hỗ trợ, native vẫn Current/Rapid. Không backfill hoặc xóa/gộp dữ liệu lịch sử, không đổi phép tính tiền.
+- Cần làm khi deploy: KHÔNG áp lại SQL233000/Recovery230000; ledger521. Binary iOS V mới vẫn cần full gate/upload/Apple/nhóm hiện hữu; Store/thiết bị thật là gate riêng.
+- Đã kiểm tra: actual uploaded5425files/raw archive, build576/types, QA530migrations/22+6TAP và16Auth/Storage/worker groups, EN/VI276 views, Current/Two save-error/retry hai engine; scoped0errors/1baselinewarning/0new. Candidate15/live15 đạt;393financial/51unknown,1748unaffected+Recovery7+schema/grants giữ nguyên sau migration và promotion.
+- Trạng thái: WEB/DB ĐÃ DEPLOY, deployment `dpl_A3Fj7Rm3pHpx4iNTiEJCuNsEDVqD`, receipt `releases/history/2026-12-11T04-37-12-746Z-6e9097af-2e47-44f9-8d0b-c03f292b8ed1.json`. iOS mới đang kiểm tra, chưa tự đóng native/Store/physical.
+- Windows: hosted nhận V; installer0.7.10 giữ nguyên, freshstream111796592bytes/SHA256/SHA512feed khớp; không EXE mới hoặc cài đặt trên máy local.
+
 ## 2026-12-11 — Two-pane ghép với explicit Save, giữ guard và Current
 - Phạm vi: web / iOS bundle / Windows hosted
 - File chính: app/pos/portable/portable-draft-controls.tsx; app/pos/pos-desk-client.tsx; app/pos/pos-rapid-mobile-bridge.tsx; app/pos/pos-rapid-mobile.module.css; app/pos/pos-two-pane.css; app/pos/service-catalog.tsx; docs/portable-two-pane-save-integration-20261211.md
@@ -5,7 +15,7 @@
 - Ảnh hưởng / rủi ro: không đổi API/quyền/tiền/Swift; 93 callback, 13 handler tài chính, 8 domain và toàn bộ state/park/restore Save giữ nguyên. Current/native unsupported vẫn theo gate cũ.
 - Cần làm khi deploy: ghép cùng Save flow trong snapshot cuối; web/Windows hosted và bundle iOS mới, không có installer Windows mới. DB chỉ migration Save ở mục kế tiếp.
 - Đã kiểm tra: Chromium 19 PASS; WebKit 5 layout cases từ file đã hoàn tất +14 final-file rerun PASS sạch (giữ raw cleanup-timeout cũ); 26 khung hình mỗi engine +actual Next CSS; EN/VI 276 layout checks; guard suite 49 PASS/1 screenshot-only skip; build/type/scoped lint/bundle verify PASS. Browser không thay máy thật.
-- Trạng thái: READY — chờ coordinator phát hành nguồn kết hợp; chưa deploy.
+- Trạng thái: WEB/DB/Windows hosted đã deploy nguồn V `73744c749b66da9b1eb98ff620b7c53eda012ebe` lúc `2026-12-11T04:32:00.663Z`; receipt `6e9097af-2e47-44f9-8d0b-c03f292b8ed1`. iOS mới đang chạy full gate R16, chưa có receipt upload/Apple mới;116 là baseline đã xác minh.
 
 ## 2026-12-11 — POS: Save rõ ràng, recovery riêng và receipt Walk-in cũ
 - Phạm vi: web / iOS / Windows hosted / backend DB
@@ -14,7 +24,7 @@
 - Ảnh hưởng / rủi ro: giữ toàn bộ U/recovery, quyền và phép tính tiền; migration không quét/xóa dữ liệu, chỉ chuẩn hóa draft vô danh đang bind; row có tên/liên hệ/journey vẫn bắt buộc UUID chính xác. Không chạm bản ghi production.
 - Cần làm khi deploy: sau full union 530 migration QA, coordinator áp riêng migration mới; giữ Recovery230000; publish web và rebuild bundled iOS. Không có Windows installer mới.
 - Đã kiểm tra: audit 36 frozen files/hash; full 530 SQL Saved/day/recovery 22 PASS/0 skip và catalog 6 PASS; focused 70 PASS/1 screenshot-only skip, financial 24 PASS; final union EN/VI 276 layout checks, build 576/type/scoped lint/bundle verify PASS.
-- Trạng thái: READY — ghép cùng Two-pane trong nguồn cuối; chờ coordinator deploy web/DB và bundled iOS mới.
+- Trạng thái: WEB/DB/Windows hosted đã deploy nguồn V `73744c749b66da9b1eb98ff620b7c53eda012ebe` lúc `2026-12-11T04:32:00.663Z`; receipt `6e9097af-2e47-44f9-8d0b-c03f292b8ed1`. iOS mới đang chạy full gate R16, chưa có receipt upload/Apple mới;116 là baseline đã xác minh.
 
 ## 2026-12-11 — Booking account Edit/Done: đủ vùng chạm 44 × 44
 - Phạm vi: web / iOS
@@ -23,7 +33,7 @@
 - Ảnh hưởng / rủi ro: chỉ presentation của một nút; không đổi JSX/handler, dữ liệu, API, quyền, logic booking hay tiền. Kiểm nội dung account wrap trên khung nhỏ.
 - Cần làm khi deploy: ghép đúng baseline live; build lại bundled iOS vì stylesheet thuộc app; không migration hoặc biến môi trường.
 - Đã kiểm tra: 35 test liên quan PASS/0 skip; 23 khung hình × Chromium/WebKit, 276 trạng thái các bước, cộng 50 review/readiness cases và 4 flows với native marker; mọi Edit/Done 44 × 44, không tràn/lỗi mới. Production Next/offline build 576 assets, typecheck và scoped ESLint PASS/0 warning. Browser không thay máy thật.
-- Trạng thái: READY — chờ coordinator ghép và deploy web/iOS mới; chưa deploy bản sửa này.
+- Trạng thái: WEB/DB/Windows hosted đã deploy nguồn V `73744c749b66da9b1eb98ff620b7c53eda012ebe` lúc `2026-12-11T04:32:00.663Z`; receipt `6e9097af-2e47-44f9-8d0b-c03f292b8ed1`. iOS mới đang chạy full gate R16, chưa có receipt upload/Apple mới;116 là baseline đã xác minh.
 
 ## 2026-12-10 — Store follow-up: native T 1.0.1 (116) đã có trên TestFlight
 - Phạm vi: iOS iPhone / iPad; không phải App Store publication hay nghiệm thu máy thật.
