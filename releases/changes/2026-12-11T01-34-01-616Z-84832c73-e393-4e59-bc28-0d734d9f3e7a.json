@@ -1,0 +1,59 @@
+{
+  "kind": "change",
+  "changeId": "shared-guest-navigation-legal-touch-targets-20261211",
+  "status": "ready",
+  "summary": "Shared GuestNavigationShell Search/Login/Create account and all6 LegalFooter links reach44px; exact2-file source verified with recovery46 and scoped sibling184, separate auth/Explore findings explicitly retained",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/guest-navigation-shell.tsx",
+    "components/legal-footer.tsx",
+    "docs/shared-guest-legal-touch-targets-20261211.md",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\shared-touch\\frozen-source-501f514",
+    "commit": "501f5147830d4d026d61ae6d70d70adbe5f520d8"
+  },
+  "validation": [
+    {
+      "name": "Production build576assets/12918916bytes;standalone tsc;scopedlint0",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\shared-touch\\producer-validation.json"
+    },
+    {
+      "name": "Existing search/navigation/legal39passed0skip",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\shared-touch\\tests.log"
+    },
+    {
+      "name": "Actual production recovery46frames/allvisible44/4links/0unexpected errors",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\shared-touch\\recovery-route46-r2\\actual-route46-proof.json"
+    },
+    {
+      "name": "Shared-target-only subset of sibling184frames:1284targets44plus8flows;raw suiteotherfindings retained",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\shared-touch\\sibling-scoped-validation.json"
+    }
+  ],
+  "dependencies": [],
+  "limitations": [
+    "Raw sibling suite remains failed for independent auth/Explore controls; coordinator/Store agent own separate followup. This record does not claim all sibling controls fixed.",
+    "Actual route QA uses synthetic fail-closed local backend; no normal-feed/provider/Auth or physical-device acceptance.",
+    "Web/native publication and required native116 fullgates are coordinator-owned; no deploy by producer."
+  ],
+  "id": "84832c73-e393-4e59-bc28-0d734d9f3e7a",
+  "recordedAt": "2026-12-11T01:34:01.616Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-shared-touch-20261211",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/guest-navigation-shell.tsx": "19227a9bc06baec780fc7c9002f9d068e890eaa9e5469393b5498bf8f18804ba",
+    "components/legal-footer.tsx": "3d326cb5252ee5f0e59d1ee3c30a91c7fb3889fd2d24231edff920b1c5dd4dfa",
+    "docs/shared-guest-legal-touch-targets-20261211.md": "d47a07647239c310d118853b84e18b001af4db170b4fe55996487bf18563d7e1",
+    "DEPLOY_QUEUE.md": "aadaa2908fe38659bf331740298ea8b7e6e0a09d43728951de18a2de21972dc2"
+  }
+}
