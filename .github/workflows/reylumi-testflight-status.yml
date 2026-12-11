@@ -1,69 +1,56 @@
-name: Reylumi TestFlight Status (read only)
+name: Reylumi existing reviewer access (one scoped login)
 on:
   workflow_dispatch:
     inputs:
       operation:
-        description: Read availability or audit version eligibility
-        default: availability
+        description: Existing reviewer account, one login and local-session cleanup
         type: choice
-        options: [availability, version-preflight]
-      build:
-        description: Exact uploaded CFBundleVersion
-        required: true
-        type: string
-      baseline_build:
-        description: Previous verified build used by the existing group
-        default: '19.1'
-        required: true
-        type: string
-      marketing_version:
-        default: '1.0.1'
-        required: true
-        type: string
-      baseline_marketing_version:
-        default: '1.0.1'
-        required: true
-        type: string
-      existing_group_id:
-        description: Optional exact existing internal group ID
-        default: ''
-        type: string
+        options: [reviewer-login]
+        default: reviewer-login
 permissions:
   contents: read
+concurrency:
+  group: reylumi-reviewer-login-check
+  cancel-in-progress: false
 jobs:
-  status:
+  verify-reviewer:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release/store-reviewer-access-20261210-r1' && inputs.operation == 'reviewer-login'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 46fedee6ebaa05cae20ac654fabb4c409bbdcfd4
+      - name: Verify fixed source
+        run: test "$(git rev-parse HEAD)" = "46fedee6ebaa05cae20ac654fabb4c409bbdcfd4"
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - name: Read exact build and existing group availability
+          node-version: '24'
+      - name: Materialize exact reviewed probe outside checkout
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';import path from 'node:path';import {gunzipSync} from 'node:zlib';import {createHash} from 'node:crypto';
+          const body=gunzipSync(Buffer.from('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','base64'));
+          if(createHash('sha256').update(body).digest('hex')!=='6c9f3fb52eb2607c86bf4f272a06218a08c939b5834ffe838321d5a0193888e1')throw Error('REVIEWED_PROBE_CHANGED');
+          const root=path.join(process.env.RUNNER_TEMP,'reylumi-reviewer-access');fs.mkdirSync(root,{recursive:true});fs.writeFileSync(path.join(root,'probe.mjs'),body,{flag:'wx',mode:0o600});
+          NODE
+      - name: Verify existing reviewer once and clean only the new Auth session
         env:
-          READ_OPERATION: ${{ inputs.operation }}
-          EXPECTED_BUILD: ${{ inputs.build }}
-          BASELINE_BUILD: ${{ inputs.baseline_build }}
-          BASELINE_MARKETING_VERSION: ${{ inputs.baseline_marketing_version }}
-          EXPECTED_MARKETING_VERSION: ${{ inputs.marketing_version }}
-          EXISTING_GROUP_ID: ${{ inputs.existing_group_id }}
+          NODE_OPTIONS: ''
+          NODE_DEBUG: ''
+          APP_STORE_CONNECT_APP_ID: '6821394475'
           APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
           APP_STORE_CONNECT_KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
-          APP_STORE_CONNECT_APP_ID: ${{ vars.APP_STORE_CONNECT_APP_ID }}
-        run: |
-          if [ "$READ_OPERATION" = version-preflight ]; then
-            node ios/scripts/release-version-preflight.mjs
-          else
-            node ios/scripts/check-testflight-availability.mjs
-          fi
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          REVIEWER_ACCESS_CONFIRM: existing-reviewer-only-1-attempt
+          REVIEWER_ACCESS_OUTPUT: ${{ runner.temp }}/reylumi-reviewer-access/reviewer-access-verification.json
+        run: node "$RUNNER_TEMP/reylumi-reviewer-access/probe.mjs"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: reylumi-availability-${{ github.run_number }}
-          path: |
-            build/testflight-availability.json
-            build/release-version-preflight.json
+          name: reylumi-reviewer-access-${{ github.run_number }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/reylumi-reviewer-access/reviewer-access-verification.json
           if-no-files-found: error
           retention-days: 7
-
