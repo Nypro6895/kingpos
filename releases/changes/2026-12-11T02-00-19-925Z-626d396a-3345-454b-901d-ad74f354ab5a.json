@@ -1,0 +1,118 @@
+{
+  "kind": "change",
+  "changeId": "store-auth-explore-touch-targets-20261211",
+  "status": "ready",
+  "summary": "Raise public auth, Privacy navigation and Explore actions to44px with safe compact scrolling and wrapping",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/(app)/auth-screen.module.css",
+    "app/(app)/signup/page.tsx",
+    "app/(app)/staff/invite/[token]/page.tsx",
+    "app/account-recovery/account-recovery-form.tsx",
+    "app/explore/beauty/beauty-follow-button.tsx",
+    "app/explore/beauty/beauty-post-read-view.tsx",
+    "app/explore/beauty/beauty-profile-read-view.tsx",
+    "app/explore/customer-explore-utility-panel.tsx",
+    "app/explore/explore-client.tsx",
+    "app/explore/explore-editorial-sections.module.css",
+    "app/explore/explore-feed.tsx",
+    "app/explore/explore-salon-card.module.css",
+    "app/explore/nail-inspiration.tsx",
+    "app/forgot-password/forgot-password-form.tsx",
+    "app/legal/legal-components.tsx",
+    "app/legal/legal-table-of-contents.tsx",
+    "app/login/login-form.tsx",
+    "app/salon-profile/post-actions.tsx",
+    "app/signup/signup-form.tsx",
+    "app/staff/invite/[token]/staff-invite-signup-form.tsx",
+    "app/tax/tax-workspace.css",
+    "components/auth-intent-prompt.tsx",
+    "components/explore-account-actions.tsx",
+    "components/explore-social.module.css",
+    "docs/store-public-auth-touch-targets-20261211.md",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "commit": "b5eea66081eeec53739fc29b29d4b2140bfe5a15",
+    "snapshot": "C:\\Reylumi\\artifacts\\release-20261210\\store-readiness-20261210-followup\\auth-explore-touch\\frozen-b5eea66081ee"
+  },
+  "dependencies": [
+    "shared-guest-navigation-legal-touch-targets-20261211"
+  ],
+  "integrationOfEvents": [
+    "7534eeee-55a6-4462-8985-929630bbb401"
+  ],
+  "validation": [
+    {
+      "name": "Final production build and offline assets",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/auth-explore-touch/r4/build-result.json"
+    },
+    {
+      "name": "TypeScript check",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/auth-explore-touch/r4/typecheck-result.json"
+    },
+    {
+      "name": "80existing focused navigation/legal/auth/MFA/recovery/Beauty/search tests",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/auth-explore-touch/r4/tests.log"
+    },
+    {
+      "name": "ExactS scoped lint comparison:0newdiagnostics;1error31warnings retained baseline",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/auth-explore-touch/r4/lint-baseline-comparison.json"
+    },
+    {
+      "name": "1932effective browser layout/state checks and exacthash source reuse",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/auth-explore-touch/r4/final-proof.json"
+    },
+    {
+      "name": "19TSX nonpresentation ASTs unchanged",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/auth-explore-touch/r4/non-presentation-ast-proof.json"
+    }
+  ],
+  "notes": [
+    "Completion corrects the working revision dependency name to the actual shared-guest-navigation-legal-touch-targets-20261211 changeId.",
+    "Native build required by bundled UI. Coordinator integration/live verification remains pending.",
+    "Raw earlier failures retained; one bulk BotID SDK context-limit diagnostic remains separately recorded; provider/SDK/physical acceptance is not inferred."
+  ],
+  "id": "626d396a-3345-454b-901d-ad74f354ab5a",
+  "recordedAt": "2026-12-11T02:00:19.925Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-auth-explore-touch-20261211",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/(app)/auth-screen.module.css": "91b24ca619ee574ddf3ec7e17707ef566857a37f6cbc9bb32871dc1d592e801d",
+    "app/(app)/signup/page.tsx": "13b7264f8c76373a08ab8c155f4087a277457d39c9cdf27140a7696224987e95",
+    "app/(app)/staff/invite/[token]/page.tsx": "193d6b075fd4c3bccb744b5a789748baf7cdbc34e66f5a3a124059e6620ef8cf",
+    "app/account-recovery/account-recovery-form.tsx": "d1775d68eb087ffa767599553564789d6e2fa28f65bae6bd7e8476b2b94dd4f6",
+    "app/explore/beauty/beauty-follow-button.tsx": "24aa7420f08fef4d9e36b8d5ddc6add6d0909dd0c49d2e8f7180e59cedf61291",
+    "app/explore/beauty/beauty-post-read-view.tsx": "b86e5a63796c3469995940f41cba7fcd86aa9f8725e1fc0f1d8a85e85908970b",
+    "app/explore/beauty/beauty-profile-read-view.tsx": "078079ddb0b9b3e6159cbc181bc2f0744789ec151e3d710f9649db74a7e325f8",
+    "app/explore/customer-explore-utility-panel.tsx": "8855df5db0b3020138fa7d71ec94316919d4f41f3b66199b1eb4c6a5f926b8ac",
+    "app/explore/explore-client.tsx": "4530454e069dfb3cbdcb137d0bf708af7c5e0e300b81f076ae0b19fafdbab378",
+    "app/explore/explore-editorial-sections.module.css": "c874a5bbdf32125faf2e60a1dcf53dddc5090bb6f5f06ebc6d102a7c683acd0a",
+    "app/explore/explore-feed.tsx": "9f7cbbadef37b8c7fd72051d71789b5abce66efa6007e2b8dcb4ba72eaebf0ec",
+    "app/explore/explore-salon-card.module.css": "d0f5149b79856457523e05e53800871dad9135e9a3e178221e5d16ad2f364247",
+    "app/explore/nail-inspiration.tsx": "5ae7233fb6ff79ba45e57a94b39e255a2748b9ef8bd129831bd5662cf57a0432",
+    "app/forgot-password/forgot-password-form.tsx": "3ce4e2b9a7d4be5ae73ae18e3f0d1eadfe46844ed5f29c49a9dee7f417d5fca3",
+    "app/legal/legal-components.tsx": "c17a6cbcdee41faa5cb617358c6120152c462f8f2424bf3514d83846b3f61fe5",
+    "app/legal/legal-table-of-contents.tsx": "c141484fb391802efac46ca3fe18fb8a4bcdc6ceec37b8c3075236e994c49326",
+    "app/login/login-form.tsx": "f4554664ad95b8336ff2613fe39a58b7a90d8eb2b7e42ff7e820212387b460dd",
+    "app/salon-profile/post-actions.tsx": "970cbc920545699c78af16af171d47cbb159f060c8fbeb42366a3a3d59f88c55",
+    "app/signup/signup-form.tsx": "be90f49bacb052589ebe952f379fcf2de365d9d54bdeac66e937bbcfe2c7e1bf",
+    "app/staff/invite/[token]/staff-invite-signup-form.tsx": "7277f8655a6501b7110a7fa4f925f3c5068d458146734418936d2b8f3109a0cd",
+    "app/tax/tax-workspace.css": "5a5e55375cedb635cb263a6164ba0822305f3d877c2f0eb7442c67cd81f9bdd1",
+    "components/auth-intent-prompt.tsx": "1328a09124591e7a08fbe3d8ebcccb01bad230b051ff50496a12c79a627b3686",
+    "components/explore-account-actions.tsx": "a7d148abac5ae09c81b2d1ff4aa60c7e49693fb8719cb6559e45d119c85e44ef",
+    "components/explore-social.module.css": "167bdb5f979291013420f4afa27cc064e80937ef69e4e954a957c23acfac982b",
+    "docs/store-public-auth-touch-targets-20261211.md": "44fb99109990a3232beff9511315f9750f870370c6c53832d7335f5cb8dc5244",
+    "DEPLOY_QUEUE.md": "165b7c0c1246a0741020a4d4c0e54ffd514abf23cbfadd6d8d84f987e7c02d4c"
+  }
+}
