@@ -1,0 +1,33 @@
+{
+  "kind": "change",
+  "changeId": "booking-review-account-edit-touch-target-20261211",
+  "status": "working",
+  "summary": "Increase the signed-in embedded booking Edit/Done hit width to the existing 44px touch minimum without changing booking logic.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/book/[salonId]/booking-wizard.module.css",
+    "docs/booking-review-account-edit-touch-20261211.md",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/store-booking-review-touch-20261211",
+    "commit": "97abc4f3d34d43441b24ff19ef8253eecc6f5f72"
+  },
+  "validation": [
+    {
+      "name": "Baseline actual-T hitbox diagnostic: Edit22.66x44, no expanded pseudo or ancestor handler",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/release-20261210/store-readiness-20261210-followup/store-booking-capture-r1/edit-hitbox-source-diagnostic.json"
+    }
+  ],
+  "dependencies": [],
+  "notes": "Root explicitly authorized this focused routine Store-prep fix. No provider, runtime hook, API, permission, money or production mutation. Final ready requires actual Chromium/WebKit layout and existing tests/type/build/lint proof.",
+  "id": "ad12ca65-518c-47cb-be6c-2bd20dc16a51",
+  "recordedAt": "2026-12-11T03:12:44.989Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-booking-review-touch-20261211",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

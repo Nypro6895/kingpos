@@ -799,6 +799,7 @@ a.auth {
 .serviceDescription {padding:10px 0 4px;margin:0;color:#60675b;}
 .textLink {min-height:44px;font-size:13px;font-weight:550;color:var(--booking-teal);text-underline-offset:3px;}
 .textLink:hover {text-decoration:underline;}
+.auth > button.textLink {min-width:44px;justify-content:center;}
 .service>.textLink {margin-top:2px;}
 .staffGroup {border:0;padding:0;margin:20px 0;min-width:0;}
 .staffGroup legend {font-size:14px;line-height:1.5;padding-bottom:12px;}

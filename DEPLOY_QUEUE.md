@@ -1,3 +1,12 @@
+## 2026-12-11 — Booking account Edit/Done: đủ vùng chạm 44 × 44
+- Phạm vi: web / iOS
+- File chính: app/book/[salonId]/booking-wizard.module.css; tests/booking-embedded-saved-contact.test.mjs; docs/booking-review-account-edit-touch-20261211.md
+- Thay đổi & lý do: nút Edit/Done độc lập trong review booking nhúng đang rộng khoảng 23 px; bổ sung min-width 44 px riêng cho nút trong account summary, dùng mức chạm sẵn có.
+- Ảnh hưởng / rủi ro: chỉ presentation của một nút; không đổi JSX/handler, dữ liệu, API, quyền, logic booking hay tiền. Kiểm nội dung account wrap trên khung nhỏ.
+- Cần làm khi deploy: ghép đúng baseline live; build lại bundled iOS vì stylesheet thuộc app; không migration hoặc biến môi trường.
+- Đã kiểm tra: diagnostic thực T xác nhận không có pseudo/ancestor mở rộng; đang chạy matrix Chromium/WebKit, test/type/build/lint trước READY.
+- Trạng thái: đang làm; chưa deploy
+
 ## 2026-12-10 — Store follow-up: native T 1.0.1 (116) đã có trên TestFlight
 - Phạm vi: iOS iPhone / iPad; không phải App Store publication hay nghiệm thu máy thật.
 - File chính: source `bebb822b6ba5095f95f7571c07c2e08a02384d2a`; receipt `releases/history/2026-12-11T02-51-42-741Z-8fa0bd9e-4a53-4282-9f22-afa5224a787c.json`.

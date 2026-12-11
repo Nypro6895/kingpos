@@ -44,6 +44,11 @@ test('real booking success preserves web and embedded viewport/state matrices',{
   await page.route('**/*',async route=>{const url=new URL(route.request().url());if(url.pathname==='/api/membership/salon-badges')await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({badges:[]})});else if(url.origin!==origin){requests.push(url.href);await route.abort()}else await route.continue()});
   try{
    await page.goto(`${origin}/?surface=${surface}&scenario=${scenario}`);const signed=scenario==='linked'||scenario==='unlinked';
+   if(surface==='embedded'&&signed){
+    const edit=page.getByRole('button',{name:'Edit',exact:true}),editBox=await edit.boundingBox();assert.ok(editBox.width>=44&&editBox.height>=44,'account Edit has a complete touch target');
+    await edit.click();const done=page.getByRole('button',{name:'Done',exact:true}),doneBox=await done.boundingBox();assert.ok(doneBox.width>=44&&doneBox.height>=44,'account Done has a complete touch target');
+    assert.equal(await page.getByLabel('Full name',{exact:false}).inputValue(),'Account Customer');assert.equal(await page.getByLabel('Phone',{exact:false}).inputValue(),'+14145550100');await done.click();assert.equal(await page.getByRole('button',{name:'Edit',exact:true}).count(),1,'Done returns to the account summary');
+   }
    if(!signed){await page.getByLabel('Full name',{exact:false}).fill('Typed Customer');await page.getByLabel('Phone',{exact:false}).fill('4145550999');await page.getByLabel('Email',{exact:false}).fill('typed@example.invalid')}
    assert.equal(await page.getByRole('link',{name:'Find my booking',exact:true}).getAttribute('href'),'/booking/recover');await page.getByTestId('public-booking-next').click();
    if(scenario==='payment'){
