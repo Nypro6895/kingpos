@@ -87,9 +87,16 @@ jobs:
           NODE
       - name: Build exact tested XcodeGen2.49.0
         run: |
-          brew update
-          brew install xcodegen
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --proto "=https" --proto-redir "=https" "https://github.com/yonaskolb/XcodeGen/releases/download/2.49.0/xcodegen.artifactbundle.zip" -o xcodegen.artifactbundle.zip
+          echo "06e03a845e559e433f7f74e44c95f40e098ce0a0b9eb55a46fccabd83ed0db18  xcodegen.artifactbundle.zip" | shasum -a 256 --check
+          unzip -q xcodegen.artifactbundle.zip
+          bin="$RUNNER_TEMP/xcodegen.artifactbundle/xcodegen-2.49.0-macosx/bin"
+          test -x "$bin/xcodegen"
+          export PATH="$bin:$PATH"
           test "$(xcodegen --version)" = "Version: 2.49.0"
+          echo "$bin" >> "$GITHUB_PATH"
       - name: Test simulator and unsigned archive
         working-directory: ios
         run: bash scripts/check-build.sh
