@@ -31,6 +31,7 @@ function context(visible) {
 function api(input, manage) {
   return compile(readFileSync("lib/public-booking.ts", "utf8"), {
     "@/lib/bookings": dates,
+    "@/lib/read-context-scope": { getReadAbortSignal: () => undefined },
     "@/lib/public-booking-contact": domain.exports, "@/lib/public-booking-link-selection": domain.exports, "@/lib/salon-booking-availability": domain.exports,
     "@/lib/salon-operating-status": { getPublicSalonOperatingHours: async () => ({ timeZone: "America/Chicago", weeklyHours: [], specialHours: [], status: { kind: "open" } }) },
     "@/lib/supabase/server": { createSupabaseServerClient: () => ({ rpc: async name => ({ data: name === "get_public_booking_context" ? input : manage, error: null }) }), createAuthenticatedSupabaseServerClient: async () => null },

@@ -204,7 +204,7 @@ test(`${engine} Two Saved restores the same shared ID and rechecks the latest re
     // Simulate another register changing only the in-memory transport record
     // after the drawer rendered. Actual open must fetch and use its revision.
     await page.evaluate(id=>{const row=window.posLayoutFixture.sharedRows.find(item=>item.id===id);row.revision=2;row.payload.lines[0].amount=55;row.payload.lines[0].amount_input='55';row.payload.lines[0].amount_parts=[55];},saved.id);
-    await row.getByRole('button',{name:'Open ticket',exact:true}).click();
+    await row.getByRole('button',{name:'Open',exact:true}).click();
     await drawer.waitFor({state:'hidden'});
     assert.equal(await page.locator('[data-pos-receipt-line]').count(),1);
     assert.match(await page.locator('[data-pos-receipt-total]').innerText(),/55\.00/);
@@ -237,7 +237,7 @@ for (const layout of ['current','two']) test(`${engine} ${layout} explicit Save-
   const launcher=page.locator('[data-pos-saved-launcher]');
   await page.waitForFunction(()=>/Saved tickets \(0\).*1 in progress/.test(document.querySelector('[data-pos-saved-launcher]')?.getAttribute('aria-label')??''));
   const originalTotal=await page.locator('[data-pos-receipt-total]').innerText();
-  async function openOther(){await launcher.click();const drawer=page.getByRole('dialog',{name:'Saved tickets',exact:true});await drawer.locator('[data-pos-draft-group="active"]').waitFor();assert.equal(await drawer.locator('[data-pos-draft-group="saved"]').count(),0);await drawer.locator('[data-pos-shared-draft="00000000-0000-4000-8000-000000002700"]').getByRole('button',{name:'Open ticket',exact:true}).click();await page.getByRole('alertdialog',{name:'Save current ticket before opening another?',exact:true}).waitFor();return drawer;}
+  async function openOther(){await launcher.click();const drawer=page.getByRole('dialog',{name:'Saved tickets',exact:true});await drawer.locator('[data-pos-draft-group="active"]').waitFor();assert.equal(await drawer.locator('[data-pos-draft-group="saved"]').count(),0);await drawer.locator('[data-pos-shared-draft="00000000-0000-4000-8000-000000002700"]').getByRole('button',{name:'Open',exact:true}).click();await page.getByRole('alertdialog',{name:'Save current ticket before opening another?',exact:true}).waitFor();return drawer;}
   let drawer=await openOther();
   await page.getByRole('button',{name:'Keep editing',exact:true}).click();await drawer.waitFor({state:'hidden'});
   assert.equal(await page.locator('[data-pos-receipt-total]').innerText(),originalTotal);
@@ -250,7 +250,7 @@ for (const layout of ['current','two']) test(`${engine} ${layout} explicit Save-
   assert.equal(await page.evaluate(()=>window.posLayoutFixture.sharedRows.filter(r=>r.state==='saved').length),0);
   await page.evaluate(()=>{window.posLayoutFixture.options.sharedSaveError=false;window.posLayoutFixture.options.sharedSavePending=true;});
   if(!await drawer.isVisible())await launcher.click();
-  await drawer.locator('[data-pos-shared-draft="00000000-0000-4000-8000-000000002700"]').getByRole('button',{name:'Open ticket',exact:true}).click();
+  await drawer.locator('[data-pos-shared-draft="00000000-0000-4000-8000-000000002700"]').getByRole('button',{name:'Open',exact:true}).click();
   const confirm=page.getByRole('button',{name:'Save and open',exact:true});await confirm.evaluate(el=>{el.click();el.click();});
   await page.waitForFunction(()=>window.posLayoutFixture.actions.filter(a=>a.name==='fixture.shared.save'&&a.input.state==='saved').length===2);
   assert.equal(await page.locator('[data-pos-receipt-total]').innerText(),originalTotal,'no clear before acknowledgement');

@@ -48,6 +48,7 @@
       "reason": "Original HTTPS identity, CAPTCHA, recovery, or invitation authority; credential links do not enter an installed local URL.",
       "routes": [
         "/accept-invite",
+        "/account-deletion/recovery",
         "/account-recovery",
         "/forgot-password",
         "/login",

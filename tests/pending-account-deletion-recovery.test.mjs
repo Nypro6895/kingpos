@@ -61,3 +61,11 @@ test('post-auth fallback returns only the hosted recovery destination after its 
  const api=load('lib/post-auth-routing.ts',{'server-only':{},'next/headers':{cookies:async()=>({get:()=>undefined})},'@/lib/current-context':{SELECTED_WORKSPACE_COOKIE:'workspace',getCurrentBusinessContext:async()=>{throw failure;}},'@/lib/auth-routing':{PERSONAL_HOME_PATH:'/explore',resolvePostAuthRoute:()=>{throw Error('No general workspace may be resolved');},sanitizeAuthReturnPath:value=>value},'@/lib/pending-account-deletion-recovery':{ACCOUNT_DELETION_RECOVERY_PATH:'/account-deletion/recovery',readPendingAccountDeletionRecovery:async token=>{assert.equal(token,'provider-token');lookups++;return eligible?{recovery}:null;}}});
  await assert.rejects(()=>api.getPostAuthWorkspaceNavigation({accessToken:'provider-token'}),error=>error===failure);eligible=true;const result=await api.getPostAuthWorkspaceNavigation({accessToken:'provider-token',requestedPath:'/foreign-salon'});assert.equal(result.redirectTo,'/account-deletion/recovery');assert.equal(result.workspace,null);assert.equal(lookups,2);
 });
+
+test('the installed app keeps pending account recovery on the original HTTPS identity boundary',()=>{
+ const review=JSON.parse(fs.readFileSync('lib/app-local-online-routes.json','utf8'));
+ const groups=review.groups.filter(group=>group.routes.includes('/account-deletion/recovery'));
+ assert.equal(groups.length,1);
+ assert(groups[0].routes.includes('/account-recovery'));
+ assert(groups[0].routes.includes('/login'));
+});

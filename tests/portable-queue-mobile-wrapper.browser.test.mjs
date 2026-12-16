@@ -103,10 +103,11 @@ for(const [width,height] of requiredViewports)test(`actual Portable wrapper at $
   await page.waitForFunction(()=>window.sharedRows.some(row=>row.state==='saved'));
   // Saving may open Saved directly. Close it to exercise the menu launcher too.
   const savedDialog=page.getByRole('dialog',{name:'Saved tickets',exact:true});if(await savedDialog.isVisible())await savedDialog.getByRole('button',{name:'Close',exact:true}).click();
-  await saved.click();await savedDialog.waitFor();const open=savedDialog.getByRole('button',{name:'Open ticket',exact:true}).first();await open.waitFor();await visibleBox(open,width,'Open ticket');
+  await saved.click();await savedDialog.waitFor();const open=savedDialog.getByRole('button',{name:'Open',exact:true}).first();await open.waitFor();await visibleBox(open,width,'Open ticket');
   if(width<768 || height<=400){const bar=await page.locator('[data-pos-rapid-queue-bar]').boundingBox(),drawerBox=await page.locator('[data-pos-saved-drawer]').boundingBox();assert.ok(bar&&drawerBox&&drawerBox.y>=bar.y+bar.height,'Phone Saved drawer starts below its menu bar');}
-  const draftRow=savedDialog.locator('[data-pos-shared-draft]').filter({hasText:'Jamie'});const draftName=await draftRow.locator(':scope > div > div').first().boundingBox(),openBox=await open.boundingBox();
-  assert.ok(draftName&&openBox&&Math.abs((draftName.y+draftName.height/2)-(openBox.y+openBox.height/2))<9,'Open ticket shares the saved customer name row');
+  const draftRow=savedDialog.locator('[data-pos-shared-draft]').filter({hasText:'Jamie'});const draftName=await draftRow.locator(':scope > div > div').first().boundingBox(),estimate=await draftRow.locator(':scope > div:nth-child(2) > p').boundingBox(),openBox=await open.boundingBox();
+  assert.ok(draftName&&estimate&&openBox&&Math.abs((draftName.y+draftName.height/2)-(estimate.y+estimate.height/2))<9,'approved compact saved row aligns customer and estimate');
+  assert.ok(openBox.y>=estimate.y+estimate.height-1&&openBox.x>=draftName.x+draftName.width-1,'Open stays under the estimate in the separate action column');
   await page.screenshot({path:resolve(output,`wrapper-saved-${width}x${height}.png`)});
   if(width<768 || height<=400){
    await open.click();await savedDialog.waitFor({state:'hidden'});await page.locator('[data-pos-rapid-total]').click();
@@ -196,7 +197,7 @@ for(const config of [
   }
   const panelBox=await page.locator('[data-pos-receipt-panel]').boundingBox(),barBox=await page.locator('[data-pos-draft-menu-bar]').boundingBox(),waitingBox=await waiting.boundingBox(),savedBox=await saved.boundingBox();
   if(config.receiptWidth)assert.ok(Math.abs(panelBox.width-config.receiptWidth)<1,'the test constrains the real receipt column, not only the browser viewport');
-  else assert.ok(Math.abs(barBox.width-225)<1,'the real controls fit the full route225px menu budget: '+JSON.stringify({panelBox,barBox}));
+  else {const contentWidth=await page.locator('[data-pos-receipt-panel]').evaluate(node=>{const style=getComputedStyle(node);return node.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);});assert.ok(Math.abs(barBox.width-Math.min(225,contentWidth))<1,'the real controls use the available receipt content up to the225px menu budget: '+JSON.stringify({panelBox,barBox,contentWidth}));}
   assert.ok(Math.abs(waitingBox.y-savedBox.y)<2,'both menus fit one row at99 each: '+JSON.stringify({config,barBox,waitingBox,savedBox}));
   assert.ok(waitingBox.x+waitingBox.width<=savedBox.x+1);assert.ok(savedBox.x+savedBox.width<=barBox.x+barBox.width+1);
   assert.match(await waiting.innerText(),/Waiting\s*99/);assert.match(await saved.innerText(),/Saved\s*99/);
