@@ -4381,6 +4381,10 @@ export function BookingWorkspaceClient({
   const scope = experience?.context.scope;
   const bookingScope = `${scope ?? ""}:${salonId}`;
   const [acknowledgedBookings, setAcknowledgedBookings] = useState<{ scope: string; rows: Record<string, BookingWorkspaceItem> }>({ scope: bookingScope, rows: {} });
+  const [confirmations, setConfirmations] = useState<{
+    scope: string;
+    items: Record<string, BookingConfirmationReceipt & { expectedUpdatedAt: string }>;
+  }>({ scope: bookingScope, items: {} });
   const savedBookings = useMemo(() => loadedBookings.map(booking => {
     const saved = acknowledgedBookings.scope === bookingScope ? acknowledgedBookings.rows[booking.id] : undefined;
     return saved && saved.salon_id === booking.salon_id && Date.parse(saved.updated_at) > Date.parse(booking.updated_at) ? saved : booking;
@@ -4401,10 +4405,6 @@ export function BookingWorkspaceClient({
   }, []);
   const notificationCommits = useNotificationBookingCommits(scope, experience?.context.viewerId, salonId);
   const notificationProjection = useMemo(() => projectNotificationOwnerBookings(savedBookings, notificationCommits, filters.status), [savedBookings, notificationCommits, filters.status]);
-  const [confirmations, setConfirmations] = useState<{
-    scope: string;
-    items: Record<string, BookingConfirmationReceipt & { expectedUpdatedAt: string }>;
-  }>({ scope: bookingScope, items: {} });
   const bookings = useMemo(() => notificationProjection.bookings.flatMap(booking => {
     const confirmed = confirmations.scope === bookingScope ? confirmations.items[booking.id] : undefined;
     if (!confirmed || !canApplyBookingConfirmation(booking, confirmed.expectedUpdatedAt, confirmed)) return [booking];
