@@ -1,0 +1,61 @@
+{
+  "kind": "release",
+  "summary": "Combined release of thirteen recent changes plus integration. Production web, twelve additive/compatible database migrations and Windows Online 0.7.11 verified. iOS receipt recorded independently.",
+  "changes": [
+    "22cb63af-2b9b-4b10-88fd-086d1901fcea",
+    "df1e54f8-ab29-424e-953f-63019aec1bca",
+    "d8645254-0e1f-4bab-a1d5-c1a09d8f8592",
+    "de76ec7a-ee32-4431-92f0-f3d0ad33bba5",
+    "a773e795-ff4b-4854-a0ea-c152053f3ae5",
+    "6ea6ce01-095a-4a6d-9280-320f89211811",
+    "76f81ea4-9d33-49c2-80c8-2915c5f3082d",
+    "41245077-297c-47e3-bb27-b84310a8b00e",
+    "474b6274-0d4b-4b8c-95e7-9331c094c7c4",
+    "e0e2e4d4-282d-4594-84b4-9a3e00053fd9",
+    "2bf36a02-6950-4deb-a633-949cc25c7ff2",
+    "31af4441-0105-4404-a069-c7af45f34ead",
+    "ec56baf7-d884-46a0-a988-d4cf77f5fa3f",
+    "1638ba32-ac15-474b-b8d8-0c3afb32f229"
+  ],
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_Di35TfReikV2ArWcavrcFPAyB2C8",
+      "baselineDeploymentId": "dpl_49LngYvScUwunouzJUY5qMm3EswV",
+      "sourceSha256": "1bcf49f903d7454817adad5dc4a66beef671682258f610db742c79d9d3b36970",
+      "overlaySha256": "f983d63a4af9d743f1ca95a918dd07422618cbf7aacefafb17e5b8066edb3d2b",
+      "sourceCommit": "1a38954bad94c67e7028ef8caadf087272a1f0ac",
+      "baselineCommit": "90cb82aaa45c63930d642fd9a2a70468b9e0957f",
+      "evidence": "C:/Reylumi/artifacts/combined-20261216-0731/web-final/live-source-and-alias.json",
+      "httpEvidence": "C:/Reylumi/artifacts/combined-20261216-0731/web-final/live-http-verification.json",
+      "archiveEvidence": "C:/Reylumi/artifacts/combined-20261216-0731/web-final/candidate-actual-source-verification.json",
+      "publishedAt": "2026-12-16T08:01:17.951Z"
+    }
+  },
+  "windows": {
+    "version": "0.7.11",
+    "sha256": "df216ae24ded1931b62821aa4f0e9a6af13c47a480bf536eb12aee948451eb6d",
+    "size": 111719484,
+    "publicReceipt": "C:/Reylumi/artifacts/combined-20261216-0731/native/windows-published.json",
+    "feedEvidence": "C:/Reylumi/artifacts/combined-20261216-0731/web-final/windows-installer-stream-verification.json",
+    "physicalUpgradeVerified": false
+  },
+  "database": {
+    "applied": 12,
+    "transactionSha256": "7d087eb188a454241d219d330d8eb0b3331e30a73135b578e8ab704305857488",
+    "independentReadback": true,
+    "ledgerCount": 533,
+    "evidence": "C:/Reylumi/artifacts/combined-20261216-0731/database/production-apply-success.json"
+  },
+  "rollback": "Guard current deployment identity first. Use retained prior compatible web deployment and Windows 0.7.10 if needed. Preserve ledger and rows, forward corrections only. Never rerun the migration transaction.",
+  "validation": {
+    "evidence": "C:/Reylumi/artifacts/combined-20261216-0731/web-final/publication-gates.json",
+    "initialConcurrentWebKitFailure": "Passed 3 isolated reruns plus joint 46 tests",
+    "newRealTransactions": false
+  },
+  "pending": "iOS channel tracked separately. No first App Store publication or new Play channel.",
+  "id": "0df299a4-9024-4685-ad7b-6f505013fc1c",
+  "recordedAt": "2026-12-16T08:03:02.924Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-20261216-0731"
+}

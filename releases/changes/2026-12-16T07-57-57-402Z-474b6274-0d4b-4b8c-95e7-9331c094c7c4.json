@@ -1,0 +1,81 @@
+{
+  "kind": "change",
+  "changeId": "booking-ios-privacy-restart-20261215",
+  "status": "ready",
+  "summary": "Integrated and validated booking-ios-privacy-restart-20261215 over verified production source with all later selected overlays.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/layout.tsx",
+    "app/local-app/entry.tsx",
+    "components/staff-contact-native-privacy-bootstrap.tsx",
+    "ios/Reylumi/ReylumiLocalAppTransport.swift",
+    "ios/Reylumi/ReylumiLocalAppViewController.swift",
+    "ios/Reylumi/ReylumiLocalReadStore.swift",
+    "ios/Reylumi/ReylumiStaffContactPrivacyCover.swift",
+    "ios/Reylumi/ReylumiViewController.swift",
+    "ios/ReylumiTests/LocalReadStoreTests.swift",
+    "ios/ReylumiTests/StaffContactPrivacyWebViewTests.swift",
+    "lib/app-local-host.ts",
+    "lib/app-local-resource.ts",
+    "lib/staff-contact-native-lifecycle.ts",
+    "lib/staff-customer-contact-policy-store.ts",
+    "scripts/ios/select-simulator.mjs",
+    "scripts/ios/select-simulator.test.mjs",
+    "tests/staff-contact-cache.browser.test.mjs",
+    "tests/staff-contact-policy-ui.test.mjs"
+  ],
+  "source": {
+    "commit": "effc3441466bab60b8cc5410eef1951faa1dd252",
+    "snapshot": "C:\\Reylumi-worktrees\\combined-20261216-0731\\artifacts\\frozen-combined-effc3441466b"
+  },
+  "dependencies": [
+    "booking-inline-privacy-20261215"
+  ],
+  "validation": [
+    {
+      "name": "Frozen production build, source readback, lint and typecheck",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-20261216-0731\\web-final\\assembled-validation.json"
+    },
+    {
+      "name": "Scoped integration and corrected regression fixtures including independent WebKit repeat",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-20261216-0731"
+    },
+    {
+      "name": "Exact migration rollback and compatibility rehearsal",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-20261216-0731\\database\\validation.json"
+    }
+  ],
+  "webSourceCommit": "1a38954bad94c67e7028ef8caadf087272a1f0ac",
+  "priorIntegrationEvent": "8fdb0696-3970-4232-b122-ca58b9e71838",
+  "id": "474b6274-0d4b-4b8c-95e7-9331c094c7c4",
+  "recordedAt": "2026-12-16T07:57:57.402Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-20261216-0731",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/layout.tsx": "1e81df7026057b2464d90dfc40dcd2ec5f0ce57ff58d6ae58eab42c165bb5efc",
+    "app/local-app/entry.tsx": "fae5ab5610adcd438fdb5b8a2331b7ae1dee64f988bd400579e9411416029a3b",
+    "components/staff-contact-native-privacy-bootstrap.tsx": "da51ba064d47cb891cfc2a5a5056b87d3f695a62ff6d3ae9188e35b186a94429",
+    "ios/Reylumi/ReylumiLocalAppTransport.swift": "5d824ee01cc0f69ea94a34ef24c1119861ba284482c42a884f650f2ddca86898",
+    "ios/Reylumi/ReylumiLocalAppViewController.swift": "91d3ea50d92b3acf415fde511a5fc1a82f08e9e5b47348ce31bf02e7df35b32c",
+    "ios/Reylumi/ReylumiLocalReadStore.swift": "516dba45b148957006f3d7fe61ea76b296d725723082169e60ad2fe9da3da71f",
+    "ios/Reylumi/ReylumiStaffContactPrivacyCover.swift": "bcfc8634ea7d8d819ef85ece85f22a8ae2cbe98a2dc00b92d07e2223c904fac7",
+    "ios/Reylumi/ReylumiViewController.swift": "e17c21aee7d22d7624e011f55c8a73e21c24be38cc72da07f1bfdef102ede528",
+    "ios/ReylumiTests/LocalReadStoreTests.swift": "01b3588f28fb2efd164847f505ffefb327fc47d1a7751c908e9e349e285e7386",
+    "ios/ReylumiTests/StaffContactPrivacyWebViewTests.swift": "b76b2d1946d6dc71ac26c32431d5d0cfd6b9d6102673fe076a63a381f1f2faac",
+    "lib/app-local-host.ts": "4def6184d6268f5ee59ddbf59fe78ead5e51708cd9e89f9e8eab336c8a319716",
+    "lib/app-local-resource.ts": "830fb61912a9824a3a8c9513c687f0acef58767ef8e672864242a2a76cfca3cb",
+    "lib/staff-contact-native-lifecycle.ts": "3159f1d838658c4f2f4be31fedcea2f4a48e3f516c391ed117baf8f128688bc6",
+    "lib/staff-customer-contact-policy-store.ts": "54998e70ac361ca9f3d3519c9da5226f98d79b86de66a09a2d179456594c5c37",
+    "scripts/ios/select-simulator.mjs": "ecee380b6ff89048a697fe439959697225bb71ea9d518c73d4a7e70e1cb53f96",
+    "scripts/ios/select-simulator.test.mjs": "b144b8fb9e57534501aea99304930953693bebcc7ba8ea8ef820beda9be4891b",
+    "tests/staff-contact-cache.browser.test.mjs": "1fe618c72b96e65c8fdafba8b808932d24978ec60c1105c644c680a5707acb03",
+    "tests/staff-contact-policy-ui.test.mjs": "51c5789a228d293e3ed5b95ee664a38a8041d639afad58b9135eea3f1cbffe1f"
+  }
+}

@@ -1,3 +1,14 @@
+## 2026-12-16 — Phát hành chung 13 nhóm thay đổi từ sau bản 11/12
+- Phạm vi: web, backend, DB, Windows Online, iPhone và iPad qua TestFlight.
+- File chính: app/bookings, app/notifications, app/staff, app/settings, app/pos, lib/app-local-online-routes.json, desktop, ios, supabase/migrations và các tệp ghi trong 13 mục dưới đây.
+- Thay đổi & lý do: ghép thông báo, Confirm, hiệu năng, thiết lập salon, đặt lịch, quyền xem liên hệ và Portable. Khôi phục tài khoản sau yêu cầu xóa tiếp tục dùng HTTPS có kiểm tra phiên.
+- Ảnh hưởng / rủi ro: giữ kiểm tra quyền, bản nháp và trạng thái thanh toán. Không tạo giao dịch thật, không đổi phí, không gửi lời mời. Chưa nghiệm thu bản này trên thiết bị thật hoặc máy in.
+- Cần làm khi deploy: đã áp dụng 12 migration trong một giao dịch và xác minh 533 bản ghi, không chạy lại. Đã ghim nguồn cập nhật Windows 0.7.11. Không tự hạ schema khi khôi phục web.
+- Đã kiểm tra: build 336 trang, kiểm tra kiểu, lint 0 lỗi và 3 cảnh báo, 21 kiểm tra DB, 43 kiểm tra Booking/quyền, 24 kích thước ở ba trạng thái lịch, 29 tình huống Portable, 40 kiểm tra desktop, 15 kiểm tra HTTP trước và 15 sau phát hành. WebKit đặt lịch đã đạt 3 lần chạy lại và bộ 46 bài. 185 kiểm tra mở rộng và 6 kiểm tra lịch sử Saved trên cơ sở dữ liệu cô lập đều đạt.
+- Nguồn web: 1a38954bad94c67e7028ef8caadf087272a1f0ac trên dpl_Di35TfReikV2ArWcavrcFPAyB2C8. Mã biên nhận 0df299a4-9024-4685-ad7b-6f505013fc1c.
+- Nguồn iOS: effc3441466bab60b8cc5410eef1951faa1dd252. Đang chờ kết quả ký, xử lý Apple và xác nhận nhóm.
+- Trạng thái: web, DB và Windows Online đã phát hành. iOS đang chạy kiểm tra trước khi tải lên TestFlight. Chưa gửi duyệt App Store hoặc phát hành Google Play.
+
 ## 2026-12-16 — Năm đợt tối ưu tốc độ, thông báo, Confirm và POS
 - Phạm vi: web / backend / DB / iOS cài đặt và hosted / Windows hosted
 - File chính: components/session-expiry-prompt.tsx, app/notifications/, app/api/notifications/route.ts, app/bookings/, app/settings/, lib/staff-appointments.ts, lib/notification-center.ts, app/pos/, app/local-app/entry.tsx, ios/Reylumi/ReylumiLocalAppViewController.swift, supabase/migrations/20261216060000_pos_receipt_atomic_completion.sql. Danh mục đủ trong sự kiện whole-app-performance-20261216.
@@ -5,7 +16,7 @@
 - Ảnh hưởng / rủi ro: giữ quyền theo phiên, tài khoản, salon, assignment, RLS, kiểm tra ghi và công thức tiền. Không mở rộng quyền theo vai trò đang hiển thị. Khi Gift/Reward bị ẩn nhịp dự phòng là 15 giây, kiểm tra mới lúc hiện và checkout. Đối chiếu lại push, Realtime và POS trên môi trường ghép. Xem docs/whole-app-performance-20261216.md.
 - Cần làm khi deploy: ghép sau notification-retained-shell-20261215 và phụ thuộc. Áp dụng migration bổ sung 20261216060000 trước server mới, giữ RPC cũ. Build lại web và iOS gồm Swift cùng bundle mới. Chưa chạy migration production, chưa đẩy hoặc phát hành.
 - Đã kiểm tra: build, TypeScript, Safari 16 verify, SQL riêng 11/11. Bộ tổng 2.831 ca có 21 lỗi ban đầu trong 8 tệp và 27 bỏ qua. Chạy lại 78 tệp gồm đủ tệp lỗi, 444 đạt, 0 lỗi, 1 bỏ qua đã chạy SQL riêng. App thật cục bộ 12 luồng và 48 khung hình, 24 khung Settings, 72 trạng thái lịch, 65 ca POS. Lint không phát sinh lỗi hoặc cảnh báo mới. Chưa xác nhận Xcode, máy thật, Realtime hai thiết bị và nhà cung cấp.
-- Trạng thái: chờ deploy
+- Trạng thái: đã phát hành web ngày 16/12/2026. iOS đang chạy kiểm tra trước khi tải lên TestFlight.
 
 ## 2026-12-15 — Giữ khung app khi mở thông báo; Confirm cập nhật đúng booking
 - Phạm vi: web / backend / DB / iOS bundle / Windows hosted
@@ -14,7 +25,7 @@
 - Ảnh hưởng / rủi ro: giữ người nhận gốc, quyền hiện tại, booking.manage/Staff assignment, RLS, CAS/row lock, no-show, điều kiện hủy, tiền/POS và audit/outbox. Không lấy quyền từ vai trò đang hiển thị, origin scope, nonce hay preview. Chỉ bỏ realtime hint đúng revision đã ACK; thay đổi từ người khác, hint cũ, poll/focus/reconnect vẫn đồng bộ. Dòng cache lệch revision được đánh dấu cần kiểm tra, không ghép dữ liệu giả hoặc ghi đè dữ liệu mới hơn. Details đầy đủ/Service Relay/OS push giữ ranh giới hiện hữu như tài liệu.
 - Cần làm khi deploy: phụ thuộc notification-booking-read-latency-20261215 và notification-confirm-recovery-20261215; ghép đúng source vào baseline live mới nhất. Áp31000 rồi40000 sau bốn migration của hai mục dưới, trước web/native. Không thêm biến môi trường, không backfill/xóa dữ liệu hoặc đổi table grants/RLS. Cần bundle/build iOS mới; Windows hosted không cần installer mới. Chưa deploy/push/upload hay chạy migration production.
 - Đã kiểm tra: hồi quy351/351; delta/realtime/compiler16/16 có trùng; app Next/Supabase cục bộ12luồng +48khung hình popup/detail (mobile320–430 và ngang, tablet768/820/1024 hai chiều, desktop1280–1920, Windows900x650/600); 3Confirm commit/đóng popup/cập nhật dòng đúng và0reload. Build579offlineassets và TypeScript; Safari16 verify435actions/1257modules/0unsupported, không ghi native assets. Scopedlint48file0lỗi/1warningcũ; full lint25lỗi/186warnings cũ, file lỗi khớp73e45af. Controlled cùng dữ liệu:2.098→0.968s vàStaff→Owner4.977→0.952s; mã cuối đo riêng0.848/0.875s (mỗi luồng3lượt; lịch sử thông báo đã tăng), Confirm1.353–1.466s ở3ca khác nhau. Không pageerror/console lỗi chưa giải thích; fixtureRealtime404 và warningStaffoption cũ có evidence riêng. Xem docs/notification-retained-shell-20261215.md và receipt cuối; chưa thay nghiệm thu hosted/máy thật/provider.
-- Trạng thái: chờ deploy
+- Trạng thái: đã phát hành web ngày 16/12/2026. iOS đang chạy kiểm tra trước khi tải lên TestFlight.
 
 ## 2026-12-15 — Tối ưu luồng bấm thông báo và tải đầy đủ booking
 - Phạm vi: web / backend / DB / iOS bundle / Windows hosted
@@ -23,7 +34,7 @@
 - Ảnh hưởng / rủi ro: giữ người nhận gốc, quyền hiện tại, Staff assignment, RLS và lớp reset khi đổi tài khoản/quyền. Không đổi full/calendar DTO, tiền, trạng thái, phiên bản booking, dữ liệu cũ hoặc quyền của Staff. Batch gọi resolver cũ cho từng khách; index chỉ thêm cấu trúc tra cứu, không đổi dữ liệu/grants/policies. Glance vẫn chỉ đọc, không cho phép thao tác thay full workspace.
 - Cần làm khi deploy: phụ thuộc mục notification/Confirm bên dưới; ghép source cố định vào baseline live mới nhất. Áp 20261216020000_booking_beauty_profile_batch.sql và 20261216021000_booking_line_lookup_index.sql sau hai migration của mục đó, trước web/native. Với bảng lớn, coordinator prebuild đúng index concurrently rồi áp migration có lock timeout3s; không nới timeout mù. Không thêm biến môi trường. Cần bundle/build iOS mới; Windows hosted không cần installer mới.
 - Đã kiểm tra: hồi quy266/266; backend25/25 và DB19/19 (có trùng); type-check/build578offlineassets; Safari16 bundle435actions/1255modules/0unsupported; scopedlint0lỗi/1warningcũ. App Next/Supabase cục bộ8luồng+48khung hình popup/detail (mobile320–430 và ngang, tablet768/820/1024 hai chiều, desktop1280–1920, Windows900x650/600), cachedStaffhint2/2, không pageerror. Đo3lượt warm cùng dữ liệu: popup4.071→1.847s, bookingrow4.986→3.418s; Staff→Owner3/3ổn định nhưng còn5.540s local, không có baseline so sánh hợp lệ cho luồng này. Full lint còn25lỗi/186warnings cũ, mọi file lỗi khớp baseline. Xem docs/notification-booking-read-latency-20261215.md và receipt cuối; số đo không thay tốc độ hosted/nghiệm thu máy thật.
-- Trạng thái: chờ deploy
+- Trạng thái: đã phát hành web ngày 16/12/2026. iOS đang chạy kiểm tra trước khi tải lên TestFlight.
 
 ## 2026-12-15 — Sửa ngữ cảnh thông báo và Confirm booking; tự về danh sách
 - Phạm vi: web / backend / DB / iOS bundle / Windows hosted
@@ -32,7 +43,7 @@
 - Ảnh hưởng / rủi ro: giữ booking.manage kể cả ủy quyền, Staff assignment, RLS, người nhận gốc, quyền hiện tại của salon, version/row lock, no-show review, chống double-click và account/scope reset. Không đổi tiền, deposit, POS ticket creation khi Confirm, dữ liệu cũ hoặc quyền của Staff thường. Migration thêm wrapper và đồng bộ read-ACK, không backfill/xóa dữ liệu.
 - Cần làm khi deploy: ghép patch cố định vào baseline production mới nhất; áp 20261215020000 rồi 20261215223000 trước web (RPC mới; migration có reload PostgREST schema). Không thêm biến môi trường. Cần bundle/build iOS mới cho UI/command adapter; chưa upload TestFlight/App Store, không cần Windows installer mới cho hosted UI. Không chạy migration hoặc publish riêng trong task này.
 - Đã kiểm tra: affected-area 146/146 và notification regression mở rộng 251/251; SQL rollback/permission/no-show/stale/ACK, native transport, type-check, production build/offline assets, Safari16 bundle verify 435 actions/1254 modules/0 unsupported. Owner và popup: mỗi phần 24 kích thước từ mobile320–430, ngang, tablet768/820/1024, desktop1280–1920 và Windows900x650/900x600; kiểm loading/error/pending/success, vùng chạm44px, tràn ngang và callback quay về. Scoped lint không có lỗi mới; lint tổng còn25 lỗi cũ ở7 file khớp baseline (evidence riêng). QA app thật + Supabase cục bộ và receipt cuối xem docs/notification-confirm-recovery-20261215.md; không thay nghiệm thu máy thật/provider.
-- Trạng thái: chờ deploy
+- Trạng thái: đã phát hành web ngày 16/12/2026. iOS đang chạy kiểm tra trước khi tải lên TestFlight.
 
 ## 2026-12-15 — iPhone/iPad: thu hồi liên hệ qua background và mở lại app
 - Phạm vi: iOS Swift + bundled JS, JS privacy dùng chung web/Windows hosted; không đổi installer hoặc DB/server API trong follow-up.
@@ -41,7 +52,7 @@
 - Ảnh hưởng / rủi ro: giữ ACL/scope/generation và xóa toàn phần khi mất quyền/logout; không nhận payload cache tùy ý hoặc mở thêm quyền đọc. Native cũ chỉ fallback remove khi unsupported 400. Không ghi lại toàn bộ cache đã sạch; giữ pending-save durability. Không sửa customer/payment/payroll/DB hoặc gửi provider.
 - Cần làm khi deploy: tích hợp sau `booking-inline-privacy-20261215` trên baseline web/native mới nhất; giữ migration policy của dependency. Web bootstrap/API trước native bundle+Swift mới; không env/migration mới cho follow-up. QA archive dùng cấu hình tổng hợp, unsigned, không phải binary release. Rebuild/gate/ký theo release policy khi có lệnh deploy; nghiệm thu máy thật còn riêng.
 - Đã kiểm tra: nguồn `8f540b66d4e9fe3fe8203eb0c0cadd19c98b0917`; iPhone 17 Pro và iPad A16 Simulator thực bằng Xcode 27.1: **295/295 mỗi loại, 17/17 host, 0 fail/skip/missing/duplicate**, archive local unsigned và byte bundle đạt. Smoke mới 7/7 mỗi loại; background thật → kill PID → PID mới, sentinel nguyên byte, offline Off không contact nhưng còn dữ liệu, On cần policy/lịch mới. Ảnh native đúng bounds đã soát. Chromium/WebKit cache/lifecycle đạt, TypeScript/web build đạt, lint phạm vi 0; repo vẫn 25 lỗi/186 warning cũ. Bằng chứng `artifacts/booking-ios-privacy-restart-20261215/`.
-- Trạng thái: chờ deploy / needs-integration; **chưa deploy, push hoặc upload**. App iPhone vật lý 117 giữ nguyên, iPad vật lý unavailable; chưa xác nhận pixel app-switcher/VoiceOver thật hoặc native Daily cold DOM. Hai Simulator riêng đã shutdown.
+- Trạng thái: đã phát hành web ngày 16/12/2026. iOS đang chạy kiểm tra trước khi tải lên TestFlight.
 
 ## 2026-12-15 — Booking thao tác tại list và thu hồi liên hệ Staff đã tải
 - Phạm vi: web `/bookings`, Staff Schedule/My Work, iOS bundled JS + Swift cache, backend/DB; Windows hosted dùng cùng web, không đổi installer.
@@ -50,7 +61,7 @@
 - Ảnh hưởng / rủi ro: giữ ACL owner-only, kiểm scope/salon/revision, chống phản hồi muộn/nhấn lặp và conflict. Hint thu hồi ngay trước xác minh; nếu mất hint dùng poll 10 giây, lease tối đa 15 giây; offline/background/lỗi ẩn liên hệ. Chỉ cache Staff contact được làm sạch; không sửa customer/booking/payroll/payment cũ, không gửi provider. Binary cũ chưa nhận được cơ chế thu hồi mới cho tới khi cập nhật.
 - Cần làm khi deploy: ghép với baseline phát hành mới nhất, giữ dependency `app-booking-view-filter-20261215` và áp patch này sau patch filter cũ. Migration additive trước server API/client mới; không biến môi trường mới. Tạo lại native bundle từ source đóng băng, chạy đầy đủ iPhone/iPad gate trên Mac trước archive/upload; nghiệm thu máy thật, foreground/process recovery, bàn phím/safe area. Không chạy migration hay phát hành trong task này.
 - Đã kiểm tra: bộ 40 file/253 ca liên quan đã xử lý lỗi fixture duy nhất bằng chạy lại riêng; privacy/Staff 36/36, WebKit privacy/cache 8/8, sharing/history 12/12, streaming 5/5. Next app + Auth/PostgREST/DB cô lập kiểm thao tác ghi thật, Details không đổi URL/đọc workspace, Quick edit save/conflict/draft/scope. Soát 24 kích thước mobile/tablet/desktop/Windows nhỏ. Production + offline-assets build và native bundle verify-only Safari 16 đạt (435 actions, 0 unsupported). Lint toàn repo còn 25 lỗi/186 cảnh báo baseline, không coi là toàn repo xanh; chi tiết và receipt cuối tại `docs/booking-inline-privacy-20261215.md` và `artifacts/booking-inline-privacy-20261215/`.
-- Trạng thái: chờ deploy / needs-integration; chưa deploy, push, áp DB production hoặc upload Apple. Native XCTest iPhone/iPad Simulator đã được kiểm tra cùng follow-up `booking-ios-privacy-restart-20261215` tại source `8f540b66` (295/295 mỗi loại); phải tích hợp cả follow-up sửa lifecycle/cache. Nghiệm thu máy thật còn riêng.
+- Trạng thái: đã phát hành web ngày 16/12/2026. iOS đang chạy kiểm tra trước khi tải lên TestFlight.
 
 ## 2026-12-15 — Booking app: bộ chọn chế độ xem cạnh ngày
 - Phạm vi: web `/bookings` và giao diện đóng gói iOS; không sửa Booking Portable.
@@ -59,7 +70,7 @@
 - Ảnh hưởng / rủi ro: chỉ thay bố cục/bộ chọn của owner/manager tại `/bookings`; giữ callback chuyển ngày/chế độ, lịch hẹn, tạo/sửa hẹn, bộ lọc, phân quyền, tài chính và dữ liệu cũ. Không thay API, DB hay component Portable. Menu không hiển thị trong các tab setup hoặc route `/pos/book`.
 - Cần làm khi deploy: tích hợp patch vào nguồn phát hành mới nhất; không migration/biến môi trường mới. iOS dùng bundle local nên cần tạo lại bundle, build/upload theo quy trình release chung; chưa phát hành trong task này.
 - Đã kiểm tra: lint phạm vi, TypeScript, production build đạt; 9/9 kiểm tra component/logic, menu native và fallback đạt. Soát 24 kích thước: mobile 320/360/375/390/414/430 dọc và ngang; tablet 768/820/1024 dọc và ngang; desktop 1280/1366/1440/1920; cửa sổ 900x600 và 900x650. App bundle verify-only target Safari 16 đạt, 0 unsupported actions, không ghi assets. Trang Next thực tế dùng Supabase/Auth dùng một lần đạt: 24 kích thước cho menu, thêm 72 lượt kiểm tra header Today/Tomorrow/khoảng nhiều ngày, chuyển List/Day, Escape/chạm ngoài/chuyển ngày và ranh giới Pair ID của Portable; bằng chứng `artifacts/app-booking-view-filter-20261215/`. Chưa kiểm trên iPhone/iPad/Windows app thật.
-- Trạng thái: chờ deploy
+- Trạng thái: đã phát hành web ngày 16/12/2026. iOS đang chạy kiểm tra trước khi tải lên TestFlight.
 
 ## 2026-12-15 — Thu gọn bước chọn dịch vụ khi khách đặt lịch
 - Phạm vi: Trang đặt lịch trực tiếp và Quick Booking trên web, iOS app-local và Windows dùng web.
@@ -68,7 +79,7 @@
 - Ảnh hưởng / rủi ro: Chỉ thay CSS ở bước dịch vụ. Giữ tách biệt thao tác chọn và xem mô tả, giữ nguyên bộ lọc, tùy chọn, giá, thời lượng, giới hạn đặt, lịch trống, nhân viên, thông tin khách, cọc, thanh toán và gửi lịch. Không sửa mã xử lý, API, quyền hay dữ liệu.
 - Cần làm khi deploy: Ghép sau salon-booking-options-20261215, cập nhật web và gói giao diện iOS. Không có migration hoặc biến môi trường mới cho thay đổi này. Kiểm tra lại trên iPhone thật sau khi tích hợp.
 - Đã kiểm tra: 252/252 kiểm thử hồi quy và 9/9 kiểm thử bổ sung. Chạy lại nhóm giao diện sau khi sửa lỗi xoay màn hình. WebKit và Chromium với 23 kích thước 320–1920 px trên trang đặt lịch, gồm dọc/ngang, tablet và Windows 900×600. Kiểm tra cả hai lối vào trên 21 kích thước. TypeScript, build web, gói Safari 16 và lint phạm vi sửa đạt. Lint toàn dự án còn nguyên 25 lỗi và 186 cảnh báo như trước. Chưa thử máy iPhone thật hoặc production.
-- Trạng thái: chờ deploy
+- Trạng thái: đã phát hành web ngày 16/12/2026. iOS đang chạy kiểm tra trước khi tải lên TestFlight.
 
 ## 2026-12-15 — Ca nhận hẹn trên điện thoại, thời lượng dịch vụ và giới hạn đặt online
 - Phạm vi: Wizard tạo salon, Settings, dịch vụ, trang khách đặt và đổi lịch, hồ sơ công khai, web, iOS app-local, Windows dùng web, backend và DB.
@@ -77,7 +88,7 @@
 - Ảnh hưởng / rủi ro: Dịch vụ cũ mặc định hiện thời lượng. Giới hạn mặc định tắt, giữ nguyên giá trị lịch sử. Thời lượng tính lịch, giá, POS, lịch đã tạo và đặt cọc đã giữ chỗ hợp lệ được bảo toàn. Đã kiểm tra quyền, liên kết khách, dữ liệu nhập dở, đổi ca, múi giờ, lưu lại và đọc lịch bận ngoài 45 ngày.
 - Cần làm khi deploy: Ghép sau salon-setup-unified-20261215. Kiểm tra lại định nghĩa hàm SQL trên nguồn tích hợp. Áp dụng hai migration theo thứ tự 20261215161000 rồi 20261215161100 trước web, sau đó cập nhật gói iOS. Kiểm tra salon cũ, trang công khai, khách đổi lịch và thanh toán cọc trên môi trường đích.
 - Đã kiểm tra: 249/249 kiểm thử liên quan, 11/11 trên schema đầy đủ cục bộ, TypeScript, build web, gói Safari 16 và lint phạm vi sửa. Chromium và WebKit với 8 màn hình × 23 kích thước mỗi engine, gồm điện thoại 320–430 dọc/ngang, tablet 768/820/1024 hai chiều, Windows 900×600 và desktop 1280–1920. Lint toàn dự án còn 25 lỗi và 186 cảnh báo trùng bản gốc. Chưa thử iPhone thật, dịch vụ thanh toán thật hay production.
-- Trạng thái: chờ deploy
+- Trạng thái: đã phát hành web ngày 16/12/2026. iOS đang chạy kiểm tra trước khi tải lên TestFlight.
 
 ## 2026-12-15 — Tạo salon theo một luồng và mở lại tiến độ từ Settings
 - Phạm vi: Web desktop, giao diện di động, iOS app-local và cửa sổ Windows dùng web. Không thay đổi native Windows hay schema DB.
@@ -86,7 +97,7 @@
 - Ảnh hưởng / rủi ro: Dùng quyền và thao tác lưu hiện có theo đúng salon. Bản nháp gắn với tài khoản, giữ khóa tạo khi mất phản hồi. Chỉ hiện hoàn tất khi cấu hình đã lưu và cả hai đường dẫn công khai đạt điều kiện. Giữ lịch ngoại lệ, quyền POS, cọc, SMS và thanh toán. Không tự mua plugin hay thay đổi lịch đã đặt. Salon chỉ chọn lưu riêng tư có thể tiếp tục từ Setup status.
 - Cần làm khi deploy: Ghép với nguồn phát hành mới nhất. Xác nhận web hỗ trợ các lệnh được phê duyệt trước khi đưa gói iOS mới vào sử dụng. Không cần migration hoặc biến môi trường mới. Kiểm tra tài khoản thử có nhiều salon, claim bằng số đã lưu, chọn ảnh, Explore và đặt lịch thật trong môi trường QA trước khi phát hành.
 - Đã kiểm tra: TypeScript, build web, kiểm tra gói Safari 16 với 441 lệnh và 0 lệnh không hỗ trợ, lint phạm vi sửa, kiểm tra định tuyến và 153/153 test mục tiêu. Chromium kiểm tra 184 trường hợp gồm 8 màn hình trên 23 kích thước, từ 320 đến 1920 px, cả hai chiều điện thoại và tablet, cửa sổ 900×600. Kiểm tra giao diện với dữ liệu mô phỏng và lịch SQL cô lập. Chưa xác nhận trên iPhone, dịch vụ OTP hay cơ sở dữ liệu hosted. Lint toàn dự án trùng 25 lỗi và 186 cảnh báo của mã gốc. Bộ kiểm tra toàn dự án còn 9 ca ngăn vé POS Portable cũng lỗi trên d7c9a8d. Đã sửa fixture Settings Hub và chạy lại đạt.
-- Trạng thái: chờ deploy
+- Trạng thái: đã phát hành web ngày 16/12/2026. iOS đang chạy kiểm tra trước khi tải lên TestFlight.
 
 ## 2026-12-15 — Portable: giao diện gọn đã duyệt cho Windows và trình duyệt
 - Phạm vi: web / Windows hosted và shell cục bộ; đánh giá bundle iOS cho JS/CSS dùng chung.
@@ -95,7 +106,7 @@
 - Ảnh hưởng / rủi ro: giữ guard xác nhận/cart/revision/customer-ACK, phép tính tiền và retry/recovery; không đổi API/quyền/DB. Vé dịch vụ đã lưu được Logout sau checkpoint ACK; vẫn chặn operation/storage/editor chưa sẵn sàng và pending Gift/Rewards bằng cờ financialPending riêng, không sửa guard Transfer/update/thu hồi tự động. Gift giữ review Cash/Card sau Buy; xác nhận phương thức thanh toán gắn đúng session+số tiền, đổi số tiền phải xác nhận lại, kể cả consumer dùng chung. CSS/prop trình bày giới hạn ở Current Portable; Two/Standard/Owner giữ bố cục cũ. Popup Rewards dùng DetailsPortal có sẵn để tránh vùng bị cắt. Không có SQL hoặc quyền thiết bị mới.
 - Cần làm khi deploy: ghép UI overlay sau dependency portable-windows-browser-completion-20261215 (completed event b16530e7-b67b-4dcd-b791-5d6ae669d932) trên đúng live baseline mới nhất; dependency có migration riêng, bản UI này không có migration. Build/cập nhật web và cache/shell Windows theo quy trình, đánh giá bundle iOS mới. Không publish artifact localhost hoặc dùng fixture QA làm cấu hình release.
 - Đã kiểm tra: production build/TypeScript đạt,580 offline assets và2.798 product hashes khớp; scoped lint16file0lỗi/0cảnhbáo/không phát sinh mới (toàn repo còn25lỗi trong7file không đổi và186cảnh báo baseline). Gift/Rewards14, role-entry20Chromium+20WebKit, Notifications/Saved18, dịch6, Save/footer/search17, phiên/customer-ACK/benefits/desktop26, Current/Two5,12hàm tiền nguyên văn. Actual Chromium81+WebKit27khung,32khung thấp+32menu,15assertion nghiệp vụ,4thông báo,3Gift sales/14assertion, WebKit continuity5, VI3checks/5screens; Electron9checks/5cửa sổ, Customer phụ khôngPIN, offline/warmboot300ms+Tip1.25/vault/recovery đạt. Các raw strict-network failed được giữ:503 API cũ cho Rewards chưa liên kết hoặc đọc token/role đã thu hồi,79CSP-report429; UI/nghiệp vụ đạt, không nới guard. Chi tiết/hạn chế ở docs/portable-approved-ui-20261215.md và qa-evidence/portable-approved-ui-20261215/final-acceptance.json.
-- Trạng thái: chờ deploy — cần ghép với live baseline và dependency bốn đợt; chưa deploy/push/migration production/cài hoặc publish installer.
+- Trạng thái: đã phát hành web ngày 16/12/2026, Windows 0.7.11 đã xác minh. iOS đang chạy kiểm tra trước khi tải lên TestFlight.
 
 ## 2026-12-15 — Hoàn thiện Portable Windows/browser/Customer theo bốn đợt
 - Phạm vi: Windows host 0.7.11 / web browser / Customer display / backend / DB; có file JS/CSS dùng chung với bundled iOS.
@@ -104,7 +115,7 @@
 - Ảnh hưởng / rủi ro: giữ phép tính tiền, callback trước ACK, version/idempotency, payload ghi và phê duyệt recovery; không xóa nháp/queue hoặc đổi scope dữ liệu cũ. Native bridge mới chỉ bật trên host hỗ trợ; browser/iOS/Windows cũ giữ fallback. Customer partition không có cookie/bridge/vault nhân viên. Hai migration bổ sung, không xóa dữ liệu nghiệp vụ; quyền đọc/ghi và service-only RPC được kiểm tra. Có thay đổi CSS dùng chung đã kiểm hồi quy Standard/Owner/Current/Two.
 - Cần làm khi deploy: coordinator ghép patch từ snapshot cố định với đúng baseline live mới nhất; áp hai migration trước web; build Windows production từ clean locked dependencies, ký/đóng gói theo kênh hiện hành và kiểm closure/hash/feed. Không publish installer QA localhost chưa ký. Nghiệm thu khởi động bản cài trên máy QA cách ly, touch/mixed-DPI/rút-cắm màn hình và printer/provider thật khi thuộc phạm vi phát hành. Đánh giá/build lại bundle iOS theo release-policy cho JS/CSS dùng chung; task này không upload iOS. Không có env mới bắt buộc ngoài cấu hình hiện hành.
 - Đã kiểm tra: production Next build 580 assets, typecheck, source/build 2.713 file khớp; native desktop40/40, thông báo38/38 (component12/12), quyền native/ACK/privacy/recovery; Chromium và WebKit với mobile320–430+xoay ngang, tablet768/820/1024 hai chiều, desktop1280/1366/1440/1920, thiếu chiều cao900x500 và Windows minimum outer900x650/client884x611, DPR1.25/1.5/2. Actual Next11 checks+46frames và hai ETag reads; Electron R4c tự sang màn hình phụ vật lý, logout/PIN/recovery, offline cả2partition+main mở lại392ms và tip1.25/total26.25. Scoped lint0 lỗi/0 phát hiện mới; toàn repo còn25 lỗi baseline trong7 file không đổi. Tổng test và giới hạn xem báo cáo chốt.
-- Trạng thái: chờ deploy — chưa deploy/push/migration production/install/publish; installer QA0.7.11 đã kiểm ASAR/source và16-package closure, chưa ký/chưa cài. Coordinator cần ghép nguồn và đóng các gate phát hành nêu trên.
+- Trạng thái: đã phát hành web ngày 16/12/2026, Windows 0.7.11 đã xác minh. iOS đang chạy kiểm tra trước khi tải lên TestFlight.
 
 ## 2026-12-11 — POS: ticket mới không dùng lại mã của ticket đã Submit
 - Phạm vi: web / Windows renderer / iPad Safari và Home Screen.
@@ -113,7 +124,7 @@
 - Ảnh hưởng / rủi ro: chỉ vòng đời phía client. Dữ liệu cũ, công thức tiền/thuế/discount/tip, Gift/Rewards, staff turns, quyền, API, schema và chốt chặn ticket đã đóng giữ nguyên; 12 file nền và receipt input đã đối chiếu không đổi. Kiểm thử dùng dữ liệu giả, không giao dịch/provider/dữ liệu thật.
 - Cần làm khi deploy: ghép patch trên baseline production mới nhất, giữ các thay đổi đã phát hành; xác minh web assets/cache cùng phiên bản. Không migration, biến môi trường hoặc xóa storage. Windows binary/Swift/bridge không đổi; đánh giá lại bundle iOS nếu ghép vào bản native tương lai theo release policy.
 - Đã kiểm tra: build Next; type-check; lint 0 lỗi/0 cảnh báo; 67 hồi quy liên quan; Chromium/WebKit 20 luồng đạt mỗi engine (1 screenshot-only tùy chọn bỏ qua mỗi engine); Hai vùng 1184x613 và 1024x768 trên hai engine; Windows Electron riêng 4/4; iPad6/iPadOS17.7.11 Safari và QA Home Screen A65→B25→Save/mở lại→Submit với mã riêng. Biên bản và ranh giới nghiệm thu: docs/pos-ticket-next-cycle-20261211.md; evidence artifacts/pos-ticket-next-cycle-20261211.
-- Trạng thái: chờ deploy — chưa push/deploy, giữ nguyên dữ liệu đang dùng.
+- Trạng thái: đã phát hành web ngày 16/12/2026.
 
 ## 2026-12-11 — Store draft: bốn ảnh mới và chọn118 đã xác minh
 - Phạm vi: iOS Store metadata / tài liệu QA; không đổi app, web, DB hoặc Windows binary.
