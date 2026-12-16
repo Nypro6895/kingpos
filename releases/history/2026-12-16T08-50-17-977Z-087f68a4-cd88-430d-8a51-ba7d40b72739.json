@@ -1,0 +1,53 @@
+{
+  "kind": "release",
+  "summary": "Verified TestFlight availability of the combined iPhone and iPad update in both existing groups. App Store submission and metadata unchanged.",
+  "changes": [
+    "df1e54f8-ab29-424e-953f-63019aec1bca",
+    "d8645254-0e1f-4bab-a1d5-c1a09d8f8592",
+    "de76ec7a-ee32-4431-92f0-f3d0ad33bba5",
+    "a773e795-ff4b-4854-a0ea-c152053f3ae5",
+    "6ea6ce01-095a-4a6d-9280-320f89211811",
+    "76f81ea4-9d33-49c2-80c8-2915c5f3082d",
+    "41245077-297c-47e3-bb27-b84310a8b00e",
+    "474b6274-0d4b-4b8c-95e7-9331c094c7c4",
+    "e0e2e4d4-282d-4594-84b4-9a3e00053fd9",
+    "2bf36a02-6950-4deb-a633-949cc25c7ff2",
+    "31af4441-0105-4404-a069-c7af45f34ead",
+    "ec56baf7-d884-46a0-a988-d4cf77f5fa3f",
+    "1638ba32-ac15-474b-b8d8-0c3afb32f229"
+  ],
+  "targets": {
+    "ios": {
+      "status": "testflight-available",
+      "verified": true,
+      "version": "1.0.1",
+      "build": "119",
+      "commit": "effc3441466bab60b8cc5410eef1951faa1dd252",
+      "baselineBuild": "118",
+      "baselineVersion": "1.0.1",
+      "baselineCommit": "90cb82aaa45c63930d642fd9a2a70468b9e0957f",
+      "orchestrationCommit": "5175418de9ba7a1e121eee13b895a6827784aae5",
+      "iphoneRunId": 49749997198,
+      "ipadRunId": 49749993501,
+      "appleGetRunId": 49757155009,
+      "iosTestsEachFamily": 295,
+      "archiveVerified": true,
+      "upload": "accepted",
+      "appleProcessing": "VALID",
+      "existingGroupCount": 2,
+      "bundleBuildId": "3b68f345ee002a9670cd86cbe4c191b5ac8642f06d8cb1180ff81a73b2d685bb",
+      "ipaSha256": "3c49e0526e7735ba402e6b9b19e11801793d410c163f5c7b7ade3389f0270a6f",
+      "appStoreSubmitted": false,
+      "appStorePublished": false,
+      "physicalDeviceVerified": false,
+      "evidence": "C:\\Reylumi\\artifacts\\combined-20261216-0731\\native\\apple-existing-group-verification.json",
+      "binaryEvidence": "C:\\Reylumi\\artifacts\\combined-20261216-0731\\native\\native-final-full-family-binding.json"
+    }
+  },
+  "webReleaseId": "0df299a4-9024-4685-ad7b-6f505013fc1c",
+  "rollback": "Retain preceding TestFlight 118 and compatible server schema. Use an incremented signed build for a binary correction.",
+  "pending": "Physical device acceptance and first App Store submission are separate.",
+  "id": "087f68a4-cd88-430d-8a51-ba7d40b72739",
+  "recordedAt": "2026-12-16T08:50:17.977Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-20261216-0731"
+}
