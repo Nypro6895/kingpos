@@ -1,6 +1,7 @@
 "use client";
 import { portableDevice, iosPortableDevice } from "./portable-device-storage";
 import {operationAuthority,operationNeedsRecovery,OPERATION_RECOVERY_MESSAGE} from './portable-operation-generation';
+import { portableSyncFailure, type PortableSyncFailureCode } from "./portable-counter-attention";
 
 export type PortableOperation = {
   sequence?: number; id: string; scope: string; kind: "receipt" | "attendance" | "booking" | "visit";
@@ -8,6 +9,7 @@ export type PortableOperation = {
   state: "pending" | "synced" | "attention" | "cancelled"; result?: Record<string, unknown>; error?: string;
   cancelledAt?: string;
   syncedAt?: string; rejected?: boolean;
+  errorCode?: PortableSyncFailureCode; lastAttemptAt?: string;
   enrollmentGeneration?:string; originDeviceId?:string; recoveryApproval?:{generation:string;proof:string};
 };
 export const PORTABLE_OPERATIONS_CHANGED = "kingpos:operations-changed";
@@ -31,6 +33,17 @@ function complete(tx: IDBTransaction) {
   });
 }
 function changed() { window.dispatchEvent(new Event(PORTABLE_OPERATIONS_CHANGED)); }
+/** Installed native stores validate a fixed top-level schema. Keep diagnostics in their existing error field. */
+function storedOperation(operation: PortableOperation): PortableOperation {
+  if (typeof window === "undefined" || !window.__reylumiPortableDevice || window.kingposDesktop) return operation;
+  const compatible = { ...operation }; delete compatible.errorCode; delete compatible.lastAttemptAt;
+  return compatible;
+}
+function operationWithFailure(operation: PortableOperation): PortableOperation {
+  if (operation.errorCode || !operation.error) return operation;
+  const failure = portableSyncFailure(operation.error);
+  return { ...operation, errorCode: failure.code === "retryable" && operation.state === "attention" ? "conflict" : failure.code };
+}
 /** Copy legacy WebKit outbox entries before native POS editors can mount.
  * IDs, payloads and ordering stay unchanged, including uncertain upload outcomes.
  * The source remains intact and a native terminal record always wins on retry.
@@ -61,14 +74,14 @@ export async function migratePortableOperationsToNative(scope: string): Promise<
         request.onerror = () => reject(request.error);
       });
     }
-    const result = await native.request<{ ok: boolean }>({ action: "operations.import", scope, operation, ...(checkpointAt === undefined ? {} : { checkpointAt }) });
+    const result = await native.request<{ ok: boolean }>({ action: "operations.import", scope, operation: storedOperation(operation), ...(checkpointAt === undefined ? {} : { checkpointAt }) });
     if (result?.ok !== true) throw new Error("Could not preserve this iPad's saved tickets. Please try again.");
     ids.add(operation.id.toLowerCase());
   }
 }
 export async function listPortableOperations(scope: string): Promise<PortableOperation[]> {
   const device = portableDevice();
-  if (device) return device.operations.list(scope);
+  if (device) return (await device.operations.list(scope)).map(operationWithFailure);
   const database = await db();
   return new Promise((resolve, reject) => {
     const request = database.transaction("operations").objectStore("operations").getAll();
@@ -112,7 +125,7 @@ export async function savePortableOperation(scope: string, kind: PortableOperati
 }
 async function update(operation: PortableOperation) {
   const device = portableDevice();
-  if (device) { await device.operations.save(operation); changed(); return; }
+  if (device) { await device.operations.save(storedOperation(operation)); changed(); return; }
   const database = await db(); const tx = database.transaction("operations", "readwrite");
   const done = complete(tx); tx.objectStore("operations").put(operation); await done; changed();
 }
@@ -125,7 +138,7 @@ export async function syncPortableOperations(scope: string): Promise<void> {
       if (operation.state === "synced" || operation.state === "cancelled") continue;
       if (!navigator.onLine) break;
       if(operationNeedsRecovery(operation)){
-        if(operation.error!==OPERATION_RECOVERY_MESSAGE)await update({...operation,state:'attention',error:OPERATION_RECOVERY_MESSAGE});
+        if(operation.error!==OPERATION_RECOVERY_MESSAGE)await update({...operation,state:'attention',errorCode:'recovery',error:OPERATION_RECOVERY_MESSAGE});
         continue;
       }
       // Keep dependent staff work ordered while letting unrelated work upload.
@@ -141,15 +154,29 @@ export async function syncPortableOperations(scope: string): Promise<void> {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify(operation), signal: AbortSignal.timeout(15_000), cache: "no-store",
         });
-        if (response.status >= 500 || response.status === 429 || response.status === 401) break;
-        if (!response.ok) { await update({ ...operation, state: "attention", error: "Unable to upload this item." }); if (operation.kind === "attendance") blockedStaff.add(String(operation.payload.staffId)); continue; }
-        const result = await response.json();
-        if (result.kind === "retry") break;
-        if (result.kind !== "ok") {
-          await update({ ...operation, state: "attention", rejected: result.rejected === true, error: result.message ?? "Please review this item." }); if (operation.kind === "attendance") blockedStaff.add(String(operation.payload.staffId)); continue;
+        if (!response.ok) {
+          const failure = portableSyncFailure(undefined, response.status);
+          await update({ ...operation, state: failure.code === "retryable" ? "pending" : "attention", errorCode: failure.code, error: failure.message, lastAttemptAt: new Date().toISOString() });
+          if (failure.code === "retryable" || failure.code === "auth_required") break;
+          if (operation.kind === "attendance") blockedStaff.add(String(operation.payload.staffId));
+          continue;
         }
-        await update({ ...operation, state: "synced", syncedAt: new Date().toISOString(), result: result.data, error: undefined });
-      } catch { break; }
+        const result = await response.json();
+        if (result.kind === "retry") {
+          await update({ ...operation, state: "pending", errorCode: "retryable", error: result.message || portableSyncFailure(undefined).message, lastAttemptAt: new Date().toISOString() });
+          break;
+        }
+        if (result.kind !== "ok") {
+          const failure = portableSyncFailure(result.message);
+          await update({ ...operation, state: "attention", errorCode: result.code ?? (failure.code === "retryable" ? "conflict" : failure.code), rejected: result.rejected === true, error: result.message ?? "Please review this item.", lastAttemptAt: new Date().toISOString() }); if (operation.kind === "attendance") blockedStaff.add(String(operation.payload.staffId)); continue;
+        }
+        await update({ ...operation, state: "synced", syncedAt: new Date().toISOString(), result: result.data, error: undefined, errorCode: undefined });
+      } catch (error) {
+        // A lost response may have committed. Retain identity/payload and never offer cancellation for uncertainty.
+        const failure = portableSyncFailure(error);
+        await update({ ...operation, state: "pending", errorCode: "retryable", error: failure.message, lastAttemptAt: new Date().toISOString() });
+        break;
+      }
     }
   };
   const running = Promise.resolve(navigator.locks ? navigator.locks.request(`kingpos-operations:${scope}`, run) : run())
@@ -162,8 +189,8 @@ export async function syncPortableOperations(scope: string): Promise<void> {
 export async function retryPortableOperation(scope: string, id: string) {
   await withOperationLock(scope, async () => {
     const operation = (await listPortableOperations(scope)).find(item => item.id === id);
-    if (!operation || operation.state !== "attention") return;
-    await update({ ...operation, state: "pending", error: undefined });
+    if (!operation || operation.state === "synced" || operation.state === "cancelled") return;
+    await update({ ...operation, state: "pending", error: undefined, errorCode: undefined });
   });
   await syncPortableOperations(scope);
 }

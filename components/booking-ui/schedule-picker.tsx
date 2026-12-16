@@ -4,12 +4,22 @@ import { useEffect, useState } from "react";
 import styles from "./schedule-picker.module.css";
 
 export type ScheduleSelection = { date: string; range: "day" | "next7" | "all"; status: string };
-export function SchedulePicker({ date, range, status, onChange, today, loadCounts }: ScheduleSelection & { today?: string; loadCounts?: (month: string) => Promise<{counts?: Record<string,number>;error?:string}>; onChange: (value: ScheduleSelection) => void }) {
+export function SchedulePicker({ date, range, status, onChange, today, loadCounts, enabled = true }: ScheduleSelection & { today?: string; enabled?: boolean; loadCounts?: (month: string, options?: { signal?: AbortSignal }) => Promise<{counts?: Record<string,number>;error?:string}>; onChange: (value: ScheduleSelection) => void }) {
   const __vt = useWorkspaceTranslation();
 
   const [month, setMonth] = useState(date.slice(0, 7));
   const [markers,setMarkers] = useState<{month:string;counts:Record<string,number>;error?:string}|null>(null);
-  useEffect(()=>{let active=true;if(loadCounts)void loadCounts(month).then(result=>{if(active)setMarkers({month,counts:result.counts??{},error:result.error});}).catch(()=>{if(active)setMarkers({month,counts:{},error:"Booking markers could not be loaded."});});return()=>{active=false;};},[month,loadCounts]);
+  useEffect(()=>{
+    if (!enabled || !loadCounts) return;
+    let active = true;
+    const controller = new AbortController();
+    void loadCounts(month, {signal: controller.signal}).then(result => {
+      if (active) setMarkers({month, counts: result.counts ?? {}, error: result.error});
+    }).catch(() => {
+      if (active) setMarkers({month, counts: {}, error: "Booking markers could not be loaded."});
+    });
+    return () => { active = false; controller.abort(); };
+  }, [enabled, month, loadCounts]);
   const [year, number] = month.split("-").map(Number);
   const first = new Date(Date.UTC(year, number - 1, 1));
   const count = new Date(Date.UTC(year, number, 0)).getUTCDate();

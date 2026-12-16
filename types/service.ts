@@ -7,6 +7,7 @@ export type Service = {
   booking_service_order?: number | null;
   base_price: number;
   duration_minutes: number;
+  show_duration_on_booking?: boolean;
   description: string | null;
   is_active: boolean;
   online_booking_enabled: boolean;
@@ -79,6 +80,7 @@ export type ServicesWorkspaceData = {
 };
 
 export type ServiceConfigInput = {
+  showDurationOnBooking?: boolean;
   newAddOns?: ServiceOwnedAddOn[];
   imageEnabled?: boolean;
   imagePath?: string | null;
@@ -116,6 +118,7 @@ export type ServiceConfigFieldErrors = Partial<
     | "category"
     | "description"
     | "durationMinutes"
+    | "showDurationOnBooking"
     | "name"
     | "onlineBookingEnabled",
     string

@@ -20,22 +20,23 @@ export async function buildStaffAppointmentFixture(){
   const entry=`
     import React from 'react';import{createRoot}from'react-dom/client';
     import{StaffCreateAppointment,StaffCreationPermission}from'./${component}';
+    import{StaffCustomerContactPrivacy}from'./components/staff-customer-contact-privacy';
     import{StaffAppointmentActions}from'./app/staff/appointments/staff-appointment-payment-link';
     const session=new URLSearchParams(location.search).get('session')||'default';
     const realFetch=window.fetch.bind(window);window.fetch=(input,options)=>{
       const url=new URL(typeof input==='string'?input:input.url,location.href);
       if(url.origin!==location.origin)throw Error('This source fixture cannot contact external services');
-      if(url.pathname==='/api/staff/create-appointment')url.searchParams.set('session',session);
+      if(['/api/staff/create-appointment','/api/staff/customer-contact-policy'].includes(url.pathname))url.searchParams.set('session',session);
       return realFetch(url.href,options);
     };
     function App(){return <main data-staff-appointments-surface='staff' className='staff-appointments-page'>
       <div className='fixture-workspace'><h1>King Nails · Staff schedule</h1><p>Synthetic customer records · Local API boundary only</p>
-      <StaffCreateAppointment salonId='${ids.salon}' date='2026-12-11'/></div>
+      <StaffCustomerContactPrivacy salonId='${ids.salon}' scope={'fixture-staff:'+session}><StaffCreateAppointment salonId='${ids.salon}' date='2026-12-11'/></StaffCustomerContactPrivacy></div>
       {new URLSearchParams(location.search).get('recover')==='1'?<section className='fixture-workspace' aria-label='Existing pending appointment'><h2>Pending appointment</h2><StaffAppointmentActions appointment={{salonId:'${ids.salon}',bookingId:'${id(500)}',paymentStatus:'pending',status:'pending',confirmationStatus:'requested',noShowEligible:true,lineStatus:'scheduled',ticketId:null}}/></section>:null}
       {new URLSearchParams(location.search).get('permission')==='1'?<StaffCreationPermission salonId='${ids.salon}'/>:null}
     </main>;}createRoot(document.getElementById('staff-root')).render(<App/>);
   `;
-  const bundled=await build({absWorkingDir:sourceRoot,stdin:{contents:entry,sourcefile:'staff-fixture-entry.tsx',resolveDir:sourceRoot,loader:'tsx'},bundle:true,write:false,outdir:'fixture-output',format:'iife',jsx:'automatic',metafile:true,define:{'process.env.NODE_ENV':'"development"'},plugins:[{name:'isolated-navigation-boundary',setup(builder){
+  const bundled=await build({absWorkingDir:sourceRoot,stdin:{contents:entry,sourcefile:'staff-fixture-entry.tsx',resolveDir:sourceRoot,loader:'tsx'},bundle:true,write:false,outdir:'fixture-output',format:'iife',jsx:'automatic',metafile:true,define:{'process.env':'{}','process.env.NODE_ENV':'"development"'},plugins:[{name:'isolated-navigation-boundary',setup(builder){
     builder.onResolve({filter:/^next\/navigation$/},()=>({path:'navigation',namespace:'staff-fixture'}));
     builder.onLoad({filter:/.*/,namespace:'staff-fixture'},()=>({loader:'js',contents:`
       export const usePathname=()=>'/staff/appointments';export const useSearchParams=()=>new URLSearchParams(location.search);
@@ -111,6 +112,7 @@ export async function startStaffAppointmentFixture({port=0,compile=true}={}){
     if(url.pathname==='/__fixture/control'&&request.method==='POST'){controller.control(key,(await body(request)).scenario);return reply(response,200,controller.snapshot(key));}
     if(url.pathname==='/__fixture/release'&&request.method==='POST')return reply(response,200,{released:controller.release(key)});
     if(url.pathname==='/__fixture/event'&&request.method==='POST'){controller.session(key).events.push(await body(request));return reply(response,200,{ok:true});}
+    if(url.pathname==='/api/staff/customer-contact-policy')return reply(response,200,{salonId:ids.salon,scope:url.searchParams.get('expectedScope'),visible:controller.session(key).contactVisible,revision:1});
     if(url.pathname==='/api/staff/create-appointment'){
       if(request.method==='GET')return reply(response,200,controller.catalog(key));
       const result=await controller.post(key,await body(request));return reply(response,result.status,result.body);

@@ -1,11 +1,13 @@
 // Only replaceable receipt snapshots belong here. Never enqueue payments,
 // attendance credentials, ticket finalization or booking confirmations.
 export type DraftOperation<T> = { id: string; expectedVersion: number; payload: T; enrollmentGeneration?:string; originDeviceId?:string; occurredAt?:string; recoveryApproval?:{generation:string;proof:string} };
+import type { PortableSyncFailureCode } from "./portable-counter-attention";
 export type DraftReply = { kind: "ok"; version: number } |
-  { kind: "retry" } | { kind: "blocked"; message: string };
+  { kind: "retry"; message?: string } | { kind: "blocked"; message: string; code?: PortableSyncFailureCode };
 export type DraftOutboxState<T> = {
   schema: 1; version: number; head: DraftOperation<T> | null;
   next: T | null; blocked: string | null;
+  blockedCode?: PortableSyncFailureCode; retryMessage?: string;
 };
 
 export class DraftOutbox<T> {
@@ -94,11 +96,15 @@ export class DraftOutbox<T> {
     if (result.kind === "ok") {
       this.state.version = result.version;
       this.state.head = null;
+      this.state.retryMessage = undefined;
+      this.state.blockedCode = undefined;
       this.attempts = 0;
     } else if (result.kind === "blocked") {
       this.state.blocked = result.message;
+      this.state.blockedCode = result.code;
     } else {
       this.attempts += 1;
+      this.state.retryMessage = result.message ?? "The draft upload could not be confirmed. The same saved change will retry automatically.";
     }
     this.save();
     this.wake(result.kind === "retry" ? Math.min(30_000, 1000 * 2 ** Math.min(this.attempts - 1, 5)) : 0);

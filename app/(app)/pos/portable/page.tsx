@@ -2,13 +2,13 @@ import { withExperiencePage } from "@/components/experience-page";
 import { WorkspaceText } from "@/components/workspace-language";
 import { portablePosHeldTicketState, portableLoadServiceRelay, portableHoldPosDraft, portableUpdatePosHeldTicket } from "@/app/pos/portable/actions";
 import { PosDeskClient } from "@/app/pos/pos-desk-client";
+import { getPortablePosRenderData as getPortablePosDeskData } from "@/lib/portable-render-data";
 import { PosRapidMobileBridge } from "@/app/pos/pos-rapid-mobile-bridge";
 import styles from "@/app/pos/pos-rapid-mobile.module.css";
 import { cookies } from "next/headers";
 import { PrepareWorkspaceDevice } from '@/app/pos/portable/prepare-workspace-device';
 import { PortableWorkspaceWindow } from '@/app/pos/portable/portable-workspace-window';
 import {
-  getPortablePosDeskData,
   portableCreatePosDeskCustomer,
   portableGetPosLiveDraft,
   portableSearchPosDeskCustomers,

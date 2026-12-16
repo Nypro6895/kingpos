@@ -85,6 +85,7 @@ test('staff Ask customer prompts immediately and both decline and confirmed deci
     await post(staff, { action: 'preview', payload: receipt });
     const staffPage = await staff.newPage(); staffPage.on('pageerror', error => errors.push(error.message));
     await staffPage.goto(server.origin + '/pos/portable');
+    const rewardsLauncher=staffPage.locator('[data-pos-rewards-launcher] summary');await rewardsLauncher.waitFor();await rewardsLauncher.click();
     await staffPage.getByRole('button', { name: 'Ask customer', exact: true }).waitFor();
     await page.locator('[data-reward-checkout]').waitFor();
     const start = performance.now();

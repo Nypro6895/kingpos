@@ -1,0 +1,29 @@
+{
+  "kind": "change",
+  "source": {
+    "commit": "485bcaacbcdc3dbad357d55e774c6bd026a32d8e",
+    "snapshot": "C:/Reylumi-worktrees/booking-inline-privacy-20261215"
+  },
+  "files": [],
+  "changeId": "booking-inline-privacy-20261215",
+  "status": "working",
+  "dependencies": [
+    "app-booking-view-filter-20261215"
+  ],
+  "summary": "Implement approved unchanged Booking layout with ellipsis Details/actions, Customer-header filter, and revoke already-loaded Staff contacts without deployment",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "validation": [
+    {
+      "name": "implementation and local QA",
+      "result": "pending"
+    }
+  ],
+  "id": "6a90ebef-b947-4388-9606-65e4bd8b41ed",
+  "recordedAt": "2026-12-16T02:57:51.468Z",
+  "worktree": "C:\\Reylumi-worktrees\\booking-inline-privacy-20261215",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

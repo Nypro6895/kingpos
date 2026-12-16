@@ -685,18 +685,21 @@ export async function getCurrentSalonCustomerDetail(
         }
       : baseCustomer;
 
-  const [bookings, tickets, duplicateCandidates] = await Promise.all([
+  const [bookingData, tickets, duplicateCandidates] = await Promise.all([
     loadBookingSummariesForCustomers({
       customerIds: groupedCustomerIds,
       salonId: salon.id,
       supabase,
-    }),
-    loadCustomerTicketsForCustomers({
+    }).then(async (bookings) => ({
+      bookings,
+      bookingEvents: await loadBookingEvents({ bookingIds: bookings.bookingIds, salonId: salon.id, supabase }),
+    })),
+    (async () => loadCustomerTicketsForCustomers({
       canReadTicketSources: (await hasPermission("tickets.view",base.context)) || (await hasPermission("tickets.manage",base.context)),
       customerIds: groupedCustomerIds,
       salonId: salon.id,
       supabase,
-    }),
+    }))(),
     walkingCustomers.length > 0
       ? Promise.resolve(
           [] as Customer[],
@@ -707,11 +710,7 @@ export async function getCurrentSalonCustomerDetail(
           supabase,
         }),
   ]);
-  const bookingEvents = await loadBookingEvents({
-    bookingIds: bookings.bookingIds,
-    salonId: salon.id,
-    supabase,
-  });
+  const { bookings, bookingEvents } = bookingData;
   const activeTickets = tickets.filter((ticket) =>
     ["open", "cancelled"].includes(ticket.status),
   );

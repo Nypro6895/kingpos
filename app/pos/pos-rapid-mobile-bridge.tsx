@@ -32,7 +32,7 @@ type Props = {
   staff: PosDeskStaff[];
 };
 
-const MOBILE_QUERY = "(max-width: 767px)";
+const MOBILE_QUERY = "(max-width: 767px), (max-height: 400px)";
 
 function waitForPaint(delay = 0) {
   return new Promise<void>((resolve) => window.setTimeout(resolve, delay));

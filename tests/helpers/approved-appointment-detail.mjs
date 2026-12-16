@@ -55,8 +55,11 @@ export function assertApprovedDetailCssPrefix(current, prior) {
  * the separately approved rebook, pending-payment and future-link controls. */
 export function assertApprovedDetailWrapper(current, prior) {
   let expected = wrapper(prior);
-  expected = replaceOnce(expected, '{ booking, canManage, onClose, options, timezone }', '{ booking, canManage, onClose, onRepeat, options, timezone }');
-  expected = replaceOnce(expected, '  onClose: () => void;', '  onClose: () => void;\n  onRepeat?: (prefill: OwnerRepeatPrefill) => void;');
+  expected = replaceOnce(expected, '{ booking, canManage, onClose, options, timezone }', '{ booking, canManage, onClose, onConfirmed, onRepeat, options, timezone }');
+  // The retained-shell confirmation release already added this exact callback
+  // in d061779; all original scope and permission props remain asserted below.
+  expected = replaceOnce(expected, '  onClose: () => void;', '  onClose: () => void;\n  onConfirmed?: (booking: NonNullable<BookingActionResult["committedBooking"]>) => void;\n  onRepeat?: (prefill: OwnerRepeatPrefill) => void;');
+  expected = replaceOnce(expected, 'onClose={onClose}', 'onClose={onClose} onConfirmed={onConfirmed}');
   expected = replaceOnce(expected, '  const scope = useExperienceScope()?.context.scope;', '  const scope = useExperienceScope()?.context.scope;\n  const clock = useBookingClock();');
   expected = replaceOnce(expected, 'customerHistory={<HistoryLinkControl owner bookingId={booking.id} timezone={timezone} />} />;', `customerHistory={<HistoryLinkControl owner bookingId={booking.id} timezone={timezone} />}
     relatedActions={(current, pending) => <>

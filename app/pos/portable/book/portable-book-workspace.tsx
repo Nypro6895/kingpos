@@ -7,6 +7,7 @@ import { confirmNoShowHistory } from "@/components/booking-ui/no-show-confirmati
 import { bookingStatusLabel } from "@/lib/booking-no-show";
 import { subscribePosChanges } from "@/lib/pos-workspace-sync";
 import { posUserMessage } from "@/lib/pos-user-messages";
+import { portableSessionIdentity } from "@/lib/portable-session-lifecycle";
 import { mergeBookingSnapshots, reconcileBookingOperations } from "@/lib/portable-booking-state";
 import { openBookingInPortablePos } from "@/lib/portable-booking-ticket";
 
@@ -39,6 +40,8 @@ type Result =
 type CreateResult = {data: PortableBookAppointment | PortableBookingPaymentRequired; ok: true} | {error: string; ok: false};
 
 type Props = {
+  focusBookingId?: string;
+  focusCounterEventId?: string;
   refreshAction?: (date: string) => Promise<PortableBookAppointment[]>;
   hoursAction?: (date: string) => Promise<BookingOpeningHours>;
   staffOptionsAction?: StaffOptionsAction;
@@ -59,13 +62,14 @@ function addDays(value: string, days: number) {
   return date.toISOString().slice(0, 10);
 }
 
-export function PortableBookWorkspace({ action, data, searchCustomersAction, slotsAction, manageAction, hoursAction, staffOptionsAction, refreshAction, paymentLinkAction }: Props) {
+export function PortableBookWorkspace({ action, data, searchCustomersAction, slotsAction, manageAction, hoursAction, staffOptionsAction, refreshAction, paymentLinkAction, focusBookingId, focusCounterEventId }: Props) {
   const __vt = useWorkspaceTranslation();
 
   const rootRef = useRef<HTMLElement>(null);
   const noShowClock = useBookingClock();
   const workspace = usePortableWorkspaceState();
   const workspaceScope = workspace?.scope;
+  const counterIdentity = workspace ? portableSessionIdentity(workspace.scope, workspace.enrollmentGeneration, workspace.deviceId) : undefined;
   const [appointments, setAppointments] = useState(data.appointments);
   const [serverSnapshot, setServerSnapshot] = useState(data.appointments);
   if (serverSnapshot !== data.appointments) {
@@ -233,6 +237,29 @@ export function PortableBookWorkspace({ action, data, searchCustomersAction, slo
       } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to open appointment."); }
     });
   }
+
+  useEffect(() => {
+    if (!focusBookingId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(focusBookingId) || !manageAction) return;
+    let active = true;
+    void manageAction({ bookingId: focusBookingId, action: "read" }).then(result => {
+      if (!active) return;
+      if (!result.ok) { setError(result.error); return; }
+      setAppointments(current => mergeBookingSnapshots(current, [result.data]));
+      setSelectedDate(dateKey(result.data.startAt, data.timezone)); setRange("day");
+      setStatusTarget(result.data); setCancelReason(result.data.noShowNote ?? "");
+      if (focusCounterEventId && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(focusCounterEventId)) {
+        // A failed/denied destination read never acknowledges its notification.
+        void fetch("/api/pos/portable/attention", { method: "POST", headers: { "Content-Type": "application/json", ...(counterIdentity ? { "X-Reylumi-Portable-Identity": counterIdentity } : {}) }, body: JSON.stringify({ ids: [focusCounterEventId] }), signal: AbortSignal.timeout(8000) }).then(response => {
+          if (!active) return;
+          if (!response.ok) { setError("Appointment opened, but its viewed status could not be saved. Reopen notifications to retry."); return; }
+          if (typeof BroadcastChannel === "undefined" || !workspaceScope) return;
+          const channel = new BroadcastChannel("kingpos:workspace:" + workspaceScope.split(":")[0]);
+          channel.postMessage({ salonId: workspaceScope.split(":")[0], resource: "booking" }); channel.close();
+        }).catch(() => { if (active) setError("Appointment opened, but its viewed status could not be saved. Reopen notifications to retry."); });
+      }
+    }).catch(() => { if (active) setError("This appointment could not be opened. Reconnect and try again."); });
+    return () => { active = false; };
+  }, [focusBookingId, focusCounterEventId, manageAction, data.timezone, workspaceScope, counterIdentity]);
 
   function changeStatus(next: "confirm" | "cancel" | "mark_no_show" | "mark_no_show_excused") {
     if (!manageAction || !latestStatusTarget || isPending) return;

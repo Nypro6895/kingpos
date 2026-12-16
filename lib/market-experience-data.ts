@@ -71,10 +71,16 @@ export async function loadMarketExperienceData(
     (async () => {
       let vietnamese = EMPTY_VIETNAMESE_PLUGIN;
       try {
-        vietnamese = await vietnamesePluginState(
-          context.currentSalon?.id ?? null,
-        );
-        const settings = await marketPaymentSettings();
+        // Preserve the original plugin-before-settings failure precedence and
+        // partially loaded language state while overlapping independent reads.
+        const [plugin, payment] = await Promise.allSettled([
+          vietnamesePluginState(context.currentSalon?.id ?? null),
+          marketPaymentSettings(),
+        ]);
+        if (plugin.status === "rejected") throw plugin.reason;
+        vietnamese = plugin.value;
+        if (payment.status === "rejected") throw payment.reason;
+        const settings = payment.value;
         return {
           vietnamese,
           published: settings.vietnamese_published,

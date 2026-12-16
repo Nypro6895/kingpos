@@ -26,7 +26,9 @@ const params=new URLSearchParams(location.search);
 createRoot(document.getElementById('root')).render(<SettingsHubClient user={user} createdAtLabel="Jan 1" index={index} initialSection={params.get('section')||''} initialGuidedSetup={params.get('setup')==='1'}/>);
 `;
 const stubs={
- '@/components/workspace-language':`export const WorkspaceText=({text})=>text;export const useWorkspaceTranslation=()=>s=>s;`,
+ '@/components/workspace-language':`export const WorkspaceText=({text})=>text;export const useWorkspaceTranslation=()=>s=>s;export const useWorkspaceLocale=()=>'en-US';`,
+ 'next/image':`export default function Image({src,alt}){return <img src={src} alt={alt}/>}`,
+ 'salon-setup-read':`export const loadSalonSetupStatus=async salonId=>({salonId,name:'Synthetic salon',next:'staff',checks:[true,false,false,false,false],count:1,complete:false})`,
  'next/link':`export default function Link({children,href,onClick,...props}){return <a {...props} href={href} onClick={event=>{
    onClick?.(event);
    if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
@@ -44,7 +46,7 @@ const leaves=['@/components/salon-language-preferences','@/app/account/account-p
 
 test('actual SettingsHub retains ordinary drafts, resets protected panes, respects section permissions and handles deep links',{timeout:120000},async()=>{
  mkdirSync(out,{recursive:true});
- const bundle=await build({stdin:{contents:fixture,loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,outdir:'fixture',jsx:'automatic',plugins:[{name:'hub-no-write-boundaries',setup(b){b.onResolve({filter:/.*/},a=>a.path in stubs?{path:a.path,namespace:'stub'}:leaves.includes(a.path)?{path:'probe',namespace:'probe'}:undefined);b.onLoad({filter:/.*/,namespace:'stub'},a=>({contents:stubs[a.path],loader:'jsx',resolveDir:process.cwd()}));b.onLoad({filter:/.*/,namespace:'probe'},()=>({contents:probe,loader:'jsx',resolveDir:process.cwd()}));}}]});
+ const bundle=await build({stdin:{contents:fixture,loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,outdir:'fixture',jsx:'automatic',plugins:[{name:'hub-no-write-boundaries',setup(b){b.onResolve({filter:/^\.\/actions$/},a=>a.importer.endsWith('setup-status.tsx')?{path:'salon-setup-read',namespace:'stub'}:undefined);b.onResolve({filter:/.*/},a=>a.path in stubs?{path:a.path,namespace:'stub'}:leaves.includes(a.path)?{path:'probe',namespace:'probe'}:undefined);b.onLoad({filter:/.*/,namespace:'stub'},a=>({contents:stubs[a.path],loader:'jsx',resolveDir:process.cwd()}));b.onLoad({filter:/.*/,namespace:'probe'},()=>({contents:probe,loader:'jsx',resolveDir:process.cwd()}));}}]});
  const global=(await postcss([tailwind()]).process(readFileSync('app/globals.css','utf8'),{from:'app/globals.css'})).css;
  const js=bundle.outputFiles.find(f=>f.path.endsWith('.js')).text,css=global+'\n'+bundle.outputFiles.find(f=>f.path.endsWith('.css')).text+'\n*{box-sizing:border-box}body{margin:0;font:14px Arial,sans-serif;background:white}';
  const server=createServer((req,res)=>{res.setHeader('Content-Type',req.url==='/bundle.js'?'text/javascript':req.url==='/bundle.css'?'text/css':'text/html; charset=utf-8');res.end(req.url==='/bundle.js'?js:req.url==='/bundle.css'?css:'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/bundle.css"><div id="root"></div><script src="/bundle.js"></script>')});

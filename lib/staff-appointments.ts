@@ -384,9 +384,11 @@ export async function getCurrentStaffAppointments(
     throw new Error("This feature is temporarily unavailable. Please try again later.");
   }
 
-  const [staff, settings] = await Promise.all([
+  const requestedDate = firstParam(params.date);
+  const [staff, settings, salonRules] = await Promise.all([
     loadCurrentStaff(context, supabase),
     loadSalonBookingSettings({ salonId: context.currentStaffSalon.id, supabase }),
+    isIsoDate(requestedDate) ? Promise.resolve({ data: [] as StaffAvailabilityRule[], error: null }) : supabase.from("staff_availability_rules").select("*").eq("salon_id", context.currentStaffSalon.id).is("staff_id", null).eq("is_active", true).returns<StaffAvailabilityRule[]>(),
   ]);
 
   if (!staff) {
@@ -419,29 +421,26 @@ export async function getCurrentStaffAppointments(
   const salonBookingStatus = getSalonOnlineBookingStatus(settings);
   const now = new Date();
   const today = formatDateInTimeZone(now, timezone);
-  const salonRules = isIsoDate(firstParam(params.date)) ? { data: [] as StaffAvailabilityRule[], error: null } : await supabase.from("staff_availability_rules").select("*").eq("salon_id", context.currentStaffSalon.id).is("staff_id", null).eq("is_active", true).returns<StaffAvailabilityRule[]>();
   if (salonRules.error) throw new Error(salonRules.error.message);
   const clock = new Intl.DateTimeFormat("en-GB", { timeZone: timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(now);
   const localMinutes = Number(clock.find(part => part.type === "hour")?.value) * 60 + Number(clock.find(part => part.type === "minute")?.value);
   const selectedDate = isIsoDate(firstParam(params.date))
     ? (firstParam(params.date) as string)
     : defaultStaffScheduleDate(today, localMinutes, salonRules.data ?? []);
-  // Count bookings, not service lines, using the same authenticated staff scope.
-  const loadUpcomingIds = async () => {
-  const upcomingIds = new Set<string>();
-  for (let offset = 0; ; offset += 1000) {
-    const result = await supabase.from("booking_lines")
-      .select("id, booking_id, booking:bookings!inner(status)")
-      .eq("salon_id", context.currentStaffSalon!.id).eq("assigned_staff_id", staff!.id)
-      .gte("scheduled_start_at", now.toISOString())
-      .not("booking.status", "in", "(cancelled,completed,no_show)")
-      .not("line_status", "in", "(cancelled,completed)")
-      .order("id").range(offset, offset + 999);
-    if (result.error) throw new Error(result.error.message);
-    for (const line of result.data ?? []) upcomingIds.add(line.booking_id);
-    if ((result.data?.length ?? 0) < 1000) break;
-  }
-  return upcomingIds;
+  // Count root booking rows with an authorized matching line. PostgREST's
+  // inner relation filters root rows, so multiple services count once without
+  // transferring every future line/identifier to the application.
+  const loadUpcomingCount = async () => {
+    const result = await supabase.from("bookings")
+      .select("id, booking_lines!inner(id)", { count: "exact", head: true })
+      .eq("salon_id", context.currentStaffSalon!.id)
+      .not("status", "in", "(cancelled,completed,no_show)")
+      .eq("booking_lines.salon_id", context.currentStaffSalon!.id)
+      .eq("booking_lines.assigned_staff_id", staff!.id)
+      .gte("booking_lines.scheduled_start_at", now.toISOString())
+      .not("booking_lines.line_status", "in", "(cancelled,completed)");
+    if (result.error || typeof result.count !== "number") throw new Error(result.error?.message ?? "Upcoming appointments could not be counted.");
+    return result.count;
   };
   const view = normalizeView(firstParam(params.view));
   const selectedRange = firstParam(params.range);
@@ -476,7 +475,6 @@ export async function getCurrentStaffAppointments(
     return { date, label: labelForDate(date, timezone) };
   });
 
-  const canViewTickets = await hasPermission("tickets.view", context);
   const [
     linesResult,
     nextLinesResult,
@@ -484,7 +482,8 @@ export async function getCurrentStaffAppointments(
     blocksResult,
     assignmentsResult,
     servicesResult,
-    upcomingIds,
+    upcomingCount,
+    canViewTickets,
   ] =
     await Promise.all([
     supabase
@@ -538,7 +537,8 @@ export async function getCurrentStaffAppointments(
       .select(SERVICE_SELECT)
       .eq("salon_id", context.currentStaffSalon.id)
       .returns<Service[]>(),
-    loadUpcomingIds(),
+    loadUpcomingCount(),
+    hasPermission("tickets.view", context),
   ]);
 
   if (linesResult.error) {
@@ -575,7 +575,7 @@ export async function getCurrentStaffAppointments(
   const [contactsResult, inspirationsByBookingId] = await Promise.all([
     bookingIds.length ? supabase.rpc("get_assigned_booking_contacts", {p_booking_ids: bookingIds}) : Promise.resolve({data: {}, error: null}),
     bookingIds.length > 0
-      ? await supabase
+      ? supabase
           .from("booking_inspirations")
           .select(BOOKING_INSPIRATION_SELECT)
           .in("booking_id", bookingIds)
@@ -644,7 +644,7 @@ export async function getCurrentStaffAppointments(
 
   return {
     appointments,
-    upcomingCount: upcomingIds.size,
+    upcomingCount,
     assignedServices,
     availabilityRules: availabilityResult.data ?? [],
     bookingEnabled: salonBookingStatus.onlineBookingOpen,

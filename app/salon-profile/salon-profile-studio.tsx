@@ -486,6 +486,7 @@ export function SalonMediaUploader({
   kind,
   label,
   onRemoveExisting,
+  onDraftStateChange,
   onUploadStateChange,
   onUploaded,
 }: {
@@ -497,6 +498,7 @@ export function SalonMediaUploader({
   kind: SalonProfileUploadableKind;
   label: string;
   onRemoveExisting?: () => void;
+  onDraftStateChange?: (pending: boolean, localPreview: string | null) => void;
   onUploadStateChange?: (isBusy: boolean) => void;
   onUploaded: (path: string | null) => void;
 }) {
@@ -538,6 +540,10 @@ export function SalonMediaUploader({
   useEffect(() => {
     onUploadStateChange?.(busy);
   }, [busy, onUploadStateChange]);
+
+  useEffect(() => {
+    onDraftStateChange?.(busy || state === "ready", previewUrl?.startsWith("blob:") ? previewUrl : null);
+  }, [busy, state, previewUrl, onDraftStateChange]);
 
   useEffect(() => {
     return () => {

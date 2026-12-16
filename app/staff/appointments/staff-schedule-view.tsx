@@ -1,6 +1,8 @@
 "use client";
 import "./staff-booking-visit.css";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useExperienceScope } from "@/components/experience-scope";
+import { projectNotificationStaffSchedule, useNotificationBookingCommits } from "@/lib/notification-booking-commit-client";
 import { useRouter } from "next/navigation";
 import { StaffBookingVisit, StaffBookingChangedContext, type StaffBookingOutcome } from "./staff-booking-visit";
 import { groupStaffAppointments } from "@/lib/staff-appointment-groups";
@@ -16,6 +18,7 @@ import type { StaffAppointmentLine, StaffAppointmentsSearchParams } from "@/lib/
 import type { StaffScheduleReadData } from "@/lib/staff-read-view";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { StaffCustomerContactPrivacy } from "@/components/staff-customer-contact-privacy";
 const STATUS_LABELS: Record<string, string> = {
   cancelled: "Cancelled",
   checked_in: "Checked in",
@@ -637,8 +640,16 @@ function DetailPanel({ appointment, params, timezone }: { appointment: StaffAppo
   return <StaffBookingVisit key={appointment.bookingId} appointment={appointment} timezone={timezone} detailsOnly onClose={() => router.replace(buildHref(params, { bookingId: null }), { scroll: false })} />;
 }
 
-export function StaffScheduleView({ data: source, params, salonId, onRefresh, scope }: { data: StaffScheduleReadData; params: StaffAppointmentsSearchParams; salonId: string | null; onRefresh?: () => Promise<unknown>; scope?: string }) {
+type StaffScheduleViewProps = { data: StaffScheduleReadData; params: StaffAppointmentsSearchParams; salonId: string | null; onRefresh?: () => Promise<unknown>; scope?: string };
+export function StaffScheduleView(props: StaffScheduleViewProps) {
+  return <StaffCustomerContactPrivacy salonId={props.salonId ?? ""} scope={props.scope ?? ""}><StaffScheduleContent {...props} /></StaffCustomerContactPrivacy>;
+}
+function StaffScheduleContent({ data: incomingSource, params, salonId, onRefresh, scope }: StaffScheduleViewProps) {
   const [viewTime] = useState(() => Date.now());
+  const experience = useExperienceScope();
+  const notificationCommits = useNotificationBookingCommits(scope, experience?.context.viewerId, salonId);
+  const notificationProjection = useMemo(() => projectNotificationStaffSchedule(incomingSource, notificationCommits, salonId, viewTime), [incomingSource, notificationCommits, salonId, viewTime]);
+  const source = notificationProjection.data;
   const [feedback, setFeedback] = useState<{ text: string; range: string } | null>(null);
   const [outcomes, setOutcomes] = useState<Record<string, { status: "confirmed" | "cancelled"; signature: string; sourceStatus: string; sourceConfirmation: string }>>({});
   const signature = (bookingId: string) => [...source.appointments, ...source.nextAppointmentDays.appointments].filter(item => item.bookingId === bookingId).map(item => `${item.id}:${item.startAt}:${item.endAt}:${item.bookingUpdatedAt ?? ""}`).sort().join("|");
@@ -694,13 +705,14 @@ export function StaffScheduleView({ data: source, params, salonId, onRefresh, sc
     nextAppointmentDays: { ...original.nextAppointmentDays, appointments: original.nextAppointmentDays.appointments.filter(item => appointmentDisplayStatus(item) === statusFilter) },
   } : original;
   return (
-    <StaffBookingChangedContext.Provider value={changed}><StaffScheduleInteractions key={`${source.rangeStart}:${source.rangeEnd}:${source.appointments.map(item => `${item.id}:${item.status}:${item.confirmationStatus}:${item.startAt}`).join(",")}`}><main
+    <StaffBookingChangedContext.Provider value={changed}><StaffScheduleInteractions key={`${incomingSource.rangeStart}:${incomingSource.rangeEnd}:${incomingSource.appointments.map(item => `${item.id}:${item.status}:${item.confirmationStatus}:${item.startAt}`).join(",")}`}><main
       ref={root}
       className="staff-appointments-root"
       data-staff-appointments-surface="staff"
     >
       <Header data={data} params={params} salonId={salonId} />
       <section className="staff-appointments-frame staff-appointments-body py-4">
+        {notificationProjection.dirtyBookingIds.length > 0 ? <p role="status" className="staff-visit-feedback"><WorkspaceText text="An appointment changed. Check its latest details before making further changes." /></p> : null}
         {feedback?.range === source.rangeStart ? <p className="staff-visit-feedback" role="status"><WorkspaceText text={feedback.text} /></p> : null}
         {!data.staff ? (
           <div className="staff-appointments-empty p-6 text-sm">

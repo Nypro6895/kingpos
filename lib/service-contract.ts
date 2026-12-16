@@ -88,6 +88,10 @@ export function validateServiceConfig(
   const category = input.category?.trim() ?? "";
   const description = input.description?.trim() ?? "";
 
+  if (input.showDurationOnBooking !== undefined && typeof input.showDurationOnBooking !== "boolean") {
+    fieldErrors.showDurationOnBooking = "Choose whether to show the service duration to customers.";
+  }
+
   if (!name) {
     fieldErrors.name = "Service name is required.";
   } else if (name.length > 120) {

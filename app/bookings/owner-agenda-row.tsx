@@ -1,141 +1,144 @@
 "use client";
-import { getCustomerDisplayName } from "@/lib/customer-identity";
 
-import { useEffect, useId, useRef, useState, useTransition, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
-import { useOverlayPortalHost, useTransientOverlay } from "@/components/overlay-dismissal";
-import { useDialogViewport } from "@/components/use-dialog-viewport";
-import { useBookingClock } from "@/components/booking-ui/use-booking-clock";
+import { useExperienceScope } from "@/components/experience-scope";
 import { BookingNote } from "@/components/booking-ui/booking-note";
-import { confirmNoShowHistory } from "@/components/booking-ui/no-show-confirmation";
+import { BookingDepositReceipt } from "@/components/booking-deposit-receipt";
+import { useBookingClock } from "@/components/booking-ui/use-booking-clock";
 import { bookingStatusLabel } from "@/lib/booking-no-show";
 import { appointmentState } from "@/lib/appointment-state";
+import { getCustomerDisplayName } from "@/lib/customer-identity";
 import type { BookingWorkspaceItem } from "@/lib/bookings";
-import { createBookingPosTicketAction, runBookingStatusAction, type BookingActionResult } from "./actions";
+import { createBookingPosTicketAction, type BookingActionResult } from "./actions";
+import { AppointmentRowMenu, AppointmentRowQuickEditor } from "./appointment-row-menu";
+import { OwnerBookingPaymentLink } from "./owner-booking-payment-link";
+import { canApplyBookingConfirmation, type BookingConfirmationReceipt } from "@/lib/booking-status-receipt";
 
-function NoShowNoteDialog({ booking, pending, error, close, submit }: {
-  booking: BookingWorkspaceItem; pending: boolean; error: string;
-  close: () => void; submit: (note: string) => void;
+/** Already authorized board data; opening this section performs no detail read. */
+export function OwnerAppointmentInlineDetails({ booking, timezone, canManage, inspiration }: {
+  booking: BookingWorkspaceItem; timezone: string; canManage: boolean; inspiration?: ReactNode;
 }) {
-  const translate = useWorkspaceTranslation();
-  const [note, setNote] = useState("");
-  const ref = useRef<HTMLDialogElement>(null);
-  const title = useId();
-  const host = useOverlayPortalHost();
-  useTransientOverlay(close, true);
-  useDialogViewport(ref, Boolean(host), "sheet");
+  const router = useRouter(), scope = useExperienceScope()?.context.scope;
+  const now = useBookingClock(), running = useRef(false), activeRef = useRef(false);
+  const [feedback, setFeedback] = useState<{ scope: string | undefined; bookingId: string; result: BookingActionResult } | null>(null);
+  const [pendingOwner, setPendingOwner] = useState<string | null>(null);
+  const [created, setCreated] = useState<{ owner: string; ticketId: string } | null>(null);
+  const owner = `${scope}:${booking.id}`;
+  const latest = useRef({ scope, bookingId: booking.id, canManage });
+  useLayoutEffect(() => { latest.current = { scope, bookingId: booking.id, canManage }; });
+  useLayoutEffect(() => { activeRef.current = true; return () => { activeRef.current = false; }; }, [owner]);
   useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog || !host) return;
-    const opener = document.activeElement;
-    dialog.showModal();
-    return () => {
-      dialog.close();
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
-    };
-  }, [host]);
-  if (!host) return null;
-  return createPortal(<dialog ref={ref} className="owner-no-show-dialog" aria-labelledby={title} role="dialog"
-    onCancel={event => { event.preventDefault(); if (!pending) close(); }}
-    onClick={event => { if (event.target === event.currentTarget && !pending) { const r = event.currentTarget.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) close(); } }}>
-    <form onSubmit={event => { event.preventDefault(); if (!pending) submit(note); }}>
-      <header><h2 id={title}><WorkspaceText text="Mark as no-show" /></h2><button type="button" onClick={close} disabled={pending} aria-label={translate("Close")}>×</button></header>
-      <p>{translate(getCustomerDisplayName(booking.customer ?? {}))}</p>
-      <label><WorkspaceText text="No-show note (optional)" /><textarea value={note} onChange={event => setNote(event.target.value)} disabled={pending} maxLength={2000} rows={3} autoFocus /></label>
-      {error && <p role="alert"><WorkspaceText text={error} /></p>}
-      <footer><button type="button" disabled={pending} onClick={close}><WorkspaceText text="Cancel" /></button><button type="submit" disabled={pending} className="owner-agenda-no-show"><WorkspaceText text={pending ? "Saving…" : "Mark No-show"} /></button></footer>
-    </form>
-  </dialog>, host);
+    const invalidate = () => { activeRef.current = false; setCreated(null); setFeedback(null); setPendingOwner(null); };
+    const events = ["reylumi:experience-reset", "reylumi:app-local-reset", "reylumi:experience-scope-changed", "reylumi:experience-access-changed", "reylumi:app-local-access-changed"];
+    for (const event of events) window.addEventListener(event, invalidate);
+    return () => { for (const event of events) window.removeEventListener(event, invalidate); };
+  }, []);
+  const ticketId = created?.owner === owner ? created.ticketId : booking.posTicket?.id;
+  const pending = pendingOwner === owner;
+  const result = feedback && feedback.scope === scope && feedback.bookingId === booking.id ? feedback.result : null;
+  const canTicket = canManage && !ticketId && !booking.pos_ticket_id && now > 0 && Date.parse(booking.start_at) <= now
+    && ["confirmed", "checked_in", "in_service"].includes(booking.normalizedStatus)
+    && !["requested", "cancelled", "declined", "expired"].includes(booking.confirmation_status) && booking.payment_status !== "pending";
+  function createTicket() {
+    if (running.current || !canTicket) return;
+    running.current = true; setPendingOwner(owner); setFeedback(null);
+    void (async () => {
+      try {
+        let response = await createBookingPosTicketAction({ bookingId: booking.id });
+        if (!activeRef.current || latest.current.scope !== scope || latest.current.bookingId !== booking.id || !latest.current.canManage) return;
+        if (response.ok && !response.ticketId) response = { ok: false, message: "Ticket could not be created. Please try again." };
+        setFeedback({ scope, bookingId: booking.id, result: response });
+        if (response.ok && response.ticketId) { setCreated({ owner, ticketId: response.ticketId }); router.refresh(); }
+      } catch {
+        if (activeRef.current && latest.current.scope === scope && latest.current.bookingId === booking.id && latest.current.canManage)
+          setFeedback({ scope, bookingId: booking.id, result: { ok: false, message: "Could not create the ticket. Please try again." } });
+      } finally { running.current = false; setPendingOwner(null); }
+    })();
+  }
+  const time = (value: string) => new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: timezone }).format(new Date(value));
+  const money = (value: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(value);
+  return <section data-booking-inline-details aria-label="Appointment details">
+    <div className="owner-agenda-contact-actions">
+      <div className="owner-agenda-contact">
+        <span>{new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: timezone }).format(new Date(booking.start_at))} · {time(booking.start_at)} – {time(booking.end_at)}</span>
+        <span><WorkspaceText text={bookingStatusLabel(appointmentState(booking.normalizedStatus, booking.start_at, now), booking.no_show_kind)} /></span>
+        {canManage && booking.customer?.phone ? <a href={`tel:${booking.customer.phone}`}>{booking.customer.phone}</a> : null}
+        {canManage && booking.customer?.email ? <a href={`mailto:${booking.customer.email}`}>{booking.customer.email}</a> : null}
+        {canManage && !booking.customer?.phone && !booking.customer?.email ? <span><WorkspaceText text="No contact information" /></span> : null}
+      </div>
+      <div className="owner-agenda-actions" aria-busy={pending}>
+        {canTicket ? <button type="button" disabled={pending} onClick={createTicket}><WorkspaceText text={pending ? "Creating…" : "Create ticket"} /></button> : null}
+        {ticketId ? <a href={`/pos-tickets/${ticketId}`}><WorkspaceText text="POS ticket" /></a> : null}
+      </div>
+    </div>
+    {booking.lines?.length ? <dl>{booking.lines.map(line => <div key={line.id}><dt><WorkspaceText text={line.service_name_snapshot} /></dt><dd>{line.assignedStaffName || booking.assignedStaffNames.join(", ") || <WorkspaceText text="Unassigned" />} · {money(Number(line.line_total))}{line.service_note ? <p className="owner-agenda-note"><BookingNote text={line.service_note} /></p> : null}</dd></div>)}</dl> : null}
+    {(booking.public_notes || booking.notes) ? <p className="owner-agenda-note"><WorkspaceText text="Customer note" />: <BookingNote text={booking.public_notes || booking.notes || ""} /></p> : null}
+    {canManage && booking.internal_notes ? <p className="owner-agenda-note"><WorkspaceText text="Internal note" />: {booking.internal_notes}</p> : null}
+    {canManage && booking.no_show_reason ? <p className="owner-agenda-note"><WorkspaceText text="No-show reason" />: {booking.no_show_reason}</p> : null}
+    {booking.cancellation_reason ? <p className="owner-agenda-note"><WorkspaceText text="Cancellation" />: {booking.cancellation_reason}</p> : null}
+    {Boolean(booking.noShowCount) ? <p className="owner-agenda-note">{booking.noShowCount} <WorkspaceText text="previous no-show" /></p> : null}
+    {inspiration}
+    <BookingDepositReceipt booking={booking} />
+    {canManage && booking.payment_status === "pending" ? <OwnerBookingPaymentLink bookingId={booking.id} /> : null}
+    {result ? <p role={result.ok ? "status" : "alert"} className="owner-agenda-result"><WorkspaceText text={result.message} /></p> : null}
+  </section>;
 }
 
-export function OwnerAgendaRow({ booking, timezone, canManage, onOpen, inspiration }: {
+export function OwnerAgendaRow({ booking: incomingBooking, timezone, canManage, inspiration, relatedActions, onSaved, onEditingChange, onConfirmed }: {
   booking: BookingWorkspaceItem; timezone: string; canManage: boolean;
-  onOpen: (booking: BookingWorkspaceItem) => void;
-  inspiration?: ReactNode;
+  onOpen?: (booking: BookingWorkspaceItem) => void;
+  inspiration?: ReactNode; relatedActions?: ReactNode; onSaved?: (booking: BookingWorkspaceItem) => void; onEditingChange?: (editing: boolean) => void;
+  onConfirmed?: (receipt: BookingConfirmationReceipt, expectedUpdatedAt: string) => boolean;
 }) {
-  const translate = useWorkspaceTranslation();
-  const router = useRouter();
+  const translate = useWorkspaceTranslation(), scope = useExperienceScope()?.context.scope;
   const now = useBookingClock();
-  const [pending, startTransition] = useTransition();
-  const running = useRef(false);
-  const [result, setResult] = useState<BookingActionResult | null>(null);
-  const [confirmed, setConfirmed] = useState(false);
-  const [resolved, setResolved] = useState<string | null>(null);
-  const [createdTicket, setCreatedTicket] = useState<string | null>(null);
-  const [noShowOpen, setNoShowOpen] = useState(false);
-  const status = resolved ?? (confirmed ? "confirmed" : booking.normalizedStatus);
-  const displayStatus = appointmentState(status, booking.start_at, now);
-  const ticketId = createdTicket ?? booking.posTicket?.id;
+  const row = useRef<HTMLDetailsElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const owner = `${scope}:${incomingBooking.id}`;
+  const [selection, setSelection] = useState<{ owner: string; view: "details" | "edit" } | null>(null);
+  const view = selection?.owner === owner ? selection.view : "details";
+  const [editPending, setEditPending] = useState(false);
+  const [saved, setSaved] = useState<{ scope: string | undefined; booking: BookingWorkspaceItem } | null>(null);
+  const authorityKey = `${owner}:${canManage ? "manage" : "view"}`;
+  const [previousAuthority, setPreviousAuthority] = useState(authorityKey);
+  if (previousAuthority !== authorityKey) {
+    setPreviousAuthority(authorityKey); setSelection(null); setSaved(null); setEditPending(false);
+  }
+  useEffect(() => {
+    const reset = () => { setSelection(null); setSaved(null); setEditPending(false); setExpanded(false); if (row.current) row.current.open = false; };
+    const events = ["reylumi:experience-reset", "reylumi:app-local-reset", "reylumi:experience-scope-changed", "reylumi:experience-access-changed", "reylumi:app-local-access-changed"];
+    for (const event of events) window.addEventListener(event, reset);
+    return () => { for (const event of events) window.removeEventListener(event, reset); };
+  }, []);
+  const booking = canManage && saved && saved.scope === scope && saved.booking.id === incomingBooking.id && Date.parse(saved.booking.updated_at) > Date.parse(incomingBooking.updated_at) ? saved.booking : incomingBooking;
+  const status = booking.normalizedStatus;
   const active = ["pending", "confirmed", "checked_in", "in_service"].includes(status);
-  const arrivedTime = now > 0 && Date.parse(booking.start_at) <= now;
-  const canConfirm = canManage && !ticketId && status === "pending";
-  const canTicket = canManage && !ticketId && arrivedTime && ["confirmed", "checked_in", "in_service"].includes(status)
-    && !["requested", "cancelled", "declined"].includes(confirmed ? "confirmed" : booking.confirmation_status);
-  const canNoShow = canManage && !ticketId && arrivedTime && ["pending", "confirmed"].includes(status);
+  const editAllowed = canManage && !booking.posTicket && !booking.pos_ticket_id && !["completed", "cancelled", "no_show"].includes(status);
+  const editing = view === "edit" && editAllowed;
+  const editingCallback = useRef(onEditingChange);
+  useLayoutEffect(() => { editingCallback.current = onEditingChange; });
+  useLayoutEffect(() => { editingCallback.current?.(editing); return () => editingCallback.current?.(false); }, [editing]);
   const time = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: timezone }).format(new Date(booking.start_at));
   const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(booking.subtotal);
-
-  function run(kind: "confirm" | "ticket" | "no_show", note = "") {
-    if (running.current || (kind === "confirm" && !canConfirm) || (kind === "ticket" && !canTicket) || (kind === "no_show" && !canNoShow)) return;
-    running.current = true;
-    setResult(null);
-    startTransition(async () => {
-      try {
-        let response = kind === "ticket"
-          ? await createBookingPosTicketAction({ bookingId: booking.id })
-          : await runBookingStatusAction({ bookingId: booking.id, expectedUpdatedAt: booking.updated_at, command: kind === "confirm" ? "confirm" : "mark_no_show", reason: note });
-        if (kind === "confirm" && response.code === "no_show_review_required" && response.noShowHistory) {
-          if (!await confirmNoShowHistory(response.noShowHistory)) return;
-          response = await runBookingStatusAction({ bookingId: booking.id, expectedUpdatedAt: booking.updated_at, command: "confirm", reason: "", acknowledgeNoShow: true });
-        }
-        if (kind === "ticket" && response.ok && !response.ticketId) response = { ok: false, message: "Ticket could not be created. Please try again." };
-        setResult(response);
-        if (response.ok) {
-          if (kind === "confirm") setConfirmed(true);
-          if (kind === "ticket") { setCreatedTicket(response.ticketId!); setResolved("completed"); }
-          if (kind === "no_show") { setResolved("no_show"); setNoShowOpen(false); }
-          router.refresh();
-        }
-      } catch { setResult({ ok: false, message: "Could not update. Please try again." }); }
-      finally { running.current = false; }
-    });
+  function open(next: "details" | "edit") {
+    if (editPending) return;
+    setSelection({ owner, view: next }); if (row.current) row.current.open = true;
   }
-
-  return <details className="owner-agenda-item" name="owner-appointment" data-busy={pending} data-booking-id={booking.id}>
-    <summary className="owner-agenda-row" aria-label={translate(`Appointment for ${getCustomerDisplayName(booking.customer ?? {})}`)}>
+  return <details ref={row} className="owner-agenda-item" name="owner-appointment" data-busy={editPending || editing} data-booking-id={booking.id} onToggle={event => { if (editing && !event.currentTarget.open) { event.currentTarget.open = true; return; } setExpanded(event.currentTarget.open); }}>
+    <summary className="owner-agenda-row" aria-label={translate(`Appointment for ${getCustomerDisplayName(booking.customer ?? {})}`)} onClick={event => { if (editing) { event.preventDefault(); if (row.current) row.current.open = true; } }}>
       <time dateTime={booking.start_at}>{time}</time>
       <span className="owner-agenda-staff">{booking.assignedStaffNames.join(", ") || translate("Unassigned")}</span>
       <span className="owner-agenda-service"><WorkspaceText text={booking.serviceNames.join(" / ") || "No services"} /><small>{booking.durationMinutes} <WorkspaceText text="min" /> · {money}</small></span>
-      <span className="owner-agenda-customer"><strong>{translate(getCustomerDisplayName(booking.customer ?? {}))}</strong>{(!active || ticketId) && <small><WorkspaceText text={bookingStatusLabel(displayStatus, booking.no_show_kind)} /></small>}</span>
-      <button type="button" className="owner-agenda-edit" aria-label={translate(`View appointment for ${getCustomerDisplayName(booking.customer ?? {})}`)}
-        disabled={pending} onClick={event => { event.preventDefault(); event.stopPropagation(); onOpen(booking); }}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
-      </button>
+      <span className="owner-agenda-customer"><strong>{translate(getCustomerDisplayName(booking.customer ?? {}))}</strong>{(!active || booking.posTicket) ? <small><WorkspaceText text={bookingStatusLabel(appointmentState(status, booking.start_at, now), booking.no_show_kind)} /></small> : null}</span>
+      <AppointmentRowMenu booking={booking} canManage={canManage && !editing} disabled={editing} timezone={timezone} onDetails={() => open("details")} onQuickEdit={editAllowed ? () => open("edit") : undefined}
+        onCommitted={(command, result) => command === "confirm" && canApplyBookingConfirmation(booking, booking.updated_at, result.committedBooking)
+          && onConfirmed?.(result.committedBooking, booking.updated_at) === true} />
     </summary>
-    <div className="owner-agenda-expanded">
-      <div className="owner-agenda-contact-actions">
-        <div className="owner-agenda-contact">
-          {canManage && booking.customer?.phone && <a href={`tel:${booking.customer.phone}`}>{booking.customer.phone}</a>}
-          {canManage && booking.customer?.email && <a href={`mailto:${booking.customer.email}`}>{booking.customer.email}</a>}
-          {(!canManage || (!booking.customer?.phone && !booking.customer?.email)) && <span><WorkspaceText text={canManage ? "No contact information" : "Customer details"} /></span>}
-        </div>
-        <div className="owner-agenda-actions" aria-busy={pending}>
-          {canConfirm && <button type="button" disabled={pending} onClick={() => run("confirm")}><WorkspaceText text="Confirm" /></button>}
-          {canTicket && <button type="button" disabled={pending} onClick={() => run("ticket")}><WorkspaceText text="Create ticket" /></button>}
-          {ticketId && <a href={`/pos-tickets/${ticketId}`}><WorkspaceText text="POS ticket" /></a>}
-          {canNoShow && <button type="button" disabled={pending} className="owner-agenda-no-show" onClick={() => { setResult(null); setNoShowOpen(true); }}><WorkspaceText text="No-show" /></button>}
-        </div>
-      </div>
-      {(booking.public_notes || booking.notes) && <p className="owner-agenda-note"><BookingNote text={booking.public_notes || booking.notes || ""} /></p>}
-      {canManage && booking.internal_notes && <p className="owner-agenda-note"><WorkspaceText text="Internal note" />: {booking.internal_notes}</p>}
-      {canManage && booking.no_show_reason && <p className="owner-agenda-note"><WorkspaceText text="No-show reason" />: {booking.no_show_reason}</p>}
-      {booking.cancellation_reason && <p className="owner-agenda-note"><WorkspaceText text="Cancellation" />: {booking.cancellation_reason}</p>}
-      {Boolean(booking.noShowCount) && <p className="owner-agenda-note">{booking.noShowCount} <WorkspaceText text="previous no-show" /></p>}
-      {inspiration}
-      {result && !noShowOpen && <p role={result.ok ? "status" : "alert"} className="owner-agenda-result"><WorkspaceText text={result.message} /></p>}
-    </div>
-    {noShowOpen && <NoShowNoteDialog booking={booking} pending={pending} error={result?.ok === false ? result.message : ""} close={() => { if (!running.current) setNoShowOpen(false); }} submit={note => run("no_show", note)} />}
+    {expanded || editing ? <div className="owner-agenda-expanded">
+      {editing ? <AppointmentRowQuickEditor booking={booking} timezone={timezone} onPendingChange={setEditPending} onBack={() => setSelection({ owner, view: "details" })} onSaved={next => { setSaved({ scope, booking: next }); setSelection({ owner, view: "details" }); onSaved?.(next); }} />
+        : <><OwnerAppointmentInlineDetails booking={booking} timezone={timezone} canManage={canManage} inspiration={inspiration} />{relatedActions}</>}
+    </div> : null}
   </details>;
 }

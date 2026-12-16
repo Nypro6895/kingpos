@@ -1,4 +1,5 @@
 import { getPublicBookingPageData, type PublicBookingSearchParams } from "@/lib/public-booking";
+import { publicBookingEntryReadOptions } from "@/lib/public-booking-link-selection";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -11,6 +12,6 @@ export async function GET(request: Request) {
     if (value && value.length <= 200) params[key] = value;
   }
   const started = performance.now();
-  try { return Response.json(await getPublicBookingPageData(salonId, params, { deferAvailability: !params.startAt, resolveKnownAvailability: Boolean(params.inspiration || params.lookId || (params.serviceId && params.staffId)) }), { headers: { ...headers, "Server-Timing": `context;dur=${(performance.now() - started).toFixed(1)}` } }); }
+  try { return Response.json(await getPublicBookingPageData(salonId, params, publicBookingEntryReadOptions(params)), { headers: { ...headers, "Server-Timing": `context;dur=${(performance.now() - started).toFixed(1)}` } }); }
   catch { return Response.json({ message: "Times could not be loaded. Please try again." }, { status: 503, headers }); }
 }

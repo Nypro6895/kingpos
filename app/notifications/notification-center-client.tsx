@@ -41,7 +41,13 @@ export function NotificationCenterClient({
   initialScope?: string;
   actionContent?: ReactNode;
 }) {
-  const [items, setItems] = useState(initialItems);
+  const experience = useExperienceScope();
+  const viewerId = experience?.context.viewerId;
+  // A remount starts a new reading window. Filter the seed on its first
+  // frame, before the cache effect can reconcile an older unread snapshot.
+  const [items, setItems] = useState(() => initialFilter === "unread"
+    ? confirmedNotificationItems(initialItems, viewerId).filter(item => item.unread)
+    : initialItems);
   const [cursor, setCursor] = useState(initialCursor);
   const [error, setError] = useState(initialError ?? "");
   const [loading, setLoading] = useState(initialPending);
@@ -58,11 +64,9 @@ export function NotificationCenterClient({
   const current = useRef({ items, cursor, filter, ready: hasFeed });
   useEffect(() => { current.current = { items, cursor, filter, ready: hasFeed }; }, [items, cursor, filter, hasFeed]);
   const anchor = useRef<{ id: string; top: number; scroll: number } | null>(null);
-  const experience = useExperienceScope();
   const scope = experience?.context.scope;
   const validate = experience?.validate;
   const admitted = Boolean(scope && experience?.context.authenticated);
-  const viewerId = experience?.context.viewerId;
   const readViewer = useRef(viewerId);
   const readingPins = useRef(new Set<string>());
   useSyncExternalStore(notificationReadState.subscribe, notificationReadState.revision, () => 0);
@@ -130,7 +134,8 @@ export function NotificationCenterClient({
             const params = new URLSearchParams({ filter: next, limit: String(background ? Math.max(10, Math.min(previous.items.length, 50)) : 10) });
             if (digestId) params.set("digest", digestId);
             if (append && previous.cursor) { params.set("before", previous.cursor.at); params.set("id", previous.cursor.id); }
-            const response = await fetch(`/api/notifications?${params}`, { cache: "no-store", signal: requestController.signal });
+            const response = await fetch(`/api/notifications?${params}`, { cache: "no-store", signal: requestController.signal,
+              headers: digestId ? undefined : { "x-reylumi-inbox": "actor-v1" } });
             if ([401, 403, 409].includes(response.status)) throw new ExperienceResourceAccessError(response.status);
             const page = await response.json();
             if (!response.ok) throw Error(page.error);

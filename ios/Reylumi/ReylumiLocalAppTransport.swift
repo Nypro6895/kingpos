@@ -799,6 +799,16 @@ final class ReylumiLocalAppTransport {
             await store.remove(key, generation: generation, scope: scope)
         } else if let session = await readLease(name: name, scope: scope, privateOnly: rule.access != "public") { await store.remove(key, session: session) }
     }
+    func redactStaffContactCached(name: String, args: [String: Any], requestedScope: String? = nil) async throws {
+        guard ["staff.schedule", "staff.my-work"].contains(name),
+              let rule = manifest.reads.first(where: { $0.name == name }), rule.cacheable else { throw failure(400, "Unsupported contact snapshot.") }
+        let args = try arguments(args, keys: rule.argumentKeys), key = try cacheKey(name: name, args: args)
+        guard let scope = requestedScope ?? session?.scope else { throw failure(403, "Staff access must be checked.") }
+        // Fence before yielding for authority validation, as with deletion.
+        await store.invalidatePendingReads(key, scope: scope)
+        guard await matchesCacheRemovalScope(scope) else { throw failure(403, "Staff access must be checked.") }
+        await store.redactStaffContacts(key, generation: generation, scope: scope)
+    }
     private func withResourceReadPermit<T>(key: String, scope: String?, operation: @MainActor (ReylumiLocalReadStore.ReadPermit) async throws -> T) async throws -> T {
         let permit = await store.beginRead(key, scope: scope)
         do {

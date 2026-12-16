@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { portableBusinessDate } from "@/lib/portable-business-day";
 import { DraftOutbox, type DraftOutboxState, type DraftReply } from "@/lib/pos-draft-outbox";
+import { portableSyncFailure } from "@/lib/portable-counter-attention";
+import { portableDraftStates, PORTABLE_DRAFT_STATE_CHANGED, PORTABLE_DRAFT_RETRY } from "@/lib/portable-draft-status";
+export { portableDraftStates, PORTABLE_DRAFT_STATE_CHANGED, PORTABLE_DRAFT_RETRY, retryPortableDraft } from "@/lib/portable-draft-status";
 import { portableCheckpoint } from "@/lib/portable-operations";
 import {operationAuthority,OPERATION_RECOVERY_MESSAGE} from '@/lib/portable-operation-generation';
 import {legacyDraftCandidates,importLegacyDraft,finishLegacyDraftImport,type LegacyDraftCandidate} from '@/lib/portable-legacy-recovery';
@@ -18,8 +21,6 @@ export type PortableDraftPayload = {
   customer: PosLiveDraftCustomer | null;
   discount: number; subtotal: number; tax: number; tip: number; total: number; totalBeforeTip: number;
 };
-export const PORTABLE_DRAFT_STATE_CHANGED = "kingpos:draft-state";
-export const portableDraftStates = new Map<string, { pending: boolean; attention: boolean }>();
 const EMPTY_LEGACY_TOKENS:string[]=[];
 
 export function clearPortableLocalDrafts(event?: { preventDefault: () => void }) {
@@ -33,8 +34,8 @@ export function clearPortableLocalDrafts(event?: { preventDefault: () => void })
   // available only when the same POS account signs in again on this device.
 }
 
-export function usePortableDraft<Recovery>({ timezone, scope, operationScope, version, recovery, emptyRecovery, restore, onVersion, busy = false, operationBusy = false, paired = false, legacyTokens=EMPTY_LEGACY_TOKENS,registrationGeneration,registeredDeviceId }: {
-  timezone?: string; busy?: boolean; operationBusy?: boolean; paired?: boolean; scope: string | null; operationScope?: string; version: number; recovery: Recovery; emptyRecovery?: Recovery;
+export function usePortableDraft<Recovery>({ timezone, scope, operationScope, version, recovery, emptyRecovery, restore, onVersion, busy = false, operationBusy = false, financialPending = false, paired = false, legacyTokens=EMPTY_LEGACY_TOKENS,registrationGeneration,registeredDeviceId }: {
+  timezone?: string; busy?: boolean; operationBusy?: boolean; financialPending?: boolean; paired?: boolean; scope: string | null; operationScope?: string; version: number; recovery: Recovery; emptyRecovery?: Recovery;
   restore: (value: Recovery) => void; onVersion: (version: number) => void;
   legacyTokens?:string[];
   registrationGeneration?:string;registeredDeviceId?:string;
@@ -49,8 +50,10 @@ export function usePortableDraft<Recovery>({ timezone, scope, operationScope, ve
   const recoveryRef = useRef(recovery);
   const busyRef = useRef(busy);
   const operationBusyRef = useRef(operationBusy);
+  const financialPendingRef = useRef(financialPending);
   useEffect(() => { busyRef.current = busy; }, [busy]);
   useEffect(() => { operationBusyRef.current = operationBusy; }, [operationBusy]);
+  useEffect(() => { financialPendingRef.current = financialPending; }, [financialPending]);
   const emptyRecoveryRef = useRef(emptyRecovery);
   const restoreRef = useRef(restore);
   const versionRef = useRef(onVersion);
@@ -302,15 +305,17 @@ export function usePortableDraft<Recovery>({ timezone, scope, operationScope, ve
           body: JSON.stringify({ ...operation, token: operation.payload.token }),
           signal: AbortSignal.timeout(8000), cache: "no-store",
         });
-        if (response.status >= 500 || response.status === 429) return { kind: "retry" };
-        if (!response.ok) return { kind: "blocked", message: "Draft sync needs attention. Review the POS session before continuing." };
+        if (!response.ok) {
+          const failure = portableSyncFailure(undefined, response.status);
+          return failure.code === "retryable" ? { kind: "retry", message: failure.message } : { kind: "blocked", code: failure.code, message: failure.message };
+        }
         const result = await response.json();
         if (result.kind === "ok" && Number.isSafeInteger(result.version)) {
           if (result.snapshot) publishLocalDisplaySnapshot(result.snapshot);
           return result;
         }
         if (result.kind === "blocked" && typeof result.message === "string") return result;
-        return { kind: "retry" };
+        return { kind: "retry", message: result.message };
       },
     });
     queue.current = outbox;
@@ -331,7 +336,13 @@ export function usePortableDraft<Recovery>({ timezone, scope, operationScope, ve
     };
     const update = () => {
       if (operationScope) {
-        portableDraftStates.set(operationScope, { pending: outbox.pending, attention: !!outbox.state.blocked || outbox.storageError || storageUnavailable });
+        const storageFailure = outbox.storageError || storageUnavailable;
+        const failure = outbox.state.blocked ? portableSyncFailure(outbox.state.blocked) : undefined;
+        portableDraftStates.set(operationScope, {
+          pending: outbox.pending, attention: !!outbox.state.blocked || storageFailure,
+          message: storageFailure ? portableSyncFailure("storage").message : outbox.state.blocked ?? outbox.state.retryMessage,
+          code: storageFailure ? "storage" : outbox.state.blockedCode ?? failure?.code ?? (outbox.state.retryMessage ? "retryable" : undefined),
+        });
         window.dispatchEvent(new Event(PORTABLE_DRAFT_STATE_CHANGED));
       }
       setNeedsReview(!!outbox.state.blocked);setRegistrationReview(outbox.state.blocked===OPERATION_RECOVERY_MESSAGE);
@@ -342,6 +353,14 @@ export function usePortableDraft<Recovery>({ timezone, scope, operationScope, ve
           outbox.pending ? "Draft saved on device — waiting to sync" : "Draft synced"));
     };
     const unsubscribe = outbox.subscribe(update);
+    const retryDraft = (event: Event) => {
+      if ((event as CustomEvent<string>).detail !== operationScope || locked) return;
+      // Review/recovery conflicts require the existing POS review flow, never a blind overwrite.
+      if (outbox.state.blocked && outbox.state.blockedCode !== "auth_required") return;
+      outbox.state.blocked = null; outbox.state.blockedCode = undefined;
+      persistRecovery.current?.(); outbox.wake(0);
+    };
+    window.addEventListener(PORTABLE_DRAFT_RETRY, retryDraft);
     persistRecovery.current = () => {
       try {
         if (!key || storageUnavailable || locked || durableNative && writerNeedsReadmission) throw new Error("Storage unavailable");
@@ -352,9 +371,12 @@ export function usePortableDraft<Recovery>({ timezone, scope, operationScope, ve
     };
     const flushDesktop = (event: Event) => {
       persistRecovery.current?.();
-      const request = event as CustomEvent<{ saved: boolean; busy?: boolean; operationBusy?: boolean }>;
+      const request = event as CustomEvent<{ saved: boolean; busy?: boolean; operationBusy?: boolean; financialPending?: boolean }>;
       request.detail.busy = busyRef.current;
       request.detail.operationBusy = operationBusyRef.current;
+      // Only explicit sign-out consumes this separate fence. Updates, ownership
+      // transfer and automatic lifecycle guards keep their existing semantics.
+      request.detail.financialPending = financialPendingRef.current;
       request.detail.saved = !outbox.storageError && !storageUnavailable;
     };
     window.addEventListener("kingpos:desktop-flush", flushDesktop);
@@ -412,6 +434,7 @@ export function usePortableDraft<Recovery>({ timezone, scope, operationScope, ve
     cleanup = () => {
       clearInterval(dayTimer); window.removeEventListener("focus",resetDay);
       outbox.stop(); unsubscribe(); persistRecovery.current = null; queue.current = null;
+      window.removeEventListener(PORTABLE_DRAFT_RETRY, retryDraft);
       releaseWriter?.(); releaseWriter = null;
       discardRef.current = null;
       recoverRegistrationRef.current=null;chooseLegacyRef.current=null;

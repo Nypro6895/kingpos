@@ -48,6 +48,7 @@ export async function portableCancelSharedDraft(input: { id: string; revision: n
   } catch (error) { return { error: error instanceof Error ? error.message : "Could not remove this saved draft." }; }
 }
 import { PORTABLE_SESSION_UPGRADE_MESSAGE, supportsPortableSessionProtocol } from "@/lib/portable-session-protocol";
+import { portableSyncFailure, type CounterAttentionPage } from "@/lib/portable-counter-attention";
 import type { PortableRoleAdmission } from "@/types/portable-workstation";
 import { sharedPosLines } from "@/lib/pos-shared-line-ids";
 import {operationNeedsRecovery,OPERATION_RECOVERY_MESSAGE,type RecoverableOperation} from '@/lib/portable-operation-generation';
@@ -284,7 +285,7 @@ import {
 } from "@/lib/pos-settings";
 import { getStaffProfileAvatarUrl } from "@/lib/staff-profile";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { assertPortableWorkstationWriter, resolvePortableWorkstationDraft, portableWorkstationRpcClient } from "@/lib/portable-workstation-server";
+import { assertPortableWorkstationWriter, resolvePortableWorkstationDraftState, portableWorkstationRpcClient } from "@/lib/portable-workstation-server";
 import { getTodayDate } from "@/lib/staff-workdays";
 import type { BookingTimePolicy } from "@/lib/booking-time-policy";
 import type {
@@ -1963,22 +1964,24 @@ async function loadPortablePosDeskData(): Promise<{
     if (bound.error) throw new Error(bound.error.message);
     payload.liveDraft = bound.data;
   }
-  const pairedWorkstation = Boolean(await assertPortableWorkstationWriter({ keyId, deviceId }));
-  const workspaceDraft = await resolvePortableWorkstationDraft({ keyId, deviceId, liveDraft: normalizeLiveDraft((payload.liveDraft ?? payload.live_draft ?? null) as PosLiveDraftView | null) });
+  // The final resolver already verifies this device/writer and reads its exact
+  // bound draft. Use that same result for presentation instead of validating
+  // the identical writer a second time immediately before it.
+  const [draft, services] = await Promise.all([
+    resolvePortableWorkstationDraftState({ keyId, deviceId, liveDraft: normalizeLiveDraft((payload.liveDraft ?? payload.live_draft ?? null) as PosLiveDraftView | null) }),
+    withPortableServiceAddOns(payload.services ?? [], portableSession.salon_id),
+  ]);
 
   return {
-    pairedWorkstation,
+    pairedWorkstation: draft.pairedWorkstation,
     defaults: getPosDeskDefaults(settings),
     salonId: portableSession.salon_id,
-    liveDraft: workspaceDraft,
+    liveDraft: draft.liveDraft,
     salonLogoUrl: settings.salonLogoUrl,
     salonName:
       normalizePortableString(payload.salonName ?? payload.salon_name) ||
       portableSession.salon_name,
-    services: await withPortableServiceAddOns(
-      payload.services ?? [],
-      portableSession.salon_id,
-    ),
+    services,
     staff: normalizePortableDeskStaffRows(payload.staff),
     today,
     waitingVisits: normalizePortableWaitingVisits(
@@ -2591,6 +2594,25 @@ export async function portableBookingNotifications(): Promise<
   return data;
 }
 
+export async function portableCounterAttention(input: { before?: string; id?: string; limit?: number } = {}): Promise<CounterAttentionPage> {
+  const { keyId, signature, supabase } = await requirePortableCapability(PORTABLE_POS_CAPABILITIES.bookView);
+  const { data, error } = await supabase.rpc("get_pos_portable_counter_attention", {
+    p_key_id: keyId, p_session_signature: signature,
+    p_before: input.before ?? null, p_before_id: input.id ?? null, p_limit: input.limit ?? 20,
+  });
+  if (error || !data || !Array.isArray(data.items)) throw new Error("Counter appointments could not be refreshed. Reconnect and try again.");
+  return data as CounterAttentionPage;
+}
+
+export async function portableViewCounterEvents(ids: string[]) {
+  if (!Array.isArray(ids) || ids.length > 30 || ids.some(id => !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)))
+    throw new Error("Invalid appointment events.");
+  const { keyId, signature, supabase } = await requirePortableCapability(PORTABLE_POS_CAPABILITIES.bookView);
+  const { error } = await supabase.rpc("view_pos_portable_counter_events", { p_key_id: keyId, p_session_signature: signature, p_ids: ids });
+  if (error) throw new Error("Could not save viewed appointments. Your appointment actions have not changed.");
+  return { ok: true };
+}
+
 export async function portableBookingAppointments(
   date: string,
 ): Promise<PortableBookAppointment[]> {
@@ -3181,6 +3203,7 @@ export async function portableSyncDraftOperation(input: {
     if (data?.conflict)
       return {
         kind: "blocked" as const,
+        code: "conflict" as const,
         message:
           "This receipt changed on another screen. Your local draft is retained. Review the current receipt before submitting.",
       };
@@ -3190,15 +3213,15 @@ export async function portableSyncDraftOperation(input: {
     if (!snapshot)
       return {
         kind: "blocked" as const,
+        code: "auth_required" as const,
         message: "POS session expired. Sign in again.",
       };
     after(() => broadcastPosLiveDraftSnapshot(snapshot, "pos"));
     return { kind: "ok" as const, version: snapshot.version, snapshot };
-  } catch {
-    return {
-      kind: "blocked" as const,
-      message: "Unable to authorize draft sync. Check your POS session.",
-    };
+  } catch (error) {
+    const failure = portableSyncFailure(error);
+    return failure.code === "retryable" ? { kind: "retry" as const, message: failure.message } :
+      { kind: "blocked" as const, code: failure.code, message: failure.message };
   }
 }
 
@@ -3438,58 +3461,41 @@ export async function portableSubmitPosDeskReceipt(
       salonId: portableSession.salon_id,
       supabase,
     });
-    const { data, error } = await supabase.rpc("submit_pos_portable_receipt", {
+    const {liveDraftVersion,...receipt}=input;
+    if(liveDraftVersion!==undefined&&(!Number.isSafeInteger(liveDraftVersion)||liveDraftVersion<0))throw new Error("Open the current receipt before submitting.");
+    let expectedVersion=liveDraftVersion??null;
+    if(input.liveDraftToken&&liveDraftVersion===undefined){
+      const previous=await supabase.rpc("get_pos_live_draft_by_token",{p_token:input.liveDraftToken});
+      if(previous.error)throw new Error(previous.error.message);
+      const snapshot=Array.isArray(previous.data)?previous.data[0]:previous.data;
+      expectedVersion=typeof snapshot?.version==="number"?snapshot.version:null;
+    }
+    const { data, error } = await supabase.rpc("submit_pos_portable_receipt_and_finalize", {
       p_key_id: keyId,
-      p_receipt: input,
+      p_receipt: receipt,
       p_session_signature: signature,
       p_work_date: today,
+      p_expected_version: expectedVersion,
+      p_reset_seconds: CUSTOMER_DISPLAY_COMPLETED_RESET_SECONDS,
     });
 
     if (error) {
       throw new Error(error.message);
     }
 
-    if (!data) {
+    if (!data?.ticketId) {
       throw new Error("Portable POS session expired. Log in again.");
     }
 
     const result = data as {
       ticketId: string;
       ticketNumber: string;
+      liveDraft?: PosLiveDraftView|null;
     };
-
-    if (input.liveDraftToken) {
-      const { data: finalizedDraft, error: finalizeError } = await supabase.rpc(
-        "finalize_pos_portable_live_draft",
-        {
-          p_key_id: keyId,
-          p_reset_seconds: CUSTOMER_DISPLAY_COMPLETED_RESET_SECONDS,
-          p_session_signature: signature,
-          p_token: input.liveDraftToken,
-        },
-      );
-
-      if (finalizeError) {
-        throw new Error(finalizeError.message);
-      }
-
-      const liveDraft = normalizeLiveDraft(
-        finalizedDraft as PosLiveDraftView | null,
-      );
-
-      if (liveDraft) {
-        after(() => broadcastPosLiveDraftSnapshot(liveDraft, "pos"));
-      }
-    }
-
-    revalidatePath("/pos");
-    revalidatePath("/pos-tickets");
-    revalidatePath("/pos/portable");
-    revalidatePath("/pos/portable/check-in");
-    revalidatePath("/pos/portable/ticket");
-    revalidatePath("/staff/today");
-    revalidatePath("/staff/my-work");
-    after(() => broadcastPosStaffChange(portableSession.salon_id, "pos"));
+    let liveDraft:PosLiveDraftView|null=null;
+    try{liveDraft=normalizeLiveDraft(result.liveDraft??null);}catch{console.warn("Saved Portable receipt display snapshot is temporarily unavailable.");}
+    try{after(async()=>{await Promise.allSettled([...(liveDraft?[broadcastPosLiveDraftSnapshot(liveDraft,"pos")]:[]),broadcastPosStaffChange(portableSession.salon_id,"pos")]);});}catch{console.warn("Saved Portable receipt live hints will reconcile on the next read.");}
+    for(const path of ["/pos","/pos-tickets","/pos/portable","/pos/portable/check-in","/pos/portable/ticket","/staff/today","/staff/my-work"]){try{revalidatePath(path);}catch{console.warn("Saved Portable receipt views will reconcile on the next read.");}}
 
     return {
       customerClaim: null,
@@ -3630,6 +3636,12 @@ export async function getPortableOfflineStaffBundle() {
   };
 }
 
+/** Shared request-local admission also used by conditional read endpoints. */
+export async function getPortableWorkspaceReadIdentity() {
+  const { keyId, portableSession } = await requirePortablePosSessionContext();
+  return JSON.stringify([portableSession.salon_id + ":" + keyId, portableSession.enrollment_generation ?? null, portableSession.device_id ?? null]);
+}
+
 export async function getPortableWorkspaceSettings() {
   const { keyId, signature, supabase } =
     await requirePortablePosSessionContext();
@@ -3683,7 +3695,7 @@ export async function replayPortableOperation(input: {
     }
     if (input.kind === "attendance") {
       const privateKey = process.env.KINGPOS_OFFLINE_PRIVATE_KEY;
-      if (!privateKey) return { kind: "retry" };
+      if (!privateKey) return { kind: "blocked", code: "configuration", message: "Offline staff check-in is unavailable until the salon's server configuration is restored. This saved check-in has been kept." };
       payload.passcode = privateDecrypt(
         {
           key: Buffer.from(privateKey, "base64"),
@@ -3727,8 +3739,9 @@ export async function replayPortableOperation(input: {
       ),
     );
     return { kind: "ok", data };
-  } catch {
-    return { kind: "retry" };
+  } catch (error) {
+    const failure = portableSyncFailure(error);
+    return { kind: failure.code === "retryable" ? "retry" : "blocked", code: failure.code, message: failure.message };
   }
 }
 

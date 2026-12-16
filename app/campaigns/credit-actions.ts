@@ -9,11 +9,18 @@ export async function campaignWalletAction(): Promise<CampaignWallet> {
   const {client,salonId,userId}=await requireCampaignOwner(false);
   const {data,error}=await client.from("campaign_wallets").select("available_credits,reserved_credits,welcome_credits,installed,auto_topup_enabled,topup_credits,threshold_credits,monthly_limit_cents,stripe_payment_method,payment_owner,payment_blocked,low_credit_reminders").eq("salon_id",salonId).maybeSingle();
   if(error)throw new Error("Credits are being prepared. Please try again later.");
-  const membership=await reylumiMembershipRuntime(salonId);
+  // Preserve the wallet-read barrier, then overlap independent membership and
+  // readiness reads with their original error/false fallback precedence.
+  const [membershipRead,paymentRead]=await Promise.allSettled([
+    reylumiMembershipRuntime(salonId),
+    campaignPaymentReady(),
+  ]);
+  if(membershipRead.status==="rejected")throw membershipRead.reason;
+  const membership=membershipRead.value;
   const membershipCredits=membershipResourceBalance(membership,"campaign");
   const membershipCreditEndsAt=membershipCredits>0?membership.balances.filter(item=>item.resource==="campaign"&&Date.parse(item.starts_at)<=Date.now()&&Date.parse(item.ends_at)>Date.now()).map(item=>item.ends_at).sort((a,b)=>Date.parse(a)-Date.parse(b))[0]??null:null;
   const visible = data ? {available_credits:data.available_credits,reserved_credits:data.reserved_credits,welcome_credits:data.welcome_credits,installed:data.installed,auto_topup_enabled:data.auto_topup_enabled,topup_credits:data.topup_credits,threshold_credits:data.threshold_credits,monthly_limit_cents:data.monthly_limit_cents,payment_blocked:data.payment_blocked,low_credit_reminders:data.low_credit_reminders} : {};
-  return {reserved_credits:0,welcome_credits:0,auto_topup_enabled:false,topup_credits:500,threshold_credits:100,monthly_limit_cents:3000,...visible,installed:membershipPluginAccess(membership,"campaigns",Boolean(data?.installed)),purchased_credits:data?.available_credits??0,membership_credits:membershipCredits,membership_credit_ends_at:membershipCreditEndsAt,available_credits:(data?.available_credits??0)+membershipCredits,payment_ready:await campaignPaymentReady().catch(()=>false),has_payment_method:Boolean(data?.stripe_payment_method && data.payment_owner===userId)};
+  return {reserved_credits:0,welcome_credits:0,auto_topup_enabled:false,topup_credits:500,threshold_credits:100,monthly_limit_cents:3000,...visible,installed:membershipPluginAccess(membership,"campaigns",Boolean(data?.installed)),purchased_credits:data?.available_credits??0,membership_credits:membershipCredits,membership_credit_ends_at:membershipCreditEndsAt,available_credits:(data?.available_credits??0)+membershipCredits,payment_ready:paymentRead.status==="fulfilled"?paymentRead.value:false,has_payment_method:Boolean(data?.stripe_payment_method && data.payment_owner===userId)};
 }
 export async function setCampaignPluginAction(installed:boolean) {
   try {

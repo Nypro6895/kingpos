@@ -15,6 +15,8 @@ import { BookingDepositSettings } from "./booking-deposit-settings";
 import { BookingRulesSettings, BookSmsSettings } from "./booking-plugin-settings";
 import { VietnamesePluginSettings } from "./vietnamese-plugin-settings";
 import { PluginMarketSettings } from "./plugin-market-settings";
+import { OnlineBookingWindowFields } from "@/components/online-booking-window-fields";
+import { readBookingWindow } from "@/lib/online-booking-window-form";
 import { TimeZoneSelect } from "@/components/time-zone-select";
 import { SalonPublicationStatus } from "@/components/salon-publication-status";
 import { useState } from "react";
@@ -335,8 +337,7 @@ export function BookingSettingsPanel({
                 text(form, "confirmation_mode") === "instant_booking"
                   ? "instant_booking"
                   : "request_confirmation",
-              minimumLeadTimeMinutes: s.minimum_lead_time_minutes,
-              maximumAdvanceWindowDays: s.maximum_advance_window_days,
+              ...readBookingWindow(form, s),
               slotIntervalMinutes: number(form, "slot_interval_minutes"),
               defaultCleanupBufferMinutes: number(
                 form,
@@ -365,7 +366,7 @@ export function BookingSettingsPanel({
           <SettingsDetails inline><summary><WorkspaceText text="Confirmations & reminders" /></summary>{bookingEmailOptions.map(([name,label])=><Check key={name} name={name} label={__vt(label)} checked={Boolean(s[name])}/>)}
           <Select name="confirmation_mode" label={__vt("Confirmation")} value={s.confirmation_mode} options={[["request_confirmation","Salon approval required"],["instant_booking","Instant booking"]]}/></SettingsDetails>
           </div><div className="settings-booking-timing"><h3><WorkspaceText text="Timing & scheduling" /></h3><p className="mb-3 text-xs text-zinc-500"><WorkspaceText text="Times use this salon’s booking timezone." /></p><div className="settings-booking-fields">
-            <p className="col-span-full text-sm text-zinc-600"><WorkspaceText text="Appointments use future times and the available hours of the salon and professional." /></p>
+            <OnlineBookingWindowFields key={data.salonId + ":" + accessReset} settings={s} t={__vt} />
             <Select name="slot_interval_minutes" label={__vt("Time slot interval")} value={String(s.slot_interval_minutes)} options={[5,10,15,20,30,60].map(n=>[String(n),`${n} minutes`])}/>
             <Field name="default_cleanup_buffer_minutes" label={__vt("Cleanup buffer (minutes)")} value={s.default_cleanup_buffer_minutes} type="number" min={0} max={240} required/>
             <Field name="cancellation_window_minutes" label={__vt("Cancellation notice (minutes)")} value={s.cancellation_window_minutes} type="number" min={0} max={10080} required/>

@@ -13,6 +13,7 @@ import { getRequestBusinessContext } from "./request-business-context";
 import { getExperienceContext } from "./experience-context";
 import { getStaffPortalIdentity } from "./staff-portal-identity";
 import { GET as creationGET, POST as creationPOST } from "@/app/api/staff/create-appointment/route";
+import { GET as contactPolicyGET } from "@/app/api/staff/customer-contact-policy/route";
 import { POST as noShowPOST } from "@/app/api/staff/report-no-show/route";
 import { POST as confirmPOST } from "@/app/api/staff/confirm-booking/route";
 import { POST as cancelBookingRequestPOST } from "@/app/api/staff/cancel-booking-request/route";
@@ -59,7 +60,7 @@ export async function readAppLocalRoleHttpResource(name: string, args: Record<st
   const forwarded = new Headers(); if (current.get("cookie")) forwarded.set("cookie", current.get("cookie")!);
   if (bodyRead) { forwarded.set("Content-Type", "application/json"); forwarded.set("Origin", url.origin); }
   const readRequest = new Request(url, { method: bodyRead ? "POST" : "GET", headers: forwarded, signal: options.signal, ...(bodyRead ? { body: args.input as string } : {}) });
-  const response = name === "http.bookings.edit.context" ? await bookingEditContextGET(readRequest) : name === "http.bookings.edit.preview" ? await bookingEditPreviewPOST(readRequest) : name === "http.bookings.edit.staff-candidates" ? await bookingEditCandidatesPOST(readRequest) : name === "http.owner.reward-discovery" ? await rewardDiscoveryGET() : name === "http.owner.shop-money" ? await shopMoneyGET(new NextRequest(readRequest)) : name === "http.owner.attention" ? await ownerAttentionGET(new NextRequest(readRequest)) : name === "http.financial-input-history" ? await financialHistoryGET(readRequest) : name === "http.owner.reconciliation-cases" ? await reconciliationCasesGET(readRequest) : name === "http.staff.creation" ? await creationGET(readRequest) : name === "http.owner.closing" ? await closingGET(readRequest) : name === "http.owner.closing-history" ? await closingHistoryGET(readRequest) : await preferencesGET();
+  const response = name === "http.staff.customer-contact-policy" ? await contactPolicyGET(readRequest) : name === "http.bookings.edit.context" ? await bookingEditContextGET(readRequest) : name === "http.bookings.edit.preview" ? await bookingEditPreviewPOST(readRequest) : name === "http.bookings.edit.staff-candidates" ? await bookingEditCandidatesPOST(readRequest) : name === "http.owner.reward-discovery" ? await rewardDiscoveryGET() : name === "http.owner.shop-money" ? await shopMoneyGET(new NextRequest(readRequest)) : name === "http.owner.attention" ? await ownerAttentionGET(new NextRequest(readRequest)) : name === "http.financial-input-history" ? await financialHistoryGET(readRequest) : name === "http.owner.reconciliation-cases" ? await reconciliationCasesGET(readRequest) : name === "http.staff.creation" ? await creationGET(readRequest) : name === "http.owner.closing" ? await closingGET(readRequest) : name === "http.owner.closing-history" ? await closingHistoryGET(readRequest) : await preferencesGET();
   const result = await wire(response);
   if (options.signal?.aborted) throw options.signal.reason;
   // These control DTOs are never retained by native. Preserve their actual wire status/body.

@@ -59,7 +59,7 @@ export const BOOKING_STAFF_OPTION_SELECT =
 export const BOOKING_SERVICE_OPTION_SELECT =
   "id, salon_id, name, category, base_price, duration_minutes, description, is_active, online_booking_enabled, created_at, updated_at, booking_parent_service_id, booking_add_on_group";
 export const BOOKING_SETTINGS_SELECT =
-  "id, salon_id, booking_enabled, online_booking_visible, confirmation_mode, minimum_lead_time_minutes, maximum_advance_window_days, slot_interval_minutes, default_cleanup_buffer_minutes, same_day_booking_enabled, cancellation_window_minutes, late_cancellation_policy, no_show_policy, auto_assign_enabled, reminder_enabled, confirmation_email_enabled, confirmation_sms_enabled, any_professional_enabled, split_staff_appointment_enabled, guest_booking_enabled, timezone_iana, ticket_creation_mode, payment_required_enabled, deposit_required_enabled, deposit_policy, created_at, updated_at";
+  "id, salon_id, booking_enabled, online_booking_visible, confirmation_mode, online_booking_window_enabled, minimum_lead_time_minutes, maximum_advance_window_days, slot_interval_minutes, default_cleanup_buffer_minutes, same_day_booking_enabled, cancellation_window_minutes, late_cancellation_policy, no_show_policy, auto_assign_enabled, reminder_enabled, confirmation_email_enabled, confirmation_sms_enabled, any_professional_enabled, split_staff_appointment_enabled, guest_booking_enabled, timezone_iana, ticket_creation_mode, payment_required_enabled, deposit_required_enabled, deposit_policy, created_at, updated_at";
 export const BOOKING_LINE_SELECT =
   "id, salon_id, booking_id, parent_booking_line_id, line_type, service_id, service_name_snapshot, service_category_snapshot, service_description_snapshot, unit_price, quantity, line_total, duration_minutes, cleanup_buffer_minutes, display_order, assigned_staff_id, scheduled_start_at, scheduled_end_at, line_status, started_at, completed_at, performed_by_staff_id, service_note, internal_staff_note, line_status_updated_at, line_status_updated_by_user_id, overbooking_override_reason, overbooking_override_by_user_id, overbooking_override_at, created_at, updated_at";
 export const BOOKING_STATUS_EVENT_SELECT =
@@ -470,6 +470,7 @@ export function defaultBookingSettings(input: {
     guest_booking_enabled: false,
     id: "",
     late_cancellation_policy: {},
+    online_booking_window_enabled: false,
     maximum_advance_window_days: 60,
     minimum_lead_time_minutes: 120,
     no_show_policy: {},
@@ -1108,6 +1109,74 @@ export async function getCurrentSalonBookingWorkspace(
     .limit(25)
     .returns<BookingRequestRow[]>();
 
+  // One promise per query: PostgREST builders are lazy, so awaiting the same
+  // builder in two dependent branches would issue the request twice. Observe
+  // early branch rejections immediately while the owning read still awaits its
+  // original required-result/error checks below.
+  const observeRead = <T>(read: PromiseLike<T>): Promise<T> => {
+    const pending = Promise.resolve(read);
+    void pending.catch(() => {});
+    return pending;
+  };
+  const bookingsRead = observeRead(bookingsQuery);
+  const staffRead = observeRead(staffQuery);
+  const requestsRead = observeRead(requestsQuery);
+  const addOnLinksRead = observeRead((async () => {
+    const { data, error } = await supabase.from("service_add_on_links")
+      .select("id,parent_service_id,add_on_service_id,is_active,display_order")
+      .eq("salon_id", salon.id).eq("is_active", true).order("display_order");
+    if (error) throw new Error(error.message);
+    return (data ?? []) as ServiceAddOnLink[];
+  })());
+  const bookingBasis = observeRead(bookingsRead.then(result => {
+    const rows = result.error ? [] : result.data ?? [];
+    const ids = rows.map(booking => booking.id);
+    const ticketIds = rows.map(booking => booking.pos_ticket_id).filter((id): id is string => Boolean(id));
+    return { ids, ticketLookupOr: [
+      ticketIds.length ? `id.in.(${ticketIds.join(",")})` : null,
+      ids.length ? `source_booking_id.in.(${ids.join(",")})` : null,
+    ].filter((clause): clause is string => Boolean(clause)).join(",") };
+  }));
+  const linesRead = observeRead(bookingBasis.then(async ({ ids }) => ids.length
+    ? await supabase.from("booking_lines").select(BOOKING_LINE_SELECT).in("booking_id", ids)
+      .order("display_order", { ascending: true }).returns<BookingLine[]>()
+    : { data: [] as BookingLine[], error: null }));
+  const eventsRead = observeRead(bookingBasis.then(async ({ ids }) => ids.length
+    ? await supabase.from("booking_status_events").select(BOOKING_STATUS_EVENT_SELECT).in("booking_id", ids)
+      .order("created_at", { ascending: false }).returns<BookingStatusEvent[]>()
+    : { data: [] as BookingStatusEvent[], error: null }));
+  const ticketsRead = observeRead(bookingBasis.then(async ({ ids, ticketLookupOr }) => ids.length
+    ? await supabase.from("pos_tickets").select(POS_TICKET_WITH_RELATIONS_SELECT).eq("salon_id", salon.id)
+      .or(ticketLookupOr).returns<PosTicketWithRelations[]>()
+    : { data: [] as PosTicketWithRelations[], error: null }));
+  const inspirationsRead = observeRead(bookingBasis.then(async ({ ids }) => ids.length
+    ? await supabase.from("booking_inspirations").select(BOOKING_INSPIRATION_SELECT).in("booking_id", ids)
+      .returns<BookingInspiration[]>()
+    : { data: [] as BookingInspiration[], error: null }));
+  const requestUsersRead = observeRead(requestsRead.then(result => result.error
+    ? new Map<string, RequestUserRow>()
+    : loadRequestUsers(supabase, [...new Set((result.data ?? []).map(request => request.customer_user_id))])));
+  const enrichedTicketsRead = observeRead(ticketsRead.then(async result => {
+    if (result.error) return [] as PosTicketWithRelations[];
+    const canViewTickets = (await hasPermission("tickets.view", context)) || (await hasPermission("tickets.manage", context));
+    return canViewTickets ? attachTicketFinancialSources(supabase, salon.id, result.data ?? []) : result.data ?? [];
+  }));
+  // Filters depend on booking/line/staff facts, never on history, money,
+  // inspirations or editor catalogs. Resolve optional customer enrichment as
+  // soon as those same filter inputs are available; map the final full DTO once
+  // all of its original required data has completed below.
+  const bookingEnrichmentRead = observeRead(Promise.all([bookingsRead, linesRead, staffRead]).then(async ([rows, lines, staff]) => {
+    const matching = rows.error || lines.error || staff.error ? [] : mapBookings({
+      bookings: rows.data ?? [], events: [], lines: lines.data ?? [], staff: staff.data ?? [],
+    }).filter(booking => matchesBookingFilters({ booking, filters }));
+    const [beautyProfilesByCustomerId, noShowCounts] = await Promise.all([
+      resolveBeautyProfilesForSalonCustomers({ context, customerIds: matching.map(booking => booking.customer_id) }),
+      matching.length ? supabase.rpc("get_booking_no_show_counts", { p_booking_ids: matching.map(booking => booking.id) })
+        : Promise.resolve({ data: {}, error: null }),
+    ]);
+    return { beautyProfilesByCustomerId, noShowCounts };
+  }));
+
   const [
     bookingsResult,
     customersResult,
@@ -1118,14 +1187,14 @@ export async function getCurrentSalonBookingWorkspace(
     timeBlocksResult,
     requestsResult,
   ] = await Promise.all([
-    bookingsQuery,
+    bookingsRead,
     customersQuery,
-    staffQuery,
+    staffRead,
     servicesQuery,
     refresh.detailOnly ? Promise.resolve({data:[] as StaffServiceAssignment[],error:null}) : assignmentsQuery,
     refresh.detailOnly ? Promise.resolve({data:[] as StaffAvailabilityRule[],error:null}) : availabilityRulesQuery,
     timeBlocksQuery,
-    requestsQuery,
+    requestsRead,
   ]);
 
   const resultErrors = [
@@ -1154,49 +1223,9 @@ export async function getCurrentSalonBookingWorkspace(
   }
 
   const loadedBookingRows = bookingsResult.data ?? [];
-  const bookingIds = loadedBookingRows.map((booking) => booking.id);
-  const ticketIds = loadedBookingRows
-    .map((booking) => booking.pos_ticket_id)
-    .filter((ticketId): ticketId is string => Boolean(ticketId));
-  const ticketLookupOr = [
-    ticketIds.length > 0 ? `id.in.(${ticketIds.join(",")})` : null,
-    bookingIds.length > 0 ? `source_booking_id.in.(${bookingIds.join(",")})` : null,
-  ]
-    .filter((clause): clause is string => Boolean(clause))
-    .join(",");
-  const [linesResult, eventsResult, ticketsResult, inspirationsResult] =
-    bookingIds.length > 0
-      ? await Promise.all([
-          supabase
-            .from("booking_lines")
-            .select(BOOKING_LINE_SELECT)
-            .in("booking_id", bookingIds)
-            .order("display_order", { ascending: true })
-            .returns<BookingLine[]>(),
-          supabase
-            .from("booking_status_events")
-            .select(BOOKING_STATUS_EVENT_SELECT)
-            .in("booking_id", bookingIds)
-            .order("created_at", { ascending: false })
-            .returns<BookingStatusEvent[]>(),
-          supabase
-            .from("pos_tickets")
-            .select(POS_TICKET_WITH_RELATIONS_SELECT)
-            .eq("salon_id", salon.id)
-            .or(ticketLookupOr)
-            .returns<PosTicketWithRelations[]>(),
-          supabase
-            .from("booking_inspirations")
-            .select(BOOKING_INSPIRATION_SELECT)
-            .in("booking_id", bookingIds)
-            .returns<BookingInspiration[]>(),
-        ])
-      : [
-          { data: [] as BookingLine[], error: null },
-          { data: [] as BookingStatusEvent[], error: null },
-          { data: [] as PosTicketWithRelations[], error: null },
-          { data: [] as BookingInspiration[], error: null },
-        ];
+  const [linesResult, eventsResult, ticketsResult, inspirationsResult] = await Promise.all([
+    linesRead, eventsRead, ticketsRead, inspirationsRead,
+  ]);
 
   if (linesResult.error || eventsResult.error || ticketsResult.error || inspirationsResult.error) {
     const error =
@@ -1216,17 +1245,8 @@ export async function getCurrentSalonBookingWorkspace(
     throw new Error(error?.message ?? "Unable to load booking details.");
   }
 
-  const userIds = [
-    ...new Set((requestsResult.data ?? []).map((request) => request.customer_user_id)),
-  ];
-  // Request identities and ticket enrichment are independent. Keep the same
-  // authorized financial mapper without serializing these two read branches.
   const [requestUsersById, enrichedTickets] = await Promise.all([
-    loadRequestUsers(supabase, userIds),
-    (async () => {
-      const canViewTickets = (await hasPermission("tickets.view", context)) || (await hasPermission("tickets.manage", context));
-      return canViewTickets ? attachTicketFinancialSources(supabase, salon.id, ticketsResult.data ?? []) : ticketsResult.data ?? [];
-    })(),
+    requestUsersRead, enrichedTicketsRead,
   ]);
   const ticketsByBookingId = mapTicketsToBookings(enrichedTickets, loadedBookingRows);
   const mappedBookings = mapBookings({
@@ -1239,15 +1259,7 @@ export async function getCurrentSalonBookingWorkspace(
     staff: staffResult.data ?? [],
     ticketsByBookingId,
   }).filter((booking) => matchesBookingFilters({ booking, filters }));
-  const [beautyProfilesByCustomerId, { data: noShowCounts, error: noShowCountsError }] = await Promise.all([
-    resolveBeautyProfilesForSalonCustomers({
-      context,
-      customerIds: mappedBookings.map((booking) => booking.customer_id),
-    }),
-    mappedBookings.length
-      ? supabase.rpc("get_booking_no_show_counts", {p_booking_ids: mappedBookings.map(booking => booking.id)})
-      : Promise.resolve({data: {}, error: null}),
-  ]);
+  const { beautyProfilesByCustomerId, noShowCounts: { data: noShowCounts, error: noShowCountsError } } = await bookingEnrichmentRead;
   if (noShowCountsError) throw new Error(noShowCountsError.message);
   const counts = noShowCounts as Record<string, number> | null;
   const bookings = mappedBookings.map((booking) => ({
@@ -1256,13 +1268,7 @@ export async function getCurrentSalonBookingWorkspace(
     noShowCount: counts?.[booking.id] ?? 0,
   }));
   const options = {
-    addOnLinks: await (async () => {
-      const {data,error} = await supabase.from("service_add_on_links")
-        .select("id,parent_service_id,add_on_service_id,is_active,display_order")
-        .eq("salon_id",salon.id).eq("is_active",true).order("display_order");
-      if (error) throw new Error(error.message);
-      return (data ?? []) as ServiceAddOnLink[];
-    })(),
+    addOnLinks: await addOnLinksRead,
     assignments: assignmentsResult.data ?? [],
     availabilityRules: availabilityRulesResult.data ?? [],
     customers: ((customersResult.data ?? []) as Customer[]).filter(customer => !isAnonymousWalkInCustomer(customer)).map((customer) => ({

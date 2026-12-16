@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {classifyRetainedConsoleErrors} from '../scripts/qa-notification-retained-console-20261215.mjs';
+const realtime=port=>({phase:'retained-confirm',text:`WebSocket connection to 'ws://localhost:${port}/realtime/v1/websocket?apikey=isolated-notification-anon&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 404`});
+test('Only exact owned missing Realtime endpoint is a fixture exclusion',()=>{assert.equal(classifyRetainedConsoleErrors([realtime(60887)],{backendPort:60887}).unexpected.length,0);assert.equal(classifyRetainedConsoleErrors([realtime(60888)],{backendPort:60887}).unexpected.length,1);});
+test('An expected-test phase never hides an unrelated runtime message',()=>{assert.equal(classifyRetainedConsoleErrors([{phase:'expected-preview-network-failure',text:'TypeError: private payload failed'}],{backendPort:60887}).unexpected.length,1);});
+test('401 and baseline-option exclusions require independent evidence',()=>{const messages=[{text:'Failed to load resource: the server responded with a status of 401 (Unauthorized)'},{text:'Cannot infer the option value of complex children. Pass a `value` prop or use a plain string as children to <option>.'}];assert.equal(classifyRetainedConsoleErrors(messages).unexpected.length,2);assert.equal(classifyRetainedConsoleErrors(messages,{verifiedResetWindows401:true,baselineOptionUnchanged:true}).unexpected.length,0);});

@@ -10,6 +10,7 @@ import { dialogOutsideClick, dialogOutsidePointerDown } from "@/lib/dialog-outsi
 import { PortableAppearanceSettings } from "@/app/pos/portable/portable-appearance-settings";
 import { PortableOwnRoleExit, usePortableBrowserRole } from "@/app/pos/portable/portable-browser-pin-gate";
 import { PortableDisplayModeSettings } from "@/app/pos/portable/portable-display-mode-settings";
+import { DeviceInputSettings } from "@/app/pos/portable/keyboard-settings";
 
 /** Local preferences and this browser's own role only; no Owner ID management. */
 export function CustomerAppearanceButton({ pairedSession }: { pairedSession?: { label: string; status: string } } = {}) {
@@ -33,6 +34,7 @@ export function CustomerAppearanceButton({ pairedSession }: { pairedSession?: { 
         {browserSession && <div className="mt-3 [&_.device-list-row]:flex [&_.device-list-row]:items-center [&_.device-list-row]:justify-between [&_.device-list-row]:gap-4 [&_.device-list-row]:border-b-0! [&_button]:min-h-11!"><PortableOwnRoleExit settingRow /></div>}
       </section>}
       {active && <PortableAppearanceSettings />}
+      <DeviceInputSettings role="customer" />
       {pairedSession && <PortableDisplayModeSettings />}
     </dialog>, document.body)}
   </>;

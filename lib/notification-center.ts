@@ -6,7 +6,7 @@ import { appNotificationToFeedItem } from "@/lib/notification-feed-items";
 import { getSalonProfileMediaUrl } from "@/lib/salon-profile";
 import { getBeautyMediaPublicUrl } from "@/lib/beauty-media";
 import { getSupabaseConfig } from "@/lib/supabase/server";
-import type { AppNotification } from "@/lib/app-notifications";
+import type { AppNotification, AppNotificationQueryScope } from "@/lib/app-notifications";
 export type NotificationCursor = { at: string; id: string };
 export async function loadNotificationDigest(id: string) {
   const client = await createAuthenticatedSupabaseServerClient();
@@ -22,7 +22,22 @@ export async function loadNotificationPage(
 ) {
   const client = await createAuthenticatedSupabaseServerClient();
   if (!context.user || !client) throw new Error("Please sign in again.");
-  const scope = getAppNotificationScopeForContext(context);
+  return readFeedPage(client, getAppNotificationScopeForContext(context), input);
+}
+
+type InboxClient = NonNullable<Awaited<ReturnType<typeof createAuthenticatedSupabaseServerClient>>>;
+
+// The bell and inbox use the actor-wide notification_feed. Do not use this
+// projection for Today, which deliberately filters a specific managed salon.
+export async function readAccountNotificationPage(
+  client: InboxClient,
+  input: { cursor?: NotificationCursor; unread?: boolean; limit: number },
+) {
+  return readFeedPage(client, { recipientKind: "customer" }, input);
+}
+
+async function readFeedPage(client: InboxClient, scope: AppNotificationQueryScope,
+  input: { cursor?: NotificationCursor; unread?: boolean; limit?: number; strictSalonScope?: boolean }) {
   const limit = Math.min(Math.max(input.limit ?? 10, 1), 50);
   if(input.strictSalonScope&&(!scope.salonId||scope.recipientKind!=="owner_manager"))throw new Error("Salon notification access required.");
   let cursor=input.cursor;
@@ -52,53 +67,48 @@ export async function loadNotificationPage(
   }
   const visible = rows.slice(0, limit);
   const last = visible.at(-1);
+  const thumbnails = await loadThumbnails(client, visible);
   return {
-    items: await Promise.all(
-      visible.map(async (row) => {
-        const href = row.href.split(/[?#]/)[0];
-        const match =
-          href.match(/\/(looks|updates|posts)\/([0-9a-f-]{36})$/i) ??
-          (row.notification_type === "beauty_salon_publication_request" &&
-          row.event_key?.match(
-            /^beauty_salon_publication_request:([0-9a-f-]{36}):/i,
-          )
-            ? ["", "posts", row.event_key.split(":")[1]]
-            : null);
-        if (match) {
-          // Read media through the authenticated client so content permissions still apply.
-          if (match[1] === "posts") {
-            const { data } = await client
-              .from("beauty_post_media")
-              .select("object_path")
-              .eq("post_id", match[2])
-              .order("display_order")
-              .limit(1)
-              .maybeSingle();
-            const config = getSupabaseConfig();
-            if (data && config)
-              row.thumbnail_url = getBeautyMediaPublicUrl({
-                path: data.object_path,
-                supabaseUrl: config.supabaseUrl,
-              });
-          } else {
-            const { data } = await client
-              .from(
-                match[1] === "looks"
-                  ? "salon_profile_looks"
-                  : "salon_profile_updates",
-              )
-              .select("media_path")
-              .eq("id", match[2])
-              .maybeSingle();
-            if (data)
-              row.thumbnail_url = getSalonProfileMediaUrl(data.media_path);
-          }
-        }
-        return appNotificationToFeedItem(row);
-      }),
-    ),
+    items: visible.map((row, index) => {
+      const thumbnail_url = thumbnails[index];
+      return appNotificationToFeedItem(thumbnail_url ? { ...row, thumbnail_url } : row);
+    }),
     unreadCount: Number(data?.unreadCount ?? 0),
     cursor:
       rows.length > limit && last ? { at: last.created_at, id: last.id } : null,
   };
+}
+
+// One authorized lookup per media table on this page. A missing, private or
+// malformed media reference cannot suppress the notification itself.
+async function loadThumbnails(client: InboxClient, rows: AppNotification[]) {
+  const refs = rows.map(row => {
+    const href = row.href.split(/[?#]/)[0];
+    const match = href.match(/\/(looks|updates|posts)\/([0-9a-f-]{36})$/i);
+    const request = row.notification_type === "beauty_salon_publication_request"
+      ? row.event_key?.match(/^beauty_salon_publication_request:([0-9a-f-]{36}):/i) : null;
+    const id = (match?.[2] ?? request?.[1])?.toLowerCase();
+    if (!id || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id)) return null;
+    return { type: match?.[1].toLowerCase() ?? "posts", id };
+  });
+  const urls = new Map<string, string | null>();
+  await Promise.all((["posts", "looks", "updates"] as const).map(async type => {
+    const ids = [...new Set(refs.flatMap(ref => ref?.type === type ? [ref.id] : []))];
+    if (!ids.length) return;
+    if (type === "posts") {
+      const config = getSupabaseConfig();
+      if (!config) return;
+      const { data } = await client.from("beauty_post_media").select("post_id,object_path")
+        .in("post_id", ids).order("display_order").limit(ids.length === 1 ? 1 : 1000);
+      for (const row of data ?? []) {
+        const key = type + ":" + row.post_id;
+        if (!urls.has(key)) urls.set(key, getBeautyMediaPublicUrl({ path: row.object_path, supabaseUrl: config.supabaseUrl }));
+      }
+    } else {
+      const { data } = await client.from(type === "looks" ? "salon_profile_looks" : "salon_profile_updates")
+        .select("id,media_path").in("id", ids);
+      for (const row of data ?? []) urls.set(type + ":" + row.id, getSalonProfileMediaUrl(row.media_path));
+    }
+  }));
+  return refs.map(ref => ref ? urls.get(ref.type + ":" + ref.id) : undefined);
 }

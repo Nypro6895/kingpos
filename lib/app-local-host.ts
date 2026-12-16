@@ -1,6 +1,7 @@
 "use client";
 
 import { fetchBoundedGet, fetchWithDeadline } from "./bounded-get";
+import { nativeAvailable } from "./app-local-availability";
 import type { ExperienceContext } from "./experience-context";
 import type { ExperienceOfflineGrant } from "./experience-offline-policy";
 import { acceptExperienceOfflineGrant, clearExperienceSnapshots, getExperienceDeviceGeneration } from "./experience-persistent-cache";
@@ -36,7 +37,7 @@ export type AppLocalHost = {
   read<T>(name: string, args?: Record<string, unknown>, options?: AppLocalRequestOptions): Promise<AppLocalRead<T>>;
   command<T>(name: string, args: Record<string, unknown>, options?: { scope?: string }): Promise<T>;
   openOnline(path: string): Promise<void>;
-  cache<T>(name: "get" | "remove", args: Record<string, unknown>): Promise<T | null>;
+  cache<T>(name: "get" | "remove" | "redact-staff-contacts", args: Record<string, unknown>): Promise<T | null>;
   isNative: boolean;
 };
 
@@ -54,7 +55,6 @@ export function appLocalPath(value: string): string {
   return url.pathname + url.search + url.hash;
 }
 
-function nativeAvailable() { return typeof window !== "undefined" && Boolean(window.__reylumiAppLocalTransport && window.__reylumiAppLocalContext); }
 const systemRandomUUID = typeof globalThis.crypto?.randomUUID === "function" ? globalThis.crypto.randomUUID.bind(globalThis.crypto) : undefined;
 export function appLocalRequestId(): string {
   if (systemRandomUUID) return systemRandomUUID();
@@ -71,7 +71,7 @@ async function nativeRequest<T>(kind: AppLocalBridgeRequest["kind"], name: strin
   // Native HTTP has a 20s resource limit. A read may first validate its
   // context, then fetch the page; allow both trips plus bridge delivery time.
   // Lost WebKit callbacks still need to release the UI for an explicit retry.
-  const timeoutMs = kind === "read" ? 45_000 : kind === "context" || kind === "cache" && (args.op === "get" || args.op === "remove") ? 25_000 : undefined;
+  const timeoutMs = kind === "read" ? 45_000 : kind === "context" || kind === "cache" && (args.op === "get" || args.op === "remove" || args.op === "redact-staff-contacts") ? 25_000 : undefined;
   const cancelNativeRead = () => {
     // A command may already be committed, and hosted navigation owns its
     // lifecycle. Only read/context work can receive native cancellation.
@@ -149,7 +149,7 @@ const nativeHost: AppLocalHost = {
   read<T>(name: string, args: Record<string, unknown> = {}, options: AppLocalRequestOptions = {}) { return nativeRequest<AppLocalRead<T>>("read", name, { ...args, ...(options.etag ? { etag: options.etag } : {}), ...(options.scope ? { scope: options.scope } : {}) }, options.signal).then(value => captureAppLocalReadTrace(value)); },
   command<T>(name: string, args: Record<string, unknown>, options: { scope?: string } = {}) { return nativeRequest<T>("command", name, { ...args, ...(options.scope ? { scope: options.scope } : {}) }); },
   openOnline(path) { return nativeRequest("online", "open", { path: appLocalPath(path) }); },
-  async cache<T>(operation: "get" | "remove", args: Record<string, unknown>) {
+  async cache<T>(operation: "get" | "remove" | "redact-staff-contacts", args: Record<string, unknown>) {
     const value = await nativeRequest<AppLocalRead<unknown> | null>("cache", String(args.name), { op: operation, arguments: args.args ?? {}, scope: args.scope });
     return value ? { data: value.data, revision: value.etag, updatedAt: value.updatedAt } as T : null;
   },

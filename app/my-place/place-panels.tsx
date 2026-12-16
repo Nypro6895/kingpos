@@ -1,6 +1,7 @@
 "use client";
 import { SalonName } from "@/components/salon-member-badge";
 
+import { SalonSetup } from "@/app/salon-setup/salon-setup";
 import { SalonAddressLink } from "@/components/salon-address-link";
 import { AddressAutocomplete } from "@/components/address-autocomplete";
 
@@ -13,7 +14,6 @@ import type { PublicStaffApplicationSalon } from "@/types/staff-salon-connection
 import { getSalonProfileMediaUploadSessionAction } from "@/app/salon-profile/actions";
 import {
   applyToPlaceSalon,
-  createPlaceSalon,
   getPlaceSalon,
   savePlaceSalon,
   savePlaceLogo,
@@ -85,77 +85,12 @@ function SalonFields({ salon }: { salon?: Location }) {
   );
 }
 
-export function CreateSalonPanel({
-  accounts,
-  initialAccount,
-  onClose,
-  onSaved,
-}: {
-  accounts: Workspace[];
-  initialAccount?: string;
-  onClose: () => void;
-  onSaved: () => void;
+/** Compatibility export; every create surface uses the unified setup. */
+export function CreateSalonPanel({ accounts, initialAccount }: {
+  accounts: Workspace[]; initialAccount?: string; onClose: () => void; onSaved: () => void;
 }) {
-  const __vt = useWorkspaceTranslation();
-
-  const [busy, start] = useTransition();
-  const [dirty, setDirty] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const key = useRef<string | null>(null);
-  const lock = useRef(false);
-  function submit(form: FormData) {
-    if (lock.current) return;
-    lock.current = true;
-    key.current ??= crypto.randomUUID();
-    form.set("create_request_key", key.current);
-    start(async () => {
-      try {
-        const result = await createPlaceSalon(form);
-        if (result.ok) onSaved();
-        else setError(result.message);
-      } catch {
-        setError("Unable to create this salon. Please try again.");
-      } finally {
-        lock.current = false;
-      }
-    });
-  }
-  return (
-    <Sheet
-      title={__vt("Create salon")}
-      subtitle={__vt("Create a business. Choose which existing access settings it shares.")}
-      busy={busy}
-      dirty={dirty}
-      onClose={onClose}
-    >
-      <form
-        onSubmit={(event) => submit(readForm(event))}
-        onChange={() => setDirty(true)}
-        className="grid gap-4"
-      >
-        <fieldset disabled={busy} className="grid gap-4">
-          <label className="grid gap-1.5 text-sm font-medium">
-            <WorkspaceText text="Shared access group" />
-            <select
-              className={inputClass}
-              name="workspace_id"
-              defaultValue={initialAccount ?? accounts[0]?.id}
-              required
-            >
-              {accounts.map((a) => (
-                <option value={a.id} key={a.id}>
-                  <WorkspaceText text={a.label} />
-                </option>
-              ))}
-            </select>
-          </label>
-          <SalonFields />
-        </fieldset>
-        {error ? <Notice error><WorkspaceText text={error} /></Notice> : null}
-        <FormFooter busy={busy} label={__vt("Create salon")} />
-      </form>
-    </Sheet>
-  );
+  const account = accounts.find(item => item.id === initialAccount || item.accountId === initialAccount) ?? accounts[0];
+  return <SalonSetup accountId={account?.accountId ?? undefined} />;
 }
 
 export function SalonDetailsPanel({

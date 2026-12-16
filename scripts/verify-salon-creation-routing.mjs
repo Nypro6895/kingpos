@@ -17,6 +17,9 @@ const navigationShell = read("app/navigation-shell.tsx");
 const salonActions = read("app/salons/actions.ts");
 const salonsPage = read("app/salons/salon-management-page.tsx");
 const salonsNewRoute = read("app/(app)/salons/new/page.tsx");
+const setupInfo = read("app/salon-setup/info-step.tsx");
+const setupDraft = read("app/salon-setup/info-draft.ts");
+const settingsSalonActions = read("app/settings/salon-list-actions.ts");
 const businessesRoute = read("app/(app)/businesses/page.tsx");
 const businessesNewRoute = read("app/(app)/businesses/new/page.tsx");
 const businessesCreateRoute = read("app/(app)/businesses/create/page.tsx");
@@ -38,15 +41,14 @@ assert(
   "Account switcher must use the canonical Salon create route helper.",
 );
 assert(
-  salonsNewRoute.includes('mode="create"'),
-  "/salons/new must render the Salon creation page.",
+  salonsNewRoute.includes("<SalonSetup") && salonsNewRoute.includes("getCurrentBusinessContext"),
+  "/salons/new must render unified setup with the signed-in page guard.",
 );
 assert(
-  salonsPage.includes("Create Salon") &&
-    salonsPage.includes("Salon name") &&
-    read("app/salons/create-salon-submit-button.tsx").includes("Creating salon...") &&
+  salonsPage.includes("<SalonSetup") && setupInfo.includes("Salon name") &&
+    setupInfo.includes("createSettingsSalon") &&
     !salonsPage.includes("Salon creation is paused"),
-  "Salon creation page must render Salon-facing copy and the live creation form.",
+  "Legacy Salon creation must share the unified live setup form.",
 );
 assert(
   businessesRoute.includes("routes.salons.list()"),
@@ -58,7 +60,7 @@ assert(
   "Legacy Business create routes must redirect to /salons/new.",
 );
 assert(
-  currentContext.includes('"Create Salon", routes.salons.create()') &&
+  currentContext.includes('"Create Salon"') && currentContext.includes("routes.salons.create()") &&
     currentContext.includes('WorkspaceType = "account" | "personal" | "salon"'),
   "Workspace context must expose a single Create Salon destination.",
 );
@@ -68,11 +70,17 @@ assert(
     salonActions.includes("p_create_request_key: createRequestKey") &&
     salonActions.includes("getCreateSalonAccount(context)") &&
     salonsPage.includes("getCreateSalonAccount(context)") &&
-    salonsPage.includes('name="create_request_key"') &&
+    settingsSalonActions.includes('"create_account_salon_with_owner_staff"') &&
+    settingsSalonActions.includes("p_account_id: accountId") &&
+    setupInfo.includes("requestKey.current") && setupDraft.includes("requestKey") &&
     !salonActions.includes(".select(LOCATION_SELECT)") &&
     !salonActions.includes('.from("salon_memberships")'),
   "Create Salon action must call the atomic Account-to-Salon RPC with an idempotency key.",
 );
+for (const path of ["app/my-place/place-panels.tsx", "app/settings/salon-list-panel.tsx", "components/app-local-salons.tsx", "lib/app-local-business-registry.tsx"]) {
+  assert(read(path).includes("<SalonSetup"), `${path} must use the unified salon setup.`);
+}
+assert(read("app/my-place/my-place-client.tsx").includes("/salons/new"), "My Place must open the canonical salon setup route.");
 assert(
   baselineMigration.includes("create or replace function public.create_account_salon") &&
     baselineMigration.includes(

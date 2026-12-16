@@ -3,6 +3,7 @@ import { APP_LOCAL_CONTEXT_REASONS, type AppLocalContextReason } from "./app-loc
 /** Explicitly enabled local diagnostics. No payloads, identifiers, persistence or network export. */
 export const EXPERIENCE_TRACE_EVENTS = [
   "boot.start", "boot.ready", "data.visible", "route.reveal",
+  "notification.open", "notification.visible", "booking.confirm", "booking.committed",
   "auth.start", "auth.end", "auth.join", "auth.skip", "auth.abort", "auth.reject",
   "context.read.start", "context.read.end", "context.accept", "context.reject", "context.abort", "gate.hide", "gate.show",
   "timer.schedule", "timer.fire", "timer.cancel",

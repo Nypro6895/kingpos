@@ -4,9 +4,11 @@
 .repeatButton:focus-visible { outline: 2px solid var(--booking-orange, #f26f3d); outline-offset: 2px; }
 .repeatNote { margin: 0; color: var(--booking-muted, #716976); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 .repeatNote[role=status] { color: #9b421e; }
-.viewChoice { display: flex; flex-wrap: wrap; min-width: 0; gap: 4px; padding: 8px 16px; border-bottom: 1px solid var(--booking-border, #e8e2de); background: white; }
-.viewChoice button { flex: 0 1 auto; min-width: 44px; min-height: 44px; padding: 8px 12px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--booking-muted, #716976); font: inherit; font-size: 12px; cursor: pointer; }
-.viewChoice button[aria-pressed=true] { border-color: #ebc0ad; background: var(--booking-orange-soft, #fff2eb); color: #98370f; font-weight: 650; }
+.viewChoice { display: grid; min-width: 0; gap: 4px; }
+:global([data-compact-filter-panel]):has(> .viewChoice) > :first-child button { min-width: 44px; min-height: 44px; }
+.viewChoice button { min-width: 44px; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 6px; background: transparent; color: var(--booking-muted, #716976); font: inherit; font-size: 13px; text-align: start; cursor: pointer; }
+.viewChoice button:hover, .viewChoice button[aria-pressed=true] { background: var(--booking-orange-soft, #fff2eb); color: var(--booking-orange-hover, #e85f2b); }
+.viewChoice button[aria-pressed=true] { font-weight: 650; }
 .viewChoice button:focus-visible { outline: 2px solid var(--booking-orange, #f26f3d); outline-offset: 1px; }
 .payment { display: grid; gap: 8px; min-width: 0; padding-top: 10px; }
 .paymentUrl { width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid var(--booking-border, #e8e2de); border-radius: 6px; background: #fff; color: var(--booking-ink, #211c24); font: inherit; font-size: 16px; }

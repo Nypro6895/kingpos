@@ -2,10 +2,12 @@
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import "./staff-appointments.css";
 import { useEffect, useId, useState } from "react";
+import { useStaffCustomerContactVisibility } from "@/components/staff-customer-contact-privacy";
 
 type Customer = { id: string; name: string; phone: string | null };
 
-export function StaffCustomerFields({ salonId, disabled, contactVisible }: { salonId: string; disabled: boolean; contactVisible: boolean }) {
+export function StaffCustomerFields({ salonId, disabled, contactVisible: catalogVisible }: { salonId: string; disabled: boolean; contactVisible: boolean }) {
+  const contactVisible = useStaffCustomerContactVisibility() && catalogVisible;
   const __vt = useWorkspaceTranslation();
 
   const listId = useId();
@@ -14,6 +16,17 @@ export function StaffCustomerFields({ salonId, disabled, contactVisible }: { sal
   const [query, setQuery] = useState(""), [focused, setFocused] = useState<"name" | "phone" | null>(null);
   const [results, setResults] = useState<Customer[]>([]), [active, setActive] = useState(-1);
   const [status, setStatus] = useState("");
+  // Clear suggestions and any phone filled from stored customer data. A phone
+  // the staff member typed remains their input, including full-number lookup.
+  const [storedPhone, setStoredPhone] = useState(false);
+  const [previousVisible, setPreviousVisible] = useState(contactVisible);
+  if (previousVisible !== contactVisible) {
+    setPreviousVisible(contactVisible);
+    if (!contactVisible) {
+      setResults([]); setStatus(""); setActive(-1);
+      if (storedPhone) { setPhone(""); setStoredPhone(false); setSelectedId(""); }
+    }
+  }
   useEffect(() => {
     if (!focused || query.trim().length < 2) return;
     if (!contactVisible && (focused !== "phone" || !/^[+0-9() .-]+$/.test(query) || query.replace(/\D/g, "").length < 10 || query.replace(/\D/g, "").length > 15)) return;
@@ -36,7 +49,7 @@ export function StaffCustomerFields({ salonId, disabled, contactVisible }: { sal
     return () => { current = false; clearTimeout(timer); controller.abort(); };
   }, [salonId, query, focused, contactVisible]);
   function choose(customer: Customer) {
-    setName(customer.name); if (contactVisible) setPhone(customer.phone ?? ""); setSelectedId(customer.id);
+    setName(customer.name); if (contactVisible) { setPhone(customer.phone ?? ""); setStoredPhone(true); } setSelectedId(customer.id);
     setQuery(""); setResults([]); setStatus(""); setActive(-1);
   }
   return <div className="staff-customer-fields" onBlur={event => {
@@ -46,11 +59,11 @@ export function StaffCustomerFields({ salonId, disabled, contactVisible }: { sal
     {(["name", "phone"] as const).map(field => <label key={field}>{field === "name" ? "Customer name" : <WorkspaceText text="Phone" />}
       <input name={field} type={field === "phone" ? "tel" : "text"} required maxLength={field === "name" ? 150 : 40}
         placeholder={!contactVisible && field === "phone" ? __vt("Enter the full phone number to find a customer") : undefined}
-        value={field === "name" ? name : phone} disabled={disabled} autoComplete="off"
+        value={field === "name" ? name : storedPhone && !contactVisible ? "" : phone} disabled={disabled} autoComplete="off"
         role="combobox" aria-autocomplete="list" aria-expanded={focused === field && results.length > 0}
         aria-controls={listId} aria-activedescendant={focused === field && active >= 0 ? `${listId}-${active}` : undefined}
         onFocus={() => setFocused(field)} onChange={event => {
-          (field === "name" ? setName : setPhone)(event.target.value); setSelectedId(""); setQuery(event.target.value);
+          (field === "name" ? setName : setPhone)(event.target.value); if (field === "phone") setStoredPhone(false); setSelectedId(""); setQuery(event.target.value);
           setResults([]); setActive(-1); setStatus(""); setFocused(field);
         }} onKeyDown={event => {
           if (event.key === "Escape" && (results.length || status)) { event.preventDefault(); event.stopPropagation(); setResults([]); setStatus(""); setQuery(""); }

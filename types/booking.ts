@@ -252,6 +252,7 @@ export type BookingSettings = {
   booking_enabled: boolean;
   online_booking_visible: boolean;
   confirmation_mode: BookingConfirmationMode;
+  online_booking_window_enabled?: boolean;
   minimum_lead_time_minutes: number;
   maximum_advance_window_days: number;
   slot_interval_minutes: number;

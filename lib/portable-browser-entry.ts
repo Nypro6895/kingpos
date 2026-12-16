@@ -16,7 +16,7 @@ const pending = new Map<string, Promise<void>>();
 const exitRequests = new Map<string, string>();
 let preparedDocument = false, preparingDocument: Promise<void> | undefined;
 export const portableBrowserAuthorityKey = (value: PortableBrowserAuthority) => JSON.stringify([value.role, value.scope, value.expectedStaff ?? null, value.expectedCustomer ?? null]);
-export function isPortableBrowserClient() { return typeof window !== "undefined" && !getAppLocalHost().isNative && !desktopDevice() && !portableNativePlatform(navigator.userAgent); }
+export function isPortableBrowserClient() { return typeof window !== "undefined" && !getAppLocalHost().isNative && !desktopDevice() && !window.kingposDisplay?.session && !portableNativePlatform(navigator.userAgent); }
 export function portableBrowserDocumentId() { return documentId ??= appLocalRequestId(); }
 /** A browser document cannot revive a previously prepared document behind its
  * PIN gate. This affects only Portable HTML, never live editors or saved work. */

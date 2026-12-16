@@ -1,0 +1,150 @@
+{
+  "kind": "change",
+  "changeId": "notification-confirm-recovery-20261215",
+  "status": "ready",
+  "summary": "Repair authorized notification workspace recovery and loading, atomic one-RPC Confirm, and automatic return to current list",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "DEPLOY_QUEUE.md",
+    "app/api/notifications/preview/route.ts",
+    "app/bookings/actions.ts",
+    "app/bookings/appointment-detail-dialog.tsx",
+    "app/bookings/booking-workspace-client.tsx",
+    "app/notifications/actions.ts",
+    "app/notifications/notification-list.tsx",
+    "app/notifications/notification-preview.tsx",
+    "app/staff/appointments/actions.ts",
+    "docs/notification-confirm-recovery-20261215.md",
+    "lib/app-local-command-client.ts",
+    "lib/app-notifications.ts",
+    "lib/notification-presentation.ts",
+    "lib/notification-preview-server.ts",
+    "scripts/qa-notification-confirm-20261215.mjs",
+    "scripts/qa-notification-confirm-browser.mjs",
+    "supabase/migrations/20261215020000_owner_booking_atomic_response.sql",
+    "supabase/migrations/20261215223000_notification_booking_workspace_access.sql",
+    "tests/booking-confirm-return-ui.test.mjs",
+    "tests/booking-detail-edit-ui.test.mjs",
+    "tests/booking-detail-notes-action.test.mjs",
+    "tests/booking-detail-start-only-action.test.mjs",
+    "tests/helpers/appointment-services-editor-fixture.mjs",
+    "tests/helpers/owner-workspace-booking-db.mjs",
+    "tests/notification-booking-action-boundaries.test.mjs",
+    "tests/notification-booking-workspace-access.integration.test.mjs",
+    "tests/notification-confirm-review.test.mjs",
+    "tests/notification-presentation.test.mjs",
+    "tests/notification-preview-route.test.mjs",
+    "tests/notification-preview-ui.test.mjs",
+    "tests/owner-booking-atomic-response.integration.test.mjs",
+    "tests/owner-confirm-action-runtime.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\notification-confirm-20261215\\artifacts\\notification-confirm-20261215\\frozen-source",
+    "commit": "32871972dcf1da0f305d6fe663ed6a32f4ae74d0",
+    "baselineCommit": "90cb82aaa45c63930d642fd9a2a70468b9e0957f"
+  },
+  "validation": [
+    {
+      "name": "Affected-area project tests:146 passed",
+      "result": "passed",
+      "evidence": "artifacts/notification-confirm-20261215/focused-tests.log"
+    },
+    {
+      "name": "Expanded notification regression:251 passed",
+      "result": "passed",
+      "evidence": "artifacts/notification-confirm-20261215/notification-regressions.log"
+    },
+    {
+      "name": "Actual Next and disposable Supabase/Auth:532migrations,6journeys,48viewport checks",
+      "result": "passed",
+      "evidence": "artifacts/notification-confirm-20261215/full-source/full-source-qa.json"
+    },
+    {
+      "name": "Final owner callback/pending/error/24viewport checks",
+      "result": "passed",
+      "evidence": "artifacts/notification-confirm-20261215/owner-ui-final.log"
+    },
+    {
+      "name": "Final TypeScript noEmit",
+      "result": "passed",
+      "evidence": "artifacts/notification-confirm-20261215/typecheck-final.log"
+    },
+    {
+      "name": "Production build and offline assets",
+      "result": "passed",
+      "evidence": "artifacts/notification-confirm-20261215/build-final.log"
+    },
+    {
+      "name": "Scoped ESLint0errors;1existing image warning",
+      "result": "passed",
+      "evidence": "artifacts/notification-confirm-20261215/scoped-lint-final.json"
+    },
+    {
+      "name": "Full-project lint baseline audit:25errors only in unchanged files",
+      "result": "passed",
+      "evidence": "artifacts/notification-confirm-20261215/lint-baseline-errors.json"
+    },
+    {
+      "name": "Safari16 bundled compatibility:0unsupported;noasset writes",
+      "result": "passed",
+      "evidence": "artifacts/notification-confirm-20261215/native-bundle-verify.log"
+    },
+    {
+      "name": "Deterministic database network boundaries8to1 after authentication",
+      "result": "passed",
+      "evidence": "artifacts/notification-confirm-20261215/owner-confirm-database-boundaries.json"
+    }
+  ],
+  "dependencies": [],
+  "deploymentRequirements": {
+    "migrations": [
+      "20261215020000_owner_booking_atomic_response.sql",
+      "20261215223000_notification_booking_workspace_access.sql"
+    ],
+    "migrationOrder": "before web",
+    "nativeBuildRequired": true,
+    "productionWritesAuthorized": false
+  },
+  "id": "e0e2e4d4-282d-4594-84b4-9a3e00053fd9",
+  "recordedAt": "2026-12-15T22:31:27.079Z",
+  "worktree": "C:\\Reylumi-worktrees\\notification-confirm-20261215",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "DEPLOY_QUEUE.md": "ef5fe4e949e4a6d2fc2c502dbec8bbb006a6f376bf7e50bb2a0765388461cfd7",
+    "app/api/notifications/preview/route.ts": "b4cc69708803f3382c6934d32fd4dcf4f9c2a8fce5686f37ffeb742e49815b41",
+    "app/bookings/actions.ts": "af585a2610ba05ee3515a78594a7f3202df3ccce9dcb7339f2b8dfdb20b28507",
+    "app/bookings/appointment-detail-dialog.tsx": "9c5671492f835b04ea17a6783d99b72d191ed25792d2c634d17415fa6f8f96a2",
+    "app/bookings/booking-workspace-client.tsx": "496998390e1324aa48702d8a698238200a7d93140c3e95a623120e218746f494",
+    "app/notifications/actions.ts": "6ae5d72b25d7a3f7dc035e41efccd8fae3571a351e339a81f1d780a01efd2398",
+    "app/notifications/notification-list.tsx": "a478ddd086aff00cfdc319947d38089f63c1317d374dd0485b07bd07c0d90280",
+    "app/notifications/notification-preview.tsx": "ae6660355b525ee841418a358ba0d50bcf1931677c5c16c3af9b03d641c357f4",
+    "app/staff/appointments/actions.ts": "cba49092a3da76edfc2b614459ffce2d6c35969e9e2291582678264ba7a17b3a",
+    "docs/notification-confirm-recovery-20261215.md": "316514324cfbb686f4f6c71b9f6243f9cb03fe6b5919ffa4ed4961f9b69fb7a0",
+    "lib/app-local-command-client.ts": "2721c22bb6b00150b840c4e19c335fac15e29d34c88634a954f7fa67f90898bd",
+    "lib/app-notifications.ts": "8e6c6c7c969b505addaeb953f0fa73440d1303ff030af5b3e977a4d7e8a62dc5",
+    "lib/notification-presentation.ts": "7eb2c374f02e347ca7570b09dd46fbec2c45dd60e9fd37c42add30e6abe635c3",
+    "lib/notification-preview-server.ts": "9cfaec78828b07989631bcb4deec8d97579c7cb3258bc1ad192d93f7b08ee429",
+    "scripts/qa-notification-confirm-20261215.mjs": "8309eacde2fd6a33c226c005c9b5ef9a43764324a81c17ab0dfb2a1bf84c74e4",
+    "scripts/qa-notification-confirm-browser.mjs": "1f9499effcd3719841dfde8817f1635c2df925889db9fdfe18ab9c442543d9fe",
+    "supabase/migrations/20261215020000_owner_booking_atomic_response.sql": "ef8cfdcbd68e7c86dbadfa21c26a2d0c05d78a2423be13f26912e77298541069",
+    "supabase/migrations/20261215223000_notification_booking_workspace_access.sql": "1f4fd27b86022f3b3b55d25f7db567ea126a5cee39c8066026394927fed43424",
+    "tests/booking-confirm-return-ui.test.mjs": "a860007574baba89f384433a0baeb330c5d0e01004ee88a0ff31239e4b0276d1",
+    "tests/booking-detail-edit-ui.test.mjs": "a7453ce0e39551719e70f8c98839bf37242c21e2cd71299c3b4337681b26745b",
+    "tests/booking-detail-notes-action.test.mjs": "5318ab0f63505406b5813c729ab691756fa707d77a6f99e2feaefb525e63bba8",
+    "tests/booking-detail-start-only-action.test.mjs": "a896ed0f0a105db9e9b9bbf08f6a4456febb0b79f0f11b838eaa72632b1e6d73",
+    "tests/helpers/appointment-services-editor-fixture.mjs": "b4c9c4cf0fc2e2dcdd5a1b39861445a143820bac22af99f4874634bb2c780809",
+    "tests/helpers/owner-workspace-booking-db.mjs": "f109b6a14618c5843367f746fcae11b73b22be1983c65ca01397405cae5fee67",
+    "tests/notification-booking-action-boundaries.test.mjs": "2c639aabe821c2ed2fd30754c60e936f0f3b6febced7998595fae6e61f7378d4",
+    "tests/notification-booking-workspace-access.integration.test.mjs": "da40deb2455bdb71bf1b55beaff28bcb52318a09ef6b2ffcb4cb406f1f48b886",
+    "tests/notification-confirm-review.test.mjs": "fb28f910e5b5a4d0cc9c151a8b125719c167060126aba2c7f81b42b164c6b736",
+    "tests/notification-presentation.test.mjs": "a91f5e54d63a4a5e7168b7b8d8eea5c21ca832ee0b49e8cc2bd56f233059e3af",
+    "tests/notification-preview-route.test.mjs": "d0146732089d5c619907cbae0a99fdf457421deae661f7a4a292650884d85c9f",
+    "tests/notification-preview-ui.test.mjs": "957fb3c813dd2d262d67c5e4738d24b660a95990a59ec7a81cfcba6af387221a",
+    "tests/owner-booking-atomic-response.integration.test.mjs": "7e02fc59a61e5a95f21fe633e14ddcb50ab8a0eb14ee4ba42c6d005743977f4b",
+    "tests/owner-confirm-action-runtime.test.mjs": "477263099f569b687dc73a3434d1b5f7f13c0962d09b9fef31716bc92a82dcd0"
+  }
+}

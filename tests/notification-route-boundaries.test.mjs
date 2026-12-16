@@ -9,7 +9,7 @@ const dependencies={
   '@/lib/current-context':`const s=globalThis.notificationRouteBoundaryFixture;export const getCurrentBusinessContext=async()=>({user:s.signedIn?{id:'${id(1)}'}:null,currentSalon:{id:'${id(10)}'},currentMembership:{owner:s.owner},currentWorkspace:{id:'workspace-a'},workspaceOptions:[]});export const isOwnerMembership=m=>m.owner;export const isSalonStaffContext=()=>false;`,
   'next/headers':`const s=globalThis.notificationRouteBoundaryFixture;export const headers=async()=>new Headers(s.headerUnavailable?{'x-reylumi-auth-unavailable':'1'}:{});export const cookies=async()=>({get:()=>({value:'${id(91)}'})});`,
   '@supabase/supabase-js':`export function createClient(){const s=globalThis.notificationRouteBoundaryFixture;return{rpc:async(name,args)=>{s.calls.push({name,args});return{data:{ok:true},error:null}}}}`,
-  '@/lib/notification-center':`export const loadNotificationPage=async()=>({items:[],unreadCount:3,cursor:null});export const loadNotificationDigest=async()=>({items:[],unreadCount:0,cursor:null});`,
+  '@/lib/notification-center':`export const loadNotificationPage=async()=>({items:[],unreadCount:3,cursor:null});export const loadNotificationDigest=async()=>({items:[],unreadCount:0,cursor:null});export const readAccountNotificationPage=loadNotificationPage;`,
   '@/lib/workspace-pending':`export function getAppNotificationScopeForContext(){throw Error('Legacy blanket mark-all is outside this visible-row fixture')}`,
   '@/lib/owner-financial-attention':`export function readOwnerFinancialAttention(){throw Error('Read-only API not invoked in mutation boundary fixture')}`,
 };

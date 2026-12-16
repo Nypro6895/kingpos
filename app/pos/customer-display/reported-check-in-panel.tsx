@@ -5,6 +5,7 @@ import type { CustomerDisplayPhoneResult } from "@/app/pos/actions";
 import type { PairedDisplayTransport } from "@/lib/portable-workstation-client";
 import { reportedCheckInCommands } from "@/lib/reported-check-in-client";
 import type { ReportedCheckInAttempt, ReportedCheckInCompleteResult } from "@/lib/reported-check-in-types";
+import { useSupplementalKeyboard } from "@/lib/portable-keyboard-preference";
 import { WorkspaceText } from "@/components/workspace-language";
 import styles from "./reported-check-in-panel.module.css";
 
@@ -29,6 +30,7 @@ function deadline<T>(operation: Promise<T>): Promise<T> {
 
 /** Only this screen's current attempt can advance the existing check-in path. */
 export function ReportedCheckInPanel(props: Props) {
+  const customerKeyboard = useSupplementalKeyboard("customer");
   const current = useRef(props);
   useLayoutEffect(() => { current.current = props; });
   const scope = useRef<string | null>(null);
@@ -135,7 +137,7 @@ export function ReportedCheckInPanel(props: Props) {
   const maskedPhone = props.phone.replace(/\D/g, "").slice(-4);
   return <section className={styles.root} data-reported-check-in data-customer-display-interaction-panel>
     <header className={styles.header}><div><p className={styles.eyebrow}><WorkspaceText text="Confirm check-in" /></p><h2><WorkspaceText text={props.appOnly ? "Confirm in your app" : "Confirm your name"} /></h2><p className={styles.phone}>••• ••• {maskedPhone}</p></div><button className={styles.back} disabled={props.disabled} type="button" onClick={back}><WorkspaceText text="Back" /></button></header>
-    {!props.appOnly ? <form className={styles.form} onSubmit={event => { event.preventDefault(); void confirmName(); }}><label><WorkspaceText text="Name on your Reylumi account" /><input autoFocus autoComplete="name" maxLength={80} value={props.name} disabled={locked || restart || resumable} onChange={event => { current.current.onName(event.target.value); setMessage(""); }} /></label><button className={styles.primary} type="submit" disabled={locked || restart || resumable || !props.name.trim()}><WorkspaceText text={phase === "finishing" ? "Checking…" : "Confirm name"} /></button></form> : null}
+    {!props.appOnly ? <form className={styles.form} onSubmit={event => { event.preventDefault(); void confirmName(); }}><label><WorkspaceText text="Name on your Reylumi account" /><input autoFocus autoComplete="name" data-touch-keyboard-type="name" data-touch-keyboard-native-mode="text" inputMode={customerKeyboard ? "none" : "text"} maxLength={80} value={props.name} disabled={locked || restart || resumable} onChange={event => { current.current.onName(event.target.value); setMessage(""); }} /></label><button className={styles.primary} type="submit" disabled={locked || restart || resumable || !props.name.trim()}><WorkspaceText text={phase === "finishing" ? "Checking…" : "Confirm name"} /></button></form> : null}
     <div className={styles.app}>
       {phase === "waiting" ? <p role="status"><WorkspaceText text="Waiting for confirmation in your Reylumi app…" /></p> : null}
       {phase === "opening" ? <p role="status"><WorkspaceText text="Requesting confirmation…" /></p> : null}

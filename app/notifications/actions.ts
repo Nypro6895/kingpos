@@ -5,11 +5,9 @@ import {
   markAppNotificationRead,
   markAppNotificationsRead,
 } from "@/lib/app-notifications";
-import {
-  getCurrentBusinessContext,
-  setNormalizedWorkspaceContext,
-} from "@/lib/current-context";
-import { resolveAppNotificationDestination } from "@/lib/notification-feed-items";
+import { getCurrentBusinessContext } from "@/lib/current-context";
+import { createAuthenticatedSupabaseServerClient } from "@/lib/supabase/server";
+import type { NoShowHistoryItem } from "@/lib/booking-no-show";
 import { getAppNotificationScopeForContext } from "@/lib/workspace-pending";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -21,58 +19,6 @@ function readString(formData: FormData, key: string) {
 
 function revalidateAppNotificationSurfaces() {
   revalidatePath("/notifications");
-}
-
-function redirectOpenNotificationError(message: string): never {
-  redirect(`/my-place?error=${encodeURIComponent(message)}`);
-}
-
-async function applyNotificationWorkspaceContext(input: {
-  destinationHref: string;
-  notificationId: string;
-  workspaceId: string | null;
-}) {
-  if (!input.workspaceId) {
-    return;
-  }
-
-  const context = await getCurrentBusinessContext();
-
-  if (!context.user) {
-    redirect(`/login?next=${encodeURIComponent(input.destinationHref)}`);
-  }
-
-  const workspace = context.workspaceOptions.find(
-    (option) =>
-      option.id === input.workspaceId &&
-      option.type === "salon" &&
-      (option.salonMode === "manage" || option.salonMode === "staff"),
-  );
-
-  if (!workspace) {
-    console.error("Blocked notification workspace switch", {
-      notificationId: input.notificationId,
-      workspaceId: input.workspaceId,
-    });
-    redirectOpenNotificationError(
-      "Choose a valid salon workspace before opening that notification.",
-    );
-  }
-
-  try {
-    await setNormalizedWorkspaceContext(workspace);
-  } catch (error) {
-    console.error("Notification workspace context could not be updated", {
-      message: error instanceof Error ? error.message : "Unknown error",
-      notificationId: input.notificationId,
-      workspaceId: input.workspaceId,
-    });
-    redirectOpenNotificationError(
-      "Choose a valid salon workspace before opening that notification.",
-    );
-  }
-
-  revalidatePath("/", "layout");
 }
 
 export async function openAppNotificationAction(formData: FormData) {
@@ -120,41 +66,33 @@ export async function runNotificationBookingAction(input: {
   command: "confirm" | "cancel";
   expectedUpdatedAt: string;
   acknowledgeNoShow?: boolean;
-}) {
-  const notification = await getCurrentAppNotification(input.notificationId);
-  if (!notification?.booking_id)
-    return { ok: false, message: "Appointment not found." };
-  const destination = resolveAppNotificationDestination(notification);
-  await applyNotificationWorkspaceContext({
-    destinationHref: destination.href,
-    notificationId: notification.id,
-    workspaceId: destination.workspaceId,
+}): Promise<{
+  ok: boolean; message?: string; code?: string; noShowHistory?: NoShowHistoryItem[];
+  viewerId?: string; salonId?: string;
+  committedBooking?: { id: string; status: string; confirmationStatus: string; updatedAt: string };
+}> {
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!input || !uuid.test(input.notificationId ?? "") || !["confirm", "cancel"].includes(input.command)
+    || typeof input.expectedUpdatedAt !== "string" || !Number.isFinite(Date.parse(input.expectedUpdatedAt)))
+    return { ok: false, message: "The appointment has changed. Open it to review the current date and time." };
+  // A mutation has its own fresh session and SQL authority check. A preview,
+  // active shell, forwarded salon or cached read scope cannot authorize it.
+  const client = await createAuthenticatedSupabaseServerClient({ throwOnUnavailable: true, throwOnRejected: true });
+  if (!client) return { ok: false, message: "Please sign in again." };
+  const { data, error } = await client.rpc("respond_notification_booking_request", {
+    p_notification_id: input.notificationId.toLowerCase(), p_command: input.command,
+    p_expected_updated_at: input.expectedUpdatedAt, p_acknowledge_no_show: input.acknowledgeNoShow === true,
   });
-  if (notification.recipient_kind === "staff") {
-    if (typeof input.expectedUpdatedAt !== "string" || !Number.isFinite(Date.parse(input.expectedUpdatedAt)))
-      return { ok: false, message: "The appointment has changed. Open it to review the current date and time." };
-    if (input.command === "cancel") {
-      const { cancelStaffBookingRequestAction } = await import("@/app/staff/appointments/actions");
-      return cancelStaffBookingRequestAction(notification.booking_id, input.expectedUpdatedAt);
-    }
-    const { confirmStaffBookingWithReviewAction } =
-      await import("@/app/staff/appointments/actions");
-    return confirmStaffBookingWithReviewAction({
-      bookingId: notification.booking_id,
-      acknowledgeNoShow: input.acknowledgeNoShow,
-      expectedUpdatedAt: input.expectedUpdatedAt,
-    });
-  }
-  if (notification.recipient_kind !== "owner_manager")
-    return { ok: false, message: "Open the appointment to manage changes." };
-  const { saveOwnerWorkspaceBookingAction } =
-    await import("@/app/bookings/actions");
-  const result = await saveOwnerWorkspaceBookingAction({
-    bookingId: notification.booking_id,
-    expectedUpdatedAt: input.expectedUpdatedAt,
-    command: input.command,
-    acknowledgeNoShow: input.acknowledgeNoShow,
-  });
-  if (result.ok) revalidateAppNotificationSurfaces();
-  return result;
+  if (error) return { ok: false, code: "outcome_unverified", message: "The appointment response could not be verified. Reopen it before trying again." };
+  if (!data || data.ok !== true) return { ok: false, code: data?.code, message: data?.message ?? "Unable to save this appointment. Reopen it before trying again.", noShowHistory: data?.noShowHistory };
+  const booking = data.committedBooking;
+  if (!uuid.test(data.viewerId ?? "") || !uuid.test(data.salonId ?? "") || !booking || !uuid.test(booking.id ?? "")
+    || typeof booking.status !== "string" || typeof booking.confirmationStatus !== "string"
+    || typeof booking.updatedAt !== "string" || !Number.isFinite(Date.parse(booking.updatedAt)))
+    return { ok: false, code: "outcome_unverified", message: "The appointment response could not be verified. Reopen it before trying again." };
+  // Canonical SQL owns notices/outbox and the versioned booking-change trigger.
+  // Returning its closed commit avoids broad layout invalidation and reloads.
+  return { ok: true, viewerId: data.viewerId, salonId: data.salonId, committedBooking: {
+    id: booking.id, status: booking.status, confirmationStatus: booking.confirmationStatus, updatedAt: booking.updatedAt,
+  } };
 }

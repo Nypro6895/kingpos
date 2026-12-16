@@ -1,4 +1,5 @@
 import { loadPublicBookingAvailabilityHints, loadPublicBookingSlots, type PublicBookingSlotRequest, type PublicBookingAvailabilityScope } from "@/lib/public-booking";
+import { runWithReadAbortSignal, runWithReadContext } from "@/lib/read-context-scope";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const headers = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
@@ -16,6 +17,15 @@ function selection(value: unknown): value is PublicBookingSlotRequest {
 
 // Read-only availability uses normal HTTP so hint requests cannot queue ahead of slot reads or booking submission.
 export async function POST(request: Request) {
+  const cancelled = () => Response.json({ error: "Availability read cancelled." }, { status: 499, headers });
+  if (request.signal.aborted) return cancelled();
+  return runWithReadContext(() => runWithReadAbortSignal(request.signal, async () => {
+    const response = await readAvailability(request);
+    return request.signal.aborted ? cancelled() : response;
+  }));
+}
+
+async function readAvailability(request: Request) {
   try {
     const raw = await request.text();
     if (raw.length > 32768) return Response.json({ error: "Request too large." }, { status: 413, headers });

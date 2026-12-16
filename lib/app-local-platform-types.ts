@@ -52,6 +52,7 @@ export const APP_LOCAL_PLATFORM_READS = {
 } as const;
 
 export const ROLE_READS = {
+  "http.staff.customer-contact-policy": { method: "GET", path: "/api/staff/customer-contact-policy", argumentKeys: ["salonId", "expectedScope"], access: "scoped", cacheable: false },
   "http.bookings.edit.context": { method: "GET", path: "/api/bookings/edit/context", argumentKeys: ["bookingId"], access: "scoped", cacheable: false },
   "http.bookings.edit.preview": { method: "POST", path: "/api/bookings/edit/preview", argumentKeys: ["input"], bodyArgument: "input", access: "scoped", cacheable: false },
   "http.bookings.edit.staff-candidates": { method: "POST", path: "/api/bookings/edit/staff-candidates", argumentKeys: ["input"], bodyArgument: "input", access: "scoped", cacheable: false },

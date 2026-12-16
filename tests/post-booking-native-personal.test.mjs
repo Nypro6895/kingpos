@@ -39,6 +39,7 @@ const serverStubs = {
   './notification-center': { contents: 'export const loadNotificationPage=async()=>{throw Error("Unexpected notifications")};export const loadNotificationDigest=loadNotificationPage;' },
   './workspace-pending': { contents: 'export const getWorkspacePendingSummary=async()=>{throw Error("Unexpected pending")};' },
   '@/app/api/notifications/route': { contents: unexpected },
+  '@/app/api/notifications/preview/route': { contents: unexpected },
   '@/app/api/notifications/preferences/route': { contents: unexpected },
   '@/app/api/notifications/devices/route': { contents: unexpected },
   './app-local-personal-metadata': await real('lib/app-local-personal-metadata.ts'),

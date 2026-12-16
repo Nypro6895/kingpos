@@ -1,7 +1,12 @@
 "use client";
 import type { PortableOperation } from "./portable-operations";
 import { portableNativePlatform, type PortableNativePlatform } from "./portable-native-platform";
+import type { WorkstationIntent, WorkstationPreview } from "./portable-workstation-protocol";
 export type DesktopUpdateState = { phase: string; version: string; currentVersion?: string; progress?: number; scheduledAt: number | null; message: string };
+export type DesktopSessionAuthority = { scope: string; generation: string };
+export type DesktopSessionState = { locked: boolean; scope: string | null; generation: string | null; customer: { workstationId: string; generation: number; salonId: string } | null; exitPending: boolean };
+export type DesktopCustomerKeyboard = { keyboard(): Promise<boolean | null>; setKeyboard(enabled: boolean): Promise<void>; onKeyboard(callback: (enabled: boolean | null) => void): () => void };
+export type DesktopCustomerPreferences = { preferences(): Promise<Record<string, string | null>>; setPreferences(values: Record<string, string | null>): Promise<void>; onPreferences(callback: (values: Record<string, string | null>) => void): () => void };
 export type NativePortableDevice = {
   version: 1;
   platform: PortableNativePlatform;
@@ -16,12 +21,23 @@ declare global {
     __reylumiPortableDevice?: NativePortableDevice;
     kingposDesktop?: {
       version: number;
+      session?: { state(): Promise<DesktopSessionState>; admit(authority: DesktopSessionAuthority): Promise<DesktopSessionState>; lock(authority: DesktopSessionAuthority): Promise<DesktopSessionState>; onState(callback: (state: DesktopSessionState) => void): () => void };
+      receipt?: { publish(scope: string, generation: string, preview: WorkstationPreview): Promise<void>; ack(id: string, accepted: boolean): Promise<void>; onIntent(callback: (intent: WorkstationIntent) => void): () => void };
       offline?: { prepare(scope: string, assets: string[]): Promise<void>; prepareUpdate?(scope: string, deploymentId: string): Promise<{deploymentId: string}>; lock(): boolean };
       updates?: { state(): Promise<DesktopUpdateState>; later(): Promise<DesktopUpdateState>; download?(): Promise<DesktopUpdateState>; schedule(at: number): Promise<DesktopUpdateState>; now(): Promise<DesktopUpdateState> };
-      display?: { pair(token: string | null): Promise<void>; open(): Promise<void>; close(): Promise<void> };
+      display?: { pair(token: string | null): Promise<void>; open(): Promise<void>; close(): Promise<void> } & Partial<DesktopCustomerKeyboard & DesktopCustomerPreferences>;
       windowControls?: { fullscreen(toggle?: boolean): Promise<boolean>; menu(): void; action?(action: "help" | "reopen" | "offline" | "updates" | "about" | "minimize" | "zoomIn" | "zoomOut" | "resetZoom"): Promise<void>; onFullscreen(callback: (value: boolean) => void): () => void };
       storage: { get(key: string): string | null; set(key: string, value: string): void; remove(key: string): void };
       operations: { list(scope: string): Promise<PortableOperation[]>; checkpoint(scope: string, key: string): Promise<number>; save(operation: PortableOperation): Promise<void> };
+    };
+    kingposDisplay?: Partial<DesktopCustomerKeyboard & DesktopCustomerPreferences> & {
+      version?: number;
+      checkinReceiptLayoutVersion?: number;
+      printCheckinReceipt?(receipt: unknown): Promise<void>;
+      getFullscreen?(): Promise<boolean>;
+      fullscreen(toggle?: boolean): Promise<boolean>;
+      session?: { state(): DesktopSessionState | null; prepare(): Promise<void>; deny(expected: {workstationId: string; generation: number}): Promise<void>; onState(callback: (state: DesktopSessionState) => void): () => void };
+      receipt?: { snapshot(): Promise<WorkstationPreview | null>; intent(intent: WorkstationIntent): Promise<{accepted: boolean}>; onPreview(callback: (preview: WorkstationPreview) => void): () => void };
     };
   }
 }

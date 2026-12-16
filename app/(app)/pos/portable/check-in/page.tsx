@@ -1,8 +1,8 @@
 import { withExperiencePage } from "@/components/experience-page";
 import { WorkspaceText } from "@/components/workspace-language";
 import { PortableCheckInClient } from "@/app/pos/portable/check-in/portable-check-in-client";
+import { getPortableCheckInRenderData as getPortableCheckInData } from "@/lib/portable-render-data";
 import {
-  getPortableCheckInData,
   portableSubmitAttendanceEvent,
 } from "@/app/pos/portable/actions";
 

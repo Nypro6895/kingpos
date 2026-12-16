@@ -66,7 +66,7 @@ async function readable(locator,label,records) {
 const trigger=(page,width,kind)=>page.locator(width<768?`[data-pos-rapid-queue="${kind}"]`:`[data-pos-${kind}-launcher]`);
 async function checkMenu(page,width,kind,state,records) {
  const button=trigger(page,width,kind);
- assert.match(await button.innerText(),kind==='saved'?/Saved tickets/:/Waiting/,`${kind} ${state} keeps its visible label`);
+ assert.match(await button.innerText(),kind==='saved'?/Saved(?: tickets)?/:/Waiting/,`${kind} ${state} keeps its visible label`);
  if(kind==='saved'&&width>=768)assert.equal(await button.locator('[data-pos-saved-copy]>span').first().isVisible(),true,'the only Saved title is not the legacy extra summary');
  await readable(button,`${kind} ${state} label`,records);
  const descendants=button.locator('span,svg');

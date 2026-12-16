@@ -11,9 +11,9 @@ const bundle=await build({stdin:{resolveDir:process.cwd(),loader:'tsx',contents:
  import{PortableEntry}from'./app/pos/portable/portable-entry';
  import{PortablePosLoginForm}from'./app/pos/portable/portable-login-form';
  import{pendingCustomerPair,portableCustomerRoleBusy}from'./lib/portable-workstation-client';
- window.fixture={native:false,desktop:false,mounts:0,resets:0,flush:{saved:true,busy:false,operationBusy:false},pendingCustomerPair,portableCustomerRoleBusy};
- const params=new URL(location.href).searchParams;window.fixture.native=params.has('native');window.fixture.desktop=params.has('desktop');
- window.addEventListener('kingpos:desktop-flush',event=>Object.assign(event.detail,window.fixture.flush));
+ window.fixture={native:false,desktop:false,desktopSession:false,mounts:0,resets:0,reply:true,flushCalls:0,locks:[],flush:{saved:true,busy:false,operationBusy:false,financialPending:false},pendingCustomerPair,portableCustomerRoleBusy};
+ const params=new URL(location.href).searchParams;window.fixture.native=params.has('native');window.fixture.desktop=params.has('desktop');window.fixture.desktopSession=params.has('desktopSession');
+ window.addEventListener('kingpos:desktop-flush',event=>{window.fixture.flushCalls++;if(window.fixture.reply)Object.assign(event.detail,window.fixture.flush);});
  function Editor(){useEffect(()=>{window.fixture.mounts++},[]);return <section data-portable-session-editor data-portable-session-scope="salon:key" data-portable-session-generation="${GEN}"><label>Saved ticket<input defaultValue="25.00"/></label><PortableOwnRoleExit/></section>}
  function App(){const[visible,setVisible]=useState(true);window.fixture.activity=show=>setVisible(show);const view=params.get('view')??(location.pathname.includes('display')?'customer-gate':'staff-gate');return view==='staff'?<PortablePosLoginForm rememberedAccessId=""/>:view==='customer'?<PortableEntry initialRole="customer" requirePin/>:<Activity mode={visible?'visible':'hidden'}><PortableBrowserPinGate role={view==='customer-gate'?'customer':'staff'} scope={view==='customer-gate'?'station':'salon:key'} accessId="Same-Pair" expectedStaff={view==='customer-gate'?undefined:{keyId:'key',generation:'${GEN}'}} expectedCustomer={view==='customer-gate'?{workstationId:'station',generation:7}:undefined} nativeExpected={window.fixture.native||window.fixture.desktop}><Editor/></PortableBrowserPinGate></Activity>}
  createRoot(document.getElementById('root')).render(<App/>);
@@ -23,7 +23,7 @@ const bundle=await build({stdin:{resolveDir:process.cwd(),loader:'tsx',contents:
  :path==='next/navigation'?'const router={replace(){},refresh(){}};export const useRouter=()=>router;export const usePathname=()=>location.pathname;export const useSearchParams=()=>new URLSearchParams(location.search);'
  :path.endsWith('workspace-language')?'export const WorkspaceText=({text})=>text;export const useWorkspaceTranslation=()=>text=>text;'
  :path.endsWith('submit-button')?'export const SubmitButton=props=><button {...props}/>;'
- :path.endsWith('portable-device-storage')?'export const desktopDevice=()=>window.fixture.desktop?{id:"desktop"}:undefined;'
+ :path.endsWith('portable-device-storage')?`const listeners=new Set();const state=()=>({locked:window.fixture.locked===true,scope:'salon:key',generation:'${GEN}',customer:{workstationId:'station',generation:7,salonId:'salon'},exitPending:false});export const desktopDevice=()=>window.fixture.desktop?{id:'desktop',...(window.fixture.desktopSession?{session:{state:async()=>state(),admit:async()=>state(),lock:async authority=>{window.fixture.locks.push(authority);window.fixture.locked=true;const next=state();for(const callback of listeners)callback(next);return next;},onState:callback=>{listeners.add(callback);return()=>listeners.delete(callback);}}}:{})}:undefined;`
  :path.endsWith('supabase/browser')?'export const createSupabaseBrowserClient=()=>null;'
  :path.endsWith('app-local-host')?'export const appLocalRequestId=()=>crypto.randomUUID();export const getAppLocalHost=()=>({get isNative(){return window.fixture.native},openOnline:async()=>{}});'
  :path.endsWith('portable-session-cache')?'export async function resetPortablePreparedSession(){window.fixture.resets++;}'
@@ -69,8 +69,9 @@ test(`${portableTestBrowserEngine} a one-use handoff admits one document and Act
  const other=await context.newPage();await other.goto(origin+'/?view=staff-gate&portable_handoff='+NONCE);await other.getByRole('button',{name:'Connect',exact:true}).waitFor();assert.equal(await other.getByLabel('Saved ticket').count(),0);assert.equal(requests.filter(x=>x.action==='consumeEntry').length,2);assert.notEqual(requests[0].documentId,requests[1].documentId);assert.equal(await page.getByLabel('Saved ticket').count(),1);
 },{query:'&portable_handoff='+NONCE}));
 
-test(`${portableTestBrowserEngine} a reload is a new PIN document and pagehide never exits during an operation`,{timeout:30000},async()=>fixture(async({page,requests})=>{
+test(`${portableTestBrowserEngine} a reload is a new PIN document and pagehide retains operation and ordinary dirty fences`,{timeout:30000},async()=>fixture(async({page,requests})=>{
  await page.getByLabel('Saved ticket').waitFor();await page.evaluate(()=>{window.fixture.flush.operationBusy=true;window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:false}));});await page.waitForTimeout(50);assert.equal(requests.filter(x=>x.action==='ownExit').length,0);
+ await page.evaluate(()=>{window.fixture.flush.operationBusy=false;window.fixture.flush.busy=true;window.fixture.flush.financialPending=false;window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:false}));});await page.waitForTimeout(50);assert.equal(requests.filter(x=>x.action==='ownExit').length,0,'manual dirty-exit permission must not loosen automatic pagehide');
  await page.reload();await page.getByRole('button',{name:'Connect',exact:true}).waitFor();assert.equal(await page.getByLabel('Saved ticket').count(),0);assert.equal(requests.filter(x=>x.action==='consumeEntry').length,1);
 },{query:'&portable_handoff='+NONCE}));
 
@@ -110,7 +111,7 @@ test(`${portableTestBrowserEngine} explicit own exit checkpoints and unknown ret
  },{query:'&portable_handoff='+NONCE,handle:input=>input.action==='ownExit'&&++exits===1?{status:503,body:{error:'Unknown exit result'}}:null});
 });
 
-test(`${portableTestBrowserEngine} pending own exit blocks editor interaction and confirmed late work prevents navigation`,{timeout:30000},async()=>{
+test(`${portableTestBrowserEngine} pending own exit blocks editor interaction and confirmed late operation prevents navigation`,{timeout:30000},async()=>{
  let release,started;const held=new Promise(done=>release=done),called=new Promise(done=>started=done);
  await fixture(async({page,requests})=>{
   await page.getByLabel('Saved ticket').waitFor();await page.getByRole('button',{name:'Sign out this POS',exact:true}).click();await called;await page.locator('[data-portable-browser-role-body][inert]').waitFor();
@@ -118,6 +119,56 @@ test(`${portableTestBrowserEngine} pending own exit blocks editor interaction an
   await page.evaluate(()=>{window.fixture.flush.operationBusy=true;});release({status:200,body:{ok:true,role:'staff'}});await page.getByRole('alert').getByText('This session is signed out. Keep this screen open until the current operation and saved work finish.',{exact:true}).waitFor();assert.equal(new URL(page.url()).pathname,'/');assert.equal(await input.count(),1);assert.equal(requests.filter(x=>x.action==='ownExit').length,1);
  },{query:'&portable_handoff='+NONCE,handle:input=>{if(input.action==='ownExit'){started();return held;}return null;}});
 });
+
+test(`${portableTestBrowserEngine} explicit own exit keeps a modern dirty receipt with no financial selection and returns to PIN`,{timeout:30000},async()=>fixture(async({page,requests})=>{
+ await page.getByLabel('Saved ticket').waitFor();await page.evaluate(()=>{window.fixture.flush={saved:true,busy:true,operationBusy:false,financialPending:false};});
+ await page.getByRole('button',{name:'Sign out this POS',exact:true}).click();await page.getByRole('button',{name:'Connect',exact:true}).waitFor();
+ const exits=requests.filter(input=>input.action==='ownExit');assert.equal(exits.length,1);assert.deepEqual(exits[0].expectedStaff,{keyId:'key',generation:GEN});
+ assert.equal(await page.evaluate(()=>localStorage.getItem('fixture-ticket')),'preserved');
+},{query:'&portable_handoff='+NONCE}));
+
+test(`${portableTestBrowserEngine} explicit own exit blocks staged Gift or Rewards without ending admission`,{timeout:30000},async()=>fixture(async({page,requests})=>{
+ await page.getByLabel('Saved ticket').waitFor();await page.evaluate(()=>{window.fixture.flush={saved:true,busy:true,operationBusy:false,financialPending:true};});
+ await page.getByRole('button',{name:'Sign out this POS',exact:true}).click();
+ await page.getByRole('alert').getByText('Finish or remove the pending gift card or reward request before signing out. Your work is kept.',{exact:true}).waitFor();
+ assert.equal(requests.filter(input=>input.action==='ownExit').length,0);assert.equal(await page.getByLabel('Saved ticket').inputValue(),'25.00');
+ await page.evaluate(()=>{window.fixture.flush.financialPending=false;});await page.getByRole('button',{name:'Sign out this POS',exact:true}).click();await page.getByRole('button',{name:'Connect',exact:true}).waitFor();
+ assert.equal(requests.filter(input=>input.action==='ownExit').length,1);assert.equal(await page.evaluate(()=>localStorage.getItem('fixture-ticket')),'preserved');
+},{query:'&portable_handoff='+NONCE}));
+
+test(`${portableTestBrowserEngine} dirty legacy checkpoints without financial state keep the conservative exit fence`,{timeout:30000},async()=>fixture(async({page,requests})=>{
+ await page.getByLabel('Saved ticket').waitFor();await page.evaluate(()=>{window.fixture.flush={saved:true,busy:true,operationBusy:false};});
+ await page.getByRole('button',{name:'Sign out this POS',exact:true}).click();await page.getByRole('alert').getByText('An operation is finishing. Keep this screen open.',{exact:true}).waitFor();
+ assert.equal(requests.filter(input=>input.action==='ownExit').length,0);assert.equal(await page.getByLabel('Saved ticket').inputValue(),'25.00');
+},{query:'&portable_handoff='+NONCE}));
+
+test(`${portableTestBrowserEngine} explicit own exit still blocks operations, storage failure and a missing editor checkpoint`,{timeout:30000},async()=>fixture(async({page,requests})=>{
+ await page.getByLabel('Saved ticket').waitFor();const exit=page.getByRole('button',{name:'Sign out this POS',exact:true});
+ await page.evaluate(()=>{window.fixture.flush={saved:true,busy:true,operationBusy:true};});await exit.click();await page.getByRole('alert').getByText('An operation is finishing. Keep this screen open.',{exact:true}).waitFor();
+ await page.evaluate(()=>{window.fixture.flush={saved:false,busy:true,operationBusy:false,financialPending:false};});await exit.click();await page.getByRole('alert').getByText('Saved work could not be confirmed. Keep this screen open and try again.',{exact:true}).waitFor();
+ await page.evaluate(()=>{window.fixture.flush={saved:true,busy:true,operationBusy:false,financialPending:false};window.fixture.reply=false;});await exit.click();await page.getByRole('alert').getByText('An operation is finishing. Keep this screen open.',{exact:true}).waitFor();
+ assert.equal(requests.filter(input=>input.action==='ownExit').length,0);assert.equal(await page.getByLabel('Saved ticket').inputValue(),'25.00');assert.equal(await page.evaluate(()=>localStorage.getItem('fixture-ticket')),'preserved');
+},{query:'&portable_handoff='+NONCE}));
+
+for(const failure of ['storage','missing-reply','financial-selection','legacy-unknown-financial'])test(`${portableTestBrowserEngine} confirmed own exit retains the editor after a late ${failure} checkpoint`,{timeout:30000},async()=>{
+ let release,started;const held=new Promise(done=>release=done),called=new Promise(done=>started=done);
+ await fixture(async({page,requests})=>{
+  await page.getByLabel('Saved ticket').waitFor();await page.getByRole('button',{name:'Sign out this POS',exact:true}).click();await called;
+  await page.evaluate(failure=>{if(failure==='storage')window.fixture.flush.saved=false;else if(failure==='missing-reply')window.fixture.reply=false;else{window.fixture.flush.busy=true;if(failure==='financial-selection')window.fixture.flush.financialPending=true;else delete window.fixture.flush.financialPending;}},failure);
+  release({status:200,body:{ok:true,role:'staff'}});await page.getByRole('alert').getByText(failure==='financial-selection'?'Finish or remove the pending gift card or reward request before signing out. Your work is kept.':'This session is signed out. Keep this screen open until the current operation and saved work finish.',{exact:true}).waitFor();
+  assert.equal(new URL(page.url()).pathname,'/');assert.equal(await page.getByLabel('Saved ticket').count(),1);assert.equal(requests.filter(input=>input.action==='ownExit').length,1);
+ },{query:'&portable_handoff='+NONCE,handle:input=>{if(input.action==='ownExit'){started();return held;}return null;}});
+});
+
+test(`${portableTestBrowserEngine} explicit Windows own exit checkpoints dirty work before the exact-generation native lock`,{timeout:30000},async()=>fixture(async({page,requests})=>{
+ await page.getByLabel('Saved ticket').waitFor();const exit=page.getByRole('button',{name:'Sign out this POS',exact:true});
+ await page.evaluate(()=>{window.fixture.flush={saved:true,busy:true,operationBusy:true};});await exit.click();await page.getByRole('alert').waitFor();assert.equal(await page.evaluate(()=>window.fixture.locks.length),0);
+ await page.evaluate(()=>{window.fixture.flush={saved:false,busy:true,operationBusy:false,financialPending:false};});await exit.click();await page.getByRole('alert').getByText('Saved work could not be confirmed. Keep this screen open and try again.',{exact:true}).waitFor();assert.equal(await page.evaluate(()=>window.fixture.locks.length),0);
+ await page.evaluate(()=>{window.fixture.flush={saved:true,busy:true,operationBusy:false,financialPending:false};window.fixture.reply=false;});await exit.click();await page.getByRole('alert').getByText('An operation is finishing. Keep this screen open.',{exact:true}).waitFor();assert.equal(await page.evaluate(()=>window.fixture.locks.length),0);
+ await page.evaluate(()=>{window.fixture.reply=true;window.fixture.flush.financialPending=true;});await exit.click();await page.getByRole('alert').getByText('Finish or remove the pending gift card or reward request before signing out. Your work is kept.',{exact:true}).waitFor();assert.equal(await page.evaluate(()=>window.fixture.locks.length),0);
+ await page.evaluate(()=>{window.fixture.flush.financialPending=false;});await exit.click();await page.getByRole('button',{name:'Connect',exact:true}).waitFor();
+ assert.deepEqual(await page.evaluate(()=>window.fixture.locks),[{scope:'salon:key',generation:GEN}]);assert.equal(await page.evaluate(()=>localStorage.getItem('fixture-ticket')),'preserved');assert.equal(requests.filter(input=>input.action==='ownExit').length,0);
+},{query:'&desktop=1&desktopSession=1'}));
 
 for(const platform of ['native','desktop'])test(`${portableTestBrowserEngine} ${platform} durable boot bypasses browser PIN and own-exit UI`,{timeout:30000},async()=>fixture(async({page,requests})=>{
  await page.getByLabel('Saved ticket').waitFor();assert.equal(await page.getByRole('button',{name:'Sign out this POS',exact:true}).count(),0);assert.equal(requests.length,0);await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:false})));await page.waitForTimeout(30);assert.equal(requests.length,0);

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { getAppLocalHost, type AppLocalRead, type AppLocalContext } from "./app-local-host";
 import { createAppLocalRoleReadCache, type AppLocalRoleReadAuthority } from "./app-local-role-read-cache";
-import { getExperienceOfflineGrant, isExperienceSnapshotAuthorized, readExperienceSnapshot, writeExperienceSnapshot, removeExperienceSnapshot } from "./experience-persistent-cache";
+import { getExperienceOfflineGrant, isExperienceSnapshotAuthorized, readExperienceSnapshot, writeExperienceSnapshot, removeExperienceSnapshot, redactStaffContactSnapshots } from "./experience-persistent-cache";
 import { appLocalReadIsDurable } from "./app-local-data-policy";
 import { appLocalCommandAffectsResource } from "./app-local-resource-invalidation";
 import { createExperienceResourceCache, ExperienceResourceInvalidatedError, type ExperienceResourceContext } from "./experience-resource-cache";
@@ -16,6 +16,7 @@ import { readPriorityScheduler } from "./read-priority-scheduler";
 import { payrollReadTab } from "./payroll-read-args";
 import { ownerStaffReadArgsFromRecord } from "./owner-staff-read-args";
 import { ownerLocalReadArgsFromRecord } from "./owner-local-workspace";
+import { STAFF_CONTACTS_WITHDRAWN_EVENT, STAFF_CONTACTS_VERIFIED_EVENT, isStaffContactResource, staffCustomerContactsWithdrawn, withoutStaffCustomerContacts } from "./staff-customer-contact-privacy";
 
 function traceResource(name: string, args: Record<string, unknown>): Pick<ExperienceTraceFields, "area" | "phase"> {
   const phase = ["shell", "staff", "bookings", "waiting", "financials", "extras", "full"].includes(String(args.phase)) ? args.phase as ExperienceTraceFields["phase"] : "none";
@@ -189,6 +190,36 @@ export async function discardAppLocalResources(scope: string, name: string, args
   return true;
 }
 if (typeof window !== "undefined") {
+  window.addEventListener(STAFF_CONTACTS_WITHDRAWN_EVENT, event => {
+    const scope = (event as CustomEvent<{ scope?: string }>).detail?.scope;
+    if (!scope) return;
+    void redactStaffContactSnapshots(scope);
+    roleReads.clear(scope);
+    for (const [key, cell] of cells) {
+      const [owner, name, args] = JSON.parse(key) as [string, string, Record<string, unknown>];
+      if (owner !== scope || !isStaffContactResource(name)) continue;
+      cell.revision++; cell.invalidated = true; cell.deliveryRevision++;
+      appLocalResourceCache.forget(cell.context);
+      emit(cell, { data: withoutStaffCustomerContacts(cell.state.data), etag: undefined, verifiedAt: undefined, refreshing: false });
+      // Withdraw native read permits atomically with in-place contact redaction.
+      // Preserve authorized names/schedules/pay for a later cold offline start.
+      const host = getAppLocalHost();
+      if (host.isNative && (name === "staff.schedule" || name === "staff.my-work")) {
+        void host.cache("redact-staff-contacts", { name, args, scope }).catch(async error => {
+          // Older binaries reject the unknown operation with 400. Their exact
+          // deletion still fences stale deliveries; other failures never evict.
+          if ((error as { status?: number } | null)?.status === 400) await host.cache("remove", { name, args, scope }).catch(() => {});
+        });
+      }
+    }
+  });
+  window.addEventListener(STAFF_CONTACTS_VERIFIED_EVENT, event => {
+    const scope = (event as CustomEvent<{ scope?: string }>).detail?.scope;
+    for (const [key, cell] of cells) {
+      const [owner, name, args] = JSON.parse(key) as [string, string, Record<string, unknown>];
+      if (owner === scope && isStaffContactResource(name) && cell.active) void refreshAppLocalResource(owner, name, args);
+    }
+  });
   for (const event of ["reylumi:app-local-reset", "reylumi:experience-reset", "reylumi:offline-clear", "reylumi:offline-grant-invalidated", "reylumi:experience-access-changed"]) window.addEventListener(event, value => {
     // Entry sequences context rotations against the accepted native epoch.
     // A queued reset must not independently erase the destination's new cells.
@@ -220,6 +251,7 @@ export async function hydrateAppLocalResource<T>(scope: string, name: string, ar
     const saved = host.isNative
       ? await host.cache<{ data: T; revision?: string; updatedAt: number }>("get", { name, args, scope })
       : await readExperienceSnapshot<T>({ scope, domain: resourceDomain(name), params: args });
+    if (saved && isStaffContactResource(name)) { saved.data = withoutStaffCustomerContacts(saved.data); saved.revision = undefined; }
     recordExperienceTrace(saved ? "cache.hit" : "cache.miss", { source: "app-local", operation: traceOperation, offline: true, ...traceResource(name, args) });
     // Foreground/manual reads can finish while durable restoration is pending.
     // That earlier cache request cannot replace a subsequently accepted result,
@@ -235,6 +267,7 @@ export async function hydrateAppLocalResource<T>(scope: string, name: string, ar
   return cell.hydrated;
 }
 export function seedAppLocalResource<T>(scope: string, name: string, args: Record<string, unknown>, snapshot: AppLocalRead<T>) {
+  if (isStaffContactResource(name) && (snapshot.offline || staffCustomerContactsWithdrawn(scope))) snapshot = { ...snapshot, data: withoutStaffCustomerContacts(snapshot.data) };
   // Older hosts still label equivalent money-tab bootstrap DTOs with the
   // visible tab. Admit that same fresh DTO under the client's shared read key.
   if (name === "page.owner-payroll" && typeof args.tab === "string") args = { ...args, tab: payrollReadTab(args.tab) };
@@ -336,6 +369,7 @@ export async function refreshAppLocalResource<T>(scope: string, name: string, ar
           return { data: { ...previous, ...(previous.offline && !next.offline ? { updatedAt: next.updatedAt } : {}), offline: next.offline }, etag: next.etag || previous.etag, validatedAt: transportValidatedAt };
         }
         if (next.data === undefined) throw new Error("The page update was incomplete");
+        if (isStaffContactResource(name) && (next.offline || staffCustomerContactsWithdrawn(scope))) next.data = withoutStaffCustomerContacts(next.data);
         // A delayed transport cannot replace a newer accepted page seed.
         const accepted = previous && !previous.offline && previous.updatedAt > next.updatedAt ? previous : next;
         recordReadRequest(category, "network", Date.now() - began);

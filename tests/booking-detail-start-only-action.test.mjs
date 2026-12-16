@@ -20,13 +20,10 @@ const fixture = `
  ${helpers}
  ${calendar}
  ${timeConversion}
- const supabase={from(table){state.calls.push({operation:'from',table});const chain={select(){return chain},eq(){return chain},single:async()=>({data:state.loadError?null:{id:'${id(30)}',start_at:'2027-01-10T19:00:00Z',end_at:'2027-01-10T20:55:00Z',updated_at:'2026-12-01T12:00:00Z',staff_id:'${id(20)}'},error:state.loadError?{message:'Missing fixture'}:null}),order:async()=>({data:[{assigned_staff_id:'${id(20)}'}],error:null})};return chain},rpc:async(name,args)=>{state.calls.push({operation:'rpc',name,args});return name==='get_booking_no_show_history'?{data:state.history,error:null}:{data:'${id(30)}',error:state.rpcError}}};
+ const supabase={from(table){state.calls.push({operation:'from',table});const chain={select(){return chain},eq(){return chain},single:async()=>({data:state.loadError?null:{id:'${id(30)}',start_at:'2027-01-10T19:00:00Z',end_at:'2027-01-10T20:55:00Z',updated_at:'2026-12-01T12:00:00Z',staff_id:'${id(20)}'},error:state.loadError?{message:'Missing fixture'}:null}),order:async()=>({data:[{assigned_staff_id:'${id(20)}'}],error:null})};return chain},rpc:async(name,args)=>{state.calls.push({operation:'rpc',name,args});return{data:args.p_changes.command==='confirm'&&!args.p_changes.acknowledge_no_show&&state.history.length?{ok:false,code:'no_show_review_required',message:'Review previous no-shows before confirming.',noShowHistory:state.history}:{ok:true,booking_id:'${id(30)}',status:args.p_changes.command==='confirm'?'confirmed':'pending',confirmation_status:args.p_changes.command==='confirm'?'confirmed':'requested',updated_at:'2026-12-01T12:01:00Z'},error:state.rpcError}}};
  const requireBookingActionContext=async()=>state.permission?{ok:true,data:{salon:{id:'${id(10)}'},Account:{id:'${id(11)}'},supabase}}:{ok:false,error:failure('Not authorized.')};
  const loadBookingSettings=async()=>({timezone:'America/Chicago',cleanupBufferMinutes:15,ticketCreationMode:'manual'});
- const loadCurrentBookingStaffIds=async()=>['${id(20)}'];
  const deriveBookingCreationSchedule=async()=>{state.calls.push({operation:'rebuild-services'});return{endAt:'2027-01-10T20:45:00Z',lines:[]}};
- const notifyBookingChange=async(_context,info)=>state.calls.push({operation:'notify',info});
- const resolveBookingRequestNotifications=async()=>state.calls.push({operation:'resolve'});
  const revalidateBookingChange=id=>state.calls.push({operation:'revalidate',id});
  const after=callback=>state.calls.push({operation:'background',callback});
  const broadcastPosStaffChange=()=>{};
@@ -37,13 +34,13 @@ const compiled = await build({ stdin: { contents: fixture, loader: 'ts', resolve
 const { saveOwnerWorkspaceBookingAction: save } = await import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].text).toString('base64'));
 const reset = () => { state.calls.length = 0; state.permission = true; state.loadError = false; state.rpcError = null; state.history = []; };
 const input = { bookingId: id(30), expectedUpdatedAt: '2026-12-01T12:00:00Z' };
-const writes = () => state.calls.filter(row => row.operation === 'rpc' && row.name === 'save_pos_workspace_booking');
+const writes = () => state.calls.filter(row => row.operation === 'rpc' && row.name === 'save_owner_workspace_booking');
 
 test('start-only action sends only new UTC start, staff and changed notes to one atomic RPC', async () => {
   reset(); const result = await save({ ...input, shiftStartLocal: '2027-01-12T15:00', lineAssignments: [{ bookingLineId: id(40), staffId: id(21) }], publicNotes: '', internalNotes: ' Private fixture memo ', overbookingOverrideReason: 'Explicit owner reason' });
   assert.equal(result.ok, true); assert.equal(writes().length, 1);
-  assert.deepEqual(writes()[0].args, { p_booking: id(30), p_expected: input.expectedUpdatedAt, p_changes: { shift_start_at: '2027-01-12T21:00:00.000Z', assignments: [{ bookingLineId: id(40), staffId: id(21) }], public_notes: null, internal_notes: 'Private fixture memo', override_reason: 'Explicit owner reason' } });
-  assert.equal(state.calls.filter(row => row.operation === 'notify').length, 1);
+  assert.deepEqual(writes()[0].args, { p_salon: id(10), p_booking: id(30), p_expected: input.expectedUpdatedAt, p_changes: { shift_start_at: '2027-01-12T21:00:00.000Z', assignments: [{ bookingLineId: id(40), staffId: id(21) }], public_notes: null, internal_notes: 'Private fixture memo', override_reason: 'Explicit owner reason' } });
+  assert.equal(state.calls.filter(row => row.operation === 'notify').length, 0,'notifications share the booking transaction');
   assert.equal(state.calls.filter(row => row.operation === 'rebuild-services').length, 0);
   assert.ok(!JSON.stringify(state.calls.filter(row => row.operation === 'notify')).includes('Private fixture memo'));
 });
@@ -69,7 +66,7 @@ test('authority, stale versions, no-show review and RPC rollback errors prevent 
   reset(); state.permission = false; assert.equal((await save({ ...input, shiftStartLocal: '2027-01-12T15:00' })).ok, false); assert.deepEqual(state.calls, []);
   reset(); state.loadError = true; assert.equal((await save({ ...input, shiftStartLocal: '2027-01-12T15:00' })).ok, false); assert.equal(writes().length, 0);
   reset(); assert.equal((await save({ ...input, expectedUpdatedAt: '2020-01-01T00:00:00Z', shiftStartLocal: '2027-01-12T15:00' })).code, 'conflict'); assert.equal(writes().length, 0);
-  reset(); state.history = [{ fixture: true }]; assert.equal((await save({ ...input, shiftStartLocal: '2027-01-12T15:00', command: 'confirm' })).code, 'no_show_review_required'); assert.equal(writes().length, 0);
+  reset(); state.history = [{ fixture: true }]; assert.equal((await save({ ...input, shiftStartLocal: '2027-01-12T15:00', command: 'confirm' })).code, 'no_show_review_required'); assert.equal(writes().length, 1);
   reset(); state.rpcError = { message: 'This appointment changed on another screen.' }; assert.equal((await save({ ...input, shiftStartLocal: '2027-01-12T15:00', publicNotes: 'Not saved' })).code, 'conflict');
   assert.ok(!state.calls.some(row => ['notify', 'resolve', 'revalidate', 'background'].includes(row.operation)));
 });

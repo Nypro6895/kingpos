@@ -23,6 +23,7 @@ import { listPortableOperations, PORTABLE_OPERATIONS_CHANGED } from "@/lib/porta
 import {registerOperationAuthority} from '@/lib/portable-operation-generation';
 import {portableSessionIdentity} from '@/lib/portable-session-lifecycle';
 import {reopenPortableSession} from '@/lib/portable-session-reentry';
+import { createPortableWorkspaceReader, type PortableWorkspaceReader } from '@/lib/portable-workspace-read';
 
 export type PortableAttendanceState = {
   leaveCohortStaffIds?: string[];
@@ -43,6 +44,7 @@ type PortableWorkspaceStateValue = {
   offlineEnabled: boolean;
   staffRoster: PosDeskStaff[];
   setStaffRoster: (staff: PosDeskStaff[]) => void;
+  readResource: PortableWorkspaceReader['read'];
   preferences: PosWorkspacePreferences;
   settings: Record<string,unknown> | null;
   attendanceByStaffId: Readonly<Record<string, PortableAttendanceState>>;
@@ -74,6 +76,8 @@ function ScopedPortableWorkspaceStateProvider({
 }: PortableWorkspaceStateProviderProps) {
   const __vt = useWorkspaceTranslation();
   useLayoutEffect(()=>registerOperationAuthority(scope,enrollmentGeneration,deviceId),[scope,enrollmentGeneration,deviceId]);
+  const [reader] = useState(() => createPortableWorkspaceReader(portableSessionIdentity(scope,enrollmentGeneration,deviceId)));
+  useLayoutEffect(() => { reader.resume(); return () => reader.dispose(); }, [reader]);
 
   const [locked, setLocked] = useState(false);
   const [unlockMessage, setUnlockMessage] = useState("");
@@ -92,21 +96,21 @@ function ScopedPortableWorkspaceStateProvider({
   const salonId=scope.split(':')[0];
   usePosResourceRefresh(salonId,'staff',async(ids)=>{
     const started=Date.now();
-    const response=await fetch('/api/pos/portable/workspace?resource=staff'+(ids?.length?'&ids='+encodeURIComponent(ids.join(',')):''),{cache:'no-store',signal:AbortSignal.timeout(8000)});
-    if(!response.ok)return;const data=await response.json();
-    if(data.today!==portableBusinessDate(timezone)||!Array.isArray(data.staff))return;
+    const data=await reader.read<{today?:string;staff:PosDeskStaff[];acknowledgedOperationIds?:string[]}>('staff',{ids});
+    if(data.today!==portableBusinessDate(timezone)||!Array.isArray(data.staff)) throw new Error('The staff snapshot is no longer current.');
     setStaffRoster(current=>{
       const missing=current.filter(row=>(!ids?.length||ids.includes(row.id))&&!data.staff.some((next:PosDeskStaff)=>next.id===row.id)).map(row=>({...row,today_status:'not_checked_in' as const,check_in_at:null,check_in_sequence:null}));
       return mergeStaffRoster<PosDeskStaff>(current, [...data.staff, ...missing], ids);
     });
     setStaffAcknowledgedAt(current=>({...current,...Object.fromEntries((ids??data.staff.map((s:PosDeskStaff)=>s.id)).map((id:string)=>[id,started]))}));
-    if(Array.isArray(data.acknowledgedOperationIds))setCommittedByStaff(current=>({...current,...Object.fromEntries((ids??data.staff.map((s:PosDeskStaff)=>s.id)).map((id:string)=>[id,data.acknowledgedOperationIds]))}));
+    const acknowledgedIds=data.acknowledgedOperationIds;
+    if(Array.isArray(acknowledgedIds))setCommittedByStaff(current=>({...current,...Object.fromEntries((ids??data.staff.map((s:PosDeskStaff)=>s.id)).map((id:string)=>[id,acknowledgedIds]))}));
     // Advance the acknowledgement boundary only for a complete snapshot.
     if(!ids?.length)setSnapshotAt(started);
   });
   usePosResourceRefresh(salonId,'settings',async()=>{
-    const response=await fetch('/api/pos/portable/workspace?resource=settings',{cache:'no-store',signal:AbortSignal.timeout(8000)});
-    if(!response.ok)return;const data=await response.json();if(data.preferences)setPreferences(data.preferences);if(data.settings)setSettings(data.settings);
+    const data=await reader.read<{preferences?:PosWorkspacePreferences;settings?:Record<string,unknown>}>('settings');
+    if(data.preferences)setPreferences(data.preferences);if(data.settings)setSettings(data.settings);
   });
   const observedPending = useRef(new Set<string>());
   const replayedAttendance = useRef<Record<string, PortableAttendanceState>>({});
@@ -183,8 +187,8 @@ function ScopedPortableWorkspaceStateProvider({
     [timezone],
   );
   const value = useMemo(
-    () => ({ enrollmentGeneration,deviceId,legacyDraftTokens,scope, businessDate, timezone, preparedDay: portableBusinessDate(timezone, preparedAt), offlineEnabled, staffRoster, setStaffRoster:seedStaffRoster, attendanceByStaffId, setAttendance, preferences, settings }),
-    [enrollmentGeneration,deviceId,legacyDraftTokens,scope, businessDate, timezone, preparedAt, offlineEnabled, staffRoster, seedStaffRoster, attendanceByStaffId, setAttendance, preferences, settings],
+    () => ({ enrollmentGeneration,deviceId,legacyDraftTokens,scope, businessDate, timezone, preparedDay: portableBusinessDate(timezone, preparedAt), offlineEnabled, staffRoster, setStaffRoster:seedStaffRoster, readResource:reader.read, attendanceByStaffId, setAttendance, preferences, settings }),
+    [enrollmentGeneration,deviceId,legacyDraftTokens,scope, businessDate, timezone, preparedAt, offlineEnabled, staffRoster, seedStaffRoster, reader, attendanceByStaffId, setAttendance, preferences, settings],
   );
 
   if (locked) return <section className="grid h-full place-items-center bg-zinc-100 p-6 text-center" role="dialog" aria-label={__vt("POS locked")}>

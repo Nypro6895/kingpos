@@ -28,10 +28,11 @@ const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 window.calls=[];window.scrollCalls=[];
 const scroll=Element.prototype.scrollIntoView;
 Element.prototype.scrollIntoView=function(options){window.scrollCalls.push({id:this.id,event:this.dataset?.inputEvent});return scroll.call(this,options);};
-window.fetch=(url,options={})=>new Promise(resolve=>{
+// Contact policy is a separate scoped read, outside the financial-history request count.
+window.fetch=(url,options={})=>{if(String(url).includes('/api/staff/customer-contact-policy')){const q=new URL(url,location.href).searchParams;return Promise.resolve(new Response(JSON.stringify({salonId:q.get('salonId'),scope:q.get('expectedScope'),visible:false,revision:1}),{headers:{'Content-Type':'application/json'}}));}return new Promise(resolve=>{
  const call={url:String(url),aborted:false,resolve};window.calls.push(call);
  options.signal?.addEventListener('abort',()=>call.aborted=true,{once:true});
-});
+});};
 window.resolveRead=(index,data,status=200)=>window.calls[index].resolve(new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json'}}));
 function Claim(){const context=useFinancialHistoryContext();return <div data-claim-object><InlineFinancialHistory changes={context.changes}/></div>;}
 const root=createRoot(document.getElementById('root'));
@@ -51,7 +52,7 @@ function change(event=id(1),salon=id(10),actor='Fixture operator'){
  return {id:event,salon_id:salon,staff_id:id(9),staff_snapshot:{id:id(9),displayName:'Fixture Staff'},source_table:'ticket',source_id:id(50),ticket_id:id(50),ticket_number:'1042',event_action:'updated',period_start:'2026-12-08',period_end:'2026-12-08',before_values:{status:'closed',service_total:40,tip_amount:5},after_values:{status:'closed',service_total:60,tip_amount:7},actor_id:null,actor_name:actor,note:'Fixture correction',created_at:'2026-12-09T15:00:00Z',business_timezone:'America/Chicago'};
 }
 async function serve(){
- const bundle=await build({stdin:{contents:fixture,loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,outdir:'fixture',platform:'browser',format:'iife',jsx:'automatic',plugins:[{name:'read-only-ui-boundaries',setup(b){
+ const bundle=await build({stdin:{contents:fixture,loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,outdir:'fixture',platform:'browser',format:'iife',jsx:'automatic',define:{'process.env':'{}'},plugins:[{name:'read-only-ui-boundaries',setup(b){
   b.onResolve({filter:/.*/},args=>Object.hasOwn(stubs,args.path)?{path:args.path,namespace:'stub'}:undefined);
   b.onLoad({filter:/.*/,namespace:'stub'},args=>({contents:stubs[args.path],loader:'jsx',resolveDir:process.cwd()}));
  }}]});

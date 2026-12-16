@@ -219,10 +219,11 @@ test(`${engine} Two Saved restores the same shared ID and rechecks the latest re
 });
 
 test(`${engine} Current rich production shell preserves the explicit-Save base and native stale Two stays Rapid`, { timeout: 120000 }, async () => {
+  const business=async page=>{const raw=await page.evaluate(()=>Object.entries(localStorage).find(([key,value])=>{if(!key.startsWith('kingpos:portable-draft:v1:'))return false;try{return Boolean(JSON.parse(value)?.recovery)}catch{return false}})?.[1]);const state=JSON.parse(raw).recovery;return{lines:state.lines.map(line=>({staff:line.staff_id,service:line.service_id,amount:line.amount,input:line.amount_input,parts:line.amount_parts})),tip:state.draft.tipInput,discount:state.draft.discountInput,total:await page.locator('[data-pos-receipt-total]').innerText()};};
   for (const viewport of [{ width: 1184, height: 613 }, { width: 768, height: 1024 }]) {
     let original;
-    await withDesk(async page => { await selectParent(page); original = await geometry(page); delete original.images; delete original.pointStack; }, { viewport, layout: 'current' }, await baseline());
-    await withDesk(async page => { await selectParent(page); const actual = await geometry(page); delete actual.images; delete actual.pointStack; assert.deepEqual(actual, original); }, { viewport, layout: 'current' });
+    await withDesk(async page => { await selectParent(page); original = await business(page); }, { viewport, layout: 'current' }, await baseline());
+    await withDesk(async page => { await selectParent(page); const actual=await business(page);assert.deepEqual(actual,original,'Current service-selection callbacks and stored draft amounts retain the frozen business behavior');const panel=page.locator('[data-pos-amount-scroll]');await panel.evaluate(node=>{node.scrollTop=999});assert.equal(await panel.evaluate(node=>node.scrollTop),0,'keypad has no scroll position'); }, { viewport, layout: 'current' });
   }
   await withDesk(async page => {
     assert.equal(await page.locator('[data-pos-desk-root]').getAttribute('data-pos-layout'), 'current');

@@ -1,0 +1,65 @@
+{
+  "kind": "change",
+  "changeId": "app-booking-view-filter-20261215",
+  "status": "ready",
+  "summary": "App Booking: replace standalone List/Day by professional row with date-row filter icon; preserve view callbacks and Portable boundary",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "DEPLOY_QUEUE.md",
+    "app/bookings/booking-workspace-client.tsx",
+    "app/bookings/booking-workspace.css",
+    "app/bookings/owner-book-again.tsx",
+    "app/bookings/owner-booking-shortcuts.module.css",
+    "tests/owner-booking-shortcuts.browser.test.mjs",
+    "scripts/qa-app-booking-view-filter.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\app-booking-view-filter-20261215\\artifacts\\app-booking-view-filter-20261215\\ready-source",
+    "commit": "efc9a1910cc772c41215a5bc49bd2c93ced3121d"
+  },
+  "validation": [
+    {
+      "name": "Scoped ESLint including QA script and browser tests",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\app-booking-view-filter-20261215\\artifacts\\app-booking-view-filter-20261215\\lint.log"
+    },
+    {
+      "name": "TypeScript noEmit and production build of final source",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\app-booking-view-filter-20261215\\artifacts\\app-booking-view-filter-20261215\\build.log"
+    },
+    {
+      "name": "9 component and owner shortcut tests, including 24 viewports and Popover API fallback",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\app-booking-view-filter-20261215\\artifacts\\app-booking-view-filter-20261215\\scoped-tests.log"
+    },
+    {
+      "name": "Actual isolated Next owner route: 24 menu sizes, 72 header checks, Day/List, dismissal and Portable boundary; no product console/page errors",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\app-booking-view-filter-20261215\\artifacts\\app-booking-view-filter-20261215\\browser-qa.json"
+    },
+    {
+      "name": "Native client bundle verify-only Safari16 target, 0 unsupported actions, no assets written",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\app-booking-view-filter-20261215\\artifacts\\app-booking-view-filter-20261215\\native-bundle-verify.log"
+    }
+  ],
+  "dependencies": [],
+  "id": "76f81ea4-9d33-49c2-80c8-2915c5f3082d",
+  "recordedAt": "2026-12-16T00:59:28.561Z",
+  "worktree": "C:\\Reylumi-worktrees\\app-booking-view-filter-20261215",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "DEPLOY_QUEUE.md": "51356daf44cd35c289db22081750060ec5b35e65a5f92685b19ea3c8ceb9d5be",
+    "app/bookings/booking-workspace-client.tsx": "87b6052fe2404c83e9bbdb00be41cee217d3a3b1c3e41205edc9b24df7d7d05b",
+    "app/bookings/booking-workspace.css": "cfdd8c46955307a5203d794887c56b4c29e26f6245f9c5cf3a622b476e1f1bb1",
+    "app/bookings/owner-book-again.tsx": "667341dac9a462fdc40993810a60ec48dd980e08c43776fbfe47c464ca01aabd",
+    "app/bookings/owner-booking-shortcuts.module.css": "52ddfe4af5a86062a6be56629f99ec60274edca5c676ae58455a2446540ad21c",
+    "tests/owner-booking-shortcuts.browser.test.mjs": "65d134e7863f1f6e665d285f3e8d12d191a8b895b501c3452bc40de5cf96dd37",
+    "scripts/qa-app-booking-view-filter.mjs": "2d9bd9ce13e4a837fd2b269eb56fb3d47d03c0c898ffb6c91ce14d0a9cea237b"
+  }
+}

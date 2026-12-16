@@ -1,6 +1,6 @@
 import { withExperiencePage } from "@/components/experience-page";
 import { WorkspaceText } from "@/components/workspace-language";
-import { getPortableReportData } from "@/app/pos/portable/actions";
+import { getPortableReportRenderData as getPortableReportData } from "@/lib/portable-render-data";
 import { PortableReportClosingForm } from "@/app/pos/portable/report/portable-report-closing-form";
 
 type PortableReportPageProps = {

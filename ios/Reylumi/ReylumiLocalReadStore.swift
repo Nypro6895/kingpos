@@ -160,7 +160,16 @@ actor ReylumiLocalReadStore {
               let box = try? AES.GCM.SealedBox(combined: bytes), let decrypted = try? AES.GCM.open(box, using: key),
               let state = try? JSONDecoder().decode(State.self, from: decrypted), state.version == 2, state.sessions.count <= 16,
               state.rows.count <= Self.maximumSnapshots, state.rows.reduce(0, { $0 + $1.payload.count }) <= Self.maximumBytes else { return }
-        self.state = state
+        // Staff contact disclosure needs a fresh online policy. Older sealed
+        // files may predate that boundary; remove their contact projections
+        // before any offline/retained read and rewrite the sanitized file.
+        var safe = state
+        safe.rows = state.rows.compactMap { row in
+            guard let payload = Self.staffContactSafePayload(row.payload, key: row.key) else { return nil }
+            return Row(key: row.key, sessionKey: row.sessionKey, revision: row.revision, payload: payload, receivedAt: row.receivedAt)
+        }
+        self.state = safe
+        if safe.rows.count != state.rows.count || zip(safe.rows, state.rows).contains(where: { pair in pair.0.payload != pair.1.payload }) { save() }
     }
     private func save() {
         guard let state, let key = key(create: true), let data = try? JSONEncoder().encode(state), data.count <= Self.maximumBytes * 2,
@@ -248,7 +257,7 @@ actor ReylumiLocalReadStore {
         // Touch memory LRU without rewriting the encrypted 16 MiB file on each
         // tab visit. The next snapshot commit persists the new order.
         state?.rows.removeAll { $0.key == key && $0.sessionKey == session.key }; state?.rows.append(row)
-        return row.payload
+        return Self.staffContactSafePayload(row.payload, key: key)
     }
     // Network-backed callers must carry the permit acquired before networking.
     // Direct, already-available trusted seeds may omit it; the session and safe
@@ -259,6 +268,7 @@ actor ReylumiLocalReadStore {
         guard !Task.isCancelled, key.utf8.count <= 16384, payload.count <= 4 * 1024 * 1024, session.valid(generation: session.generation, at: now),
               state?.sessions.contains(where: { $0.key == session.key && $0.grantRevision == session.grantRevision && $0.generation == session.generation }) == true,
               let object = try? JSONSerialization.jsonObject(with: payload), Self.isSafeReadPayload(object, resourceName: resourceName, session: session) else { return }
+        guard let payload = Self.staffContactSafePayload(payload, key: key) else { return }
         if state?.rows.contains(where: { $0.key == key && $0.sessionKey == session.key && $0.revision == session.grantRevision && $0.payload == payload }) == true {
             if let pendingSave { await pendingSave.value }; return
         }
@@ -284,6 +294,30 @@ actor ReylumiLocalReadStore {
         state?.rows.removeAll { $0.key == key && owned.contains($0.sessionKey) }
         cancelPendingSave(); save()
     }
+    /// Contact-policy withdrawal fences old deliveries without discarding the
+    /// authorized schedule/pay snapshot needed on a cold offline launch.
+    /// There is no caller-supplied payload and this operation grants no reads.
+    func redactStaffContacts(_ key: String, generation: String, scope: String) {
+        load()
+        guard key.hasPrefix("staff.schedule:") || key.hasPrefix("staff.my-work:") else { return }
+        invalidatePendingReads(key, scope: scope)
+        let owned = Set((state?.sessions ?? []).filter { $0.generation == generation && $0.scope == scope && $0.authority == "staff" }.map(\.key))
+        guard !owned.isEmpty else { return }
+        var changed = false
+        let rows = state?.rows ?? []
+        let safeRows = rows.compactMap { row -> Row? in
+            guard row.key == key, owned.contains(row.sessionKey) else { return row }
+            guard let payload = Self.staffContactSafePayload(row.payload, key: key) else { changed = true; return nil }
+            if payload != row.payload { changed = true }
+            return Row(key: row.key, sessionKey: row.sessionKey, revision: row.revision, payload: payload, receivedAt: row.receivedAt)
+        }
+        state?.rows = safeRows
+        // Flush a coalesced put before acknowledging the redaction. The old
+        // permit remains invalid even when its network response arrives later.
+        // Already-safe durable rows need only the transient permit fence;
+        // repeated lifecycle withdrawal must not rewrite the whole cache.
+        if changed || pendingSave != nil { cancelPendingSave(); save() }
+    }
     func revoke(scope: String?, authority: String? = nil) {
         load()
         let revokedScopes = Set((state?.sessions ?? []).filter { (scope == nil || $0.scope == scope) && (authority == nil || $0.authority == authority) }.map(\.scope))
@@ -306,6 +340,31 @@ actor ReylumiLocalReadStore {
         }
         if let array = value as? [Any] { return array.count <= 20000 && array.allSatisfy { isSafeJSON($0, depth: depth + 1) } }
         return value is String || value is NSNumber || value is NSNull
+    }
+    /// The cache retains schedules/pay/names/notes, never customer contacts.
+    /// Live authorized HTTPS envelopes still deliver their original DTO.
+    nonisolated static func staffContactSafePayload(_ payload: Data, key: String) -> Data? {
+        guard key.hasPrefix("staff.schedule:") || key.hasPrefix("staff.my-work:") else { return payload }
+        guard let value = try? JSONSerialization.jsonObject(with: payload) else { return nil }
+        func scrub(_ value: Any, customer: Bool = false) -> Any {
+            if let array = value as? [Any] { return array.map { scrub($0, customer: customer) } }
+            guard let object = value as? [String: Any] else { return value }
+            return object.reduce(into: [String: Any]()) { result, entry in
+                let field = entry.key.replacingOccurrences(of: "_", with: "").lowercased()
+                if ["customerphone", "customeremail", "customercontactlink", "customercontacturl"].contains(field)
+                    || customer && ["phone", "email", "contactlink", "contacturl"].contains(field) { result[entry.key] = NSNull() }
+                else if field == "customercontactvisible" { result[entry.key] = false }
+                else { result[entry.key] = scrub(entry.value, customer: ["customer", "customers", "customercontact", "customercontacts"].contains(field)) }
+            }
+        }
+        var safe = scrub(value)
+        if var root = safe as? [String: Any] {
+            // This redacted snapshot cannot acknowledge an unchanged original
+            // contact-full server projection with its former ETag.
+            if root["etag"] != nil { root["etag"] = "" }
+            safe = root
+        }
+        return try? JSONSerialization.data(withJSONObject: safe, options: [.sortedKeys])
     }
     nonisolated static func isSafeReadPayload(_ value: Any, resourceName: String?, session: ReylumiLocalSession) -> Bool {
         if isSafeJSON(value) { return true }

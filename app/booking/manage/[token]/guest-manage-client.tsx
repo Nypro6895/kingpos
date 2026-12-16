@@ -48,6 +48,7 @@ function GuestManageReady({data,token,currentUser,claimIntent}:Omit<Props,"data"
   const format=(value:string,options:Intl.DateTimeFormatOptions)=>new Intl.DateTimeFormat("en-US",{...options,timeZone:timezone}).format(new Date(value));
   const time=(value:string)=>format(value,{hour:"numeric",minute:"2-digit"});
   const duration=Math.round((+new Date(booking.endAt)-+new Date(booking.startAt))/60000);
+  const showTotalDuration=lines.every(line=>line.showDurationOnBooking!==false);
   const total=lines.reduce((sum,line)=>sum+line.unitPrice,0);
   const returnPath=`/booking/manage/${token}?claim=1`;
   const loginHref=`/login?next=${encodeURIComponent(returnPath)}`;
@@ -102,8 +103,8 @@ function GuestManageReady({data,token,currentUser,claimIntent}:Omit<Props,"data"
   return <main className={styles.root} data-testid="manage-booking-root"><section className={styles.receipt}>
     <header className={styles.header}><h1>Booking details</h1><a className={styles.link} href="/explore">Explore</a></header>
     <section className={styles.salon}><span className={styles.logo}>{salon.name.slice(0,2)}</span><div><div className={styles.row}><h2><a href={`/explore/salons/${booking.salonId}`} className="hover:underline"><SalonName name={salon.name} href={`/explore/salons/${booking.salonId}`}/></a></h2></div><BookingAddress address={[salon.addressLine1,salon.city,salon.state].filter(Boolean).join(", ")} /><p className={styles.muted}>{booking.status.replaceAll("_"," ")}</p><div className={styles.links}>{salon.phone?<a href={`tel:${salon.phone.replace(/[^\d+]/g,"")}`}>Call salon</a>:null}<a href={`/explore/salons/${booking.salonId}`}>View salon</a></div></div></section>
-    <section className={styles.section}><h2>{format(booking.startAt,{weekday:"short",month:"short",day:"numeric",year:"numeric"})}</h2><p className={styles.time}>{time(booking.startAt)}&ndash;{time(booking.endAt)}</p><p className={styles.muted}>{duration} min</p></section>
-    <section className={styles.section}><h3 className={styles.muted}>Services</h3>{lines.map((line,index)=><div className={styles.service} key={`${line.serviceId}:${index}`}><div><strong>{line.serviceName}</strong><p className={styles.muted}>{line.staffName} &middot; {line.durationMinutes} min</p></div><strong>{money(line.unitPrice)}</strong></div>)}</section>
+    <section className={styles.section}><h2>{format(booking.startAt,{weekday:"short",month:"short",day:"numeric",year:"numeric"})}</h2><p className={styles.time}>{time(booking.startAt)}&ndash;{time(booking.endAt)}</p>{showTotalDuration&&<p className={styles.muted}>{duration} min</p>}</section>
+    <section className={styles.section}><h3 className={styles.muted}>Services</h3>{lines.map((line,index)=><div className={styles.service} key={`${line.serviceId}:${index}`}><div><strong>{line.serviceName}</strong><p className={styles.muted}>{line.staffName}{line.showDurationOnBooking!==false&&<> &middot; {line.durationMinutes} min</>}</p></div><strong>{money(line.unitPrice)}</strong></div>)}</section>
     <section className={styles.section}><div className={styles.row}><h2 className={styles.totalLabel}>Estimated total</h2><strong className={styles.total}>{money(total)}</strong></div><p className={styles.muted}>Booking estimate. Final amount is recorded by the salon.</p></section>
     {message?<p className={styles.message} role="status">{message}</p>:null}{error?<p className={styles.error} role="alert">{error}</p>:null}
     {canChange?<div className={styles.actions}><button className={styles.primary} disabled={pending} onClick={()=>{setMode("reschedule");setMessage("");loadSlots(date,true);}}>Reschedule</button><button className={styles.secondary} disabled={pending} onClick={()=>{setMode("cancel");setError("");}}>Cancel</button></div>:null}

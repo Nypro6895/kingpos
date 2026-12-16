@@ -11,6 +11,7 @@ import { staffOwnSettingsHref } from "@/lib/staff-settings-navigation";
 import type { StaffMyWorkResource, StaffMyWorkSearchParams, StaffPortalTab } from "@/lib/staff-my-work-experience";
 import Link from "next/link";
 import {FinancialHistoryProvider} from "@/app/payroll/inline-financial-history";
+import { StaffCustomerContactPrivacy } from "@/components/staff-customer-contact-privacy";
 
 type StaffPortalTabId = StaffPortalTab | "profile";
 type StaffPortalTabItem = { href: string; id: StaffPortalTabId; label: string };
@@ -149,7 +150,11 @@ export function StaffPortalLoadError({ label = "Staff Portal" }: { label?: strin
   );
 }
 
-export function StaffMyWorkView({ resource, params, scope, relay,historyQuery }: { resource: StaffMyWorkResource; params: StaffMyWorkSearchParams; scope?: string; relay?: React.ReactNode;historyQuery?:string }) {
+type StaffMyWorkViewProps = { resource: StaffMyWorkResource; params: StaffMyWorkSearchParams; scope?: string; relay?: React.ReactNode; historyQuery?: string };
+export function StaffMyWorkView(props: StaffMyWorkViewProps) {
+  return <StaffCustomerContactPrivacy salonId={props.resource.salonId} scope={props.scope ?? ""}><StaffMyWorkContent {...props}/></StaffCustomerContactPrivacy>;
+}
+function StaffMyWorkContent({ resource, params, scope, relay,historyQuery }: StaffMyWorkViewProps) {
   const { salonId, staff, today, workTickets, excludedTicketCount, workStatus, workStatusLabel,
     salonTimezone, greetingHistory, staffDisplayName, payrollData, analysisData, generatedAt } = resource;
   const activeTab = getActiveTab(params.tab);

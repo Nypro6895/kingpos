@@ -45,6 +45,7 @@ final class ReylumiViewController: UIViewController, WKNavigationDelegate, WKUID
     private var progressObservation: NSKeyValueObservation?
     private var downloads: [ObjectIdentifier: URL] = [:]
     private let launchPanel = ReylumiLaunchView()
+    private let staffContactPrivacy = ReylumiStaffContactPrivacyCover()
     private var startup = ReylumiStartupState()
     private var hasLoadedPage: Bool { startup.hasUsablePage }
     private var activeNavigation: WKNavigation?
@@ -94,6 +95,9 @@ final class ReylumiViewController: UIViewController, WKNavigationDelegate, WKUID
         super.viewDidLoad()
         NotificationCenter.default.addObserver(self, selector: #selector(paymentForeground), name: UIApplication.didBecomeActiveNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(cancelPendingWebStartup), name: UIApplication.willResignActiveNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(background), name: UIApplication.willResignActiveNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(background), name: UIApplication.didEnterBackgroundNotification, object: nil)
+        staffContactPrivacy.onRetry = { [weak self] in self?.paymentForeground() }
         overrideUserInterfaceStyle = .light
         view.backgroundColor = .white
         launchPanel.translatesAutoresizingMaskIntoConstraints = false
@@ -363,6 +367,7 @@ final class ReylumiViewController: UIViewController, WKNavigationDelegate, WKUID
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        staffContactPrivacy.observeDocumentPath(action.sourceFrame.request.url?.path)
         guard let url = action.request.url else { decisionHandler(.cancel); return }
         if policy.isExcluded(url) {
             decisionHandler(.cancel)
@@ -419,6 +424,7 @@ final class ReylumiViewController: UIViewController, WKNavigationDelegate, WKUID
     override var preferredStatusBarStyle: UIStatusBarStyle { .darkContent }
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
         guard !retiredNavigations.contains(where: { $0 === navigation }) else { return }
+        staffContactPrivacy.documentWillNavigate()
         portableBridge.documentWillNavigate()
         receiptPrinter.cancel()
         if navigation !== activeNavigation {
@@ -433,6 +439,7 @@ final class ReylumiViewController: UIViewController, WKNavigationDelegate, WKUID
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         guard isCurrent(navigation) else { return }
         startup.commit()
+        staffContactPrivacy.documentDidCommit(webView: webView)
         if startup.isSecurityChallenge {
             // A challenge may wait for interaction or keep resources open. It
             // must be visible without an app bridge message or window load.
@@ -462,10 +469,12 @@ final class ReylumiViewController: UIViewController, WKNavigationDelegate, WKUID
         webView.scrollView.pinchGestureRecognizer?.isEnabled = false
         finishLoading()
         notifyUsableDestination()
+        if staffContactPrivacy.isCovering { paymentForeground() }
     }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { showLoadError(error, navigation: navigation) }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { showLoadError(error, navigation: navigation) }
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        staffContactPrivacy.background(webView: webView, in: view)
         receiptPrinter.cancel()
         portableBridge.documentWillNavigate()
         let recovery = startup.retryRequest(origin: policy.origin, currentURL: webView.url)
@@ -477,6 +486,7 @@ final class ReylumiViewController: UIViewController, WKNavigationDelegate, WKUID
         else { showNavigationError(rejectCompletion: true) }
     }
     private func showLoadError(_ error: Error, navigation: WKNavigation?) {
+        if isCurrent(navigation) { staffContactPrivacy.navigationFailed() }
         guard isCurrent(navigation), (error as NSError).code != NSURLErrorCancelled else { return }
         showNavigationError()
     }
@@ -484,13 +494,24 @@ final class ReylumiViewController: UIViewController, WKNavigationDelegate, WKUID
     @objc private func paymentForeground() {
         if webView == nil { scheduleWebStartupAfterFirstFrame(); return }
         guard let url = webView?.url, policy.isInternal(url), !policy.isExcluded(url) else { return }
-        webView.evaluateJavaScript("window.dispatchEvent(new Event('reylumi:foreground'))", completionHandler: nil)
+        guard UIApplication.shared.applicationState == .active else { background(); return }
+        let token = staffContactPrivacy.foreground(webView: webView, in: view)
+        let detail = token.map { "{privacyToken:'\($0)'}" } ?? "{}"
+        webView.evaluateJavaScript("window.dispatchEvent(new CustomEvent('reylumi:foreground',{detail:\(detail)}))", completionHandler: nil)
+    }
+
+    @objc private func background() {
+        guard let webView, let url = webView.url, policy.isInternal(url), !policy.isExcluded(url) else { return }
+        staffContactPrivacy.background(webView: webView, in: view)
+        webView.evaluateJavaScript("window.dispatchEvent(new Event('reylumi:background'))", completionHandler: nil)
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard message.frameInfo.isMainFrame, let url = message.frameInfo.request.url,
+        guard message.webView === webView, message.frameInfo.isMainFrame, let url = message.frameInfo.request.url,
               policy.isInternal(url), !policy.isExcluded(url), let body = message.body as? [String: Any] else { return }
         switch body["action"] as? String {
+        case "staff-contact-privacy-ready":
+            if let token = body["token"] as? String { staffContactPrivacy.acknowledge(token, from: webView) }
         case "offline-ready":
             guard let nonce = body["nonce"] as? String, let generation = body["generation"] as? Int,
                   generation == startup.generation, nonce == startup.nonce, startup.didCommit,

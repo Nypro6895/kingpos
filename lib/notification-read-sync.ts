@@ -18,7 +18,7 @@ function clearOwnedMarker() {
   if (typeof window === "undefined") return;
   const url = new URL(window.location.href), id = notificationReadMarker(url);
   const path = id && notificationReadState.owns(id) ? withoutNotificationReadMarker(url, id) : null;
-  if (path) window.history.replaceState(window.history.state, "", path);
+  if (path) window.history.replaceState(null, "", path);
 }
 
 export function publishNotificationCount(value: number, scopeKey: string) {
@@ -31,19 +31,25 @@ const queue = createNotificationViewedQueue({
   available: () => typeof window !== "undefined" && Boolean(notificationReadState.identity().viewerId) && !experienceResourceCache.stats().suspended,
   send: async (ids, signal) => {
     const expected = notificationReadState.identity();
-    const response = await fetch("/api/notifications", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids }), signal });
+    const before = expected.viewerId ? notificationReadState.count(expected.viewerId) : null;
+    const response = await fetch("/api/notifications", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids, receipt: "actor-v1" }), signal });
     if (!response.ok) throw Error("Could not save read notifications.");
     const data = await response.json();
     const current = notificationReadState.identity();
     if (expected.generation !== current.generation || !expected.viewerId || data.scopeKey?.split(":")[0] !== expected.viewerId)
       throw Error("Your account changed.");
-    return data;
+    // A concurrent server count or a rejected ID needs a new read. Don't
+    // overwrite that count with a receipt from a potentially older snapshot.
+    const stable = before === notificationReadState.count(expected.viewerId);
+    const complete = Array.isArray(data.ids) && ids.every(id => data.ids.includes(id));
+    return { ...data, unreadCount: stable ? data.unreadCount : undefined,
+      reconciled: stable && complete && data.scopeKey === `${expected.viewerId}:inbox` };
   },
   acknowledge: data => {
     notificationReadState.acknowledge(data.ids);
     if (data.ids.length) window.dispatchEvent(new CustomEvent(NOTIFICATIONS_VIEWED, { detail: data.ids }));
-    if (typeof data.unreadCount === "number" && typeof data.scopeKey === "string") publishNotificationCount(data.unreadCount, data.scopeKey);
-    window.dispatchEvent(new CustomEvent(NOTIFICATIONS_REFRESH, { detail: { force: true } }));
+    const counted = typeof data.unreadCount === "number" && typeof data.scopeKey === "string" && publishNotificationCount(data.unreadCount, data.scopeKey);
+    if (!counted || !data.reconciled) window.dispatchEvent(new CustomEvent(NOTIFICATIONS_REFRESH, { detail: { force: true } }));
     void replayNativeNotificationCount();
   },
   failed: ids => notificationReadState.failed(ids),
@@ -114,7 +120,7 @@ export function replayNativeNotificationCount() {
       try {
         const cancelled = new Promise<never>((_, reject) => { controller.signal.addEventListener("abort", () => reject(new Error("Notification refresh cancelled.")), { once: true }); });
         const body = async () => {
-          const response = await fetch("/api/notifications?limit=1", { cache: "no-store", signal: controller.signal });
+          const response = await fetch("/api/notifications?limit=1", { cache: "no-store", signal: controller.signal, headers: { "x-reylumi-inbox": "actor-v1" } });
           if (!response.ok) throw Error("Notification refresh unavailable.");
           return response.json();
         };

@@ -11,8 +11,9 @@ import { PersonalPublicProfilePanel } from "./personal-public-profile-panel";
 import { DeferredPersonalSection } from "./deferred-personal-section";
 import { NotificationPreferencesPanel } from "./notification-preferences-panel";
 import { ConnectionsPanel } from "./connections-panel";
-import { SalonListPanel } from "./salon-list-panel";
-import { DirectSettingsPanel } from "./direct-settings-panel";
+import { SetupStatus } from "@/app/salon-setup/setup-status";
+import dynamic from "next/dynamic";
+import { SettingsLoading } from "./settings-loading";
 import type { DirectSettingsKind } from "./direct-settings-actions";
 import { loadSettingsHub, type SettingsHubIndex } from "./settings-hub-actions";
 import "./settings-hub.css";
@@ -28,6 +29,11 @@ import { isLegacySalonSettingsAlias, resolveSettingsSection } from "@/lib/settin
 import { getStaffTeamSectionSalonId } from "@/lib/staff-settings-navigation";
 import { getAppLocalHost } from "@/lib/app-local-host";
 import { useRouter } from "next/navigation";
+
+const DirectSettingsPanel = dynamic(
+  () => import("./direct-settings-panel").then(module => module.DirectSettingsPanel),
+  { loading: () => <SettingsLoading /> },
+);
 
 const manageItems: {
   kind: DirectSettingsKind;
@@ -76,7 +82,6 @@ type SettingGroup = {
   label: string;
   description?: string;
   items: SettingItem[];
-  owners?: ReactNode;
 };
 
 export function SettingsHubClient({
@@ -221,22 +226,13 @@ export function SettingsHubClient({
       ]
         .filter(Boolean)
         .join(" · "),
-      owners: (
-        <>
-          {s.owners.map((o) => (
-            <p key={o.id}>
-              {o.email || o.name || o.id} <WorkspaceText text="owns" /> {s.name}
-              <WorkspaceText text={o.isCurrentUser ? " · You" : ""} />.
-            </p>
-          ))}
-          {s.ownersError ? (
-            <p role="alert" className="text-red-700">
-              <WorkspaceText text={s.ownersError} />
-            </p>
-          ) : null}
-        </>
-      ),
-      items: manageItems
+      items: [
+        ...(s.owner && s.status === "active" ? [{
+          id: `salon-${s.id}-setup-status`,
+          label: "Setup status",
+          content: <SetupStatus salonId={s.id} />,
+        }] : []),
+        ...manageItems
         .filter(
           (item) =>
             (!item.owner || s.owner) &&
@@ -269,6 +265,7 @@ export function SettingsHubClient({
             />
           ),
         })),
+      ],
     })),
     ...index.staff.map((s) => ({
       id: `staff-${s.id}`,
@@ -298,9 +295,7 @@ export function SettingsHubClient({
         {
           id: "create-salon",
           label: "Add salon",
-          content: (
-            <SalonListPanel initialCreate createOnly onChanged={reload} />
-          ),
+          content: <Link href="/salons/new"><WorkspaceText text="Add salon" /></Link>,
         },
       ],
     });
@@ -425,9 +420,13 @@ export function SettingsHubClient({
     });
   }
   function reveal(id: string) {
+    if (id === "create-salon") { router.push("/salons/new"); return; }
     const group = groups.find((g) => g.items.some((i) => i.id === id));
     if (group) navigate(group.id, id);
   }
+  useEffect(() => {
+    if (activeGroup.id === "create") router.replace("/salons/new");
+  }, [activeGroup.id, router]);
   useEffect(
     () => () => {
       // Preserve navigation when Next updates searchParams after pushState.
@@ -544,7 +543,8 @@ export function SettingsHubClient({
       ? navigate(activeGroup.id)
       : navigate("personal", "", "home");
   function selectGroup(g: SettingGroup) {
-    if (["create", "help", "legal"].includes(g.id))
+    if (g.id === "create") { router.push("/salons/new"); return; }
+    if (["help", "legal"].includes(g.id))
       navigate(g.id, g.items[0].id);
     else navigate(g.id);
   }
@@ -600,6 +600,8 @@ export function SettingsHubClient({
       className="settings-hub compact-settings settings-compact-v2"
       data-detail={detail}
       data-focused-editor={focusedEditor || undefined}
+      data-setup-view={activeItem?.id === activeGroup.id + "-setup-status" ? "status"
+        : !detail && activeGroup.items.some(i => i.id === activeGroup.id + "-setup-status") ? "overview" : undefined}
       data-mobile-step={search ? "home" : location.step}
     >
       {(location.unresolved || Boolean(location.item && !activeItem)) && <p role="alert" className="px-3 py-2 text-sm"><WorkspaceText text="This setting could not be opened. Choose the correct salon in All Settings." /></p>}
@@ -793,10 +795,8 @@ export function SettingsHubClient({
               </p>
             ) : null}
           </header>
-          {!detail && activeGroup.id.startsWith("salon-") ? (
-            <p className="salon-setup-intro">
-              <WorkspaceText text="Start with salon information, then add services, your team and booking hours. Review Go online when you are ready to welcome customers. You can return here to change any setting." />
-            </p>
+          {!detail && activeGroup.items.some(item => item.id === activeGroup.id + "-setup-status") ? (
+            <SetupStatus key={activeGroup.id} salonId={activeGroup.id.slice(6)} open={() => reveal(activeGroup.id + "-setup-status")} />
           ) : null}
           {!detail ? (
             <nav
@@ -847,7 +847,8 @@ export function SettingsHubClient({
             {groups.map((g) =>
               g.items.map((i) => {
                 const active = detail && i.id === activeItem?.id;
-                return visited.includes(i.id) ? (
+                const status = i.id === g.id + "-setup-status";
+                return visited.includes(i.id) && (!status || active) ? (
                   <section
                     key={i.id}
                     id={i.id}
@@ -861,12 +862,12 @@ export function SettingsHubClient({
                         i.id === "login-security" || i.id === "delete-account"
                       }
                     >
-                      <SettingsChildPages
+                      {status ? i.content : <SettingsChildPages
                         showTitle
                         label={getSettingCopy(g.id, i.id).label}
                       >
                         {i.content}
-                      </SettingsChildPages>
+                      </SettingsChildPages>}
                     </SettingContent>
                   </section>
                 ) : null;
@@ -876,7 +877,7 @@ export function SettingsHubClient({
 
           {detail &&
           activeGroup.id.startsWith("salon-") &&
-          setupPosition >= 0 && (!focusedEditor || guidedSetup) ? (
+          setupPosition >= 0 && guidedSetup ? (
             <nav
               className="salon-setup-next"
               aria-label={__vt("Set up your salon")}

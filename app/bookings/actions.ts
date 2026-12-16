@@ -1,5 +1,6 @@
 "use server";
 
+import { validOnlineBookingWindow } from "@/lib/online-booking-window-form";
 import type { BookingEditSaveRequest, BookingEditSaveResult } from "@/types/booking-edit";
 
 import {
@@ -45,6 +46,12 @@ export type BookingActionResult = {
   checkoutUrl?: string;
   staffId?: string;
   ticketId?: string;
+  committedBooking?: {
+    id: string;
+    status: string;
+    confirmationStatus: string;
+    updatedAt: string;
+  };
 };
 
 export type OwnerAppointmentLineInput = {
@@ -150,6 +157,7 @@ export type UpdateBookingSettingsInput = {
   confirmationMode: BookingConfirmationMode;
   defaultCleanupBufferMinutes: number;
   guestBookingEnabled: boolean;
+  onlineBookingWindowEnabled?: boolean;
   maximumAdvanceWindowDays: number;
   minimumLeadTimeMinutes: number;
   onlineBookingVisible: boolean;
@@ -773,102 +781,12 @@ async function convertBookingToTicketWithContext(
   return success("POS ticket is ready.", bookingId, data);
 }
 
-function uniqueIds(ids: Array<string | null | undefined>) {
-  return [
-    ...new Set(
-      ids
-        .map((id) => cleanId(id))
-        .filter((id): id is string => Boolean(id)),
-    ),
-  ];
-}
-
 function revalidateBookingChange(bookingId: string) {
   revalidatePath("/bookings");
   revalidatePath("/my-bookings");
   revalidatePath(`/my-bookings/${bookingId}`);
   revalidatePath("/staff/appointments");
   revalidatePath("/notifications");
-}
-
-async function resolveBookingRequestNotifications(
-  context: BookingActionContext,
-  bookingId: string,
-) {
-  const { data, error } = await context.supabase.rpc(
-    "resolve_public_booking_request_notifications",
-    {
-      target_booking_id: bookingId,
-    },
-  );
-
-  if (error) {
-    console.error("Supabase booking request notification resolution failed", {
-      bookingId,
-      code: error.code,
-      details: error.details,
-      hint: error.hint,
-      message: error.message,
-    });
-    return;
-  }
-
-  const payload = data as { code?: string; message?: string; ok?: boolean } | null;
-
-  if (payload?.ok === false) {
-    console.error("Booking request notification resolution rejected", {
-      bookingId,
-      code: payload.code,
-      message: payload.message,
-    });
-  }
-}
-
-async function notifyBookingChange(
-  context: BookingActionContext,
-  input: {
-    bookingId: string;
-    changeType: string;
-    newStaffIds?: string[];
-    oldStaffIds?: string[];
-  },
-) {
-  const { error } = await context.supabase.rpc("notify_booking_change", {
-    p_actor_user_id: context.user.id,
-    p_change_type: input.changeType,
-    p_new_staff_ids: input.newStaffIds ?? [],
-    p_old_staff_ids: input.oldStaffIds ?? [],
-    target_booking_id: input.bookingId,
-  });
-
-  if (error) {
-    console.error("Supabase booking change notification failed", {
-      bookingId: input.bookingId,
-      changeType: input.changeType,
-      code: error.code,
-      details: error.details,
-      hint: error.hint,
-      message: error.message,
-    });
-  }
-}
-
-async function loadCurrentBookingStaffIds(
-  context: BookingActionContext,
-  bookingId: string,
-) {
-  const { data, error } = await context.supabase
-    .from("booking_lines")
-    .select("assigned_staff_id")
-    .eq("booking_id", bookingId)
-    .eq("salon_id", context.salon.id)
-    .returns<{ assigned_staff_id: string | null }[]>();
-
-  if (error) {
-    throw error;
-  }
-
-  return uniqueIds((data ?? []).map((line) => line.assigned_staff_id));
 }
 
 function validateAppointmentInput(input: CreateOwnerAppointmentInput) {
@@ -1086,17 +1004,32 @@ export async function saveOwnerWorkspaceBookingAction(input: {
     }
     if(input.shiftStartLocal!==undefined&&(typeof input.shiftStartLocal!=='string'||input.startLocal!==undefined||input.endLocal!==undefined||input.serviceIds!==undefined))return failure('Choose only the new appointment start time.',{field:'shiftStartLocal'});
     const bookingId=cleanId(input.bookingId);if(!bookingId||!input.expectedUpdatedAt)return failure('Open the latest appointment before saving.');
+    const actionContext=context.data;
+    async function commit(changes:Record<string,unknown>):Promise<BookingActionResult>{
+      const {data,error}=await actionContext.supabase.rpc('save_owner_workspace_booking',{
+        p_salon:actionContext.salon.id,p_booking:bookingId,p_expected:input.expectedUpdatedAt,p_changes:changes,
+      });
+      if(error)return failure(error.message,{code:error.message.includes('changed on another screen')?'conflict':'database_error'});
+      const result=data as {ok?:boolean;code?:string;message?:string;booking_id?:string;status?:string;confirmation_status?:string;updated_at?:string;noShowHistory?:import("@/lib/booking-no-show").NoShowHistoryItem[]}|null;
+      if(!result?.ok)return {ok:false,code:result?.code,message:result?.message??'Unable to save this appointment. Refresh it before trying again.',noShowHistory:result?.noShowHistory};
+      if(result.booking_id!==bookingId||typeof result.status!=='string'||typeof result.confirmation_status!=='string'||typeof result.updated_at!=='string'||!Number.isFinite(Date.parse(result.updated_at))){
+        return failure('The appointment response could not be verified. Refresh it before trying again.',{code:'outcome_unknown'});
+      }
+      const committedBooking={id:bookingId,status:result.status,confirmationStatus:result.confirmation_status,updatedAt:result.updated_at};
+      // Cache/transport work follows the acknowledged transaction. Its failure
+      // cannot truthfully turn a committed booking back into a failed save.
+      try{revalidateBookingChange(bookingId);}catch{console.error('Saved appointment cache refresh failed',{bookingId});}
+      try{after(async()=>{try{await broadcastPosStaffChange(actionContext.salon.id,'booking');}catch{console.error('Saved appointment broadcast failed',{bookingId});}});}catch{console.error('Saved appointment broadcast scheduling failed',{bookingId});}
+      return {...success('Appointment changes saved.',bookingId),committedBooking};
+    }
+    // Confirmation needs no settings/catalog/staff preparation. The one RPC
+    // rechecks authority, version and no-show review under the booking lock.
+    const confirmOnly=input.command==='confirm'&&input.startLocal===undefined&&input.endLocal===undefined&&input.shiftStartLocal===undefined&&input.serviceIds===undefined&&input.lineAssignments===undefined&&input.publicNotes===undefined&&input.internalNotes===undefined;
+    if(confirmOnly)return await commit({command:'confirm',reason:cleanString(input.reason),acknowledge_no_show:input.acknowledgeNoShow===true,override_reason:cleanString(input.overbookingOverrideReason)});
     const {data:booking,error:loadError}=await context.data.supabase.from('bookings').select('id,start_at,end_at,updated_at,staff_id').eq('id',bookingId).eq('salon_id',context.data.salon.id).single();
     if(loadError||!booking)return failure('Appointment not found.');
     if(Date.parse(booking.updated_at)!==Date.parse(input.expectedUpdatedAt))return failure('This appointment changed on another screen. Your changes are still here. Review the latest appointment before saving.',{code:'conflict'});
-    if(input.command==='confirm' && !input.acknowledgeNoShow){
-      const {data:history,error:historyError}=await context.data.supabase.rpc('get_booking_no_show_history',{p_booking:bookingId});
-      if(historyError)return failure(historyError.message,{code:'database_error'});
-      const noShowHistory=history as import("@/lib/booking-no-show").NoShowHistoryItem[];
-      if(noShowHistory?.length)return {ok:false,code:'no_show_review_required',message:'Review previous no-shows before confirming.',noShowHistory};
-    }
     const settings=await loadBookingSettings(context.data),changes:Record<string,unknown>={};
-    const oldStaffIds=await loadCurrentBookingStaffIds(context.data,bookingId);
     let startAt=booking.start_at;
     if(input.shiftStartLocal!==undefined){
       const start=localDateTimeToUtcIso(input.shiftStartLocal,settings.timezone);
@@ -1122,20 +1055,17 @@ export async function saveOwnerWorkspaceBookingAction(input: {
     if(input.internalNotes!==undefined)changes.internal_notes=cleanString(input.internalNotes);
     if(input.command){changes.command=input.command;changes.reason=cleanString(input.reason);changes.acknowledge_no_show=input.acknowledgeNoShow===true;}
     changes.override_reason=cleanString(input.overbookingOverrideReason);
-    const {error}=await context.data.supabase.rpc('save_pos_workspace_booking',{p_booking:bookingId,p_expected:input.expectedUpdatedAt,p_changes:changes});
-    if(error)return failure(error.message,{code:error.message.includes('changed on another screen')?'conflict':'database_error'});
-    const internalNotesOnly=input.internalNotes!==undefined&&input.publicNotes===undefined&&input.startLocal===undefined&&input.shiftStartLocal===undefined&&input.serviceIds===undefined&&input.lineAssignments===undefined&&input.command===undefined;
-    if(!internalNotesOnly)await notifyBookingChange(context.data,{bookingId,changeType:'workspace_updated',oldStaffIds,newStaffIds:await loadCurrentBookingStaffIds(context.data,bookingId)});
-    if(input.command==='confirm')await resolveBookingRequestNotifications(context.data,bookingId);
-    revalidateBookingChange(bookingId);
-    after(()=>broadcastPosStaffChange(context.data.salon.id,'booking'));
+    const committed=await commit(changes);
+    if(!committed.ok)return committed;
     if((input.command==='check_in'&&settings.ticketCreationMode==='on_check_in')||(input.command==='start_service'&&settings.ticketCreationMode==='on_service_start')){
-      const ticket=await convertBookingToTicketWithContext(context.data,bookingId);
-      if(ticket.ok)return success('Appointment saved and ticket is ready.',bookingId,ticket.ticketId);
-      return {ok:true,bookingId,message:'Appointment saved. Open the appointment to prepare its ticket: '+ticket.message};
+      try{
+        const ticket=await convertBookingToTicketWithContext(context.data,bookingId);
+        if(ticket.ok)return {...committed,message:'Appointment saved and ticket is ready.',ticketId:ticket.ticketId};
+        return {...committed,message:'Appointment saved. Open the appointment to prepare its ticket: '+ticket.message};
+      }catch{return {...committed,message:'Appointment saved. Reopen it to verify its POS ticket before trying ticket creation again.'};}
     }
-    return success('Appointment changes saved.',bookingId);
-  }catch(error){return failure(error instanceof Error?error.message:'Unable to save this appointment. Your changes are still here.',{code:'database_error'});}
+    return committed;
+  }catch{return failure('Unable to verify the appointment update. Refresh it before trying again.',{code:'outcome_unknown'});}
 }
 
 function isValidTimeZone(value: string) {
@@ -1204,6 +1134,13 @@ export async function updateBookingSettingsAction(
 
     if (rangeErrors.length > 0) {
       return failure(rangeErrors[0], { field: "settings" });
+    }
+
+    if (input.onlineBookingWindowEnabled !== undefined && typeof input.onlineBookingWindowEnabled !== "boolean") {
+      return failure("Invalid online booking window.", { field: "settings" });
+    }
+    if (input.onlineBookingWindowEnabled && !validOnlineBookingWindow(input.minimumLeadTimeMinutes, input.maximumAdvanceWindowDays)) {
+      return failure("The booking window must be longer than the minimum notice.", { field: "settings" });
     }
 
     if (!slotIntervals.has(input.slotIntervalMinutes)) {
@@ -1304,8 +1241,15 @@ export async function updateBookingSettingsAction(
           confirmation_mode: input.confirmationMode,
           default_cleanup_buffer_minutes: input.defaultCleanupBufferMinutes,
           guest_booking_enabled: input.guestBookingEnabled,
-          maximum_advance_window_days: input.maximumAdvanceWindowDays,
-          minimum_lead_time_minutes: input.minimumLeadTimeMinutes,
+          // Older clients still echo retired values. Only an explicit edit may
+          // change restrictions, including when saving unrelated settings.
+          ...(input.onlineBookingWindowEnabled === undefined ? {} : {
+            online_booking_window_enabled: input.onlineBookingWindowEnabled,
+            ...(input.onlineBookingWindowEnabled ? {
+              maximum_advance_window_days: input.maximumAdvanceWindowDays,
+              minimum_lead_time_minutes: input.minimumLeadTimeMinutes,
+            } : {}),
+          }),
           online_booking_visible: input.onlineBookingVisible,
           same_day_booking_enabled: input.sameDayBookingEnabled,
           salon_id: context.data.salon.id,

@@ -2,6 +2,8 @@
 .settings-compact-v2 .settings-salon-compact,
 .settings-compact-v2 .settings-pos-compact { display:grid; gap:4px; min-width:0; }
 .settings-compact-v2 .settings-salon-compact .settings-booking-columns {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;}
+.settings-compact-v2 .settings-salon-compact .booking-advance-fields {margin:0 0 12px;padding:0;border:0;min-width:0}
+.settings-compact-v2 .settings-salon-compact .booking-advance-fields .settings-input {min-width:0;min-height:44px;width:100%}
 .settings-compact-v2 .settings-salon-compact .settings-booking-fields {display:grid;grid-template-columns:minmax(0,1fr);gap:0;}
 .settings-compact-v2 .settings-salon-compact .settings-booking-timing {padding:0;border:0;}
 .settings-compact-v2 .settings-salon-compact .settings-booking-timing h3 {margin:4px 0;font-size:13px;}

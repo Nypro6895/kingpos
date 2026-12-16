@@ -2,7 +2,7 @@
 import { useDialogViewport } from "@/components/use-dialog-viewport";
 import { SalonName } from "@/components/salon-member-badge";
 
-import { readBookingMonthCounts } from "./actions";
+import { loadBookingMonthCounts } from "@/lib/booking-month-counts-client";
 import { StatusChip, statusLabel } from "@/components/status-chip";
 import { appointmentState } from "@/lib/appointment-state";
 import { useTransientOverlay } from "@/components/overlay-dismissal";
@@ -37,6 +37,8 @@ import { confirmNoShowHistory } from "@/components/booking-ui/no-show-confirmati
 import { bookingStatusLabel } from "@/lib/booking-no-show";
 import { getSalonOnlineBookingStatus } from "@/lib/booking-status";
 import { BookingGlance, BookingReadStatus, type BookingReadFeedback } from "./booking-glance";
+import { projectNotificationOwnerBookings, useNotificationBookingCommits } from "@/lib/notification-booking-commit-client";
+import { canApplyBookingConfirmation, type BookingConfirmationReceipt } from "@/lib/booking-status-receipt";
 
 async function reviewBeforeConfirm<T extends { acknowledgeNoShow?: boolean }>(action: (input: T) => Promise<BookingActionResult>, input: T) {
   const result = await action(input);
@@ -80,6 +82,7 @@ import { createPortal } from "react-dom";
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -1810,7 +1813,7 @@ function AppointmentRowEditDialog({
   const __vt = useWorkspaceTranslation();
 
   const booking = serverBooking;
-  
+
   const [result, setResult] = useState<BookingActionResult | null>(null);
   const [isPending, startTransition] = useTransition();
   const [startLocal, setStartLocal] = useState(
@@ -1856,7 +1859,7 @@ function AppointmentRowEditDialog({
     setResult(response);
 
     if (response.ok) {
-      
+
       onClose();
     }
   }
@@ -2751,7 +2754,7 @@ function AppointmentTableRow({
   const __vt = useWorkspaceTranslation();
 
   const [booking,setBooking]=useState(serverBooking);
-  
+
   const timeAnchorRef = useRef<HTMLButtonElement | null>(null);
   const servicesAnchorRef = useRef<HTMLButtonElement | null>(null);
   const professionalAnchorRef = useRef<HTMLButtonElement | null>(null);
@@ -2823,7 +2826,7 @@ function AppointmentTableRow({
       setResult(response);
 
       if (response.ok) {
-        
+
       }
     });
   }
@@ -2864,7 +2867,7 @@ function AppointmentTableRow({
       });
       setDraft(originalDraft);
       setPopover(null);
-      
+
     });
   }
 
@@ -3317,10 +3320,11 @@ function CustomerInspirationSection({
   );
 }
 
-function DetailDrawer({booking, canManage, onClose, onRepeat, options, timezone}: {
+function DetailDrawer({booking, canManage, onClose, onConfirmed, onRepeat, options, timezone}: {
   booking: BookingWorkspaceItem;
   canManage: boolean;
   onClose: () => void;
+  onConfirmed?: (booking: NonNullable<BookingActionResult["committedBooking"]>) => void;
   onRepeat?: (prefill: OwnerRepeatPrefill) => void;
   options: BookingWorkspaceClientProps["options"];
   settings: BookingWorkspaceClientProps["settings"];
@@ -3328,7 +3332,7 @@ function DetailDrawer({booking, canManage, onClose, onRepeat, options, timezone}
 }) {
   const scope = useExperienceScope()?.context.scope;
   const clock = useBookingClock();
-  return <AppointmentDetailDialog key={`${scope}:${booking.id}`} booking={booking} canManage={canManage} onClose={onClose} options={options} timezone={timezone}
+  return <AppointmentDetailDialog key={`${scope}:${booking.id}`} booking={booking} canManage={canManage} onClose={onClose} onConfirmed={onConfirmed} options={options} timezone={timezone}
     inspiration={<CustomerInspirationSection booking={booking} />}
     customerHistory={<HistoryLinkControl owner bookingId={booking.id} timezone={timezone} />}
     relatedActions={(current, pending) => <>
@@ -3420,7 +3424,7 @@ function AppointmentDrawer({
 }) {
   const __vt = useWorkspaceTranslation();
 
-  
+
   const [step, setStep] = useState(0);
   const [resultState, setResultState] = useState<{signature:string;result:BookingActionResult}|null>(null);
   const [isPending, startTransition] = useTransition();
@@ -4297,11 +4301,25 @@ function BookingPagePanel({
   );
 }
 
-function OwnerAgenda({bookings, filters, range, timezone, canManage, onOpen}: {
+function OwnerAgendaColumns({ viewControl }: { viewControl?: ReactNode }) {
+  return <div className="owner-agenda-columns">
+    {["Time", "Staff", "Services", "Customer"].map(label => <span key={label}><WorkspaceText text={label} /></span>)}
+    <span className="owner-agenda-view-control">{viewControl}</span>
+  </div>;
+}
+
+function OwnerAgenda({bookings, filters, range, timezone, canManage, onOpen, onSaved, viewControl, editingBookingId, onEditingChange, relatedActions, scopeKey, onConfirmed}: {
   bookings: BookingWorkspaceItem[]; filters: BookingWorkspaceFilters; range: BookingWorkspaceClientProps["range"];
   timezone: string; canManage: boolean; onOpen: (booking: BookingWorkspaceItem) => void;
+  onSaved?: (booking: BookingWorkspaceItem) => void; viewControl?: ReactNode;
+  editingBookingId?: string | null; onEditingChange?: (id: string, editing: boolean) => void;
+  relatedActions?: (booking: BookingWorkspaceItem) => ReactNode;
+  scopeKey: string;
+  onConfirmed?: (receipt: BookingConfirmationReceipt, expectedUpdatedAt: string) => boolean;
 }) {
   const root = useRef<HTMLDivElement>(null);
+  const [editingSnapshot, setEditingSnapshot] = useState<{ scope: string; date: string; booking: BookingWorkspaceItem } | null>(null);
+  const pinned = canManage && editingSnapshot?.scope === scopeKey && editingSnapshot.booking.id === editingBookingId ? editingSnapshot : null;
   useEffect(() => {
     function dismiss(event: PointerEvent) {
       const target = event.target as Element;
@@ -4313,24 +4331,31 @@ function OwnerAgenda({bookings, filters, range, timezone, canManage, onOpen}: {
     document.addEventListener("pointerdown", dismiss);
     return () => document.removeEventListener("pointerdown", dismiss);
   }, []);
-  const visible = rangeScopedBookings(bookings, filters, timezone).slice().sort((a,b)=>Date.parse(a.start_at)-Date.parse(b.start_at));
+  const visible = rangeScopedBookings(bookings, filters, timezone).filter(booking => booking.id !== pinned?.booking.id);
+  if (pinned) visible.push(bookings.find(booking => booking.id === pinned.booking.id) ?? pinned.booking);
+  visible.sort((a,b)=>Date.parse(a.start_at)-Date.parse(b.start_at));
+  const displayDate = (booking: BookingWorkspaceItem) => booking.id === pinned?.booking.id ? pinned.date : dateParts(booking.start_at,timezone).date;
   const groups = filters.view === "week" ? range.days : filters.dateRange === "day" ? [{date:filters.date,label:""}] :
-    [...new Set(visible.map(item=>dateParts(item.start_at,timezone).date))].map(date=>({date,label:formatDateOnly(`${date}T12:00:00Z`,timezone)}));
+    [...new Set(visible.map(displayDate))].map(date=>({date,label:formatDateOnly(`${date}T12:00:00Z`,timezone)}));
   return <div className="owner-agenda" ref={root}>
+    {!groups.length ? <OwnerAgendaColumns viewControl={viewControl} /> : null}
     {!visible.length && filters.view !== "week" ? <p className="owner-agenda-empty"><WorkspaceText text="No appointments for this selection. Choose another date or clear filters." /></p> : null}
-    {groups.map(day => {
-      const items = visible.filter(item=>dateParts(item.start_at,timezone).date===day.date);
+    {groups.map((day, dayIndex) => {
+      const items = visible.filter(item=>displayDate(item)===day.date);
       return <section key={day.date} className="owner-agenda-day">
         {day.label ? <div className="owner-agenda-day-heading"><h2><WorkspaceText text={day.label} /></h2><span>{items.length ? `${countBookedAppointments(items)} booked` : <WorkspaceText text="No appointments" />}</span></div> : null}
-        {!!items.length && <div className="owner-agenda-columns" aria-hidden="true">{["Time", "Staff", "Services", "Customer", ""].map((label,index)=><span key={index}><WorkspaceText text={label}/></span>)}</div>}
-        {items.map(booking=><OwnerAgendaRow key={`${booking.id}:${booking.updated_at}`} booking={booking} timezone={timezone} canManage={canManage} onOpen={onOpen} inspiration={<CustomerInspirationSection booking={booking}/>}/>)}
+        {items.length || dayIndex === 0 ? <div inert={editingBookingId ? true : undefined}><OwnerAgendaColumns viewControl={dayIndex === 0 ? viewControl : undefined} /></div> : null}
+        {items.map(booking=><div key={booking.id} inert={editingBookingId && editingBookingId !== booking.id ? true : undefined}><OwnerAgendaRow booking={booking} timezone={timezone} canManage={canManage} onOpen={onOpen} onSaved={onSaved} onConfirmed={onConfirmed} onEditingChange={editing => {
+          setEditingSnapshot(current => editing ? current?.scope === scopeKey && current.booking.id === booking.id ? current : { scope: scopeKey, date: dateParts(booking.start_at, timezone).date, booking } : current?.booking.id === booking.id ? null : current);
+          onEditingChange?.(booking.id, editing);
+        }} inspiration={<CustomerInspirationSection booking={booking}/>} relatedActions={relatedActions?.(booking)}/></div>)}
       </section>;
     })}
   </div>;
 }
 
 export function BookingWorkspaceClient({
-  bookings,
+  bookings: loadedBookings,
   canManageBookings,
   filters,
   options,
@@ -4347,12 +4372,57 @@ export function BookingWorkspaceClient({
   calendarRead,
 }: BookingWorkspaceClientProps) {
   const __vt = useWorkspaceTranslation();
+  const bookingClock = useBookingClock();
 
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const selectedBookingId =
+  const experience = useExperienceScope();
+  const scope = experience?.context.scope;
+  const bookingScope = `${scope ?? ""}:${salonId}`;
+  const [acknowledgedBookings, setAcknowledgedBookings] = useState<{ scope: string; rows: Record<string, BookingWorkspaceItem> }>({ scope: bookingScope, rows: {} });
+  const savedBookings = useMemo(() => loadedBookings.map(booking => {
+    const saved = acknowledgedBookings.scope === bookingScope ? acknowledgedBookings.rows[booking.id] : undefined;
+    return saved && saved.salon_id === booking.salon_id && Date.parse(saved.updated_at) > Date.parse(booking.updated_at) ? saved : booking;
+  }), [loadedBookings, acknowledgedBookings, bookingScope]);
+  const rememberSavedBooking = useCallback((booking: BookingWorkspaceItem) => {
+    if (booking.salon_id !== salonId) return;
+    setAcknowledgedBookings(current => {
+      const rows = current.scope === bookingScope ? current.rows : {};
+      if (rows[booking.id] && Date.parse(rows[booking.id].updated_at) > Date.parse(booking.updated_at)) return current;
+      return { scope: bookingScope, rows: { ...rows, [booking.id]: booking } };
+    });
+  }, [bookingScope, salonId]);
+  useEffect(() => {
+    const reset = () => { setAcknowledgedBookings({ scope: "", rows: {} }); setConfirmations({ scope: "", items: {} }); };
+    const events = ["reylumi:experience-reset", "reylumi:app-local-reset", "reylumi:experience-scope-changed", "reylumi:experience-access-changed", "reylumi:app-local-access-changed"];
+    events.forEach(event => window.addEventListener(event, reset));
+    return () => events.forEach(event => window.removeEventListener(event, reset));
+  }, []);
+  const notificationCommits = useNotificationBookingCommits(scope, experience?.context.viewerId, salonId);
+  const notificationProjection = useMemo(() => projectNotificationOwnerBookings(savedBookings, notificationCommits, filters.status), [savedBookings, notificationCommits, filters.status]);
+  const [confirmations, setConfirmations] = useState<{
+    scope: string;
+    items: Record<string, BookingConfirmationReceipt & { expectedUpdatedAt: string }>;
+  }>({ scope: bookingScope, items: {} });
+  const bookings = useMemo(() => notificationProjection.bookings.flatMap(booking => {
+    const confirmed = confirmations.scope === bookingScope ? confirmations.items[booking.id] : undefined;
+    if (!confirmed || !canApplyBookingConfirmation(booking, confirmed.expectedUpdatedAt, confirmed)) return [booking];
+    if (filters.status && filters.status !== "confirmed" && filters.status !== "scheduled") return [];
+    return [{ ...booking, status: "confirmed" as const, normalizedStatus: "confirmed" as const,
+      confirmation_status: "confirmed" as const, updated_at: confirmed.updatedAt }];
+  }), [notificationProjection.bookings, confirmations, bookingScope, filters.status]);
+  const acceptConfirmation = (receipt: BookingConfirmationReceipt, expectedUpdatedAt: string) => {
+    const source = notificationProjection.bookings.find(row => row.id === receipt.id && row.salon_id === salonId);
+    if (!scope || !source || !canApplyBookingConfirmation(source, expectedUpdatedAt, receipt)) return false;
+    setConfirmations(previous => ({ scope: bookingScope, items: { ...(previous.scope === bookingScope ? previous.items : {}), [receipt.id]: { ...receipt, expectedUpdatedAt } } }));
+    return true;
+  };
+  const routeIdentity = `${pathname}?${searchParams.toString()}`;
+  const routeBookingId =
     searchParams.get("bookingId") ?? filters.selectedBookingId;
+  const [localSelection, setLocalSelection] = useState<{ scope: string; route: string; id: string | null } | null>(null);
+  const selectedBookingId = localSelection?.scope === bookingScope && localSelection.route === routeIdentity ? localSelection.id : routeBookingId;
   const selectedBooking = useMemo(
     () =>
       selectedBookingId
@@ -4362,7 +4432,6 @@ export function BookingWorkspaceClient({
   );
   const focusRoot = useRef<HTMLElement>(null);
   const focusedRequests = useRef(new Set<string>());
-  const scope = useExperienceScope()?.context.scope;
   const requestedFocus = searchParams.get("focusBookingId");
   const focusBookingId = requestedFocus && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestedFocus) ? requestedFocus.toLowerCase() : null;
   useEffect(() => {
@@ -4389,6 +4458,29 @@ export function BookingWorkspaceClient({
   const [createdNotice, setCreatedNotice] = useState(false);
   const [timeline, setTimeline] = useState(false);
   const [staffCalendar, setStaffCalendar] = useState(false);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [editingBookingId, setEditingBookingId] = useState<string | null>(null);
+  const setInlineEditing = useCallback((id: string, editing: boolean) => {
+    setEditingBookingId(current => editing ? id : current === id ? null : current);
+  }, []);
+  useLayoutEffect(() => {
+    if (!editingBookingId || !focusRoot.current) return;
+    // Inline editing keeps the calendar visible. Match the original modal's
+    // protection against shell navigation discarding a pending appointment draft.
+    const changed: { element: HTMLElement; inert: boolean }[] = [];
+    let current: HTMLElement = focusRoot.current;
+    while (current.parentElement) {
+      for (const sibling of current.parentElement.children) {
+        if (sibling !== current && sibling instanceof HTMLElement) {
+          changed.push({ element: sibling, inert: sibling.inert });
+          sibling.setAttribute("inert", "");
+        }
+      }
+      current = current.parentElement;
+      if (current === document.body) break;
+    }
+    return () => changed.forEach(({ element, inert }) => { if (inert) element.setAttribute("inert", ""); else element.removeAttribute("inert"); });
+  }, [editingBookingId, bookingScope]);
   const navigation = useRef<HTMLDivElement>(null);
   useEffect(()=>{
     function dismiss(event: MouseEvent) {navigation.current?.querySelectorAll<HTMLDetailsElement>('details[open]').forEach(item=>{if(!item.contains(event.target as Node))item.open=false;});}
@@ -4397,7 +4489,7 @@ export function BookingWorkspaceClient({
     return ()=>{document.removeEventListener('click',dismiss);document.removeEventListener('keydown',escape);};
   },[]);
   const today=todayInTimeZone(timezone), tomorrow=addDays(today,1);
-  const loadMonthCounts = useCallback((month: string) => readBookingMonthCounts(month), []);
+  const loadMonthCounts = useCallback((month: string, options?: {signal?: AbortSignal}) => loadBookingMonthCounts(month, scope, options?.signal), [scope]);
   function goDay(date:string) {
     setTimeline(false);
     router.push(buildUrl(pathname,searchParams,{date,range:null,view:"day",tab:"calendar",bookingId:null}),{scroll:false});
@@ -4406,17 +4498,21 @@ export function BookingWorkspaceClient({
 
 
   function openBooking(booking: BookingWorkspaceItem) {
-    router.replace(
-      buildUrl(pathname, searchParams, { bookingId: booking.id }),
-      { scroll: false },
-    );
+    if (!bookings.some(item => item.id === booking.id && item.salon_id === salonId)) return;
+    setLocalSelection({ scope: bookingScope, route: routeIdentity, id: booking.id });
   }
 
   function closeBooking() {
-    router.replace(buildUrl(pathname, searchParams, { bookingId: null }), {
-      scroll: false,
-    });
+    setLocalSelection({ scope: bookingScope, route: routeIdentity, id: null });
   }
+
+  useTransientOverlay(closeBooking, Boolean(selectedBooking));
+
+  const scheduleViewControl = filters.tab === "calendar" && pathname === "/bookings" ? <OwnerCalendarViewChoice staffView={staffCalendar} onChange={value => {
+    setStaffCalendar(value);
+    if (value && (filters.dateRange !== "day" || filters.view === "week")) goDay(filters.date);
+  }} /> : null;
+  const waitingForSchedule = Boolean(calendarRead?.preview || !bookings.length && calendarRead && (calendarRead.checking || calendarRead.offline || calendarRead.error));
 
   function openNewAppointment() {
     setDrawerPrefill({
@@ -4470,6 +4566,16 @@ export function BookingWorkspaceClient({
     filters,
     timezone,
   ));
+  function inlineRelatedActions(booking: BookingWorkspaceItem) {
+    return <div className="owner-booking-related-actions">
+      {canManageBookings ? <>
+        <OwnerBookAgain booking={booking} options={options} date={today} onRepeat={openRepeatAppointment} />
+        <HistoryLinkControl key={`${scope}:${booking.id}`} owner bookingId={booking.id} timezone={timezone} />
+        {["pending", "scheduled", "confirmed"].includes(booking.status) && bookingClock > 0 && Date.parse(booking.start_at) > bookingClock ? <ResendBookingLink key={`resend:${scope}:${booking.id}`} bookingId={booking.id} email={booking.customer?.email} phone={booking.customer?.phone} /> : null}
+      </> : null}
+      {booking.events?.length ? <details className="owner-booking-history"><summary><WorkspaceText text="Appointment history" /></summary>{booking.events.map(event => <p key={event.id}><WorkspaceText text={event.event_type.replace(/_/g, " ")} /> · {new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: timezone }).format(new Date(event.created_at))}</p>)}</details> : null}
+    </div>;
+  }
   const setupIncomplete = Object.values(bookingReadinessSteps({ settings, warnings })).some((ready) => !ready);
 
   return (
@@ -4479,13 +4585,13 @@ export function BookingWorkspaceClient({
       data-booking-surface="owner"
       data-testid="booking-owner-root"
     >
-      <section className="booking-owner-header owner-schedule-header" ref={navigation}>
+      <section className="booking-owner-header owner-schedule-header" ref={navigation} inert={editingBookingId ? true : undefined}>
         <div className="flex min-w-0 items-center gap-3">
 <nav style={{ flex: "1 1 auto", minWidth: 0 }} className="owner-schedule-tabs" aria-label={__vt("Booking schedule")}>
           <button type="button" aria-current={filters.tab==='calendar' && filters.date===today && filters.dateRange==='day' && filters.view!=='week'?"page":undefined} onClick={()=>goDay(today)}><CalendarIcon/><span><WorkspaceText text="Today" /></span></button>
           <button type="button" aria-current={filters.tab==='calendar' && filters.date===tomorrow && filters.dateRange==='day' && filters.view!=='week'?"page":undefined} onClick={()=>goDay(tomorrow)}><ChevronIcon direction="right"/><span><WorkspaceText text="Next day" /></span></button>
-          <details data-dismissible-popover className="owner-schedule-menu"><summary><CalendarIcon/><span><WorkspaceText text="Calendar" /></span></summary><div className="owner-schedule-popover">
-            <SchedulePicker today={today} loadCounts={loadMonthCounts} key={filters.date} date={filters.date} range={filters.dateRange} status={filters.status ?? ""} onChange={value => {
+          <details data-dismissible-popover className="owner-schedule-menu" onToggle={event => setCalendarOpen(event.currentTarget.open)}><summary><CalendarIcon/><span><WorkspaceText text="Calendar" /></span></summary><div className="owner-schedule-popover">
+            <SchedulePicker enabled={calendarOpen} today={today} loadCounts={loadMonthCounts} key={filters.date} date={filters.date} range={filters.dateRange} status={filters.status ?? ""} onChange={value => {
               setTimeline(false); setStaffCalendar(false);
               router.push(buildUrl(pathname, searchParams, { date:value.date, range:value.range === "day" ? null : value.range, status:value.status || null, view:"list", tab:"calendar", bookingId:null }), {scroll:false});
               navigation.current?.querySelectorAll<HTMLDetailsElement>('details[open]').forEach(item=>item.open=false);
@@ -4498,13 +4604,16 @@ export function BookingWorkspaceClient({
 <ContextualSupport />
 </div>
         <div className="owner-schedule-date">
+          <div className="owner-schedule-date-label">
           <h1 data-pos-context-title>{filters.tab==='calendar' && calendarRead?.preview ? calendarRead.preview.range.label : filters.tab==='calendar' ? `${filters.dateRange==='day' && filters.view!=='week' ? filters.date===today?'Today, ':filters.date===tomorrow?'Tomorrow, ':'' : ''}${filters.dateRange==='day' && filters.view!=='week' ? new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(`${filters.date}T12:00:00Z`)):formatToolbarRange(filters,timezone)}` : filters.tab==='booking-page'?'Booking page':filters.tab==='availability'?'Availability':<WorkspaceText text="Booking settings" />}</h1>
+          </div>
           <div><span><WorkspaceText text={filters.tab === "availability" ? `${options.staff.length} professionals` : calendarRead?.preview ? "Schedule ready" : calendarRead && !bookings.length && (calendarRead.checking || calendarRead.offline || calendarRead.error) ? "Checking the latest schedule…" : `${appointmentCount} booked`} /></span>{canManageBookings && filters.tab !== "availability" ? <button type="button" className="owner-schedule-new" data-testid="booking-owner-new-appointment" disabled={Boolean(calendarRead?.preview && calendarRead.preview.filters.date !== filters.date)} onClick={openNewAppointment}><WorkspaceText text="＋ New" /></button>:null}</div>
         </div>
         {filters.query || filters.staffId || filters.status || filters.serviceId || filters.source ? <div className="owner-active-filter"><WorkspaceText text="Filtered appointments" /> <a href={buildUrl(pathname,searchParams,{q:null,staff:null,status:null,service:null,source:null})}><WorkspaceText text="Clear filters" /></a></div>:null}
       </section>
 
       <section className={styles.ownerContent}>
+        {notificationProjection.dirtyBookingIds.length > 0 ? <p role="status" className="px-4 py-2 text-sm text-zinc-600"><WorkspaceText text="An appointment changed. Check its latest details before making further changes." /></p> : null}
         {calendarRead && filters.tab === "calendar" ? <BookingReadStatus {...calendarRead} /> : null}
         {filters.tab === "calendar" ? (
           <>
@@ -4512,11 +4621,11 @@ export function BookingWorkspaceClient({
               className={styles.workspaceCard}
               data-testid="booking-owner-board"
             >
-              {pathname === "/bookings" ? <OwnerCalendarViewChoice staffView={staffCalendar} onChange={value => { setStaffCalendar(value); if (value) goDay(filters.date); }} /> : null}
+              {waitingForSchedule ? <OwnerAgendaColumns viewControl={scheduleViewControl} /> : null}
               {calendarRead?.preview ? <BookingGlance data={calendarRead.preview} /> : !bookings.length && calendarRead && (calendarRead.checking || calendarRead.offline || calendarRead.error) ? <p role="status" className="p-5 text-sm text-zinc-600"><WorkspaceText text={calendarRead.offline ? "Saved schedule · connect to check for changes." : calendarRead.error ? "The latest schedule could not be checked." : "Checking the latest schedule…"} /></p> : pathname === "/bookings" && staffCalendar && filters.dateRange === "day" && filters.view !== "week" ? <OwnerDayCalendar bookings={bookings} options={options} date={filters.date} timezone={timezone}
                 staffId={filters.staffId} intervalMinutes={settings.slot_interval_minutes} canCreate={canManageBookings}
-                filtered={Boolean(filters.query || filters.serviceId || filters.source || filters.staffId || filters.status)} onOpen={openBooking} onCreate={openCalendarSlot} /> :
-              !timeline ? <OwnerAgenda bookings={bookings} canManage={canManageBookings} filters={filters} range={range} timezone={timezone} onOpen={openBooking}/> :
+                filtered={Boolean(filters.query || filters.serviceId || filters.source || filters.staffId || filters.status)} onCreate={openCalendarSlot} onSaved={rememberSavedBooking} onEditingChange={editing => setInlineEditing("professional-calendar", editing)} viewControl={scheduleViewControl} relatedActions={inlineRelatedActions} /> :
+              !timeline ? <OwnerAgenda bookings={bookings} canManage={canManageBookings} filters={filters} range={range} timezone={timezone} onOpen={openBooking} onSaved={rememberSavedBooking} onConfirmed={acceptConfirmation} viewControl={scheduleViewControl} editingBookingId={editingBookingId} onEditingChange={setInlineEditing} relatedActions={inlineRelatedActions} scopeKey={bookingScope}/> :
               <CalendarView
                 bookings={bookings}
                 canManage={canManageBookings}
@@ -4582,6 +4691,7 @@ export function BookingWorkspaceClient({
           booking={selectedBooking}
           canManage={canManageBookings}
           onClose={closeBooking}
+          onConfirmed={booking => { if (selectedBooking && !acceptConfirmation(booking, selectedBooking.updated_at)) router.refresh(); }}
           onRepeat={pathname === "/bookings" ? openRepeatAppointment : undefined}
           options={options}
           settings={settings}

@@ -247,7 +247,7 @@ export function PosSettingsPanel({
         </SettingsGroupForm>
         </SettingsDetails>
       </SettingsDetails>
-      {data.canManagePortable?<SettingsDetails inline>
+      {data.canManagePortable?<SettingsDetails inline id="device-pairs">
         <summary className="cursor-pointer font-semibold"><WorkspaceText text="Device pairs" /></summary>
         <div className="mt-3"><PortablePairSettings salonId={data.salonId}/></div>
       </SettingsDetails>:null}

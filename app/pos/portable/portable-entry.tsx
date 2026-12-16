@@ -18,6 +18,8 @@ import { isPortableBrowserClient, preparePortableBrowserDocument } from "@/lib/p
 
 const ROLE_KEY = "reylumi:portable-role:v1";
 const subscribe = () => () => {};
+const hydratedClient = () => true;
+const hydratedServer = () => false;
 const desktopSnapshot = () => Boolean(desktopDevice()?.display);
 function savedRole(): "staff" | "customer" | null { try { const role=sessionStorage.getItem(ROLE_KEY) ?? localStorage.getItem(ROLE_KEY); return role === "staff" || role === "customer" ? role : null; } catch { return null; } }
 
@@ -25,6 +27,7 @@ function savedRole(): "staff" | "customer" | null { try { const role=sessionStor
 export function PortableEntry({ rememberedAccessId = "", initialRole = "staff", requirePin = false }: {
   rememberedAccessId?: string; initialRole?: "staff" | "customer"; requirePin?: boolean;
 }) {
+  const hydrated = useSyncExternalStore(subscribe, hydratedClient, hydratedServer);
   const t = useWorkspaceTranslation();
   const router = useRouter();
   const [choice, setChoice] = useState<"staff" | "customer" | null>(null);
@@ -96,16 +99,16 @@ export function PortableEntry({ rememberedAccessId = "", initialRole = "staff", 
   function cancelTransfer(){const request=attemptRef.current?.requestId;if(request)void discardPendingCustomerPair(request);attemptRef.current=null;setTransfer(null);setPasscode("");setError("");}
   return <section className={styles.entry} aria-label={t("Reylumi POS")}>
     {!desktop && !transfer && <div className={styles.roles} role="group" aria-label={t("Use this device as")}>
-      <button type="button" disabled={busy} aria-pressed={role === "staff"} onClick={() => choose("staff")}><WorkspaceText text="POS" /></button>
-      <button type="button" disabled={busy} aria-pressed={role === "customer"} onClick={() => choose("customer")}><WorkspaceText text="Customer screen" /></button>
+      <button type="button" disabled={!hydrated || busy} aria-pressed={role === "staff"} onClick={() => choose("staff")}><WorkspaceText text="POS" /></button>
+      <button type="button" disabled={!hydrated || busy} aria-pressed={role === "customer"} onClick={() => choose("customer")}><WorkspaceText text="Customer screen" /></button>
     </div>}
     {desktop || role === "staff" ? <PortablePosLoginForm rememberedAccessId={rememberedAccessId} localIdChange={requirePin} /> : transfer ? <PortableTransferConfirmation title="Transfer customer screen to this device?" description="The previous customer screen will be signed out. The POS stays signed in." deviceLabel={transfer.deviceLabel} pending={busy} error={error} slow={slow} requiresReload={requiresReload} onReload={()=>void reopenPortableSession("/pos/portable/display")} onConfirm={()=>void connectCustomer(transfer)} onBack={cancelTransfer}/> : <>
-      <form className={loginStyles.form} onSubmit={pair} aria-label="Connect customer screen">
-        <label className={loginStyles.field}><WorkspaceText text="Pair ID" /><input name="access_id" autoComplete="username" required disabled={busy||Boolean(transfer)} minLength={3} maxLength={48} value={pairId} onChange={event=>setPairId(event.target.value)} /></label>
-        <label className={loginStyles.field}><WorkspaceText text="4-digit passcode" /><input name="passcode" type="password" autoComplete="current-password" inputMode="numeric" pattern="[0-9]{4}" minLength={4} maxLength={4} required disabled={busy||Boolean(transfer)} value={passcode} onChange={event=>setPasscode(event.target.value.replace(/[^0-9]/g,''))} /></label>
+      <form className={loginStyles.form} onSubmit={pair} aria-label="Connect customer screen" aria-busy={!hydrated || busy}>
+        <label className={loginStyles.field}><WorkspaceText text="Pair ID" /><input name="access_id" autoComplete="username" required disabled={!hydrated||busy||Boolean(transfer)} minLength={3} maxLength={48} value={pairId} onChange={event=>setPairId(event.target.value)} /></label>
+        <label className={loginStyles.field}><WorkspaceText text="4-digit passcode" /><input name="passcode" type="password" autoComplete="current-password" inputMode="numeric" pattern="[0-9]{4}" minLength={4} maxLength={4} required disabled={!hydrated||busy||Boolean(transfer)} value={passcode} onChange={event=>setPasscode(event.target.value.replace(/[^0-9]/g,''))} /></label>
         {error && <p className={loginStyles.error} role="alert">{t(error)}</p>}
         {requiresReload && <button type="button" onClick={() => void reopenPortableSession("/pos/portable/display")}><WorkspaceText text="Reload customer screen" /></button>}
-        <button className={loginStyles.primary} type="submit" disabled={busy}><WorkspaceText text={busy ? "Connecting" : "Connect"} /></button>
+        <button className={loginStyles.primary} type="submit" disabled={!hydrated||busy}><WorkspaceText text={busy ? "Connecting" : "Connect"} /></button>
       </form>
       <PortableInstallHelp compact />
     </>}

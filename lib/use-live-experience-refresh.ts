@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { subscribePosChanges, type PosResource } from "@/lib/pos-workspace-sync";
+import { subscribePosChanges, type PosChange, type PosResource } from "@/lib/pos-workspace-sync";
+import { settleNotificationBookingHint } from "./notification-booking-commit-client";
 import { canAutomaticallyRefreshRead, subscribeReadRefresh } from "./read-refresh-scheduler";
 
 type RefreshState = { key: string; at: number; retryAfter: number; pending: boolean; force: boolean; inFlight?: Promise<unknown> };
 
 export function useLiveExperienceRefresh(salonId: string, resources: readonly PosResource[], refresh: () => Promise<unknown>, enabled = true,
-  options: { automaticRefresh?: () => Promise<unknown>; freshForMs?: number } = {}) {
+  options: { automaticRefresh?: () => Promise<unknown>; freshForMs?: number; bookingCommitScope?: string } = {}) {
   const latest = useRef({ refresh, automaticRefresh: options.automaticRefresh });
   const retained = useRef<RefreshState | undefined>(undefined);
   useEffect(() => { latest.current = { refresh, automaticRefresh: options.automaticRefresh }; }, [refresh, options.automaticRefresh]);
@@ -43,16 +44,23 @@ export function useLiveExperienceRefresh(salonId: string, resources: readonly Po
       catch { state.retryAfter = Date.now() + 3000; /* Keep the last authorized snapshot; retry only on a later hint. */ }
       finally { if (state.inFlight === request) state.inFlight = undefined; running = false; schedule(); }
     }
-    const unsubscribe = subscribePosChanges(salonId, change => {
+    const receive = (change: PosChange) => {
       if (!resources.includes(change.resource)) return;
       const authoritative = !change.reason || change.reason === "reconnect";
       if (!authoritative && state.inFlight) return;
       if (!authoritative && !latest.current.automaticRefresh && Date.now() - state.at < freshForMs) return;
       state.force ||= authoritative;
       state.pending = true; schedule();
+    };
+    const unsubscribe = subscribePosChanges(salonId, change => {
+      if (options.bookingCommitScope && change.resource === "booking" && change.bookingUpdatedAt && !change.reason) {
+        void settleNotificationBookingHint(change, options.bookingCommitScope, salonId).then(acknowledged => {
+          if (alive && !acknowledged) receive(change);
+        });
+      } else receive(change);
     });
     const unsubscribeWake = subscribeReadRefresh(schedule);
     schedule();
     return () => { alive = false; unsubscribe(); unsubscribeWake(); if (timer) clearTimeout(timer); };
-  }, [salonId, resources, enabled, freshForMs]);
+  }, [salonId, resources, enabled, freshForMs, options.bookingCommitScope]);
 }

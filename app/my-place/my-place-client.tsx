@@ -32,7 +32,6 @@ import {
 import { respondPlaceRequest } from "./actions";
 import {
   ApplyPanel,
-  CreateSalonPanel,
   SalonDetailsPanel,
   placeAddress,
 } from "./place-panels";
@@ -68,7 +67,6 @@ function useDeferred<T>(value: Deferred<T>): T {
     ? use(value as Promise<T>) : value as T;
 }
 type Panel =
-  | { type: "create"; accountId?: string }
   | { type: "salon" | "activity"; workspace: Workspace }
   | { type: "apply" };
 const textLink =
@@ -275,7 +273,7 @@ export function MyPlaceProgressiveClient({
           createAccounts.length ? (
             <PhoneReady phoneVerified={phoneVerified}><button
               className="min-h-11 text-xs text-orange-600"
-              onClick={() => setPanel({ type: "create" })}
+              onClick={() => { const accountId = createAccounts.find(account => account.accountId === currentWorkspace?.accountId)?.accountId ?? createAccounts[0]?.accountId; router.push(`/salons/new${accountId ? `?${new URLSearchParams({ accountId })}` : ""}`); }}
             >
               <WorkspaceText text="＋ Create salon" />
             </button></PhoneReady>
@@ -312,7 +310,7 @@ export function MyPlaceProgressiveClient({
                     (s) =>
                       s.salonMode === "manage" && s.accountId === w.accountId,
                   )}
-                  onCreate={() => setPanel({ type: "create", accountId: w.id })}
+                  onCreate={() => router.push(`/salons/new?${new URLSearchParams({ accountId: w.accountId ?? "" })}`)}
                   onNotice={complete}
                   onSalon={(workspace) =>
                     setPanel({ type: "salon", workspace })
@@ -362,22 +360,6 @@ export function MyPlaceProgressiveClient({
         </Suspense>
       </Section>
 
-      {panel?.type === "create" ? (
-        <CreateSalonPanel
-          accounts={createAccounts}
-          initialAccount={
-            panel.accountId ??
-            createAccounts.find(
-              (w) => w.accountId === currentWorkspace?.accountId,
-            )?.id
-          }
-          onClose={() => setPanel(null)}
-          onSaved={() => {
-            setPanel(null);
-            complete("Salon created. Open its workspace when you’re ready.");
-          }}
-        />
-      ) : null}
       {panel?.type === "salon" ? (
         <SalonDetailsPanel
           key={panel.workspace.id}

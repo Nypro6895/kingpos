@@ -277,11 +277,24 @@ export async function getExploreHomeContent({ initial = false }: { initial?: boo
 
   try {
     const rpc = supabase.rpc.bind(supabase) as unknown as RpcRunner;
-    const [salonsResponse, servicesResponse, inspiration] = await Promise.all([
-      rpc("get_public_explore_home_salons", {
+    const salonsRead = rpc("get_public_explore_home_salons", {
         p_new_limit: initial ? 0 : HOME_NEW_LIMIT,
         p_recommended_limit: initial ? 3 : HOME_RECOMMENDED_LIMIT,
-      }),
+      }).then(async (response) => {
+        const rows = Array.isArray(response.data) ? response.data as ExploreHomeSalonRow[] : [];
+        // Salon enrichment is independent of inspiration/popular services.
+        // Keep it behind the successful public salon result, not their tails.
+        if (response.error) return { response, salons: [] as ExploreHomeSalon[] };
+        const salonIds = rows.map(row => row.salon_id);
+        const [signals, logos, statuses] = await Promise.all([
+          getExploreDecisionSignalsBySalonId(rpc, salonIds),
+          loadPublicSalonLogoPaths({ rpc, salonIds: rows.filter(row => !(row.logo_image_path ?? row.logo_path)).map(row => row.salon_id) }),
+          getPublicSalonOperatingStatusesBySalonId(salonIds),
+        ]);
+        return { response, salons: rows.map(row => mapHomeSalonRow(row, signals.get(row.salon_id), operatingStatusFromMap(statuses, row.salon_id), logos.get(row.salon_id))) };
+      });
+    const [{ response: salonsResponse, salons }, servicesResponse, inspiration] = await Promise.all([
+      salonsRead,
       initial ? Promise.resolve({ data: [], error: null }) : rpc("get_public_explore_popular_services", {
         p_limit: HOME_POPULAR_SERVICE_LIMIT,
       }),
@@ -309,39 +322,9 @@ export async function getExploreHomeContent({ initial = false }: { initial?: boo
       error = "Explore home content could not be loaded.";
     }
 
-    const salonRows = Array.isArray(salonsResponse.data)
-      ? (salonsResponse.data as ExploreHomeSalonRow[])
-      : [];
     const serviceRows = Array.isArray(servicesResponse.data)
       ? (servicesResponse.data as ExplorePopularServiceRow[])
       : [];
-    const salonIds = salonRows.map((row) => row.salon_id);
-    const [signalMap, logoPathMap, operatingStatusMap] = salonsResponse.error
-      ? [
-          new Map<string, ExploreDecisionSignals>(),
-          new Map<string, string>(),
-          new Map<string, ExploreSearchResult["operatingStatus"]>(),
-        ]
-      : await Promise.all([
-          getExploreDecisionSignalsBySalonId(rpc, salonIds),
-          loadPublicSalonLogoPaths({
-            rpc,
-            salonIds: salonRows
-              .filter((row) => !(row.logo_image_path ?? row.logo_path))
-              .map((row) => row.salon_id),
-          }),
-          getPublicSalonOperatingStatusesBySalonId(salonIds),
-        ]);
-    const salons = salonsResponse.error
-      ? []
-      : salonRows.map((row) =>
-          mapHomeSalonRow(
-            row,
-            signalMap.get(row.salon_id),
-            operatingStatusFromMap(operatingStatusMap, row.salon_id),
-            logoPathMap.get(row.salon_id),
-          ),
-        );
 
     return {
       error,

@@ -6,6 +6,7 @@ import { SalonPublicationStatus } from "@/components/salon-publication-status";
 import { AppLocalSalonSettings } from "@/components/app-local-salon-settings";
 import { AppLocalPosSettings } from "@/components/app-local-pos-settings";
 import { AppLocalSalons } from "@/components/app-local-salons";
+import { SalonSetup } from "@/app/salon-setup/salon-setup";
 import { useAppLocalResource } from "./app-local-resource";
 import { getAppLocalHost } from "./app-local-host";
 import type { AppLocalPage, AppLocalPageProps } from "./app-local-page-registry";
@@ -33,13 +34,14 @@ function PosSettingsPage(props: AppLocalPageProps) {
 }
 function SalonsPage(props: AppLocalPageProps) {
   const url = urlFor(props.path), mode = url.pathname.endsWith("/new") ? "create" : "list";
-  return <View<AppLocalSalonsData> {...props} name="customer.salons" title={mode === "create" ? "Create Salon" : "Your Salons"}>{data => <AppLocalSalons key={`${props.context?.context.scope}:${mode}`} scope={props.context!.context.scope} data={data} mode={mode} query={Object.fromEntries(url.searchParams)} />}</View>;
+  if (mode === "create") return <SalonSetup accountId={url.searchParams.get("accountId") ?? undefined} />;
+  return <View<AppLocalSalonsData> {...props} name="customer.salons" title="Your Salons">{data => <AppLocalSalons key={`${props.context?.context.scope}:list`} scope={props.context!.context.scope} data={data} mode="list" query={Object.fromEntries(url.searchParams)} />}</View>;
 }
 const pages: Record<string, AppLocalPage> = {
   profile: { id: "salon.profile.manage", title: "Salon Profile", requiresContext: true, Component: ProfilePage, features: ["original-profile-view", "feed", "looks", "publication", "original-confirmations"] },
   settings: { id: "salon.settings", title: "Salon settings", requiresContext: true, Component: SettingsPage, features: ["complete-business-information", "hours", "public-team", "original-ownership", "original-lifecycle"] },
   pos: { id: "pos.settings", title: "POS settings", requiresContext: true, Component: PosSettingsPage, features: ["complete-settings-groups", "original-conflict-checks", "devices", "customer-display-setup", "original-access-controls"] },
-  salons: { id: "salons", title: "Your Salons", requiresContext: true, Component: SalonsPage, features: ["complete-original-list", "original-selection", "original-create-form", "original-duplicate-check"] },
+  salons: { id: "salons", title: "Your Salons", requiresContext: true, Component: SalonsPage, features: ["complete-original-list", "original-selection", "unified-salon-setup", "original-duplicate-check"] },
 };
 export function getAppLocalBusinessPage(path: string): AppLocalPage | null {
   try {

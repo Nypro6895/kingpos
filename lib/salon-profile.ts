@@ -191,6 +191,7 @@ type PublicProfileRow = {
 };
 
 type PublicServiceRow = {
+  show_duration_on_booking?: boolean;
   base_price: number | string;
   category: string | null;
   description: string | null;
@@ -1101,6 +1102,7 @@ function mapPublicProfile(
 
 function mapPublicService(row: PublicServiceRow): PublicSalonProfileService {
   return {
+    showDurationOnBooking: row.show_duration_on_booking !== false,
     basePrice: readMoney(row.base_price) ?? 0,
     category: row.category,
     description: row.description,
@@ -1517,7 +1519,7 @@ async function loadPublicSalonProfileData(salonId: string, contentPage?: number)
     directoryListing,
   ] = await Promise.all([
     rpc("get_public_salon_profile", { target_salon_id: salonId }),
-    rpc("get_public_salon_profile_services", { target_salon_id: salonId }),
+    rpc("get_public_salon_profile_services_with_duration", { target_salon_id: salonId }),
     rpc("get_public_salon_profile_staff", { target_salon_id: salonId }),
     contentPage === undefined ? rpc("get_public_salon_profile_looks", { target_salon_id: salonId })
       : supabase.rpc("get_public_salon_profile_looks", { target_salon_id: salonId }).order("is_pinned", { ascending: false }).order("published_at", { ascending: false, nullsFirst: false }).order("id", { ascending: false }).range(contentPage * 24, contentPage * 24 + 24),

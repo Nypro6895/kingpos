@@ -10,7 +10,9 @@ const { UpdatePlan } = require('./update-plan.cjs');
 const { prepareUpdateInstaller, launchUpdateInstaller } = require('./update-installer.cjs');
 const { receiptHtml } = require('./checkin-receipt.cjs');
 const { createReceiptPrinter } = require('./receipt-print.cjs');
+const { NativeCustomerSession, NativeSessionStore, customerDisplayBounds, assertNativeWorkspace, assertNativeStorage } = require('./customer-session.cjs');
 const config = validConfig({ ...require('./config.json'), ...(!app.isPackaged && process.env.KINGPOS_DESKTOP_TEST_ORIGIN ? { origin: process.env.KINGPOS_DESKTOP_TEST_ORIGIN, channel: 'test', updates: false } : {}) });
+const hiddenTest = !app.isPackaged && config.channel === 'test' && process.env.KINGPOS_DESKTOP_TEST_HIDDEN === '1';
 // Stable across upgrades; never inside the installation directory. Test and
 // production have separate profiles and cannot accidentally share credentials.
 const profile = config.channel === 'test' ? 'KingPOS Portable Test' : 'KingPOS Portable';
@@ -22,6 +24,9 @@ let win, customerWindow, displayToken, vault, updater, updateReady = false, inst
 let updatePlan, updateVersion = '', updatePhase = 'unavailable', updateMessage = '', checkingUpdate = false;
 let updateCheckPromise, updateDownloadPromise, installRequest, updateProgress = 0;
 let receiptPrinter;
+let nativeSession, nativeSessionStore, customerPartition, customerShell, preferredCustomerDisplay, nativeRetry;
+const receiptRequests = new Map();
+let localReceipt = null;
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
@@ -31,7 +36,7 @@ else {
   });
 }
 app.on('window-all-closed', () => app.quit());
-app.on('will-quit', () => { clearInterval(recoveryTimer); receiptPrinter?.cancel(); vault?.close(); offlineShell?.close(); });
+app.on('will-quit', () => { clearInterval(recoveryTimer); clearInterval(nativeRetry); receiptPrinter?.cancel(); vault?.close(); offlineShell?.close(); customerShell?.close(); nativeSessionStore?.close(); });
 function trusted(event) {
   return win && event.sender === win.webContents && event.senderFrame === win.webContents.mainFrame && allowedPage(event.senderFrame.url, config.origin);
 }
@@ -42,25 +47,38 @@ function trustedDisplay(event) {
   return customerWindow && event.sender === customerWindow.webContents && event.senderFrame === customerWindow.webContents.mainFrame && displayPage(event.senderFrame.url);
 }
 function closeDisplay() { customerWindow?.destroy(); customerWindow = null; }
+function positionCustomerDisplay() {
+  if (!customerWindow || customerWindow.isDestroyed() || !win || win.isDestroyed()) return;
+  const choice = customerDisplayBounds(screen.getAllDisplays(), win.getBounds(), preferredCustomerDisplay, bounds => screen.getDisplayMatching(bounds));
+  if (choice.secondary) preferredCustomerDisplay = choice.displayId;
+  if (nativeSession) { nativeSession.state.preferredCustomerDisplay = preferredCustomerDisplay; nativeSession.persist(); }
+  customerWindow.setFullScreen(false);
+  customerWindow.setBounds(choice.secondary ? choice.bounds : { x: choice.bounds.x + 24, y: choice.bounds.y + 24, width: Math.min(1100, choice.bounds.width - 48), height: Math.min(800, choice.bounds.height - 48) });
+  if (choice.secondary) customerWindow.setFullScreen(true);
+}
 async function openDisplay() {
-  // This window enrolls through its own Customer cookie and a one-use code.
-  if (customerWindow && !customerWindow.isDestroyed()) { customerWindow.show(); customerWindow.focus(); return; }
+  await nativeSession.customer();
+  if (customerWindow && !customerWindow.isDestroyed()) { positionCustomerDisplay(); if (!hiddenTest) { customerWindow.show(); customerWindow.focus(); } return; }
   const current = screen.getDisplayMatching(win.getBounds());
   const other = screen.getAllDisplays().find(item => item.id !== current.id);
   customerWindow = new BrowserWindow({ title: 'Customer Display', width: 1100, height: 800, show: false,
     ...(other ? { x: other.workArea.x + 24, y: other.workArea.y + 24, width: Math.min(1100, other.workArea.width - 48), height: Math.min(800, other.workArea.height - 48), fullscreen: true } : {}),
     autoHideMenuBar: true, backgroundColor: '#102d2a',
-    webPreferences: { session: win.webContents.session, preload: join(__dirname, 'display-preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, devTools: !app.isPackaged } });
+    webPreferences: { session: customerPartition, preload: join(__dirname, 'display-preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, devTools: !app.isPackaged } });
   const display = customerWindow;
   display.setMenu(null);
-  display.once('ready-to-show', () => display.show());
+  display.once('ready-to-show', () => { positionCustomerDisplay(); if (!hiddenTest) display.show(); });
   display.on('closed', () => { if (customerWindow === display) customerWindow = null; });
   display.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   display.webContents.on('will-navigate', (event, url) => { if (!displayPage(url)) event.preventDefault(); });
   display.webContents.on('will-redirect', (event, url) => { if (!displayPage(url)) event.preventDefault(); });
   display.webContents.on('will-attach-webview', event => event.preventDefault());
-  try { await display.loadURL(config.origin + '/pos/portable/display'); }
+  try { await display.loadURL(config.origin + '/pos/portable/display'); void prepareCustomerShell(); }
   catch { closeDisplay(); throw Error('Connect once to prepare the customer screen, then try again.'); }
+}
+async function prepareCustomerShell() {
+  const state = nativeSession.publicState();
+  if (state.customer && !state.locked) await customerShell.prepare(state.scope + ':' + state.customer.workstationId + ':' + state.customer.generation).catch(() => {});
 }
 async function start() {
   let printingReceipt = false;
@@ -87,6 +105,119 @@ async function start() {
   if (!safeStorage.isEncryptionAvailable()) throw Error('Windows secure storage is unavailable.');
   vault = new Vault(join(app.getPath('userData'), 'data', originId), safeStorage);
   const partition = session.fromPartition(`persist:portable-${originId}`);
+  // Customer navigation has no staff cookies, receipt vault or Owner session.
+  customerPartition = session.fromPartition(`persist:portable-customer-${originId}`);
+  const nativeDirectory = join(app.getPath('userData'), 'data', originId);
+  nativeSessionStore = new NativeSessionStore(nativeDirectory, safeStorage);
+  preferredCustomerDisplay = nativeSessionStore.read()?.preferredCustomerDisplay;
+  customerShell = new OfflineShell(join(nativeDirectory, 'customer'), safeStorage, config.origin,
+    request => customerPartition.fetch(request, { bypassCustomProtocolHandlers: true }), { screenOnly: true, blockedDocument: () => '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Welcome</title><style>body{margin:0;background:#09090b;color:white;font-family:system-ui}main{height:100vh;display:grid;place-content:center;text-align:center;padding:0 24px}h1{font-size:32px}p{font-size:18px}</style></head><body><main data-desktop-customer-welcome><h1>Welcome</h1><p>Please wait for staff to open the POS.</p></main></body></html>', authorized: async scope => {
+      const state = nativeSession?.publicState();
+      if (state?.locked !== false || !state.customer || scope && scope !== state.scope + ':' + state.customer.workstationId + ':' + state.customer.generation) return false;
+      const cookie = (await customerPartition.cookies.get({url:config.origin,name:'reylumi-customer-workstation'}))[0];
+      return cookie?.value === state.customer.workstationId + '.' + nativeSession.state.grants[state.scope.split(':')[1]]?.secret;
+    } });
+  customerPartition.protocol.handle(new URL(config.origin).protocol.slice(0,-1), request => customerShell.handle(request));
+  customerPartition.setPermissionRequestHandler((_wc, permission, callback) => callback(permission === 'fullscreen'));
+  customerPartition.setPermissionCheckHandler((_wc, permission) => permission === 'fullscreen');
+  customerPartition.on('will-download', event => event.preventDefault());
+  customerPartition.webRequest.onBeforeRequest({ urls: [config.origin + '/*'] }, (details, callback) => {
+    const path = new URL(details.url).pathname;
+    callback({ cancel: path === '/api/pos/portable/native-customer' || nativeSession?.publicState().locked && !['GET', 'HEAD'].includes(details.method) });
+  });
+  let lastCustomerIdentity = '', lastCustomerLocked = true;
+  nativeSession = new NativeCustomerSession({ origin: config.origin, store: nativeSessionStore, fetch: (...args) => fetch(...args),
+    cookies: () => partition.cookies.get({ url: config.origin }),
+    lockCookie: () => partition.cookies.set({ url: config.origin, name: 'kingpos-portable-local-lock', value: '1', path: '/', httpOnly: true, sameSite: 'lax', secure: new URL(config.origin).protocol === 'https:', expirationDate: Date.now()/1000 + 31536000 }),
+    clearCustomer: async () => { localReceipt = null; await customerPartition.clearStorageData(); customerShell.lock(); },
+    setCustomer: value => customerPartition.cookies.set({ url: config.origin, name: 'reylumi-customer-workstation', value, path: '/', httpOnly: true, sameSite: 'lax', secure: new URL(config.origin).protocol === 'https:', expirationDate: Date.now()/1000 + 31536000 }),
+    confirmTransfer: async () => (await dialog.showMessageBox(win, { type: 'question', buttons: ['Keep existing screen', 'Use this Windows screen'], defaultId: 0, cancelId: 0, message: 'Use this Windows customer screen?', detail: 'The previous customer screen will be signed out. This POS and its saved work stay in place.' })).response === 1,
+    changed: state => {
+      if (state.locked) { localReceipt = null; for (const item of receiptRequests.values()) item.resolve({ accepted: false }); receiptRequests.clear(); }
+      for (const window of [win, customerWindow]) if (window && !window.isDestroyed()) window.webContents.send('kingpos:session-state', state);
+      const identity = JSON.stringify(state.customer);
+      if (customerWindow && !customerWindow.isDestroyed() && (state.locked !== lastCustomerLocked || identity !== lastCustomerIdentity && state.customer)) void customerWindow.loadURL(config.origin + '/pos/portable/display').catch(() => {});
+      lastCustomerIdentity = identity; lastCustomerLocked = state.locked;
+    },
+  });
+  nativeRetry = setInterval(() => { void nativeSession.flushExit(); }, 10000);
+  nativeRetry.unref();
+  ipcMain.handle('kingpos:session', async (event, request) => {
+    if (!trusted(event)) throw Error('Access denied');
+    if (request?.method === 'state') return nativeSession.publicState();
+    if (request?.method === 'admit') {
+      const previous = nativeSession.publicState(), state = await nativeSession.admit(request.authority);
+      const prepared = offlineShell.meta('authority');
+      if (!state.locked && (previous.scope !== state.scope || previous.generation !== state.generation || prepared && (prepared.scope !== state.scope || prepared.generation !== state.generation))) offlineShell.retireAuthority();
+      return state;
+    }
+    if (request?.method === 'lock') return nativeSession.lock(request.authority);
+    throw Error('Invalid session action');
+  });
+  ipcMain.on('kingpos:customer-state', event => { event.returnValue = trustedDisplay(event) ? nativeSession.publicState() : null; });
+  ipcMain.handle('kingpos:customer-denied', (event, expected) => {
+    if (!trustedDisplay(event)) throw Error('Access denied');
+    const state = nativeSession.publicState();
+    if (!state.customer || expected?.workstationId !== state.customer.workstationId || expected?.generation !== state.customer.generation) return;
+    if (state.scope) delete nativeSession.state.grants[state.scope.split(':')[1]];
+    nativeSession.state.customer = null; localReceipt = null; nativeSession.persist();
+  });
+  ipcMain.handle('kingpos:customer-prepare', event => { if (!trustedDisplay(event)) throw Error('Access denied'); return prepareCustomerShell(); });
+  ipcMain.handle('kingpos:customer-keyboard', (event, value) => {
+    if (!trusted(event) && !trustedDisplay(event)) throw Error('Access denied');
+    if (value !== undefined) {
+      if (typeof value !== 'boolean') throw Error('Invalid keyboard preference');
+      nativeSession.state.customerKeyboard = value; nativeSession.persist();
+      for (const window of [win, customerWindow]) if (window && !window.isDestroyed()) window.webContents.send('kingpos:customer-keyboard', value);
+    }
+    return nativeSession.state.customerKeyboard ?? null;
+  });
+  const displayPreferenceKeys = new Set(['kingpos:device:customer-display:v1', 'kingpos:device:promotion-images:v1', 'kingpos:customer-checkin-services:v1', 'kingpos:display-appearance-changed']);
+  ipcMain.handle('kingpos:customer-preferences', (event, values) => {
+    if (!trusted(event) && !trustedDisplay(event)) throw Error('Access denied');
+    if (values !== undefined) {
+      if (!values || typeof values !== 'object' || Array.isArray(values) || Object.keys(values).some(key => !displayPreferenceKeys.has(key)) || Object.values(values).some(value => value !== null && typeof value !== 'string') || JSON.stringify(values).length > 2800000) throw Error('Invalid customer display preferences');
+      const next = { ...(nativeSession.state.displayPreferences || {}), ...values };
+      if (JSON.stringify(next) !== JSON.stringify(nativeSession.state.displayPreferences)) {
+        nativeSession.state.displayPreferences = next; nativeSession.persist();
+        for (const window of [win, customerWindow]) if (window && !window.isDestroyed()) window.webContents.send('kingpos:customer-preferences', next);
+      }
+    }
+    return nativeSession.state.displayPreferences || {};
+  });
+  const receiptIdentity = () => { const state = nativeSession.publicState(); return state.locked || !state.customer ? null : JSON.stringify([state.scope, state.generation, state.customer.workstationId, state.customer.generation]); };
+  ipcMain.handle('kingpos:local-receipt', async (event, request) => {
+    const staff = trusted(event), customer = trustedDisplay(event), identity = receiptIdentity();
+    if (!identity || (!staff && !customer)) throw Error('POS is locked.');
+    if (request?.method === 'snapshot' && customer) return localReceipt?.identity === identity ? localReceipt.preview : null;
+    if (request?.method === 'publish' && staff) {
+      const authority = nativeSession.state.authority;
+      if (request.scope !== authority.scope || request.generation !== authority.generation) throw Error('This POS generation changed.');
+        if (JSON.stringify(request.preview).length > 1024 * 1024 || !request.preview || typeof request.preview.cartId !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(request.preview.revision) || !Array.isArray(request.preview.payload?.staffLines) || request.preview.payload.token !== undefined) throw Error('Invalid local customer preview.');
+      localReceipt = { identity, preview: request.preview };
+      customerWindow?.webContents.send('kingpos:local-receipt', { kind: 'preview', identity, preview: request.preview });
+      return;
+    }
+    if (request?.method === 'intent' && customer) {
+      const intent = request.intent;
+      if (!intent || !['tip', 'customer', 'dismiss', 'benefitsChanged'].includes(intent.kind) || typeof intent.id !== 'string' || !/^[a-f0-9-]{36}$/i.test(intent.id) ||
+        localReceipt?.identity !== identity || intent.cartId !== localReceipt.preview.cartId || intent.revision !== localReceipt.preview.revision ||
+        intent.kind === 'tip' && (!Number.isFinite(intent.amount) || intent.amount < 0 || intent.amount > 100000) || JSON.stringify(intent).length > 32768) throw Error('The receipt changed. Please try again.');
+      if (receiptRequests.has(intent.id)) return receiptRequests.get(intent.id).promise;
+      let resolve; const promise = new Promise(done => { resolve = done; });
+      const timer = setTimeout(() => { receiptRequests.delete(intent.id); resolve({ accepted: false }); }, intent.kind === 'customer' ? 60000 : 12000);
+      receiptRequests.set(intent.id, { promise, resolve: value => { clearTimeout(timer); resolve(value); }, identity });
+      win.webContents.send('kingpos:local-receipt', { kind: 'intent', identity, intent });
+      return promise;
+    }
+    if (request?.method === 'ack' && staff) {
+      const pending = receiptRequests.get(request.id);
+      if (pending?.identity === identity) { receiptRequests.delete(request.id); pending.resolve({ accepted: request.accepted === true }); }
+      return;
+    }
+    throw Error('Invalid local receipt action');
+  });
+  for (const event of ['display-added', 'display-removed', 'display-metrics-changed']) screen.on(event, positionCustomerDisplay);
   offlineShell = new OfflineShell(join(app.getPath('userData'), 'data', originId), safeStorage, config.origin,
     request => {
       if (!app.isPackaged && process.env.KINGPOS_DESKTOP_TEST_OFFLINE === '1') return Promise.reject(Error('Test network disconnected'));
@@ -94,7 +225,11 @@ async function start() {
       const headers = new Headers(request.headers);
       if (sameOrigin && !['GET','HEAD'].includes(request.method) && request.initiatorOrigin === config.origin) headers.set('Origin', config.origin);
       return partition.fetch(sameOrigin ? new Request(request, {credentials:'include', headers}) : request, { bypassCustomProtocolHandlers: true });
-    });
+    }, { authorized: async (scope, preparedAuthority) => {
+      const state = nativeSession?.publicState();
+      if (state?.locked !== false || state.scope !== scope || preparedAuthority?.scope !== state.scope || preparedAuthority?.generation !== state.generation) return false;
+      try { const snapshot = await nativeSession.snapshot(); return !snapshot.locked && nativeSession.state.cookieFingerprint === createHash('sha256').update(snapshot.cookie).digest('hex'); } catch { return false; }
+    } });
   receiptPrinter = createReceiptPrinter({ BrowserWindow, session, offlineShell, vault });
   ipcMain.handle('kingpos:receipt-print', async (event, request) => {
     if (!trusted(event)) throw Error('Access denied');
@@ -107,7 +242,7 @@ async function start() {
   });
   // Restore only the app's own session cookies, encrypted under this Windows user.
   // Explicit sign-out removes them through the same cookie change listener.
-  const names = ['kingpos-portable-pos-key-id', 'kingpos-portable-pos-session', 'kingpos-workspace-device'];
+  const names = ['kingpos-portable-pos-key-id', 'kingpos-portable-pos-session', 'kingpos-workspace-device', 'reylumi-portable-device-secret', 'reylumi-portable-workstation', 'kingpos-portable-local-lock'];
   for (const name of names) {
     const saved = offlineShell.meta('cookie:' + name);
     const current = (await partition.cookies.get({url:config.origin,name}))[0];
@@ -124,7 +259,12 @@ async function start() {
   partition.protocol.handle(new URL(config.origin).protocol.slice(0,-1), request => offlineShell.handle(request));
   ipcMain.handle('kingpos:offline-prepare', (event, request) => {
     if (!trusted(event)) throw Error('Access denied');
-    return offlineShell.prepare(request.scope, Array.isArray(request.assets) ? request.assets.slice(0, 500) : []).then(() => displayToken ? offlineShell.prepare(request.scope, [], '/pos/customer-display?token=' + encodeURIComponent(displayToken)) : undefined);
+    assertNativeWorkspace(nativeSession.state, request.scope);
+    const authority = nativeSession.publicState();
+    return offlineShell.prepare(request.scope, Array.isArray(request.assets) ? request.assets.slice(0, 500) : []).then(() => {
+      const state = nativeSession.publicState();
+      if (!state.locked && state.scope === authority.scope && state.generation === authority.generation && offlineShell.meta('scope') === request.scope && offlineShell.cached('/pos/portable')) offlineShell.setMeta('authority', { scope: authority.scope, generation: authority.generation });
+    });
   });
   ipcMain.handle('kingpos:web-update-prepare', (event, request) => {
     if (!trusted(event)) throw Error('Access denied');
@@ -147,11 +287,13 @@ async function start() {
     try {
       if (!trusted(event)) throw Error('Access denied');
       if (!['get', 'set', 'remove'].includes(request?.method)) throw Error('Invalid action');
+      assertNativeStorage(nativeSession.state, request.key, request.method);
       event.returnValue = { ok: true, value: vault[request.method](request.key, request.value) };
     } catch { event.returnValue = { ok: false }; }
   });
   ipcMain.handle('kingpos:operations', (event, request) => {
     if (!trusted(event)) throw Error('Access denied');
+    assertNativeWorkspace(nativeSession.state, request?.method === 'save' ? request.operation?.scope : request?.scope);
     if (request?.method === 'list') return vault.list(request.scope);
     if (request?.method === 'checkpoint') return vault.checkpoint(request.scope, request.key);
     if (request?.method === 'save') return vault.save(request.operation);
@@ -162,9 +304,8 @@ async function start() {
     if (request?.method === 'pair') {
       const token = request.token;
       if (token !== null && (typeof token !== 'string' || !/^[A-Za-z0-9_-]{16,200}$/.test(token))) throw Error('Invalid display identity');
-      // Retain the old IPC shape for hosted web compatibility. A draft bearer
-      // no longer grants customer access; the display enters a pairing code.
-      if (token === null) closeDisplay();
+      // Legacy hosted clients can set a draft identity, never a grant. Session
+      // logout is independent of the physical customer window and enrollment.
       displayToken = null;
       return;
     }
@@ -212,7 +353,7 @@ async function start() {
     title: profile, backgroundColor: '#f5f7fa', show: false, autoHideMenuBar: true,
     webPreferences: { session: partition, preload: join(__dirname, 'preload.cjs'), sandbox: true,
       contextIsolation: true, nodeIntegration: false, webSecurity: true, spellcheck: false, devTools: !app.isPackaged } });
-  win.once('ready-to-show', () => win.show());
+  win.once('ready-to-show', () => { if (!hiddenTest) win.show(); });
   win.on('closed', closeDisplay);
   win.on('enter-full-screen', () => win.webContents.send('kingpos:fullscreen-state', true));
   win.on('leave-full-screen', () => win.webContents.send('kingpos:fullscreen-state', false));

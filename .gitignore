@@ -15,4 +15,6 @@
 /public/experience-build-assets.json
 # Isolated QA runtime: local keys, generated SQL, dummy credentials and data.
 /qa/runtime/
+/qa-evidence/portable-completion-20261215/native-*/profile/
+/qa-evidence/portable-approved-ui-20261215/native-*/profile/
 /artifacts/qa-local-20261111/

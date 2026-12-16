@@ -3,6 +3,16 @@ import { isSameOriginMutation } from "@/lib/request-origin";
 import { getPortableWorkstationSession, handlePortableWorkstationRequest, PortableWorkstationError } from "@/lib/portable-workstation-server";
 
 function failure(error: unknown) {
+  if (!(error instanceof PortableWorkstationError)) {
+    // Admission failures already have intentional public statuses. Unexpected
+    // exceptions need a useful trace without logging requests, credentials,
+    // SQL messages or the first (potentially private) error-message line.
+    const name = error instanceof Error && /^[A-Za-z][A-Za-z0-9_.]{0,79}$/.test(error.name) ? error.name : "UnknownError";
+    const header = error instanceof Error ? `${error.name}: ${error.message}\n` : "";
+    const trace = error instanceof Error && error.stack?.startsWith(header) ? error.stack.slice(header.length) : "";
+    const frames = trace.split("\n").filter(line => /^\s*at\s/.test(line)).slice(0, 6).map(line => line.trim().slice(0, 400));
+    console.error("portable.workstation.unexpected", { name, frames });
+  }
   return NextResponse.json({ error: error instanceof PortableWorkstationError ? error.message : "Workstation connection is temporarily unavailable." }, {
     status: error instanceof PortableWorkstationError ? error.status : 503, headers: { "Cache-Control": "no-store" },
   });

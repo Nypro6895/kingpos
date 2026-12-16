@@ -9,7 +9,13 @@ import { chromium, webkit } from 'playwright-core';
 import { startIsolatedSupabase } from '../tests/helpers/isolated-supabase-fixture.mjs';
 
 const root = process.cwd();
-const output = path.join(root, 'artifacts/owner-web-portable-entry-20261210');
+const completion = process.argv.includes('--portable-completion');
+const finalRuntime = process.argv.includes('--final-runtime');
+const runtimeLabelIndex = process.argv.indexOf('--runtime-label');
+const runtimeLabel = runtimeLabelIndex >= 0 ? process.argv[runtimeLabelIndex + 1] : 'final';
+assert.match(runtimeLabel, /^[a-z0-9-]{1,32}$/, 'Use a local QA runtime label');
+const productionQA = process.argv.includes('--production-qa');
+const output = path.join(root, completion ? 'artifacts/portable-completion-20261215/' + (finalRuntime ? 'actual-next-' + runtimeLabel : 'actual-next') : 'artifacts/owner-web-portable-entry-20261210');
 const serve = process.argv.includes('--serve');
 const engines = process.argv.includes('--chromium-only') ? ['chromium'] : ['chromium', 'webkit'];
 fs.mkdirSync(output, { recursive: true });
@@ -49,6 +55,11 @@ function transport(request, response) {
     }
     const auth = url.pathname.startsWith('/auth/v1/'), rest = url.pathname.startsWith('/rest/v1/');
     if (!auth && !rest) { response.writeHead(404); response.end('{}'); return; }
+    if (completion && rest) {
+      receipt.readRequests ??= {};
+      receipt.readRequests[url.pathname] = (receipt.readRequests[url.pathname] ?? 0) + 1;
+      save();
+    }
     const port = auth ? 9999 : 3000, suffix = request.url.slice((auth ? '/auth/v1' : '/rest/v1').length);
     const parts = []; for await (const part of request) parts.push(part); const raw = Buffer.concat(parts).toString();
     const bearer = String(request.headers.authorization ?? '').replace(/^Bearer /i, '');
@@ -94,7 +105,7 @@ try {
   console.log('Starting disposable offline-network Supabase fixture; no production environment loaded.');
   const images = JSON.parse(process.env.TEST_SUPABASE_IMAGES || '{"db":"public.ecr.aws/supabase/postgres:17.11.0.006","auth":"public.ecr.aws/supabase/gotrue:v2.197.0","storage":"public.ecr.aws/supabase/storage-api:v1.84.19","rest":"public.ecr.aws/supabase/postgrest:v16.5"}');
   receipt.cachedFixtureImages = images;
-  fixture = await startIsolatedSupabase('owner-web-entry', images, { allowConcurrentFixtureCleanup: true });
+  fixture = await startIsolatedSupabase(completion ? 'portable-completion' : 'owner-web-entry', images, { allowConcurrentFixtureCleanup: true });
   fixture.sql('update public.abuse_system_settings set enforce_signup_tickets=false where id;');
   const owner = fixture.person('owner-web-entry'), account = randomUUID(), salon = randomUUID();
   fixture.sql(`begin; insert into accounts(id,name,status) values('${account}','Owner web entry QA','active');
@@ -103,19 +114,52 @@ try {
     insert into roles(account_id,name,code,is_system) values('${account}','Owner','OWNER',true);
     insert into salon_memberships(account_id,salon_id,user_id,role_id,status) select '${account}','${salon}','${owner.profileId}',id,'active' from roles where account_id='${account}' and upper(code)='OWNER' limit 1;
     insert into account_memberships(account_id,user_id,role_id,status) select '${account}','${owner.profileId}',id,'active' from roles where account_id='${account}' and upper(code)='OWNER' limit 1; commit;`);
+  if (completion) {
+    fixture.sql(`insert into pos_settings(salon_id,staff_check_in_enabled) values('${salon}',false) on conflict(salon_id) do update set staff_check_in_enabled=false;
+      insert into services(salon_id,name,category,base_price,duration_minutes) values
+      ('${salon}','Classic Manicure','Nails',25,30),('${salon}','Spa Pedicure','Pedicure',40,45),('${salon}','Long service description for layout verification','Nails',55,60);
+      insert into staff(id,salon_id,display_name,job_title,pos_enabled,passcode_salt,passcode_digest)
+      select s.id,'${salon}',s.name,'Nail technician',true,'local-fixture-salt',encode(extensions.digest('${salon}'||':'||s.id::text||':1234:local-fixture-salt','sha256'),'hex')
+      from (values(gen_random_uuid(),'Alex'),(gen_random_uuid(),'Taylor'),(gen_random_uuid(),'A longer staff display name')) s(id,name);`);
+    const pair = fixture.rpc(owner, 'manage_portable_id', { p_action: 'create', p_salon: salon, p_key: null, p_access_id: 'local-portable-qa', p_passcode: '1234', p_request: randomUUID() });
+    assert.ok(pair.pairs?.some(item => item.accessId === 'local-portable-qa'), 'A real isolated POS pair ID was created');
+    receipt.fixture = { database: fixture.evidence.containers.db, label: fixture.evidence.label, salonId: salon, pairId: 'local-portable-qa', syntheticOnly: true };
+  }
   ownerCookies = [{ name: 'sb-access-token', value: owner.token, httpOnly: true }, { name: 'kingpos-current-account-id', value: account }, { name: 'kingpos-current-manage-salon-id', value: salon }, { name: 'kingpos-selected-workspace', value: `manage:${salon}` }];
   backend = http.createServer(transport); await listen(backend); backendUrl = `http://127.0.0.1:${backend.address().port}`;
   const port = await freePort(); base = `http://127.0.0.1:${port}`;
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => /^(PATH|Path|SystemRoot|WINDIR|TEMP|TMP|USERPROFILE|APPDATA|LOCALAPPDATA|ComSpec|PATHEXT|NUMBER_OF_PROCESSORS)$/i.test(key)));
   Object.assign(env, { NODE_ENV: 'development', NEXT_TELEMETRY_DISABLED: '1', KINGPOS_DISABLE_BACKGROUND_DISPATCH: '1', REYLUMI_DISABLE_BACKGROUND_DISPATCH: '1', NEXT_PUBLIC_SUPABASE_URL: backendUrl, NEXT_PUBLIC_SUPABASE_ANON_KEY: 'isolated-owner-anon', SUPABASE_SERVICE_ROLE_KEY: fixture.serviceToken, ANTISPAM_SIGNING_KEY: randomBytes(32).toString('hex'), KINGPOS_BUILD_OUTPUT: '.next-owner-web-entry-qa', NEXT_PUBLIC_APP_URL: base, NEXT_PUBLIC_SITE_URL: base });
-  server = spawn(process.execPath, [path.join(root, 'node_modules/next/dist/bin/next'), 'dev', '--webpack', '-H', '127.0.0.1', '-p', String(port)], { cwd: root, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+  if (completion) env.KINGPOS_PORTABLE_DRAFT_OUTBOX = '1';
+  if (finalRuntime) env.KINGPOS_BUILD_OUTPUT = '.next-portable-completion-' + runtimeLabel + '-qa';
+  if (productionQA) {
+    env.NODE_ENV = 'production';
+    for (const args of [[path.join(root, 'node_modules/next/dist/bin/next'), 'build', '--webpack'], ['scripts/build-offline-assets.mjs']]) {
+      const build = spawn(process.execPath, args, { cwd: root, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+      for (const stream of [build.stdout, build.stderr]) stream.on('data', bytes => log.write(fixture.redact(bytes.toString())));
+      const code = await new Promise(resolve => build.on('exit', resolve));
+      assert.equal(code, 0, 'Exact production QA source builds');
+    }
+  }
+  server = spawn(process.execPath, [path.join(root, 'node_modules/next/dist/bin/next'), ...(productionQA ? ['start'] : ['dev', '--webpack']), '-H', '127.0.0.1', '-p', String(port)], { cwd: root, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
   for (const stream of [server.stdout, server.stderr]) stream.on('data', bytes => log.write(fixture.redact(bytes.toString())));
   let ready = false;
   for (let attempt = 0; attempt < 90; attempt++) { try { const response = await fetch(base + '/robots.txt', { signal: AbortSignal.timeout(3000) }); if (response.ok) { ready = true; break; } } catch {} if (server.exitCode !== null) break; await new Promise(resolve => setTimeout(resolve, 1000)); }
   assert.ok(ready, 'Exact source dev server starts');
-  receipt.server = { base, ownerLoginUrl: backendUrl + '/qa-owner-login', pid: server.pid, source: root, isolatedSupabase: backendUrl, productionCredentialsLoaded: false, dispatchDisabled: true };
+  receipt.server = { base, ownerLoginUrl: backendUrl + '/qa-owner-login', pid: server.pid, runnerPid: process.pid, source: root, isolatedSupabase: backendUrl, productionCredentialsLoaded: false, dispatchDisabled: true, productionQA, offlineQueueEnabled: completion };
   fs.writeFileSync(path.join(output, 'preview-server.json'), JSON.stringify(receipt.server, null, 2));
   console.log(`Verified source server ready: ${base}; owner fixture login: ${backendUrl}/qa-owner-login`);
+  if (process.argv.includes('--serve-only')) {
+    receipt.status = 'serving'; save();
+    console.log('Serving exact Next source with disposable SQL/Auth. Synthetic POS ID local-portable-qa; fixture-only PIN 1234. No production credentials.');
+    await new Promise(resolve => {
+      const timer = setInterval(() => {
+        if (!fs.existsSync(path.join(output, 'stop-owned-runtime'))) return;
+        clearInterval(timer); resolve();
+      }, 1000);
+    });
+    await close(); process.exit(0);
+  }
   const routeMap = [['/pos','/pos/portable'],['/pos/book','/pos/portable/book'],['/pos/check-in','/pos/portable/check-in'],['/pos/ticket','/pos/portable/ticket'],['/pos/report','/pos/portable/report'],['/pos/more','/more'],['/pos/ticket/00000000-0000-4000-8000-000000000099','/pos-tickets/00000000-0000-4000-8000-000000000099']];
   for (const [from, to] of routeMap) for (const method of ['GET','HEAD']) {
     const response = await fetch(base + from, { method, redirect: 'manual', signal: AbortSignal.timeout(90000) });

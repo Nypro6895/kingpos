@@ -152,10 +152,10 @@ export async function confirmStaffBookingWithReviewAction(input: {bookingId: str
   if(error)return {ok:false,message:"Unable to confirm appointment. Refresh the schedule before trying again.",timings};
   const result=data as {ok:boolean;code?:string;message?:string;noShowHistory?:import("@/lib/booking-no-show").NoShowHistoryItem[]};
   if(!result?.ok)return {ok:false,message:result?.message ?? "Unable to confirm this appointment.",noShowHistory:result?.noShowHistory,timings};
-  revalidatePath("/staff/appointments");
-  revalidatePath("/bookings");
-  revalidatePath("/my-bookings");
-  revalidatePath(`/my-bookings/${input.bookingId}`);
-  revalidatePath("/notifications");
+  // The RPC has committed booking and notification changes. Cache failure must
+  // not invite a second write by reporting that confirmed appointment failed.
+  for(const path of ["/staff/appointments","/bookings","/my-bookings",`/my-bookings/${input.bookingId}`,"/notifications"]){
+    try{revalidatePath(path);}catch{console.error("Confirmed staff appointment cache refresh failed",{bookingId:input.bookingId,path});}
+  }
   return {ok:true,timings};
 }

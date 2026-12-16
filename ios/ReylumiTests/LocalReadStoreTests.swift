@@ -1,7 +1,125 @@
 import XCTest
+import CryptoKit
+import Security
 @testable import Reylumi
 
 final class LocalReadStoreTests: XCTestCase {
+    func testContactWithdrawalRetainsColdStaffRowsWhileFencingLateWritesAndPreservingOwnerAndOtherScope() async throws {
+        let origin = URL(string: "https://reylumi.com")!, directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let service = "reylumi.tests.contact-redaction." + UUID().uuidString, generation = UUID().uuidString
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let staff = try XCTUnwrap(ReylumiLocalSession.verified(AppLocalTestFixture.context(generation: generation, kind: "staff"), generation: generation))
+        let other = try XCTUnwrap(ReylumiLocalSession.verified(AppLocalTestFixture.context(generation: generation, scope: "v3:" + String(repeating: "b", count: 64), kind: "staff", workspace: "other-workspace"), generation: generation))
+        let owner = try XCTUnwrap(ReylumiLocalSession.verified(AppLocalTestFixture.context(generation: generation, scope: "v3:" + String(repeating: "c", count: 64)), generation: generation))
+        let store = ReylumiLocalReadStore(origin: origin, directory: directory, service: service)
+        await store.accept(staff); await store.accept(other); await store.accept(owner)
+        let raw = Data(#"{"etag":"full","data":{"customerName":"Mai","customerPhone":"4145550182","customerContactVisible":true,"serviceName":"Manicure","total":45}}"#.utf8)
+        let late = Data(#"{"data":{"customerName":"Wrong late replacement","customerPhone":"late-contact","total":0}}"#.utf8)
+        await store.put("owner.bookings:fixture", payload: raw, session: owner)
+        for key in ["staff.schedule:fixture", "staff.my-work:fixture"] {
+            await store.put(key, payload: raw, session: staff); await store.put(key, payload: raw, session: other)
+            // The former privacy operation was whole-row deletion. Prove why
+            // that cannot preserve schedules/pay for a cold offline launch.
+            await store.remove(key, session: staff)
+            let deleted = await store.get(key, session: staff); XCTAssertNil(deleted)
+            await store.put(key, payload: raw, session: staff)
+            let old = await store.beginRead(key, scope: staff.scope), unrelated = await store.beginRead(key, scope: other.scope)
+            await store.redactStaffContacts(key, generation: generation, scope: staff.scope)
+            let validOld = await store.permitsRead(old, key: key, scope: staff.scope)
+            let validOther = await store.permitsRead(unrelated, key: key, scope: other.scope)
+            XCTAssertFalse(validOld); XCTAssertTrue(validOther)
+            await store.put(key, payload: late, session: staff, permit: old)
+            let kept = await store.get(key, session: staff)
+            let root = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(kept)) as? [String: Any])
+            let data = try XCTUnwrap(root["data"] as? [String: Any])
+            XCTAssertEqual(data["customerName"] as? String, "Mai"); XCTAssertEqual(data["serviceName"] as? String, "Manicure")
+            XCTAssertEqual(data["total"] as? Int, 45); XCTAssertTrue(data["customerPhone"] is NSNull)
+            XCTAssertEqual(root["etag"] as? String, "")
+            let writes = await store.successfulSaves
+            await store.redactStaffContacts(key, generation: generation, scope: staff.scope)
+            let repeatedWrites = await store.successfulSaves; XCTAssertEqual(repeatedWrites, writes, "Already-safe durable rows require no full-cache rewrite")
+            await store.finishRead(old); await store.finishRead(unrelated)
+        }
+        let cold = ReylumiLocalReadStore(origin: origin, directory: directory, service: service)
+        for key in ["staff.schedule:fixture", "staff.my-work:fixture"] {
+            let persisted = await cold.get(key, session: staff), otherRow = await cold.get(key, session: other)
+            XCTAssertNotNil(persisted); XCTAssertNotNil(otherRow)
+            XCTAssertEqual(persisted, otherRow, "Another Staff scope's unchanged sanitized row remains available")
+        }
+        let pendingKey = "staff.schedule:coalescing", permit = await store.beginRead("staff.schedule:coalescing", scope: staff.scope)
+        let put = Task { await store.put(pendingKey, payload: raw, session: staff, permit: permit) }
+        var entered = false
+        for _ in 0..<100 {
+            if await store.get(pendingKey, session: staff) != nil { entered = true; break }
+            await Task.yield()
+        }
+        XCTAssertTrue(entered, "Exercise an already-entered put, including its coalesced persistence boundary")
+        await store.redactStaffContacts(pendingKey, generation: generation, scope: staff.scope)
+        await put.value
+        let afterCoalescing = ReylumiLocalReadStore(origin: origin, directory: directory, service: service)
+        let durable = await afterCoalescing.get(pendingKey, session: staff)
+        XCTAssertNotNil(durable, "Redaction must flush the retained safe row before ACK, even if it cancels a pending save")
+        let stillValid = await store.permitsRead(permit, key: pendingKey, scope: staff.scope); XCTAssertFalse(stillValid)
+        await store.finishRead(permit)
+        await store.redactStaffContacts("owner.bookings:fixture", generation: generation, scope: owner.scope)
+        let ownerRow = await store.get("owner.bookings:fixture", session: owner); XCTAssertEqual(ownerRow, raw)
+        await store.clear()
+    }
+    func testLegacySealedContactRowsAreScrubbedBeforeFirstColdReadAndRewrittenWithoutChangingOwnerData() async throws {
+        let origin = URL(string: "https://reylumi.com")!, directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let service = "reylumi.tests.legacy-privacy." + UUID().uuidString, generation = UUID().uuidString
+        let staff = try XCTUnwrap(ReylumiLocalSession.verified(AppLocalTestFixture.context(generation: generation, kind: "staff"), generation: generation))
+        let owner = try XCTUnwrap(ReylumiLocalSession.verified(AppLocalTestFixture.context(generation: generation, scope: "v3:" + String(repeating: "b", count: 64)), generation: generation))
+        let payload = Data(#"{"etag":"legacy-full-etag","data":{"customerName":"Mai","customerPhone":"4145550182","customerContactVisible":true,"total":45,"publicNotes":"Keep note"}}"#.utf8)
+        struct LegacyState: Encodable { let version = 2; let sessions: [ReylumiLocalSession]; let rows: [ReylumiLocalReadStore.Row] }
+        let rows = ["staff.schedule:old", "staff.my-work:old"].map { ReylumiLocalReadStore.Row(key: $0, sessionKey: staff.key, revision: staff.grantRevision, payload: payload, receivedAt: Date()) }
+            + [ReylumiLocalReadStore.Row(key: "owner.bookings:old", sessionKey: owner.key, revision: owner.grantRevision, payload: payload, receivedAt: Date())]
+        let key = SymmetricKey(size: .bits256)
+        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: origin.absoluteString]
+        var item = query; item[kSecValueData as String] = key.withUnsafeBytes { Data($0) }; item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        XCTAssertEqual(SecItemAdd(item as CFDictionary, nil), errSecSuccess)
+        defer { SecItemDelete(query as CFDictionary); try? FileManager.default.removeItem(at: directory) }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let file = directory.appendingPathComponent(SHA256.hash(data: Data(origin.absoluteString.utf8)).map { String(format: "%02x", $0) }.joined() + ".sealed")
+        let old = try JSONEncoder().encode(LegacyState(sessions: [staff, owner], rows: rows))
+        try AES.GCM.seal(old, using: key).combined!.write(to: file)
+        let cold = ReylumiLocalReadStore(origin: origin, directory: directory, service: service)
+        for name in ["staff.schedule:old", "staff.my-work:old"] {
+            let read = await cold.get(name, session: staff)
+            let root = try XCTUnwrap(try JSONSerialization.jsonObject(with: XCTUnwrap(read)) as? [String: Any])
+            XCTAssertEqual(root["etag"] as? String, "")
+            let data = try XCTUnwrap(root["data"] as? [String: Any]); XCTAssertTrue(data["customerPhone"] is NSNull)
+            XCTAssertEqual(data["customerName"] as? String, "Mai"); XCTAssertEqual(data["total"] as? Int, 45)
+        }
+        let unchanged = await cold.get("owner.bookings:old", session: owner); XCTAssertEqual(unchanged, payload)
+        let rewritten = try AES.GCM.open(AES.GCM.SealedBox(combined: Data(contentsOf: file)), using: key)
+        XCTAssertNotEqual(rewritten, old, "Sanitizing only the returned DTO would leave old contacts on disk")
+        let state = try XCTUnwrap(JSONSerialization.jsonObject(with: rewritten) as? [String: Any])
+        let saved = try XCTUnwrap(state["rows"] as? [[String: Any]])
+        for row in saved where (row["key"] as? String)?.hasPrefix("staff.") == true {
+            let bytes = try XCTUnwrap(Data(base64Encoded: try XCTUnwrap(row["payload"] as? String)))
+            XCTAssertNil(bytes.range(of: Data("4145550182".utf8)))
+        }
+        let writes = await cold.successfulSaves; XCTAssertEqual(writes, 1)
+    }
+    func testStaffContactSnapshotsDropContactsAndPreserveNamesNotesMoneyAndOtherRoles() throws {
+        let raw = Data(#"{"etag":"old-contact-full-hash","data":{"customerName":"Mai","customerPhone":"4145550182","customerContactVisible":true,"customer":{"name":"Mai","phone":"4145550182","email":"mai@example.com"},"staff":{"phone":"staff-own-phone"},"publicNotes":"Call 4145550182","total":45}}"#.utf8)
+        for resource in ["staff.schedule:abc", "staff.my-work:abc"] {
+            let safe = try XCTUnwrap(ReylumiLocalReadStore.staffContactSafePayload(raw, key: resource))
+            let root = try XCTUnwrap(JSONSerialization.jsonObject(with: safe) as? [String: Any])
+            let data = try XCTUnwrap(root["data"] as? [String: Any])
+            XCTAssertEqual(root["etag"] as? String, "")
+            XCTAssertTrue(data["customerPhone"] is NSNull)
+            XCTAssertEqual(data["customerName"] as? String, "Mai")
+            XCTAssertEqual(data["customerContactVisible"] as? Bool, false)
+            XCTAssertEqual(data["publicNotes"] as? String, "Call 4145550182")
+            XCTAssertEqual(data["total"] as? Int, 45)
+            XCTAssertTrue((data["customer"] as? [String: Any])?["email"] is NSNull)
+            XCTAssertEqual((data["staff"] as? [String: Any])?["phone"] as? String, "staff-own-phone")
+        }
+        XCTAssertEqual(ReylumiLocalReadStore.staffContactSafePayload(raw, key: "owner.bookings:abc"), raw)
+        XCTAssertNil(ReylumiLocalReadStore.staffContactSafePayload(Data("bad".utf8), key: "staff.schedule:abc"))
+    }
     func testResourceRemovalAtomicallyFencesBothWriteOrdersAndPreservesOtherKeysAndScopes() async throws {
         let origin = URL(string: "https://reylumi.com")!, directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString), generation = UUID().uuidString
         defer { try? FileManager.default.removeItem(at: directory) }

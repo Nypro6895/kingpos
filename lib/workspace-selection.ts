@@ -15,6 +15,7 @@ type WorkspaceSelectionResult =
 export async function selectWorkspaceContext(
   context: CurrentBusinessContext,
   requestUrl: URL,
+  options: { skipCurrentWrite?: boolean; validateOnly?: boolean } = {},
 ): Promise<WorkspaceSelectionResult> {
   if (!context.user) return { ok: false, status: 401, error: "Please sign in again." };
   const workspaceId = requestUrl.searchParams.get("workspace_id")?.trim() ?? "";
@@ -29,6 +30,13 @@ export async function selectWorkspaceContext(
   const destinationAllowed = isWorkspaceDestinationAllowed(workspace, `${destination.pathname}${destination.search}`)
     || isWorkspaceDestinationAllowed(workspace, destination.pathname);
   if (!destinationAllowed) return unavailable;
+  // An RSC opener can validate the same target before requesting a fresh
+  // document/provider. This internal option never comes from URL parameters.
+  if (options.validateOnly) return { ok: true, destination };
+  // Only an already-authorized opener opts out. Explicit workspace selectors
+  // keep their existing cookie normalization and layout refresh contract.
+  if (options.skipCurrentWrite && context.currentWorkspace?.id === workspace.id)
+    return { ok: true, destination };
   try {
     await setNormalizedWorkspaceContext(workspace);
   } catch (error) {

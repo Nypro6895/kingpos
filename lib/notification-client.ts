@@ -90,6 +90,7 @@ function createNotificationStore(
         try {
           const response = await fetch("/api/notifications?limit=5", {
             cache: "no-store",
+            headers: { "x-reylumi-inbox": "actor-v1" },
             signal: requestController.signal,
           });
           const data = await response.json();

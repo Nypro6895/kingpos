@@ -66,13 +66,17 @@ const nextPlugin = {
         // Claiming a suggestion only records its display cooldown. No page DTO
         // consumes that bookkeeping; treating it as a business write refreshes
         // every mounted Owner resource even when no suggestion was returned.
-        const invalidates = originalModule === 'app/campaigns/actions.ts' && name === 'ownerCampaignPromptAction' ? 'false'
+        const notificationBooking = originalModule === 'app/notifications/actions.ts' && name === 'runNotificationBookingAction';
+        const invalidates = notificationBooking ? 'false' : originalModule === 'app/campaigns/actions.ts' && name === 'ownerCampaignPromptAction' ? 'false'
           // Pair list reads must not refresh their own retained Settings page.
           : originalModule === 'app/pos/portable-pairs-actions.ts' && name === 'managePortablePairAction' ? 'values[1]?.action!=="list"'
           : originalModule === 'app/settings/language-actions.ts' && name === 'languageAction' ? 'values[1]==="choose"'
           : originalModule === 'app/staff/staff-link-code-actions.ts' ? String(name === 'acceptStaffLinkCode' || name === 'issueStaffLinkCode')
           : originalModule === 'app/market/trial-actions.ts' && name === 'marketTrialAction' ? 'values[1]===true' : String(!/^(load|get|read|search|referenceLoveStates)/.test(name));
-        if (id) return `export const ${name}=(...values)=>invokeAppLocalCommand(${JSON.stringify(id)},values,${invalidates},${JSON.stringify(originalModule)},${originalModule === 'app/notifications/actions.ts' && name === 'runNotificationBookingAction'});`;
+        // Notification booking commands now target freshly checked grants in
+        // their own transaction. Their authoritative receipt patches retained
+        // rows; a global native handoff/invalidation would rebuild the shell.
+        if (id) return `export const ${name}=(...values)=>invokeAppLocalCommand(${JSON.stringify(id)},values,${invalidates},${JSON.stringify(originalModule)},false);`;
         unsupported.set(originalModule + '#' + name, true);
         return `export const ${name}=()=>{throw new Error(${JSON.stringify('__unsupported_action:' + originalModule + '#' + name)})};`;
       });

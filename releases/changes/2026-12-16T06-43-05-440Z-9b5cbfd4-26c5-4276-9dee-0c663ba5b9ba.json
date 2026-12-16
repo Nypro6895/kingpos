@@ -1,0 +1,36 @@
+{
+  "kind": "change",
+  "changeId": "whole-app-performance-20261216",
+  "status": "working",
+  "summary": "Optimize scoped reads, notification and booking latency, POS reconciliation and page data across five performance phases",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "components/session-expiry-prompt.tsx",
+    "lib/experience-mutations.ts",
+    "app/settings/settings-hub-actions.ts",
+    "lib/notification-client.ts",
+    "lib/staff-appointments.ts",
+    "app/pos/owner-pos-client.tsx",
+    "lib/owner-reports-read.ts"
+  ],
+  "source": {
+    "commit": "d061779998682f81af06a8d2d49c2f32c16adb61"
+  },
+  "validation": [
+    {
+      "name": "Local scoped benchmarks, security, transaction, browser and build regressions",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [
+    "notification-retained-shell-20261215"
+  ],
+  "id": "9b5cbfd4-26c5-4276-9dee-0c663ba5b9ba",
+  "recordedAt": "2026-12-16T06:43:05.440Z",
+  "worktree": "C:\\Reylumi-worktrees\\notification-confirm-20261215",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

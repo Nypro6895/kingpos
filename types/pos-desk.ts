@@ -66,6 +66,7 @@ export type PosDeskSubmitInput = {
   discountValue?: number;
   lines: PosDeskSubmitLine[];
   liveDraftToken?: string | null;
+  liveDraftVersion?: number;
   note?: string | null;
   tipAmount?: number;
 };

@@ -1,7 +1,7 @@
 import "server-only";
 import { withDashboardDeadline } from "./dashboard-deadline";
 import type { CurrentBusinessContext } from "./current-context";
-import { hasPermission } from "./permissions";
+import { hasPermissionForRender } from "./permissions";
 import { createAuthenticatedSupabaseServerClient } from "./supabase/server";
 import { zonedDateTimeToUtcIso } from "./bookings";
 import { buildDayStatistics, type StatisticsTicket } from "./today-statistics";
@@ -9,10 +9,11 @@ import { buildDayStatistics, type StatisticsTicket } from "./today-statistics";
 export async function loadTodayStatistics(context: CurrentBusinessContext, date: string, timeZone: string, reads = { visits: true, tickets: true }) {
   const salonId = context.currentSalon?.id;
   if (!salonId || !context.user) throw new Error("Salon access is required.");
-  const [permissions, supabase] = await withDashboardDeadline(Promise.all([
-    Promise.all(["booking.view", "reports.view", "tickets.view", "tickets.manage", "payroll.view", "payroll.manage"].map(p => hasPermission(p, context))),
-    createAuthenticatedSupabaseServerClient(),
-  ]), 1800);
+  // This page's context already contains fresh salon/lifecycle-scoped grants.
+  // Use them only to select reads; each actual query still has session/RLS
+  // enforcement, and mutation handlers keep their independent fresh checks.
+  const permissions = ["booking.view", "reports.view", "tickets.view", "tickets.manage", "payroll.view", "payroll.manage"].map(p => hasPermissionForRender(p, context));
+  const supabase = await withDashboardDeadline(createAuthenticatedSupabaseServerClient(), 1800);
   const [canViewVisits, ...financialPermissions] = permissions;
   const canViewFinancials = financialPermissions.some(Boolean);
   if (!supabase) throw new Error("Statistics could not be loaded.");

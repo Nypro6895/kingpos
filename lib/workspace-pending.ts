@@ -148,6 +148,7 @@ export function getAppNotificationScopeForContext(
 
 export const getWorkspacePendingSummary = cache(async function getWorkspacePendingSummary(
   context: CurrentBusinessContext,
+  parts: "summary" | "actions-only" = "summary",
 ): Promise<WorkspacePendingSummary> {
   if (!context.user) {
     return emptyPendingSummary();
@@ -166,7 +167,7 @@ export const getWorkspacePendingSummary = cache(async function getWorkspacePendi
   const notificationScope = getAppNotificationScopeForContext(context);
   const now = new Date();
   const [notificationResult,dashboardResult,managerApplicationsResult,publicationCount,bookingActionResult] = await Promise.all([
-    supabase.rpc("notification_feed", {
+    parts === "actions-only" ? { data: null, error: null } : supabase.rpc("notification_feed", {
       p_kind:notificationScope.recipientKind as string,p_salon:notificationScope.salonId ?? null,
       p_account:notificationScope.accountId ?? null,p_limit:5,
     }),

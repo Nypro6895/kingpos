@@ -38,13 +38,14 @@ const descendants = value => !value || typeof value !== 'object' ? [] : [value, 
 test('authorized hosted page returns Suspense before full data; independent schedule is renderable while full waits', async () => {
   const f = fixture(), params = { date: '2026-12-08', q: 'kim' };
   const page = await f.Page({ searchParams: Promise.resolve(params) });
-  assert.equal(f.calls.filter(([kind]) => kind === 'full').length, 1);
+  assert.equal(f.calls.filter(([kind]) => kind === 'full').length, 0, 'The parent does not start request work outside its Suspense child');
   assert.equal(f.calls.filter(([kind]) => kind === 'glance').length, 0);
   assert.equal(page.type, require('react').Suspense);
   const previewElement = page.props.fallback.props.children;
   let fullSettled = false;
   const fullElement = page.props.children;
   const fullOutput = fullElement.type(fullElement.props).then(value => { fullSettled = true; return value; });
+  assert.equal(f.calls.filter(([kind]) => kind === 'full').length, 1, 'The rendered child starts exactly one complete read');
   const previewOutput = previewElement.type(previewElement.props);
   const glance = { range: { label: 'December 8' }, filters: { tab: 'calendar' }, rows: [{ id: 'booking-1' }] };
   f.preview.resolve(glance);
@@ -81,6 +82,16 @@ test('denied page never starts either private reader', async () => {
   const f = fixture({ allowed: false });
   await f.Page({ searchParams: Promise.resolve({ date: '2026-12-08' }) });
   assert.deepEqual(f.calls, [['context', '/bookings']]);
+});
+
+test('an abandoned parent render leaves no unobserved private workspace read running', async () => {
+  const f = fixture();
+  const page = await f.Page({ searchParams: Promise.resolve({ date: '2026-12-08' }) });
+  assert.equal(page.type, require('react').Suspense);
+  // Navigation can discard this element before React renders either child.
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(f.calls, [['context', '/bookings']]);
+  assert.equal(page.props.children.props.work, undefined, 'No already-started request promise crosses the component boundary');
 });
 
 test('legacy settings and availability entries use the real central Settings route before either private schedule read', async () => {

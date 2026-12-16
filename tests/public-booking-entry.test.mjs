@@ -45,15 +45,19 @@ function fixture() {
   };
 }
 
-function loader(context) {
+function loader(context, monitor) {
   return compile(readFileSync("lib/public-booking.ts", "utf8"), {
     "@/lib/bookings": dateFunctions,
     "@/lib/public-booking-contact": pure.exports,
     "@/lib/public-booking-link-selection": pure.exports,
     "@/lib/salon-booking-availability": pure.exports,
+    "@/lib/read-context-scope": { getReadAbortSignal: () => undefined },
     "@/lib/salon-operating-status": { getPublicSalonOperatingHours: async () => ({ timeZone: "America/Chicago", weeklyHours: context.testWeeklyHours ?? [], specialHours: context.testSpecialHours ?? [], override: context.testOverride ?? null, status: { kind: "open" } }) },
     "@/lib/supabase/server": {
-      createSupabaseServerClient: () => ({ rpc: async name => ({ data: name === "get_public_booking_context" ? context : null, error: null }) }),
+      createSupabaseServerClient: () => ({ rpc: async (name,args) => {
+        const observed=monitor?.(name,args);
+        return {data:observed ?? (name === "get_public_booking_context" ? context : null),error:null};
+      } }),
       createAuthenticatedSupabaseServerClient: async () => null,
     },
     "@/lib/content-booking": { loadPublicContentBookingOptions: async () => [] },
@@ -62,6 +66,47 @@ function loader(context) {
     "@/lib/staff-profile": { getStaffProfileAvatarUrl: () => null },
   });
 }
+
+test("guest change links load conflicts around the chosen date even beyond the default search horizon",async()=>{
+  const context=fixture(), token="a".repeat(64), reads=[];
+  const start="2027-01-12T15:00:00.000Z",end="2027-01-12T15:45:00.000Z";
+  Object.assign(context.settings,{online_booking_window_enabled:true,maximum_advance_window_days:180});
+  const api=loader(context,(name,args)=>{
+    if(name==="get_public_booking_by_manage_token") return {ok:true,
+      booking:{id:salonId,salon_id:salonId,start_at:start,end_at:end,timezone:"America/Chicago",can_change:true},
+      lines:[{service_id:serviceId,staff_id:staffId,scheduled_start_at:start,scheduled_end_at:end,duration_minutes:45}]};
+    if(name==="get_public_booking_context"){
+      reads.push(args);
+      const blocked=args.p_range_start<=start&&args.p_range_end>end;
+      return {...context,time_blocks:blocked?[{staff_id:staffId,starts_at:start,ends_at:end}]:[]};
+    }
+    if(name==="reschedule_public_booking_by_manage_token")assert.fail("busy slot must be rejected before submitting a move");
+  });
+  const page=await api.getGuestManagePageData(token);
+  assert.equal(page.ok,true);
+  assert(page.slots.length>0);assert(page.slots.every(slot=>slot.startAt!==start));
+  const slots=await api.loadGuestManageSlots({token,date:"2027-01-12"});
+  assert(slots.length>0);assert(slots.every(slot=>slot.startAt!==start));
+  const result=await api.rescheduleGuestBooking({token,startAt:start});
+  assert.equal(result.ok,false);assert.equal(result.code,"unavailable_slot");
+  assert.equal(reads.length,3);
+  assert(reads.every(args=>args.p_range_start<start&&args.p_range_end>end));
+});
+
+test("metadata-first public entry avoids future conflict transfer while exact selected links preserve initial slot verification", async () => {
+  const calls = [], api = loader(fixture(), (name, args) => { calls.push({ name, args }); });
+  const generic = await api.getPublicBookingPageData(salonId, {}, pure.exports.publicBookingEntryReadOptions({}));
+  const genericRead = calls.find(call => call.name === "get_public_booking_context");
+  assert.equal(Date.parse(genericRead.args.p_range_end) - Date.parse(genericRead.args.p_range_start), 1);
+  assert.equal(generic.state, "ready"); assert.equal(generic.services.length, 1); assert.equal(generic.staff.length, 1);
+  assert.equal(generic.slots.length, 0); assert.notEqual(generic.availabilityResolved, true);
+  calls.length = 0;
+  const query = { serviceId, staffId, startAt: "2026-10-13T14:00:00Z" };
+  const selected = await api.getPublicBookingPageData(salonId, query, pure.exports.publicBookingEntryReadOptions(query));
+  assert.equal(selected.initialSelection.startAt, "2026-10-13T14:00:00.000Z"); assert.equal(selected.initialSelection.initialStep, 3);
+  assert.equal(selected.availabilityResolved, true);
+  assert.equal(Date.parse(calls.find(call => call.name === "get_public_booking_context").args.p_range_end) - Date.parse(calls.find(call => call.name === "get_public_booking_context").args.p_range_start), 3 * 86400000);
+});
 
 test("the direct booking link stays open before a required professional is selected", async () => {
   const api = loader(fixture());
@@ -152,6 +197,38 @@ test("explicit future dates are valid outside legacy advance windows while earli
   const slots = await api.loadPublicBookingSlots({ salonId, selection: { serviceId, staffId, staffMode: "specific", date: "2027-10-12" } });
   assert.ok(slots.length > 0);
   assert.ok(slots.every(slot => slot.startAt.startsWith("2027-10-12")));
+});
+
+test("the opt-in online window applies inclusive lead and advance limits to explicit dates", async () => {
+  const context = fixture();
+  Object.assign(context.settings, { online_booking_window_enabled: true, minimum_lead_time_minutes: 30, maximum_advance_window_days: 1 });
+  const api = loader(context);
+  const selection = { serviceId, staffId, staffMode: "specific", date: "2026-10-12" };
+  const today = await api.loadPublicBookingSlots({ salonId, selection });
+  assert.equal(today[0].startAt, "2026-10-12T20:30:00.000Z", "lead endpoint is inclusive despite legacy same-day false");
+  const tomorrow = await api.loadPublicBookingSlots({ salonId, selection: { ...selection, date: "2026-10-13" } });
+  assert.equal(tomorrow.at(-1).startAt, "2026-10-13T20:00:00.000Z", "maximum start endpoint is inclusive; service may end later");
+  assert.deepEqual(Array.from(await api.loadPublicBookingSlots({ salonId, selection: { ...selection, date: "2027-10-12" } })), []);
+  const page = await api.getPublicBookingPageData(salonId, { serviceId, staffId });
+  assert.equal(page.settings.onlineBookingWindowEnabled, true);
+  assert.equal(page.settings.minimumLeadTimeMinutes, 30);
+  assert.equal(page.settings.maximumAdvanceWindowDays, 1);
+  context.settings.online_booking_window_enabled = false;
+  assert.ok((await api.loadPublicBookingSlots({ salonId, selection: { ...selection, date: "2027-10-12" } })).length, "turning off restores explicit-date availability");
+});
+
+test("an enabled invalid online window fails closed while disabled legacy settings remain compatible", async () => {
+  for (const edits of [
+    { minimum_lead_time_minutes: -1 }, { minimum_lead_time_minutes: 10081 },
+    { maximum_advance_window_days: 0 }, { maximum_advance_window_days: 731 },
+    { minimum_lead_time_minutes: 1440, maximum_advance_window_days: 1 },
+  ]) {
+    const context = fixture();
+    Object.assign(context.settings, edits, { online_booking_window_enabled: true });
+    assert.equal((await loader(context).getPublicBookingPageData(salonId, {})).settings, null);
+    context.settings.online_booking_window_enabled = false;
+    assert.equal((await loader(context).getPublicBookingPageData(salonId, {})).settings.onlineBookingWindowEnabled, false);
+  }
 });
 
 test("public slot reads intersect salon opening hours and special closures with staff working hours", async () => {

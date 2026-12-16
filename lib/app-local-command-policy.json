@@ -627,6 +627,16 @@
       "issueStaffLinkCode",
       "listStaffLinkCodeCandidates",
       "viewStaffLinkCode"
+    ],
+    "app/salon-setup/actions.ts": [
+      "loadSalonSetupStatus",
+      "finishSalonSetup"
+    ],
+    "app/claim/actions.ts": [
+      "loadSalonSetupClaim",
+      "beginBusinessClaimAction",
+      "confirmBusinessClaimAction",
+      "requestBusinessClaimSupportAction"
     ]
   }
 }

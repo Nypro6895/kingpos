@@ -54,7 +54,7 @@ export function OwnerPanel({ href, active, scope, salonId, navigate, attendanceA
     if (patch.data.salonId !== salonId) return;
     const data: OwnerLocalPanelData = { view: "check-in", props: { data: { ...patch.data, staff: mergeStaffRoster(previous.staff, patch.data.staff, previous.today === patch.data.today ? ids : undefined) } } };
     const merged = { ...response, data }; seedAppLocalResource(scope, name, args, merged); await saveOwnerLocalSnapshot(scope, name, args, merged);
-  }, { enabled: active, initialReconcile: false });
+  }, { enabled: active, initialReconcile: false, bookingCommitScope: name === "owner.bookings" ? scope : undefined });
   usePosResourceRefresh(salonId, "settings", async () => { await resource.refresh(); }, { enabled: active && name === "owner.bookings", initialReconcile: false });
   usePosResourceRefresh(salonId, "catalog", async () => { await resource.refresh(); }, { enabled: active && name === "owner.bookings", initialReconcile: false });
   return <div hidden={!active} data-owner-local-panel={href}>

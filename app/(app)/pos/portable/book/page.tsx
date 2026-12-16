@@ -1,6 +1,6 @@
 import { withExperiencePage } from "@/components/experience-page";
+import { getPortableBookRenderData as getPortableBookData } from "@/lib/portable-render-data";
 import {
-  getPortableBookData,
   portableCreateAppointment,
   readPortableAppointmentPaymentLink,
   portableBookingSlots,
@@ -13,7 +13,7 @@ import {
 import { PortableBookWorkspace } from "@/app/pos/portable/book/portable-book-workspace";
 
 type PortableBookPageProps = {
-  searchParams: Promise<{ date?: string }>;
+  searchParams: Promise<{ date?: string; bookingId?: string; counterEventId?: string }>;
 };
 
 function validDate(value: string | undefined) {
@@ -28,7 +28,7 @@ async function PortableBookPage({
 
   return (
     <div className="h-full" data-portable-pos-page="book">
-      <PortableBookWorkspace paymentLinkAction={readPortableAppointmentPaymentLink} refreshAction={portableBookingAppointments} hoursAction={portableBookingHours} staffOptionsAction={portableBookingStaffOptions} action={portableCreateAppointment} slotsAction={portableBookingSlots} manageAction={portableManageBooking} data={data} searchCustomersAction={portableSearchBookingCustomers} />
+      <PortableBookWorkspace focusBookingId={params.bookingId} focusCounterEventId={params.counterEventId} paymentLinkAction={readPortableAppointmentPaymentLink} refreshAction={portableBookingAppointments} hoursAction={portableBookingHours} staffOptionsAction={portableBookingStaffOptions} action={portableCreateAppointment} slotsAction={portableBookingSlots} manageAction={portableManageBooking} data={data} searchCustomersAction={portableSearchBookingCustomers} />
     </div>
   );
 }

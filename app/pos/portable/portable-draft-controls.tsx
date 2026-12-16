@@ -362,7 +362,7 @@ export function PortableDraftControls<T>({
         : button + (menuBar ? " ml-auto !min-h-11 !rounded-lg !border-0 !px-3 !shadow-none text-teal-800" : " col-span-2 !min-h-10 !rounded-lg !shadow-none text-teal-800")}
     >
       <ActionFeedback pending={saving} pendingLabel="Saving…">
-        {compact ? <><svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 4h13l3 3v13H4V4Zm4 0v6h8V4M8 20v-7h8v7"/></svg><WorkspaceText text={saving ? "Saving…" : "Save"}/></> : <WorkspaceText text={saving ? "Saving…" : "Save for later"} />}
+        {compact || saveActionTarget !== undefined ? <><svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 4h13l3 3v13H4V4Zm4 0v6h8V4M8 20v-7h8v7"/></svg><WorkspaceText text={saving ? "Saving…" : "Save"}/></> : <WorkspaceText text={saving ? "Saving…" : "Save for later"} />}
       </ActionFeedback>
     </button>
   ) : null;
@@ -419,7 +419,7 @@ export function PortableDraftControls<T>({
           </svg>}
           <span data-pos-saved-copy className="min-w-0">
             <span className={presentation === "links" ? "text-xs font-medium" : "block text-sm font-semibold"}>
-              <WorkspaceText text={presentation === "links" || compact && !menuBar ? "Saved" : "Saved tickets"} />
+              <WorkspaceText text={presentation === "links" || compact || menuBar ? "Saved" : "Saved tickets"} />
             </span>
             {!menuBar && presentation !== "links" && <span data-pos-saved-summary className="mt-1 block text-xs text-zinc-500">
               <WorkspaceText
@@ -473,7 +473,7 @@ export function PortableDraftControls<T>({
               }}
             >
               <header className={presentation === "links" ? "flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3" : "flex items-center justify-between border-b px-5 py-3"}>
-                <div><h2 className="font-semibold"><WorkspaceText text="Saved tickets" /></h2><p className="mt-1 text-xs text-zinc-500"><WorkspaceText text={sharedOnly ? "Saved tickets · All devices" : "Saved tickets"} /></p>{Boolean(sharedSummary?.active) && <p className="mt-1 text-xs text-zinc-500"><WorkspaceText text={`${sharedSummary?.active} in progress · Available for recovery`} /></p>}</div>
+                <div><h2 className="font-semibold"><WorkspaceText text="Saved tickets" /></h2>{!menuBar && <><p className="mt-1 text-xs text-zinc-500"><WorkspaceText text={sharedOnly ? "Saved tickets · All devices" : "Saved tickets"} /></p>{Boolean(sharedSummary?.active) && <p className="mt-1 text-xs text-zinc-500"><WorkspaceText text={`${sharedSummary?.active} in progress · Available for recovery`} /></p>}</>}</div>
                 {presentation === "links" ? saveAction : null}
                 <button
                   type="button"

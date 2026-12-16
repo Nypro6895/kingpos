@@ -59,6 +59,9 @@ test("rejected IDs are not optimistic reads and are not automatically replayed",
 
 const routeState = globalThis.notificationReadRouteFixture = { record: null, calls: [], mark: false, throwMark: false, authenticated: true, unavailable: false };
 const routeDeps = {
+  'server-only': '',
+  '@/lib/current-context': `export const getCurrentBusinessContext=async()=>({user:{id:'${actor}'}});`,
+  '@/lib/workspace-selection': `export const selectWorkspaceContext=async(context,url)=>({ok:true,destination:new URL(url.searchParams.get('destination'),url)});`,
   "@/lib/app-notifications": `const s=globalThis.notificationReadRouteFixture;export const getCurrentAppNotification=async id=>{s.calls.push(['read',id]);return s.record?.id===id?s.record:null};export const markAppNotificationRead=async id=>{s.calls.push(['mark',id]);if(s.throwMark)throw Error('transient');return s.mark};`,
   "@/lib/notification-feed-items": `export const resolveAppNotificationDestination=n=>({href:n.href,workspaceId:n.workspaceId});`,
   "next/headers": `export const headers=async()=>new Headers();`,
@@ -67,20 +70,20 @@ const routeDeps = {
 const openRoute = evaluate(await bundled("app/(app)/notifications/open/[notificationId]/route.ts", routeDeps), { notificationReadRouteFixture: routeState });
 for (const mark of [false, true, "throw"]) test(`authorized open keeps its page usable and carries exact retry receipt when initial mark=${mark}`, async () => {
   routeState.calls = []; routeState.mark = mark === true; routeState.throwMark = mark === "throw";
-  routeState.record = { id: event, href: `/bookings?date=2026-12-07&focusBookingId=${id(30)}#slot`, workspaceId: "owner:" + id(20) };
+  routeState.record = { id: event, recipient_user_id: actor, href: `/bookings?date=2026-12-07&focusBookingId=${id(30)}#slot`, workspaceId: "owner:" + id(20) };
   const response = await openRoute.GET(new Request("https://reylumi.com/notifications/open/" + event), { params: Promise.resolve({ notificationId: event }) });
-  const wrapper = new URL(response.location, "https://reylumi.com"), destination = new URL(wrapper.searchParams.get("destination"), wrapper);
-  assert.equal(wrapper.pathname, "/workspace/open"); assert.equal(destination.searchParams.get("notificationReadId"), event);
+  const destination = new URL(response.location, "https://reylumi.com");
+  assert.equal(destination.pathname, "/bookings"); assert.equal(destination.searchParams.get("notificationReadId"), event);
   assert.equal(destination.searchParams.get("focusBookingId"), id(30)); assert.equal(destination.searchParams.get("date"), "2026-12-07"); assert.equal(destination.hash, "#slot");
   assert.equal(routeState.calls.filter(x => x[0] === "mark").length, 1);
 });
 test("prefetch cannot acknowledge or smuggle an old read marker into its landing", async () => {
-  routeState.calls = []; routeState.record = { id: event, href: "/more?notificationReadId=" + id(99), workspaceId: null };
+  routeState.calls = []; routeState.record = { id: event, recipient_user_id: actor, href: "/more?notificationReadId=" + id(99), workspaceId: null };
   const response = await openRoute.GET(new Request("https://reylumi.com/notifications/open/" + event, { headers: { purpose: "prefetch" } }), { params: Promise.resolve({ notificationId: event }) });
   assert.equal(response.location, "/more"); assert.equal(routeState.calls.some(x => x[0] === "mark"), false);
 });
 test("missing/foreign event and unsafe destination never receive a retry marker or read mutation", async () => {
-  for (const record of [null, { id: event, href: "https://untrusted.invalid", workspaceId: null }]) {
+  for (const record of [null, { id: event, recipient_user_id: actor, href: "https://untrusted.invalid", workspaceId: null }]) {
     routeState.record = record; routeState.calls = [];
     const response = await openRoute.GET(new Request("https://reylumi.com/notifications/open/" + event), { params: Promise.resolve({ notificationId: event }) });
     assert.equal(response.location, "/notifications?error=unavailable"); assert.equal(routeState.calls.some(x => x[0] === "mark"), false);
@@ -90,7 +93,7 @@ test("missing/foreign event and unsafe destination never receive a retry marker 
 const apiDeps = {
   "@/lib/current-context": `const s=globalThis.notificationReadRouteFixture;export const getCurrentBusinessContext=async()=>{s.calls.push(['context']);return{user:s.authenticated?{id:'${actor}'}:null,currentWorkspace:{id:'staff-role'}}};`,
   "@/lib/workspace-pending": `export const getAppNotificationScopeForContext=()=>({});`,
-  "@/lib/notification-center": `const s=globalThis.notificationReadRouteFixture;export const loadNotificationPage=async()=>{s.calls.push(['feed']);return{items:[],unreadCount:3,cursor:null}};export const loadNotificationDigest=async()=>{s.calls.push(['digest']);return{items:[],unreadCount:1,cursor:null}};`,
+  "@/lib/notification-center": `const s=globalThis.notificationReadRouteFixture;export const loadNotificationPage=async()=>{s.calls.push(['feed']);return{items:[],unreadCount:3,cursor:null}};export const readAccountNotificationPage=loadNotificationPage;export const loadNotificationDigest=async()=>{s.calls.push(['digest']);return{items:[],unreadCount:1,cursor:null}};`,
   "@/lib/supabase/server": `export const createAuthenticatedSupabaseServerClient=async()=>{throw Error('GET must not mutate reads')};`,
   "next/headers": `export const headers=async()=>new Headers(globalThis.notificationReadRouteFixture.unavailable?{'x-reylumi-auth-unavailable':'1'}:{});`,
 };
@@ -156,6 +159,25 @@ test("headers followed by a permanently stalled native count JSON body release t
     await f.api.replayNativeNotificationCount();
     assert.equal(f.gets.length, 2); assert.equal(f.actions.find(x => x.action === "setBadge").count, 2);
   } finally { f.cleanup(); }
+});
+test("only a complete uncontested actor receipt can replace a feed refresh", async () => {
+  for (const mode of ["complete", "partial", "legacy", "changed", "missingCount"]) {
+    const f = nativeFixture({ holdRead: true }), refresh = [];
+    try {
+      f.window.addEventListener("kingpos:notifications-refresh", e => refresh.push(e.detail));
+      f.api.queueViewedNotification(event);
+      for (let n = 0; n < 50 && !f.hasRead(); ++n) await wait(10);
+      assert.equal(f.hasRead(), true);
+      if (mode === "changed") f.api.publishNotificationCount(7, actor + ":inbox");
+      f.finishRead({ ids: mode === "partial" ? [] : [event], unreadCount: mode === "missingCount" ? undefined : 1,
+        scopeKey: actor + (mode === "legacy" ? ":staff" : ":inbox") });
+      await wait(5);
+      assert.equal(refresh.length, mode === "complete" ? 0 : 1, mode);
+      if (mode === "changed") assert.equal(f.api.notificationReadState.count(actor).count, 7);
+      if (mode === "complete") assert.equal(f.api.notificationReadState.count(actor).count, 1);
+      if (mode === "partial") assert.notEqual(f.api.notificationReadState.status(event), "confirmed");
+    } finally { f.cleanup(); }
+  }
 });
 test("logout/account change cancels pending read and ignores late previous-person ACK and count", async () => {
   const f = nativeFixture({ holdRead: true });

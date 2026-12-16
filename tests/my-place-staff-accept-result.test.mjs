@@ -5,7 +5,9 @@ import { createRequire } from "node:module";
 import vm from "node:vm";
 
 const require = createRequire(import.meta.url);
-const ts = require("typescript");
+// The runner supplies the exact permitted compiler file when dependencies live
+// behind a Windows junction; resolving its parent must not broaden filesystem access.
+const ts = require(process.env.TYPESCRIPT_MODULE_PATH || "typescript");
 const source = readFileSync(new URL("../app/my-place/actions.ts", import.meta.url), "utf8");
 const compiled = ts.transpileModule(source, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },

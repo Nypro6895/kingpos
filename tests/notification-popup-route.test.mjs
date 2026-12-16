@@ -1,13 +1,16 @@
 import test from'node:test';import assert from'node:assert/strict';import{build}from'esbuild';import{createRequire}from'node:module';const require=createRequire(import.meta.url);
 const id=n=>`10000000-0000-4000-8000-${String(n).padStart(12,'0')}`;globalThis.popupRouteFixture={record:null,marks:[],target:{href:'/bookings?date=2026-12-09&focusBookingId='+id(2),workspaceId:'manage:'+id(3)}};
 const mocks={
+ 'server-only':'',
+ '@/lib/current-context':`export const getCurrentBusinessContext=async()=>({user:{id:'${id(9)}'}});`,
+ '@/lib/workspace-selection':`export const selectWorkspaceContext=async(context,url)=>({ok:true,destination:new URL(url.searchParams.get('destination'),url)});`,
  '@/lib/app-notifications':`export const getCurrentAppNotification=async id=>globalThis.popupRouteFixture.record?.id===id?globalThis.popupRouteFixture.record:null;export const markAppNotificationRead=async id=>{globalThis.popupRouteFixture.marks.push(id);return true;};`,
  '@/lib/notification-feed-items':`export const resolveAppNotificationDestination=()=>globalThis.popupRouteFixture.target;`,
  'next/headers':`export const headers=async()=>new Headers();`,
  'next/server':`export const NextResponse={redirect:u=>({status:307,location:u.pathname+u.search+u.hash})};`,
 };
 const result=await build({entryPoints:['app/(app)/notifications/open/[notificationId]/route.ts'],bundle:true,write:false,platform:'node',format:'cjs',plugins:[{name:'auth-boundaries',setup(api){api.onResolve({filter:/.*/},a=>Object.hasOwn(mocks,a.path)?{path:a.path,namespace:'mock'}:undefined);api.onLoad({filter:/.*/,namespace:'mock'},a=>({contents:mocks[a.path],loader:'ts'}));}}]});const m={exports:{}};new Function('module','exports','require',result.outputFiles[0].text)(m,m.exports,require);
-function setup(type,kind='owner_manager'){popupRouteFixture.record={id:id(1),notification_type:type,recipient_kind:kind,booking_id:id(2)};popupRouteFixture.marks=[];popupRouteFixture.target={href:'/bookings?date=2026-12-09&focusBookingId='+id(2)+'#calendar',workspaceId:'manage:'+id(3)};}
+function setup(type,kind='owner_manager'){popupRouteFixture.record={id:id(1),recipient_user_id:id(9),notification_type:type,recipient_kind:kind,booking_id:id(2)};popupRouteFixture.marks=[];popupRouteFixture.target={href:'/bookings?date=2026-12-09&focusBookingId='+id(2)+'#calendar',workspaceId:'manage:'+id(3)};}
 const open=async(headers={})=>m.exports.GET(new Request('https://fixture.invalid/notifications/open/'+id(1),{headers}),{params:Promise.resolve({notificationId:id(1)})});
 const destination=response=>{const u=new URL(response.location,'https://fixture.invalid');return new URL(u.searchParams.get('destination')??u.pathname+u.search+u.hash,'https://fixture.invalid');};
 test('known Owner/Staff booking tap preserves existing day/workspace and adds only popup marker, without read mutation',async()=>{for(const kind of['owner_manager','staff']){setup('booking_change',kind);const response=await open(),target=destination(response);assert.equal(target.pathname,'/bookings');assert.equal(target.searchParams.get('date'),'2026-12-09');assert.equal(target.searchParams.get('focusBookingId'),id(2));assert.equal(target.searchParams.get('notificationPreview'),id(1));assert.equal(target.searchParams.has('notificationReadId'),false);assert.deepEqual(popupRouteFixture.marks,[]);}});

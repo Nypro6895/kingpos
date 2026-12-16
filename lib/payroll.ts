@@ -2037,14 +2037,15 @@ function emptyPayrollServiceAnalytics(): PayrollServiceAnalytics {
 async function loadPayrollServiceAnalytics(
   auth: PayrollAuthContext,
   period: PayrollPeriod,
+  timezone: string,
 ): Promise<PayrollServiceAnalytics> {
   const startBounds = getUtcBoundsForLocalDate(
     period.startDate,
-    await getSalonBusinessTimezone(auth.salon.id),
+    timezone,
   );
   const endBounds = getUtcBoundsForLocalDate(
     period.endDate,
-    await getSalonBusinessTimezone(auth.salon.id),
+    timezone,
   );
   const items: ServiceAnalyticsTicketItemRow[] = [];
   for (let offset = 0; ; offset += 1000) {
@@ -2940,10 +2941,11 @@ async function calculateLivePayrollForAuth(
     );
   // Arbitrary month/download ranges are projections of the SAME scheduled
   // payroll. Fixed pay and period bonuses are not recalculated per viewport/range.
-  const seeds = {
-    staffRows: seed.staffRows ?? (await loadStaffRows(auth)),
-    staffSettings: seed.staffSettings ?? (await loadStaffPayrollSettings(auth)),
-  };
+  const [staffRows, staffSettings] = await Promise.all([
+    seed.staffRows ?? loadStaffRows(auth),
+    seed.staffSettings ?? loadStaffPayrollSettings(auth),
+  ]);
+  const seeds = { staffRows, staffSettings };
   const snapshots: PayrollLiveSnapshot[] = [];
   const sourcePeriods: PayrollPeriod[] = [];
   let cursor = period.startDate;
@@ -4866,7 +4868,7 @@ export async function getPayrollPageData(input: {
     staffRowsRead,
     staffSettingsRead,
     auth.access.canViewAllPayroll && input.includeAnalytics !== false
-      ? loadPayrollServiceAnalytics(auth, period)
+      ? loadPayrollServiceAnalytics(auth, period, timezone)
       : Promise.resolve(emptyPayrollServiceAnalytics()),
     loadPayrollLiveHistory(
       auth.supabase,

@@ -8,12 +8,14 @@ import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-l
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import styles from "./compact-checkout-adjustments.module.css";
+import { useSupplementalKeyboard, windowsTouchHost } from "@/lib/portable-keyboard-preference";
 
 type DiscountType = "fixed_amount" | "percentage";
 type Adjustment = "discount" | "tip";
 
 type Props = {
   showLabels?: boolean;
+  showFullLabels?: boolean;
   disabled: boolean;
   discountInput: string;
   discountType: DiscountType;
@@ -32,6 +34,7 @@ function AdjustmentIcon({ mode }: { mode: Adjustment }) {
 
 function AdjustmentDialog({ mode, onClose, ...props }: Props & { mode: Adjustment; onClose: () => void }) {
   const __vt = useWorkspaceTranslation();
+  const appKeyboard = useSupplementalKeyboard();
 
   const dialog = useRef<HTMLDialogElement>(null);
   useOverlayViewport(dialog, true, "panel");
@@ -91,7 +94,7 @@ function AdjustmentDialog({ mode, onClose, ...props }: Props & { mode: Adjustmen
           <label htmlFor={inputId}><WorkspaceText text={isPercentage ? "Discount percent" : `${title} amount`} /></label>
           <div className={styles.input}>
             <span aria-hidden="true">{isPercentage ? "%" : "$"}</span>
-            <input ref={input} id={inputId} value={value} placeholder={__vt("0")} inputMode="decimal" autoComplete="off" aria-invalid={!!error} aria-describedby={error ? errorId : undefined} disabled={props.disabled} onChange={event => setValue(event.target.value)} />
+            <input ref={input} id={inputId} value={value} placeholder={__vt("0")} inputMode={appKeyboard || windowsTouchHost() ? "none" : "decimal"} autoComplete="off" aria-invalid={!!error} aria-describedby={error ? errorId : undefined} disabled={props.disabled} onChange={event => setValue(event.target.value)} />
           </div>
           {error && <p className={styles.error} id={errorId} role="alert"><WorkspaceText text={error} /></p>}
           {mode === "tip" && <div className={styles.suggestions}>
@@ -130,8 +133,8 @@ export function CompactCheckoutAdjustments(props: Props) {
         const label = kind === "discount" ? "Discount" : "Tip";
         const summary = value > 0 ? (kind === "discount" && props.discountType === "percentage" ? `${value}%` : `$${value.toFixed(2)}`) : "";
         return <button key={kind} type="button" aria-label={__vt(summary ? `${label}: ${summary}` : label)} aria-haspopup="dialog" title={__vt(label)} disabled={props.disabled} data-active={value > 0} onClick={event => { trigger.current = event.currentTarget; setMode(kind); }}>
-          {props.showLabels ? <span><WorkspaceText text={kind === "discount" ? "%" : "Tip"} /></span> : <AdjustmentIcon mode={kind} />}
-          {!props.showLabels && summary && <span>{summary}</span>}
+          {props.showFullLabels ? <><AdjustmentIcon mode={kind} /><span><WorkspaceText text={label} />{summary ? ` ${summary}` : ""}</span></> : props.showLabels ? <span><WorkspaceText text={kind === "discount" ? "%" : "Tip"} /></span> : <AdjustmentIcon mode={kind} />}
+          {!props.showFullLabels && !props.showLabels && summary && <span>{summary}</span>}
         </button>;
       })}
     </div>

@@ -1,3 +1,4 @@
+import "@/lib/staff-contact-native-lifecycle";
 import NumericInputEditing from "@/components/numeric-input-editing";
 import { Activity, Component, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
@@ -629,6 +630,20 @@ function App() {
     return () => { clearTimeout(accessCheck); window.removeEventListener("reylumi:app-local-workspace-start", startWorkspace); window.removeEventListener("reylumi:app-local-workspace-finish", finishWorkspace); window.removeEventListener("reylumi:app-local-workspace-handoff", handoff); window.removeEventListener("reylumi:app-local-workspace-resolve", resolveWorkspace); window.removeEventListener("reylumi:app-local-page-resolve", resolveWorkspace); window.removeEventListener("reylumi:app-local-workspace-retry", retryWorkspace); window.removeEventListener("reylumi:app-local-revalidate-access", revalidateAccess); window.removeEventListener("reylumi:app-local-scope-conflict", scopeConflict); window.removeEventListener("reylumi:app-local-navigate", nav); window.removeEventListener("reylumi:app-local-context", fresh); window.removeEventListener("reylumi:app-local-reset", reset); window.removeEventListener("reylumi:app-local-access-changed", reset); window.removeEventListener("popstate", pop);window.removeEventListener("reylumi:app-local-history",pop); window.removeEventListener("online", resume); window.removeEventListener("reylumi:foreground", resume); };
   }, [navigate, accept, verify, transition, recoverPage, finishNativeResetPending]);
   const activeAdmission = admissions[authorityFamily(path)], context = !isPublic(path) && usable(activeAdmission) ? activeAdmission.value : null;
+  useLayoutEffect(() => {
+    // Backgrounded WebKit may resume before its expired-lease timer fires.
+    // Leave the push unclaimed for the verified hosted opener in that case.
+    const checkOffer = (event: Event) => {
+      const admission = admitted.current[authorityFamily(current.current)];
+      const expiry = admission?.value.offlineState === "online-only"
+        ? admission.value.onlineValidatedAt + 30_000 : admission?.value.grant?.expiresAt;
+      if (workspaceRecovery.current || workspaceGesture.current || handoffPath.current ||
+          !usable(admission, current.current) || admission !== activeAdmission ||
+          !expiry || expiry - Date.now() <= 10_000) event.stopImmediatePropagation();
+    };
+    window.addEventListener("reylumi:notification-open", checkOffer, true);
+    return () => window.removeEventListener("reylumi:notification-open", checkOffer, true);
+  }, [activeAdmission]);
   useAppLocalPrefetch(context, path);
   const refreshNavigation = useCallback(() => { void verify(); }, [verify]);
   const checkSession = useCallback(() => verify({ fresh: true, trigger: "interval" }), [verify]);

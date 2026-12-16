@@ -30,3 +30,6 @@
 .portable-settings-layout[data-settings-navigation=detail] .portable-settings-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:transparent;color:inherit;font:inherit}
 .portable-settings-layout[data-settings-navigation=detail] .portable-settings-back>span{font-size:24px}
 .portable-settings-layout[data-settings-navigation=detail] .portable-settings-pane-heading>h3{margin-top:4px}
+
+.portable-device-settings>header>button,.device-list-row>button,.device-list-row>a,.device-image-controls>button,.device-list-row>select{min-height:44px;min-width:44px}
+.customer-glass-appearance-dialog .device-list-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}.customer-glass-appearance-dialog .device-list-row>button{min-height:44px;min-width:44px;border:1px solid var(--border-subtle,#e4e4e7);border-radius:8px;padding:8px}

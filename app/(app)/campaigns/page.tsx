@@ -3,8 +3,7 @@ import { withExperiencePage } from "@/components/experience-page";
 import { campaignWalletAction } from "@/app/campaigns/credit-actions";
 import { ownerCampaignSettings } from "@/lib/owner-campaigns";
 import { redirect } from "next/navigation";
-import { requireCampaignOwner } from "@/lib/owner-campaigns";
-import { loadOwnerCampaignsAction } from "@/app/campaigns/actions";
+import { requireCampaignOwner, readOwnerCampaigns } from "@/lib/owner-campaigns";
 import { CampaignWorkspace } from "@/app/campaigns/campaign-workspace";
 import { CampaignActivation, CampaignLoadError } from "@/app/campaigns/campaign-entry";
 import { completeCampaignCardAction } from "@/app/campaigns/credit-actions";
@@ -34,7 +33,7 @@ async function loadCampaignPage(query: CampaignQuery): Promise<{kind:"failed"}|{
     const settings=await ownerCampaignSettings();
     const owner=await requireCampaignOwner();
     let campaigns:OwnerCampaign[]=[],active:OwnerCampaign[]=[],hasMore=false;
-    try { const [history,current]=await Promise.all([loadOwnerCampaignsAction(),loadOwnerCampaignsAction(0,true)]);campaigns=history.campaigns;active=current.campaigns;hasMore=history.hasMore; }
+    try { const [history,current]=await Promise.all([readOwnerCampaigns(owner,settings),readOwnerCampaigns(owner,settings,0,true)]);campaigns=history.campaigns;active=current.campaigns;hasMore=history.hasMore; }
     catch { message="Your campaigns could not load. Refresh to try again."; }
     return {kind:"ready",props:{wallet,settings,location:{city:owner.context.currentSalon?.city??"",state:owner.context.currentSalon?.state??"",country:owner.context.currentSalon?.country??"United States"},initialCampaigns:campaigns,initialActive:active,initialHasMore:hasMore,initialError:message,initialTab:query.tab==="settings"||query.card_session||query.card?"settings":"campaigns",initialCreditView:query.payment==="attention"?"payment":query.credits==="needed"&&!wallet.auto_topup_enabled?"add":undefined}};
   }catch{return {kind:"failed"};}

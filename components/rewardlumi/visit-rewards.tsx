@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type CSSProperties } from "react";
 import { rewardTransport } from "@/lib/rewardlumi-client";
 import { rewardMoney, type RewardTransport, type RewardView } from "@/types/rewardlumi";
 import styles from "./rewardlumi.module.css";
@@ -8,14 +8,16 @@ import type { RewardOffer } from "@/types/rewardlumi";
 import { usePairedCustomerActions } from "@/app/pos/customer-display/paired-customer-actions-context";
 import { notifyPortableBenefitsChanged, subscribePortableBenefitsChanged } from "@/lib/portable-benefits-events";
 import compactStyles from "../pos-benefits-compact.module.css";
+import portableStyles from "../pos-benefits-portable.module.css";
+import { DetailsPortal } from "@/components/details-portal";
 
 const emptySubscribe = () => () => {};
 const emptyScope = () => "";
 
-export function VisitRewards({ scope, token, visitId, transport, receipt, onChange, presentation, onAvailabilityChange, compact }: {
+export function VisitRewards({ scope, token, visitId, transport, receipt, onChange, presentation, onAvailabilityChange, compact, active: panelActive = true }: {
   scope: "personal" | "display" | "pos"; token?: string; visitId?: string;
   transport?: RewardTransport; receipt?: unknown; onChange?: (view: RewardView | null) => void;
-  presentation?: "checkout" | "balance"; onAvailabilityChange?: (available: boolean) => void; compact?: boolean;
+  presentation?: "checkout" | "balance" | "portable"; onAvailabilityChange?: (available: boolean) => void; compact?: boolean; active?: boolean;
 }) {
   const paired = usePairedCustomerActions();
   const pairedScope = useSyncExternalStore(paired?.subscribe ?? emptySubscribe, paired?.getScopeKey ?? emptyScope, emptyScope);
@@ -48,11 +50,21 @@ export function VisitRewards({ scope, token, visitId, transport, receipt, onChan
   useEffect(() => {
     invalidate(); const generation = epoch.current;
     queueMicrotask(() => { if (epoch.current !== generation) return; setView(null); change.current?.(null); setLoaded(false); void load(); });
-    const tick = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 2500);
     const reset = () => { invalidate(); setView(null); change.current?.(null); };
     window.addEventListener("reylumi:experience-reset", reset);
-    return () => { invalidate(); clearInterval(tick); window.removeEventListener("reylumi:experience-reset", reset); };
+    return () => { invalidate(); window.removeEventListener("reylumi:experience-reset", reset); };
   }, [load, invalidate]);
+  const wasActive = useRef(panelActive);
+  useEffect(() => {
+    const refresh = () => { if (document.visibilityState === "visible") void load(); };
+    // Hidden Owner panels retain their quotes and callbacks. A bounded fallback
+    // still repairs missed paired-screen hints; revealing a panel reads now.
+    if (panelActive && !wasActive.current) refresh();
+    wasActive.current = panelActive;
+    const tick = setInterval(refresh, panelActive ? 2500 : 15000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => { clearInterval(tick); document.removeEventListener("visibilitychange", refresh); };
+  }, [panelActive, load]);
   useEffect(() => paired?.subscribe?.(() => { void load(); }), [paired, load]);
   useEffect(() => subscribePortableBenefitsChanged(change => { if (change.domain === "rewards" && (!change.visitId || !visitId || change.visitId === visitId)) void load(); }, token), [load, visitId, token]);
   useEffect(() => { onAvailabilityChange?.(loaded && !error); }, [loaded, error, onAvailabilityChange]);
@@ -81,11 +93,11 @@ export function VisitRewards({ scope, token, visitId, transport, receipt, onChan
     ? <p className="text-lg leading-7 text-zinc-600" data-checkin-reward-points>Your points: <strong className="font-semibold text-zinc-900">{view.available}</strong> points</p> : null;
   if (presentation === "checkout") return <CheckoutRewards view={view} error={error} busy={busy} loaded={loaded} selection={selection} setSelection={setSelection} act={act} retry={load} />;
   if (!view && !error) return null;
-  if (!view) return <PosRewardsPresentation compact={compact&&scope==="pos"}><section className={styles.panel} aria-label="Rewards"><p className={styles.muted}>{loaded ? error : "Loading rewards…"}</p><button onClick={() => void load()}>Retry rewards</button></section></PosRewardsPresentation>;
+  if (!view) return <PosRewardsPresentation compact={compact&&scope==="pos"} portable={presentation==="portable"&&scope==="pos"}><section className={styles.panel} aria-label="Rewards"><p className={styles.muted}>{loaded ? error : "Loading rewards…"}</p><button onClick={() => void load()}>Retry rewards</button></section></PosRewardsPresentation>;
   if (!view.enabled && !view.available && !view.request) return null;
   const request = view.request;
   const active = request && !["cancelled", "redeemed"].includes(request.status);
-  return <PosRewardsPresentation compact={compact&&scope==="pos"}><section className={styles.panel} aria-label="Visit rewards" data-reward-visit>
+  return <PosRewardsPresentation compact={compact&&scope==="pos"} portable={presentation==="portable"&&scope==="pos"}><section className={styles.panel} aria-label="Visit rewards" data-reward-visit>
     <div className={styles.row}><h3><span className={styles.star}>★</span> Rewards</h3><strong>{view.available} points{view.reserved > 0 ? ` · ${view.reserved} held` : ""}</strong></div>
     {active ? <>
       <p className={styles.notice}><strong>{request.title} · {request.points} points</strong><br />
@@ -110,9 +122,10 @@ export function VisitRewards({ scope, token, visitId, transport, receipt, onChan
   </section></PosRewardsPresentation>;
 }
 
-function PosRewardsPresentation({compact,children}:{compact?:boolean;children:ReactNode}) {
+function PosRewardsPresentation({compact,portable,children}:{compact?:boolean;portable?:boolean;children:ReactNode}) {
   // A fast action may replace its clicked button before document-level outside
   // dismissal runs. Keep that internal click inside the still-open panel.
+  if(portable)return <div className={portableStyles.root} data-pos-rewards-launcher data-pos-benefits-presentation="portable" data-pos-benefit-kind="rewards"><details data-dismissible-popover><summary className={portableStyles.rewardTile} style={{"--pos-rewards-artwork":"url('/pos/reward-card-background.svg')"} as CSSProperties} data-pos-rewards-entry><svg className={portableStyles.rewardStar} viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9L12 3Z"/></svg><span>Rewards</span></summary><DetailsPortal><div className={portableStyles.popup} data-pos-portable-rewards-popup onClick={event=>event.stopPropagation()}>{children}</div></DetailsPortal></details></div>;
   return compact?<div className={compactStyles.root} data-pos-rewards-launcher><details data-dismissible-popover><summary className={`${styles.panel} ${compactStyles.launcher}`}>Rewards</summary><div className={compactStyles.popup} onClick={event=>event.stopPropagation()}>{children}</div></details></div>:children;
 }
 

@@ -22,7 +22,7 @@ const built = await build({
       {id:'legacy',revision:1,customerName:'Legacy Saved Customer',label:'Pedicure · Nene',updatedAt:time}
     ];window.fixtureRows=window.initialRows;window.opened=[];window.removed=[];
     function App(){const [rows,setRows]=useState(window.fixtureRows);window.setRows=next=>{window.fixtureRows=next;setRows(next)};
-      return <SharedDraftPicker rows={rows} timezone='America/Chicago' load={async()=>window.fixtureRows}
+      return <SharedDraftPicker rows={rows} presentation={window.fixturePresentation} timezone='America/Chicago' load={async()=>window.fixtureRows}
         open={async row=>{window.opened.push(row.id);if(window.failOpen)throw Error('Fixture open rejected');return !window.cancelOpen}}
         remove={async row=>{window.removed.push({id:row.id,revision:row.revision});window.setRows(window.fixtureRows.filter(item=>item.id!==row.id));return true}}/>}
     createRoot(document.getElementById('root')).render(<App/>);
@@ -79,7 +79,41 @@ test('shared picker separates in-progress recovery from explicitly saved tickets
   } finally { await browser.close(); }
 });
 
-test('saved and in-progress picker controls fit required portrait and landscape viewports with 44px targets', { timeout: 60000 }, async () => {
+test('Portable saved rows keep operator details, recovery actions and one scope without developer hints', { timeout: 30000 }, async () => {
+  const browser = await chromium.launch({ executablePath: browserPath, headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.setContent('<main id="root" style="max-width:640px;margin:auto;padding:16px"></main>');
+    await page.evaluate(() => { window.fixturePresentation = 'portable'; });
+    await page.addStyleTag({ content: css });
+    await page.addScriptTag({ content: built.outputFiles[0].text });
+    const picker = page.locator('[data-pos-shared-draft-picker]');
+    await picker.locator('[data-pos-shared-draft="active"]').waitFor();
+    assert.equal(await picker.getByText('All POS devices', { exact: true }).count(), 1);
+    assert.doesNotMatch(await picker.innerText(), /Saved for later|sync for recovery|Tickets · All devices|Synced/);
+    assert.equal(await picker.getByText('Est. $65.00', { exact: true }).count(), 1);
+    const active = picker.locator('[data-pos-shared-draft="active"]');
+    assert.match(await active.innerText(), /Open here/);
+    assert.match(await active.innerText(), /2:12 PM/);
+    await active.getByRole('button', { name: 'Open', exact: true }).click();
+    assert.deepEqual(await page.evaluate(() => window.opened), ['active']);
+    await page.evaluate(() => { window.failOpen = true; });
+    await active.getByRole('button', { name: 'Open', exact: true }).click();
+    await picker.getByRole('alert').filter({ hasText: 'Fixture open rejected' }).waitFor();
+    assert.equal(await picker.locator('[data-pos-shared-draft]').count(), 3, 'failed opening keeps all rows');
+    await active.getByLabel('More actions for Current Customer With A Very Long Name', { exact: true }).click();
+    await picker.getByRole('button', { name: 'Remove in-progress ticket', exact: true }).click();
+    const confirmation = page.getByRole('alertdialog', { name: 'Remove in-progress ticket?', exact: true });
+    await confirmation.waitFor();
+    assert.deepEqual(await page.evaluate(() => window.removed), []);
+    await confirmation.getByRole('button', { name: 'Keep ticket', exact: true }).click();
+    await page.evaluate(() => window.setRows([{ id:'walkin', revision:1, label:'Manicure · Mia', detail:'Estimated $25.00', updatedAt:'2026-12-10T20:12:00Z' }]));
+    await picker.getByText('Walk-in', { exact: true }).waitFor();
+    assert.match(await picker.locator('[data-pos-shared-draft="walkin"]').innerText(), /Manicure · Mia/);
+  } finally { await browser.close(); }
+});
+
+for (const presentation of ['default', 'portable']) test(`${presentation} saved and in-progress picker controls fit required portrait and landscape viewports with 44px targets`, { timeout: 60000 }, async () => {
   const browser = await chromium.launch({ executablePath: browserPath, headless: true });
   const output = resolve('artifacts/pos-ticket-save-flow-20261210/picker');
   await mkdir(output, { recursive: true });
@@ -88,6 +122,7 @@ test('saved and in-progress picker controls fit required portrait and landscape 
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.setContent('<main id="root" style="max-width:640px;margin:auto;padding:16px"></main>');
+    await page.evaluate(value => { window.fixturePresentation = value; }, presentation);
     await page.addStyleTag({ content: css });
     await page.addScriptTag({ content: built.outputFiles[0].text });
     await page.locator('[data-pos-shared-draft="active"]').waitFor();
@@ -105,7 +140,7 @@ test('saved and in-progress picker controls fit required portrait and landscape 
       }
       const overflow = await page.locator('[data-pos-shared-draft-picker]').evaluate(element => element.scrollWidth > element.clientWidth + 1);
       assert.equal(overflow, false, `${width}x${height} long labels must not cause horizontal scrolling`);
-      if ([320,390,820,1440].includes(width)) await page.screenshot({ path: resolve(output, `picker-${width}x${height}.png`), fullPage: true });
+      if ([320,390,820,1440].includes(width)) await page.screenshot({ path: resolve(output, `picker-${presentation}-${width}x${height}.png`), fullPage: true });
     }
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }

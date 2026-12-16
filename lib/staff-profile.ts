@@ -217,11 +217,14 @@ export async function loadStaffPresentationUsers(input: {
     }
   }
 
-  if (authUserIds.length > 0) {
+  // Account links often already returned the same auth identity. Only resolve
+  // missing auth links; retain the second lookup for legacy/disconnected rows.
+  const missingAuthUserIds = authUserIds.filter((id) => !byAuthUserId.has(id));
+  if (missingAuthUserIds.length > 0) {
     const { data, error } = await input.supabase
       .from("users")
       .select(STAFF_PRESENTATION_USER_SELECT)
-      .in("auth_user_id", authUserIds)
+      .in("auth_user_id", missingAuthUserIds)
       .returns<StaffPresentationConnectedUser[]>();
 
     if (error) {

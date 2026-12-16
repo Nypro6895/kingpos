@@ -173,6 +173,7 @@ export type PublicSalonProfile = {
 };
 
 export type PublicSalonProfileService = {
+  showDurationOnBooking?: boolean;
   basePrice: number;
   category: string | null;
   description: string | null;

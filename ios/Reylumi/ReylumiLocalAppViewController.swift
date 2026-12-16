@@ -11,6 +11,7 @@ final class ReylumiLocalAppViewController: UIViewController, WKNavigationDelegat
     private let origin: URL
     private(set) var webView: WKWebView!
     private let launchPanel = ReylumiLaunchView()
+    private let staffContactPrivacy = ReylumiStaffContactPrivacyCover()
     private let startPath: String
     private lazy var portableBridge = ReylumiPortableBridge(origin: origin, transport: transport)
     private lazy var notificationBridge = ReylumiNotificationBridge(origin: origin, bundle: bundle)
@@ -60,6 +61,9 @@ final class ReylumiLocalAppViewController: UIViewController, WKNavigationDelegat
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .white
+        staffContactPrivacy.onRetry = { [weak self] in self?.foreground() }
+        NotificationCenter.default.addObserver(self, selector: #selector(background), name: UIApplication.willResignActiveNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(background), name: UIApplication.didEnterBackgroundNotification, object: nil)
         launchPanel.translatesAutoresizingMaskIntoConstraints = false
         launchPanel.onRetry = { [weak self] in if self?.webView == nil { self?.initializeWebContentIfNeeded() } else { self?.loadBundle() } }
         view.addSubview(launchPanel); launchPanel.showLoading()
@@ -152,12 +156,34 @@ final class ReylumiLocalAppViewController: UIViewController, WKNavigationDelegat
         if webView?.isLoading != false { pendingNavigation = destination; return }
         emit("reylumi:app-local-navigate", ["path": destination])
     }
+    /// A warm, admitted page may handle an ID in place. A missing listener,
+    /// older bundle or busy sheet keeps the original verified online path.
+    func offerNotification(_ path: String, completion: @escaping (Bool) -> Void) {
+        let prefix = "/notifications/open/"
+        guard reportedReady, documentCommitted, hostedReturnToken == nil,
+              let webView, !webView.isLoading, let url = webView.url, bundle.owns(url),
+              path.hasPrefix(prefix), let id = UUID(uuidString: String(path.dropFirst(prefix.count))),
+              path == prefix + id.uuidString.lowercased() else { completion(false); return }
+        let script = "!window.dispatchEvent(new CustomEvent('reylumi:notification-open',{cancelable:true,detail:'\(id.uuidString.lowercased())'}))"
+        webView.evaluateJavaScript(script) { value, error in
+            completion(error == nil && (value as? Bool) == true)
+        }
+    }
     func foreground() {
         guard webView != nil else { return }
+        guard UIApplication.shared.applicationState == .active else { background(); return }
         transport.diagnostics.record(.foreground)
-        emit("reylumi:foreground", [:])
+        let token = staffContactPrivacy.foreground(webView: webView, in: view)
+        emit("reylumi:foreground", token.map { ["privacyToken": $0] } ?? [:])
         let path = webView.url?.path ?? startPath
         Task { @MainActor [weak self] in _ = try? await self?.transport.freshContext(path: path) }
+    }
+    @objc private func background() {
+        guard let webView else { return }
+        // The cover is synchronous; WebKit may already be suspended when its
+        // separate event queue receives the withdrawal signal.
+        staffContactPrivacy.background(webView: webView, in: view)
+        emit("reylumi:background", [:])
     }
     func prepareHostedReturn(path: String, context: [String: Any]) async throws {
         guard let webView, let host = context["host"] as? [String: Any], host["nonce"] as? String == transport.nonce,
@@ -216,6 +242,7 @@ final class ReylumiLocalAppViewController: UIViewController, WKNavigationDelegat
             } else { replyHandler(["__hostError": ["status": 403, "message": "App request is not available."]], nil) }
             return
         }
+        staffContactPrivacy.observeDocumentPath(url.path)
         let name = body["name"] as? String ?? "", args = body["args"] as? [String: Any] ?? [:]
         if kind == "cache", name == "hosted-return-ready" {
             guard let token = args["token"] as? String, token == hostedReturnToken, hostedReturnEpoch == transport.scopeEpoch else { replyHandler(["ok": false], nil); return }
@@ -271,13 +298,14 @@ final class ReylumiLocalAppViewController: UIViewController, WKNavigationDelegat
                     }
                     if let scope = args["scope"] as? String, !scope.isEmpty {
                         let allowed: Bool
-                        if args["op"] as? String == "remove" { allowed = await self.transport.matchesCacheRemovalScope(scope) }
+                        if ["remove", "redact-staff-contacts"].contains(args["op"] as? String ?? "") { allowed = await self.transport.matchesCacheRemovalScope(scope) }
                         else { allowed = await self.transport.matchesCachedScope(scope) }
                         guard allowed else { throw NSError(domain: "ReylumiLocalApp", code: 403) }
                     }
                     let original = args["arguments"] as? [String: Any] ?? [:]
                     if args["op"] as? String == "get" { result = (try await self.transport.cached(name: name, args: original, requestedScope: args["scope"] as? String)) as Any? ?? NSNull() }
                     else if args["op"] as? String == "remove" { try await self.transport.removeCached(name: name, args: original, requestedScope: args["scope"] as? String); result = ["ok": true] }
+                    else if args["op"] as? String == "redact-staff-contacts" { try await self.transport.redactStaffContactCached(name: name, args: original, requestedScope: args["scope"] as? String); result = ["ok": true] }
                     else { throw NSError(domain: "ReylumiLocalApp", code: 400) }
                 case "online":
                     guard let path = args["path"] as? String, path.hasPrefix("/"), !path.hasPrefix("//"), !path.contains("\\"), path.utf8.count <= 8192 else { throw NSError(domain: "ReylumiLocalApp", code: 400) }
@@ -298,6 +326,7 @@ final class ReylumiLocalAppViewController: UIViewController, WKNavigationDelegat
         pending[id] = (kind, task)
     }
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        staffContactPrivacy.observeDocumentPath(action.sourceFrame.request.url?.path)
         guard let url = action.request.url else { decisionHandler(.cancel); return }
         if bundle.owns(url) {
             if action.shouldPerformDownload { decisionHandler(.download); return }
@@ -328,18 +357,20 @@ final class ReylumiLocalAppViewController: UIViewController, WKNavigationDelegat
         else if policy.isSafariPayment(url) || url.scheme != "https" { UIApplication.shared.open(url) }
         else { present(SFSafariViewController(url: url), animated: true) }
     }
-    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) { receiptPrinter.cancel(); portableBridge.documentWillNavigate() }
-    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { transport.diagnostics.record(.documentCommit); documentCommitted = true }
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) { staffContactPrivacy.documentWillNavigate(); receiptPrinter.cancel(); portableBridge.documentWillNavigate() }
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { staffContactPrivacy.documentDidCommit(webView: webView); transport.diagnostics.record(.documentCommit); documentCommitted = true }
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         transport.diagnostics.record(.documentFinish)
         webView.scrollView.pinchGestureRecognizer?.isEnabled = false
         launchPanel.finishLoading()
         reportReady()
+        if staffContactPrivacy.isCovering { foreground() }
         if let path = pendingNavigation { pendingNavigation = nil; navigate(path) }
     }
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { if (error as NSError).code != NSURLErrorCancelled { transport.diagnostics.record(.navigationFailure, outcome: .failed, status: (error as NSError).code); launchPanel.showError() } }
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { staffContactPrivacy.navigationFailed(); if (error as NSError).code != NSURLErrorCancelled { transport.diagnostics.record(.navigationFailure, outcome: .failed, status: (error as NSError).code); launchPanel.showError() } }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { self.webView(webView, didFail: navigation, withError: error) }
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        staffContactPrivacy.background(webView: webView, in: view)
         receiptPrinter.cancel()
         transport.diagnostics.record(.processTermination, outcome: .invalidated)
         let path = webView.url.map { $0.path + ($0.query.map { "?" + $0 } ?? "") } ?? startPath
@@ -358,8 +389,13 @@ final class ReylumiLocalAppViewController: UIViewController, WKNavigationDelegat
         loadBundle(path: path)
     }
     fileprivate func nativeUI(_ message: WKScriptMessage) {
-        guard message.frameInfo.isMainFrame, let url = message.frameInfo.request.url, bundle.owns(url),
-              let value = message.body as? [String: Any], presentedViewController == nil else { return }
+        guard message.webView === webView, message.frameInfo.isMainFrame, let url = message.frameInfo.request.url, bundle.owns(url),
+              let value = message.body as? [String: Any] else { return }
+        if value["action"] as? String == "staff-contact-privacy-ready" {
+            if let token = value["token"] as? String { staffContactPrivacy.acknowledge(token, from: webView) }
+            return
+        }
+        guard presentedViewController == nil else { return }
         switch value["action"] as? String {
         case "diagnostics-export":
             shareDiagnosticReport(javascript: value["entries"])
@@ -454,6 +490,7 @@ final class ReylumiLocalAppViewController: UIViewController, WKNavigationDelegat
     }
     deinit {
         startupFrameLink?.invalidate()
+        NotificationCenter.default.removeObserver(self)
         if let foregroundObserver { NotificationCenter.default.removeObserver(foregroundObserver) }
         if let resetObserver { NotificationCenter.default.removeObserver(resetObserver) }
     }
@@ -487,6 +524,7 @@ final class ReylumiAppContainer: UIViewController {
     private var notificationObserver: NSObjectProtocol?
     private var notificationForegroundObserver: NSObjectProtocol?
     private var pendingNotificationPath: String?
+    private var offeringNotification = false
     init(origin: URL = URL(string: "https://reylumi.com")!, bundle: ReylumiLocalBundle? = nil, offlineRoutes: ReylumiOfflineRouteStore? = nil, transport: ReylumiLocalAppTransport? = nil) {
         self.origin = origin; self.installedBundle = bundle; self.offlineRoutes = offlineRoutes ?? ReylumiOfflineRouteStore(origin: origin); self.localTransport = transport
         self.portableMode = ReylumiPortableMode(origin: origin)
@@ -527,11 +565,21 @@ final class ReylumiAppContainer: UIViewController {
     }
     private func presentPendingNotification() {
         guard isViewLoaded, view.window != nil, UIApplication.shared.applicationState == .active,
-              presentedViewController == nil, let path = pendingNotificationPath else { return }
+              presentedViewController == nil, !offeringNotification, let path = pendingNotificationPath else { return }
         // Keep the installed DOM and its drafts alive underneath a hosted task.
         // An existing authentication/payment task finishes before this opens.
         pendingNotificationPath = nil
-        openOnline(path)
+        guard let local else { openOnline(path); return }
+        offeringNotification = true
+        local.offerNotification(path) { [weak self] handled in
+            guard let self else { return }
+            self.offeringNotification = false
+            if self.pendingNotificationPath != nil { self.presentPendingNotification(); return }
+            guard !handled else { return }
+            guard self.view.window != nil, UIApplication.shared.applicationState == .active,
+                  self.presentedViewController == nil else { self.pendingNotificationPath = path; return }
+            self.openOnline(path)
+        }
     }
     private func presentPendingHostedPublicLink() {
         guard isViewLoaded, view.window != nil, presentedViewController == nil,

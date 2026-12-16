@@ -23,14 +23,17 @@ const registryFunction = nativeFixture.pieces['page-admission-function'].text;
 const nativeNavigate = nativeFixture.pieces['navigate-block'].text;
 
 const modules = {
+  'server-only': '',
+  '@/lib/workspace-selection': `export const selectWorkspaceContext=async(context,url)=>({ok:true,destination:new URL(url.searchParams.get('destination'),url)});`,
   "@/lib/app-notifications": `const s=globalThis.notificationOpenHostedFixture;
     export const getCurrentAppNotification=async id=>{s.calls.push({op:'read-authorized',id});return !s.unavailable&&s.record?.id===id&&s.record.recipient_user_id===s.actor?s.record:null};
     export const markAppNotificationRead=async id=>{s.calls.push({op:'mark-read',id});return s.markResult};
     export const markAppNotificationsRead=async()=>{throw Error('Blanket read is outside this fixture')};`,
   "@/lib/current-context": `export const getManageWorkspaceId=id=>'manage:'+id;export const getStaffWorkspaceId=id=>'staff:'+id;
-    export const getCurrentBusinessContext=async()=>{throw Error('Opening a notice must not switch workspace in the action')};
+    export const getCurrentBusinessContext=async()=>({user:{id:globalThis.notificationOpenHostedFixture.actor}});
     export const setNormalizedWorkspaceContext=async()=>{throw Error('Opening a notice must not mutate workspace in the action')};`,
   "@/lib/workspace-pending": `export const getAppNotificationScopeForContext=()=>{throw Error('Outside this fixture')};`,
+  "@/lib/supabase/server": `export const createAuthenticatedSupabaseServerClient=async()=>{throw Error('No booking writes in navigation fixture')};`,
   "next/cache": `export const revalidatePath=path=>globalThis.notificationOpenHostedFixture.calls.push({op:'revalidate',path});`,
   "next/navigation": `export const redirect=path=>{throw Object.assign(Error('NEXT_REDIRECT'),{location:path})};`,
   "next/headers": `export const headers=async()=>new Headers();`,
@@ -104,9 +107,7 @@ for (const scenario of ["malformed", "unknown", "foreign", "unavailable"]) {
 }
 test("GET resolver still owns workspace and exact query/anchor after the action handoff", async () => {
   reset(); const location = await actionRedirect(form()); const response = await openRoute.GET(new Request("https://reylumi.com" + location), { params: Promise.resolve({ notificationId: uuid(10) }) });
-  const url = new URL(response.location, "https://reylumi.com"); assert.equal(url.pathname, "/workspace/open");
-  assert.equal(url.searchParams.get("workspace_id"), "staff:" + uuid(20));
-  const destination = new URL(url.searchParams.get("destination"), "https://reylumi.com");
+  const destination = new URL(response.location, "https://reylumi.com"); assert.equal(destination.pathname, "/staff/my-work");
   assert.equal(destination.searchParams.get("notificationReadId"), state.record.id);
   destination.searchParams.delete("notificationReadId");
   assert.equal(destination.pathname + destination.search + destination.hash, state.record.href);

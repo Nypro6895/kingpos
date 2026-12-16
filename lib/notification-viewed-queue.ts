@@ -1,7 +1,7 @@
 /** A read is acknowledged only after the server returns the exact accepted IDs. */
 export function createNotificationViewedQueue(options: {
-  send: (ids: string[], signal: AbortSignal) => Promise<{ ids: string[]; unreadCount?: number; scopeKey?: string }>;
-  acknowledge: (response: { ids: string[]; unreadCount?: number; scopeKey?: string }) => void;
+  send: (ids: string[], signal: AbortSignal) => Promise<{ ids: string[]; unreadCount?: number; scopeKey?: string; reconciled?: boolean }>;
+  acknowledge: (response: { ids: string[]; unreadCount?: number; scopeKey?: string; reconciled?: boolean }) => void;
   available: () => boolean;
   failed?: (ids: string[]) => void;
   rejected?: (ids: string[]) => void;

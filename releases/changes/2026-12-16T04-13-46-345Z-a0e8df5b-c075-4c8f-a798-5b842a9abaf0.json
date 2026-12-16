@@ -1,0 +1,33 @@
+{
+  "files": [
+    "app/book/[salonId]/booking-service-row.tsx",
+    "app/book/[salonId]/booking-wizard.module.css",
+    "app/book/[salonId]/public-booking-client.tsx"
+  ],
+  "changeId": "booking-services-compact-20261215",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "kind": "change",
+  "source": {
+    "commit": "96f00ce19e59f4a21b3ff60bd6bcb31a6dbdf9e8",
+    "snapshot": "C:\\Reylumi-worktrees\\salon-setup-unified-20261215"
+  },
+  "summary": "Compact customer service selections, header and summary on phone and desktop, preserving booking interactions and guest eligibility.",
+  "status": "working",
+  "validation": [
+    {
+      "result": "pending",
+      "name": "Implementation and local QA"
+    }
+  ],
+  "dependencies": [
+    "salon-booking-options-20261215"
+  ],
+  "id": "a0e8df5b-c075-4c8f-a798-5b842a9abaf0",
+  "recordedAt": "2026-12-16T04:13:46.345Z",
+  "worktree": "C:\\Reylumi-worktrees\\salon-setup-unified-20261215",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -6,7 +6,7 @@ import { GiftPosControl, type GiftCheckout } from "@/components/gift-card/pos-gi
 import type { RewardReply, RewardView } from "@/types/rewardlumi";
 import { giftApi } from "@/components/gift-card/gift-api";
 import type { GiftSession } from "@/types/gift-card";
-export function OwnerCartBenefits({ cartId, receipt, onView, onCheckout, onGift, onDelivery, section }: { cartId: string; receipt: Record<string, unknown>; onView: (v: RewardView | null) => void; onCheckout: (fn: GiftCheckout) => void; onGift?: (session: GiftSession | null) => void; onDelivery?: (session: GiftSession) => void; section?: 'reward' | 'gift' }) {
+export function OwnerCartBenefits({ cartId, receipt, onView, onCheckout, onGift, onDelivery, section, active: panelActive = true }: { cartId: string; receipt: Record<string, unknown>; onView: (v: RewardView | null) => void; onCheckout: (fn: GiftCheckout) => void; onGift?: (session: GiftSession | null) => void; onDelivery?: (session: GiftSession) => void; section?: 'reward' | 'gift'; active?: boolean }) {
   const api = useMemo(() => rewardTransport("pos"), []);
   const active = useRef(true);
   useEffect(() => { active.current = true; return () => { active.current = false; onGift?.(null); }; }, [onGift]);
@@ -27,5 +27,5 @@ export function OwnerCartBenefits({ cartId, receipt, onView, onCheckout, onGift,
   const quoteReceipt = { ...receipt, rewardQuote: undefined };
   // Keep both controllers mounted when the presentation tab changes: quotes,
   // gift sessions and registered checkout callbacks retain their lifecycle.
-  return <div data-owner-benefits><div hidden={section === 'gift'}><VisitRewards scope="pos" receipt={quoteReceipt} transport={transport} onChange={changed} /></div><div hidden={section === 'reward'}>{token && <><GiftPosControl token={token} receipt={{ ...receipt, _rewardRevision: revision }} transport={giftTransport} onCheckout={onCheckout} onDelivery={onDelivery} /><a href={`/pos/customer-display?token=${encodeURIComponent(token)}`} target="_blank" rel="noopener noreferrer">Open customer screen</a></>}</div></div>;
+  return <div data-owner-benefits><div hidden={section === 'gift'}><VisitRewards active={panelActive && section !== 'gift'} scope="pos" receipt={quoteReceipt} transport={transport} onChange={changed} /></div><div hidden={section === 'reward'}>{token && <><GiftPosControl active={panelActive && section !== 'reward'} token={token} receipt={{ ...receipt, _rewardRevision: revision }} transport={giftTransport} onCheckout={onCheckout} onDelivery={onDelivery} /><a href={`/pos/customer-display?token=${encodeURIComponent(token)}`} target="_blank" rel="noopener noreferrer">Open customer screen</a></>}</div></div>;
 }

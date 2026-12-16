@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { apnsConfiguration, sendApns, type ApnsMessage } from "./apns-provider";
+import { deliverClaimedMessages } from "./deliver-claimed-messages";
 
 type Claim = { id: string; claim_id: string; token: string; environment: "development" | "production"; expires_at: string; title: string; body: string; badge: number; thread: string; notification_id: string | null; summary_id: string | null };
 export async function dispatchNotificationDeliveries() {
@@ -15,7 +16,7 @@ export async function dispatchNotificationDeliveries() {
   const { data, error } = await client.rpc("claim_notification_deliveries", { p_limit: 20, p_environment: config.environment });
   if (error) throw Error("Could not claim notification deliveries.");
   let accepted = 0, processed = 0;
-  for (const row of (data ?? []) as Claim[]) {
+  await deliverClaimedMessages((data ?? []) as Claim[], row => row.token, async row => {
     // Authorization, preferences, expiry, read state and quiet hours are checked
     // by the claim RPC. Claims are fenced again immediately before provider I/O.
     const { data: prepared, error: validationError } = await client.rpc("prepare_notification_delivery", { p_id: row.id, p_claim: row.claim_id });
@@ -27,6 +28,6 @@ export async function dispatchNotificationDeliveries() {
     if (finishError) throw Error("Notification outcome was not saved; claim remains locked for review.");
     if (outcome.state === "accepted") accepted++;
     processed++;
-  }
+  });
   return { configured: true, processed, accepted };
 }

@@ -24,6 +24,10 @@ export function workstationSignedBody(envelope: PortableWorkstationEnvelope) {
   return workstationCanonicalJSON(body);
 }
 export function portableWorkstationSigningPayload(envelope: Omit<PortableWorkstationEnvelope, "signature">) { return workstationCanonicalJSON(envelope); }
+export async function workstationRevision(revision: string) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(revision));
+  return btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
 export function validWorkstationPreview(value: unknown): value is WorkstationPreview {
   if (!value || typeof value !== "object") return false;
   const preview = value as WorkstationPreview;

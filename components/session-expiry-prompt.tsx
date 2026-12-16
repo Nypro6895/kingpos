@@ -8,6 +8,7 @@ import { invalidateExperienceResources } from "@/lib/experience-resource-cache";
 import { createPortal } from "react-dom";
 import { useExperienceScope } from "@/components/experience-scope";
 import { classifyExperienceResponse, experienceMutationTags } from "@/lib/experience-mutations";
+import { nextExperienceTraceOperation, recordExperienceTrace } from "@/lib/experience-trace";
 
 type SignInComponent = typeof SessionLoginForm;
 type SignInLoad = { promise: Promise<SignInComponent>; failed: boolean };
@@ -75,17 +76,23 @@ export function SessionExpiryPrompt({ authenticated }: { authenticated: boolean 
     let disposed = false;
     let pending: Promise<void> | null = null;
     let pendingGeneration = -1;
+    let pendingAdmin = false;
 
     function checkSession() {
       if (!hadSession.current || disposed || !navigator.onLine) return Promise.resolve();
       const generation = sessionGeneration.current;
-      if (pending && pendingGeneration === generation) return pending;
       const admin = window.location.pathname === "/admin" || window.location.pathname.startsWith("/admin/");
+      if (pending && pendingGeneration === generation && pendingAdmin === admin) {
+        recordExperienceTrace("auth.join", { source: "web" });
+        return pending;
+      }
+      const operation = nextExperienceTraceOperation();
+      if (operation) recordExperienceTrace("auth.start", { source: "web", operation });
       const request = originalFetch(`/api/auth/session${admin ? "?scope=admin" : ""}`, { cache: "no-store" })
         .then(async (response) => {
           if (!response.ok) return;
           const result = await response.json();
-          if (disposed || generation !== sessionGeneration.current || !hadSession.current) return;
+          if (disposed || generation !== sessionGeneration.current || !hadSession.current || pending !== request) return;
           if (result.authenticated === false || result.adminExpired === true) {
             if (!invalidated.current) {
               invalidated.current = true;
@@ -98,8 +105,12 @@ export function SessionExpiryPrompt({ authenticated }: { authenticated: boolean 
           }
         })
         .catch(() => { /* A connection failure does not prove the session expired. */ })
-        .finally(() => { if (pending === request) pending = null; });
+        .finally(() => {
+          if (operation) recordExperienceTrace("auth.end", { source: "web", operation });
+          if (pending === request) pending = null;
+        });
       pending = request;
+      pendingAdmin = admin;
       pendingGeneration = generation;
       return request;
     }
@@ -127,14 +138,25 @@ export function SessionExpiryPrompt({ authenticated }: { authenticated: boolean 
           // This response belongs to the current mounted session. Nested admin
           // providers have a different grant digest and must also revalidate.
           // Resource invalidation above remains confined to the request scope.
-          window.dispatchEvent(new CustomEvent(change === "scope" ? "reylumi:experience-scope-changed" : "reylumi:experience-mutation", { detail: { tags: detail.tags } }));
+          if (change !== "notification-read") window.dispatchEvent(new CustomEvent(change === "scope" ? "reylumi:experience-scope-changed" : "reylumi:experience-mutation", { detail: { tags: detail.tags } }));
         }
       }
       // Authentication requests must keep their own validation and MFA errors.
       if (url.origin === window.location.origin && !url.pathname.startsWith("/api/auth/") &&
           (response.status === 401 || headers.has("Next-Action") ||
            (response.redirected && new URL(response.url).pathname === "/login"))) {
-        await checkSession();
+        // This monitor presents expiry UI. The server still authorizes each
+        // action. Let Next decode successful ordinary RSC responses while the
+        // same live session check runs. Never defer a suspected denial, admin
+        // timeout, workspace/account transition, login or recovery response.
+        const validation = checkSession();
+        const ordinaryAction = response.status === 200 && !response.redirected &&
+          headers.has("Next-Action") && method === "POST" && scopeId && !invalidated.current &&
+          response.headers.get("content-type")?.split(";")[0].trim() === "text/x-component" &&
+          !response.headers.has("x-action-redirect") && !response.headers.has("x-reylumi-experience-change") &&
+          url.pathname === window.location.pathname &&
+          /^\/(?:bookings|staff\/(?:appointments|today|my-work|workday)|customers|reports|services|explore|notifications)(?:\/|$)/.test(url.pathname);
+        if (!ordinaryAction) await validation;
       }
       return response;
     };
@@ -159,7 +181,8 @@ export function SessionExpiryPrompt({ authenticated }: { authenticated: boolean 
     window.addEventListener("focus", onVisible);
     window.addEventListener("online", onVisible);
     document.addEventListener("visibilitychange", onVisible);
-    void checkSession();
+    // A mount discarded in the same turn must not start a second auth read.
+    void Promise.resolve().then(() => checkSession());
     return () => {
       disposed = true;
       if (window.fetch === monitoredFetch) window.fetch = originalFetch;

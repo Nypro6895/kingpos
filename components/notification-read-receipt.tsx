@@ -30,7 +30,7 @@ export function NotificationReadReceipt({ viewerId }: { viewerId: string | null 
   useEffect(() => {
     if (!permitted || !id || status !== "confirmed" || notificationReadState.identity().viewerId !== viewerId) return;
     const path = withoutNotificationReadMarker(new URL(window.location.href), id);
-    if (path) window.history.replaceState(window.history.state, "", path);
+    if (path) window.history.replaceState(null, "", path);
   }, [id, viewerId, permitted, status]);
   if (!permitted || !id || !["failed", "unavailable"].includes(status ?? "")) return null;
   return <div role="status" className="fixed inset-x-3 bottom-24 z-[120] mx-auto flex max-w-sm items-center justify-between gap-3 rounded-lg border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-700 shadow-sm">

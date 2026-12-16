@@ -4,7 +4,11 @@ import { getCurrentStaffAppointments, type StaffAppointmentsSearchParams } from 
 import { getExperienceContext } from "@/lib/experience-context";
 import { createLiveResourceSnapshot } from "@/lib/experience-live-resource-server";
 import { redirect } from "next/navigation";
+import { runWithReadContext } from "@/lib/read-context-scope";
 async function StaffAppointmentsPage({ searchParams }: { searchParams?: Promise<StaffAppointmentsSearchParams> }) {
+  return runWithReadContext(() => loadStaffAppointmentsPage(searchParams));
+}
+async function loadStaffAppointmentsPage(searchParams?: Promise<StaffAppointmentsSearchParams>) {
   const params = (await searchParams) ?? {};
   const { context, ...data } = await getCurrentStaffAppointments(params);
   if (!context.user) redirect("/login?next=/staff/appointments");

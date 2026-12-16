@@ -244,7 +244,7 @@ export function WebsiteServices({ services, posts, canBook, onBook, salonId, sho
     return <article key={service.id} className={styles.service}>
       {usablePhoto ? <div className={styles.serviceMedia}><WebsiteImage src={usablePhoto} alt={serviceImage.illustrative ? "Illustrative image" : `${service.name} work from this salon`} loading="lazy" onError={() => setFailedPhotos(previous => [...previous, usablePhoto])}/>{serviceImage.illustrative ? <small className={styles.serviceCredit}>Sample</small> : null}</div> : null}
       <div className={styles.serviceBody}><h4>{service.name}</h4>
-        <p className={styles.serviceMeta}><strong>{new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(service.basePrice)}</strong>{service.durationMinutes > 0 ? <span> · {service.durationMinutes} <WorkspaceText text="min" /></span> : null}</p>
+        <p className={styles.serviceMeta}><strong>{new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(service.basePrice)}</strong>{service.showDurationOnBooking !== false && service.durationMinutes > 0 ? <span> · {service.durationMinutes} <WorkspaceText text="min" /></span> : null}</p>
         {service.description ? <p className={styles.clamp}>{service.description}</p> : null}
       </div>
       {canBook ? <button aria-label={`Book ${service.name}`} className={styles.book} type="button" onPointerEnter={() => warm(salonId, "serviceId", service.id)} onFocus={() => warm(salonId, "serviceId", service.id)} onClick={() => onBook({ title: "Book service", serviceId: service.id })}><WorkspaceText text="Book appointment" /> <span aria-hidden="true">→</span></button> : null}

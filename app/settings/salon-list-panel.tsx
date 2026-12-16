@@ -6,12 +6,11 @@ import { SalonAddressLink } from "@/components/salon-address-link";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import { useEffect, useRef, useState } from "react";
 import {
-  createSettingsSalon,
   loadSettingsSalonList,
   saveSettingsSalon,
   selectSettingsSalon,
 } from "./salon-list-actions";
-import type { BusinessClaimMatch } from "@/lib/business-claims";
+import { SalonSetup } from "@/app/salon-setup/salon-setup";
 
 type Dashboard = Awaited<ReturnType<typeof loadSettingsSalonList>>;
 type Salon = Dashboard["salons"][number];
@@ -62,10 +61,8 @@ export function SalonListPanel({ initialCreate = false, createOnly = false, onCh
   const lock = useRef(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [createdSalonId, setCreatedSalonId] = useState<string | null>(null);
   const [editor, setEditor] = useState<string | null>(initialCreate ? "new" : null);
   const [query, setQuery] = useState("");
-  const [matches, setMatches] = useState<BusinessClaimMatch[]>([]);
   const [accountId, setAccountId] = useState<string | undefined>();
 
   useEffect(() => {
@@ -86,7 +83,7 @@ export function SalonListPanel({ initialCreate = false, createOnly = false, onCh
   async function run(
     operation: () => Promise<
       | { ok: true; salonId?: string }
-      | { ok: false; error: string; matches?: BusinessClaimMatch[] }
+      | { ok: false; error: string }
     >,
     message: string,
     closeEditor = false,
@@ -100,14 +97,11 @@ export function SalonListPanel({ initialCreate = false, createOnly = false, onCh
       const result = await operation();
       if (!result.ok) {
         setError(result.error);
-        setMatches(result.matches ?? []);
         return;
       }
       setNotice(message);
-      setCreatedSalonId(result.salonId ?? null);
       if (closeEditor) {
         setEditor(null);
-        setMatches([]);
       }
       try {
         setData(await loadSettingsSalonList(data.accountId));
@@ -139,6 +133,8 @@ export function SalonListPanel({ initialCreate = false, createOnly = false, onCh
       });
   }
 
+  if (editor === "new" || createOnly) return <SalonSetup accountId={data?.accountId} />;
+
   return (
     <div className="settings-style"><div className="grid gap-4" aria-busy={busy}>
       {error && (
@@ -166,15 +162,6 @@ export function SalonListPanel({ initialCreate = false, createOnly = false, onCh
           <WorkspaceText text={notice} />
         </p>
       )}
-      {createdSalonId && (
-        <div className="grid gap-3 rounded-lg border border-zinc-200 bg-white p-4">
-          <p className="text-sm"><WorkspaceText text="Next, review your salon details, add services and staff, then set booking hours and rules." /></p>
-          <div className="flex flex-wrap gap-2">
-            <a className={primary} href={`/settings?section=${encodeURIComponent(`salon-${createdSalonId}-salon-profile`)}`}><WorkspaceText text="Continue salon setup" /></a>
-            <a className={button} href={`/settings?section=${encodeURIComponent(`salon-${createdSalonId}-booking`)}`}><WorkspaceText text="Set up booking" /></a>
-          </div>
-        </div>
-      )}
       {!data ? (
         !error && (
           <p role="status" className="text-sm text-zinc-500">
@@ -195,11 +182,9 @@ export function SalonListPanel({ initialCreate = false, createOnly = false, onCh
                     setAccountId(event.target.value);
                     setData(null);
                     setEditor(createOnly ? "new" : null);
-                    setMatches([]);
                     setQuery("");
                     setError("");
                     setNotice("");
-                    setCreatedSalonId(null);
                   }}
                 >
                   {data.accounts.map((a) => (
@@ -217,9 +202,7 @@ export function SalonListPanel({ initialCreate = false, createOnly = false, onCh
                 aria-expanded={editor === "new"}
                 onClick={() => {
                   setEditor(editor === "new" ? null : "new");
-                  setCreatedSalonId(null);
                   setNotice("");
-                  setMatches([]);
                   setError("");
                 }}
               >
@@ -227,91 +210,6 @@ export function SalonListPanel({ initialCreate = false, createOnly = false, onCh
               </button>
             )}
           </div>
-          {editor === "new" && data.canCreate && (
-            <form
-              key={`new-${data.accountId}`}
-              className="grid gap-4 rounded-lg border border-zinc-200 bg-white p-4"
-              onChange={(event) => {
-                if (
-                  event.target instanceof HTMLInputElement && event.target.name !==
-                  "duplicate_acknowledged"
-                )
-                  setMatches([]);
-              }}
-              onSubmit={(event) => {
-                event.preventDefault();
-                const form = new FormData(event.currentTarget);
-                void run(
-                  () =>
-                    createSettingsSalon(
-                      data.accountId,
-                      data.createRequestKey,
-                      form,
-                    ),
-                  "Salon created.",
-                  true,
-                );
-              }}
-            >
-              {!createOnly ? <h3 className="font-semibold"><WorkspaceText text="Add salon" /></h3> : null}
-              <SalonFields busy={busy} />
-              <p className="text-sm text-zinc-600"><WorkspaceText text="Only the salon name is required. After creation, add your salon details, services and team in Settings. Your salon stays private until you publish it." /></p>
-              <label className="flex items-start gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  name="owner_is_staff"
-                  value="yes"
-                  disabled={busy}
-                  className="mt-1"
-                />
-                <WorkspaceText text="I also work as staff at this salon" />
-              </label>
-              {matches.length > 0 && (
-                <div className="grid gap-3 rounded-md bg-amber-50 p-3">
-                  <p className="text-sm font-semibold">
-                    <WorkspaceText text="These salons may match:" />
-                  </p>
-                  {matches.map((match) => (
-                    <div key={match.salon_id} className="text-sm">
-                      <p className="font-medium"><SalonName name={match.name} salonId={match.salon_id}/></p>
-                      <p className="text-zinc-600">
-                        {match.address}
-                        {match.phone ? ` · ${match.phone}` : ""}
-                      </p>
-                    </div>
-                  ))}
-                  <label className="flex items-start gap-2 text-sm">
-                    <input
-                      className="mt-1"
-                      name="duplicate_acknowledged"
-                      type="checkbox"
-                      value="yes"
-                      disabled={busy}
-                      required
-                    />
-                    <WorkspaceText text="My salon is different from these existing salons." />
-                  </label>
-                </div>
-              )}
-              <div className="flex gap-2">
-                <button className={primary} disabled={busy}>
-                  <WorkspaceText text={busy ? "Creating…" : "Create salon"} />
-                </button>
-                <button
-                  className={button}
-                  disabled={busy}
-                  type="button"
-                  onClick={() => {
-                    setEditor(null);
-                    setMatches([]);
-                    setError("");
-                  }}
-                >
-                  <WorkspaceText text="Cancel" />
-                </button>
-              </div>
-            </form>
-          )}
           {!createOnly && data.salons.length > 5 && (
             <label className="grid gap-1 text-sm">
               <WorkspaceText text="Find salon" />

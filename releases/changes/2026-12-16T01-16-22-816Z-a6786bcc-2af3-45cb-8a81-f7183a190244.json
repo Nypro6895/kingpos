@@ -1,0 +1,29 @@
+{
+  "files": [
+    "app/settings/settings-hub-client.tsx",
+    "app/salon-setup/salon-setup.tsx"
+  ],
+  "changeId": "salon-setup-unified-20261215",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "kind": "change",
+  "source": {
+    "commit": "d7c9a8d0fd0e1d6758658b528c8d3cea52ac4db3",
+    "snapshot": "C:\\Reylumi-worktrees\\salon-setup-unified-20261215"
+  },
+  "summary": "One guided salon setup across creation paths, claim, staff, services, hours, public booking, Explore and top-level Setup status.",
+  "status": "working",
+  "validation": [
+    {
+      "result": "pending",
+      "name": "Implementation and local QA"
+    }
+  ],
+  "id": "a6786bcc-2af3-45cb-8a81-f7183a190244",
+  "recordedAt": "2026-12-16T01:16:22.816Z",
+  "worktree": "C:\\Reylumi-worktrees\\salon-setup-unified-20261215",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

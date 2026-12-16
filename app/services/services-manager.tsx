@@ -61,7 +61,7 @@ type ServicesManagerProps = {
 const UNRESOLVED_WORKSPACE: ServicesWorkspaceData = { services: [], staff: [], addOnLinks: [], canManage: false };
 
 const EMPTY_CREATE_DRAFT: Omit<ServiceConfigInput, "serviceId"> = {
-  imageEnabled:false,imagePath:null,priceIsStarting:false,
+  imageEnabled:false,imagePath:null,priceIsStarting:false,showDurationOnBooking:true,
   newAddOns: [],
   addOnServiceIds: [],
   basePrice: 0,
@@ -98,6 +98,7 @@ function serviceConfig(service: ServiceWorkspaceService): ServiceConfigInput {
     isActive: service.is_active,
     name: service.name,
     onlineBookingEnabled: service.online_booking_enabled,
+    showDurationOnBooking: service.show_duration_on_booking !== false,
     serviceId: service.id,
   };
 }
@@ -268,6 +269,12 @@ function ServiceEditor({
             <Toggle checked={config.onlineBookingEnabled} disabled={!canManage || !config.isActive}
               label={t(creating ? "Enable online booking for new service" : "Enable online booking")}
               onChange={checked => onChange({ onlineBookingEnabled: checked })} />
+          </div>
+          <div className="service-editor__setting service-duration-visibility">
+            <span><WorkspaceText text="Show duration to customers" /></span>
+            <Toggle checked={config.showDurationOnBooking !== false} disabled={!canManage}
+              label={t("Show duration to customers")}
+              onChange={checked => onChange({ showDurationOnBooking: checked })} />
           </div>
         </div>
         {needsBookingStaff ? <p className="services-inline-warning" role="status"><WorkspaceText text="Select a staff member who accepts online bookings so customers can book this service." /></p> : null}

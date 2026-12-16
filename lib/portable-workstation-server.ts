@@ -184,6 +184,56 @@ async function exitOwnRole(input: RecordValue): Promise<PortableRoleExitResult> 
   // cannot erase G2's POS or Customer cookie after a fresh sign-in.
   return { ok: true, role: input.role, replayed: result.replayed === true };
 }
+/** This transport is called by Electron main with a body HMAC made from its
+ * HttpOnly device secret. A browser renderer cannot mint the proof. It never
+ * writes shared role cookies; main installs the result only in an isolated
+ * Customer partition after checking the response's exact authority. */
+export async function handlePortableNativeCustomerRequest(request: Request, raw: string) {
+  const { effectiveRequestOrigin } = await import("@/lib/request-origin");
+  const store = await cookies(), origin = effectiveRequestOrigin(request);
+  const deviceSecret = store.get("reylumi-portable-device-secret")?.value;
+  const proof = request.headers.get("x-reylumi-native-proof") ?? "";
+  if (!deviceSecret || !/^[a-f0-9]{64}$/.test(deviceSecret) || !/^[a-f0-9]{64}$/.test(proof)) throw new PortableWorkstationError("Native POS proof required.", 403);
+  const expected = createHmac("sha256", deviceSecret).update("reylumi-native-customer:v1\n" + origin + "\n/api/pos/portable/native-customer\n" + raw).digest("hex");
+  if (!timingSafeEqual(Buffer.from(proof, "hex"), Buffer.from(expected, "hex"))) throw new PortableWorkstationError("Native POS proof required.", 403);
+  let input: RecordValue;
+  try { input = JSON.parse(raw); } catch { throw new PortableWorkstationError("Invalid native request.", 400); }
+  if (!isRecord(input) || !["check", "enroll", "exit"].includes(String(input.action)) || !UUID.test(String(input.requestId ?? "")) ||
+    !Number.isSafeInteger(input.at) || Math.abs(Date.now() - Number(input.at)) > 60000 ||
+    typeof input.scope !== "string" || input.scope.split(":").length !== 2 || !input.scope.split(":").every(value => UUID.test(value))) throw new PortableWorkstationError("Refresh the native POS request.", 400);
+  const authority = expectedStaffRole({ keyId: input.scope.split(":")[1], generation: input.generation });
+  if (input.action === "exit") return exitOwnRole({ role: "staff", requestId: input.requestId, expectedStaff: authority });
+  const context = await staffContext(request, authority, true);
+  if (input.scope !== context.actor.salonId + ":" + context.actor.keyId) throw new PortableWorkstationError("This POS scope changed.", 401);
+  const enrollment = await serviceClient().from("portable_device_enrollments").select("device_id,secret_hash,generation,revoked_at")
+    .eq("key_id", authority.keyId).abortSignal(AbortSignal.timeout(10000)).maybeSingle();
+  if (enrollment.error) throw new PortableWorkstationError("Connect to confirm this Windows POS.", 503);
+  if (!enrollment.data || enrollment.data.revoked_at || enrollment.data.generation !== authority.generation || enrollment.data.device_id !== context.deviceId || enrollment.data.secret_hash !== hash(deviceSecret)) throw new PortableWorkstationError("This Windows POS registration changed.", 401);
+  const station = await command<Station>("current", context.actor);
+  if (input.action === "check") {
+    const legacy = await serviceClient().from("portable_retired_draft_tokens").select("retired_token")
+      .eq("key_id", authority.keyId).eq("device_id", context.deviceId).limit(100).abortSignal(AbortSignal.timeout(10000));
+    if (legacy.error) throw new PortableWorkstationError("Connect to prepare this ID's saved draft recovery.", 503);
+    return { scope: input.scope, generation: authority.generation, workstationId: station.id,
+      legacyTokens: (legacy.data ?? []).map(row => row.retired_token).filter((value): value is string => typeof value === "string" && /^[A-Za-z0-9_-]{16,200}$/.test(value)) };
+  }
+  if (!/^[a-f0-9]{64}$/.test(String(input.customerSecret ?? "")) ||
+    input.expectedConnection !== undefined && !UUID.test(String(input.expectedConnection)) ||
+    input.expectedGeneration !== undefined && (!Number.isSafeInteger(input.expectedGeneration) || Number(input.expectedGeneration) < 1) ||
+    (input.expectedConnection === undefined) !== (input.expectedGeneration === undefined)) throw new PortableWorkstationError("Invalid native customer enrollment.", 400);
+  const { data, error } = await serviceClient().rpc("admit_portable_native_customer", {
+    p_key: authority.keyId, p_signature: context.signature, p_device: context.deviceId, p_device_secret: deviceSecret,
+    p_generation: authority.generation, p_workstation: station.id, p_request: input.requestId, p_customer_secret: input.customerSecret,
+    p_expected_connection: input.expectedConnection ?? null, p_expected_generation: input.expectedGeneration ?? null,
+  }).abortSignal(AbortSignal.timeout(10000));
+  if (error) throw new PortableWorkstationError("Connect to prepare the Windows customer screen.", 503);
+  if (data?.error) throw new PortableWorkstationError(String(data.error), Number(data.status) || 400);
+  if (!isRecord(data) || !["ready", "transfer_required"].includes(String(data.kind))) throw new PortableWorkstationError("The customer enrollment could not be confirmed.", 503);
+  if (data.kind === "ready") await notifyRoleRetired(data);
+  // No service descriptor, writer identity, bearer token or staff credential.
+  return data.kind === "transfer_required" ? { kind: data.kind, connectionId: data.connectionId, generation: data.generation, deviceLabel: data.deviceLabel } :
+    { kind: data.kind, workstationId: data.workstationId, generation: data.generation, salonId: data.salonId };
+}
 async function consumeRoleEntry(input: RecordValue) {
   if (typeof input.nonce !== "string" || !/^[a-f0-9]{64}$/.test(input.nonce) ||
     typeof input.documentId !== "string" || !UUID.test(input.documentId)) throw new PortableWorkstationError("Sign in with your PIN to open this document.", 400);
@@ -317,9 +367,22 @@ async function sendEvent(actor: StaffActor | CustomerActor, kind: PortableWorkst
   }
   const client = serviceClient();
   const channel = client.channel(committed.topic);
-  try { await channel.httpSend("portable-workstation", envelope); }
-  finally { await client.removeChannel(channel); }
-  return { envelope };
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let delivered = false;
+  try {
+    delivered = await Promise.race([
+      Promise.resolve().then(() => channel.httpSend("portable-workstation", envelope, { timeout: 1500 })).then(result => result.success === true).catch(() => false),
+      new Promise<boolean>(resolve => { timer = setTimeout(() => resolve(false), 1500); }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+    void Promise.resolve().then(() => client.removeChannel(channel)).catch(() => {});
+  }
+  // SQL has already committed this signed frame. Relay availability cannot
+  // undo that commit or turn an intent into a cashier's accepted ACK. The
+  // caller receives its exact frame; reconnect reads recover the preview and
+  // an exact intent retry can recover only a previously persisted outcome.
+  return { envelope, delivery: delivered ? "broadcast" as const : "deferred" as const };
 }
 
 async function notifyRetiredChannel(station: Pick<Station, "id" | "generation" | "event_sequence" | "topic">, reason: "replaced" | "revoked" | "handover") {
@@ -650,13 +713,16 @@ export async function assertPortableWorkstationWriter({ keyId, deviceId, token }
   if (token && await draftToken(station) !== token) throw new PortableWorkstationError("This receipt belongs to another workstation.", 409);
   return station;
 }
-export async function resolvePortableWorkstationDraft({ keyId, deviceId, liveDraft }: { keyId: string; signature?: string; deviceId?: string; liveDraft: PosLiveDraftView | null }) {
+export async function resolvePortableWorkstationDraftState({ keyId, deviceId, liveDraft }: { keyId: string; signature?: string; deviceId?: string; liveDraft: PosLiveDraftView | null }) {
   const station = await assertPortableWorkstationWriter({ keyId, deviceId });
-  if (!station) return liveDraft;
+  if (!station) return { pairedWorkstation: false, liveDraft };
   const { getPosLiveDraft } = await import("@/app/pos/actions");
   const result = await getPosLiveDraft(await draftToken(station));
   if (!result.ok || !result.data) throw new PortableWorkstationError("The workstation receipt is unavailable.", 503);
-  return result.data;
+  return { pairedWorkstation: true, liveDraft: result.data };
+}
+export async function resolvePortableWorkstationDraft(input: { keyId: string; signature?: string; deviceId?: string; liveDraft: PosLiveDraftView | null }) {
+  return (await resolvePortableWorkstationDraftState(input)).liveDraft;
 }
 export async function logoutPortableWorkstationWriter() {
   const store = await cookies();
@@ -670,7 +736,7 @@ export async function logoutPortableWorkstationWriter() {
 
 const STATION_DRAFT_RPCS = new Set([
   "sync_pos_portable_draft", "update_pos_portable_live_draft", "update_pos_portable_live_draft_customer",
-  "select_pos_portable_customer_visit_for_live_draft", "finalize_pos_portable_live_draft", "submit_pos_portable_receipt", "replay_pos_portable_operation",
+  "select_pos_portable_customer_visit_for_live_draft", "finalize_pos_portable_live_draft", "submit_pos_portable_receipt", "submit_pos_portable_receipt_and_finalize", "replay_pos_portable_operation",
 ]);
 /** Elevation is restricted to a validated enrolled draft and an exact RPC list. */
 export function portableWorkstationRpcClient<T extends NonNullable<ReturnType<typeof createSupabaseServerClient>>>(original: T, context: { keyId: string; deviceId?: string }): T {

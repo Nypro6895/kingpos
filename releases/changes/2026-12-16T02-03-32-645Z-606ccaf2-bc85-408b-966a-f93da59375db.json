@@ -1,0 +1,111 @@
+{
+  "kind": "change",
+  "changeId": "salon-setup-unified-20261215",
+  "status": "needs-integration",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "summary": "One five-step owner wizard for salon setup and duplicate claims, staff and service assignment, weekly hours and booking, consent-gated Explore profile and first-row Setup status. Integrate web command policy and iOS local bundle together.",
+  "files": [
+    "DEPLOY_QUEUE.md",
+    "app/(app)/claim/[salonId]/page.tsx",
+    "app/(app)/salons/new/page.tsx",
+    "app/claim/actions.ts",
+    "app/claim/claim-panel.tsx",
+    "app/guest-navigation-shell.tsx",
+    "app/my-place/my-place-client.tsx",
+    "app/my-place/place-panels.tsx",
+    "app/navigation-shell.tsx",
+    "app/salon-profile/salon-profile-studio.tsx",
+    "app/salon-setup/actions.ts",
+    "app/salon-setup/copy.ts",
+    "app/salon-setup/hours-step.css",
+    "app/salon-setup/hours-step.tsx",
+    "app/salon-setup/info-draft.ts",
+    "app/salon-setup/info-step.css",
+    "app/salon-setup/info-step.tsx",
+    "app/salon-setup/profile-step.tsx",
+    "app/salon-setup/salon-setup.css",
+    "app/salon-setup/salon-setup.tsx",
+    "app/salon-setup/services-step.tsx",
+    "app/salon-setup/setup-status.tsx",
+    "app/salon-setup/staff-step.tsx",
+    "app/salon-setup/team-services.css",
+    "app/salon-setup/types.ts",
+    "app/salons/salon-management-page.tsx",
+    "app/settings/direct-settings-panel.tsx",
+    "app/settings/pos-settings-panel.tsx",
+    "app/settings/salon-list-actions.ts",
+    "app/settings/salon-list-panel.tsx",
+    "app/settings/settings-hub-client.tsx",
+    "app/settings/settings-icon.tsx",
+    "app/settings/settings-navigation.ts",
+    "components/app-local-salons.tsx",
+    "lib/app-local-business-registry.tsx",
+    "lib/app-local-command-policy.json",
+    "lib/app-local-commands-server.generated.ts",
+    "lib/salon-setup-hours.ts",
+    "lib/salon-setup-readiness.ts",
+    "scripts/verify-salon-creation-routing.mjs",
+    "tests/salon-setup-actions.test.mjs",
+    "tests/salon-setup-hours-ui.test.mjs",
+    "tests/salon-setup-hours.test.mjs",
+    "tests/salon-setup-info-state.test.mjs",
+    "tests/salon-setup-info.browser.test.mjs",
+    "tests/salon-setup-readiness.test.mjs",
+    "tests/salon-setup-team-services-ui.test.mjs",
+    "tests/salon-setup-wizard-ui.test.mjs",
+    "tests/settings-regression-hub.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\salon-setup-unified-20261215-frozen",
+    "commit": "cf9573a87aeef34f9b8fb47cb5da0da546dfe9c0"
+  },
+  "validation": [
+    {
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\salon-setup-unified-20261215\\work\\salon-setup\\build-final.log",
+      "name": "Web production build and TypeScript"
+    },
+    {
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\salon-setup-unified-20261215\\work\\salon-setup\\scoped-clean.log",
+      "name": "Review of all changed source and tests, ESLint with max warnings 0, creation route contract, diff check"
+    },
+    {
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\salon-setup-unified-20261215\\work\\salon-setup\\ios-check.log",
+      "name": "App-local Safari 16 bundle verification, 441 pinned actions and 0 unsupported"
+    },
+    {
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\salon-setup-unified-20261215\\work\\salon-setup\\verified-suite.log",
+      "name": "153 focused tests, including isolated SQL availability, regression hub, owner scope and end-to-end component chain"
+    },
+    {
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\salon-setup-unified-20261215\\work\\salon-setup\\responsive-evidence.json",
+      "name": "Eight wizard screens at 23 viewport sizes, synthetic transport, no horizontal overflow, console or page errors"
+    },
+    {
+      "result": "failed",
+      "evidence": "C:\\Reylumi-worktrees\\salon-setup-unified-20261215\\work\\salon-setup\\all-tests.log",
+      "name": "Full regression suite included 27 skips and 10 failures. Settings hub fixture fixed and retested. All 9 remaining POS Portable cases reproduced on clean d7c9a8d."
+    },
+    {
+      "result": "failed",
+      "evidence": "C:\\Reylumi-worktrees\\salon-setup-unified-20261215\\work\\salon-setup\\baseline-lint.log",
+      "name": "Repository lint still has 25 errors and 186 warnings identical to the verified pre-change baseline"
+    },
+    {
+      "result": "pending",
+      "name": "Reconcile with next coordinated release source. Hosted QA for phone claim, media, public profile and customer booking plus physical iPhone checks are pending."
+    }
+  ],
+  "id": "606ccaf2-bc85-408b-966a-f93da59375db",
+  "recordedAt": "2026-12-16T02:03:32.645Z",
+  "worktree": "C:\\Reylumi-worktrees\\salon-setup-unified-20261215",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

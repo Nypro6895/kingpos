@@ -1,0 +1,21 @@
+{
+  "kind": "change",
+  "changeId": "combined-integration-20261216-0731",
+  "status": "working",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "commit": "d7c9a8d0fd0e1d6758658b528c8d3cea52ac4db3"
+  },
+  "summary": "Assemble completed Booking, salon, POS, privacy and notification revisions over the deployed W baseline for coordinated publication.",
+  "id": "8a243101-dea5-4bd3-a25d-4c5fcdf9fc11",
+  "recordedAt": "2026-12-16T07:34:10.548Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-20261216-0731",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

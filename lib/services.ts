@@ -22,7 +22,7 @@ import type {
 import type { Staff } from "@/types/staff";
 
 export const SERVICE_SELECT =
-  "id, salon_id, name, category, base_price, duration_minutes, description, is_active, online_booking_enabled, created_at, updated_at, booking_parent_service_id, booking_add_on_group, image_enabled, image_path, price_is_starting, booking_category_order, booking_service_order";
+  "id, salon_id, name, category, base_price, duration_minutes, show_duration_on_booking, description, is_active, online_booking_enabled, created_at, updated_at, booking_parent_service_id, booking_add_on_group, image_enabled, image_path, price_is_starting, booking_category_order, booking_service_order";
 const SERVICE_ADD_ON_LINK_SELECT =
   "id, parent_service_id, add_on_service_id, is_active, display_order";
 
@@ -215,6 +215,7 @@ export async function saveServiceConfigurations(inputs: ServiceConfigInput[], or
       ...(input.imageEnabled !== undefined ? {image_enabled:input.imageEnabled === true} : {}),
       ...(input.imagePath !== undefined ? {image_path:input.imagePath} : {}),
       ...(input.priceIsStarting !== undefined ? {price_is_starting:input.priceIsStarting === true} : {}),
+      ...(input.showDurationOnBooking !== undefined ? {show_duration_on_booking:input.showDurationOnBooking} : {}),
       base_price: input.basePrice,
       booking_staff_ids: input.bookingStaffIds,
       category: input.category?.trim() || null,

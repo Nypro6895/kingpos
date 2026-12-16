@@ -605,10 +605,19 @@ export async function getCustomerActivity(input?: {
       title: "Checked in", visitState:readString(raw.status)??undefined, status: raw.status === "in_service" ? "in_service" as const : "checked_in" as const, total: 0, currency: "USD" }];
   });
   try {
-    for(const salonId of new Set(purchases.map(purchase=>purchase.salon.id).filter(Boolean))) {
-      const scoped=purchases.filter(purchase=>purchase.salon.id===salonId);
-      const sources=await loadTicketFinancialSourceMap(supabase,salonId,scoped.map(purchase=>purchase.ticketId));
-      for(const purchase of scoped) {
+    const bySalon = new Map<string, CustomerPurchaseActivity[]>();
+    for (const purchase of purchases) if (purchase.salon.id) {
+      const scoped = bySalon.get(purchase.salon.id) ?? [];
+      scoped.push(purchase); bySalon.set(purchase.salon.id, scoped);
+    }
+    const salons = [...bySalon];
+    // Keep each salon's exact authorized source read and stable purchase order,
+    // with a small ceiling rather than one serial trip per visited salon.
+    for (let offset = 0; offset < salons.length; offset += 4) {
+      const loaded = await Promise.all(salons.slice(offset, offset + 4).map(async ([salonId, scoped]) => ({
+        scoped, sources: await loadTicketFinancialSourceMap(supabase, salonId, scoped.map(purchase => purchase.ticketId)),
+      })));
+      for (const { scoped, sources } of loaded) for(const purchase of scoped) {
         const sales=sources[purchase.ticketId]?.giftSales ?? [];
         purchase.total=Math.round((purchase.total+sales.reduce((sum,sale)=>sum+sale.amountCents/100,0))*100)/100;
         purchase.services.push(...sales.map(sale=>({id:null,name:`Gift card · •••• ${sale.last4}`,lineTotal:sale.amountCents/100,quantity:1,unitPrice:sale.amountCents/100,staffName:null})));

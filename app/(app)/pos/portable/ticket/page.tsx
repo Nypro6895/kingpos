@@ -1,5 +1,5 @@
 import { withExperiencePage } from "@/components/experience-page";
-import { getPortableTicketData } from "@/app/pos/portable/actions";
+import { getPortableTicketRenderData as getPortableTicketData } from "@/lib/portable-render-data";
 import { PortableTicketClient } from "@/app/pos/portable/ticket/portable-ticket-client";
 async function PortableTicketPage({ searchParams }: {
   searchParams: Promise<{ date?: string; error?: string; q?: string }>;

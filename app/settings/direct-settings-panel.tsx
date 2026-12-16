@@ -134,7 +134,9 @@ function Content({
     case "salon-profile":
       return view === "hours" ? <SalonHoursPanel data={data} onSaved={reload}/> : <SalonDetailsPanel data={data} onSaved={reload}/>;
     case "public-profile":
-      return <>{data.canViewBooking?<SettingsChildPage inline defer title={<WorkspaceText text="Setup status"/>}><DirectSettingsPanel kind="booking" salonId={data.salonId} view="overview" publication={data.canManageSalon?{readiness:data.readiness,enabled:data.setting.public_discovery_enabled,available:data.publicProfileAvailable,canManageStatus:canManageSalonStatus}:undefined}/></SettingsChildPage>:null}<SalonDetailsPanel data={data} onSaved={reload}/></>;
+      return <>{canManageSalonStatus && data.salonStatus === "active"
+        ? <Link className="inline-flex min-h-11 items-center font-medium text-teal-700" href={`/settings?section=salon-${data.salonId}-setup-status`}>Setup status　›</Link>
+        : data.canViewBooking?<SettingsChildPage inline defer title={<WorkspaceText text="Setup status"/>}><DirectSettingsPanel kind="booking" salonId={data.salonId} view="overview" publication={data.canManageSalon?{readiness:data.readiness,enabled:data.setting.public_discovery_enabled,available:data.publicProfileAvailable,canManageStatus:canManageSalonStatus}:undefined}/></SettingsChildPage>:null}<SalonDetailsPanel data={data} onSaved={reload}/></>;
     case "shortcuts":
       return <ShortcutsSettingsPanel salonId={data.salonId} configuration={data.configuration} onSaved={reload}/>;
     case "services":

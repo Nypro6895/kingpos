@@ -40,7 +40,7 @@ function extract(file,roots){
  return {code:imports.join('\n')+'\n'+bodies.join('\n')+'\nexport{'+roots.join(',')+'};',resolveDir:path.dirname(path.resolve(file)),declarations:selected.size};
 }
 
-test('actual booking settings retain legacy DTOs with retired controls absent across24 viewports',{skip:!fs.existsSync(browserPath),timeout:180000},async()=>{
+test('actual booking settings preserve inactive legacy values and apply only explicit online limits across 24 viewports',{skip:!fs.existsSync(browserPath),timeout:180000},async()=>{
  const bookingEntry=fs.readFileSync('app/bookings/booking-workspace-client.tsx','utf8');assert.doesNotMatch(bookingEntry,/function BookingRulesQuickSetupDrawer\(/,'retired duplicate rules form stays removed');assert.match(bookingEntry,/salonSetupHref\(salonId,\s*"booking",\s*"booking-access"\)/,'Book delegates rules to central Settings');
  const salon=extract('app/settings/salon-settings-panels.tsx',['BookingSettingsPanel']);
  fs.mkdirSync(output,{recursive:true});fs.writeFileSync(output+'/salon-extracted.tsx',salon.code);
@@ -75,7 +75,7 @@ test('actual booking settings retain legacy DTOs with retired controls absent ac
  }},isolatedServerActions()]});
  const js=built.outputFiles.find(file=>file.path.endsWith('.js')).text;
  const global=(await postcss([tailwind()]).process(fs.readFileSync('app/globals.css','utf8'),{from:'app/globals.css'})).css;
- const css=global+'\n'+fs.readFileSync('components/settings-style.css','utf8')+'\n'+fs.readFileSync('app/settings/compact-settings.css','utf8')+'\n'+built.outputFiles.find(file=>file.path.endsWith('.css')).text+'\nbody{margin:0;background:#fff}*{box-sizing:border-box}';
+ const css=global+'\n'+fs.readFileSync('app/settings/settings-salon-compact.css','utf8')+'\n'+fs.readFileSync('components/settings-style.css','utf8')+'\n'+fs.readFileSync('app/settings/compact-settings.css','utf8')+'\n'+built.outputFiles.find(file=>file.path.endsWith('.css')).text+'\nbody{margin:0;background:#fff}*{box-sizing:border-box}';
  const server=createServer((req,res)=>{res.setHeader('Content-Type',req.url==='/app.js'?'text/javascript':req.url==='/app.css'?'text/css':'text/html');res.end(req.url==='/app.js'?js:req.url==='/app.css'?css:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/app.css"><div id="root"></div><script src="/app.js"></script>');});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const browser=await chromium.launch({executablePath:browserPath,headless:true});fs.mkdirSync(output,{recursive:true});const evidence=[];
  try{
@@ -88,13 +88,33 @@ test('actual booking settings retain legacy DTOs with retired controls absent ac
    if(kind!=='salon')await page.getByRole('button',{name:saveName,exact:true}).waitFor().catch(async error=>{fs.writeFileSync(output+'/render-failure.html',await page.content());throw Error(error.message+' '+JSON.stringify({kind,errors,text:(await page.locator('body').innerText()).slice(0,1800)}));});
    assert.equal(await page.getByLabel(/Same.day|Minimum lead|Maximum advance|Advance window/i).count(),0,'retired controls absent '+kind);
    const slot=page.getByRole('combobox',{name:kind==='salon'?/^Time slot interval/:/^Slot interval/});await slot.selectOption('20');await page.getByRole('button',{name:saveName,exact:true}).waitFor();assert.equal(await page.evaluate(()=>window.qaCalls.length),0,'no autosave '+kind);
+   const limits=page.getByRole('switch',{name:'Limit how far ahead customers can book'});
+   assert.equal(await limits.isChecked(),false);
+   await limits.locator('..').click();
+   await page.getByLabel('Minimum notice',{exact:true}).fill('3');
+   assert.equal(await page.getByLabel('Notice unit',{exact:true}).inputValue(),'60');
+   await page.getByLabel('Book up to (days ahead)',{exact:true}).fill('21');
    for(const[width,height]of sizes){await page.setViewportSize({width,height});await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     const check=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth,clipped:Array.from(document.querySelectorAll('input:not([type=checkbox]),select')).filter(node=>node.getClientRects().length).some(node=>{const r=node.getBoundingClientRect();return r.left<-.5||r.right>innerWidth+.5;}),targets:Array.from(document.querySelectorAll('input:not([type=checkbox]),select')).filter(node=>node.getClientRects().length).map(node=>({name:node.getAttribute('name')||node.getAttribute('aria-label'),height:node.getBoundingClientRect().height}))}));
     if(check.overflow||check.clipped){fs.writeFileSync(output+'/layout-failure.json',JSON.stringify({kind,width,height,check,fields:await page.locator('input:not([type=checkbox]),select').evaluateAll(nodes=>nodes.map(node=>({html:node.outerHTML.slice(0,240),rect:node.getBoundingClientRect().toJSON()})))},null,2));await page.screenshot({path:output+'/layout-failure.png',fullPage:true});}assert.equal(check.overflow,false,kind+' body fits '+width+'x'+height);if(kind!=='advanced'){assert.equal(check.clipped,false,kind+' fields fit '+width+'x'+height);const tiny=await page.evaluate(()=>Array.from(document.querySelectorAll('input,select,button,a[href]')).filter(node=>node.getClientRects().length).map(node=>{const hit=node.matches('input,select')?node.closest('label')||node:node;const r=hit.getBoundingClientRect();return{tag:node.tagName,text:hit.textContent?.slice(0,65),width:r.width,height:r.height};}).filter(hit=>hit.width<43.9||hit.height<43.9));assert.deepEqual(tiny,[],kind+' effective touch targets '+width+'x'+height);}evidence.push({kind,width,height,...check});
    }
-   await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:saveName,exact:true}).click();await page.waitForFunction(()=>window.qaCalls.length===1);
+   await page.setViewportSize({width:390,height:844});
+   await page.screenshot({path:output+'/'+kind+'-limits-390.png',fullPage:true});
+   await limits.locator('..').click();
+   await page.getByRole('button',{name:saveName,exact:true}).click();await page.waitForFunction(()=>window.qaCalls.length===1);
    const call=await page.evaluate(()=>window.qaCalls[0]);assert.equal(call.input.slotIntervalMinutes,20);assert.equal(call.input.sameDayBookingEnabled,false);assert.equal(call.input.minimumLeadTimeMinutes,75);assert.equal(call.input.maximumAdvanceWindowDays,47);
+   assert.equal(call.input.onlineBookingWindowEnabled,undefined);
    await page.screenshot({path:output+'/'+kind+'-390.png',fullPage:true});
+   await page.evaluate(kind=>window.render(kind),kind);
+   await page.getByRole('button',{name:/^Online booking/}).click();
+   await limits.locator('..').click();
+   await page.getByLabel('Minimum notice',{exact:true}).fill('3');
+   await page.getByLabel('Book up to (days ahead)',{exact:true}).fill('21');
+   await page.getByRole('button',{name:saveName,exact:true}).click();
+   await page.waitForFunction(()=>window.qaCalls.length===1);
+   const saved=await page.evaluate(()=>window.qaCalls[0].input);
+   assert.equal(saved.onlineBookingWindowEnabled,true);assert.equal(saved.minimumLeadTimeMinutes,180);
+   assert.equal(saved.maximumAdvanceWindowDays,21);assert.equal(saved.sameDayBookingEnabled,false);
   }
   assert.deepEqual(errors,[]);fs.writeFileSync(output+'/result.json',JSON.stringify({passed:true,retiredBookingEntry:'Book delegates rules to the actual central Settings panel',actualComponents:['BookingSettingsPanel'],declarationCounts:{salon:salon.declarations},viewports:sizes,legacyDtoPreserved:true,boundaries:'Only action, routing and language adapters; actual component bodies/shared fields/modal/CSS',evidence},null,2));
  }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}

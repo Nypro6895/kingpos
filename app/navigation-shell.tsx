@@ -3183,6 +3183,15 @@ export function NavigationShell({
       </>
     );
 
+  // Creation owns its progress header and safe-area footer. Keep the notification
+  // listener, but do not lay the mobile bottom bar over the wizard controls.
+  if (pathname === "/salons/new" || pathname === "/businesses/new" || pathname === "/businesses/create") {
+    return <>
+      {!passive && <AppNotificationInvalidation userId={currentUserId} />}
+      {children}
+    </>;
+  }
+
   if (isShelllessPath(pathname)) {
     return (
       <>

@@ -11,6 +11,9 @@
 .heading { position: sticky; top: 0; z-index: 2; display: grid; min-width: 0; min-height: 44px; background: #faf8f6; border-bottom: 1px solid var(--booking-border, #e8e2de); }
 .heading > * { display: flex; align-items: center; min-width: 0; padding: 8px; border-left: 1px solid var(--booking-border, #e8e2de); font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
 .heading > :first-child { border-left: 0; color: var(--booking-muted, #716976); font-weight: 400; }
+.heading > strong { justify-content: space-between; gap: 8px; padding-block: 0; }
+.viewControl { display: flex; flex: 0 0 44px; align-items: center; justify-content: flex-end; min-width: 44px; min-height: 44px; }
+.viewControl > button { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .row { display: grid; min-width: 0; min-height: 44px; border-bottom: 1px solid #f2eeeb; }
 .row[data-current=true] { box-shadow: inset 0 2px var(--booking-orange, #f26f3d); }
 .time { display: block; min-width: 0; padding: 8px 5px; color: var(--booking-muted, #716976); font-size: 10px; line-height: 1.4; font-variant-numeric: tabular-nums; }
@@ -26,6 +29,12 @@
 .appointment strong { font-size: 12px; font-weight: 650; }
 .appointment span, .appointment small { font-size: 11px; line-height: 1.4; }
 .appointment small { color: var(--booking-muted, #716976); }
+.appointmentGroup { display: grid; grid-template-columns: minmax(0,1fr) 44px; min-width: 0; border-bottom: 1px solid #ecc5b5; background: var(--booking-orange-soft, #fff2eb); }
+.appointmentGroup > .appointment { border-bottom: 0; }
+.inlinePanel { min-width: 0; padding: 8px 16px 12px; border-block: 1px solid var(--booking-border, #e8e2de); background: #f6faf7; }
+.inlinePanel > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.inlinePanel h2 { margin: 0; font-size: 14px; font-weight: 600; }
+.inlinePanel > header > button { display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 0; background: transparent; color: inherit; font-size: 22px; cursor: pointer; }
 .calendar button:focus-visible, .toolbar select:focus-visible { position: relative; z-index: 1; outline: 2px solid var(--booking-orange, #f26f3d); outline-offset: -2px; }
 .pages button:disabled { opacity: .45; cursor: default; }
 @media(max-width: 359px) { .toolbar, .hint { padding-inline: 12px; } .toolbar label { flex-basis: 140px; } .pages { gap: 4px; } }

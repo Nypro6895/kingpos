@@ -9,19 +9,15 @@ import Link, { useLinkStatus } from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { usePortableWorkspaceState } from "@/app/pos/portable/portable-workspace-state";
-import { PortableSyncIndicator } from "@/app/pos/portable/portable-sync-indicator";
 import { DesktopTools } from "./desktop-tools";
-import { WorkstationDevices } from "./workstation-devices";
 import { PairedWorkstationBridge } from "./paired-workstation-bridge";
-import { PortableInstallHelp } from "./portable-install-help";
 import { DeviceInputSettingsButton } from "./device-input-settings";
 import { PortableBookingNotifications } from "./portable-booking-notifications";
-import { PortableFullscreenButton } from "./portable-fullscreen-button";
+import { portableSessionIdentity } from "@/lib/portable-session-lifecycle";
 import { PosWorkspaceRealtimeRefresh } from "@/app/pos/pos-workspace-realtime-refresh";
 import "./portable-workspace-tabs.css";
 import {
   isPortablePosRoute,
-  PORTABLE_POS_ROUTES,
   type PortablePosRouteLink,
 } from "@/lib/pos-portable-routes";
 
@@ -246,13 +242,10 @@ export function PortableWorkspaceTabs({
         </nav>
 
         <div className="portable-workspace-header-actions ml-auto flex shrink-0 items-center gap-1">
-        {items.some(item => item.id === "book") ? <PortableBookingNotifications key={workspace?.scope ?? salonId} salonId={salonId} timezone={salonTimezone} canConfirm={canConfirmBookings} /> : null}
-        {workspace?.offlineEnabled ? <PortableSyncIndicator scope={workspace.scope} visible={isPortablePosRoute((optimisticHref ?? pathname).split(/[?#]/, 1)[0], PORTABLE_POS_ROUTES.pos)} /> : null}
+        {(items.some(item => item.id === "book") || workspace?.offlineEnabled) && <PortableBookingNotifications key={portableSessionIdentity(workspace?.scope ?? salonId,workspace?.enrollmentGeneration,workspace?.deviceId)} salonId={salonId} timezone={salonTimezone} canConfirm={canConfirmBookings} canViewAppointments={items.some(item => item.id === "book")} scope={workspace?.scope} identity={workspace ? portableSessionIdentity(workspace.scope,workspace.enrollmentGeneration,workspace.deviceId) : undefined} syncEnabled={Boolean(workspace?.offlineEnabled)} />}
         <DesktopTools />
-        {items.some(item => item.id === "pos") && <><WorkstationDevices /><PairedWorkstationBridge /></>}
-        <PortableInstallHelp compact />
+        {items.some(item => item.id === "pos") && <PairedWorkstationBridge />}
         <DeviceInputSettingsButton />
-        <PortableFullscreenButton />
         </div>
       </div>
     </header>

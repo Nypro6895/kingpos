@@ -1,12 +1,11 @@
 "use client";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { useExperienceScope } from "@/components/experience-scope";
 import { SubmitButton } from "@/components/submit-button";
 import { confirmNoShowHistory } from "@/components/booking-ui/no-show-confirmation";
 import {
-  openAppNotificationAction,
   runNotificationBookingAction,
 } from "@/app/notifications/actions";
 import {
@@ -21,6 +20,9 @@ import {
   readFeedItems,
 } from "@/lib/notification-client";
 import { observeNotificationViews } from "@/lib/notification-visibility";
+import { canRetainNotificationPopup, openRetainedNotificationPreview } from "@/lib/notification-preview-client";
+import { beginNotificationBookingCommit, publishNotificationBookingCommit } from "@/lib/notification-booking-commit-client";
+import { nextExperienceTraceOperation, recordExperienceTrace } from "@/lib/experience-trace";
 import type {
   NotificationFeedItem,
   NotificationFeedAction,
@@ -107,7 +109,7 @@ function NotificationContent({ item }: { item: NotificationFeedItem }) {
   );
 }
 const buttonClass =
-  "inline-flex min-h-9 items-center justify-center rounded-md bg-blue-50 px-3 text-xs font-semibold text-blue-700 disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center rounded-md bg-blue-50 px-3 text-xs font-semibold text-blue-700 disabled:opacity-50";
 function NotificationActions({ action }: { action: NotificationFeedAction }) {
   if (action.type === "open-app") return null;
   if (action.type === "staff-invite")
@@ -146,12 +148,13 @@ function NotificationActions({ action }: { action: NotificationFeedAction }) {
 }
 type BookingNotificationActionProps = {
   item: NotificationFeedItem; onResolved?: (message: string) => void; isCurrent?: () => boolean;
+  targetScoped?: boolean; targetSalonId?: string; onReload?: () => void;
 };
 export function BookingNotificationActions(props: BookingNotificationActionProps) {
   const experience = useExperienceScope();
   return <BookingNotificationActionContent key={`${experience?.context.scope ?? "guest"}:${experience?.context.viewerId ?? ""}:${props.item.id}:${props.item.booking?.updatedAt ?? ""}`} {...props} />;
 }
-function BookingNotificationActionContent({ item, onResolved, isCurrent }: BookingNotificationActionProps) {
+function BookingNotificationActionContent({ item, onResolved, isCurrent, targetScoped, targetSalonId, onReload }: BookingNotificationActionProps) {
   const [pending, setPending] = useState(false),
     [resolved, setResolved] = useState<string | null>(null),
     [error, setError] = useState("");
@@ -176,11 +179,22 @@ function BookingNotificationActionContent({ item, onResolved, isCurrent }: Booki
     const signal = lifecycle.current?.signal;
     const current = () => Boolean(signal && !signal.aborted && (!isCurrent || isCurrent()));
     if (lock.current || !booking || !current()) return;
+    const operation = command === "confirm" ? nextExperienceTraceOperation() : 0;
+    const started = operation ? performance.now() : 0;
+    if (operation) recordExperienceTrace("booking.confirm", { operation });
     lock.current = true;
     setPending(true);
     setError("");
+    const finishCommit = targetScoped && targetSalonId && scope && viewer
+      ? beginNotificationBookingCommit({ scope, viewerId: viewer, salonId: targetSalonId, bookingId: booking.id, expectedUpdatedAt: booking.updatedAt }) : undefined;
     try {
-      if (!await validate?.(true, true) || !current()) return;
+      // Retained popup commands recheck fresh session/recipient/target grants
+      // inside their own server transaction. The shell is not their authority.
+      if (!targetScoped && !await validate?.(true, true)) {
+        if (current()) setError("Could not verify your access. Please try again.");
+        return;
+      }
+      if (!current()) return;
       let result = await runNotificationBookingAction({
         notificationId,
         command,
@@ -189,7 +203,11 @@ function BookingNotificationActionContent({ item, onResolved, isCurrent }: Booki
       if (!current()) return;
       if ("noShowHistory" in result && result.noShowHistory?.length) {
         if (!(await confirmNoShowHistory(result.noShowHistory, signal)) || !current()) return;
-        if (!await validate?.(true, true) || !current()) return;
+        if (!targetScoped && !await validate?.(true, true)) {
+          if (current()) setError("Could not verify your access. Please try again.");
+          return;
+        }
+        if (!current()) return;
         result = await runNotificationBookingAction({
           notificationId,
           command,
@@ -201,9 +219,17 @@ function BookingNotificationActionContent({ item, onResolved, isCurrent }: Booki
       if (!result.ok)
         setError(result.message ?? "Unable to update appointment.");
       else {
+        if ("viewerId" in result && result.viewerId !== viewer) { setError("Your account changed. Open this appointment again."); return; }
+        if (targetScoped && (result.salonId !== targetSalonId || result.committedBooking?.id !== booking.id)) {
+          setError("The appointment response could not be verified. Reload it before trying again."); return;
+        }
+        if (scope && viewer && "viewerId" in result && result.viewerId === viewer && "salonId" in result && typeof result.salonId === "string"
+          && "committedBooking" in result && result.committedBooking)
+          publishNotificationBookingCommit({ scope, viewerId: viewer, salonId: result.salonId, expectedUpdatedAt: booking.updatedAt, committedBooking: result.committedBooking });
         const message = result.message ?? (command === "cancel" ? "Appointment cancelled." : "Appointment confirmed.");
         setResolved(message);
         onResolved?.(message);
+        if (operation) recordExperienceTrace("booking.committed", { operation, durationMs: performance.now() - started });
         window.dispatchEvent(
           new CustomEvent(NOTIFICATIONS_REFRESH, {
             detail: { newItems: true },
@@ -213,6 +239,7 @@ function BookingNotificationActionContent({ item, onResolved, isCurrent }: Booki
     } catch {
       if (current()) setError("Unable to update appointment. Please try again.");
     } finally {
+      finishCommit?.();
       lock.current = false;
       if (current()) setPending(false);
     }
@@ -247,17 +274,30 @@ function BookingNotificationActionContent({ item, onResolved, isCurrent }: Booki
       {error && (
         <p role="alert" className="mt-1 text-xs text-red-700">
           <WorkspaceText text={error} />
+          {onReload && <button type="button" className={buttonClass} disabled={pending} onClick={onReload}><WorkspaceText text="Reload appointment" /></button>}
         </p>
       )}
     </div>
   );
 }
 function NotificationRow({ item }: { item: NotificationFeedItem }) {
+  const experience = useExperienceScope();
   const rowClass =
     "grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 px-3 py-2.5 text-left";
   const action = item.action;
+  const crossWorkspace = action.type === "open-app" && Boolean(action.workspaceId) && action.workspaceId !== experience?.context.workspaceId;
+  const openHref = action.type === "open-app" ? `/notifications/open/${encodeURIComponent(action.notificationId)}` : "/notifications";
+  const closePopover = (event: MouseEvent<HTMLAnchorElement>) => { event.currentTarget.closest("details[data-dismissible-popover]")?.removeAttribute("open"); };
+  const content = <NotificationContent item={item} />;
   const directSupportLink = action.type === "open-app" && !action.workspaceId &&
     /^\/support\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(action.href);
+  const openPopup = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || action.type !== "open-app"
+      || !canRetainNotificationPopup(item) || !experience?.context.authenticated || !experience.context.viewerId) return;
+    if (openRetainedNotificationPreview({ id: action.notificationId, viewerId: experience.context.viewerId, scope: experience.context.scope })) {
+      event.preventDefault(); closePopover(event);
+    }
+  };
   return (
     <article
       data-notification-id={
@@ -268,36 +308,27 @@ function NotificationRow({ item }: { item: NotificationFeedItem }) {
       {action.type === "open-app" && directSupportLink ? (
         <Link
           href={action.href}
+          prefetch={false}
           className={`${rowClass} hover:bg-zinc-50`}
           onClick={(event) => {
             queueViewedNotification(action.notificationId);
             event.currentTarget.closest("details[data-dismissible-popover]")?.removeAttribute("open");
           }}
         >
-          <NotificationContent item={item} />
+          {content}
         </Link>
+      ) : action.type === "open-app" && canRetainNotificationPopup(item) ? (
+        <a href={openHref} className={`${rowClass} hover:bg-zinc-50`} onClick={openPopup}>{content}</a>
+      ) : action.type === "open-app" && crossWorkspace ? (
+        // A workspace change needs a fresh document/provider. Reusing retained
+        // Staff RSC state would correctly trip its identity-change recovery.
+        <a href={openHref} className={`${rowClass} hover:bg-zinc-50`} onClick={closePopover}>{content}</a>
       ) : action.type === "open-app" ? (
-        <form action={openAppNotificationAction}>
-          <input
-            name="notification_id"
-            type="hidden"
-            value={action.notificationId}
-          />
-          <input name="href" type="hidden" value={action.href} />
-          {action.workspaceId && (
-            <input
-              name="workspace_id"
-              type="hidden"
-              value={action.workspaceId}
-            />
-          )}
-          <SubmitButton
-            className={`${rowClass} hover:bg-zinc-50`}
-            type="submit"
-          >
-            <NotificationContent item={item} />
-          </SubmitButton>
-        </form>
+        <Link prefetch={false} href={openHref}
+          className={`${rowClass} hover:bg-zinc-50`}
+          onClick={closePopover}>
+          {content}
+        </Link>
       ) : (
         <div className={rowClass}>
           <NotificationContent item={item} />

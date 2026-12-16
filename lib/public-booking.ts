@@ -1,4 +1,5 @@
 import "server-only";
+import { getReadAbortSignal } from "@/lib/read-context-scope";
 import { prepareBookingDeposit, publicBookingDeposit } from "@/lib/booking-deposit";
 import type { BookingDepositSettings } from "@/types/booking-deposit";
 import { publicBookingContactErrors } from "@/lib/public-booking-contact";
@@ -81,6 +82,7 @@ export type PublicBookingSettings = {
   confirmationMode: "instant_booking" | "request_confirmation";
   defaultCleanupBufferMinutes: number;
   guestBookingEnabled: boolean;
+  onlineBookingWindowEnabled?: boolean;
   maximumAdvanceWindowDays: number;
   minimumLeadTimeMinutes: number;
   sameDayBookingEnabled: boolean;
@@ -90,6 +92,7 @@ export type PublicBookingSettings = {
 };
 
 export type PublicBookingService = {
+  showDurationOnBooking?: boolean;
   imageEnabled?: boolean;
   imagePath?: string | null;
   priceIsStarting?: boolean;
@@ -159,6 +162,7 @@ export type PublicBookingInspiration = {
 };
 
 export type PublicBookingSlotLine = {
+  showDurationOnBooking?: boolean;
   cleanupBufferMinutes: number;
   displayOrder: number;
   durationMinutes: number;
@@ -519,8 +523,14 @@ function slotLabel(startAt: string, timezone: string) {
 function parseSettings(value: unknown): PublicBookingSettings | null {
   const row = asRecord(value);
   const timezone = nonEmptyString(row.timezone_iana) ?? "America/Chicago";
+  const onlineBookingWindowEnabled = row.online_booking_window_enabled === true;
+  const lead = numberValue(row.minimum_lead_time_minutes, 120);
+  const advance = numberValue(row.maximum_advance_window_days, 60);
 
-  if (!isValidTimeZone(timezone)) {
+  if (!isValidTimeZone(timezone) || (onlineBookingWindowEnabled && (
+    !Number.isInteger(lead) || lead < 0 || lead > 10080 ||
+    !Number.isInteger(advance) || advance < 1 || advance > 730 || lead >= advance * 1440
+  ))) {
     return null;
   }
 
@@ -535,8 +545,9 @@ function parseSettings(value: unknown): PublicBookingSettings | null {
       Math.round(numberValue(row.default_cleanup_buffer_minutes, 0)),
     ),
     guestBookingEnabled: booleanValue(row.guest_booking_enabled, false),
-    maximumAdvanceWindowDays: MAX_PUBLIC_SLOT_DAYS,
-    minimumLeadTimeMinutes: 0,
+    onlineBookingWindowEnabled,
+    maximumAdvanceWindowDays: onlineBookingWindowEnabled ? advance : MAX_PUBLIC_SLOT_DAYS,
+    minimumLeadTimeMinutes: onlineBookingWindowEnabled ? lead : 0,
     sameDayBookingEnabled: true,
     slotIntervalMinutes: Math.max(
       5,
@@ -559,6 +570,7 @@ function parseContextPayload(payload: unknown): RawContext {
     .map((item) => {
       const service = asRecord(item);
       return {
+        showDurationOnBooking: service.show_duration_on_booking !== false,
         imageEnabled: service.image_enabled === true,
         imagePath: nonEmptyString(service.image_path),
         priceIsStarting: service.price_is_starting === true,
@@ -757,11 +769,15 @@ async function loadRawContext(salonId: string, options?: { includeContentOptions
   // UTC padding covers all salon offsets and conflicts crossing local midnight.
   const rangeDate = options?.metadataOnly ? null : cleanDate(options?.rangeDate);
   const rangeAnchor = rangeDate ? new Date(`${rangeDate}T00:00:00Z`) : null;
-  const [{ data, error }, contentOptions, operating] = await Promise.all([supabase.rpc("get_public_booking_context", {
+  const signal = getReadAbortSignal();
+  if (signal?.aborted) throw signal.reason ?? new DOMException("Read cancelled", "AbortError");
+  const contextRead = supabase.rpc("get_public_booking_context", {
     p_range_end: options?.metadataOnly ? new Date(now.getTime() + 1).toISOString() : rangeAnchor ? addDays(rangeAnchor, 2).toISOString() : addDays(now, MAX_PUBLIC_SLOT_DAYS + 1).toISOString(),
     p_range_start: rangeAnchor ? addDays(rangeAnchor, -1).toISOString() : now.toISOString(),
     target_salon_id: salonId,
-  }), options?.includeContentOptions === false ? Promise.resolve([]) : loadPublicContentBookingOptions([salonId], options?.contentId), getPublicSalonOperatingHours(salonId)]);
+  });
+  const [{ data, error }, contentOptions, operating] = await Promise.all([signal ? contextRead.abortSignal(signal) : contextRead, options?.includeContentOptions === false ? Promise.resolve([]) : loadPublicContentBookingOptions([salonId], options?.contentId), getPublicSalonOperatingHours(salonId)]);
+  if (signal?.aborted) throw signal.reason ?? new DOMException("Read cancelled", "AbortError");
 
   if (error) {
     console.error("Public booking context RPC failed", {
@@ -1251,6 +1267,7 @@ function buildSlotPlan(
       cursorMs + (duration + settings.defaultCleanupBufferMinutes) * 60_000;
 
     slotLines.push({
+      showDurationOnBooking: line.service.showDurationOnBooking !== false,
       cleanupBufferMinutes: settings.defaultCleanupBufferMinutes,
       displayOrder: index,
       durationMinutes: duration,
@@ -1371,8 +1388,9 @@ export function generatePublicBookingSlots(
       Math.round(options.horizonDays ?? settings.maximumAdvanceWindowDays),
     ),
   );
-  const earliestMs = now.getTime();
-  const latestMs = now.getTime() + horizonDays * 24 * 60 * 60_000;
+  const earliestMs = now.getTime() + settings.minimumLeadTimeMinutes * 60_000;
+  const latestMs = now.getTime() + (settings.onlineBookingWindowEnabled
+    ? settings.maximumAdvanceWindowDays : horizonDays) * 24 * 60 * 60_000;
   const today = formatDateInTimeZone(now, settings.timezoneIana);
   const requestedDate = cleanDate(request.date);
   const dates = requestedDate
@@ -1388,7 +1406,8 @@ export function generatePublicBookingSlots(
 
   for (const date of dates) {
     for (const startMs of candidateStartsForDate(context, request, date)) {
-      if (startMs <= earliestMs || (!requestedDate && startMs > latestMs)) {
+      if (startMs <= now.getTime() || startMs < earliestMs ||
+        ((settings.onlineBookingWindowEnabled || !requestedDate) && startMs > latestMs)) {
         continue;
       }
 
@@ -2403,6 +2422,7 @@ function parseGuestManagePayload(payload: unknown): GuestManagePageData {
         cleanupBufferMinutes: 0,
         displayOrder: index,
         durationMinutes: Math.max(1, Math.round(numberValue(line.duration_minutes, 30))),
+        showDurationOnBooking: line.show_duration_on_booking !== false,
         endAt: lineEnd,
         lineType: line.line_type === "add_on" ? "add_on" : "service",
         parentServiceId: cleanUuid(line.parent_service_id),
@@ -2539,10 +2559,11 @@ export async function getGuestManagePageData(
   }
   if (options?.deferSlots) return { ...loaded, slots: [] };
 
-  const context = await loadRawContext(loaded.booking.booking.salonId);
+  const selection = selectionFromGuestBooking(loaded.booking);
+  const context = await loadRawContext(loaded.booking.booking.salonId, { rangeDate: selection.date });
   const slots = generatePublicBookingSlots(
     context,
-    selectionFromGuestBooking(loaded.booking),
+    selection,
     {
       ignoreBookingId: loaded.booking.booking.id,
       limit: 24,
@@ -2566,8 +2587,11 @@ export async function loadGuestManageSlots(input: {
     return [];
   }
 
-  const context = await loadRawContext(loaded.booking.booking.salonId, { includeContentOptions: false });
-  return initialAvailableSlots(context, { ...selectionFromGuestBooking(loaded.booking, input.date), findEarliest: input.findEarliest }, loaded.booking.booking.id);
+  const selection = selectionFromGuestBooking(loaded.booking, input.date);
+  const context = await loadRawContext(loaded.booking.booking.salonId, {
+    includeContentOptions: false, rangeDate: input.findEarliest ? null : selection.date,
+  });
+  return initialAvailableSlots(context, { ...selection, findEarliest: input.findEarliest }, loaded.booking.booking.id);
 }
 
 export async function rescheduleGuestBooking(input: {
@@ -2586,8 +2610,8 @@ export async function rescheduleGuestBooking(input: {
     return publicBookingFailure(loaded.message, loaded.code);
   }
 
-  const context = await loadRawContext(loaded.booking.booking.salonId);
   const date = formatDateInTimeZone(new Date(startAt), loaded.booking.booking.timezone);
+  const context = await loadRawContext(loaded.booking.booking.salonId, { rangeDate: date });
   const slot = generatePublicBookingSlots(
     context,
     selectionFromGuestBooking(loaded.booking, date),

@@ -1974,6 +1974,7 @@ function OwnerPosWorkspace({
         <div hidden={panel !== "benefits" || !benefitSection}>
           {cart && (
             <OwnerCartBenefits
+              active={panel === "benefits" && Boolean(benefitSection)}
               section={benefitSection ?? undefined}
               key={cart.id + ":" + (cart.customer?.id ?? "")}
               cartId={cart.id}

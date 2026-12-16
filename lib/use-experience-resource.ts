@@ -7,9 +7,10 @@ import {
   getExperienceResourceIdentity,
   type ExperienceResourceFetcher,
 } from "@/lib/experience-resource-cache";
-import { EXPERIENCE_OFFLINE_AUTHORIZATION_EVENT, isExperienceSnapshotContextAuthorized, readExperienceSnapshot, writeExperienceSnapshot } from "./experience-persistent-cache";
+import { EXPERIENCE_OFFLINE_AUTHORIZATION_EVENT, isExperienceSnapshotContextAuthorized, readExperienceSnapshot, writeExperienceSnapshot, redactStaffContactSnapshots } from "./experience-persistent-cache";
 import { subscribeExperienceNativeReadModel } from "./experience-native-readmodels";
 import { canAutomaticallyRefreshRead, subscribeReadRefresh } from "./read-refresh-scheduler";
+import { STAFF_CONTACTS_WITHDRAWN_EVENT, STAFF_CONTACTS_VERIFIED_EVENT, isStaffContactResource, staffCustomerContactsWithdrawn, withoutStaffCustomerContacts } from "./staff-customer-contact-privacy";
 
 export type UseExperienceResourceOptions<T> = {
   scope: string;
@@ -48,7 +49,9 @@ export function useExperienceResource<T>(options: UseExperienceResourceOptions<T
   const request = requestState.identity === identity ? requestState : undefined;
   const snapshotWins = snapshot && snapshot.updatedAt >= (request?.updatedAt ?? 0) && (request?.discardInitial || snapshot.updatedAt >= seedTimestamp);
   const requestWins = request?.data !== undefined && (request.discardInitial || (request.updatedAt ?? 0) >= seedTimestamp);
-  const data = available ? (snapshotWins ? snapshot.data : requestWins ? request.data : request?.discardInitial ? undefined : initialData) : undefined;
+  const rawData = available ? (snapshotWins ? snapshot.data : requestWins ? request.data : request?.discardInitial ? undefined : initialData) : undefined;
+  const staffContacts = Boolean(options.persistence && isStaffContactResource(options.persistence.domain));
+  const data = staffContacts && staffCustomerContactsWithdrawn(scope) ? withoutStaffCustomerContacts(rawData) : rawData;
 
   const refresh = useCallback(async () => {
     if (!enabled || !experienceResourceCache.isAvailable(context)) return undefined;
@@ -79,6 +82,23 @@ export function useExperienceResource<T>(options: UseExperienceResourceOptions<T
         : previous);
     }
   }, [enabled, context, identity, policy]);
+
+  useEffect(() => {
+    if (!staffContacts) return;
+    const withdraw = (event: Event) => {
+      if ((event as CustomEvent<{scope?: string}>).detail?.scope !== scope) return;
+      void redactStaffContactSnapshots(scope);
+      const current = experienceResourceCache.get<T>(context);
+      experienceResourceCache.forget(context);
+      const safe = withoutStaffCustomerContacts(current?.data ?? data ?? initialData);
+      experienceResourceCache.seed(context, safe, policy, Date.now());
+      setRequestState({ identity, refreshing: false, error: undefined, data: safe, updatedAt: Date.now() });
+    };
+    const verified = (event: Event) => { if ((event as CustomEvent<{scope?: string}>).detail?.scope === scope) void refresh(); };
+    window.addEventListener(STAFF_CONTACTS_WITHDRAWN_EVENT, withdraw);
+    window.addEventListener(STAFF_CONTACTS_VERIFIED_EVENT, verified);
+    return () => { window.removeEventListener(STAFF_CONTACTS_WITHDRAWN_EVENT, withdraw); window.removeEventListener(STAFF_CONTACTS_VERIFIED_EVENT, verified); };
+  }, [staffContacts, scope, context, identity, policy, refresh, data, initialData]);
 
   useEffect(() => {
     experienceResourceCache.seed(context, initialData, policy, seedTimestamp, initialEtag);

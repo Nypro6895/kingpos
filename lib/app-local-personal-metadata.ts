@@ -15,6 +15,7 @@ export const APP_LOCAL_PERSONAL_READS = {
   "page.beauty": { argumentKeys: ["booking","saved"], cacheable: true },
   "page.notifications": { argumentKeys: ["filter","digest"], cacheable: true },
   "http.notifications.feed": { argumentKeys: ["filter","limit","before","id","digest"], cacheable: false },
+  "http.notifications.preview": { argumentKeys: ["id","v","requestId","originScope","ifNoneMatch"], cacheable: false },
 } as const;
 export const APP_LOCAL_PERSONAL_COMMANDS = {
   "http.notifications.preferences.save": { argumentKeys: ["input"] },

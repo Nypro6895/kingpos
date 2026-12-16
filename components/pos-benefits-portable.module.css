@@ -1,0 +1,17 @@
+.root{position:relative;min-width:0;font-size:13px;color:var(--pg-ink,#233b3d)}
+.root,.root *{box-sizing:border-box}
+.giftCard{height:84px;min-height:84px;min-width:0;overflow:hidden;border:1px solid #ffffffde;border-radius:var(--pg-radius-sm,9px);padding:8px 8px 6px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(160deg,#ffffff35,#ffffff08 45%,#ffffff55),var(--pos-gift-artwork) center/cover;color:var(--pg-ink,#233b3d)}
+.giftHeading{display:flex;align-items:center;gap:6px;min-width:0;font-size:11px;line-height:14px;font-weight:500}
+.selection{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:auto;font-size:10px;color:var(--pg-muted,#50656b)}
+.giftActions{display:grid;grid-template-columns:repeat(2,minmax(44px,1fr));gap:6px;flex:none}
+.root .giftActions>button{height:44px;min-height:44px;min-width:44px;padding:0 4px;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--pg-accent,#087e77);font-size:12px;font-weight:600;text-underline-offset:3px}
+.root .giftActions>button:hover:not(:disabled){background:transparent;text-decoration:underline}
+.root .giftActions>button:active:not(:disabled){background:transparent;color:var(--pg-ink,#233b3d)}
+.root .giftActions>button:disabled{opacity:.5;cursor:not-allowed}
+.root .giftActions>button:focus-visible,.rewardTile:focus-visible{outline:2px solid var(--pg-accent,#087e77);outline-offset:2px}
+.root>details{position:relative;min-width:0}
+.root>details>.rewardTile{height:84px;min-height:84px;min-width:44px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:6px;padding:8px 7px;border:1px solid #ffffffde;border-radius:var(--pg-radius-sm,9px);background:var(--pos-rewards-artwork) center/cover;color:var(--pg-ink,#233b3d);font-size:12px;font-weight:600;line-height:16px;list-style:none;cursor:pointer}
+.rewardTile::-webkit-details-marker{display:none}
+.rewardStar{width:19px;height:19px;fill:none;stroke:#91703b;stroke-width:1.6;stroke-linejoin:round;flex:none}
+.popup{position:fixed;right:12px;bottom:70px;z-index:80;width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 94px);overflow:auto;overscroll-behavior:contain;background:var(--pg-solid,#f7faf9);border-radius:var(--pg-radius,12px);color:var(--pg-ink,#233b3d);font-size:13px;box-shadow:0 8px 28px #304d5e26}
+.popup,.popup *{box-sizing:border-box}

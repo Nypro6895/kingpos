@@ -68,7 +68,20 @@ test("actual receipt failure keeps page/marker/unread intact, retries exact ID, 
   assert.equal(await page.locator(`[data-id='app:${event}']`).getAttribute("data-unread"), "false");
   await page.getByRole("button", { name: "Unread", exact: true }).click();
   assert.equal(await page.locator(`[data-id='app:${event}']`).count(), 0);
-  await page.evaluate(() => window.remount("unread")); await page.getByText("Appointment B", { exact: true }).waitFor();
+  await page.evaluate(id => {
+    window.staleFrame = false;
+    const probe = new MutationObserver(records => {
+      for (const record of records) for (const node of record.addedNodes) {
+        if (node.nodeType === 1 && (node.dataset.id === id || node.querySelector(`[data-id="${id}"]`))) window.staleFrame = true;
+      }
+    });
+    probe.observe(document.body, { subtree: true, childList: true });
+    window.stopProbe = () => probe.disconnect();
+    window.remount("unread");
+  }, "app:" + event);
+  await page.getByText("Appointment B", { exact: true }).waitFor();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.equal(await page.evaluate(() => { window.stopProbe(); return window.staleFrame; }), false, "No stale unread row even on the initial remount frame");
   assert.equal(await page.locator(`[data-id='app:${event}']`).count(), 0, "Stale initial props cannot resurrect the accepted read");
   const countEventStart = await page.evaluate(() => window.badgeEvents.length);
   await page.evaluate(person => window.switchPerson(person), actor);

@@ -4,11 +4,12 @@ import { getAppLocalHost, appLocalRequestId } from "@/lib/app-local-host";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import type { LocalReceiptPreview } from "@/lib/pos-local-display";
 import type { PortableStaffSessionSnapshot, PortableWorkstationDescriptor, PortableWorkstationEnvelope, PortableWorkstationSession } from "@/types/portable-workstation";
-import { validWorkstationPreview, workstationSignedBody, type WorkstationAck, type WorkstationIntent, type WorkstationPreview } from "./portable-workstation-protocol";
+import { validWorkstationPreview, workstationSignedBody, workstationRevision as encodeWorkstationRevision, type WorkstationAck, type WorkstationIntent, type WorkstationPreview } from "./portable-workstation-protocol";
 import { verifyPortableWorkstationSignature } from "./portable-workstation-signature";
 import { notifyPortableBenefitsChanged, subscribePortableBenefitsChanged } from "./portable-benefits-events";
 import { PORTABLE_SESSION_CLIENT_PROTOCOL } from "./portable-session-protocol";
 import { signalPortableSessionLoss, type PortableSessionLoss } from "./portable-session-lifecycle";
+import { connectDesktopStaffReceipt, withDesktopCustomerReceipt } from "./portable-desktop-receipt";
 
 export const PORTABLE_WORKSTATION_CHANGED = "kingpos:workstation-changed";
 export type PortableWorkstationAction = Record<string, unknown>;
@@ -73,8 +74,7 @@ export async function verifyWorkstationEnvelope(envelope: PortableWorkstationEnv
   } catch { return false; }
 }
 export async function workstationRevision(revision: string) {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(revision));
-  return btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return encodeWorkstationRevision(revision);
 }
 
 export type WorkstationCallbacks = {
@@ -183,10 +183,11 @@ export function connectWorkstation(callbacks: WorkstationCallbacks) {
     async send(action: string, payload: unknown, messageId = appLocalRequestId()) {
       if (!active || !descriptor) throw new Error("Connect this POS before continuing.");
       const expected = descriptor, ticket = epoch;
-      const result=await request<{envelope?:PortableWorkstationEnvelope}>({action,payload,messageId});
+      const result=await request<{envelope?:PortableWorkstationEnvelope;delivery?:"broadcast"|"deferred"}>({action,payload,messageId});
       if(result.envelope&&result.envelope.generation!==expected.generation){void refresh();throw new Error("The POS connection changed. Please try again.");}
       if (!active || ticket !== epoch || descriptor !== expected) throw new Error("The POS connection changed. Please try again.");
       if (result.envelope) ingest(result.envelope, expected, ticket);
+      if (result.delivery === "deferred" && !retry) { callbacks.status?.("reconnecting"); retry = setTimeout(() => { retry = null; void refresh(); }, 2500); }
       return result;
     },
     close() { active = false; epoch++; if (retry) clearTimeout(retry); if (channel && supabase) void supabase.removeChannel(channel); window.removeEventListener("online", resume); window.removeEventListener(PORTABLE_WORKSTATION_CHANGED, resume); document.removeEventListener("visibilitychange", resume); },
@@ -201,6 +202,7 @@ export type StaffReceiptCallbacks = {
 };
 /** The existing durable draft callbacks run before an acknowledgement can be sent. */
 export function connectPairedStaffReceipt(callbacks: StaffReceiptCallbacks, expectedStaff?:PortableStaffSessionSnapshot, authorityScope?:string) {
+  const desktopReceipt = connectDesktopStaffReceipt(callbacks, authorityScope, expectedStaff?.generation);
   let latest: LocalReceiptPreview | null = null, wireRevision = "", version = 0, sent = "", sentState = "", sending = false, closed = false, benefitsRevision = 0;
   const acknowledgements = new Map<string, WorkstationAck>();
   const pendingIntents = new Map<string, Promise<WorkstationAck>>();
@@ -270,8 +272,8 @@ export function connectPairedStaffReceipt(callbacks: StaffReceiptCallbacks, expe
   window.addEventListener("kingpos:portable-lock", locked);
   const unsubscribeBenefits = subscribePortableBenefitsChanged(change => { if (!change.remote && latest && (!change.visitId || !latest.payload.customer?.visitId || change.visitId === latest.payload.customer.visitId)) { benefitsRevision++; version++; void publishLatest(); } });
   return {
-    publish(preview: LocalReceiptPreview) { latest = preview; version++; void publishLatest(); },
-    close() { closed = true; unsubscribeBenefits(); clearInterval(heartbeat); window.removeEventListener("kingpos:portable-lock", locked); connection.close(); },
+    publish(preview: LocalReceiptPreview) { latest = preview; version++; desktopReceipt?.publish(preview); void publishLatest(); },
+    close() { closed = true; desktopReceipt?.close(); unsubscribeBenefits(); clearInterval(heartbeat); window.removeEventListener("kingpos:portable-lock", locked); connection.close(); },
   };
 }
 
@@ -285,6 +287,16 @@ export type PairedDisplayTransport = {
   getScopeKey(): string;
 };
 export function createPairedDisplayTransport(id: string, onEnrollmentLost?: (reason?:PortableSessionLoss["reason"]) => void, onPermission?: (allowed: boolean,reason?:'another-window'|'view-only'|'reconnecting') => void, initialGeneration?:number): PairedDisplayTransport {
+  let denied = false;
+  const native = typeof window === "undefined" ? undefined : window.kingposDisplay?.session;
+  const lost = (reason?: PortableSessionLoss["reason"]) => { denied = true; if (native && initialGeneration !== undefined) void native.deny({workstationId: id, generation: initialGeneration}).catch(() => {}); onEnrollmentLost?.(reason); };
+  const permission = (allowed: boolean, reason?: 'another-window'|'view-only'|'reconnecting') => {
+    const state = native?.state();
+    onPermission?.(!denied && native && state?.locked === false && state.customer?.workstationId === id ? true : allowed, reason);
+  };
+  return withDesktopCustomerReceipt(createCloudPairedDisplayTransport(id, lost, permission, initialGeneration), id, onPermission);
+}
+function createCloudPairedDisplayTransport(id: string, onEnrollmentLost?: (reason?:PortableSessionLoss["reason"]) => void, onPermission?: (allowed: boolean,reason?:'another-window'|'view-only'|'reconnecting') => void, initialGeneration?:number): PairedDisplayTransport {
   let connection: ReturnType<typeof connectWorkstation> | null = null;
   let expectedCustomer:PortableCustomerSessionSnapshot|undefined=initialGeneration===undefined?undefined:{workstationId:id,generation:initialGeneration};
   let enrollmentLost=false,clearPreview:(()=>void)|undefined;
@@ -292,6 +304,7 @@ export function createPairedDisplayTransport(id: string, onEnrollmentLost?: (rea
   let unavailableSequence = -1;
   let lastPresence = Date.now();
   let windowAllowed=false;
+  let admissionCheck: Promise<boolean> | null = null, admissionEpoch = 0;
   const benefitListeners = new Set<() => void>();
   const scope = () => JSON.stringify([preview?.cartId, preview?.revision, preview?.payload.customer?.id, preview?.payload.customer?.visitId]);
   const changed = () => { for (const listener of benefitListeners) listener(); };
@@ -300,6 +313,23 @@ export function createPairedDisplayTransport(id: string, onEnrollmentLost?: (rea
   const loseEnrollment=(reason:PortableSessionLoss['reason']='revoked')=>{if(enrollmentLost)return;enrollmentLost=true;windowAllowed=false;preview=null;failPending();clearPreview?.();changed();connection?.close();onPermission?.(false,'reconnecting');onEnrollmentLost?.(reason);};
   const requireSnapshot=()=>{if(enrollmentLost||!expectedCustomer)throw Object.assign(new Error('This customer session changed. Connect this screen again.'),{status:401});return expectedCustomer;};
   const acceptCustomerSession=(session:PortableWorkstationSession)=>{if(session.role!=='customer'||!session.current||session.current.id!==id||expectedCustomer&&session.current.generation!==expectedCustomer.generation){loseEnrollment();return false;}expectedCustomer??={workstationId:id,generation:session.current.generation};return true;};
+  const ensureCustomerWindow = () => {
+    if (admissionCheck) return admissionCheck;
+    const epoch = admissionEpoch;
+    const check = (async () => {
+      const expected = requireSnapshot();
+      const state = await workstationRequest<{current:PortableWorkstationDescriptor&{waitForWindow?:boolean}}>({action:"customerAdmission"},undefined,expected);
+      if (enrollmentLost || epoch !== admissionEpoch) return false;
+      if (state.current.generation !== expected.generation) { loseEnrollment(); return false; }
+      if (typeof state.current.topic === "string" && typeof state.current.verificationKey === "string") connection?.reconcile(state.current);
+      windowAllowed = state.current.canInteract === true;
+      onPermission?.(windowAllowed, state.current.waitForWindow ? "another-window" : "view-only");
+      return windowAllowed;
+    })();
+    admissionCheck = check;
+    void check.finally(() => { if (admissionCheck === check) admissionCheck = null; }).catch(() => {});
+    return check;
+  };
   async function intent(value: Omit<WorkstationIntent, "id">): Promise<boolean> {
     if (!windowAllowed || !connection || !preview || preview.cartId !== value.cartId || preview.revision !== value.revision) return false;
     const requestId = appLocalRequestId();
@@ -323,13 +353,13 @@ export function createPairedDisplayTransport(id: string, onEnrollmentLost?: (rea
       // Reconcile enrollment even when a removal broadcast was missed. A removed
       // viewer must stop receiving bills and must never silently enroll again.
       let admitting=false,closed=false;
-      const admit=async()=>{if(closed||enrollmentLost||!expectedCustomer||admitting||document.visibilityState==='hidden')return;admitting=true;try{const s=await workstationRequest<{current:PortableWorkstationDescriptor&{waitForWindow?:boolean}}>({action:"customerAdmission"},undefined,requireSnapshot());if(closed||enrollmentLost)return;if(s.current.generation!==expectedCustomer.generation){loseEnrollment();return;}if(typeof s.current.topic==='string'&&typeof s.current.verificationKey==='string')connection?.reconcile(s.current);windowAllowed=s.current.canInteract===true;onPermission?.(windowAllowed,s.current.waitForWindow?"another-window":"view-only");}catch(error){if(closed||enrollmentLost)return;windowAllowed=false;onPermission?.(false,"reconnecting");if([401,426].includes((error as {status?:number}).status??0))loseEnrollment((error as {status:number}).status===426?'update-required':'revoked');}finally{admitting=false;}};
+      const admit=async()=>{if(closed||enrollmentLost||!expectedCustomer||admitting||document.visibilityState==='hidden')return;admitting=true;try{await ensureCustomerWindow();}catch(error){if(closed||enrollmentLost)return;windowAllowed=false;onPermission?.(false,"reconnecting");if([401,426].includes((error as {status?:number}).status??0))loseEnrollment((error as {status:number}).status===426?'update-required':'revoked');}finally{admitting=false;}};
       void admit();const admission=setInterval(()=>void admit(),10000);
       const release=()=>{windowAllowed=false;onPermission?.(false,"reconnecting");if(!enrollmentLost&&expectedCustomer)void workstationRequest({action:'releaseCustomerWindow'},undefined,expectedCustomer).catch(error=>{if(error?.status===401)loseEnrollment();});};
       const visibility=()=>{if(document.visibilityState==='hidden')release();else void admit();};
       window.addEventListener('pagehide',release);document.addEventListener('visibilitychange',visibility);
       const liveness = setInterval(() => { if (preview && Date.now() - lastPresence > 30000) { preview = null; failPending(); receive(null); changed(); status?.("waiting"); } }, 3000);
-      return () => { closed=true;window.removeEventListener('pagehide',release);document.removeEventListener('visibilitychange',visibility);release();clearInterval(admission);clearInterval(liveness); connection?.close(); connection = null; failPending(); };
+      return () => { closed=true;admissionEpoch++;window.removeEventListener('pagehide',release);document.removeEventListener('visibilitychange',visibility);release();clearInterval(admission);clearInterval(liveness); connection?.close(); connection = null; failPending(); };
     },
     tip: (value, amount) => intent({ kind: "tip", cartId: value.cartId, revision: value.revision, amount } as Omit<WorkstationIntent, "id">),
     customer: (value, customer) => intent({ kind: "customer", cartId: value.cartId, revision: value.revision, customer } as Omit<WorkstationIntent, "id">),
@@ -342,6 +372,10 @@ export function createPairedDisplayTransport(id: string, onEnrollmentLost?: (rea
         if(!expectedCustomer&&!enrollmentLost){const session=await workstationRequest<PortableWorkstationSession>(undefined,'customer');if(!acceptCustomerSession(session))throw Object.assign(new Error('This customer session changed. Connect this screen again.'),{status:401});}
         const expected=requireSnapshot();
         if(command==='settings'){const session=await workstationRequest<PortableWorkstationSession>(undefined,'customer',expected);if(!acceptCustomerSession(session))throw Object.assign(new Error('This customer session changed. Connect this screen again.'),{status:401});return session.settings as T;}
+        // Initial effects can request activity/tip options before subscribe's
+        // asynchronous window claim finishes. Share that exact claim instead
+        // of reporting this same fresh document as "another active window".
+        if (!windowAllowed && !await ensureCustomerWindow()) throw Object.assign(new Error("Customer controls are active in another window. Close it and try again."), {status:409});
       const benefits = command === "rewards" || command === "gift";
       const standalone = command === "rewards" && input.balanceOnly === true && input.op === "load";
       const expectedScope = scope(), customer = preview?.payload.customer;

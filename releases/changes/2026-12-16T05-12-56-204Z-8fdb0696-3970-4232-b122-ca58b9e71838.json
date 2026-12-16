@@ -1,0 +1,91 @@
+{
+  "kind": "change",
+  "changeId": "booking-ios-privacy-restart-20261215",
+  "status": "needs-integration",
+  "summary": "iPhone/iPad native privacy and cold restart verified295/295 each; synchronous contact withdrawal, guarded cover ACK and safe atomic cache redaction",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/layout.tsx",
+    "app/local-app/entry.tsx",
+    "components/staff-contact-native-privacy-bootstrap.tsx",
+    "ios/Reylumi/ReylumiLocalAppTransport.swift",
+    "ios/Reylumi/ReylumiLocalAppViewController.swift",
+    "ios/Reylumi/ReylumiLocalReadStore.swift",
+    "ios/Reylumi/ReylumiStaffContactPrivacyCover.swift",
+    "ios/Reylumi/ReylumiViewController.swift",
+    "ios/ReylumiTests/LocalReadStoreTests.swift",
+    "ios/ReylumiTests/StaffContactPrivacyWebViewTests.swift",
+    "lib/app-local-host.ts",
+    "lib/app-local-resource.ts",
+    "lib/staff-contact-native-lifecycle.ts",
+    "lib/staff-customer-contact-policy-store.ts",
+    "scripts/ios/select-simulator.mjs",
+    "scripts/ios/select-simulator.test.mjs",
+    "tests/staff-contact-cache.browser.test.mjs",
+    "tests/staff-contact-policy-ui.test.mjs"
+  ],
+  "documentationFiles": [
+    "DEPLOY_QUEUE.md",
+    "docs/booking-ios-privacy-restart-20261215.md"
+  ],
+  "deletedFiles": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\booking-ios-privacy-restart-20261215\\artifacts\\booking-ios-privacy-restart-20261215\\frozen-source",
+    "commit": "8f540b66d4e9fe3fe8203eb0c0cadd19c98b0917",
+    "manifest": "C:\\Reylumi-worktrees\\booking-ios-privacy-restart-20261215\\artifacts\\booking-ios-privacy-restart-20261215\\patch-source-manifest.json",
+    "nativeInputSha256": "60d58757e1c246e87cc8b24cb3ffbcf3eec351b48d6b329815718475c9b42e57",
+    "documentationSnapshot": "C:\\Reylumi-worktrees\\booking-ios-privacy-restart-20261215\\artifacts\\booking-ios-privacy-restart-20261215\\frozen-documentation"
+  },
+  "dependencies": [
+    "booking-inline-privacy-20261215"
+  ],
+  "validation": [
+    {
+      "name": "Source-bound iPhone17Pro+iPadA16 native XCTest295/295 each,17hosts,0fail/skip/missing/duplicate; unsignedarchives and bundleverified",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\booking-ios-privacy-restart-20261215\\artifacts\\booking-ios-privacy-restart-20261215\\verified-native-summary.json"
+    },
+    {
+      "name": "Actual background/livePIDkill/newPIDcoldreentry; sentinel bytes/generation preserved; Off0leaks, fresh On policy+schedule",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\booking-ios-privacy-restart-20261215\\artifacts\\booking-ios-privacy-restart-20261215\\native-acceptance-summary.json"
+    },
+    {
+      "name": "Actual-scene native screenshot visual review,7caseearlysmokes per family",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\booking-ios-privacy-restart-20261215\\artifacts\\booking-ios-privacy-restart-20261215\\native-visuals\\visual-review.json"
+    },
+    {
+      "name": "Browser lifecycle/cold-cache regressions Chromium+WebKit and native offline bridge regression",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\booking-ios-privacy-restart-20261215\\artifacts\\booking-ios-privacy-restart-20261215\\js-cold-contact-cache-review.json"
+    },
+    {
+      "name": "TypeScript, production/offline web build,11changedJS/TS lint0/0; repo25errors186warnings unchangedbaseline",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\booking-ios-privacy-restart-20261215\\artifacts\\booking-ios-privacy-restart-20261215\\verification-summary.json"
+    },
+    {
+      "name": "Exact4540nativeinputs frozen with tested Mac checkout bytes",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\booking-ios-privacy-restart-20261215\\artifacts\\booking-ios-privacy-restart-20261215\\patch-source-manifest.json"
+    },
+    {
+      "name": "Integration with current published web and uploaded native baseline; release configuration rebuild",
+      "result": "pending",
+      "evidence": "C:\\Reylumi-worktrees\\booking-ios-privacy-restart-20261215\\docs\\booking-ios-privacy-restart-20261215.md"
+    },
+    {
+      "name": "Physical iPhone/iPad acceptance and app-switcher pixel/VoiceOver field verification",
+      "result": "pending",
+      "evidence": "C:\\Reylumi-worktrees\\booking-ios-privacy-restart-20261215\\docs\\booking-ios-privacy-restart-20261215.md"
+    }
+  ],
+  "id": "8fdb0696-3970-4232-b122-ca58b9e71838",
+  "recordedAt": "2026-12-16T05:12:56.204Z",
+  "worktree": "C:\\Reylumi-worktrees\\booking-ios-privacy-restart-20261215",
+  "supersedesEvents": []
+}

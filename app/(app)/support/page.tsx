@@ -11,9 +11,13 @@ import type {VisitIdentityReport} from "@/lib/visit-identity-report";
 async function SupportPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
  const params=await searchParams;const raw=typeof params.from==="string"?params.from:"";
  const source=raw.startsWith("/")&&!raw.startsWith("//")?raw.split("?")[0].slice(0,500):"";
- const guestRequests=await Promise.all((await cookies()).getAll().filter(c=>c.name.startsWith("support-case-")).slice(0,10).map(async cookie=>{const id=cookie.name.slice("support-case-".length);try{return {threadId:id,case:await getGuestSupport(id)};}catch{return null;}}));
  const cases=await supportRpc<SupportCaseItem[]>("list_my_support_cases");
- if(cases===null)return <PublicSupportLanding>{guestRequests.filter(Boolean).map(r=>r?<Link key={r.threadId} href={`/support/guest/${r.threadId}`} className="block border-b border-zinc-200 py-4 text-sm">{r.case.summary} · <WorkspaceText text={supportStatus[r.case.status]} /></Link>:null)}</PublicSupportLanding>;
+  if(cases===null){
+   // Signed-in support never renders the cookie-owned guest list. Do not read
+   // (or sign evidence for) those unrelated threads on every authenticated visit.
+   const guestRequests=await Promise.all((await cookies()).getAll().filter(c=>c.name.startsWith("support-case-")).slice(0,10).map(async cookie=>{const id=cookie.name.slice("support-case-".length);try{return {threadId:id,case:await getGuestSupport(id)};}catch{return null;}}));
+   return <PublicSupportLanding>{guestRequests.filter(Boolean).map(r=>r?<Link key={r.threadId} href={`/support/guest/${r.threadId}`} className="block border-b border-zinc-200 py-4 text-sm">{r.case.summary} · <WorkspaceText text={supportStatus[r.case.status]} /></Link>:null)}</PublicSupportLanding>;
+  }
  const reportId=typeof params.visitReport==="string"?params.visitReport:"";
  let visitReport:{id:string;salonName:string;status:VisitIdentityReport["status"];recordKind:string}|undefined;
  let reportError="";

@@ -100,7 +100,8 @@ export async function loadSettingsSalonList(requestedAccountId?: string) {
     }),
   );
   return {
-    accounts: accounts.map((a) => ({ id: a.id, name: a.name })),
+    viewerId: context.user.id,
+    accounts: accounts.map((a) => ({ id: a.id, name: a.name, canCreate: a.status === "active" && context.accountMemberships.some(m => m.account_id === a.id && m.status === "active" && isOwnerMembership(m)) })),
     accountId: account.id,
     salons: rows.sort((a, b) => a.name.localeCompare(b.name)),
     canCreate:

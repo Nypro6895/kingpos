@@ -3,9 +3,10 @@ import { useEffect, useRef } from "react";
 import { createSupabaseBrowserClient } from "./supabase/browser";
 import { getPosStaffRealtimeChannel } from "./pos-staff-realtime";
 import { canAutomaticallyRefreshRead, subscribeReadRefresh } from "./read-refresh-scheduler";
+import { settleNotificationBookingHint } from "./notification-booking-commit-client";
 
 export type PosResource = "staff" | "tickets" | "booking" | "report" | "waiting" | "settings" | "catalog";
-export type PosChange = { resource: PosResource; ids?: string[]; reason?: "poll" | "resume" | "reconnect" | "foreground" };
+export type PosChange = { resource: PosResource; ids?: string[]; bookingUpdatedAt?: string; reason?: "poll" | "resume" | "reconnect" | "foreground" };
 const all: PosResource[] = ["staff", "tickets", "booking", "report", "waiting", "settings", "catalog"];
 const sourceResources: Record<string, PosResource[]> = {
   attendance: ["staff", "report"], staff: ["staff", "report"], turn_adjust: ["staff", "report"],
@@ -39,7 +40,8 @@ export function subscribePosChanges(salonId: string, listener: Listener) {
       if (payload.salonId !== salonId) return;
       if (all.includes(payload.resource as PosResource)) {
         const ids = Array.isArray(payload.ids) ? payload.ids.filter((v): v is string => typeof v === "string" && /^[a-f0-9-]{36}$/i.test(v)).slice(0, 100) : undefined;
-        emit({ resource: payload.resource as PosResource, ids });
+        emit({ resource: payload.resource as PosResource, ids,
+          ...(payload.resource === "booking" && typeof payload.bookingUpdatedAt === "string" ? { bookingUpdatedAt: payload.bookingUpdatedAt } : {}) });
         if(payload.resource === "staff" || payload.resource === "waiting") emit({resource:"report"});
         if(payload.resource === "tickets") {
           // Ticket IDs are not staff IDs. Reconcile dependent resource snapshots.
@@ -68,7 +70,7 @@ export function subscribePosChanges(salonId: string, listener: Listener) {
   return () => { broker.listeners.delete(listener); if (!broker.listeners.size) { broker.close(); brokers.delete(salonId); } };
 }
 
-export function usePosResourceRefresh(salonId: string | null | undefined, resource: PosResource, refresh: (ids?: string[]) => Promise<void>, { initialReconcile = true, enabled = true, snapshotAt, freshForMs = 10000 }: {initialReconcile?: boolean; enabled?: boolean; snapshotAt?:number;freshForMs?:number} = {}) {
+export function usePosResourceRefresh(salonId: string | null | undefined, resource: PosResource, refresh: (ids?: string[]) => Promise<void>, { initialReconcile = true, enabled = true, snapshotAt, freshForMs = 10000, bookingCommitScope }: {initialReconcile?: boolean; enabled?: boolean; snapshotAt?:number;freshForMs?:number;bookingCommitScope?:string} = {}) {
   const current = useRef(refresh);
   const completed = useRef<RefreshState | undefined>(undefined);
   useEffect(() => { current.current = refresh; }, [refresh]);
@@ -111,7 +113,7 @@ export function usePosResourceRefresh(salonId: string | null | undefined, resour
       catch { freshness.retryAfter = Date.now() + 3000; /* Keep local work. A later hint retries; failures never start a retry loop. */ }
       finally { if (freshness.inFlight === request) freshness.inFlight = undefined; running = false; schedule(); }
     }
-    const unsubscribe = subscribePosChanges(salonId, change => {
+    const receive = (change: PosChange) => {
       if (change.resource !== resource) return;
       const changed = !change.reason || change.reason === "reconnect";
       if (!changed && freshness.inFlight) return;
@@ -121,6 +123,13 @@ export function usePosResourceRefresh(salonId: string | null | undefined, resour
       if (!change.ids?.length) freshness.full = true; else change.ids.forEach(id => freshness.ids.add(id));
       if (freshness.ids.size > 100) { freshness.full = true; freshness.ids.clear(); }
       schedule();
+    };
+    const unsubscribe = subscribePosChanges(salonId, change => {
+      if (bookingCommitScope && change.resource === "booking" && change.bookingUpdatedAt && !change.reason) {
+        void settleNotificationBookingHint(change, bookingCommitScope, salonId).then(acknowledged => {
+          if (alive && !acknowledged) receive(change);
+        });
+      } else receive(change);
     });
     const unsubscribeWake = subscribeReadRefresh(() => schedule());
     // Offline snapshots and unseeded providers reconcile immediately; freshly
@@ -130,5 +139,5 @@ export function usePosResourceRefresh(salonId: string | null | undefined, resour
     }
     schedule(reconcileInitial ? 0 : 100);
     return () => { alive = false; unsubscribe(); unsubscribeWake(); if (timer) clearTimeout(timer); };
-  }, [salonId, resource, initialReconcile, enabled, snapshotAt, freshForMs]);
+  }, [salonId, resource, initialReconcile, enabled, snapshotAt, freshForMs, bookingCommitScope]);
 }

@@ -6,6 +6,7 @@ import { smsSegments } from "@/lib/sms-segments";
 import { bookingMessageBody } from "@/lib/booking-message-body";
 import { getNotificationEmailConfig, sendSupportEmail } from "@/lib/support-email";
 import { sendSmtp } from "@/lib/smtp-mail";
+import { deliverClaimedMessages } from "./deliver-claimed-messages";
 
 type Message = { id: string; channel: "email" | "sms"; recipient: string; message: string; salon_id: string; event_key: string };
 export type BookingMessageResult = { state: "accepted" | "failed" | "unknown" | "unconfigured"; detail?: string; provider_id?: string };
@@ -86,11 +87,13 @@ export async function dispatchBookingMessages() {
   const { data, error } = await client.rpc("claim_booking_messages", { p_limit: 20, p_email_ready: readiness.email, p_sms_ready: readiness.sms });
   if (error) throw new Error("Unable to claim booking notifications.");
   const deliver = async (messages: Message[]) => {
-    for (const message of messages) {
+    await deliverClaimedMessages(messages, message => message.channel === "sms"
+      ? "sms:" + (normalizePhoneForIdentity(message.recipient) || message.recipient)
+      : "email:" + message.recipient.trim().toLowerCase(), async message => {
       const result = await sendBookingMessage(message);
       const update = await client.from("booking_message_outbox").update({ ...result, updated_at: new Date().toISOString() }).eq("id", message.id).eq("state", "sending");
       if (update.error) throw new Error("Unable to save notification outcome; send remains locked for review.");
-    }
+    });
   };
   const messages = (data ?? []) as Message[];
   // Finish the original claim before attempting an independent recovery queue.

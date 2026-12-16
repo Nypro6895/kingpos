@@ -19,7 +19,7 @@ function FullscreenIcon({ active }: { active: boolean }) {
   );
 }
 
-export function PortableFullscreenButton({ cornerExit = false }: { cornerExit?: boolean }) {
+export function PortableFullscreenButton({ cornerExit = false, settingRow = false }: { cornerExit?: boolean; settingRow?: boolean }) {
   const __vt = useWorkspaceTranslation();
 
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -70,7 +70,7 @@ export function PortableFullscreenButton({ cornerExit = false }: { cornerExit?: 
     <button
       aria-label={__vt(isFullscreen ? "Exit full view" : "Enter full view")}
       aria-pressed={isFullscreen}
-      className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-zinc-600 transition hover:bg-zinc-100 active:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-emerald-700"
+      className="grid min-h-11 min-w-11 shrink-0 place-items-center rounded-lg text-zinc-600 transition hover:bg-zinc-100 active:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-emerald-700"
       data-portable-fullscreen-button
       onClick={enterFullscreen}
       title={__vt(isFullscreen ? "Exit full view" : "Full view")}
@@ -79,5 +79,5 @@ export function PortableFullscreenButton({ cornerExit = false }: { cornerExit?: 
       <FullscreenIcon active={isFullscreen} />
     </button>
   );
-  return cornerExit ? <div className="portable-fullscreen-corner" data-portable-fullscreen-corner>{button}</div> : button;
+  return cornerExit ? <div className="portable-fullscreen-corner" data-portable-fullscreen-corner>{button}</div> : settingRow ? <div className="device-list-row"><span>{__vt("Full view")}</span>{button}</div> : button;
 }

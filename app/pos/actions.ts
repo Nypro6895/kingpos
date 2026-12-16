@@ -120,7 +120,6 @@ type WaitingVisitActionResult =
     }
   | { error: string; ok: false };
 
-const CUSTOMER_DISPLAY_COMPLETED_RESET_DELAY_MS = 30 * 1000;
 const LIVE_DRAFT_SELECT =
   "id, salon_id, token, customer, staff_lines, selected_staff_id, tip, subtotal, discount, tax, total_before_tip, total, status, version, customer_version, receipt_version, completed_at, reset_at, last_customer_action_id, last_tip_action_id, customer_handoff_started_at, updated_at";
 
@@ -941,11 +940,11 @@ async function validateSubmitLineScope(input: {
   }
 }
 
-async function finalizeLiveDraftForPos(input: {
+async function getPosDraftVersionForSubmit(input: {
   salonId: string;
   supabase: PosDeskSupabaseClient;
   token?: string | null;
-}): Promise<PosLiveDraftView | null> {
+}): Promise<number | null> {
   const token = cleanOptional(input.token);
 
   if (!token) {
@@ -967,29 +966,7 @@ async function finalizeLiveDraftForPos(input: {
     return null;
   }
 
-  const completedAt = new Date();
-  const resetAt = new Date(
-    completedAt.getTime() + CUSTOMER_DISPLAY_COMPLETED_RESET_DELAY_MS,
-  );
-  const { data, error } = await input.supabase
-    .from("pos_live_drafts")
-    .update({
-      completed_at: completedAt.toISOString(),
-      customer_handoff_started_at: null,
-      reset_at: resetAt.toISOString(),
-      status: "closed",
-      version: Number(existing.version) + 1,
-    })
-    .eq("id", existing.id)
-    .eq("salon_id", input.salonId)
-    .select(LIVE_DRAFT_SELECT)
-    .single<RawLiveDraft>();
-
-  if (error) {
-    throw new Error(error.message);
-  }
-
-  return toLiveDraftView(data);
+  return existing.version;
 }
 
 async function createTicketFromSubmitInput(input:PosDeskSubmitInput,sessionId?:string|null):Promise<PosDeskActionResult> {
@@ -998,20 +975,28 @@ async function createTicketFromSubmitInput(input:PosDeskSubmitInput,sessionId?:s
     if(!isOwnerMembership(context.currentMembership)) throw Error("Only the Owner can submit this ticket.");
     const request=input.requestId??sessionId;
     if(!request||!/^[0-9a-f-]{36}$/i.test(request)) throw Error("Reload this receipt before submitting.");
-    const {data,error}=input.rewardSettlementId
-      ? await supabase.rpc("reward_submit_owner",{p_salon:salon.id,p_request:input.rewardSettlementId,p_receipt:input})
-      : await supabase.rpc("submit_owner_ticket_inputs",{p_salon:salon.id,p_receipt:input,p_request:request});
+    const {liveDraftVersion,...receipt}=input;
+    if(liveDraftVersion!==undefined&&(!Number.isSafeInteger(liveDraftVersion)||liveDraftVersion<0))throw Error("Open the current receipt before submitting.");
+    // The optional version is concurrency metadata, never part of the old
+    // financial receipt fingerprint. Existing clients capture it server-side.
+    const expectedVersion=input.liveDraftToken&&liveDraftVersion===undefined
+      ? await getPosDraftVersionForSubmit({salonId:salon.id,supabase,token:input.liveDraftToken}) : liveDraftVersion??null;
+    const {data,error}=await supabase.rpc("submit_owner_ticket_inputs_and_finalize",{
+      p_salon:salon.id,p_receipt:receipt,p_request:request,p_reward_request:input.rewardSettlementId??null,
+      p_session:sessionId??null,p_expected_version:expectedVersion,
+    });
     if(error||!data?.ticketId) throw Error(error?.message??"Unable to submit this receipt.");
     const ticketId=String(data.ticketId),ticketNumber=String(data.ticketNumber??"Ticket");
-    if(sessionId) {
-      const {error:sessionError}=await supabase.from("pos_desk_sessions").update({status:"submitted",submitted_ticket_id:ticketId,last_activity_at:new Date().toISOString()}).eq("id",sessionId).eq("salon_id",salon.id);
-      if(sessionError) throw Error(sessionError.message);
-    }
-    const liveDraft=await finalizeLiveDraftForPos({salonId:salon.id,supabase,token:input.liveDraftToken});
-    after(async()=>{if(liveDraft)await broadcastPosLiveDraftSnapshot(liveDraft,"pos");await broadcastPosStaffChange(salon.id,"pos");});
-    const {data:ticket}=await supabase.from("pos_tickets").select("customer_id").eq("id",ticketId).eq("salon_id",salon.id).maybeSingle();
-    const customerClaim=ticket?.customer_id?await maybeIssueCustomerClaimOffer({customerId:ticket.customer_id,supabase,ticketId}):null;
-    for(const path of ["/pos","/pos-tickets","/staff/today","/staff/my-work","/reports","/payroll"])revalidatePath(path);
+    let liveDraft:PosLiveDraftView|null=null;
+    try{liveDraft=data.liveDraft?toLiveDraftView(data.liveDraft as RawLiveDraft):null;}catch{console.warn("Saved POS receipt display snapshot is temporarily unavailable.");}
+    // Everything below is post-commit presentation. Its failure cannot turn a
+    // durably saved receipt into a failed sale or cause a second receipt.
+    try{after(async()=>{await Promise.allSettled([...(liveDraft?[broadcastPosLiveDraftSnapshot(liveDraft,"pos")]:[]),broadcastPosStaffChange(salon.id,"pos")]);});}catch{console.warn("Saved POS receipt live hints will reconcile on the next read.");}
+    let customerClaim:CustomerClaimOffer|null=null;
+    try{const {data:ticket}=await supabase.from("pos_tickets").select("customer_id").eq("id",ticketId).eq("salon_id",salon.id).maybeSingle();
+      customerClaim=ticket?.customer_id?await maybeIssueCustomerClaimOffer({customerId:ticket.customer_id,supabase,ticketId}):null;
+    }catch{console.warn("Saved POS receipt customer link is temporarily unavailable.");}
+    for(const path of ["/pos","/pos-tickets","/staff/today","/staff/my-work","/reports","/payroll"]){try{revalidatePath(path);}catch{console.warn("Saved POS receipt views will reconcile on the next read.");}}
     return {ok:true,ticketId,ticketNumber,customerClaim};
   } catch(error) {return {ok:false,error:error instanceof Error?error.message:"Unable to submit this receipt."};}
 }

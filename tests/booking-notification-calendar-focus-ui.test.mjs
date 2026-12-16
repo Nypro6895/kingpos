@@ -31,13 +31,14 @@ test('real Owner agenda and Staff schedule preserve browse/actions while notific
     const initial={mode:new URLSearchParams(location.search).get('mode')||'staff',booking,canManage:true,data,params:{date:'2026-12-09',view:'list'},scope:'person-one:salon-one',salonId:'salon-one'};
     function Fixture(){const[state,setState]=useState(initial);window.changeFixture=patch=>setState(current=>({...current,...patch,booking:patch.booking?{...current.booking,...patch.booking}:current.booking,data:patch.data?{...current.data,...patch.data}:current.data,params:patch.params??current.params}));return state.mode==='owner'?<main data-booking-surface='owner'><OwnerAgendaRow key={state.booking.normalizedStatus+state.canManage+state.booking.start_at+state.booking.posTicket?.id} booking={state.booking} timezone='America/Chicago' canManage={state.canManage} onOpen={value=>window.details.push(value.id)}/></main>:<StaffScheduleView data={state.data} params={state.params} salonId={state.salonId} scope={state.scope}/>;}
     createRoot(document.getElementById('root')).render(<Fixture/>);
-  ` }, bundle: true, write: false, outdir: 'fixture', jsx: 'automatic', plugins: [{ name: 'external-boundaries', setup(builder) {
-    builder.onResolve({ filter: /(?:^next\/(?:navigation|link)$|components\/(?:workspace-language|workspace-link|overlay-dismissal)$|components\/booking-ui\/(?:use-booking-clock|no-show-confirmation|staff-booking-link)$|app\/staff\/appointments\/(?:staff-schedule-interactions|staff-schedule-calendar|staff-confirm-booking-button|staff-no-show-button|staff-create-appointment|staff-booking-settings-client)$|^\.\/actions$)/ }, args => ({ path: args.path, namespace: 'fixture' }));
+  ` }, bundle: true, write: false, outdir: 'fixture', jsx: 'automatic', define: { 'process.env': '{}' }, plugins: [{ name: 'external-boundaries', setup(builder) {
+    builder.onResolve({ filter: /(?:^next\/(?:navigation|link)$|(?:workspace-language|workspace-link|overlay-dismissal|experience-scope)$|components\/booking-ui\/(?:use-booking-clock|no-show-confirmation|staff-booking-link)$|app\/staff\/appointments\/(?:staff-schedule-interactions|staff-schedule-calendar|staff-confirm-booking-button|staff-no-show-button|staff-create-appointment|staff-booking-settings-client)$|^\.\/actions$)/ }, args => ({ path: args.path, namespace: 'fixture' }));
     builder.onLoad({ filter: /.*/, namespace: 'fixture' }, ({ path }) => ({ loader: 'tsx', resolveDir: process.cwd(), contents:
-      path === 'next/navigation' ? `export const useRouter=()=>({refresh(){window.refreshes++}});` :
+      path === 'next/navigation' ? `export const useRouter=()=>({refresh(){window.refreshes++}});export const usePathname=()=>'/bookings';export const useSearchParams=()=>new URLSearchParams();` :
       path === 'next/link' ? `import React from'react';export default function Link({children,...props}){return<a {...props}>{children}</a>}` :
       path.endsWith('workspace-link') ? `import React from'react';export const WorkspaceLink=({children,...props})=><a {...props}>{children}</a>;` :
       path.endsWith('workspace-language') ? `import React from'react';export const useWorkspaceTranslation=()=>value=>value;export const WorkspaceText=({text})=><span>{text}</span>;export const WorkspaceElement=({as:Tag='div',children,...props})=><Tag {...props}>{children}</Tag>;` :
+      path.endsWith('experience-scope') ? `export const useExperienceScope=()=>({context:{scope:'person-one:salon-one',viewerId:'fixture-viewer'}});` :
       path.endsWith('overlay-dismissal') ? `export const useOverlayPortalHost=()=>document.body;export const useTransientOverlay=()=>{};` :
       path.endsWith('use-booking-clock') ? `export const useBookingClock=()=>Date.parse('2026-12-09T18:30:00Z');` :
       path.endsWith('no-show-confirmation') ? `export async function confirmNoShowHistory(){return true}` :
@@ -48,7 +49,7 @@ test('real Owner agenda and Staff schedule preserve browse/actions while notific
       path.endsWith('staff-create-appointment') ? `export const StaffCreateAppointment=()=>null;` :
       path.endsWith('staff-booking-settings-client') ? `export const StaffBookingSettings=()=>null;` :
       path.endsWith('staff-booking-link') ? `export const StaffBookingLink=()=>null;` :
-      `export async function runBookingStatusAction(input){window.calls.push({type:'status',input});return{ok:true,message:'Appointment confirmed.'}};export async function createBookingPosTicketAction(input){window.calls.push({type:'ticket',input});return{ok:true,ticketId:'fixture-ticket',message:'Ticket created.'}};`
+      `export async function runBookingStatusAction(input){window.calls.push({type:'status',input});return{ok:true,message:'Appointment confirmed.'}};export async function createBookingPosTicketAction(input){window.calls.push({type:'ticket',input});return{ok:true,ticketId:'fixture-ticket',message:'Ticket created.'}};export const saveBookingEditAction=async()=>{throw Error('Unexpected edit save')};export const saveOwnerWorkspaceBookingAction=saveBookingEditAction;export const readOwnerAppointmentPaymentLinkAction=async()=>{throw Error('Unexpected payment read')};`
     }));
   } }] });
   const script = bundle.outputFiles.find(file => file.path.endsWith('.js')).text;
@@ -77,7 +78,7 @@ test('real Owner agenda and Staff schedule preserve browse/actions while notific
   async function snapshot(view) { return view.evaluate(() => ({ scrolls: window.scrolls, highlighted: [...document.querySelectorAll('[data-notification-focus="true"]')].map(row => ({booking:row.dataset.bookingId,lines:row.dataset.bookingLineIds?.split(' ')})), open: document.querySelectorAll('details[open]').length, dialogs: document.querySelectorAll('dialog,[role="dialog"]').length, calls: window.calls, details: window.details })); }
   async function check(name, run) { await t.test(name, async () => { await run(); results.push(name); }); }
   try {
-    await check('Owner row retains five columns, compact content and View semantics without mutation or expansion', async () => {
+    await check('Owner row retains five columns and compact content while ellipsis Details expands locally without mutation', async () => {
       for (const width of [390, 1200]) {
         const view = await page('owner', width);
         const summary = view.locator('.owner-agenda-row');
@@ -86,31 +87,38 @@ test('real Owner agenda and Staff schedule preserve browse/actions while notific
         assert.equal(geometry.columns, 5); assert.equal(geometry.overflow, false);
         assert.ok(geometry.positions.every((position, index, all) => index === 0 || position.x >= all[index - 1].right - 1));
         assert.ok(geometry.positions[4].height >= 44);
+        assert.equal(await view.locator('[data-booking-inline-details]').count(), 0, 'Closed rows do not mount appointment details or their related controls');
         assert.equal(await view.getByRole('button', { name: /Edit/i }).count(), 0);
-        const button = view.getByRole('button', { name: 'View appointment for David Example', exact: true });
-        assert.equal(await button.locator('svg path').getAttribute('d'), 'm9 5 7 7-7 7');
+        const button = view.getByRole('button', { name: 'Appointment actions for David Example', exact: true });
+        assert.equal(await view.locator('.owner-agenda-edit').count(), 0, 'The old detail-navigation chevron is replaced by the menu');
         await button.click();
-        assert.deepEqual(await view.evaluate(() => ({ details: window.details, calls: window.calls, open: document.querySelector('details').open })), { details: [bookingId], calls: [], open: false });
+        assert.deepEqual(await view.evaluate(() => ({ details: window.details, calls: window.calls, open: document.querySelector('details').open })), { details: [], calls: [], open: false });
+        await view.getByRole('button', { name: 'Details', exact: true }).click();
+        await view.locator('[data-booking-inline-details]').waitFor();
+        assert.deepEqual(await view.evaluate(() => ({ details: window.details, calls: window.calls, open: document.querySelector('details').open })), { details: [], calls: [], open: true });
         await view.screenshot({ path: `${artifacts}/owner-${width}.png`, fullPage: true }); await view.close();
       }
     });
     await check('Owner status/action gates remain intact for pending, confirmed, future, ticketed, terminal and read-only rows', async () => {
       const cases = [
-        { booking: { normalizedStatus: 'pending' }, canManage: true, actions: ['Confirm', 'No-show'] },
-        { booking: { normalizedStatus: 'confirmed', confirmation_status: 'confirmed' }, canManage: true, actions: ['Create ticket', 'No-show'] },
-        { booking: { normalizedStatus: 'confirmed', start_at: '2026-12-10T19:00:00Z', confirmation_status: 'confirmed' }, canManage: true, actions: [] },
-        { booking: { normalizedStatus: 'completed', posTicket: { id: 'fixture-ticket' } }, canManage: true, actions: [], ticket: true, label: 'Completed' },
-        { booking: { normalizedStatus: 'cancelled' }, canManage: true, actions: [], label: 'Cancelled' },
-        { booking: { normalizedStatus: 'pending' }, canManage: false, actions: [] },
+        { booking: { normalizedStatus: 'pending' }, canManage: true, actions: ['Details', 'Quick edit', 'Confirm', 'Cancel appointment', 'No-show', 'No-show with reason'], ticketActions: [] },
+        { booking: { normalizedStatus: 'confirmed', confirmation_status: 'confirmed' }, canManage: true, actions: ['Details', 'Quick edit', 'Cancel appointment', 'No-show', 'No-show with reason'], ticketActions: ['Create ticket'] },
+        { booking: { normalizedStatus: 'confirmed', start_at: '2026-12-10T19:00:00Z', confirmation_status: 'confirmed' }, canManage: true, actions: ['Details', 'Quick edit', 'Cancel appointment'], ticketActions: [] },
+        { booking: { normalizedStatus: 'completed', posTicket: { id: 'fixture-ticket' } }, canManage: true, actions: ['Details'], ticketActions: [], ticket: true, label: 'Completed' },
+        { booking: { normalizedStatus: 'cancelled' }, canManage: true, actions: ['Details'], ticketActions: [], label: 'Cancelled' },
+        { booking: { normalizedStatus: 'pending' }, canManage: false, actions: ['Details'], ticketActions: [] },
       ];
       for (const scenario of cases) {
-        const view = await page('owner'); await change(view, scenario); await view.locator('.owner-agenda-row').click();
-        assert.deepEqual(await view.locator('.owner-agenda-actions button').allTextContents(), scenario.actions);
+        const view = await page('owner'); await change(view, scenario); await view.getByRole('button', { name: 'Appointment actions for David Example', exact: true }).click();
+        assert.deepEqual((await view.locator('[data-compact-filter-panel] button').allTextContents()).slice(1), scenario.actions);
+        await view.getByRole('button', { name: 'Details', exact: true }).click();
+        await view.locator('[data-booking-inline-details]').waitFor();
+        assert.deepEqual(await view.locator('.owner-agenda-actions button').allTextContents(), scenario.ticketActions);
         assert.equal(await view.getByRole('link', { name: 'POS ticket', exact: true }).count(), scenario.ticket ? 1 : 0);
         if (scenario.label) assert.match(await view.locator('.owner-agenda-customer').innerText(), new RegExp(scenario.label));
         assert.equal(await view.evaluate(() => window.calls.length), 0); await view.close();
       }
-      const view = await page('owner'); await view.locator('.owner-agenda-row').click(); await view.getByRole('button', { name: 'Confirm', exact: true }).click();
+      const view = await page('owner'); await view.getByRole('button', { name: 'Appointment actions for David Example', exact: true }).click(); await view.getByRole('button', { name: 'Confirm', exact: true }).click();
       await view.getByRole('status').waitFor();
       assert.deepEqual(await view.evaluate(() => window.calls), [{ type: 'status', input: { bookingId, expectedUpdatedAt: '2026-12-09T17:00:00Z', command: 'confirm', reason: '' } }]); await view.close();
     });

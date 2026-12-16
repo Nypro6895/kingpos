@@ -464,19 +464,54 @@ export async function resolveBeautyProfilesForSalonCustomers(input: {
   }
 
   const context = await resolveSalonContext(input.context);
-
-  await Promise.all(
-    uniqueCustomerIds.map(async (customerId) => {
-      const result = await resolveBeautyProfileForSalonCustomer({
-        context,
-        customerId,
+  if (!context.user || !isSalonManageContext(context) || !context.currentSalon
+    || !await hasPermission("customers.view", context)) return profilesByCustomerId;
+  const supabase = await createAuthenticatedSupabaseServerClient();
+  if (!supabase) return profilesByCustomerId;
+  const salonId = context.currentSalon.id;
+  const retain = (customerId: string, payload: unknown) => {
+    const result = mapProfilePayload(payload, customerId);
+    if (result.ok && result.profile) profilesByCustomerId.set(customerId, result.profile);
+  };
+  const chunks: string[][] = [];
+  for (let offset = 0; offset < uniqueCustomerIds.length; offset += 100) {
+    chunks.push(uniqueCustomerIds.slice(offset, offset + 100));
+  }
+  await Promise.all(chunks.map(async customerIds => {
+    try {
+      const { data, error } = await supabase.rpc("resolve_beauty_profiles_for_salon_customers", {
+        p_salon_id: salonId, p_customer_ids: customerIds,
       });
-
-      if (result.ok && result.profile) {
-        profilesByCustomerId.set(customerId, result.profile);
+      // Compatibility while the additive migration is being integrated. Reuse
+      // this request's checked context/client; the original RPC still checks
+      // authority independently for every customer in both transport paths.
+      if (error && ["PGRST202", "42883"].includes(error.code)) {
+        await Promise.all(customerIds.map(async customerId => {
+          try {
+            const single = await supabase.rpc("resolve_beauty_profile_for_salon_customer", {
+              p_salon_id: salonId, p_customer_id: customerId,
+            });
+            if (!single.error) retain(customerId, single.data);
+          } catch { /* An unavailable optional profile leaves its map entry absent. */ }
+        }));
+        return;
       }
-    }),
-  );
+      if (error || !Array.isArray(data)) return;
+      // PostgreSQL uuid output is canonical lowercase. Keep the original caller
+      // keys and customer-scoped links, including an uppercase UUID spelling.
+      const requested = new Map<string, string[]>(), accepted = new Set<string>();
+      for (const customerId of customerIds) {
+        const canonical = customerId.toLowerCase();
+        requested.set(canonical, [...(requested.get(canonical) ?? []), customerId]);
+      }
+      for (const item of data) {
+        const row = asRecord(item), customerId = cleanUuid(readString(row.customer_id))?.toLowerCase();
+        if (!customerId || !requested.has(customerId) || accepted.has(customerId)) continue;
+        accepted.add(customerId);
+        for (const originalId of requested.get(customerId)!) retain(originalId, row.payload);
+      }
+    } catch { /* Other chunks can still contribute their authorized profiles. */ }
+  }));
 
   return profilesByCustomerId;
 }

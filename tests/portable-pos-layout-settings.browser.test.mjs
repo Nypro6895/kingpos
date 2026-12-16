@@ -11,8 +11,8 @@ import { chromium, webkit } from 'playwright-core';
 const browserPath = [process.env.TEST_BROWSER_PATH, 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(path => path && existsSync(path));
 const layoutKey = 'reylumi:portable-pos-layout:v1';
 const keyboardKey = 'kingpos:device-input:v1:supplemental-keyboard';
-const twoKeyboardHint = 'Use a Bluetooth or USB keyboard for amounts. Search uses your device keyboard.';
-const twoKeyboardHintVi = 'Dùng bàn phím Bluetooth hoặc USB để nhập số tiền. Ô tìm kiếm dùng bàn phím của thiết bị.';
+const twoKeyboardHint = 'Choose POS keyboard for touch entry, or use a Bluetooth or USB keyboard.';
+const twoKeyboardHintVi = 'Bật bàn phím POS để nhập bằng cảm ứng, hoặc dùng bàn phím Bluetooth hay USB.';
 const iPadUA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15 Version/17.7 Safari/605.1.15';
 
 test('layout preference normalization and server snapshot keep Current as the safe default', async () => {
@@ -68,7 +68,7 @@ async function settingsFixture() {
 async function contextFor(browser, { viewport = { width: 1024, height: 768 }, iPad = false, standalone = false, desktop = false, native = false, blocked = false, malformed = false } = {}) {
   const context = await browser.newContext({ viewport, ...(iPad ? { userAgent: iPadUA } : native ? { userAgent: 'Mozilla/5.0 iPad ReylumiIOS/1.0.1 Safari/605.1.15' } : {}) });
   await context.addInitScript(({ iPad, standalone, desktop, native, blocked, malformed, layoutKey }) => {
-    window.fixture = { ready: false, browserRole: !desktop && !native, signouts: 0, opens: 0, help: 0 };
+    window.fixture = { ready: false, browserRole: !desktop && !native, signouts: 0, opens: 0, help: 0, fullscreen:false,fullscreenCalls:[] };
     if (iPad) { Object.defineProperty(navigator, 'platform', { value: 'MacIntel' }); Object.defineProperty(navigator, 'maxTouchPoints', { value: 5 }); }
     if (standalone) Object.defineProperty(navigator, 'standalone', { value: true });
     if (native) window.fixture.native = { platform: 'ios' };
@@ -76,7 +76,7 @@ async function contextFor(browser, { viewport = { width: 1024, height: 768 }, iP
       display: { open: async () => { window.fixture.opens++; } },
       updates: { state: async () => ({ phase: 'idle', currentVersion: '0.7.10', version: '', message: '' }), now: async () => ({}) },
       offline: { prepareUpdate: async () => ({}) },
-      windowControls: { action: async action => { if (action === 'help') window.fixture.help++; } },
+      windowControls: { fullscreen:async toggle=>{if(toggle===true){window.fixture.fullscreenCalls.push(true);window.fixture.fullscreen=!window.fixture.fullscreen}return window.fixture.fullscreen},onFullscreen:()=>()=>{}, action: async action => { if (action === 'help') window.fixture.help++; } },
     };
     if (malformed) localStorage.setItem(layoutKey, '{not-json');
     if (blocked) {
@@ -107,7 +107,7 @@ test('actual POS Settings regroup controls while preserving preference, platform
   const fixture = await settingsFixture();
   const browser = await (process.env.TEST_BROWSER_ENGINE === 'webkit' ? webkit.launch({ headless: true }) : chromium.launch({ executablePath: browserPath, headless: true }));
   try {
-    await t.test('iPad settings saves Current/Two, hides irrelevant controls without clearing, and keeps customer flags independent', async () => {
+    await t.test('iPad settings saves Current/Two, retains optional touch input and keeps customer flags independent', async () => {
       const context = await contextFor(browser, { iPad: true });
       try {
         const { page, dialog, errors } = await openSettings(context, fixture.origin);
@@ -116,20 +116,20 @@ test('actual POS Settings regroup controls while preserving preference, platform
         assert.equal(await dialog.getByLabel('POS layout', { exact: true }).inputValue(), 'current');
         assert.equal(await dialog.getByRole('switch', { name: 'Show POS service categories' }).count(), 0);
         assert.equal(await dialog.getByText(twoKeyboardHint, { exact: true }).count(), 0);
-        await dialog.getByRole('button', { name: 'Turn on keyboard', exact: true }).click();
+        await dialog.getByRole('switch', { name: 'POS keyboard', exact: true }).click();
         assert.equal(await page.evaluate(key => localStorage.getItem(key), keyboardKey), 'true');
         assert.equal(await dialog.getByText('Full view', { exact: true }).count(), 1);
         await screenshot(page, 'ipad-current-pos');
         await dialog.getByLabel('POS layout', { exact: true }).selectOption('two');
         await page.waitForFunction(() => document.querySelector('[data-layout-reader]').textContent.includes('"layout":"two"'));
         assert.equal(await dialog.getByText(twoKeyboardHint, { exact: true }).isVisible(), true);
-        assert.equal(await dialog.getByRole('button', { name: 'Turn off keyboard', exact: true }).isVisible(), false);
+        assert.equal(await dialog.getByRole('switch', { name: 'POS keyboard', exact: true }).isVisible(), true);
         const categories = dialog.getByRole('switch', { name: 'Show POS service categories', exact: true });
         await categories.click(); assert.equal(await categories.getAttribute('aria-checked'), 'false');
         await screenshot(page, 'ipad-two-pos');
         await dialog.getByLabel('POS layout', { exact: true }).selectOption('current');
         assert.equal(await dialog.getByText(twoKeyboardHint, { exact: true }).count(), 0);
-        assert.equal(await dialog.getByRole('button', { name: 'Turn off keyboard', exact: true }).isVisible(), true);
+        assert.equal(await dialog.getByRole('switch', { name: 'POS keyboard', exact: true }).isVisible(), true);
         assert.equal(await page.evaluate(key => localStorage.getItem(key), keyboardKey), 'true');
         await dialog.getByLabel('POS layout', { exact: true }).selectOption('two');
         assert.equal(await categories.getAttribute('aria-checked'), 'false');
@@ -219,6 +219,7 @@ test('actual POS Settings regroup controls while preserving preference, platform
         const { page, dialog, errors } = await openSettings(context, fixture.origin);
         const nav = dialog.getByRole('navigation', { name: 'Settings groups' });
         assert.deepEqual(await nav.getByRole('button').allTextContents(), ['POS workspace', 'Customer display', 'Appearance', 'Application']);
+        await dialog.getByRole('button',{name:'Enter full view',exact:true}).click();await dialog.getByRole('button',{name:'Exit full view',exact:true}).click();assert.deepEqual(await page.evaluate(()=>window.fixture.fullscreenCalls),[true,true]);
         await dialog.getByLabel('POS layout', { exact: true }).selectOption('two');
         await nav.getByRole('button', { name: 'Customer display', exact: true }).click();
         await dialog.getByRole('button', { name: 'Open', exact: true }).click(); assert.equal(await page.evaluate(() => window.fixture.opens), 1);
@@ -241,7 +242,7 @@ test('actual POS Settings regroup controls while preserving preference, platform
         await nav.getByRole('button', { name: 'POS workspace', exact: true }).click();
         assert.equal(await dialog.locator('[data-portable-pos-layout-settings]').count(), 0);
         await dialog.locator('[data-native-settings]').waitFor();
-        assert.equal(await dialog.getByRole('button', { name: 'Turn on keyboard', exact: true }).isVisible(), true);
+        assert.equal(await dialog.getByRole('switch', { name: 'POS keyboard', exact: true }).isVisible(), true);
         assert.equal(await dialog.getByRole('switch', { name: 'Show service categories', exact: true }).count(), 0);
         assert.deepEqual(errors, []);
       } finally { await context.close(); }

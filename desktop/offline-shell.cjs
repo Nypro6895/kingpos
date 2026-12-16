@@ -10,10 +10,15 @@ function localPrintCommands(html, scope) {
 // An installed, authorized workspace is not a time-limited browser cache.
 // Publish a complete generation atomically; never cache API responses or POSTs.
 class OfflineShell {
-  constructor(directory, codec, origin, fetcher) {
+  constructor(directory, codec, origin, fetcher, options = {}) {
     mkdirSync(directory, { recursive: true });
     this.codec = codec; this.origin = origin; this.fetcher = fetcher; this.epoch = 0;
     this.pending = Promise.resolve();
+    this.root = options.screenOnly ? '/pos/portable/display' : ROOT;
+    this.marker = options.screenOnly ? 'data-desktop-customer-shell' : 'data-portable-pos-shell';
+    this.screenOnly = options.screenOnly === true;
+    this.authorized = options.authorized;
+    this.blockedDocument = options.blockedDocument;
     this.db = new DatabaseSync(join(directory, 'workspace.sqlite'));
     this.db.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; CREATE TABLE IF NOT EXISTS resources(url TEXT PRIMARY KEY,body BLOB NOT NULL); CREATE TABLE IF NOT EXISTS metadata(key TEXT PRIMARY KEY,body BLOB NOT NULL);');
   }
@@ -22,6 +27,14 @@ class OfflineShell {
   meta(key) { const row = this.db.prepare('SELECT body FROM metadata WHERE key=?').get(key); return row ? this.decode(row.body) : null; }
   setMeta(key, value) { this.db.prepare('INSERT OR REPLACE INTO metadata VALUES(?,?)').run(key, this.encode(value)); }
   lock() { this.epoch++; this.db.exec("DELETE FROM resources; DELETE FROM metadata;"); }
+  retireAuthority() {
+    // Staff PIN reentry can rotate generation within the same POS ID. Keep
+    // immutable application files and cookies, but never attach that new
+    // authority to old serialized HTML or a capture still in flight.
+    this.epoch++;
+    this.db.prepare('DELETE FROM resources WHERE url=?').run(this.root);
+    this.db.exec("DELETE FROM metadata WHERE key IN ('prepared','authority');");
+  }
   cached(path) { const row = this.db.prepare('SELECT body FROM resources WHERE url=?').get(path); return row ? this.decode(row.body) : null; }
   response(path) { const value = this.cached(path); return value ? new Response(Buffer.from(value.body, 'base64'), { headers: value.headers }) : null; }
   printReadiness(scope) {
@@ -57,7 +70,7 @@ class OfflineShell {
   async capture(scope, assets, displayPath, epoch) {
     if (typeof scope !== 'string' || !scope || scope.length > 512 || epoch !== this.epoch) return;
     if (this.meta('scope') && this.meta('scope') !== scope) { this.lock(); epoch = this.epoch; }
-    let path = ROOT;
+    let path = this.root;
     if (displayPath) {
       const url = new URL(displayPath, this.origin);
       if (url.origin !== this.origin || url.pathname !== '/pos/customer-display' || !url.searchParams.get('token')) throw Error('Invalid screen');
@@ -73,8 +86,8 @@ class OfflineShell {
       response=await fetch(path);
       if(!response.ok)throw Error('Workspace unavailable');
       html=await response.text();
-      if(!html.includes(path===ROOT?'data-portable-pos-shell':'data-customer-display-shell')){
-        if(path===ROOT && epoch===this.epoch)this.lock();
+      if(!html.includes(path===this.root?this.marker:'data-customer-display-shell')){
+        if(path===this.root && epoch===this.epoch)this.lock();
         return;
       }
     }
@@ -109,19 +122,29 @@ class OfflineShell {
     const path = url.pathname + url.search;
     const asset = url.pathname.startsWith('/_next/static/');
     const html = request.headers.get('accept')?.includes('text/html');
-    const root = html && (url.pathname === ROOT || url.pathname.startsWith(ROOT + '/'));
-    const display = html && url.pathname === '/pos/customer-display';
+    const root = html && (url.pathname === this.root || !this.screenOnly && url.pathname.startsWith(ROOT + '/') && url.pathname !== '/pos/portable/display');
+    const display = !this.screenOnly && html && url.pathname === '/pos/customer-display';
     if (!asset && !root && !display) return this.fetcher(request);
+    // A locked native customer window must not receive an older serialized
+    // receipt while its client guard is still hydrating (online or offline).
+    if (this.screenOnly && root && this.authorized && !await this.authorized(this.meta('scope'), this.meta('authority'))) {
+      return new Response(this.blockedDocument?.() || '<!doctype html><html><body><main>Welcome. Please wait for staff to open the POS.</main></body></html>', { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'" } });
+    }
     // Hashed application files are immutable and safe to serve locally.
     if (asset) { const cached = this.response(path); if (cached) return cached; }
+    // Only a complete, exact native authority may open the bare installed
+    // shell locally first. PIN/handoff/query routes always reach the server.
+    if (root && path === this.root && this.authorized && await this.authorized(this.meta('scope'), this.meta('authority'))) {
+      const local = this.response(this.root); if (local) return local;
+    }
     try {
-      const response = await this.fetcher(new Request(request, { signal: AbortSignal.timeout(this.cached(root ? ROOT : path) ? 4000 : 30000) }));
+      const response = await this.fetcher(new Request(request, { signal: AbortSignal.timeout(this.cached(root ? this.root : path) ? 4000 : 30000) }));
       if (response.status >= 500) throw Error('Server unavailable');
-      if (root && response.ok && !(await response.clone().text()).includes('data-portable-pos-shell')) this.lock();
+      if (root && response.ok && !(await response.clone().text()).includes(this.marker)) this.lock();
       return response;
     } catch (error) {
-      if (root && path !== ROOT && this.cached(ROOT)) return Response.redirect(this.origin + ROOT);
-      const cached = this.response(root ? ROOT : path);
+      if (root && path !== this.root && this.cached(this.root)) return Response.redirect(this.origin + this.root);
+      const cached = this.response(root ? this.root : path);
       if (cached) return cached;
       throw error;
     }

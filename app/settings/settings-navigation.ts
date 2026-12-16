@@ -1,5 +1,6 @@
 // One vocabulary for the overview, search results and editor headings.
 export const settingCopy = {
+  'setup-status': {label:'Setup status', description:'Salon setup and quick links', icon:'calendar'},
   'personal-profile': {label:'Profile & contact', description:'Name, email, phone and time zone', icon:'user'},
   'personal-public': {label:'Public profile', description:'Bio, cover image and visibility', icon:'eye'},
   'login-security': {label:'Login & security', description:'Password, verification and signed-in devices', icon:'lock'},

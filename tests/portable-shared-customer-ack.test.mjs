@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
+import {noDesktopReceipt} from './helpers/portable-no-desktop-receipt.mjs';
 
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 function original(file,names,globals={}) {
@@ -23,7 +24,7 @@ function staffFixture(customer) {
  let events;const sent=[];let tipCalls=0;
  const connection={current:()=>({role:'staff'}),request:async()=>({current:{}}),reconcile(){},send:async(...args)=>{sent.push(args);},close(){}};
  const api=original('lib/portable-workstation-client.ts',['connectPairedStaffReceipt'],{
-  window:surface,setInterval:()=>1,clearInterval(){},notifyPortableBenefitsChanged(){},subscribePortableBenefitsChanged:()=>()=>{},
+  connectDesktopStaffReceipt:noDesktopReceipt(surface).connectDesktopStaffReceipt,window:surface,setInterval:()=>1,clearInterval(){},notifyPortableBenefitsChanged(){},subscribePortableBenefitsChanged:()=>()=>{},
   workstationRevision:async value=>'wire:'+value,
   connectWorkstation(options){events=options;return connection;},
  });
@@ -94,7 +95,8 @@ test('same-origin customer confirmation gets sixty seconds while the tip timeout
 test('paired customer confirmation gets sixty seconds without changing the existing tip acknowledgement deadline',async()=>{
  let events;const timers=[],sent=[];
  const connection={send:async(...args)=>sent.push(args),reconcile(){},close(){},request:async()=>({})};
- const api=original('lib/portable-workstation-client.ts',['createPairedDisplayTransport'],{
+ const api=original('lib/portable-workstation-client.ts',['createPairedDisplayTransport','createCloudPairedDisplayTransport'],{
+  withDesktopCustomerReceipt:noDesktopReceipt(surface).withDesktopCustomerReceipt,
   window:surface,document:surface,setInterval:()=>1,clearInterval(){},setTimeout(fn,delay){const timer={fn,delay};timers.push(timer);return timer;},clearTimeout(timer){timer.cleared=true;},
   beginCustomerRoleOperation:()=>()=>{},appLocalRequestId:(()=>{let n=0;return()=>String(++n);})(),validWorkstationPreview:()=>true,
   workstationRequest:async()=>({current:{id:'station',generation:1,canInteract:true}}),

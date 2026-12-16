@@ -158,6 +158,7 @@ export function buildPreviewData(input: {
     website: input.setting.website,
   };
   const services = activeServices.map((service) => ({
+    showDurationOnBooking: service.show_duration_on_booking !== false,
     basePrice: service.base_price,
     category: service.category,
     description: service.description,

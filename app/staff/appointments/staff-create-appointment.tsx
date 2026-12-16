@@ -1,9 +1,10 @@
 "use client";
-import { useNativeDialogNavigation } from "@/components/overlay-dismissal";
+import { useNativeDialogNavigation, useOverlayPortalHost } from "@/components/overlay-dismissal";
 import { useOverlayViewport } from "@/components/use-overlay-viewport";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import "./staff-appointments.css";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { StaffCustomerFields } from "./staff-customer-fields";
 import { staffAvailableStarts, type StaffAvailableStart } from "@/lib/staff-booking-starts";
@@ -30,6 +31,7 @@ export function StaffCreateAppointment(props: {salonId: string; date: string}) {
 }
 function StaffCreateForm({salonId, date}: {salonId: string; date: string}) {
   const __vt = useWorkspaceTranslation();
+  const portalHost = useOverlayPortalHost();
 
   const router = useRouter(), dialog = useRef<HTMLDialogElement>(null), inFlight = useRef(false);
   const [open, setOpen] = useState(false);
@@ -82,12 +84,15 @@ function StaffCreateForm({salonId, date}: {salonId: string; date: string}) {
     return () => {active = false; clearTimeout(timer); controller.abort();};
   }, [appointmentDate, availabilityKey, canReadAvailability, salonId, serviceIds, staffId]);
   if (!enabled) return null;
-  return <><button type="button" aria-label={__vt("Create appointment")} className="staff-create-trigger" onClick={()=>{
+  return <><button type="button" aria-label={__vt("Create appointment")} className="staff-create-trigger" disabled={!portalHost} onClick={event=>{
     setError("");setSuccess("");setPayment(null);setCopiedPayment(false);setKey(crypto.randomUUID());setServiceIds([]);setAppointmentDate(date);setAppointmentTime("");setServiceQuery("");setAvailability({key: "", slots: [], error: ""});
     if(catalog)setStaffId(catalog.staffId);
+    // The modal lives outside this dismissible Calendar. Closing its launcher
+    // cannot hide an open dialog or a draft after customer suggestions change.
+    event.currentTarget.closest("details[data-dismissible-popover]")?.removeAttribute("open");
     dialog.current?.showModal();setOpen(true);void loadCatalog();
   }}><span aria-hidden="true">＋</span> <WorkspaceText text="New" /></button>
-    <dialog ref={dialog} className="staff-create-dialog" aria-label={__vt("Create appointment")} onClose={()=>setOpen(false)} onCancel={event=>{if(inFlight.current)event.preventDefault();}}>
+    {portalHost ? createPortal(<div data-staff-appointments-surface="staff" style={{display:"contents"}}><dialog ref={dialog} className="staff-create-dialog" aria-label={__vt("Create appointment")} onClose={()=>setOpen(false)} onCancel={event=>{if(inFlight.current)event.preventDefault();}}>
       <header><h2><WorkspaceText text="New appointment" /></h2><button type="button" disabled={busy} aria-label={__vt("Close create appointment")} onClick={()=>dialog.current?.close()}>×</button></header>
       {error?<p role="alert"><WorkspaceText text={error} /></p>:null}
       {payment ? <div className="staff-create-payment"><p role="status"><WorkspaceText text={payment.message} /></p>{payment.url ? <><a className="staff-appointments-primary-button" href={payment.url} target="_blank" rel="noopener noreferrer"><WorkspaceText text="Open customer payment link" /></a><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(payment.url);setCopiedPayment(true);}catch{setError("The link could not be copied. Open the customer payment link to continue.");}}}><WorkspaceText text={copiedPayment?"Payment link copied":"Copy payment link"}/></button></> : null}<button type="button" onClick={()=>dialog.current?.close()}><WorkspaceText text="Done" /></button></div> : success?<div><p role="status">{success}</p><button type="button" onClick={()=>dialog.current?.close()}><WorkspaceText text="Done" /></button></div>:<form key={key} onSubmit={async event=>{
@@ -110,7 +115,7 @@ function StaffCreateForm({salonId, date}: {salonId: string; date: string}) {
         <div className="staff-create-body">
         <StaffCustomerFields salonId={salonId} disabled={busy} contactVisible={catalog?.customerContactVisible === true}/>
         {catalogError ? <p role="alert"><WorkspaceText text={catalogError} /> <button type="button" onClick={()=>void loadCatalog()}><WorkspaceText text="Retry" /></button></p> : !catalog ? <p role="status"><WorkspaceText text="Loading services and professionals… You can enter customer details now." /></p> : null}
-        <label><WorkspaceText text="Professional" /><select value={staffId} disabled={busy || !catalog} onChange={event=>{setStaffId(event.target.value);setServiceIds([]);setAppointmentTime("");setServiceQuery("");setError("");}}>{!catalog ? <option><WorkspaceText text="Loading…" /></option> : null}{catalog?.staff.map(staff=><option key={staff.id} value={staff.id}>{staff.name}<WorkspaceText text={staff.id===catalog.staffId?" (you)":""} /></option>)}</select></label>
+        <label><WorkspaceText text="Professional" /><select value={staffId} disabled={busy || !catalog} onChange={event=>{setStaffId(event.target.value);setServiceIds([]);setAppointmentTime("");setServiceQuery("");setError("");}}>{!catalog ? <option value=""><WorkspaceText text="Loading…" /></option> : null}{catalog?.staff.map(staff=><option key={staff.id} value={staff.id}>{staff.name}<WorkspaceText text={staff.id===catalog.staffId?" (you)":""} /></option>)}</select></label>
         <fieldset disabled={busy || !catalog}><legend><WorkspaceText text="Services" /></legend>
           <label className="staff-create-service-search"><WorkspaceText text="Search services" /><input type="search" value={serviceQuery} onChange={event=>setServiceQuery(event.target.value)} autoComplete="off" /></label>
           <div className="staff-create-services">{catalog?.services.filter(service=>catalog.assignments.some(a=>a.staffId===staffId&&a.serviceId===service.id)).filter(service=>searchTextMatches([service.name],serviceQuery)).map(service=><label className="staff-create-service" key={service.id}><input type="checkbox" checked={serviceIds.includes(service.id)} disabled={!serviceIds.includes(service.id)&&serviceIds.length>=10} onChange={event=>{setServiceIds(current=>event.target.checked?[...current,service.id]:current.filter(id=>id!==service.id));setAppointmentTime("");setError("");}}/><span>{service.name}</span></label>)}</div>
@@ -131,5 +136,5 @@ function StaffCreateForm({salonId, date}: {salonId: string; date: string}) {
         </div>
         <div className="staff-create-footer" data-overlay-sticky-edge><button className="staff-appointments-primary-button" type="submit" disabled={busy||!catalog||!serviceIds.length||isLoadingAvailability||!selectedAvailable}><WorkspaceText text={busy?"Creating…":"Create appointment"} /></button></div>
       </form>}
-    </dialog></>;
+    </dialog></div>,portalHost) : null}</>;
 }

@@ -65,6 +65,7 @@ function fixture() {
 
 function loader(context) {
   return compile(readFileSync("lib/public-booking.ts", "utf8"), {
+    "@/lib/read-context-scope": { getReadAbortSignal: () => undefined },
     "@/lib/bookings": dateFunctions,
     "@/lib/public-booking-contact": pure.exports,
     "@/lib/public-booking-link-selection": pure.exports,

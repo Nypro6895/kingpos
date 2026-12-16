@@ -1,20 +1,15 @@
 "use server";
-import { requireCampaignOwner, ownerCampaignSettings } from "@/lib/owner-campaigns";
+import { requireCampaignOwner, ownerCampaignSettings, readOwnerCampaigns } from "@/lib/owner-campaigns";
 import { campaignQuote, validateCampaignLocation } from "@/lib/owner-campaign-rules";
 import type { CampaignArea, CampaignPrompt, OwnerCampaign } from "@/types/owner-campaign";
 import type { CampaignCreativeTarget } from "@/types/owner-campaign";
 import { revalidatePath } from "next/cache";
 
 export async function loadOwnerCampaignsAction(offset = 0, activeOnly = false) {
-  const { client, salonId } = await requireCampaignOwner();
+  const owner = await requireCampaignOwner();
   const settings = await ownerCampaignSettings();
   // Status/history reads never reconcile accounting. The credit queue closes expired periods.
-  if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100000) throw new Error("Reopen campaign history.");
-  let query = client.from("owner_campaigns").select("*").eq("salon_id", salonId);
-  if (activeOnly) query = query.or("status.in.(awaiting_payment,pending_review,running,paused),and(status.eq.completed,owner_paused_at.not.is.null)");
-  const { data, error } = await query.order("created_at", { ascending: false }).order("id", { ascending: false }).range(offset, offset + 49);
-  if (error) throw new Error("Your campaigns could not load. Please try again.");
-  return { settings, campaigns: (data ?? []) as OwnerCampaign[], hasMore: data?.length === 50 };
+  return readOwnerCampaigns(owner, settings, offset, activeOnly);
 }
 export async function loadOwnerCampaignAction(id: string): Promise<OwnerCampaign> {
   const { client, salonId } = await requireCampaignOwner();

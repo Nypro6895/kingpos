@@ -1,8 +1,8 @@
 "use server";
 import { getCurrentBusinessContext, isOwnerMembership } from "@/lib/current-context";
 import { resolveSettingsTarget } from "@/lib/settings-target-context";
-import { hasPermission } from "@/lib/permissions";
-import { getSalonOwnerRoster } from "@/lib/owner-transfer";
+import { hasPermissionForRender } from "@/lib/permissions";
+import type { getSalonOwnerRoster } from "@/lib/owner-transfer";
 import { createAuthenticatedSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function loadSettingsHub() {
@@ -20,9 +20,12 @@ export async function loadSettingsHub() {
   const managed = await Promise.all(context.availableManageSalons.map(async salon => {
     const target = await resolveSettingsTarget(salon.id,"manage");
     const owner = isOwnerMembership(target.currentMembership);
-    const permissions = await Promise.all(["salon_settings.view","salon_profile.view","services.view","booking.view","booking.manage","staff.view","staff.manage","payroll.view","payroll.manage","tickets.view"].map(async code=>[code,await hasPermission(code,target)] as const));
-    let owners: Awaited<ReturnType<typeof getSalonOwnerRoster>>["owners"] = [], ownersError: string | null = null;
-    if (owner) try { owners = (await getSalonOwnerRoster(salon.id)).owners; } catch(e) { ownersError=e instanceof Error?e.message:"Could not load owners."; }
+    // resolveSettingsTarget loads this membership's current grants, not the
+    // active workspace's. Ownership reads its own protected roster on entry.
+    const permissions = ["salon_settings.view","salon_profile.view","services.view","booking.view","booking.manage","staff.view","staff.manage","payroll.view","payroll.manage","tickets.view"]
+      .map(code => [code, hasPermissionForRender(code, target)] as const);
+    // Preserve the existing wire shape for previously installed clients.
+    const owners: Awaited<ReturnType<typeof getSalonOwnerRoster>>["owners"] = [], ownersError: string | null = null;
     return {id:salon.id,accountId:salon.account_id,...identity(salon.id,salon.name),status:salon.status,owner,role:target.currentWorkspace?.roleLabel ?? "Manager",permissions:Object.fromEntries(permissions),owners,ownersError};
   }));
   const staff = context.availableStaffSalons.map(s=>({id:s.id,accountId:s.account_id,...identity(s.id,s.name),status:s.status}));

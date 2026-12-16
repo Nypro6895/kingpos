@@ -9,7 +9,6 @@ import {
   BOOKING_PERMISSIONS,
   getCurrentSalonBookingGlance,
   getCurrentSalonBookingWorkspace,
-  type BookingWorkspaceData,
   type BookingWorkspaceSearchParams,
 } from "@/lib/bookings";
 import { hasPermission } from "@/lib/permissions";
@@ -48,8 +47,8 @@ async function SchedulePreview({ params, context }: { params: BookingWorkspaceSe
   </main>;
 }
 
-async function CompleteBookingWorkspace({ work, context }: { work: Promise<BookingWorkspaceData>; context: BookingPageContext }) {
-  const workspace = await work;
+async function CompleteBookingWorkspace({ params, context }: { params: BookingWorkspaceSearchParams; context: BookingPageContext }) {
+  const workspace = await getCurrentSalonBookingWorkspace(params, context);
   // eslint-disable-next-line react-hooks/purity -- Authorized server response timestamp.
   const snapshotAt = Date.now();
   return <OwnerLiveBookingWorkspace snapshotAt={snapshotAt}
@@ -100,12 +99,12 @@ async function BookingsPage({ searchParams }: BookingsPageProps) {
     ));
   }
 
-  // Start the original complete read once. Its independent, authorized preview
-  // can stream while optional editor/history/financial enrichments are pending.
-  const work = getCurrentSalonBookingWorkspace(params, context);
+  // React must own the request-bound read inside Suspense. An eager promise
+  // here can outlive an abandoned render before the child ever observes it.
+  // The independent preview still streams while the complete child is pending.
   return (
     <Suspense fallback={<Suspense fallback={<CheckingSchedule />}><SchedulePreview params={params} context={context} /></Suspense>}>
-      <CompleteBookingWorkspace work={work} context={context} />
+      <CompleteBookingWorkspace params={params} context={context} />
     </Suspense>
   );
 }

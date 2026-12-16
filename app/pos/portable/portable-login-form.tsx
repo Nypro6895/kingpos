@@ -3,7 +3,7 @@
 import { WorkspaceText } from "@/components/workspace-language";
 import { SubmitButton } from "@/components/submit-button";
 import { useNativeDialogNavigation } from "@/components/overlay-dismissal";
-import { startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { preparePortableDevice } from "@/lib/portable-device-preparation";
 import { reopenPortableSession } from "@/lib/portable-session-reentry";
 import { PORTABLE_SESSION_CLIENT_PROTOCOL } from "@/lib/portable-session-protocol";
@@ -26,6 +26,9 @@ import {
 const initialState: PortablePosLoginState = {
   error: null,
 };
+const subscribeHydration = () => () => {};
+const hydratedClient = () => true;
+const hydratedServer = () => false;
 
 /** Occupied-role confirmation is the only visible connection flow while open. */
 export function PortableTransferConfirmation({title,description,deviceLabel,pending,error,slow,requiresReload,onReload,onConfirm,onBack}:{title:string;description:string;deviceLabel?:string;pending:boolean;error?:string|null;slow?:boolean;requiresReload?:boolean;onReload?:()=>void;onConfirm:()=>void;onBack:()=>void}) {
@@ -60,6 +63,7 @@ export function PortablePosLoginForm({
   submitLabel?: string;
   localIdChange?: boolean;
 }) {
+  const hydrated = useSyncExternalStore(subscribeHydration, hydratedClient, hydratedServer);
   const [slow, setSlow] = useState(false);
   const [preparationError,setPreparationError]=useState("");
   const [editingId,setEditingId]=useState(false);
@@ -109,17 +113,17 @@ export function PortablePosLoginForm({
     <div className={styles.shell} data-portable-login-shell>
       <PortableFullscreenButton cornerExit />
       <PortableTouchKeyboard scopeSelector="[data-portable-login-shell]" />
-      <form ref={formRef} action={formAction} className={styles.form} aria-label="Connect POS">
+      <form ref={formRef} action={formAction} className={styles.form} aria-label="Connect POS" aria-busy={!hydrated || pending}>
         {preparationError&&<p className={styles.error} role="alert"><WorkspaceText text={preparationError}/></p>}
         {state.error&&<p className={styles.error} role="alert"><WorkspaceText text={state.error}/></p>}
         {state.requiresReload&&<button type="button" className={styles.back} onClick={()=>void reopenPortableSession(returnTo==="/pos/portable"?returnTo:"/pos/portable")}><WorkspaceText text="Reload sign-in"/></button>}
         {pending&&slow&&<div className={styles.help} role="status"><p><WorkspaceText text="The connection is taking longer than expected. Reload to check the sign-in result before trying again."/></p><button type="button" className={styles.back} onClick={()=>void reopenPortableSession()}><WorkspaceText text="Reload sign-in"/></button></div>}
-        <label className={styles.field}><span><WorkspaceText text="Pair ID"/></span><input autoComplete="username" name="access_id" required readOnly={hasRememberedId} disabled={pending} value={hasRememberedId?rememberedAccessId:accessIdValue} onChange={event=>setAccessIdValue(event.target.value)} /></label>
-        <label className={styles.field}><span><WorkspaceText text="4-digit passcode"/></span><input ref={pinRef} autoComplete="current-password" inputMode="numeric" pattern="[0-9]{4}" minLength={4} maxLength={4} name="passcode" required disabled={pending} type="password" value={pinValue} onChange={event=>setPinValue(event.target.value)} /></label>
+        <label className={styles.field}><span><WorkspaceText text="Pair ID"/></span><input autoComplete="username" name="access_id" required readOnly={hasRememberedId} disabled={!hydrated || pending} value={hasRememberedId?rememberedAccessId:accessIdValue} onChange={event=>setAccessIdValue(event.target.value)} /></label>
+        <label className={styles.field}><span><WorkspaceText text="4-digit passcode"/></span><input ref={pinRef} autoComplete="current-password" inputMode="numeric" pattern="[0-9]{4}" minLength={4} maxLength={4} name="passcode" required disabled={!hydrated || pending} type="password" value={pinValue} onChange={event=>setPinValue(event.target.value)} /></label>
         <input name="remember_id" type="hidden" value="on"/>
         <input name="return_to" type="hidden" value={returnTo}/>
         <input name="client_protocol" type="hidden" value={PORTABLE_SESSION_CLIENT_PROTOCOL}/>
-        <button className={styles.primary} disabled={pending} type="submit"><WorkspaceText text={pending?"Connecting":submitLabel}/></button>
+        <button className={styles.primary} disabled={!hydrated || pending} type="submit"><WorkspaceText text={pending?"Connecting":submitLabel}/></button>
       </form>
       {hasRememberedId&&localIdChange?<button type="button" className={styles.changeId} disabled={pending} onClick={()=>{attempt.current=null;setAccessIdValue(rememberedAccessId);setPinValue("");setEditingId(true);}}><WorkspaceText text="Use different POS ID"/></button>:hasRememberedId?<form action={forgetPortablePosAccessIdAction} className={styles.changeIdForm}><SubmitButton className={styles.changeId} pendingLabel="Opening" type="submit"><WorkspaceText text="Use different POS ID"/></SubmitButton></form>:null}
       {returnTo==="/pos/portable"&&<PortableInstallHelp compact/>}

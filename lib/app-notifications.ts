@@ -6,6 +6,7 @@ const APP_NOTIFICATION_SELECT =
   "id, salon_id, recipient_kind, notification_type, booking_id, title, body, href, read_at, created_at, event_key";
 
 export type AppNotification = {
+  recipient_user_id?: string;
   thumbnail_url?: string | null;
   appointment_summary?: string | null;
   booking_updated_at?: string;
@@ -68,7 +69,7 @@ export async function getCurrentAppNotification(notificationId: string) {
     return null;
   }
 
-  const { data, error } = await supabase.rpc("notification_open_target", { p_id: id });
+  const { data, error } = await supabase.rpc("notification_open_target_with_booking_access", { p_id: id });
 
   if (error) {
     console.error("Supabase load app notification failed", {

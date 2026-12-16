@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageCount": 180,
+  "pageCount": 181,
   "layoutCount": 18,
   "routes": [
     {
@@ -136,6 +136,49 @@
       "data": {
         "policy": "scoped-authorized-snapshot",
         "scope": "viewer",
+        "requiresFreshServerAuthorityForWrites": true
+      },
+      "actions": "existing-online-confirmation",
+      "authority": "server-validated-context-and-resource-ownership"
+    },
+    {
+      "route": "/account-deletion/recovery",
+      "source": "app/(legal)/account-deletion/recovery/page.tsx",
+      "layouts": [
+        "app/layout.tsx",
+        "app/(legal)/layout.tsx"
+      ],
+      "classification": "sensitive-writes",
+      "roles": [
+        "guest",
+        "customer",
+        "owner",
+        "staff"
+      ],
+      "scope": "none",
+      "renderStrategy": "online-only",
+      "rendererId": null,
+      "readResources": [],
+      "onlineReason": "Own deletion status and cancellation stay on HTTPS with a fresh provider session, MFA and unstarted grace-period checks. A saved receipt is status-read only; no pending account workspace admission or offline recovery authority.",
+      "clientModules": [
+        {
+          "source": "app/account-deletion/recovery/recovery-panel.tsx",
+          "exports": [
+            "AccountDeletionRecoveryPanel"
+          ]
+        }
+      ],
+      "propsLoaders": [],
+      "ui": {
+        "availability": "local-module-registration",
+        "source": "app/(legal)/account-deletion/recovery/page.tsx",
+        "bundledContent": false,
+        "rendererReady": false,
+        "note": "Only the actual client registry can establish a complete local renderer; inventory never reports a generic shell as done."
+      },
+      "data": {
+        "policy": "online-only",
+        "scope": "none",
         "requiresFreshServerAuthorityForWrites": true
       },
       "actions": "existing-online-confirmation",
@@ -5881,7 +5924,7 @@
         }
       ],
       "propsLoaders": [
-        "@/app/pos/portable/actions#getPortablePosDeskData"
+        "@/lib/portable-render-data#getPortablePosRenderData"
       ],
       "ui": {
         "availability": "local-module-registration",
@@ -5925,7 +5968,7 @@
         }
       ],
       "propsLoaders": [
-        "@/app/pos/portable/actions#getPortableBookData"
+        "@/lib/portable-render-data#getPortableBookRenderData"
       ],
       "ui": {
         "availability": "local-module-registration",
@@ -5975,7 +6018,7 @@
         }
       ],
       "propsLoaders": [
-        "@/app/pos/portable/actions#getPortableCheckInData"
+        "@/lib/portable-render-data#getPortableCheckInRenderData"
       ],
       "ui": {
         "availability": "local-module-registration",
@@ -6039,6 +6082,12 @@
           "exports": [
             "PortableReentryMarker"
           ]
+        },
+        {
+          "source": "app/pos/customer-display/desktop-customer-session-boundary.tsx",
+          "exports": [
+            "DesktopCustomerSessionBoundary"
+          ]
         }
       ],
       "propsLoaders": [
@@ -6092,7 +6141,7 @@
         }
       ],
       "propsLoaders": [
-        "@/app/pos/portable/actions#getPortableReportData"
+        "@/lib/portable-render-data#getPortableReportRenderData"
       ],
       "ui": {
         "availability": "local-module-registration",
@@ -6136,7 +6185,7 @@
         }
       ],
       "propsLoaders": [
-        "@/app/pos/portable/actions#getPortableTicketData"
+        "@/lib/portable-render-data#getPortableTicketRenderData"
       ],
       "ui": {
         "availability": "local-module-registration",

@@ -16,14 +16,18 @@ function clientFixture(){
  const surface={addEventListener(){},removeEventListener(){},dispatchEvent(){}};
  const benefits=load('lib/portable-benefits-events.ts',undefined,{window:surface});
  const protocol=load('lib/portable-session-protocol.ts');
+ const workstationProtocol=load('lib/portable-workstation-protocol.ts');
  const lifecycle=load('lib/portable-session-lifecycle.ts',undefined,{window:surface});
+ const desktopReceipt=load('lib/portable-desktop-receipt.ts',name=>name.endsWith('portable-device-storage')?{desktopDevice:()=>undefined}:{appLocalRequestId:()=>nodeCrypto.randomUUID(),validWorkstationPreview:()=>true},{window:surface});
  const descriptor=()=>({id:'00000000-0000-4000-8000-000000000500',role:'staff',generation,label:'Counter',topic:'topic-'+generation,staffOnline:true,customerPaired:true,canHandover:false,verificationKey:'fixture'});
  const client=load('lib/portable-workstation-client.ts',name=>name.endsWith('app-local-host')?{getAppLocalHost:()=>({isNative:false}),appLocalRequestId:()=>nodeCrypto.randomUUID()}
  :name.endsWith('supabase/browser')?{createSupabaseBrowserClient:()=>({channel(topic){subscriptions.push(topic);return{on(){return this;},subscribe(){return this;}};},removeChannel(){}})}
  :name.endsWith('portable-workstation-signature')?{verifyPortableWorkstationSignature:async()=>true}
  :name.endsWith('portable-benefits-events')?benefits
  :name.endsWith('portable-session-protocol')?protocol
+ :name.endsWith('portable-workstation-protocol')?workstationProtocol
  :name.endsWith('portable-session-lifecycle')?lifecycle
+ :name.endsWith('portable-desktop-receipt')?desktopReceipt
  :{workstationSignedBody:()=>'',validWorkstationPreview:()=>true},
  {window:surface,document:{...surface,visibilityState:'visible'},performance:{now:()=>monotonic},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},
   fetch:async(url,opts)=>{const input=opts?.body?JSON.parse(opts.body):null;requests.push({url,input});return Response.json({role:'staff',idSession:{keyId:'00000000-0000-4000-8000-000000000010',generation:'00000000-0000-4000-8000-000000000900'},current:descriptor(),serverNow:stamp});},

@@ -71,7 +71,7 @@ export function OwnerLiveBookingWorkspace(props:ComponentProps<typeof BookingWor
  const currentSnapshotAt=Math.max(snapshotAt??0,retainedAt??0)||snapshotAt;
  const configAt=scope?experienceResourceCache.get({scope,key:'/api/pos/owner/bookings?'+params.toString()})?.updatedAt:undefined;
  const configSnapshotAt=Math.max(snapshotAt??0,configAt??0)||snapshotAt;
- usePosResourceRefresh(salonId,'booking',ids=>refresh(ids),{enabled:!managedRead,initialReconcile:false,snapshotAt:currentSnapshotAt,freshForMs:30000});
+ usePosResourceRefresh(salonId,'booking',ids=>refresh(ids),{enabled:!managedRead,initialReconcile:false,snapshotAt:currentSnapshotAt,freshForMs:30000,bookingCommitScope:scope});
  usePosResourceRefresh(salonId,'settings',()=>refresh(undefined,true),{enabled:!managedRead,initialReconcile:false,snapshotAt:configSnapshotAt,freshForMs:60000});
  usePosResourceRefresh(salonId,'catalog',()=>refresh(undefined,true),{enabled:!managedRead,initialReconcile:false,snapshotAt:configSnapshotAt,freshForMs:60000});
  return retained.available?<BookingWorkspaceClient {...data} calendarRead={calendarRead} salonId={salonId}/>:null;

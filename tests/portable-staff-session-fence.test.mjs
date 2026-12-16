@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
+import {noDesktopReceipt} from './helpers/portable-no-desktop-receipt.mjs';
 
 const keyId='00000000-0000-4000-8000-000000000010',generation='00000000-0000-4000-8000-000000000011',nextGeneration='00000000-0000-4000-8000-000000000012';
 const initial={keyId,generation};
 const compiled=ts.transpileModule(fs.readFileSync('lib/portable-workstation-client.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+const protocol={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('lib/portable-workstation-protocol.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:protocol,crypto,TextEncoder,btoa});
 const settled=()=>new Promise(resolve=>setImmediate(resolve));
 async function until(check){for(let i=0;i<100;i++){if(check())return;await settled();}assert.ok(check(),'expected async transport work completed');}
 function fixture(native=false){
@@ -23,7 +25,7 @@ function fixture(native=false){
   return input.action==='heartbeat'?{current:current()}:{ok:true};
  };
  const host={isNative:native,async command(name,payload){assert.equal(name,'portable.workstation');return route(payload.method,payload.input,payload.role,payload.expectedStaff);}};
- vm.runInNewContext(compiled,{exports,require:name=>name.endsWith('portable-session-lifecycle')?{signalPortableSessionLoss:loss=>losses.push(JSON.parse(JSON.stringify(loss)))}:name.endsWith('portable-benefits-events')?{subscribePortableBenefitsChanged:()=>()=>{},publishPortableBenefitsChanged:()=>{}}:name.endsWith('app-local-host')?{getAppLocalHost:()=>host,appLocalRequestId:()=>crypto.randomUUID()}:name.endsWith('supabase/browser')?{createSupabaseBrowserClient:()=>null}:{},window,document,Event,AbortSignal,Response,TextEncoder,Uint8Array,Map,Set,atob,btoa,crypto,queueMicrotask,
+ vm.runInNewContext(compiled,{exports,require:name=>name.endsWith('portable-workstation-protocol')?protocol:name.endsWith('portable-desktop-receipt')?noDesktopReceipt(window):name.endsWith('portable-session-lifecycle')?{signalPortableSessionLoss:loss=>losses.push(JSON.parse(JSON.stringify(loss)))}:name.endsWith('portable-benefits-events')?{subscribePortableBenefitsChanged:()=>()=>{},publishPortableBenefitsChanged:()=>{}}:name.endsWith('app-local-host')?{getAppLocalHost:()=>host,appLocalRequestId:()=>crypto.randomUUID()}:name.endsWith('supabase/browser')?{createSupabaseBrowserClient:()=>null}:{},window,document,Event,AbortSignal,Response,TextEncoder,Uint8Array,Map,Set,atob,btoa,crypto,queueMicrotask,
   fetch:async(url,options)=>{const parsed=new URL(url,'https://fixture.invalid'),input=options.body?JSON.parse(options.body):undefined;const expected=input?.expectedStaff??(parsed.searchParams.has('expectedKeyId')?{keyId:parsed.searchParams.get('expectedKeyId'),generation:parsed.searchParams.get('expectedStaffGeneration')}:undefined);try{return Response.json(await route(options.method,input,parsed.searchParams.get('role')??undefined,expected));}catch(error){return Response.json({error:error.message},{status:error.status??500});}},
   setInterval(fn,delay){const timer={fn,delay};timers.push(timer);return timer;},clearInterval(timer){timer.cleared=true;},setTimeout(fn,delay){const timer={fn,delay};timers.push(timer);return timer;},clearTimeout(timer){timer.cleared=true;},
  });

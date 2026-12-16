@@ -91,6 +91,8 @@ export function GuestNavigationShell({ children, authenticated = false, accountF
     return () => window.removeEventListener("kingpos:explore-location-state", receive);
   }, []);
 
+  if (pathname === "/salons/new" || pathname === "/businesses/new" || pathname === "/businesses/create") return <>{children}</>;
+
   if (
     pathname === "/login" ||
     pathname === "/signup" ||

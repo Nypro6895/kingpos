@@ -1,13 +1,11 @@
 
 import { SalonName } from "@/components/salon-member-badge";
-import { AddressAutocomplete } from "@/components/address-autocomplete";
 import { getWorkspaceTranslation } from "@/lib/workspace-language-server";
 import { WorkspaceText } from "@/components/workspace-language";
 
 import { SubmitButton } from "@/components/submit-button";
-﻿import { createSalonAction, setCurrentSalon } from "@/app/salons/actions";
-import { CreateSalonSubmitButton } from "@/app/salons/create-salon-submit-button";
-import { ClaimSuggestions, ClearSalonCreationDraft } from "@/app/salons/claim-suggestions";
+import { setCurrentSalon } from "@/app/salons/actions";
+import { ClearSalonCreationDraft } from "@/app/salons/claim-suggestions";
 import { QueryErrorDialog } from "@/app/query-error-dialog";
 import {
   getCreateSalonAccount,
@@ -17,7 +15,7 @@ import { routes, withSearchParams } from "@/lib/routes";
 import type { Location } from "@/types/location";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { randomUUID } from "node:crypto";
+import { SalonSetup } from "@/app/salon-setup/salon-setup";
 
 type SalonManagementMode = "create" | "list";
 
@@ -54,111 +52,6 @@ function formatAddress(salon: Location) {
   ].filter(Boolean);
 
   return lines.length > 0 ? lines.join(", ") : null;
-}
-
-function InputField({
-  autoComplete,
-  label,
-  name,
-  required = false,
-  defaultValue,
-}: {
-  autoComplete?: string;
-  label: string;
-  name: string;
-  required?: boolean;
-  defaultValue?: string;
-}) {
-  return (
-    <label className="block">
-      <span className="text-sm font-medium text-zinc-700"><WorkspaceText text={label} /></span>
-      <input
-        autoComplete={autoComplete}
-        className="mt-2 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-950 outline-none focus:border-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950"
-        name={name}
-        defaultValue={defaultValue}
-        required={required}
-        type="text"
-      />
-    </label>
-  );
-}
-
-function SalonForm({ createRequestKey, draft }: { createRequestKey: string; draft: SalonManagementSearchParams }) {
-  const value = (key: string) => firstSearchParam(draft[key]);
-  return (
-    <ClaimSuggestions>
-    <form
-      action={createSalonAction}
-      className="mt-4 grid min-w-0 gap-5 border-y border-zinc-200 bg-white py-5 sm:grid-cols-2"
-    >
-      <input name="create_request_key" type="hidden" value={createRequestKey} />
-      <input name="duplicate_acknowledged" type="hidden" defaultValue="no" />
-      <div className="sm:col-span-2">
-        <InputField
-          autoComplete="Account"
-          label="Salon name"
-          name="name"
-          required
-          defaultValue={value('name')}
-        />
-      </div>
-      <InputField autoComplete="tel" label="Phone" name="phone" defaultValue={value('phone')} />
-      <AddressAutocomplete defaultValue={value("address_line1")} label="Address line 1" />
-      <InputField
-        autoComplete="address-line2"
-        label="Address line 2"
-        name="address_line2"
-        defaultValue={value('address_line2')}
-      />
-      <InputField autoComplete="address-level2" label="City" name="city" defaultValue={value('city')} />
-      <InputField autoComplete="address-level1" label="State" name="state" defaultValue={value('state')} />
-      <InputField
-        autoComplete="postal-code"
-        label="Zip code"
-        name="postal_code"
-        defaultValue={value('postal_code')}
-      />
-
-      <label className="flex items-start gap-3 rounded-md border border-zinc-200 p-4 sm:col-span-2">
-        <input type="checkbox" name="owner_is_staff" value="yes" defaultChecked={value("owner_is_staff") === "yes"} className="mt-1" />
-        <span><span className="block text-sm font-medium"><WorkspaceText text="I also work as staff at this salon" /></span>
-          <span className="mt-1 block text-sm text-zinc-600"><WorkspaceText text="Create my staff profile using my personal name, email, and phone. I will keep my Owner access." /></span>
-        </span>
-      </label>
-      <div className="flex flex-wrap gap-3 sm:col-span-2">
-        <CreateSalonSubmitButton />
-        <Link
-          className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-950 transition hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950"
-          href={routes.salons.list()}
-        >
-          <WorkspaceText text="Cancel" />
-        </Link>
-      </div>
-    </form>
-    </ClaimSuggestions>
-  );
-}
-
-function SalonCreationUnavailable({
-  description,
-  title,
-}: {
-  description: string;
-  title: string;
-}) {
-  return (
-    <div className="mt-4 border-y border-amber-200 bg-amber-50 p-5">
-      <h2 className="text-sm font-semibold text-amber-950"><WorkspaceText text={title} /></h2>
-      <p className="mt-2 text-sm text-amber-900">{description}</p>
-      <Link
-        className="mt-4 inline-flex rounded-md border border-amber-300 bg-white px-4 py-2 text-sm font-medium text-amber-950 transition hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
-        href={routes.salons.list()}
-      >
-        <WorkspaceText text="Back to Salons" />
-      </Link>
-    </div>
-  );
 }
 
 function SalonList({
@@ -282,29 +175,7 @@ export async function SalonManagementPage({
       new Date(right.created_at).getTime() - new Date(left.created_at).getTime(),
   );
 
-  if (mode === "create") {
-    return (
-      <main className="mx-auto w-full max-w-3xl px-6 py-10">
-        <h1 className="mb-6 text-xl font-semibold"><WorkspaceText text="Create Salon" /></h1>
-        <QueryErrorDialog
-          message={errorMessage}
-          primaryLabel="Review form"
-          secondaryHref={routes.salons.list()}
-          secondaryLabel="Salons"
-          title={__vt("Salon action needed")}
-        />
-
-        {hasCreatePermission ? (
-          <SalonForm createRequestKey={randomUUID()} draft={query} />
-        ) : (
-          <SalonCreationUnavailable
-            description={__vt("You do not have permission to create a salon.")}
-            title={__vt("Create Salon is unavailable")}
-          />
-        )}
-      </main>
-    );
-  }
+  if (mode === "create") return <SalonSetup accountId={typeof query.accountId === "string" ? query.accountId : createSalonAccount?.id} />;
 
   return (
     <main className="w-full min-w-0 px-4 py-6 sm:px-6">

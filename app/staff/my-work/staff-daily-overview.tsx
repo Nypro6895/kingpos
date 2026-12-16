@@ -6,6 +6,7 @@ import {financialHistoryText} from "@/lib/financial-change-presentation";
 import type {ReactNode} from "react";
 import type { StaffAssignedWorkTicket } from "@/lib/staff-workdays";
 import { CustomerName } from "@/components/customer-name";
+import { useStaffCustomerContactVisibility } from "@/components/staff-customer-contact-privacy";
 import styles from "./staff-daily-overview.module.css";
 
 const money = (value: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(value);
@@ -49,6 +50,7 @@ export function StaffDailyTickets({ tickets, timezone,staffId,businessDate,empty
 }
 
 function StaffDailyTicketRow({ticket,timezone,staffId,businessDate}:{ticket:StaffAssignedWorkTicket;timezone:string;staffId:string;businessDate:string}){
+ const contactsVisible=useStaffCustomerContactVisibility();
  const history=useInlineFinancialHistory({ticketId:ticket.id,staffId,businessDate,sourceKinds:["ticket"]});
  return <details className={`${styles.ticket} ${history.hasChanges?styles.edited:""}`} data-edited-ticket={history.hasChanges?ticket.id:undefined}>
         <summary className={styles.row}>
@@ -62,7 +64,7 @@ function StaffDailyTicketRow({ticket,timezone,staffId,businessDate}:{ticket:Staf
         <div className={styles.detail}>
           <InlineFinancialHistory changes={history.changes}/>
           {history.record&&<InlineFinancialRecord record={history.record}/>}
-          <div className={styles.facts}><span><WorkspaceText text="Services" /> <strong>{money(ticket.serviceTotal)}</strong></span><span><WorkspaceText text="Tip" /> <strong>{ticket.hasEarning ? money(ticket.tipAmount) : <WorkspaceText text="Pending" />}</strong></span><span><WorkspaceText text="Turns" /> <strong>{ticket.hasEarning ? `${number(ticket.bigTurns)} big · ${number(ticket.smallTurns)} small` : <WorkspaceText text="Pending" />}</strong></span>{ticket.customerPhone && <span><WorkspaceText text="Customer phone" /> <strong>{ticket.customerPhone}</strong></span>}</div>
+          <div className={styles.facts}><span><WorkspaceText text="Services" /> <strong>{money(ticket.serviceTotal)}</strong></span><span><WorkspaceText text="Tip" /> <strong>{ticket.hasEarning ? money(ticket.tipAmount) : <WorkspaceText text="Pending" />}</strong></span><span><WorkspaceText text="Turns" /> <strong>{ticket.hasEarning ? `${number(ticket.bigTurns)} big · ${number(ticket.smallTurns)} small` : <WorkspaceText text="Pending" />}</strong></span>{contactsVisible && ticket.customerPhone && <span><WorkspaceText text="Customer phone" /> <strong>{ticket.customerPhone}</strong></span>}</div>
           <ul className={styles.services}>{ticket.services.map(service => <li className={styles.line} key={service.id}><span>{service.serviceName} ×{number(service.quantity)} <small>· <WorkspaceText text={time(service.createdAt, timezone)} /></small></span><strong>{money(service.lineTotal)}</strong></li>)}</ul>
           {!ticket.hasEarning && <p className={styles.pending}><WorkspaceText text="Earnings are pending. These services are shown for reference and excluded from the totals above." /></p>}
         </div>

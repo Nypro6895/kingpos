@@ -23,13 +23,13 @@ export function signalPortableSessionLoss(loss: PortableSessionLoss) {
 /** A mounted editor whose passive effects are disconnected is not an empty POS. */
 export function checkpointPortableSession(scope: string, generation?: string) {
   const written = new Set<string>();
-  const value = { saved: true, busy: false, operationBusy: false };
+  const value: { saved: boolean; busy: boolean; operationBusy: boolean; financialPending?: boolean } = { saved: true, busy: false, operationBusy: false };
   const detail = new Proxy(value, { set(target, field, next) { if (typeof field === "string") written.add(field); return Reflect.set(target, field, next); } });
   window.dispatchEvent(new CustomEvent("kingpos:desktop-flush", { detail }));
   const replied = ["saved", "busy", "operationBusy"].every(field => written.has(field));
   const editor = [...document.querySelectorAll<HTMLElement>("[data-portable-session-editor]")].some(element => element.dataset.portableSessionScope === scope && element.dataset.portableSessionGeneration === (generation ?? ""));
   const waitingForEditor = editor && !replied;
-  return { saved: waitingForEditor ? false : value.saved, busy: value.busy || waitingForEditor, operationBusy: value.operationBusy, waitingForEditor };
+  return { saved: waitingForEditor ? false : value.saved, busy: value.busy || waitingForEditor, operationBusy: value.operationBusy, waitingForEditor, ...(typeof value.financialPending === "boolean" ? { financialPending: value.financialPending } : {}) };
 }
 
 /** Bound admission/read checks only. A timed-out POS mutation is never abandoned. */

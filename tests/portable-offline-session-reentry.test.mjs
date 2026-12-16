@@ -205,9 +205,9 @@ test(`${portableTestBrowserEngine} actual worker and reset helper prevent old ID
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
 });
 
-function cacheHelper(f,navigator={},isNative=false){
+function cacheHelper(f,navigator={},isNative=false,isDesktop=false){
  const exports={},source=ts.transpileModule(fs.readFileSync('lib/portable-session-cache.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
- vm.runInNewContext(source,{exports,require:name=>{assert.equal(name,'@/lib/app-local-host');return{getAppLocalHost:()=>({isNative})};},URL,Response,location:{origin:ORIGIN},navigator,caches:f.caches,MessageChannel,setTimeout,clearTimeout,Date});return exports;
+ vm.runInNewContext(source,{exports,require:name=>{if(name==='@/lib/portable-device-storage')return{desktopDevice:()=>isDesktop?{session:{}}:undefined};assert.equal(name,'@/lib/app-local-host');return{getAppLocalHost:()=>({isNative})};},URL,Response,location:{origin:ORIGIN},navigator,caches:f.caches,MessageChannel,setTimeout,clearTimeout,Date});return exports;
 }
 
 test(`${portableTestBrowserEngine} an online old06 worker update blocks browser cold offline HTML without changing open DOM or durable caches`,{timeout:60000},async()=>{
@@ -297,6 +297,12 @@ test('old33ab positive ACK without denial protocol cannot permit new enrollment 
 
 test('app-local native reset skips browser worker update and leaves the native durable store untouched',async()=>{
  const f=fixture();await f.caches.open('native-vault-must-stay');let read=false;const helper=cacheHelper(f,{serviceWorker:{async getRegistrations(){read=true;throw Error('native does not use this');}}},true);await helper.resetPortablePreparedSession();assert.equal(read,false);assert.ok(f.stores.has('native-vault-must-stay'));await helper.resumePortablePreparedSession('native-scope','native-generation');
+});
+test('Windows native session reentry bypasses browser worker transitions and retains its installed durable store',async()=>{
+ const f=fixture();await f.caches.open('windows-native-shell-must-stay');let touched=false;
+ const helper=cacheHelper(f,{serviceWorker:{async getRegistrations(){touched=true;throw Error('Not the Windows session authority');}}},false,true);
+ await helper.resetPortablePreparedSession();await helper.revokePortablePreparedSession('scope','generation');await helper.resumePortablePreparedSession('scope','generation');
+ assert.equal(touched,false);assert.ok(f.stores.has('windows-native-shell-must-stay'));
 });
 
 test('confirmed G1 revocation persists through worker restart and offline reload without touching Owner, assets or drafts',async()=>{

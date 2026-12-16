@@ -6,8 +6,10 @@ import {revalidatePath} from 'next/cache';
 import {withBusinessClaimLookupDiagnostics} from '@/lib/business-claim-diagnostics';
 import {createAuthenticatedSupabaseServerClient} from '@/lib/supabase/server';
 import {getCurrentKingUser} from '@/lib/users/current-user';
-import {setCurrentManageSalonCookie} from '@/lib/current-context';
-import {businessClaimMessagingReady,sendBusinessClaimCode,checkBusinessClaimCode} from '@/lib/business-claim-provider';
+import {getCurrentBusinessContext,isOwnerMembership,setCurrentManageSalonCookie} from '@/lib/current-context';
+import {resolveSettingsTarget} from '@/lib/settings-target-context';
+import {getSalonProfileMediaUrl} from '@/lib/salon-profile';
+import {businessClaimMessagingReady,businessClaimDeliveryMethods,sendBusinessClaimCode,checkBusinessClaimCode} from '@/lib/business-claim-provider';
 import {requirePlatformAdmin} from '@/lib/platform-admin/auth';
 import {PLATFORM_ADMIN_PERMISSIONS} from '@/lib/platform-admin/permissions';
 import type {BusinessClaimInput,BusinessClaimMatch,BusinessClaimRequest} from '@/lib/business-claims';
@@ -25,6 +27,36 @@ async function actor() {
 const errorMessage=(error:unknown)=>error instanceof Error ? error.message : 'Could not complete your request. Please try again.';
 function refreshClaim(salonId:string) {
  revalidatePath(`/claim/${salonId}`);revalidatePath(`/explore/salons/${salonId}`);revalidatePath('/salons');revalidatePath('/admin/claims');revalidatePath('/','layout');
+}
+/** Read only the public identity and this applicant's resumable claim state. */
+export async function loadSalonSetupClaim(salonId:string) {
+ const {user,client}=await actor();
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(salonId)) throw new Error('Choose an existing salon.');
+ const [profileResult,modeResult,requestsResult,context,deliveryMethods]=await Promise.all([
+  client.rpc('get_public_salon_profile',{target_salon_id:salonId}),
+  client.rpc('get_business_claim_mode',{p_salon:salonId}),
+  client.rpc('get_business_claim_requests',{p_salon:salonId}),
+  getCurrentBusinessContext(),businessClaimDeliveryMethods(),
+ ]);
+ if(profileResult.error||modeResult.error||requestsResult.error) throw new Error('Ownership requests are temporarily unavailable. Please try again.');
+ const profile=Array.isArray(profileResult.data)?profileResult.data[0]:null;
+ if(!profile||!['phone','support'].includes(modeResult.data)) throw new Error('This salon is not available for ownership requests.');
+ const request=(requestsResult.data as BusinessClaimRequest[]|null)?.find(row=>row.applicant_user_id===user.id);
+ const text=(value:unknown)=>typeof value==='string'?value:null;
+ // A manager workspace alone does not confer the right to finish owner setup.
+ const target=context.workspaceOptions.some(w=>w.salonId===salonId&&w.salonMode==='manage')
+   ? await resolveSettingsTarget(salonId,'manage') : null;
+ return {
+  salon:{id:salonId,name:text(profile.salon_name)??'',phone:text(profile.phone),
+   address:[profile.address_line1,profile.address_line2,profile.city,profile.state,profile.postal_code].filter(Boolean).join(', '),
+   imageUrl:getSalonProfileMediaUrl(text(profile.cover_path))},
+  mode:modeResult.data as 'phone'|'support',deliveryMethods,
+  canManage:target?.currentSalon?.id===salonId&&target.currentSalon.status==='active'&&isOwnerMembership(target.currentMembership),
+  request:request?{id:request.id,status:request.status,channel:request.channel,supportReportId:request.support_report_id??null,
+   reviewReason:request.review_reason??request.support_reason??null,
+   canRetryPhone:modeResult.data==='phone'&&request.status==='waiting'&&request.channel!=='support'&&Boolean(request.phone_verified_at)
+    &&!request.reviewed_by&&!request.review_reason&&!request.support_reason}:null,
+ };
 }
 export async function findBusinessClaimMatchesAction(input:BusinessClaimInput) {
  try {

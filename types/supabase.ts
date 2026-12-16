@@ -584,6 +584,7 @@ export type Database = {
           late_cancellation_policy: Json
           maximum_advance_window_days: number
           minimum_lead_time_minutes: number
+          online_booking_window_enabled: boolean
           no_show_policy: Json
           online_booking_visible: boolean
           payment_required_enabled: boolean
@@ -609,6 +610,7 @@ export type Database = {
           late_cancellation_policy?: Json
           maximum_advance_window_days?: number
           minimum_lead_time_minutes?: number
+          online_booking_window_enabled?: boolean
           no_show_policy?: Json
           online_booking_visible?: boolean
           payment_required_enabled?: boolean
@@ -634,6 +636,7 @@ export type Database = {
           late_cancellation_policy?: Json
           maximum_advance_window_days?: number
           minimum_lead_time_minutes?: number
+          online_booking_window_enabled?: boolean
           no_show_policy?: Json
           online_booking_visible?: boolean
           payment_required_enabled?: boolean
@@ -4943,6 +4946,7 @@ export type Database = {
           is_active: boolean
           name: string
           online_booking_enabled: boolean
+          show_duration_on_booking: boolean
           salon_id: string
           updated_at: string
         }
@@ -4956,6 +4960,7 @@ export type Database = {
           is_active?: boolean
           name: string
           online_booking_enabled?: boolean
+          show_duration_on_booking?: boolean
           salon_id: string
           updated_at?: string
         }
@@ -4969,6 +4974,7 @@ export type Database = {
           is_active?: boolean
           name?: string
           online_booking_enabled?: boolean
+          show_duration_on_booking?: boolean
           salon_id?: string
           updated_at?: string
         }
@@ -6342,6 +6348,18 @@ export type Database = {
           category: string
           description: string
           duration_minutes: number
+          id: string
+          name: string
+        }[]
+      }
+      get_public_salon_profile_services_with_duration: {
+        Args: { target_salon_id: string }
+        Returns: {
+          base_price: number
+          category: string
+          description: string
+          duration_minutes: number
+          show_duration_on_booking: boolean
           id: string
           name: string
         }[]

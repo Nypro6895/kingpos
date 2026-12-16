@@ -41,7 +41,7 @@ export function PortablePosLayoutSettings() {
         <span aria-hidden="true" />{t(preferences.showCategories ? "On" : "Off")}
       </button>
     </div>}
-    {preferences.layout === "two" && <p className="device-local-caption"><WorkspaceText text="Use a Bluetooth or USB keyboard for amounts. Search uses your device keyboard." /></p>}
+    {preferences.layout === "two" && <p className="device-local-caption"><WorkspaceText text="Choose POS keyboard for touch entry, or use a Bluetooth or USB keyboard." /></p>}
     <p className="device-local-caption"><WorkspaceText text="Saved on this app or browser. Current is the default." /></p>
     {error && <p role="alert"><WorkspaceText text="Unable to save this device setting. Please try again." /></p>}
   </section>;

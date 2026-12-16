@@ -32,7 +32,7 @@ export function BookingServiceRow({ service, imageUrl, selected, expanded, disab
             // eslint-disable-next-line @next/next/no-img-element
             <img className={styles.serviceThumbnail} src={thumbnail} alt="" width={48} height={48} loading="lazy" decoding="async" onError={() => setFailedImage(thumbnail)} />
           ) : null}
-          <span className={styles.serviceName}><strong id={`${id}-name`}>{service.name}</strong><small className={styles.muted}>{duration}</small></span>
+          <span className={styles.serviceName}><strong id={`${id}-name`}>{service.name}</strong>{service.showDurationOnBooking !== false && <small className={styles.muted}>{duration}</small>}</span>
         </span>
         <span className={styles.servicePrice}>{price}</span>
       </label>

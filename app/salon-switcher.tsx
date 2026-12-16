@@ -135,12 +135,11 @@ function buildAccountNavigation(context: CurrentBusinessContext) {
 }
 
 async function PendingNotificationSummary({context}:{context:CurrentBusinessContext}) {
-  const __vt = await getWorkspaceTranslation();
-
-  let summary: Awaited<ReturnType<typeof getWorkspacePendingSummary>>;
-  try {
-    summary=await getWorkspacePendingSummary(context);
-  } catch { return null; }
+  const [summary, __vt] = await Promise.all([
+    getWorkspacePendingSummary(context).catch(() => null),
+    getWorkspaceTranslation(),
+  ]);
+  if (!summary) return null;
   return <WorkspaceSummarySeed summary={__vt(summary)} scope={`${context.user?.id}:${context.currentWorkspace?.id ?? "personal"}`}/>;
 }
 

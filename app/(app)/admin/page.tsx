@@ -23,11 +23,11 @@ async function AdminPage({ searchParams }: { searchParams: Promise<Record<string
   const selected = typeof params.record === "string" ? /^(user|location|business):([0-9a-f-]{36})$/i.exec(params.record) : null;
   const initialSelection = selected ? { kind: selected[1].toLowerCase() as "user" | "location" | "business", id: selected[2], tab: params.panel === "followup" ? "followup" : "overview" } : null;
   const can = (permission: typeof P[keyof typeof P]) => actor.permissions.includes(permission);
-  const [overview, sources, audit] = await Promise.all([
+  const [overview, sources, audit, adReviews] = await Promise.all([
     loadOptionalAdminSection(getPlatformAdminDashboard), loadAdminDashboardWorkspace(),
     can(P.auditRead) ? loadOptionalAdminSection(() => searchPlatformAdminAuditLogs({ pageSize: "8" })) : null,
+    can(P.advertisingReview)?loadOptionalAdminSection(async()=>{const {count,error}=await advertisingClient().from("owner_campaigns").select("id",{count:"exact",head:true}).eq("status","pending_review");if(error)throw error;return count??0;}):null,
   ]);
-  const adReviews=can(P.advertisingReview)?await loadOptionalAdminSection(async()=>{const {count,error}=await advertisingClient().from("owner_campaigns").select("id",{count:"exact",head:true}).eq("status","pending_review");if(error)throw error;return count??0;}):null;
   const loadedAt = new Date().toISOString();
   const queue = filterDashboardQueue(sources, filters, actor.userId, Date.parse(loadedAt));
   const totalQueue = filterDashboardQueue(sources, { ...filters, q: "", kind: "all", view: "all" }, actor.userId, Date.parse(loadedAt));

@@ -49,7 +49,7 @@ async function visibleBox(locator,width,label) {
  assert.ok(box.height>=43.5,label+' keeps a 44px touch target within subpixel rounding: '+JSON.stringify(box));return box;
 }
 async function menu(page,width,kind) {
- return width<768 ? page.locator(`[data-pos-rapid-queue="${kind}"]`) : page.locator(kind==='waiting'?'[data-pos-waiting-launcher]':'[data-pos-saved-launcher]');
+ return width<768 || page.viewportSize().height<=400 ? page.locator(`[data-pos-rapid-queue="${kind}"]`) : page.locator(kind==='waiting'?'[data-pos-waiting-launcher]':'[data-pos-saved-launcher]');
 }
 
 const requiredViewports = [
@@ -80,11 +80,11 @@ for(const [width,height] of requiredViewports)test(`actual Portable wrapper at $
   assert.equal(await saveAction.count(),1,'the actual desk owns one save action');
   assert.equal(await page.locator('[data-pos-receipt-footer] [data-pos-save-action-outlet] [data-pos-saved-save]').count(),1,'the actual desk renders Save in its receipt footer outlet');
   assert.equal(await page.locator('[data-pos-draft-menu-bar] [data-pos-saved-save]').count(),0,'ticket menus do not contain the current receipt Save action');
-  if(width<768)assert.equal(await saveAction.isVisible(),false,'the phone uses its existing visible proxy while the engine action stays hidden');
+  if(width<768 || height<=400)assert.equal(await saveAction.isVisible(),false,'the phone uses its existing visible proxy while the engine action stays hidden');
   else {const saveBox=await visibleBox(saveAction,width,'Footer Save for later');assert.ok(saveBox.height>=43.5,'the moved action keeps its44px target within subpixel rounding');}
   await waiting.click();const start=page.getByRole('button',{name:'Start ticket for Jamie',exact:true});await start.waitFor();
   await visibleBox(start,width,'Start ticket');
-  if(width<768){const bar=await page.locator('[data-pos-rapid-queue-bar]').boundingBox(),drawerBox=await page.locator('[data-pos-waiting-drawer]').boundingBox();assert.ok(bar&&drawerBox&&drawerBox.y>=bar.y+bar.height,'Phone drawer starts below its menu bar');}
+  if(width<768 || height<=400){const bar=await page.locator('[data-pos-rapid-queue-bar]').boundingBox(),drawerBox=await page.locator('[data-pos-waiting-drawer]').boundingBox();assert.ok(bar&&drawerBox&&drawerBox.y>=bar.y+bar.height,'Phone drawer starts below its menu bar: '+JSON.stringify({bar,drawerBox,top:await page.locator('[data-pos-waiting-drawer]').evaluate(n=>getComputedStyle(n).top),queueBottom:await page.evaluate(()=>document.documentElement.style.getPropertyValue('--pos-mobile-queue-bottom'))}));}
   const row=page.locator('[data-pos-waiting-row]').filter({hasText:'Jamie'});assert.match(await row.innerText(),/#12\s*Jamie/);
   const nameBox=await row.locator('p').first().boundingBox(),startBox=await start.boundingBox();
   assert.ok(nameBox&&startBox&&Math.abs((nameBox.y+nameBox.height/2)-(startBox.y+startBox.height/2))<8,'Start ticket shares the customer name row');
@@ -92,7 +92,7 @@ for(const [width,height] of requiredViewports)test(`actual Portable wrapper at $
   await start.click();const change=page.getByRole('alertdialog',{name:'Change customer?',exact:true});await change.waitFor();await visibleBox(change.getByRole('button',{name:'Change customer',exact:true}),width,'Change confirmation');
   await change.getByRole('button',{name:'Change customer',exact:true}).click();await change.waitFor({state:'hidden'});
   await page.waitForFunction(()=>window.fixtureRecovery?.draft?.customerName==='Jamie');
-  if(width<768){
+  if(width<768 || height<=400){
    await page.locator('[data-pos-rapid-total]').click();await page.locator('[data-pos-rapid-receipt]').waitFor();
    assert.match(await page.locator('[data-pos-rapid-total]').innerText(),/\$65\.00/,'the mobile bridge still reads the actual Total after adding its sibling outlet');
    await page.locator('[data-pos-rapid-customer-name]').filter({hasText:'Jamie'}).waitFor();
@@ -104,11 +104,11 @@ for(const [width,height] of requiredViewports)test(`actual Portable wrapper at $
   // Saving may open Saved directly. Close it to exercise the menu launcher too.
   const savedDialog=page.getByRole('dialog',{name:'Saved tickets',exact:true});if(await savedDialog.isVisible())await savedDialog.getByRole('button',{name:'Close',exact:true}).click();
   await saved.click();await savedDialog.waitFor();const open=savedDialog.getByRole('button',{name:'Open ticket',exact:true}).first();await open.waitFor();await visibleBox(open,width,'Open ticket');
-  if(width<768){const bar=await page.locator('[data-pos-rapid-queue-bar]').boundingBox(),drawerBox=await page.locator('[data-pos-saved-drawer]').boundingBox();assert.ok(bar&&drawerBox&&drawerBox.y>=bar.y+bar.height,'Phone Saved drawer starts below its menu bar');}
+  if(width<768 || height<=400){const bar=await page.locator('[data-pos-rapid-queue-bar]').boundingBox(),drawerBox=await page.locator('[data-pos-saved-drawer]').boundingBox();assert.ok(bar&&drawerBox&&drawerBox.y>=bar.y+bar.height,'Phone Saved drawer starts below its menu bar');}
   const draftRow=savedDialog.locator('[data-pos-shared-draft]').filter({hasText:'Jamie'});const draftName=await draftRow.locator(':scope > div > div').first().boundingBox(),openBox=await open.boundingBox();
   assert.ok(draftName&&openBox&&Math.abs((draftName.y+draftName.height/2)-(openBox.y+openBox.height/2))<9,'Open ticket shares the saved customer name row');
   await page.screenshot({path:resolve(output,`wrapper-saved-${width}x${height}.png`)});
-  if(width<768){
+  if(width<768 || height<=400){
    await open.click();await savedDialog.waitFor({state:'hidden'});await page.locator('[data-pos-rapid-total]').click();
    await page.locator('[data-pos-rapid-customer-name]').filter({hasText:'Jamie'}).waitFor();
    await page.getByRole('button',{name:'Remove customer from receipt',exact:true}).click();
@@ -177,7 +177,7 @@ for(const config of [
   await page.goto('http://127.0.0.1/pos/portable');await page.addStyleTag({content:css+(config.glass?'\n'+glassCSS:'')+'\nhtml,body,#root{height:100%;margin:0}body{font-family:Segoe UI,sans-serif}'+(config.glass?'#root{padding:8px;box-sizing:border-box}':'')});
   if(config.glass)await page.locator('html').evaluate(node=>node.dataset.portableGlass='workspace');await page.addScriptTag({content:script});
   await page.evaluate(()=>window.mountDesk(true));await page.locator('[data-pos-receipt-line]').first().waitFor();await page.waitForFunction(()=>window.listCompletions>=1);
-  if(config.receiptWidth)await page.locator('[data-pos-desk-root]').evaluate((node,width)=>node.style.gridTemplateColumns=`${width}px minmax(0,1fr) 340px`,config.receiptWidth);
+  if(config.receiptWidth)await page.locator('[data-pos-desk-root]').evaluate((node,width)=>node.style.setProperty('grid-template-columns',`${width}px minmax(0,1fr) 340px`,'important'),config.receiptWidth);
   await page.evaluate(()=>{
    const visit=window.fixtureVisits[0];window.fixtureVisits=Array.from({length:99},(_,index)=>({...visit,id:'queue-'+index,customerId:'customer-queue-'+index,customerName:'Queue customer '+index,queueNumber:index+1}));
    window.sharedRows=Array.from({length:99},(_,index)=>({id:'saved-'+index,salonId:'salon',state:'saved',revision:1,payload:structuredClone(window.fixtureRecovery),label:'Saved ticket '+index,createdAt:'2026-12-10T20:12:00Z',updatedAt:'2026-12-10T20:25:00Z'}));
@@ -188,9 +188,9 @@ for(const config of [
   await waiting.click();const waitingDrawer=page.locator('[data-pos-waiting-drawer]');await waitingDrawer.waitFor();await waitingDrawer.getByRole('button',{name:'Refresh',exact:true}).click();
   await page.waitForFunction(()=>document.querySelector('[data-pos-waiting-count]')?.textContent==='99');await waitingDrawer.getByRole('button',{name:'Close',exact:true}).click();
   if(config.glass){
-   const naturalMenu=await page.locator('[data-pos-draft-menu-bar]').boundingBox();assert.ok(naturalMenu.width>=224&&naturalMenu.width<=231,'the real Glass grid produces the narrow tablet column: '+JSON.stringify(naturalMenu));
-   // The full route has four more pixels of frame inset. Exercise its exact
-   // available menu width after first verifying the real Glass grid above.
+   const naturalMenu=await page.locator('[data-pos-draft-menu-bar]').boundingBox();assert.ok(naturalMenu.width>=180&&naturalMenu.width<=400,'the real responsive grid produces a bounded receipt menu: '+JSON.stringify(naturalMenu));
+   // Exercise a225px content budget after checking the real responsive grid;
+   // its column ratio intentionally changed to reserve the fixed keypad.
    await page.locator('[data-pos-draft-menu-bar]').evaluate(node=>node.style.maxWidth='225px');
    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   }
@@ -199,7 +199,7 @@ for(const config of [
   else assert.ok(Math.abs(barBox.width-225)<1,'the real controls fit the full route225px menu budget: '+JSON.stringify({panelBox,barBox}));
   assert.ok(Math.abs(waitingBox.y-savedBox.y)<2,'both menus fit one row at99 each: '+JSON.stringify({config,barBox,waitingBox,savedBox}));
   assert.ok(waitingBox.x+waitingBox.width<=savedBox.x+1);assert.ok(savedBox.x+savedBox.width<=barBox.x+barBox.width+1);
-  assert.match(await waiting.innerText(),/Waiting\s*99/);assert.match(await saved.innerText(),/Saved tickets\s*99/);
+  assert.match(await waiting.innerText(),/Waiting\s*99/);assert.match(await saved.innerText(),/Saved\s*99/);
   const arrows=page.locator('[data-pos-draft-menu-bar] [data-pos-ticket-menu-chevron]');assert.equal(await arrows.count(),2);
   for(let index=0;index<2;index++)assert.equal(await arrows.nth(index).isVisible(),!config.glass,'only decorative arrows hide in the narrow menu; wider receipts retain them');
   assert.equal(await page.locator('[data-pos-draft-menu-bar] [data-pos-saved-save]').count(),0);assert.equal(await page.locator('[data-pos-save-action-outlet] [data-pos-saved-save]').count(),1);

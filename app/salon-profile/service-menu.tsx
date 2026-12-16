@@ -44,7 +44,7 @@ export function ServiceMenu({services, canBook, bookingHref}: {
           }}>
             <span className={styles.title}>{service.name}</span><span className={styles.leader} aria-hidden="true"/>
             <span className={styles.price}>{new Intl.NumberFormat("en-US", {style:"currency",currency:"USD",minimumFractionDigits:Number.isInteger(service.basePrice)?0:2,maximumFractionDigits:2}).format(service.basePrice)}</span>
-            <span className={styles.duration}>{service.durationMinutes} <WorkspaceText text="min" /></span>
+            {service.showDurationOnBooking !== false && <span className={styles.duration}>{service.durationMinutes} <WorkspaceText text="min" /></span>}
           </button>
           {open ? <div id={panelId} className={styles.confirmation}>
             {service.description ? <p>{service.description}</p> : null}

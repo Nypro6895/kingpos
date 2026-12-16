@@ -3,6 +3,8 @@ import { useCheckInServiceOptions } from '@/lib/customer-checkin-services-prefer
 import { checkInServiceVisible, normalizeCheckInServiceOptions, type CheckInServiceOptions } from '@/lib/customer-checkin-services';
 import { PortableGlassTheme, usePortableGlassEligible } from "@/components/portable-glass-theme";
 import { CustomerAppearanceButton } from "./customer-appearance-button";
+import { PortableTouchKeyboard } from "@/app/pos/portable/touch-keyboard";
+import { useSupplementalKeyboard } from "@/lib/portable-keyboard-preference";
 import { SalonName, SalonIdentityContext } from "@/components/salon-member-badge";
 
 import { GiftCustomerControl } from "@/components/gift-card/pos-gift-card";
@@ -762,6 +764,7 @@ function ProfileCreationPanel({
   phone: string;
 }) {
   const __vt = useWorkspaceTranslation();
+  const customerKeyboard = useSupplementalKeyboard("customer");
 
   if (hidden) return null;
   const nameIsReady = nameInput.trim().length >= (nameCheck ? 1 : 2);
@@ -807,6 +810,9 @@ function ProfileCreationPanel({
         <input
           aria-label={__vt("Customer name")}
           autoComplete="name"
+          data-touch-keyboard-type="name"
+          data-touch-keyboard-native-mode="text"
+          inputMode={customerKeyboard ? "none" : "text"}
           autoFocus
           className="min-h-16 w-full rounded-2xl border border-stone-200 bg-white/85 px-4 text-2xl font-semibold text-zinc-950 shadow-inner outline-none transition placeholder:text-zinc-400 focus:border-teal-700 focus:bg-white focus:ring-4 focus:ring-teal-700/10"
           disabled={disabled || isPending}
@@ -2711,7 +2717,7 @@ export function CustomerDisplayClient({
     onConfirmed={result => { if (liveDraftRef.current?.status === "draft") applyCustomerPhoneResult(result, reportedPhone); }}
   /> : null;
   return (
-    <SalonIdentityContext reference={{kind:"display",value:token}}><PortableGlassTheme scope="customer" />{showAppearanceSettings && <CustomerAppearanceButton />}<div className={rootClass} ref={rootRef}>
+    <SalonIdentityContext reference={{kind:"display",value:token}}><PortableGlassTheme scope="customer" />{showAppearanceSettings && <CustomerAppearanceButton />}<div className={rootClass} ref={rootRef} data-customer-keyboard-scope>
       {!isChangingCustomer && (glass || displayMode !== "tip" && displayMode !== "attract" && !(displayMode === "phone" && !hasCheckoutHandoff)) && <div className="customer-gift-toolbar"><GiftCustomerControl key={glass ? `${token}:${benefitVisitId ?? checkoutIdentity}` : `gift:${checkoutIdentity}`} token={token} onSession={receiveCheckoutGift} /></div>}
       {displayMode === "tip" ? (
         <FullscreenButton hidden={isFullscreen} onClick={enterFullscreen} />
@@ -2869,6 +2875,7 @@ export function CustomerDisplayClient({
           </CheckInShell>
         )}
       </div>
+      <PortableTouchKeyboard role="customer" scopeSelector="[data-customer-keyboard-scope]" />
     </div></SalonIdentityContext>
   );
 }

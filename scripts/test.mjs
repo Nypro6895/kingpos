@@ -36,6 +36,6 @@ if (strictFiles.length) {
   // the checkout and the actual TypeScript package may be read.
   const typescriptRoot = path.dirname(realpathSync(require.resolve('typescript/package.json')));
   run(['--permission', '--allow-fs-read=' + process.cwd(), '--allow-fs-read=' + typescriptRoot,
-    '--experimental-test-isolation=none', '--test', ...strictFiles], { ...env, NODE_OPTIONS: '' });
+    '--experimental-test-isolation=none', '--test', ...strictFiles], { ...env, NODE_OPTIONS: '', TYPESCRIPT_MODULE_PATH: realpathSync(require.resolve('typescript')) });
 }
 process.exitCode ??= 0;

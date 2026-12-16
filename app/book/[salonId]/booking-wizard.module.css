@@ -870,11 +870,6 @@ a.auth {
 
 
 /* Service selection: selection and disclosure have independent touch targets. */
-.service { padding: 8px 0; }
-.serviceSummary { display: grid; grid-template-columns: minmax(0, 1fr) 44px 44px; align-items: center; gap: 0; }
-.serviceSummary > .serviceLabel { display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: 48px; gap: 10px; min-width: 0; }
-.serviceIdentity { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.serviceThumbnail { flex-shrink: 0; width: 48px; height: 48px; border-radius: 7px; object-fit: cover; }
 .serviceName { display: block; min-width: 0; overflow-wrap: anywhere; }
 .servicePrice { white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
 .serviceSummary > .checkTarget { display: flex; align-items: center; justify-content: center; grid-template-columns: none; min-width: 44px; min-height: 44px; }
@@ -889,10 +884,6 @@ a.auth {
 .content { padding-bottom: calc(160px + env(safe-area-inset-bottom)); }
 .footerSelection .selectionTitle > strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 @media(max-width:480px) {
-  .serviceThumbnail { width: 44px; height: 44px; }
-  .serviceIdentity { gap: 10px; }
-  .serviceSummary > .serviceLabel { gap: 6px; }
-  .servicePrice { font-size: 13px; }
   .serviceDescription { font-size: 13px; padding-inline: 0; }
 }
 
@@ -920,28 +911,119 @@ a.auth {
 .categoryFilter { display:flex; flex-wrap:wrap; gap:6px; padding:8px; margin-bottom:12px; background:#f6f8f7; border:1px solid #e0e7e4; border-radius:10px; }
 .categoryFilter button { min-height:44px; padding:8px 12px; font-size:13px; border-radius:7px; }
 .categoryFilter button[aria-pressed=true] { background:#087f7c; color:#fff; }
-.serviceGroup h2 { background:none; padding:6px 0; font-size:14px; font-weight:600; }
-.serviceGroup+.serviceGroup { margin-top:14px; }
-.service { position:relative; margin:0; padding:8px 0; border-bottom:1px solid #edf0ee; }
-.service+.service { margin-top:0; }
-.service[data-selected=true] { background:#eef7f5; border-radius:8px; box-shadow:none; border-bottom-color:#e2eeea; }
-.serviceSummary { grid-template-columns:minmax(0,1fr) 44px; align-items:start; }
-.serviceSummary>.serviceLabel { gap:8px; min-height:40px; align-items:start; padding-top:2px; }
-.serviceIdentity { gap:10px; align-items:start; }
-.serviceName { max-width:none; }
-.serviceName strong { font-size:14px; line-height:1.3; }
-.serviceName small { margin-top:2px; font-size:12px; line-height:1.4; }
-.serviceThumbnail { width:44px; height:44px; border-radius:7px; }
-.serviceIdentity>span:first-child:not(.serviceName) { flex-shrink:0; }
-.servicePrice { font-size:14px; padding-top:1px; }
-.check { width:20px; height:20px; accent-color:#087f7c; }
-.serviceDisclosure { display:flex; justify-content:flex-start; gap:6px; width:calc(100% - 44px); min-height:32px; padding:0 0 0 0; margin-top:-4px; color:#737b79; text-align:left; border-radius:4px; }
-.service:has(.serviceIdentity img) .serviceDisclosure { margin-left:54px; width:calc(100% - 98px); }
-.descriptionPreview { display:block; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:12px; line-height:1.5; }
-.serviceDisclosure svg { flex-shrink:0; width:15px; height:15px; color:#5b7770; }
-.serviceDisclosure[aria-expanded=true] { margin-top:2px; align-items:start; padding-block:5px; }
+/* Keep the thumbnail, price and checkbox centered alongside the entire service.
+   The name (including optional duration) sizes its own row before the description. */
+.serviceGroup h2 {
+ background:none;
+ padding:6px 0;
+ font-size:14px;
+ font-weight:650;
+ line-height:20px;
+ letter-spacing:-.01em;
+ color:#08716e;
+}
+.serviceGroup+.serviceGroup { margin-top:10px; }
+.list .service {
+ position:relative;
+ display:grid;
+ grid-template-columns:auto minmax(0,1fr) auto 44px;
+ /* Size wrapping descriptions again when WebKit changes orientation. */
+ grid-auto-rows:max-content;
+ align-items:center;
+ padding:10px 0 10px 12px;
+ min-height:64px;
+ margin:0;
+ border-bottom:1px solid #e7eceb;
+}
+.list .service[data-selected=true] {
+ background:#eaf6f4;
+ border-radius:10px;
+ border-color:transparent;
+ box-shadow:inset 0 0 0 1px #c4e3df;
+}
+.serviceSummary, .serviceSummary>.serviceLabel, .serviceIdentity { display:contents; }
+.serviceIdentity img {
+ grid-column:1;
+ grid-row:1/3;
+ align-self:start;
+ margin-right:10px;
+ /* ServicePhoto also supplies inline dimensions for larger catalog previews. */
+ width:44px !important;
+ height:44px !important;
+}
+.serviceThumbnail { border-radius:7px; object-fit:cover; }
+.serviceName {
+ grid-column:2;
+ grid-row:1;
+ align-self:start;
+ z-index:1;
+ width:fit-content;
+ max-width:100%;
+ padding-top:1px;
+}
+.serviceName strong, .servicePrice {
+ font-size:15px;
+ line-height:20px;
+ font-weight:600;
+ letter-spacing:-.017em;
+ color:#1e2d2b;
+}
+.serviceName strong { display:block; }
+.serviceName small { margin-top:2px; font-size:12px; line-height:16px; }
+.service:not(:has(.serviceDisclosure)) .serviceName { grid-row:1/3; align-self:center; padding-top:0; }
+.servicePrice {
+ grid-column:3;
+ grid-row:1/3;
+ align-self:stretch;
+ display:flex;
+ align-items:center;
+ justify-content:flex-end;
+ min-width:44px;
+ margin-inline:2px;
+}
+.serviceSummary>.checkTarget { grid-column:4; grid-row:1/3; align-self:stretch; }
+/* A long expanded description must not push the price and checkbox below the fold. */
+.service:has(.serviceDisclosure[aria-expanded=true]) :is(.servicePrice,.checkTarget) {
+ align-self:start;
+ min-height:44px;
+}
+.check { width:20px; height:20px; accent-color:var(--booking-teal); }
+/* Borrow the last line of the label for the disclosure's touch area. The label
+   stays on top and clickable, and the chevron has a clear full-height target. */
+.service:has(.serviceDisclosure) .serviceName { max-width:max(min(100%, 8rem), calc(100% - 44px)); }
+.serviceDisclosure {
+ grid-column:2;
+ grid-row:2;
+ display:flex;
+ align-items:flex-start;
+ justify-content:flex-start;
+ gap:5px;
+ margin-top:-21px;
+ padding:25px 0 1px;
+ text-align:left;
+ line-height:18px;
+ color:#5e716f;
+ border-radius:4px;
+}
+.descriptionPreview {
+ min-width:0;
+ overflow:hidden;
+ white-space:nowrap;
+ text-overflow:ellipsis;
+ font-size:12px;
+ line-height:18px;
+}
+.serviceDisclosure svg { flex-shrink:0; width:15px; height:15px; margin-top:2px; color:#4c7470; }
 .serviceDisclosure[aria-expanded=true] .descriptionPreview { white-space:pre-wrap; overflow-wrap:anywhere; color:#505d59; }
-.serviceDisclosure[aria-expanded=true] svg { margin-top:2px; }
+.service>.textLink { grid-column:2/-1; grid-row:3; justify-self:start; }
+@media(min-width:768px) {
+ .list .service { padding-inline:14px 4px; }
+ .descriptionPreview { font-size:13px; }
+}
+@media(max-width:359px) {
+ .list .service { padding-left:9px; }
+ .list .servicePrice { min-width:36px; }
+}
 .staffGroup { margin:12px 0; }
 .staffGroup legend { padding-bottom:4px; font-size:13px; }
 .staff { min-height:66px; padding:10px; margin:6px 0; border-color:#e0e7e4; }
@@ -978,14 +1060,86 @@ a.auth {
 @media(max-width:359px) { .salon { font-size:14px; }.header { padding-inline:8px; }.progress { gap:5px; }.progress>span { gap:5px; }.progress button { gap:4px; font-size:11px; }.stepIndex { width:20px; height:20px; }.servicePrice { font-size:13px; } }
 @media(max-height:500px) and (min-width:568px) { .header { min-height:44px; }.address { height:20px; }.progress { padding-bottom:0; }.content { padding-top:4px; }.footer { padding-block:8px; } }
 .root { font-family:var(--font-booking-sans, -apple-system),BlinkMacSystemFont,"Segoe UI",sans-serif; }
-.serviceIdentity img { width:44px !important; height:44px !important; }
-.serviceDisclosure { min-height:44px; margin-top:-4px; }
 @media(min-width:768px) { .root:not(.embedded) .shell { min-height:calc(100dvh - 56px); } }
 .paymentContent { padding-top:16px; padding-bottom:24px; }
 .paymentContent button { min-height:44px; border-radius:9px; }
 .paymentContent>div,.paymentContent>section { font-size:14px; line-height:1.6; }
 .embedded .content h1 { display:block; }
 .embedded .content .srOnly { display:block; }
+
+/* Only the service picker uses the compact masthead and side-by-side mobile
+   summary. Other steps and the separate payment shell retain their layout. */
+.shell[data-booking-step="0"]>.header { min-height:48px; }
+.shell[data-booking-step="0"] .salon { font-size:16px; letter-spacing:-.025em; }
+.shell[data-booking-step="0"]>.header:has(+ div[title]) .salon { align-self:flex-start; padding-top:6px; }
+/* BookingAddress is a separate, optional sibling. Stay between the two navigation targets. */
+.shell[data-booking-step="0"]>.header+div[title] {
+ margin:-15px auto 0;
+ max-width:calc(100% - 112px);
+ padding:0;
+ height:19px;
+ line-height:18px;
+}
+.shell[data-booking-step="0"]>.header:has(.logo)+div[title] { margin-top:-8px; }
+.shell[data-booking-step="0"]>.header+div[title] a { color:#637471; }
+.shell[data-booking-step="0"]>.progress { padding-bottom:0; }
+.shell[data-booking-step="0"]>.content { padding-top:6px; padding-bottom:8px; }
+.shell[data-booking-step="0"] .searchRow { margin-bottom:8px; }
+/* Keep keyboard focus clear of the fixed or sticky action bar. */
+.shell[data-booking-step="0"] .content :is(.service,button,input,a) {
+ scroll-margin-bottom:calc(104px + env(safe-area-inset-bottom));
+}
+.shell[data-booking-step="0"]>.content>footer { margin-top:8px; }
+.shell[data-booking-step="0"]>.content>footer .textLink { color:var(--booking-teal); font-weight:550; font-size:13px; }
+@media(max-width:767px) {
+ .root:not(.embedded) .shell[data-booking-step="0"]>.content { padding-bottom:calc(104px + env(safe-area-inset-bottom)); }
+ .root .shell[data-booking-step="0"]>.footer {
+  display:grid;
+  grid-template-columns:minmax(84px,auto) minmax(0,1fr);
+  gap:16px;
+  align-items:center;
+  padding:12px max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+ }
+ .shell[data-booking-step="0"] .footerMeta {
+  display:grid;
+  justify-content:start;
+  gap:0;
+  margin:0;
+  line-height:1.3;
+ }
+ .shell[data-booking-step="0"] .footerSelection { flex-wrap:wrap; gap:0 8px; max-width:40vw; }
+ .shell[data-booking-step="0"] .selectionTitle>strong { font-size:12px; color:#637471; line-height:17px; }
+ .shell[data-booking-step="0"] .footerMeta>strong { font-size:17px; font-weight:650; line-height:23px; letter-spacing:-.02em; }
+ .root .shell[data-booking-step="0"]>.footer .primary { padding-inline:8px; min-width:0; width:100%; font-size:14px; }
+}
+@media(max-width:359px) {
+ .shell[data-booking-step="0"] .footerSelection {
+  flex-direction:column;
+  align-items:flex-start;
+  max-width:32vw;
+ }
+ .shell[data-booking-step="0"] .footerSelection small::before { content:none; }
+}
+@media(min-width:768px) {
+ /* Clip rounded corners without creating a scroll container for the sticky footer. */
+ .root:not(.embedded) .shell[data-booking-step="0"] {
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  overflow:clip;
+ }
+ .root:not(.embedded) .shell[data-booking-step="0"]>.content { padding-top:10px; }
+ .root:not(.embedded) .shell[data-booking-step="0"]>.footer {
+  position:sticky;
+  transform:none;
+  left:auto;
+  bottom:0;
+  width:100%;
+  max-width:none;
+  flex-shrink:0;
+  border-radius:0 0 18px 18px;
+ }
+}
 
 .personalStaff {
  display: flex;

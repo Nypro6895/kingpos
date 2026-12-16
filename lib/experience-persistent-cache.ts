@@ -2,6 +2,7 @@
 
 import { isExperienceOfflineGrant, type ExperienceOfflineGrant } from "./experience-offline-policy";
 import { isTrustedStaffOfflineBinding } from "./staff-offline-binding";
+import { isStaffContactResource, withoutStaffCustomerContacts } from "./staff-customer-contact-privacy";
 
 const DATABASE = "reylumi-experience-readmodels-v1";
 const STORE = "records";
@@ -164,15 +165,38 @@ export async function readExperienceSnapshot<T>(context: ExperienceSnapshotConte
     const data = await db();
     const row = await result(data.transaction(STORE).objectStore(STORE).get(identity(context))) as RecordRow | undefined;
     if (started !== epoch || !isExperienceSnapshotContextAuthorized(context) || !row || row.scope !== context.scope || row.authorizationRevision !== snapshotGrant(context)?.grantRevision || row.retainUntil <= Date.now()) return null;
-    return { data: row.data as T, updatedAt: row.updatedAt, retainUntil: row.retainUntil, revision: row.revision };
+    // Contact access is an online policy, independent of the durable display
+    // lease. Sanitize legacy snapshots too, before returning them to a caller.
+    const restored = isStaffContactResource(context.domain) ? withoutStaffCustomerContacts(row.data) : row.data;
+    if (isStaffContactResource(context.domain)) void redactStaffContactSnapshots(context.scope);
+    return { data: restored as T, updatedAt: row.updatedAt, retainUntil: row.retainUntil, revision: isStaffContactResource(context.domain) ? undefined : row.revision };
   } catch { return null; }
+}
+/** Scrub legacy Staff rows without removing schedules, pay or another workspace. */
+export function redactStaffContactSnapshots(scope: string): Promise<void> {
+  const started = epoch;
+  return serialized(async () => {
+    try {
+      const all = await rows();
+      if (started !== epoch) return;
+      const changed = all.filter((row): row is RecordRow => {
+        if (!("scope" in row) || row.scope !== scope || !row.id.startsWith("snapshot:")) return false;
+        try { return isStaffContactResource(JSON.parse(row.id.slice(9))[1]); } catch { return false; }
+      });
+      if (!changed.length) return;
+      const data = await db(); if (started !== epoch) return;
+      const tx = data.transaction(STORE, "readwrite"), done = complete(tx);
+      for (const row of changed) tx.objectStore(STORE).put({ ...row, data: withoutStaffCustomerContacts(row.data), revision: undefined });
+      await done;
+    } catch { /* Reads/renderers already mask; unavailable disk cannot grant contacts. */ }
+  });
 }
 export async function writeExperienceSnapshot<T>(context: ExperienceSnapshotContext & { data: T; updatedAt?: number; revision?: string; retainForMs?: number }): Promise<boolean> {
   if (!isExperienceSnapshotContextAuthorized(context)) return false;
   const started = epoch;
   const authorizationRevision = snapshotGrant(context)!.grantRevision;
   try {
-    const id = identity(context); const json = safeJson(context.data); if (!json) return false;
+    const id = identity(context); const json = safeJson(isStaffContactResource(context.domain) ? withoutStaffCustomerContacts(context.data) : context.data); if (!json) return false;
     const bytes = (json.length + id.length) * 2 + 256; if (bytes > MAX_RECORD) return false;
     const updatedAt = context.updatedAt ?? Date.now(); if (!Number.isFinite(updatedAt) || updatedAt > Date.now() + 60_000) return false;
     if (context.retainForMs !== undefined && !Number.isFinite(context.retainForMs)) return false;
@@ -189,7 +213,7 @@ export async function writeExperienceSnapshot<T>(context: ExperienceSnapshotCont
       while (live.length >= MAX_ENTRIES || total > MAX_BYTES) { const first = live.shift(); if (!first) break; removed.push(first.id); total -= first.bytes; }
       const tx = data.transaction(STORE, "readwrite"); const done = complete(tx); const store = tx.objectStore(STORE);
       for (const key of removed) store.delete(key);
-      store.put({ id, scope: context.scope, authorizationRevision, data: JSON.parse(json), updatedAt, retainUntil, revision: context.revision, bytes, usedAt: Date.now() } satisfies RecordRow);
+      store.put({ id, scope: context.scope, authorizationRevision, data: JSON.parse(json), updatedAt, retainUntil, revision: isStaffContactResource(context.domain) ? undefined : context.revision, bytes, usedAt: Date.now() } satisfies RecordRow);
       await done; return started === epoch && isExperienceSnapshotAuthorized(context.scope);
     });
   } catch { return false; }

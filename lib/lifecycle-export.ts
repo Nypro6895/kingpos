@@ -336,7 +336,7 @@ async function buildSalonExportArchive(input: {
       booking: await querySalonRows({
         salonId: input.salonId,
         select:
-          "id, salon_id, booking_enabled, online_booking_visible, confirmation_mode, minimum_lead_time_minutes, maximum_advance_window_days, slot_interval_minutes, same_day_booking_enabled, cancellation_window_minutes, late_cancellation_policy, no_show_policy, any_professional_enabled, split_staff_appointment_enabled, guest_booking_enabled, timezone_iana, ticket_creation_mode, payment_required_enabled, deposit_required_enabled, deposit_policy, created_at, updated_at",
+          "id, salon_id, booking_enabled, online_booking_visible, confirmation_mode, online_booking_window_enabled, minimum_lead_time_minutes, maximum_advance_window_days, slot_interval_minutes, same_day_booking_enabled, cancellation_window_minutes, late_cancellation_policy, no_show_policy, any_professional_enabled, split_staff_appointment_enabled, guest_booking_enabled, timezone_iana, ticket_creation_mode, payment_required_enabled, deposit_required_enabled, deposit_policy, created_at, updated_at",
         supabase: input.supabase,
         table: "booking_settings",
       }),
@@ -370,7 +370,7 @@ async function buildSalonExportArchive(input: {
         orderBy: "name",
         salonId: input.salonId,
         select:
-          "id, salon_id, name, category, base_price, duration_minutes, description, is_active, online_booking_enabled, created_at, updated_at",
+          "id, salon_id, name, category, base_price, duration_minutes, description, is_active, online_booking_enabled, show_duration_on_booking, created_at, updated_at",
         supabase: input.supabase,
         table: "services",
       }),

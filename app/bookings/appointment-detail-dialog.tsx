@@ -24,6 +24,7 @@ type Props = {
   booking: BookingWorkspaceItem;
   canManage: boolean;
   onClose: () => void;
+  onConfirmed?: (booking: NonNullable<BookingActionResult["committedBooking"]>) => void;
   options: BookingWorkspaceData["options"];
   timezone: string;
   inspiration?: ReactNode;
@@ -50,7 +51,7 @@ function actionsFor(status: string): { command: Command; label: string }[] {
 }
 
 /** Existing appointment only. Viewing and editing are separate screens in the same modal lifecycle. */
-export function AppointmentDetailDialog({ booking: incomingBooking, canManage, onClose, timezone, inspiration, customerHistory, relatedActions }: Props) {
+export function AppointmentDetailDialog({ booking: incomingBooking, canManage, onClose, onConfirmed, timezone, inspiration, customerHistory, relatedActions }: Props) {
   const translate = useWorkspaceTranslation();
   const router = useRouter();
   const scope = useExperienceScope()?.context.scope;
@@ -120,7 +121,7 @@ export function AppointmentDetailDialog({ booking: incomingBooking, canManage, o
     setEditing(true); setMore(false); setResult(null);
     dialog.current?.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
   }
-  function run(task: () => Promise<BookingActionResult>, saved = false) {
+  function run(task: () => Promise<BookingActionResult>, returnToList = false) {
     if (running.current || !canManage) return;
     const owner = latest.current;
     running.current = true; setResult(null); setMore(false);
@@ -131,8 +132,14 @@ export function AppointmentDetailDialog({ booking: incomingBooking, canManage, o
         setResult(response);
         if (response.ok) {
           setOperation(null);
-          if (saved) setEditing(false);
-          router.refresh();
+          if (returnToList) {
+            if (response.committedBooking?.id === owner.bookingId) onConfirmed?.(response.committedBooking);
+            // Close through the caller, preserving its day, filters and scroll.
+            // The server action already invalidates the booking read; a second
+            // route refresh would keep the completed dialog waiting needlessly.
+            onClose();
+            if (!response.committedBooking) router.refresh();
+          } else router.refresh();
         }
       } catch {
         if (active.current && latest.current.scope === owner.scope && latest.current.bookingId === owner.bookingId)
@@ -153,7 +160,7 @@ export function AppointmentDetailDialog({ booking: incomingBooking, canManage, o
       if (!signal || signal.aborted || !await confirmNoShowHistory(response.noShowHistory, signal)) return { ok: false, message: "Confirmation cancelled. The appointment is unchanged." };
       if (signal.aborted || !active.current || latest.current.scope !== scope || latest.current.bookingId !== booking.id || !latest.current.canManage) return { ok: false, message: "Your access changed. Reopen this appointment." };
       return runBookingStatusAction({ ...input, acknowledgeNoShow: true });
-    });
+    }, command === "confirm");
   }
   if (!host) return null;
   return createPortal(<dialog ref={dialog} className={styles.dialog} aria-labelledby="appointment-detail-heading" data-testid="appointment-detail-dialog"

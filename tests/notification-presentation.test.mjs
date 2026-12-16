@@ -13,6 +13,10 @@ test('strict preview marker and exact cleanup preserve existing date/focus/fragm
  for(const value of['//evil.invalid','https://evil.invalid','/\\evil.invalid','/bad%5cpath','/bad%00path'])assert.equal(h.safeNotificationDestination(value),false);
 });
 test('closed preview response rejects another account, wrong ID and external target',()=>{
- const payload={presentation:'popup',scopeKey:id(1)+':personal',item:{id:'app:'+id(2),source:'app',title:'New login',body:'Device',meta:'Now',action:{type:'open-app',notificationId:id(2),href:'/settings?section=login-security',workspaceId:null}},destination:{href:'/settings?section=login-security',workspaceId:null}};
+ const payload={presentation:'popup',authorizationScope:'verified-scope',scopeKey:id(1)+':personal',item:{id:'app:'+id(2),source:'app',title:'New login',body:'Device',meta:'Now',action:{type:'open-app',notificationId:id(2),href:'/settings?section=login-security',workspaceId:null}},destination:{href:'/settings?section=login-security',workspaceId:null}};
  assert.equal(h.isNotificationPreviewPayload(payload,id(2),id(1)),true);assert.equal(h.isNotificationPreviewPayload(payload,id(2),id(3)),false);assert.equal(h.isNotificationPreviewPayload(payload,id(3),id(1)),false);assert.equal(h.isNotificationPreviewPayload({...payload,destination:{href:'https://evil.invalid',workspaceId:null}},id(2),id(1)),false);
+});
+test('workspace recovery accepts only the original viewer and exact authorized notice path',()=>{
+ assert.equal(h.notificationWorkspaceRecoveryHref({viewerId:id(1),reopenHref:'/notifications/open/'+id(2)},id(2),id(1)),'/notifications/open/'+id(2));
+ for(const value of[{viewerId:id(3),reopenHref:'/notifications/open/'+id(2)},{viewerId:id(1),reopenHref:'https://evil.invalid/'},{viewerId:id(1),reopenHref:'/notifications/open/'+id(3)},null])assert.equal(h.notificationWorkspaceRecoveryHref(value,id(2),id(1)),null);
 });

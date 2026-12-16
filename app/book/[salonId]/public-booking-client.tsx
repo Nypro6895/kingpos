@@ -36,6 +36,7 @@ import compact from "./booking-wizard.module.css";
 import { BookingAddOnGroups } from "./booking-addon-groups";
 import { BookingServiceRow } from "./booking-service-row";
 import { publicBookingContactErrors, splitPublicBookingName } from "@/lib/public-booking-contact";
+import { clampPublicBookingCalendarDate, publicBookingCalendarBounds, publicBookingCalendarStartAllowed } from "@/lib/public-booking-calendar-bounds";
 
 type PublicBookingClientProps = {
   data: PublicBookingPageData;
@@ -337,16 +338,17 @@ function normalizeStoredBookingDraft(draft: StoredBookingDraft, data: PublicBook
   const splitValid = Boolean(lines.length > 1 && lines.every(line => lineStaffByKey[line.key] || data.settings?.anyProfessionalEnabled));
   const staffValid = staffMode === "any" ? Boolean(data.settings?.anyProfessionalEnabled) : staffMode === "split" ? splitValid : specificValid;
   if (!staffValid) { staffMode = data.settings?.anyProfessionalEnabled ? "any" : "specific"; staffId = ""; }
-  const today = zonedDateKey(new Date(), data.settings?.timezoneIana ?? "UTC");
+  const now = Date.now();
+  const today = zonedDateKey(new Date(now), data.settings?.timezoneIana ?? "UTC");
   const dateValid = /^\d{4}-\d{2}-\d{2}$/.test(draft.date) && !Number.isNaN(Date.parse(`${draft.date}T12:00:00Z`)) &&
     new Date(`${draft.date}T12:00:00Z`).toISOString().slice(0, 10) === draft.date &&
-    draft.date >= today;
+    draft.date >= today && clampPublicBookingCalendarDate(draft.date, data.settings, now) === draft.date;
   const changedServices = selectedServiceIds.length !== draft.selectedServiceIds.length || selectedAddOnSelections.length !== draft.selectedAddOnSelections.length;
   const start = new Date(draft.selectedSlotStart);
-  const timeValid = staffValid && dateValid && !changedServices && !Number.isNaN(start.getTime()) && start.getTime() > Date.now() && zonedDateKey(start, data.settings?.timezoneIana ?? "UTC") === draft.date;
+  const timeValid = staffValid && dateValid && !changedServices && !Number.isNaN(start.getTime()) && start.getTime() > now && publicBookingCalendarStartAllowed(draft.selectedSlotStart, data.settings, now) && zonedDateKey(start, data.settings?.timezoneIana ?? "UTC") === draft.date;
   const restoredStep = Math.min(changedServices || selectedServiceIds.length === 0 ? STEP_SERVICES : !staffValid ? STEP_PROFESSIONAL : !timeValid ? STEP_TIME : STEP_REVIEW, Math.max(STEP_SERVICES, draft.step));
   return {
-    date: dateValid ? draft.date : data.initialSelection.date,
+    date: dateValid ? draft.date : clampPublicBookingCalendarDate(data.initialSelection.date, data.settings, now),
     identityMode: draft.identityMode === "guest" ? "guest" : "choice",
     inspirationRemoved: draft.inspirationRemoved === true,
     staffLinkReleased: draft.staffLinkReleased === true,
@@ -691,6 +693,18 @@ function slotHour(slot: PublicBookingSlot, timezone: string) {
 export function PublicBookingClient({ data, embedded = false, onClose, onBusyChange }: PublicBookingClientProps) {
   const router = useRouter();
   const settings = data.settings;
+  const [bookingWindowNow, setBookingWindowNow] = useState(() => Date.now());
+  const calendarBounds = publicBookingCalendarBounds(settings, bookingWindowNow);
+  const initialDate = clampPublicBookingCalendarDate(data.initialSelection.date, settings, bookingWindowNow);
+  const initialStart = publicBookingCalendarStartAllowed(data.initialSelection.startAt ?? "", settings, bookingWindowNow) ? data.initialSelection.startAt ?? "" : "";
+  useEffect(() => {
+    if (!settings?.onlineBookingWindowEnabled) return;
+    const refresh = () => setBookingWindowNow(Date.now());
+    const timer = window.setInterval(refresh, 30_000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); };
+  }, [settings?.onlineBookingWindowEnabled]);
   const bookingDeposit = data.bookingDeposit?.enabled === true ? data.bookingDeposit : null;
   const submittingBooking = useRef(false);
   const [keepInitialStaff, setKeepInitialStaff] = useState(true);
@@ -729,7 +743,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
   );
 
   const [step, setStep] = useState(
-    Math.min(STEP_REVIEW, Math.max(STEP_SERVICES, data.initialSelection.initialStep)),
+    Math.min(data.initialSelection.startAt && !initialStart ? STEP_TIME : STEP_REVIEW, Math.max(STEP_SERVICES, data.initialSelection.initialStep)),
   );
   const [category, setCategory] = useState<string | null>(null);
   const [expandedServiceId, setExpandedServiceId] = useState<string | null>(null);
@@ -779,7 +793,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
   );
   const [staffId, setStaffId] = useState(data.initialSelection.staffId ?? "");
   const [lineStaffByKey, setLineStaffByKey] = useState<Record<string, string>>({});
-  const [date, setDate] = useState(data.initialSelection.date);
+  const [date, setDate] = useState(initialDate);
   const [slotResult, setSlotResult] = useState<{
     signature: string;
     slots: PublicBookingSlot[];
@@ -787,7 +801,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
     signature: "",
     slots: data.slots,
   });
-  const [selectedSlotStart, setSelectedSlotStart] = useState(data.initialSelection.startAt ?? "");
+  const [selectedSlotStart, setSelectedSlotStart] = useState(initialStart);
   const [availabilityResult, setAvailabilityResult] = useState<{
     hints: AvailabilityHintMap;
     signature: string;
@@ -863,6 +877,20 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
   const [draftReadyScope, setDraftReadyScope] = useState<string | null>(null);
   const restoredSlotStart = useRef<string | null>(null);
   const draftCompleted = useRef(false);
+  useEffect(() => {
+    if (!settings?.onlineBookingWindowEnabled || step >= STEP_DONE || payment || isPending) return;
+    const nextDate = clampPublicBookingCalendarDate(date, settings, bookingWindowNow);
+    if (nextDate === date && (!selectedSlotStart || publicBookingCalendarStartAllowed(selectedSlotStart, settings, bookingWindowNow))) return;
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      setDate(nextDate);
+      setSelectedSlotStart("");
+      restoredSlotStart.current = null;
+      setStep(current => Math.min(current, STEP_TIME));
+    });
+    return () => { active = false; };
+  }, [date, selectedSlotStart, settings, bookingWindowNow, step, payment, isPending]);
   useEffect(() => {
     const reset = () => { draftCompleted.current = true; };
     window.addEventListener("reylumi:experience-reset", reset);
@@ -966,7 +994,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
     draftReadyScope === bookingDraftKey &&
     selectedServiceIds.length > 0 &&
     slotResult.signature === slotRequestSignature
-      ? slotResult.slots
+      ? slotResult.slots.filter(slot => step >= STEP_DONE || payment || isPending || publicBookingCalendarStartAllowed(slot.startAt, settings, bookingWindowNow))
       : [];
   const slotsLoading =
     data.state === "ready" &&
@@ -1012,6 +1040,8 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
         (sum, service) => sum + service.durationMinutes,
         0,
       );
+  const showTotalDuration = summaryServices.every(service => service.showDurationOnBooking !== false)
+    && (!selectedSlot || selectedSlot.lines.every(line => line.showDurationOnBooking !== false));
   const splitSelectionValid = Boolean(
     staffLines.length > 1 &&
       staffLines.every((line) => {
@@ -1192,9 +1222,10 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
           setStaffMode(data.initialSelection.staffMode);
           setStaffId(data.initialSelection.staffId ?? "");
           setLineStaffByKey({});
-          setDate(data.initialSelection.date);
-          setSelectedSlotStart(data.initialSelection.startAt ?? "");
-          setStep(Math.min(STEP_REVIEW, Math.max(STEP_SERVICES, data.initialSelection.initialStep)));
+          setDate(clampPublicBookingCalendarDate(data.initialSelection.date, data.settings));
+          const startAllowed = publicBookingCalendarStartAllowed(data.initialSelection.startAt ?? "", data.settings);
+          setSelectedSlotStart(startAllowed ? data.initialSelection.startAt ?? "" : "");
+          setStep(Math.min(data.initialSelection.startAt && !startAllowed ? STEP_TIME : STEP_REVIEW, Math.max(STEP_SERVICES, data.initialSelection.initialStep)));
           setCustomer({ email: data.currentUser?.email ?? "", firstName: data.currentUser?.firstName ?? initialCustomerName.firstName, lastName: data.currentUser?.lastName ?? initialCustomerName.lastName, phone: data.currentUser?.phone ?? "", notes: "" });
           setIdentityMode("choice");
           setInspirationRemoved(false);
@@ -1359,7 +1390,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
     const findEarliest = !manualDate.current && searchedSelection.current !== selectionSignature;
     if (!initialSlotsLoaded.current) {
       initialSlotsLoaded.current = true;
-      if ((data.availabilityResolved || data.slots.length > 0) && data.initialSelection.staffMode !== "split") slotRequestCache.set(signature, { expires: Date.now() + 30000, promise: Promise.resolve(data.slots) });
+      if ((data.availabilityResolved || data.slots.length > 0) && data.initialSelection.staffMode !== "split" && (!settings?.onlineBookingWindowEnabled || date === data.initialSelection.date)) slotRequestCache.set(signature, { expires: Date.now() + 30000, promise: Promise.resolve(data.slots) });
     }
     const timer = setTimeout(async () => {
       setSlotError(false);
@@ -1372,7 +1403,8 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
         slotRequestCache.set(signature, entry);
       }
       try {
-        const nextSlots = await entry.promise;
+        const responseSlots = await entry.promise;
+        const nextSlots = responseSlots.filter(slot => publicBookingCalendarStartAllowed(slot.startAt, settings));
         entry.settled=true;
         if (!active) return;
         setNoFutureTimes(findEarliest && nextSlots.length === 0);
@@ -1404,7 +1436,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
         ownedController.abort();slotRequestCache.delete(signature);
       }
     };
-  }, [bookingDraftKey, draftReadyScope, data.salon?.salonId, data.state, data.slots, data.availabilityResolved, data.initialSelection.staffMode, date, lineStaffIds, selectedAddOnSelections, selectedServiceIds, slotRequestSignature, staffId, staffMode, availabilityRetry, settings, slotReadDelay]);
+  }, [bookingDraftKey, draftReadyScope, data.salon?.salonId, data.state, data.slots, data.availabilityResolved, data.initialSelection.staffMode, data.initialSelection.date, date, lineStaffIds, selectedAddOnSelections, selectedServiceIds, slotRequestSignature, staffId, staffMode, availabilityRetry, settings, slotReadDelay]);
 
   if (personalStaffUnavailable && data.salon && ["ready", "incomplete", "no_slots"].includes(data.state)) {
     return <main className={`${compact.root} ${embedded ? compact.embedded : ""}`}><section className={compact.shell}>
@@ -1658,7 +1690,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
       }).format(base),
       value,
     };
-  });
+  }).filter(day => !settings.onlineBookingWindowEnabled || day.value >= calendarBounds.minDate && (!calendarBounds.maxDate || day.value <= calendarBounds.maxDate));
   const salonLocation = [data.salon.addressLine1, data.salon.city, data.salon.state].filter(Boolean).join(", ");
   const bookingConfirmed = result?.confirmationStatus
     ? result.confirmationStatus === "confirmed"
@@ -1713,7 +1745,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
   }
 
   const splitStaff = staffLines.length > 1;
-  const staffGroups = splitStaff ? staffLines : [{ key: "all", service: { name: selectedServices.map(service => service.name).join(" + "), durationMinutes: totalMinutes } }];
+  const staffGroups = splitStaff ? staffLines : [{ key: "all", service: { name: selectedServices.map(service => service.name).join(" + "), durationMinutes: totalMinutes, showDurationOnBooking: showTotalDuration } }];
   const optionsParent = selectedServices.find(service => service.id === optionsServiceId);
   const chooseStaff = (lineKey: string, value: string) => {
     setSelectedSlotStart("");
@@ -1803,7 +1835,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
             const options = splitStaff ? serviceStaffNames(data, (line as SummaryLine).service.id) : eligibleStaff;
             const value = splitStaff ? staffMode === "specific" ? staffId : lineStaffByKey[line.key] ?? "" : staffMode === "specific" ? staffId : "";
             const hintKey = (id: string) => splitStaff ? splitHintKey(line.key, id || null) : id ? staffHintKey(id) : "any";
-            return <fieldset className={compact.staffGroup} key={line.key}><legend>{line.service.name} <span className={compact.muted}>&middot; {minutes(line.service.durationMinutes)}</span></legend>
+            return <fieldset className={compact.staffGroup} key={line.key}><legend>{line.service.name}{line.service.showDurationOnBooking !== false && <span className={compact.muted}> &middot; {minutes(line.service.durationMinutes)}</span>}</legend>
               {[...(settings.anyProfessionalEnabled ? [{ id: "", displayName: "Any available", avatarUrl: null }] : []), ...options].map(staff => <label className={compact.staff} data-selected={value===staff.id && (staffMode!=="specific"||Boolean(staffId))} key={staff.id || "any"}>
                 {staff.avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -1819,9 +1851,9 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
           </div> : null}
           <div><h2>Available times</h2>{embedded ? <div className={compact.quickSelection}>{activeInspiration?.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={activeInspiration.imageUrl} alt="" />) : null}<div><div className={compact.selectionTitle}><strong>{selectedServiceNames}</strong>{addMoreButton}</div><p className={compact.muted}>{data.staff.find(staff => staff.id === staffId)?.displayName ?? "Any available"} &middot; <SalonName name={data.salon.name} salonId={data.salon.salonId}/></p><p className={compact.muted}>{minutes(totalMinutes)} &middot; Est. {money(total)}</p></div></div> : null}
+          <img src={activeInspiration.imageUrl} alt="" />) : null}<div><div className={compact.selectionTitle}><strong>{selectedServiceNames}</strong>{addMoreButton}</div><p className={compact.muted}>{data.staff.find(staff => staff.id === staffId)?.displayName ?? "Any available"} &middot; <SalonName name={data.salon.name} salonId={data.salon.salonId}/></p><p className={compact.muted}>{showTotalDuration ? <>{minutes(totalMinutes)} &middot; </> : null}Est. {money(total)}</p></div></div> : null}
           <div className={compact.dates} aria-label="Choose a date">{dateStrip.map(day => <button key={day.value} type="button" aria-label={day.label} aria-pressed={day.value === date} onClick={() => { manualDate.current = true; setSelectedSlotStart(""); setDate(day.value); }}><span>{embedded && day.value === zonedDateKey(new Date(), settings.timezoneIana) ? "Today" : embedded && day.value === addDaysKey(zonedDateKey(new Date(), settings.timezoneIana), 1) ? "Tomorrow" : day.label.split(",")[0].split(" ")[0]}</span><strong>{embedded ? new Intl.DateTimeFormat("en-US", {month:"short",day:"numeric",timeZone:"UTC"}).format(new Date(`${day.value}T12:00:00Z`)) : Number(day.value.slice(-2))}</strong></button>)}</div>
-          <div className={compact.dateControl}><label className={compact.textLink}>Choose date<input className="max-w-[9rem] text-xs text-text-secondary" type="date" aria-label="Choose another date" value={date} min={zonedDateKey(new Date(), settings.timezoneIana)} onChange={event => { if (event.target.value) { manualDate.current = true; setSelectedSlotStart(""); setDate(event.target.value); } }} /></label></div>
+          <div className={compact.dateControl}><label className={compact.textLink}>Choose date<input className="max-w-[9rem] text-xs text-text-secondary" type="date" aria-label="Choose another date" value={date} min={settings.onlineBookingWindowEnabled ? calendarBounds.minDate : zonedDateKey(new Date(), settings.timezoneIana)} max={calendarBounds.maxDate} onChange={event => { if (event.target.value) { manualDate.current = true; setSelectedSlotStart(""); setDate(clampPublicBookingCalendarDate(event.target.value, settings)); } }} /></label></div>
           <div className={compact.timePicker}>
             <button className={compact.icon} aria-label="Earlier times" type="button" onClick={() => timesRail.current?.scrollBy({ left: -240, behavior: "smooth" })}>&lsaquo;</button>
             <div className={compact.times} ref={timesRail}
@@ -1833,19 +1865,19 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
             <button className={compact.icon} aria-label="Later times" type="button" onClick={() => timesRail.current?.scrollBy({ left: 240, behavior: "smooth" })}>&rsaquo;</button>
           </div>
           {slotsLoading ? <p role="status" className={compact.muted}>Checking available times...</p> : slotError ? <p role="alert" className={compact.error}>Times could not be loaded. <button className={compact.textLink} type="button" onClick={() => setAvailabilityRetry(value => value + 1)}>Try again</button></p> : slots.length === 0 ? <div className={compact.emptyState}><p>{noFutureTimes ? "No available times in the current booking window." : "No available times on this date."}</p>{!noFutureTimes ? <button type="button" className={compact.textLink} onClick={findFirstAvailable}>Find first available</button> : null}</div> : <p className={compact.muted}>Available slots follow salon hours.</p>}
-          {selectedSlot ? <div className={compact.selectedTime}><div><strong>{formatTime(selectedSlot.startAt, settings.timezoneIana)}&ndash;{formatTime(selectedSlot.endAt, settings.timezoneIana)}</strong><p className={compact.muted}>{[...new Set(selectedSlot.lines.map(line => line.staffName))].join(" + ")}</p></div><span className={compact.muted}>{minutes(totalMinutes)} &middot; {slotHour(selectedSlot, settings.timezoneIana) < 12 ? "Morning" : "Afternoon"}</span></div> : null}
+          {selectedSlot ? <div className={compact.selectedTime}><div><strong>{formatTime(selectedSlot.startAt, settings.timezoneIana)}&ndash;{formatTime(selectedSlot.endAt, settings.timezoneIana)}</strong><p className={compact.muted}>{[...new Set(selectedSlot.lines.map(line => line.staffName))].join(" + ")}</p></div><span className={compact.muted}>{showTotalDuration ? <>{minutes(totalMinutes)} &middot; </> : null}{slotHour(selectedSlot, settings.timezoneIana) < 12 ? "Morning" : "Afternoon"}</span></div> : null}
           </div></div>
         </section> : null}
         {isReview ? <section><h1 tabIndex={-1}>Review &amp; confirm</h1>
           <div className={compact.receipt}>
             <div className={compact.receiptHeader}>{embedded ? <ReylumiIcon className="h-5 w-5 shrink-0" name="calendar" /> : null}<div><strong>{selectedSlot ? formatDateTime(selectedSlot.startAt, settings.timezoneIana) : "Choose a time"}{selectedSlot ? `\u2013${formatTime(selectedSlot.endAt, settings.timezoneIana)}` : ""}</strong><p className={compact.muted}><SalonName name={data.salon.name} salonId={data.salon.salonId}/> &middot; <SalonAddressLink address={salonLocation} /></p></div></div>
             {embedded ? <div className={compact.selectionTitle}><strong>Services</strong>{addMoreButton}</div> : null}
-            {summaryLines.map((line,index) => <div className={compact.receiptRow} key={line.key}><div><strong>{line.service.name}</strong><p className={compact.muted}>{selectedSlot?.lines[index]?.staffName ?? "Any available"} &middot; {minutes(selectedSlot?.lines[index]?.durationMinutes ?? line.service.durationMinutes)}{line.parentName ? ` \u00b7 Add-on for ${line.parentName}` : ""}</p></div><strong>{money(selectedSlot?.lines[index]?.unitPrice ?? line.service.basePrice)}</strong></div>)}
+            {summaryLines.map((line,index) => <div className={compact.receiptRow} key={line.key}><div><strong>{line.service.name}</strong><p className={compact.muted}>{[selectedSlot?.lines[index]?.staffName ?? "Any available", line.service.showDurationOnBooking !== false && selectedSlot?.lines[index]?.showDurationOnBooking !== false ? minutes(selectedSlot?.lines[index]?.durationMinutes ?? line.service.durationMinutes) : null, line.parentName ? `Add-on for ${line.parentName}` : null].filter(Boolean).join(" · ")}</p></div><strong>{money(selectedSlot?.lines[index]?.unitPrice ?? line.service.basePrice)}</strong></div>)}
           {activeInspiration ? <details className={compact.notes}><summary>{embedded ? "Inspiration (optional)" : "Booked look & notes"}</summary><div className="flex gap-3">{activeInspiration.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img className="h-20 w-20 rounded-lg object-cover" src={activeInspiration.imageUrl} alt="Booked look" />
           ) : null}<div><strong>{activeInspiration.title}</strong><p className={compact.muted}>{activeInspiration.caption ?? activeInspiration.message}</p><button type="button" className={compact.textLink} onClick={removeInspiration}>Remove look</button></div></div></details> : null}
-            <div className={compact.total}><div>Estimated total<p className={compact.muted}>{minutes(totalMinutes)}</p></div><span>{money(total)}</span></div>
+            <div className={compact.total}><div>Estimated total{showTotalDuration && <p className={compact.muted}>{minutes(totalMinutes)}</p>}</div><span>{money(total)}</span></div>
           </div>
           {signedIn && embedded ? <div className={compact.auth}>{data.currentUser?.avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -1867,7 +1899,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
           title={confirmationTitle} confirmed={bookingConfirmed}
           time={selectedSlot ? `${formatDateTime(selectedSlot.startAt, settings.timezoneIana)}–${formatTime(selectedSlot.endAt, settings.timezoneIana)}` : ""}
           salon={<SalonName name={data.salon.name} salonId={data.salon.salonId} />}
-          services={summaryLines.map((line, index) => ({ key: line.key, name: line.service.name, detail: [selectedSlot?.lines[index]?.staffName, minutes(selectedSlot?.lines[index]?.durationMinutes ?? line.service.durationMinutes)].filter(Boolean).join(" · ") }))}
+          services={summaryLines.map((line, index) => ({ key: line.key, name: line.service.name, detail: [selectedSlot?.lines[index]?.staffName, line.service.showDurationOnBooking !== false && selectedSlot?.lines[index]?.showDurationOnBooking !== false ? minutes(selectedSlot?.lines[index]?.durationMinutes ?? line.service.durationMinutes) : null].filter(Boolean).join(" · ") }))}
           estimate={money(total)} address={salonLocation} policy={data.bookingPolicy}
           manageHref={manageHref} accountState={result.accountLinked ? "linked" : signedIn ? "unlinked" : "guest"}
           token={result.manageToken} contact={result.savedContact} salonPhone={data.salon.phone} receipt={result.receipt}
@@ -1877,7 +1909,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
       {step === STEP_DONE && result?.ok && result.accountLinked && result.bookingId ? <BookingRewardPending key={result.bookingId} bookingId={result.bookingId}/> : null}
       {step < STEP_DONE ? <footer data-overlay-sticky-edge="bottom" className={compact.footer}>
         {step === STEP_SERVICES ? <><h2 className={compact.summaryTitle}>Appointment summary</h2><ul className={compact.summaryServices} aria-label="Selected services">{summaryLines.map(line => <li key={line.key}>{line.service.name}</li>)}</ul></> : null}
-        <div className={compact.footerMeta} hidden={embedded && (step === STEP_TIME || step === STEP_REVIEW)}><div className={compact.footerSelection}><div className={compact.selectionTitle}><strong>{summaryLines.length ? `${summaryLines.length} ${summaryLines.length === 1 ? "service" : "services"}` : "Choose services"}</strong>{step > STEP_SERVICES ? addMoreButton : null}</div><small>{minutes(totalMinutes)}</small></div><strong>{money(total)} est.</strong></div><button className={compact.primary} data-testid="public-booking-next" type="button" disabled={primaryActionDisabled} onClick={activatePrimaryAction}>{primaryActionLabel}</button></footer> : null}
+        <div className={compact.footerMeta} hidden={embedded && (step === STEP_TIME || step === STEP_REVIEW)}><div className={compact.footerSelection}><div className={compact.selectionTitle}><strong>{summaryLines.length ? `${summaryLines.length} ${summaryLines.length === 1 ? "service" : "services"}` : "Choose services"}</strong>{step > STEP_SERVICES ? addMoreButton : null}</div>{showTotalDuration && <small>{minutes(totalMinutes)}</small>}</div><strong>{money(total)} est.</strong></div><button className={compact.primary} data-testid="public-booking-next" type="button" disabled={primaryActionDisabled} onClick={activatePrimaryAction}>{primaryActionLabel}</button></footer> : null}
       {optionsServiceId && optionsParent ? <dialog className={compact.dialog} ref={optionsDialog} aria-labelledby="service-options-title" onClose={() => setOptionsServiceId(null)} onClick={event => { if (event.target === event.currentTarget) optionsDialog.current?.close(); }}><div className={compact.dialogTitle}><h2 id="service-options-title">{optionsParent.name} options</h2><button type="button" className={compact.icon} aria-label="Close service options" onClick={() => optionsDialog.current?.close()}>&times;</button></div>
         <BookingAddOnGroups parentServiceId={optionsServiceId}
           options={addOnOptions.filter(option => option.parent.id === optionsServiceId).map(option => option.service)}

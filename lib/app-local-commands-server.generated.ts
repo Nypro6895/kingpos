@@ -435,6 +435,12 @@ import {acceptStaffLinkCode as action431} from "@/app/staff/staff-link-code-acti
 import {issueStaffLinkCode as action432} from "@/app/staff/staff-link-code-actions";
 import {listStaffLinkCodeCandidates as action433} from "@/app/staff/staff-link-code-actions";
 import {viewStaffLinkCode as action434} from "@/app/staff/staff-link-code-actions";
+import {loadSalonSetupStatus as action435} from "@/app/salon-setup/actions";
+import {finishSalonSetup as action436} from "@/app/salon-setup/actions";
+import {loadSalonSetupClaim as action437} from "@/app/claim/actions";
+import {beginBusinessClaimAction as action438} from "@/app/claim/actions";
+import {confirmBusinessClaimAction as action439} from "@/app/claim/actions";
+import {requestBusinessClaimSupportAction as action440} from "@/app/claim/actions";
 const commands: Record<string,(values:unknown[])=>unknown>={
 "action.0dde0f1e1c260096f8675486": (values: unknown[]) => (action0 as unknown as (...args: unknown[]) => unknown)(...values),
 "action.05073222e31d780f4868f2db": (values: unknown[]) => (action1 as unknown as (...args: unknown[]) => unknown)(...values),
@@ -871,5 +877,11 @@ const commands: Record<string,(values:unknown[])=>unknown>={
 "action.1313bf7f1ae2cc3d7570b6aa": (values: unknown[]) => (action432 as unknown as (...args: unknown[]) => unknown)(...values),
 "action.364c175170a3d1163dc270cc": (values: unknown[]) => (action433 as unknown as (...args: unknown[]) => unknown)(...values),
 "action.e41ddc91f6fc44274395cc47": (values: unknown[]) => (action434 as unknown as (...args: unknown[]) => unknown)(...values),
+"action.aca762c86475ae5f025fe04d": (values: unknown[]) => (action435 as unknown as (...args: unknown[]) => unknown)(...values),
+"action.7ad22058b5e2a1d19df0d724": (values: unknown[]) => (action436 as unknown as (...args: unknown[]) => unknown)(...values),
+"action.01d58ddb85e2dfb67dfb3aa9": (values: unknown[]) => (action437 as unknown as (...args: unknown[]) => unknown)(...values),
+"action.1c1bbf0d1633aee7255a8c28": (values: unknown[]) => (action438 as unknown as (...args: unknown[]) => unknown)(...values),
+"action.f85df8d37a8d2e17a7013a4d": (values: unknown[]) => (action439 as unknown as (...args: unknown[]) => unknown)(...values),
+"action.59635a485b53c35a9a50bbb4": (values: unknown[]) => (action440 as unknown as (...args: unknown[]) => unknown)(...values),
 };
 export async function runAppLocalCommand(name:string, values:unknown[]){const action=commands[name];if(!action)throw Object.assign(new Error("Unsupported form"),{status:404});return await action(values);}

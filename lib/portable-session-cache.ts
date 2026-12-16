@@ -1,6 +1,7 @@
 "use client";
 
 import { getAppLocalHost } from "@/lib/app-local-host";
+import { desktopDevice } from "@/lib/portable-device-storage";
 
 export const PORTABLE_CACHE_RELOAD_MESSAGE = "Reload this POS or customer screen to finish updating before signing in. No new session was started.";
 class PortablePreparedSessionError extends Error {
@@ -136,7 +137,7 @@ async function clearLegacyPreparedDocuments(binding?: PortableBinding): Promise<
 }
 /** Persist a confirmed loss for exactly this ID enrollment; newer sessions and drafts stay intact. */
 export async function revokePortablePreparedSession(scope: string, enrollmentGeneration: string): Promise<void> {
-  if (getAppLocalHost().isNative) return;
+  if (getAppLocalHost().isNative || desktopDevice()?.session) return;
   if (!scope || scope.length > 8192 || !enrollmentGeneration || enrollmentGeneration.length > 128) throw new PortablePreparedSessionError();
   const binding = { scope, generation: enrollmentGeneration }, deadline = Date.now() + TOTAL_WAIT;
   try {
@@ -167,6 +168,7 @@ let resetting: Promise<void> | null = null;
  * An old controlling worker cannot gain the new policy until an online update.
  */
 export function resetPortablePreparedSession(): Promise<void> {
+  if (desktopDevice()?.session) return Promise.resolve();
   if (resetting) return resetting;
   const deadline = Date.now() + TOTAL_WAIT;
   const operation = (async () => {
@@ -188,7 +190,7 @@ export function resetPortablePreparedSession(): Promise<void> {
 
 /** Resume offline HTML preparation only after the currently signed-in ID generation is confirmed. */
 export async function resumePortablePreparedSession(scope: string, generation: string): Promise<void> {
-  if (getAppLocalHost().isNative || !("serviceWorker" in navigator)) return;
+  if (getAppLocalHost().isNative || desktopDevice()?.session || !("serviceWorker" in navigator)) return;
   const deadline = Date.now() + TOTAL_WAIT;
   try {
     const registrations = await bounded(navigator.serviceWorker.getRegistrations(), deadline, 3000);

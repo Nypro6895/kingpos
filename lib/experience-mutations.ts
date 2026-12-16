@@ -1,4 +1,4 @@
-export type ExperienceChange = "none" | "data" | "scope";
+export type ExperienceChange = "none" | "data" | "scope" | "notification-read";
 
 // POST is also used for searches, batched reads and delivery telemetry. Those
 // requests do not invalidate an authorized page or the user's browsing cache.
@@ -8,11 +8,18 @@ const PASSIVE_POST = new Set([
   "/api/pos/windows-download", "/api/campaigns/delivery",
   // Badge batches and large native read filters use POST for read transport.
   "/api/membership/salon-badges", "/api/app-local/read",
+  // Read-only endpoints accept structured selections. Normalization returns
+  // bytes to the caller. Upload, save and confirm remain separate mutations.
+  "/api/public-booking/availability", "/api/bookings/edit/preview",
+  "/api/bookings/edit/staff-candidates", "/api/location/suggestions", "/api/images/normalize",
 ]);
 
 /** A cache hint, never an authorization decision. Server authorization remains mandatory. */
 export function classifyExperienceResponse(pathname: string, method: string, request: Headers, response: Headers): ExperienceChange {
   const explicit = response.get("x-reylumi-experience-change");
+  // Only this server's successful exact read-ACK response may avoid the global
+  // role refresh. Its scoped notification resources must still be invalidated.
+  if (explicit === "notification-read" && pathname === "/api/notifications" && method === "POST" && !request.has("Next-Action")) return "notification-read";
   if (explicit === "scope" || explicit === "data") return explicit;
   if (pathname.startsWith("/api/auth/")) return "none";
   if (request.has("Next-Action")) {
