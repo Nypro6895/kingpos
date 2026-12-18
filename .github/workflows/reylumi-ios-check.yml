@@ -1,4 +1,4 @@
-name: Reylumi fresh ipad combined Store source 5bba7a4
+name: Reylumi unsigned iPhone QA for combined source 5bba7a4
 on:
   workflow_dispatch:
     inputs:
@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: reylumi-reviewed-ipad-5bba7a4607e3
+  group: reylumi-reviewed-iphone-qa-5bba7a4607e3
   cancel-in-progress: false
 jobs:
   test-and-archive:
@@ -19,7 +19,7 @@ jobs:
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
       REYLUMI_COLD_POS_PREFLIGHT: '1'
-      REYLUMI_SIMULATOR_FAMILY: ipad
+      REYLUMI_SIMULATOR_FAMILY: iphone
     steps:
       - uses: actions/checkout@v4
         with:
@@ -78,13 +78,13 @@ jobs:
           export PATH="$bin:$PATH"
           test "$(xcodegen --version)" = "Version: 2.49.0"
           echo "$bin" >> "$GITHUB_PATH"
-      - name: Full iPad simulator suite and unsigned archive
+      - name: Full iPhone simulator suite and unsigned archive
         working-directory: ios
         run: bash scripts/check-build.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: reylumi-reviewed-ipad-${{ github.run_number }}
+          name: reylumi-reviewed-iphone-qa-${{ github.run_number }}
           path: |
             ios/build/test.log
             ios/build/cold-pos-preflight.log
