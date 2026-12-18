@@ -232,7 +232,7 @@ final class ReylumiLocalAppViewController: UIViewController, WKNavigationDelegat
         webView.evaluateJavaScript("(()=>{const e=\(json);const host=e.name==='reylumi:app-local-reset'?e.detail:e.detail.host;if(host&&host.scopeEpoch<window.__reylumiAppLocalContext?.scopeEpoch)return;if(e.name==='reylumi:app-local-reset')window.__reylumiAppLocalContext=e.detail;if(e.name==='reylumi:app-local-context'&&e.detail.host)window.__reylumiAppLocalContext=e.detail.host;window.dispatchEvent(new CustomEvent(e.name,{detail:e.detail}));})()", completionHandler: nil)
     }
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
-        guard message.frameInfo.isMainFrame, let url = message.frameInfo.request.url, bundle.owns(url),
+        guard message.frameInfo.isMainFrame, let url = message.frameInfo.reylumiRequestURL, bundle.owns(url),
               let body = message.body as? [String: Any], body["version"] as? Int == 1,
               let id = body["id"] as? String, UUID(uuidString: id) != nil, let kind = body["kind"] as? String,
               pending[id] == nil, pending.count < 100 else { replyHandler(["__hostError": ["status": 403, "message": "App request is not available."]], nil); return }
@@ -330,7 +330,8 @@ final class ReylumiLocalAppViewController: UIViewController, WKNavigationDelegat
         pending[id] = (kind, task)
     }
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-        staffContactPrivacy.observeDocumentPath(action.sourceFrame.request.url?.path)
+        let sourceURL = action.sourceFrame.reylumiRequestURL
+        staffContactPrivacy.observeDocumentPath(sourceURL?.path)
         guard let url = action.request.url else { decisionHandler(.cancel); return }
         if bundle.owns(url) {
             if action.shouldPerformDownload { decisionHandler(.download); return }
@@ -341,7 +342,7 @@ final class ReylumiLocalAppViewController: UIViewController, WKNavigationDelegat
                     // of converting Back into a fresh pushState navigation.
                     decisionHandler(.allow); return
                 }
-                if documentCommitted, action.sourceFrame.isMainFrame, let source = action.sourceFrame.request.url, bundle.owns(source) {
+                if documentCommitted, action.sourceFrame.isMainFrame, let source = sourceURL, bundle.owns(source) {
                     decisionHandler(.cancel)
                     let path = url.path + (url.query.map { "?" + $0 } ?? "") + (url.fragment.map { "#" + $0 } ?? "")
                     if bundle.routeExists(url.path) { emit("reylumi:app-local-navigate", ["path": path]) }
@@ -354,7 +355,7 @@ final class ReylumiLocalAppViewController: UIViewController, WKNavigationDelegat
         if url.absoluteString.hasPrefix("blob:reylumi-app://bundle/") || url.absoluteString == "about:blank" { decisionHandler(action.shouldPerformDownload ? .download : .allow); return }
         decisionHandler(.cancel)
         let policy = NavigationPolicy(origin: origin)
-        let installedSource = action.sourceFrame.isMainFrame && action.sourceFrame.request.url.map(bundle.owns) == true
+        let installedSource = action.sourceFrame.isMainFrame && sourceURL.map(bundle.owns) == true
         guard action.targetFrame?.isMainFrame != false, (action.navigationType == .linkActivated || installedSource), !policy.isExcluded(url), policy.isExternalAllowed(url), presentedViewController == nil else { return }
         if policy.isInternal(url) { onOpenOnline?(url.path + (url.query.map { "?" + $0 } ?? "")) }
         else if let onOpenExternal { onOpenExternal(url) }
@@ -393,7 +394,7 @@ final class ReylumiLocalAppViewController: UIViewController, WKNavigationDelegat
         loadBundle(path: path)
     }
     fileprivate func nativeUI(_ message: WKScriptMessage) {
-        guard message.webView === webView, message.frameInfo.isMainFrame, let url = message.frameInfo.request.url, bundle.owns(url),
+        guard message.webView === webView, message.frameInfo.isMainFrame, let url = message.frameInfo.reylumiRequestURL, bundle.owns(url),
               let value = message.body as? [String: Any] else { return }
         if value["action"] as? String == "staff-contact-privacy-ready" {
             if let token = value["token"] as? String { staffContactPrivacy.acknowledge(token, from: webView) }
@@ -454,12 +455,12 @@ final class ReylumiLocalAppViewController: UIViewController, WKNavigationDelegat
         }
     }
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
-        guard frame.isMainFrame, let url = frame.request.url, bundle.owns(url), presentedViewController == nil else { completionHandler(); return }
+        guard frame.isMainFrame, let url = frame.reylumiRequestURL, bundle.owns(url), presentedViewController == nil else { completionHandler(); return }
         let controller = UIAlertController(title: "Reylumi", message: message, preferredStyle: .alert)
         controller.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler() }); present(controller, animated: true)
     }
     func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
-        guard frame.isMainFrame, let url = frame.request.url, bundle.owns(url), presentedViewController == nil else { completionHandler(false); return }
+        guard frame.isMainFrame, let url = frame.reylumiRequestURL, bundle.owns(url), presentedViewController == nil else { completionHandler(false); return }
         #if DEBUG
         if let presenter = confirmationPresenterForTesting { presenter(message, completionHandler); return }
         #endif

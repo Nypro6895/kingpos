@@ -1,0 +1,41 @@
+{
+  "kind": "change",
+  "changeId": "ios-webkit-empty-source-frame-20261218",
+  "status": "working",
+  "summary": "Stop the TestFlight 120 iPad crash when a WebKit source frame has no request. Preserve external navigation, Staff privacy and origin checks.",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "ios/Reylumi/ReylumiLocalAppViewController.swift",
+    "ios/Reylumi/ReylumiViewController.swift",
+    "ios/Reylumi/ReylumiPortableBridge.swift",
+    "ios/Reylumi/ReylumiNotifications.swift",
+    "ios/Reylumi/CampaignWebsiteBridge.swift",
+    "ios/Reylumi/WebFrameRequest.swift",
+    "ios/ReylumiTests/WebFrameRequestTests.swift",
+    "DEPLOY_QUEUE.md",
+    "vercel.json"
+  ],
+  "dependencies": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\ipad-hotfix-20261218-1226",
+    "commit": "5bba7a4607e3a027b3e4be7e04bb73552342ded1"
+  },
+  "validation": [
+    {
+      "name": "Two matching physical iPad crash traces, signed executable and nil source request",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\stripe-device-qa\\physical120\\ipad120-executable-proof.json"
+    },
+    {
+      "name": "Actual WebKit and nullable source regressions",
+      "result": "pending"
+    }
+  ],
+  "id": "7fd101bf-c631-4067-8b76-25cb22fc8a85",
+  "recordedAt": "2026-12-18T18:27:10.433Z",
+  "worktree": "C:\\Reylumi-worktrees\\ipad-hotfix-20261218-1226",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

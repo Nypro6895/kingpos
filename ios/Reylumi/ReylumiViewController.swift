@@ -371,7 +371,7 @@ final class ReylumiViewController: UIViewController, WKNavigationDelegate, WKUID
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-        staffContactPrivacy.observeDocumentPath(action.sourceFrame.request.url?.path)
+        staffContactPrivacy.observeDocumentPath(action.sourceFrame.reylumiRequestURL?.path)
         guard let url = action.request.url else { decisionHandler(.cancel); return }
         if policy.isExcluded(url) {
             decisionHandler(.cancel)
@@ -511,7 +511,7 @@ final class ReylumiViewController: UIViewController, WKNavigationDelegate, WKUID
     }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard message.webView === webView, message.frameInfo.isMainFrame, let url = message.frameInfo.request.url,
+        guard message.webView === webView, message.frameInfo.isMainFrame, let url = message.frameInfo.reylumiRequestURL,
               policy.isInternal(url), !policy.isExcluded(url), let body = message.body as? [String: Any] else { return }
         switch body["action"] as? String {
         case "staff-contact-privacy-ready":
@@ -662,7 +662,7 @@ final class ReylumiViewController: UIViewController, WKNavigationDelegate, WKUID
 
     func webView(_ webView: WKWebView, runJavaScriptTextInputPanelWithPrompt prompt: String, defaultText: String?, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (String?) -> Void) {
         if let reply = portableBridge.prompt(prompt, frame: frame) { completionHandler(reply); return }
-        guard frame.isMainFrame, let url = frame.request.url, policy.isInternal(url), presentedViewController == nil else { completionHandler(nil); return }
+        guard frame.isMainFrame, let url = frame.reylumiRequestURL, policy.isInternal(url), presentedViewController == nil else { completionHandler(nil); return }
         let controller = UIAlertController(title: "Reylumi", message: prompt, preferredStyle: .alert)
         controller.addTextField { $0.text = defaultText }
         controller.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in completionHandler(nil) })

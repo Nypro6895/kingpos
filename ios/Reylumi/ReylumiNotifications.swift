@@ -141,7 +141,7 @@ final class ReylumiNotificationBridge: NSObject, WKScriptMessageHandlerWithReply
     }
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
         guard let body = message.body as? [String: Any],
-              Self.permits(isMainFrame: message.frameInfo.isMainFrame, url: message.frameInfo.request.url, origin: origin, bundle: bundle, version: body["version"] as? Int, nonce: body["nonce"] as? String, expectedNonce: nonce),
+              Self.permits(isMainFrame: message.frameInfo.isMainFrame, url: message.frameInfo.reylumiRequestURL, origin: origin, bundle: bundle, version: body["version"] as? Int, nonce: body["nonce"] as? String, expectedNonce: nonce),
               let action = body["action"] as? String, ["status", "requestPermission", "setBadge", "activate", "logout"].contains(action) else { replyHandler(nil, "Notification settings are unavailable."); return }
         let epoch = coordinator.epoch
         Task { @MainActor in

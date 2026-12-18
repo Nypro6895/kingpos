@@ -1,3 +1,12 @@
+## 2026-12-18 — Sửa lỗi văng khi WebKit thiếu yêu cầu trang nguồn trên iPad
+- Phạm vi: iOS 1.0.1, iPad và iPhone, TestFlight nội bộ.
+- File chính: WebFrameRequest.swift, WebFrameRequestTests.swift, hai WebView controller, CampaignWebsiteBridge, ReylumiNotifications, ReylumiPortableBridge, vercel.json.
+- Thay đổi & lý do: đọc request Objective-C tùy chọn ở WKFrameInfo. Hai crash trên iPadOS 17.7.11 bản 120 trùng lệnh ép kiểu với giá trị nil.
+- Ảnh hưởng / rủi ro: giữ nguyên yêu cầu đích, kiểm tra nguồn, màn che Staff và phiên. Khi thiếu nguồn, không cấp quyền cho thông điệp web. Không sửa tài khoản, DB, web hay thanh toán.
+- Cần làm khi deploy: kiểm tra cả hai họ máy, chỉ tải TestFlight nội bộ sau khi đạt. Tắt tự phát hành web ở riêng nhánh CI của bản sửa. Không gửi App Review.
+- Đã kiểm tra: đối chiếu UUID, hai báo cáo crash, thanh ghi và mã máy. Kiểm thử bổ sung cho nguồn nil, nguồn thay đổi, thông điệp WebKit và quyền Portable. Cần kiểm tra lại trên iPad thật sau cập nhật.
+- Trạng thái: chờ deploy
+
 ## 2026-12-17 — Phát hành chung tám nhóm thay đổi sau bản 16/12
 - Phạm vi: web, backend, DB, Windows Online và iOS TestFlight cho iPhone và iPad.
 - File chính: app/pos, desktop, app/bookings, app/account, lib/booking-notifications.ts, app/campaigns, app/market, ios/Reylumi, supabase/migrations và vercel.json.

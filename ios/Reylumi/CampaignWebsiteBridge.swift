@@ -30,7 +30,7 @@ final class CampaignWebsiteBridge: NSObject, WKScriptMessageHandlerWithReply {
                                didReceive message: WKScriptMessage,
                                replyHandler: @escaping (Any?, String?) -> Void) {
         guard message.name == Self.name, message.frameInfo.isMainFrame,
-              let source = message.frameInfo.request.url, let view = message.webView,
+              let source = message.frameInfo.reylumiRequestURL, let view = message.webView,
               let current = view.url, trusted(view, source), trusted(view, current),
               let command = message.body as? String,
               command != "open" || !opening else { replyHandler(false, nil); return }

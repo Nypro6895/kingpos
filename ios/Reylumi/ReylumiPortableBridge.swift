@@ -130,7 +130,7 @@ final class ReylumiPortableBridge: NSObject, WKScriptMessageHandlerWithReply {
         return authorized(scope) != nil
     }
     private func valid(_ body: [String: Any], frame: WKFrameInfo) -> Bool {
-        body["version"] as? Int == 1 && body["nonce"] as? String == nonce && ReylumiPortableBridgePolicy.trusted(origin: origin, frameURL: frame.request.url, currentURL: webView?.url, isMainFrame: frame.isMainFrame, path: body["path"] as? String)
+        body["version"] as? Int == 1 && body["nonce"] as? String == nonce && ReylumiPortableBridgePolicy.trusted(origin: origin, frameURL: frame.reylumiRequestURL, currentURL: webView?.url, isMainFrame: frame.isMainFrame, path: body["path"] as? String)
     }
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
         guard let body = message.body as? [String: Any], valid(body, frame: message.frameInfo), let action = body["action"] as? String, pending < 32 else { replyHandler(error("Portable storage is not available on this page.", code: "untrusted-page"), nil); return }
