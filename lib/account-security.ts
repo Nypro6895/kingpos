@@ -405,6 +405,13 @@ async function maybeSendLoginSmsAlert(input: {
     return;
   }
 
+  // Require a current Auth-confirmed match at delivery time. A cached profile,
+  // a recovery contact or a QR receipt cannot authorize a security alert.
+  const current = await input.supabase.rpc("my_login_sms_contact_safe", {
+    p_phone: input.user.phone,
+  });
+  if (current.error || current.data !== true) return;
+
   const result = await sendLoginSmsAlert({
     deviceLabel: input.snapshot.deviceLabel,
     locationLabel: input.snapshot.locationLabel,

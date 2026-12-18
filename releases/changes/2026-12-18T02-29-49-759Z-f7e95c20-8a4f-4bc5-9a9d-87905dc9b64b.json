@@ -1,0 +1,86 @@
+{
+  "status": "ready",
+  "source": {
+    "commit": "abdee2bf9887fbc416f7533489849ba9717abc07",
+    "previous": "2531e9ea27f7394ba83c62345dda463e703427ad",
+    "snapshot": "C:\\Reylumi\\artifacts\\portable-staff-tiles-20261217\\source",
+    "baseline": "a9d8a3a2a616d3780d5674bfe4ae0a99cca27543"
+  },
+  "validation": [
+    {
+      "name": "Production build (336 pages and 593 offline assets)",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/portable-staff-tiles-20261217/build.log"
+    },
+    {
+      "name": "TypeScript noEmit",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/portable-staff-tiles-20261217/check-types-status.txt"
+    },
+    {
+      "name": "Changed test lint and baseline parity. Existing 25 errors and 186 warnings unchanged.",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/portable-staff-tiles-20261217/lint-comparison.txt"
+    },
+    {
+      "name": "Chromium 56/56 POS tests",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/portable-staff-tiles-20261217/Chromium.log"
+    },
+    {
+      "name": "WebKit selection and rotation, long names, frozen checkout outcome 3/3",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/portable-staff-tiles-20261217/webkit.log"
+    },
+    {
+      "name": "Chromium actual build CSS and isolated React fixture with 38 viewport sizes and 3 ticket states. Local draft refusal expected.",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/portable-staff-tiles-20261217/after/checks.json"
+    },
+    {
+      "name": "WebKit actual build CSS and isolated React fixture with 38 sizes and 3 ticket states",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/portable-staff-tiles-20261217/wk-matrix/checks.json"
+    },
+    {
+      "name": "Working and Holding accessible on 18 viewport sizes",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/portable-staff-tiles-20261217/statuses/checks.json"
+    },
+    {
+      "name": "No fewer staff or service columns and same keypad positions in 18 pairs",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/portable-staff-tiles-20261217/comparison.txt"
+    },
+    {
+      "name": "Local bundle verification targeting Safari 16, no assets written",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/portable-staff-tiles-20261217/native.log"
+    }
+  ],
+  "files": [
+    "app/pos/pos-approved-layout.css",
+    "tests/portable-completion-keyboard-layout.browser.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "kind": "change",
+  "summary": "Current Portable tablet keypad plus larger staff cards with 14px names and an inset selection border. Bundled iOS UI needs a rebuild at release. Local browser evidence only.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "changeId": "portable-keypad-tablet-20261217",
+  "dependencies": [],
+  "supersedesEvents": [
+    "f7642ba8-798c-4d94-b275-7bf3e7553207"
+  ],
+  "id": "f7e95c20-8a4f-4bc5-9a9d-87905dc9b64b",
+  "recordedAt": "2026-12-18T02:29:49.759Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-keypad-tablet-20261217",
+  "deletedFiles": [],
+  "fileHashes": {
+    "app/pos/pos-approved-layout.css": "31361f74edbb9b2954ecdee4439b7ce7a53de98923259d0e4a1a4d289ed1ca30",
+    "tests/portable-completion-keyboard-layout.browser.test.mjs": "b11267ab59ed981f565f94ce309ffb9339887c04ce1804fc68c0cde75f0d1ea5",
+    "DEPLOY_QUEUE.md": "e64f13d607ce4f126ec27d9f19aab3bc9cb155fc276e248c0f15b57959d5653d"
+  }
+}

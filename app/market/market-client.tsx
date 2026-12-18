@@ -23,6 +23,7 @@ import type { BookingPolicyState } from "@/types/booking-policy";
 
 import {
   WorkspaceText,
+  useWorkspaceLocale,
   useWorkspaceTranslation,
 } from "@/components/workspace-language";
 
@@ -41,7 +42,7 @@ import { PublisherLink } from "./publisher-link";
 import { DeveloperAppDetails, developerAppCount, developerMarketForSalon } from "./developer-app-details";
 import type { OwnerMarketState } from "@/types/market-platform-owner";
 import { sampleApps, type MarketApp } from "./sample-apps";
-import { CardCheckoutPanel as BankCheckoutPanel } from "./card-checkout-panel";
+import { CardCheckoutPanel } from "./card-checkout-panel";
 import type { MarketBankBillingState } from "@/types/market-bank-billing";
 import { marketAppsWithBankPricing } from "@/lib/market-catalog-view";
 import styles from "./market.module.css";
@@ -176,6 +177,7 @@ function MarketClientBody({
   const developerMarket = developerMarketForSalon(incomingDeveloperMarket, marketSalonId);
 
   const __vt = useWorkspaceTranslation();
+  const workspaceLocale = useWorkspaceLocale();
 
   const router = useRouter();
   const [membershipNow,setMembershipNow]=useState(()=>Date.now());
@@ -196,6 +198,8 @@ function MarketClientBody({
     setBankSource(bankBillingState);
     setBankBilling(bankBillingState);
   }
+  // The versioned catalog supplies prices, including for card subscriptions.
+  // Its bank invoice settings do not describe the checkout offered here.
   const bankCheckout = Boolean(bankBilling && bankBilling.settings.version > 0);
   const apps =
     bankCheckout && bankBilling
@@ -614,9 +618,9 @@ function MarketClientBody({
         </header>
         {paymentReturn && (
           <p role="status" className={styles.previewNote}>
-            {paymentReturn === "received"
+            <WorkspaceText text={paymentReturn === "received"
               ? "Checkout completed. Payment confirmation may take a moment. Access starts only after the payment is verified; refresh Market to check your subscription."
-              : "You left checkout. No new plugin access was granted. You can reopen the plugin to continue."}
+              : "You left checkout. No new plugin access was granted. You can reopen the plugin to continue."} />
           </p>
         )}
         <section className={styles.hero} aria-labelledby="market-feature-title">
@@ -654,15 +658,17 @@ function MarketClientBody({
         </section>
         {bankCheckout ? (
           <p className={styles.previewNote}>
-            {bankBilling?.settings.enabled && bankBilling.settings.ready
-              ? "Pay for a plugin by bank transfer using your order's reference. Access starts after the payment is verified. Each monthly period is a separate order; no automatic debit."
-              : "Bank checkout is not enabled yet. Free features, drafts and existing subscription management remain available."}
+            <WorkspaceText text={cardReady
+              ? "Plugin subscriptions paid by card renew monthly until canceled."
+              : "New card subscriptions are currently unavailable."} />
+            {membershipPlugins.length > 0 && (
+              <> <WorkspaceText text="Features included in your membership need no separate purchase." /></>
+            )}
           </p>
         ) : (
           !paymentsAvailable && (
             <p className={styles.previewNote}>
-              Payment checkout is currently unavailable. Free plugins and
-              existing subscription management remain available.
+            <WorkspaceText text="Payment checkout is currently unavailable. Free plugins and existing subscription management remain available." />
             </p>
           )
         )}
@@ -761,8 +767,8 @@ function MarketClientBody({
                 ))}
               </div>
               <div className={styles.priceLine}>
-                <strong>{membershipPlugins.includes(app.id) ? "Activated" : app.price}</strong>
-                <span>{membershipPlugins.includes(app.id) ? "Included with your membership" : app.trial}</span>
+                    <strong>{membershipPlugins.includes(app.id) ? __vt("Activated") : app.price}</strong>
+                    <span>{membershipPlugins.includes(app.id) ? __vt("Included with your membership") : app.trial}</span>
               </div>
               <div className={styles.cardBottom}>
                 <span>
@@ -884,12 +890,12 @@ function MarketClientBody({
                     item.plugin_id === selected.id && !item.fulfillment_ready,
                 ) && (
                   <p className={styles.previewNote}>
-                    {selected.id === "print-check" && !CHECK_WRITER_PRINTING_AVAILABLE
-                      ? <WorkspaceText text={CHECK_WRITER_UNAVAILABLE_MESSAGE} />
+                    <WorkspaceText text={selected.id === "print-check" && !CHECK_WRITER_PRINTING_AVAILABLE
+                      ? CHECK_WRITER_UNAVAILABLE_MESSAGE
                       : MARKET_TRIAL_PLUGINS.some((id) => id === selected.id) ||
                     selected.id === "vietnamese-language"
-                      ? "Free trial available · Paid purchases are being prepared and are not available yet."
-                      : "Preview · This plugin is being prepared. Bank payment and activation become available after its integration is ready."}
+                      ? "Paid purchases are currently unavailable. Check your trial eligibility below."
+                      : "Preview only. This plugin is not yet available for purchase or activation."} />
                   </p>
                 )}
               {selected.id === "campaigns" ? (
@@ -982,7 +988,11 @@ function MarketClientBody({
                   <li key={permission}>{permission}</li>
                 ))}
               </ul>
-              {membershipCoverage && membershipPlugins.includes(selected.id) && <p role="status">Included with your salon membership through {new Date(membershipCoverage.ends_at).toLocaleDateString("en-US")}. Activated automatically. No separate purchase is required. Configure the feature below.</p>}
+              {membershipCoverage && membershipPlugins.includes(selected.id) && (
+                <p role="status">
+                  <WorkspaceText text={`Included with your salon membership until ${new Date(membershipCoverage.ends_at).toLocaleString(workspaceLocale, { dateStyle: "medium", timeStyle: "short" })}. Activated automatically. No separate purchase is required. Configure the feature below.`} />
+                </p>
+              )}
               {(selected.id !== "print-check" || CHECK_WRITER_PRINTING_AVAILABLE) && !membershipPlugins.includes(selected.id) && MARKET_TRIAL_PLUGINS.some((id) => id === selected.id) && (
                 <MarketTrialPanel
                   key={`${experienceScope}:${selected.id}`}
@@ -1009,7 +1019,7 @@ function MarketClientBody({
                   "checkin-receipt",
                   "vietnamese-language",
                 ].includes(selected.id) && (
-                  <BankCheckoutPanel
+                  <CardCheckoutPanel
                     accessRevision={accessRevision}
                     experienceScope={experienceScope}
                     onMarketRefresh={onMarketRefresh}
@@ -1095,13 +1105,13 @@ function MarketClientBody({
                 <>
                   {selected.id === "checkin-receipt" && !membershipPlugins.includes(selected.id) && (
                     <p>
-                      {checkinReceipt.active
-                        ? checkinReceipt.paid && checkinReceipt.subscribed
-                          ? "Paid access is active. Manage your existing subscription to control renewal."
-                          : "Access is active. Trial or bank-paid access does not renew automatically."
+                      <WorkspaceText text={checkinReceipt.active
+                        ? checkinReceipt.subscribed
+                          ? "Access is active. Open Manage subscription to review billing and renewal."
+                          : "Access is active. No subscription is linked to this feature."
                         : checkinReceipt.subscribed
                           ? "Payment needs attention. Open Manage subscription to review your invoice or payment method."
-                          : "Subscribe to activate Check-in Receipt for this salon."}
+                          : "Subscribe to activate Check-in Receipt for this salon."} />
                     </p>
                   )}
                   <p role="status">
@@ -1126,9 +1136,9 @@ function MarketClientBody({
                         <WorkspaceText text="Updating…" />
                       ) : selected.id === "checkin-receipt" ? (
                         checkinReceipt.subscribed ? (
-                          "Manage subscription"
+                          <WorkspaceText text="Manage subscription" />
                         ) : (
-                          "Subscribe · $4.70 / month"
+                          <WorkspaceText text="Subscribe · $4.70 / month" />
                         )
                       ) : added.includes(selected.id) ? (
                         <WorkspaceText text="Remove from Reylumi" />

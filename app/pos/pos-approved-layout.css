@@ -32,8 +32,10 @@ html [data-pos-desk-frame] [data-pos-desk-root][data-pos-desk-surface="portable"
   & [data-pos-receipt-total]>span:last-child{font-size:24px;line-height:28px}
   & [data-pos-saved-save]{min-height:44px;padding:0 4px;font-size:12px;font-weight:500;background:transparent;border:0;box-shadow:none}
   & [data-pos-saved-save] svg{width:15px;height:15px}
-  & [data-pos-fixed-number-keys]{flex:none;grid-auto-rows:52px;grid-template-rows:repeat(4,52px);min-height:0;gap:6px}
-  & [data-pos-fixed-number-keys]>button{height:52px;min-height:52px;padding:0;font-size:19px;box-shadow:none;transform:none}
+  --pos-key-height:52px;
+  --pos-key-font:19px;
+  & [data-pos-fixed-number-keys]{flex:none;grid-auto-rows:var(--pos-key-height);grid-template-rows:repeat(4,var(--pos-key-height));min-height:0;gap:6px}
+  & [data-pos-fixed-number-keys]>button{height:var(--pos-key-height);min-height:44px;padding:0;font-size:var(--pos-key-font);box-shadow:none;transform:none}
   & [data-pos-adjustments]{display:none}
   & [data-pos-compact-adjustments]{display:flex;margin:0;min-width:0;gap:6px}
   & [data-pos-compact-adjustments]>button{min-height:44px;min-width:0;padding:0 5px;font-size:12px;gap:5px;white-space:nowrap}
@@ -63,12 +65,23 @@ html [data-pos-desk-frame] [data-pos-desk-root][data-pos-desk-surface="portable"
     & [data-pos-board-heading]{margin:0 0 8px;gap:6px;min-height:22px}
     & [data-pos-board-heading]>h2{font-size:14px;font-weight:500}
     & [data-pos-board-heading]>p{padding:0;background:transparent;border:0;font-size:11px;font-weight:400;color:var(--pg-muted,var(--text-secondary))}
-    & [data-pos-staff-grid]{height:auto;min-height:0;max-height:min(35%,180px);flex:0 0 auto;grid-template-columns:repeat(auto-fill,64px);grid-auto-rows:56px;gap:6px;padding:0;overflow:auto;align-content:start;scrollbar-width:thin}
-    & [data-pos-staff-grid]>button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;width:64px;height:56px;min-height:56px;padding:4px;gap:0;aspect-ratio:auto;transform:none;box-shadow:none}
-    & [data-pos-staff-name]{max-width:100%;font-size:12px!important;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
-    & [data-pos-staff-counts]{display:flex;align-items:baseline;justify-content:center;gap:6px;line-height:23px}
-    & [data-pos-staff-large-count]{font-size:21px!important;line-height:23px;margin:0;font-weight:600}
-    & [data-pos-staff-small-count]{font-size:12px;line-height:16px;margin:0;font-weight:400}
+    & [data-pos-staff-grid]{
+      --staff-tile-height:64px;
+      grid-template-columns:repeat(auto-fill,72px);grid-auto-rows:minmax(var(--staff-tile-height),auto);gap:6px;
+      /* Reserve up to three regular rows. Working / Holding can wrap within a row. */
+      height:auto;min-height:0;max-height:min(35%,calc(3 * var(--staff-tile-height) + 12px));
+      flex:0 0 auto;padding:0;overflow:auto;align-content:start;scrollbar-width:thin
+    }
+    & [data-pos-staff-grid]>button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;width:100%;height:auto;min-height:var(--staff-tile-height);padding:4px;gap:0;aspect-ratio:auto;transform:none;box-shadow:none}
+    /* The shared corner dot overlaps longer names on these compact cards. */
+    & [data-pos-staff-grid]>button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--pg-accent,#087e77)}
+    & [data-pos-staff-grid]>button[aria-pressed=true]::after{display:none}
+    & [data-pos-staff-grid]>button:focus-visible{outline:2px solid var(--pg-ink,#233b3d);outline-offset:-4px}
+    & [data-pos-staff-name]{max-width:100%;font-size:14px!important;line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+    & [data-pos-staff-name]+span:not([data-pos-staff-counts]){line-height:12px;overflow-wrap:anywhere}
+    & [data-pos-staff-counts]{display:flex;align-items:baseline;justify-content:center;gap:6px;line-height:24px}
+    & [data-pos-staff-large-count]{font-size:22px!important;line-height:24px;margin:0;font-weight:600}
+    & [data-pos-staff-small-count]{font-size:13px;line-height:16px;margin:0;font-weight:400}
     & [data-pos-service-workspace]{display:flex;flex:1;min-height:0;margin-top:8px;padding-top:0;border:0;overflow:hidden}
     & .pos-catalog-toolbar{min-height:44px;margin-bottom:6px;gap:6px}
     & .pos-catalog-toolbar h2{font-size:14px;font-weight:500}
@@ -86,27 +99,51 @@ html [data-pos-desk-frame] [data-pos-desk-root][data-pos-desk-surface="portable"
     & .pos-catalog-addon-hint{font-size:11px;margin-bottom:4px}
   }
 
+  /* Use the available height for four equal rows, independently of the
+     catalog and ticket. Ease back to the 52px desktop keys by 1440px. */
+  @media(min-width:768px) and (max-width:1440px) and (min-height:600px) {
+    & {
+      --pos-key-height:clamp(52px,min(8.5dvh,52px + (1440px - 100vw) / 6),72px);
+      --pos-key-font:calc(19px + (var(--pos-key-height) - 52px) / 4);
+    }
+  }
+
   @media(min-width:768px) and (min-height:401px) and (max-width:1100px), (min-width:768px) and (min-height:401px) and (max-height:700px) {
-    & {grid-template-columns:224px minmax(0,1fr) 232px!important;gap:6px!important}
+    & {grid-template-columns:224px minmax(0,1fr) var(--pos-keypad-width,232px)!important;gap:6px!important}
+    @media(min-height:600px) and (max-width:1439px) {
+      /* Keep four service tiles and the scrollbar at 1024px in landscape. */
+      & {--pos-keypad-width:clamp(232px,26vw,264px)}
+      & [data-pos-amount-scroll]{padding-inline:4px}
+      /* Leave the receipt, gaps and at least 284px for four staff and two services. */
+      @media(orientation:portrait) {
+        & {--pos-keypad-width:clamp(232px,min(32vw,100% - 520px),264px)}
+      }
+    }
     & [data-pos-receipt-panel]{padding:4px}
     & [data-pos-receipt-line]{min-height:44px}
     & [data-pos-receipt-footer]{min-height:44px}
     & [data-pos-receipt-total]>span:last-child{font-size:22px;line-height:24px}
     & [data-pos-staff-turn-board]{padding:8px 8px 62px}
     & [data-pos-board-heading]>p{display:none}
-    & [data-pos-staff-grid]{grid-template-columns:repeat(auto-fill,60px);grid-auto-rows:52px}
-    & [data-pos-staff-grid]>button{width:60px;height:52px;min-height:52px}
-    & [data-pos-amount-scroll]{display:grid;grid-template-columns:minmax(0,1fr) 92px;grid-template-rows:44px 188px 44px;padding:4px;gap:4px}
-    & [data-pos-current-input]{grid-column:1;grid-row:1;border-bottom:0;padding:0 4px}
-    & [data-pos-current-input]>p:first-child{display:none}
-    & [data-pos-current-input]>p:last-child{font-size:24px}
-    & [data-pos-keypad-edit]{grid-column:2;grid-row:1;gap:4px}
-    & [data-pos-keypad-edit]>button{min-width:44px;font-size:11px;border-color:transparent;background:transparent}
-    & [data-pos-fixed-number-keys]{grid-column:1 / -1;grid-row:2;grid-template-rows:repeat(4,44px);grid-auto-rows:44px;gap:4px}
-    & [data-pos-fixed-number-keys]>button{height:44px;min-height:44px;font-size:18px}
-    & [data-pos-compact-adjustments]{grid-column:1 / -1;grid-row:3;gap:4px}
-    & [data-pos-compact-adjustments]>button{font-size:11px;gap:4px}
-    & [data-pos-compact-adjustments]>button svg{width:13px;height:13px}
+    & [data-pos-staff-grid]{--staff-tile-height:60px;column-gap:4px}
+    /* Share spare width between tiles. Keep four columns at 768px and six at 900px. */
+    @media(max-width:960px) {
+      & [data-pos-staff-grid]{grid-template-columns:repeat(auto-fill,minmax(60px,1fr))}
+    }
+    /* Keep the low-profile controls on short windows and wide desktops. */
+    @media(max-height:599px), (min-width:1440px) {
+      & {--pos-key-height:44px;--pos-key-font:18px}
+      & [data-pos-amount-scroll]{display:grid;grid-template-columns:minmax(0,1fr) 92px;grid-template-rows:44px max-content 44px;padding:4px;gap:4px}
+      & [data-pos-current-input]{grid-column:1;grid-row:1;border-bottom:0;padding:0 4px}
+      & [data-pos-current-input]>p:first-child{display:none}
+      & [data-pos-current-input]>p:last-child{font-size:24px}
+      & [data-pos-keypad-edit]{grid-column:2;grid-row:1;gap:4px}
+      & [data-pos-keypad-edit]>button{min-width:44px;font-size:11px;border-color:transparent;background:transparent}
+      & [data-pos-fixed-number-keys]{grid-column:1 / -1;grid-row:2;gap:4px}
+      & [data-pos-compact-adjustments]{grid-column:1 / -1;grid-row:3;gap:4px}
+      & [data-pos-compact-adjustments]>button{font-size:11px;gap:4px}
+      & [data-pos-compact-adjustments]>button svg{width:13px;height:13px}
+    }
     & [data-pos-checkout-footer]{min-height:54px;padding:4px}
     & [data-pos-checkout-actions]{grid-template-columns:66px minmax(0,1fr);gap:4px}
     & [data-pos-benefits-strip]{display:flex;grid-column:2;grid-row:4;align-self:end;align-items:center;min-height:44px;margin:0 8px 8px;padding:0;border-top:1px solid var(--pg-line,var(--border-subtle,#cbdcda));z-index:2}
@@ -127,7 +164,7 @@ html [data-pos-desk-frame] [data-pos-desk-root][data-pos-desk-surface="portable"
      44px checkout/menu row. Remove empty tracks, never shrink the keys. */
   @media(min-width:768px) and (min-height:401px) and (max-height:450px) {
     & {grid-template-rows:max-content minmax(44px,1fr)!important;row-gap:0!important}
-    & [data-pos-amount-scroll]{grid-template-rows:44px 182px 44px;padding-block:2px;row-gap:2px}
+    & [data-pos-amount-scroll]{padding-block:2px;row-gap:2px}
     & [data-pos-fixed-number-keys]{row-gap:2px}
     & [data-pos-checkout-footer]{grid-row:2;min-height:44px;padding-block:0;border-block-width:0}
     & [data-pos-benefits-strip]{grid-row:2;margin-bottom:0;border-top:0}

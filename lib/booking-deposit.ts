@@ -8,6 +8,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { bookingDepositCents, EMPTY_BOOKING_DEPOSIT, type BookingDepositSettings, type BookingDepositState } from "@/types/booking-deposit";
 import type { PublicBookingActionResult } from "@/lib/public-booking";
 import { REYLUMI_METADATA_BASE } from "@/lib/reylumi-config";
+import { bookingCheckoutUrl } from "@/lib/booking-checkout-url";
 
 export async function depositStripe(path: string, account?: string, form?: URLSearchParams, key?: string) {
   const secret = process.env.BOOKING_STRIPE_SECRET_KEY;
@@ -115,9 +116,10 @@ export async function checkoutBookingDepositOrder(order: BookingDepositCheckoutO
   }
   if (session.status === "expired") throw new Error("Payment expired. Refresh and choose your appointment again.");
   if (session.status === "complete") return { ok: false, message: "Payment received. Confirming your appointment…", payment: { token: order.token, checkout, account: order.stripe_account, amountCents: amount } };
-  if (checkout === "hosted" && (typeof session.url !== "string" || new URL(session.url).hostname !== "checkout.stripe.com")) throw new Error("Secure checkout could not open.");
+  const url = checkout === "hosted" ? bookingCheckoutUrl(session.url) : null;
+  if (checkout === "hosted" && !url) throw new Error("Secure checkout could not open.");
   return { ok: false, code: "payment_required", message: "Pay before confirming your appointment.",
-    payment: { token: order.token, checkout, account: order.stripe_account, amountCents: amount, url: session.url, clientSecret: session.client_secret } };
+    payment: { token: order.token, checkout, account: order.stripe_account, amountCents: amount, url: url ?? undefined, clientSecret: session.client_secret } };
 }
 
 // Only return the minimum customer-facing receipt; never expose the stored booking input.
@@ -186,7 +188,8 @@ export async function bookingDepositStatus(token: string) {
   if (order.status === "pending" && order.checkout === "hosted" && order.stripe_session) {
     const session = await depositStripe(`checkout/sessions/${order.stripe_session}`, order.stripe_account);
     if (session.status === "expired") return { ok: false, code: "expired", message: "Payment expired. Return to the salon booking page to choose an appointment." };
-    if (session.status === "open" && typeof session.url === "string" && new URL(session.url).hostname === "checkout.stripe.com") return { ok: false, message: "Your appointment will be submitted after payment.", payment: { token, checkout: "hosted" as const, account: order.stripe_account, amountCents: order.amount_cents, url: session.url } };
+    const url = bookingCheckoutUrl(session.url);
+    if (session.status === "open" && url) return { ok: false, message: "Your appointment will be submitted after payment.", payment: { token, checkout: "hosted" as const, account: order.stripe_account, amountCents: order.amount_cents, url } };
   }
   return { ok: false, code: order.status, message: order.status === "refunded" ? "The appointment could not be booked. Your payment was refunded." : "Waiting for payment confirmation…" };
 }

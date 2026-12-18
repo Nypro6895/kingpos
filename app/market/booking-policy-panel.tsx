@@ -2,6 +2,7 @@
 import { useScopedMarketActions } from "./scoped-market-client";
 import {openMarketPayment} from "@/lib/open-market-payment";
 import { ActionFeedback } from "@/components/action-feedback";
+import { WorkspaceText } from "@/components/workspace-language";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { BOOKING_POLICY_TEMPLATE, type BookingPolicyState } from "@/types/booking-policy";
@@ -17,8 +18,11 @@ export function BookingPolicyPanel({ state, paymentsAvailable = true, bankChecko
  const [operation,setOperation]=useState<"save"|"payment"|null>(null);
  const router=useRouter();
  return <section aria-label="Edit booking rules">
-  <h3>Your salon&apos;s booking rules</h3>
-  <p>{membershipActive ? "Activated · Included with your membership." : `${monthlyPrice} USD per salon.`} Edit the suggested rules to match your salon before publishing.</p>
+  <h3><WorkspaceText text="Your salon's booking rules" /></h3>
+  <p>{membershipActive
+    ? <><WorkspaceText text="Activated · Included with your membership" />.</>
+    : <WorkspaceText text={`${monthlyPrice} USD per salon.`} />}{" "}
+    <WorkspaceText text="Edit the suggested rules to match your salon before publishing." /></p>
   <fieldset disabled={busy} className={styles.languageOptions}>
    <label htmlFor="booking-policy-content">Booking rules</label>
    <textarea id="booking-policy-content" value={content} onChange={event=>setContent(event.target.value)} maxLength={6000} rows={12} style={{width:"100%",padding:12,border:"1px solid #ccc",borderRadius:12}} />
@@ -27,7 +31,7 @@ export function BookingPolicyPanel({ state, paymentsAvailable = true, bankChecko
    <label><input type="checkbox" checked={published} onChange={event=>setPublished(event.target.checked)} />Show rules on the salon&apos;s booking page</label>
   </fieldset>
   <p>{state.active ? "Access active. Saved rules appear when publication is enabled." : "Save your draft now. Rules become visible after your subscription is active and publication is enabled."}</p>
-  {!bankCheckout && !paymentsAvailable && !state.subscribed && <p>Subscription checkout is currently unavailable. You can still save your draft. Bank transfer is not available yet.</p>}
+  {!bankCheckout && !paymentsAvailable && !state.subscribed && <p><WorkspaceText text="Subscription checkout is currently unavailable. You can still save your draft." /></p>}
   {state.subscribed && !state.active && <p>Payment needs attention. Open Manage subscription to review your invoice or payment method.</p>}
   {state.active && state.paid && !state.subscribed && <p>Your paid access remains available until the end of this period. Subscribe again after it ends.</p>}
   <p role="status">{message}</p>

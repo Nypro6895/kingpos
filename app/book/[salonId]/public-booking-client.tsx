@@ -27,6 +27,7 @@ import type {
 } from "@/lib/public-booking";
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { BookingCardPayment } from "@/components/booking-card-payment";
+import { openBookingPayment } from "@/lib/open-market-payment";
 import { bookingDepositCents } from "@/types/booking-deposit";
 import type { PublicBookingActionResult } from "@/lib/public-booking";
 
@@ -1612,8 +1613,8 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
         });
 
         if (response.payment) {
+          if (response.payment.url) openBookingPayment(response.payment.url);
           setPayment(response.payment);
-          if (response.payment.url) window.location.assign(response.payment.url);
           return;
         }
         if (response.ok && response.bookingId) {

@@ -11,6 +11,8 @@ export type CustomerVisitStatus =
   | "waiting";
 
 export type CustomerVisitRequestedService = {
+  assignedStaffId?: string | null;
+  assignedStaffName?: string | null;
   isAddOn?: boolean;
   basePrice: number;
   category: string | null;
@@ -21,7 +23,7 @@ export type CustomerVisitRequestedService = {
 };
 
 export type CustomerVisitQueueItem = {
-  /** Due bookings are queue entries, never fabricated customer arrivals. */
+  /** Legacy clients may still send booking entries; Waiting contains checked-in visits. */
   queueKind?: "visit" | "booking";
   queueNumber?: number | null;
   visitId?: string | null;

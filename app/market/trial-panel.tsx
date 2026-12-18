@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MARKET_TRIAL_PLUGINS } from "@/lib/market-access";
 import { refreshMarketExperience } from "@/lib/refresh-market-experience";
+import { useWorkspaceTranslation } from "@/components/workspace-language";
+import styles from "./market.module.css";
 
 type TrialState = {
   started: boolean;
@@ -34,6 +36,7 @@ export function MarketTrialPanel({
   ready?: boolean;
 }) {
   const { marketTrialAction } = useScopedMarketActions(salonId);
+  const t = useWorkspaceTranslation();
 
   const router = useRouter();
   const nativeGeneration =
@@ -157,32 +160,28 @@ export function MarketTrialPanel({
     }
   }
   return (
-    <section aria-label="Free trial">
-      <p>
-        Try this plugin free for 5 days, once per salon. No card required. No
-        automatic renewal.
-      </p>
+    <section aria-label={t("Free trial")}>
+      <p>{t("Each salon gets one free 5-day trial. No card is required. The trial does not renew.")}</p>
       {state?.paid ? (
-        <p>Paid access is active.</p>
+        <p>{t("Paid access is active.")}</p>
       ) : state?.started ? (
         <p>
-          {state.active ? "Trial active until " : "Trial ended on "}
           {state.endsAt
-            ? new Date(state.endsAt).toLocaleString()
-            : "this salon"}
-          .
+            ? t(`${state.active ? "Trial active until" : "Trial ended on"} ${new Date(state.endsAt).toLocaleString()}.`)
+            : t(state.active ? "Your trial is active." : "Your trial has ended.")}
         </p>
       ) : (
         <button
           type="button"
+          className={styles.secondary}
           disabled={busy || !state || !ready}
           onClick={start}
         >
-          {busy ? "Starting trial…" : "Start 5-day free trial"}
+          {t(busy ? "Starting trial…" : "Start 5-day free trial")}
         </button>
       )}
       {!ready && !state?.started && !state?.paid && (
-        <p>Trial access is being configured. Please try again later.</p>
+        <p>{t("Trial access is being configured. Please try again later.")}</p>
       )}
       {pluginId === "booksms" && (
         <p>

@@ -44,7 +44,8 @@ const stubs = {
   '@/lib/portable-service-worker': 'export const registerPortableServiceWorker=async()=>null;',
   '@/lib/supabase/browser': 'export const createSupabaseBrowserClient=()=>({channel(){return {on(){return this},subscribe(){return this}}},removeChannel:async()=>{}});',
   '@/app/service-relay/desk-relay': 'export const DeskRelay=()=>null;',
-  '@/app/service-relay/actions': 'export const getPosHeldTicketState=async()=>({});export const loadServiceRelay=async()=>({});export const updatePosHeldTicket=async()=>({});',
+  '@/app/service-relay/actions': 'export const getPosHeldTicketState=async()=>({});export const loadServiceRelay=async()=>({});export const updatePosHeldTicket=async()=>({});export const loadAppointmentVisitStaff=async()=>({error:"Fixture assignment unavailable"});export const reassignAppointmentVisitStaff=async()=>({error:"Fixture assignment unavailable"});',
+  '@/app/pos/portable/actions': 'export const portableLoadAppointmentVisitStaff=async()=>({error:"Fixture assignment unavailable"});export const portableReassignAppointmentVisitStaff=async()=>({error:"Fixture assignment unavailable"});',
   '@/app/pos/actions': `export const resolveScannedCheckinReceipt=async code=>{(window.scanCalls??=[]).push(code);if(window.deferReceiptScan)await new Promise(resolve=>window.releaseReceiptScan=resolve);return window.receiptScanResult??{error:'Fixture receipt unavailable'}};export const cancelWaitingVisitForPos=async()=>({ok:true});export const createPosDeskCustomer=async()=>({});export const getPosLiveDraft=async()=>({ok:true,data:null});export const searchPosDeskCustomers=async query=>{(window.lookupCalls??=[]).push(query);if(window.lookupError)throw new Error('Fixture lookup disconnected');return window.lookupResults?.[query]??[]};export const selectWaitingVisitForPos=async()=>({ok:true,data:{}});export const submitPosDeskReceipt=async input=>{window.submitCalls++;return window.fixtureSubmitReceipt?window.fixtureSubmitReceipt(input):{ok:false,error:'Fixture cannot settle'}};export const touchCustomerDisplayLiveDraftActivity=async()=>({ok:true});export const updatePosActiveDraft=async()=>({ok:true,data:{version:1}});export const updatePosLiveDraftCustomer=async()=>({ok:true,data:{version:1}});`,
   './custom-service-dialog': 'export const CustomServiceDialog=()=>null;',
   './compact-checkout-adjustments': 'export const CompactCheckoutAdjustments=()=>null;',
@@ -79,7 +80,7 @@ const bundle = await build({
     b.onLoad({filter:/[\\/]pos-desk-client\.tsx$/},()=>sourceRef?{contents:execFileSync('git',['show',sourceRef+':app/pos/pos-desk-client.tsx'],{encoding:'utf8'}),loader:'tsx',resolveDir:resolve('app/pos')}:undefined);
     b.onResolve({filter:/.*/},a=>a.path in stubs?{path:a.path,namespace:'fixture'}:undefined);
     b.onLoad({filter:/.*/,namespace:'fixture'},a=>({contents:stubs[a.path],loader:'jsx',resolveDir:process.cwd()}));
-  }}],loader:{'.css':'empty'},
+  }}],outdir:'fixture',loader:{'.css':'empty'},
 });
 
 let screenshotStyles;
@@ -88,7 +89,7 @@ function currentScreenshotStyles() {
     const [{default:postcss},{default:tailwind}]=await Promise.all([import('postcss'),import('@tailwindcss/postcss')]);
     const source=await readFile('app/globals.css','utf8');
     const result=await postcss([tailwind()]).process(source,{from:resolve('app/globals.css')});
-    const css=result.css+'\n'+await readFile('app/pos/adaptive-pos-workspace.css','utf8');
+    const css=result.css+'\n'+await readFile('app/pos/adaptive-pos-workspace.css','utf8')+'\n'+(bundle.outputFiles.find(file=>file.path.endsWith('.css'))?.text??'');
     const output=resolve('artifacts/portable-queue-drafts-20261210/qa');await mkdir(output,{recursive:true});await writeFile(resolve(output,'main-fixture.css'),css);
     return css;
   })();
@@ -117,6 +118,20 @@ async function fixture(run) {
 }
 async function lines(page) {return page.locator('[data-pos-receipt-line]').allTextContents();}
 async function waiting(page) {await page.locator('[data-pos-waiting-launcher]').click();await page.getByRole('button',{name:'Start ticket for Jamie',exact:true}).waitFor();}
+
+test('check-in-only Waiting ignores an old scheduled queue cache while offline and preserves the receipt',{timeout:30000},()=>fixture(async page=>{
+ await page.route('http://127.0.0.1/api/pos/portable/waiting**',route=>route.abort());
+ await page.evaluate(()=>{
+   Object.defineProperty(navigator,'onLine',{configurable:true,get:()=>false});
+   localStorage.setItem('kingpos:waiting:salon:key',JSON.stringify({at:Date.now(),rows:[{...window.fixtureVisits[0],id:'legacy-due',customerName:'Legacy scheduled-only customer',queueKind:'booking'}]}));
+   window.mountDesk(false);
+ });
+ await page.locator('[data-pos-receipt-line]').first().waitFor();const before=await page.evaluate(()=>window.fixtureRecovery);
+ await waiting(page);
+ assert.equal(await page.getByText('Legacy scheduled-only customer',{exact:true}).count(),0);
+ const after=await page.evaluate(()=>window.fixtureRecovery);assert.deepEqual(after.lines,before.lines);assert.deepEqual(after.draft,before.draft);
+ assert.ok(await page.evaluate(()=>localStorage.getItem('kingpos:waiting:salon:key')),'old optional cache is left intact; no draft/outbox cleanup is needed');
+}));
 
 test('Waiting attaches to the existing unassigned receipt, retains services and hides selected visit before Save or Submit',{timeout:30000},()=>fixture(async page=>{
   await page.evaluate(()=>window.mountDesk(false));await page.locator('[data-pos-receipt-line]').first().waitFor();const before=await lines(page);
@@ -280,7 +295,7 @@ test('opening the current booking rebases metadata and retains unsent services w
     const old='2026-12-10T20:00:00Z';window.fixtureVisits=[{...window.fixtureVisits[0],id:'booking:appointment',queueKind:'booking',appointmentId:'appointment',appointmentUpdatedAt:old,appointmentStartAt:'2026-12-10T20:30:00Z'}];
     window.fixtureBookingMeta={id:'appointment',updatedAt:old,startAt:'2026-12-10T20:30:00Z',status:'confirmed',confirmationStatus:'confirmed',customerId:'customer-jamie',receiptId:null};window.mountDesk(false);
   });
-  await page.locator('[data-pos-receipt-line]').first().waitFor();await waiting(page);await page.getByText(/^Booking\s+\d/).waitFor();await page.getByRole('button',{name:'Start ticket for Jamie',exact:true}).click();await page.waitForFunction(()=>window.fixtureRecovery.draft.sourceBookingId==='appointment');
+  await page.locator('[data-pos-receipt-line]').first().waitFor();await waiting(page);await page.getByText(/^Appointment\s+\d/).waitFor();await page.getByRole('button',{name:'Start ticket for Jamie',exact:true}).click();await page.waitForFunction(()=>window.fixtureRecovery.draft.sourceBookingId==='appointment');
   const link=await page.evaluate(()=>window.fixtureRecovery.draft.sharedDraft);assert.ok(link?.id);
   await page.evaluate(()=>{const current=window.fixtureRecovery;window.restoreFixtureDraft({...current,draft:{...current.draft,note:'Unsent booking edits'},lines:current.lines.map((line,index)=>index?line:{...line,amount:29,amount_input:'29',amount_parts:[29]})});window.fixtureBookingMeta={...window.fixtureBookingMeta,updatedAt:'2026-12-10T20:20:00Z',startAt:'2026-12-10T21:00:00Z'};});
   await page.waitForFunction(()=>window.fixtureRecovery.lines[0].amount===29);const unsent=await page.evaluate(()=>window.fixtureRecovery.lines);

@@ -8,6 +8,7 @@ import Link from "next/link";
 type AccountRecoveryPageProps = {
   searchParams: Promise<{
     next?: string;
+    issue?: string;
   }>;
 };
 
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 async function AccountRecoveryPage({
   searchParams,
 }: AccountRecoveryPageProps) {
-  const { next } = await searchParams;
+  const { next, issue } = await searchParams;
   const nextPath = sanitizeAuthReturnPath(next);
 
   return (
@@ -53,7 +54,7 @@ async function AccountRecoveryPage({
             sign anyone in automatically.
           </p>
 
-          <AccountRecoveryForm nextPath={nextPath} />
+          <AccountRecoveryForm nextPath={nextPath} initialIssue={issue} />
         </div>
       </section>
     </main>

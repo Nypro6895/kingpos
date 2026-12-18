@@ -146,3 +146,6 @@
 .drawerHeader .status.active { background:var(--admin-success-soft); color:var(--admin-success); }
 .drawerHeader .status:is(.suspended,.deleted) { background:var(--admin-danger-soft); color:var(--admin-danger); }
 .drawerHeader .status.pending_deletion { background:var(--admin-warning-soft); color:var(--admin-warning); }
+.phoneReview { display:grid; min-width:0; gap:12px; }
+.phoneReview :is(button,a,select,textarea) { min-width:0; min-height:44px; }
+.phoneReview button { white-space:normal; }

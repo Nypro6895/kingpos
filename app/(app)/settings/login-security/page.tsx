@@ -3,11 +3,14 @@ import { getWorkspaceTranslation } from "@/lib/workspace-language-server";
 import { WorkspaceText } from "@/components/workspace-language";
 import { LoginSecurityPanel } from "@/app/settings/login-security/login-security-panel";
 import { loadLoginSecurityOverview } from "@/lib/account-security";
+import { AccountProfileEditor } from "@/app/account/account-profile-editor";
+import { getCurrentKingUser } from "@/lib/users/current-user";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
 const LOGIN_SECURITY_SECTIONS = [
   { href: "#quick-actions", label: "Quick actions" },
+  { href: "#account-phone", label: "Account phone" },
   { href: "#sessions", label: "Sessions" },
   { href: "#trusted-devices", label: "Trusted devices" },
   { href: "#two-factor", label: "2FA setup" },
@@ -35,9 +38,9 @@ function accountStatusClass(status: string) {
 async function LoginSecurityPage() {
   const __vt = await getWorkspaceTranslation();
 
-  const overview = await loadLoginSecurityOverview();
+  const [overview,user] = await Promise.all([loadLoginSecurityOverview(),getCurrentKingUser()]);
 
-  if (!overview) {
+  if (!overview || !user || user.id !== overview.account.id) {
     redirect("/login?next=/settings/login-security");
   }
 
@@ -98,7 +101,7 @@ async function LoginSecurityPage() {
           </div>
         </header>
 
-        <LoginSecurityPanel overview={overview} />
+        <LoginSecurityPanel overview={overview} contactEditor={<AccountProfileEditor embedded phoneOnly sectionId="security-profile-contact" user={user} createdAtLabel={new Date(user.created_at).toLocaleDateString("en-US")} />} />
       </div>
     </main></div>
   );

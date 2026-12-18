@@ -1,0 +1,27 @@
+{
+  "dependencies": [],
+  "files": [],
+  "status": "working",
+  "validation": [
+    {
+      "result": "pending",
+      "name": "Privacy, commerce and review checks"
+    }
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\store-preflight-20261217",
+    "commit": "a9d8a3a2a616d3780d5674bfe4ae0a99cca27543"
+  },
+  "changeId": "store-preflight-20261217",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "kind": "change",
+  "summary": "Pre-submission privacy and checkout review, correct payment disclosures and validate Apple reviewer flows. No submission.",
+  "id": "7511efd8-9053-4769-803c-4f90a5070718",
+  "recordedAt": "2026-12-18T02:24:05.169Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-preflight-20261217",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

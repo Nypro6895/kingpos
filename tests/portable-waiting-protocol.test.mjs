@@ -59,13 +59,13 @@ function fixture() {
 }
 const ids=rows=>rows.map(row=>row.id);
 
-test('legacy waiting actions receive only real visit IDs while protocol 2 includes due bookings from the same authoritative queue',async()=>{
+test('every waiting protocol receives only checked-in visit IDs, including defensive filtering of legacy due-booking rows',async()=>{
  const f=fixture();
  for(const method of ['getPortablePosDeskData','portableGetWaitingQueue']) {
   const rows=result=>method==='getPortablePosDeskData'?result.waitingVisits:result.data;
   assert.deepEqual(ids(rows(await f.actions[method]())),['visit-walkin','visit-arrived']);
   assert.deepEqual(ids(rows(await f.actions[method](1))),['visit-walkin','visit-arrived']);
-  assert.deepEqual(ids(rows(await f.actions[method](2))),['visit-walkin','visit-arrived','booking:due']);
+  assert.deepEqual(ids(rows(await f.actions[method](2))),['visit-walkin','visit-arrived']);
  }
  assert.equal(f.calls.rpc.length,6);assert.ok(f.calls.rpc.every(call=>call.name==='get_pos_portable_waiting_queue_v2'));
  assert.ok(f.calls.rpc.every(call=>call.args.p_key_id===key&&call.args.p_session_signature==='server-signature'));
@@ -76,7 +76,7 @@ test('app-local workspace negotiates protocol independently of date and retains 
  const legacy=await f.workspace.readAppLocalPortableResource('portable.workspace',{}, {scope});
  const modern=await f.workspace.readAppLocalPortableResource('portable.workspace',{protocol:'2'}, {scope});
  assert.deepEqual(ids(legacy.data.waitingVisits),['visit-walkin','visit-arrived']);
- assert.deepEqual(ids(modern.data.waitingVisits),['visit-walkin','visit-arrived','booking:due']);
+ assert.deepEqual(ids(modern.data.waitingVisits),['visit-walkin','visit-arrived']);
  assert.notEqual(legacy.etag,modern.etag);assert.equal(f.calls.scope,2);
  assert.equal((await f.workspace.readAppLocalPortableResource('portable.book',{date:'2026-12-10'},{scope})).data.date,'2026-12-10');
  for(const [name,args]of [['portable.workspace',{protocol:2}],['portable.workspace',{protocol:'3'}],['portable.workspace',{protocol:'2026-12-10'}],['portable.workspace',{date:'2026-12-10'}],['portable.book',{protocol:'2'}],['portable.book',{date:'2'}]]) {
@@ -87,7 +87,7 @@ test('app-local workspace negotiates protocol independently of date and retains 
 
 test('native relative waiting HTTP reads forward protocol 2 through the scoped host and actual route, never local URL fetch',async()=>{
  const f=fixture();const response=await f.fetch('/api/pos/portable/waiting?protocol=2');
- assert.equal(response.status,200);assert.deepEqual(ids((await response.json()).data),['visit-walkin','visit-arrived','booking:due']);
+ assert.equal(response.status,200);assert.deepEqual(ids((await response.json()).data),['visit-walkin','visit-arrived']);
  assert.deepEqual(f.calls.reads,[{name:'portable.http.waiting',args:{protocol:'2'},scope}]);
  assert.deepEqual(f.calls.forward,[{url:'https://reylumi.com/api/pos/portable/waiting?protocol=2',cookie:'private-fixture-cookie'}]);
  assert.deepEqual(f.calls.fallback,[]);assert.equal(f.calls.scope,1);assert.equal(f.calls.auth.length,1);

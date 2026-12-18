@@ -109,7 +109,7 @@ function codeMessage(code: CustomerClaimErrorCode) {
     case "token_used":
       return "This claim link has already been used.";
     case "unverified_phone":
-      return "Verify this phone number before connecting history.";
+      return "Verify this phone number before continuing.";
     case "database_error":
     default:
       return "Customer history could not be connected.";
@@ -397,7 +397,7 @@ export async function getPhoneVerificationRequirement(
     attemptLimit: providerStatus.attemptLimit,
     canSendOtp: ready,
     codeExpirySeconds: providerStatus.codeExpirySeconds,
-    message: "Verify this phone to save it and connect eligible visit history.",
+    message: "Verify this phone to save it. Existing visits stay with their original profiles.",
     normalizedPhone,
     provider: providerStatus.provider,
     reason: ready?providerStatus.reason:'System authentication SMS is disabled or not configured.',

@@ -21,6 +21,36 @@ import type {
   UpdatePosHeldTicketInput,
 } from "@/types/staff-scan";
 import type { RelayTicket } from "@/types/service-relay";
+import type { AppointmentVisitStaffInput, AppointmentVisitStaffResult } from "@/types/service-relay";
+
+const assignmentUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function loadAppointmentVisitStaff(visitId: string): Promise<AppointmentVisitStaffResult> {
+  try {
+    if (!assignmentUuid.test(visitId)) throw new Error("Refresh Waiting before changing staff.");
+    const { client, salonId } = await deskContext();
+    const { data, error } = await client.rpc("get_appointment_visit_assignment", { p_salon: salonId, p_visit: visitId });
+    if (error) throw new Error(error.message);
+    return { data };
+  } catch (error) { return { error: message(error) }; }
+}
+
+export async function reassignAppointmentVisitStaff(input: AppointmentVisitStaffInput): Promise<AppointmentVisitStaffResult> {
+  try {
+    if (!input || ![input.visitId, input.staffId, input.bookingLineId].every(id => assignmentUuid.test(id)) ||
+        !Number.isSafeInteger(input.revision) || input.revision < 0) throw new Error("Refresh Waiting before changing staff.");
+    const { client, salonId } = await deskContext();
+    const { data, error } = await client.rpc("reassign_appointment_visit_staff", {
+      p_salon: salonId, p_visit: input.visitId, p_staff: input.staffId,
+      p_expected: input.revision, p_booking_line: input.bookingLineId,
+    });
+    if (error) throw new Error(error.message);
+    revalidateServiceRelay();
+    await broadcastPosStaffChange(salonId, "waiting");
+    await broadcastPosStaffChange(salonId, "pos");
+    return { data };
+  } catch (error) { return { error: message(error) }; }
+}
 
 function message(error: unknown) {
   return error instanceof Error

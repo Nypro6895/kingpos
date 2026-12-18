@@ -32,6 +32,7 @@ async function capture(page, file) {
 }
 
 const stubs = {
+  "@/app/account/phone-change-actions": "export const authorizePhoneChangeAction = () => { throw Error('unexpected phone change'); };",
   "@/components/workspace-language": `
     import copy from './lib/vietnamese-staff-link-code.json';
     const translate = value => window.fixture.locale === 'vi' ? copy[value] ?? value : value;

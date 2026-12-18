@@ -1047,6 +1047,10 @@
 .owner-schedule-tabs { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); max-width: 540px; gap: 4px; }
 .owner-schedule-tabs > button, .owner-schedule-menu > summary { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 66px; width: 100%; padding: 8px 4px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: var(--booking-muted); font-size: 13px; list-style: none; cursor: pointer; }
 .owner-schedule-tabs svg { width: 22px; height: 22px; }
+@media (max-width: 374px) {
+  .owner-schedule-header .owner-schedule-controls { gap: 4px; }
+  .owner-schedule-tabs > button, .owner-schedule-menu > summary { padding-inline: 0; font-size: 12px; }
+}
 .owner-schedule-tabs > button[aria-current=page], .owner-schedule-menu[open] > summary { color: var(--booking-orange); border-bottom-color: currentColor; }
 .owner-schedule-menu { position: relative; }
 .owner-schedule-menu[open] { z-index: 60; }
@@ -1065,13 +1069,15 @@
 .owner-schedule-date { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0; }
 .owner-schedule-date h1 { margin: 0; font-size: 18px; font-weight: 600; }
 @media (max-width: 979px) {
-  .owner-schedule-date { flex-wrap: wrap; padding: 10px 0; }
+  .owner-schedule-date { padding: 10px 0; }
   .owner-schedule-date h1[data-pos-context-title] { min-width: 0; font-size: 15px; line-height: 1.4; }
 }
 .owner-schedule-date > div { display: flex; align-items: center; gap: 14px; flex-shrink: 0; font-size: 13px; color: #2f6f6a; }
 .owner-schedule-date > .owner-schedule-date-label { flex: 1 1 auto; min-width: 0; gap: 4px; color: var(--booking-ink); }
 .owner-schedule-date-label h1 { min-width: 0; overflow-wrap: anywhere; }
-.owner-schedule-new { color: var(--booking-orange); min-height: 40px; background: none; border: 0; padding: 4px; font-size: 13px; font-weight: 600; }
+.owner-schedule-date > div:last-child { min-height: 44px; }
+.owner-schedule-controls > div > details > summary { min-width: 44px; min-height: 44px; }
+.owner-schedule-new { color: var(--booking-orange); min-height: 44px; min-width: 44px; background: none; border: 0; padding: 4px; font-size: 13px; font-weight: 600; }
 .owner-active-filter { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--booking-muted); padding-bottom: 10px; }
 .owner-active-filter a { color: var(--booking-orange); }
 [data-booking-surface="owner"] .booking-owner-content { padding: 0 0 34px; gap: 0; background: white; }
@@ -1086,6 +1092,16 @@
 .owner-agenda-view-control > button { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .owner-agenda-row { min-height: 68px; padding: 10px 0; list-style: none; cursor: pointer; font-size: 13px; }
 .owner-agenda-row::-webkit-details-marker { display: none; }
+/* Reserve the menu and the disclosure line added by the global summary rule. */
+[data-booking-glance] .owner-agenda-row { cursor: default; }
+[data-booking-glance] .owner-agenda-row > :last-child { min-height: 44px; }
+[data-booking-glance] .owner-agenda-row::after { content: ""; height: 1lh; }
+.owner-agenda-service { container-type: inline-size; }
+.owner-agenda-service small { min-height: 1lh; }
+/* Narrow columns wrap the minute and amount onto two lines. */
+@container (width < 5rem) {
+  .owner-agenda-service small { min-height: 2lh; }
+}
 .owner-agenda-row > span { min-width: 0; overflow-wrap: anywhere; }
 .owner-agenda-row time { font-size: 14px; white-space: nowrap; }
 .owner-agenda-customer { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
@@ -1151,6 +1167,35 @@
   .owner-agenda-day-heading { padding-inline: 16px; }
   .owner-agenda-expanded dl > div { grid-template-columns: 90px minmax(0,1fr); gap: 8px; }
 }
+/* The shared list/calendar details keep data readable while secondary actions live in the row menu. */
+.owner-appointment-details { display: grid; gap: 8px; min-width: 0; font-size: 14px; line-height: 20px; }
+.owner-appointment-details-header { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: 12px; min-width: 0; }
+.owner-appointment-datetime { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.owner-appointment-date { color: var(--booking-muted); }
+.owner-appointment-time { color: var(--booking-ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+.owner-appointment-details-status { max-width: 100%; border-radius: 6px; padding: 2px 8px; background: color-mix(in srgb,var(--booking-muted) 10%,transparent); color: var(--booking-muted); font-size: 13px; line-height: 20px; overflow-wrap: anywhere; }
+.owner-appointment-details-status:is([data-status="confirmed"],[data-status="checked_in"]) { background: color-mix(in srgb,var(--booking-green) 10%,transparent); color: var(--booking-green); }
+.owner-appointment-details-status:is([data-status="pending"],[data-status="overdue"]) { background: color-mix(in srgb,var(--booking-amber) 12%,transparent); color: #9b6508; }
+.owner-appointment-details-status[data-status="in_service"] { background: var(--booking-orange-soft); color: var(--booking-orange-hover); }
+.owner-appointment-details-status:is([data-status="cancelled"],[data-status="no_show"]) { background: color-mix(in srgb,#ad4537 8%,transparent); color: #ad4537; }
+.owner-appointment-details .owner-appointment-lines { display: grid; gap: 0; min-width: 0; margin: 0; }
+.owner-appointment-details .owner-appointment-lines > div { display: grid; grid-template-columns: minmax(0,1fr) max-content; align-items: baseline; gap: 0 12px; min-width: 0; min-height: 24px; }
+.owner-appointment-details .owner-appointment-lines dt { min-width: 0; color: var(--booking-ink); overflow-wrap: anywhere; }
+.owner-appointment-line-staff { color: var(--booking-muted); }
+.owner-appointment-details .owner-appointment-lines dd { margin: 0; color: var(--booking-ink); text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.owner-appointment-details .owner-appointment-lines .owner-agenda-note { grid-column: 1 / -1; margin: 4px 0 8px; }
+.owner-appointment-details > .owner-agenda-note, .owner-appointment-details > .owner-agenda-result { margin: 0; }
+.owner-appointment-details-footer { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-width: 0; border-top: 1px solid #e5eee7; }
+.owner-appointment-contacts { display: grid; flex: 1 1 0; min-width: 0; color: var(--booking-muted); }
+.owner-appointment-contacts > :is(a,span) { display: inline-flex; align-items: center; min-width: 0; min-height: 44px; overflow-wrap: anywhere; }
+.owner-appointment-contacts > a { width: fit-content; max-width: 100%; text-decoration: none; }
+.owner-appointment-contacts > a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.owner-appointment-contacts > a:focus-visible { outline: 2px solid var(--booking-orange); outline-offset: 2px; }
+.owner-agenda-actions.owner-appointment-primary { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: 0 12px; max-width: 55%; }
+.owner-appointment-primary > div { min-width: 0; }
+[data-booking-surface="owner"] .owner-agenda-actions.owner-appointment-primary > :is(button,a) { min-width: 44px; font-size: 14px; line-height: 20px; text-align: end; }
+[data-booking-surface="owner"] .owner-agenda-actions.owner-appointment-primary > :is(button,a):hover { text-decoration: underline; text-underline-offset: 3px; }
+[data-booking-surface="owner"] .owner-agenda-actions.owner-appointment-primary > :is(button,a):focus-visible { outline: 2px solid var(--booking-orange); outline-offset: 2px; }
 [data-booking-surface="owner"] .booking-owner-content > .booking-panel,
 [data-booking-surface="owner"] .booking-owner-content .booking-quick-setup-card { border: 0; border-bottom: 1px solid var(--booking-border); border-radius: 0; box-shadow: none; }
 .owner-manage-disclosure { border-block-start: 1px solid #eee3dd; padding: 12px 0; }

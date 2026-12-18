@@ -1,12 +1,13 @@
-const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
-const vm = require("node:vm");
-const { createRequire } = require("node:module");
-const { execFileSync } = require("node:child_process");
-const { test } = require("node:test");
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import vm from "node:vm";
 
-const root = path.resolve(__dirname, "..");
+const root = fileURLToPath(new URL("../", import.meta.url));
 const dependencyRoot = process.env.REYLUMI_TEST_PROJECT_ROOT || root;
 const dependencyRequire = createRequire(path.join(dependencyRoot, "package.json"));
 const ts = dependencyRequire("typescript");
@@ -83,8 +84,13 @@ const slotButton = drawerOpenings.find(node => {
 });
 assert.ok(slotButton, "Actual suggested-time button must set its selected slot");
 const slotHandlerSource = functionExpression(expression(slotButton, "onClick"), drawer);
+const dateSource = "app/bookings/owner-agenda-date.ts";
+const dateAst = findFunction(ast, "dateParts") ? ast : ts.createSourceFile(dateSource, baselineCommit
+  ? execFileSync("git", ["show", baselineCommit + ":" + dateSource], { cwd: root, encoding: "utf8", windowsHide: true })
+  : fs.readFileSync(path.join(root, dateSource), "utf8"), ts.ScriptTarget.Latest, true);
 const helperSources = ["dateParts", "toLocalInputValue", "todayInTimeZone"].map(name => {
-  const declaration = findFunction(ast, name); assert.ok(declaration); return declaration.getText(ast);
+  const file = findFunction(ast, name) ? ast : dateAst;
+  const declaration = findFunction(file, name); assert.ok(declaration); return declaration.getText(file).replace(/^export /, "");
 }).join("\n");
 const transpile = text => ts.transpileModule(text, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },

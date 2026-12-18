@@ -10,7 +10,8 @@ import { marketQuote } from "@/lib/market-commerce";
 import { cardMoney, CARD_PLUGINS } from "@/lib/market-card-rules";
 import { openMarketPayment } from "@/lib/open-market-payment";
 import { CHECK_WRITER_PRINTING_AVAILABLE, CHECK_WRITER_UNAVAILABLE_MESSAGE } from "@/lib/check-writer-availability";
-import { WorkspaceText } from "@/components/workspace-language";
+import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
+import styles from "./market.module.css";
 
 import { isReylumiIOSClient } from "@/lib/ios-client";
 import { isMarketCheckoutURL } from "@/lib/market-checkout-url";
@@ -44,6 +45,7 @@ export function CardCheckoutPanel({
 }) {
   const { startCardCheckout, refreshCardPurchase, manageCardSubscription } =
     useScopedMarketActions(billingState.salon_id ?? undefined);
+  const t = useWorkspaceTranslation();
 
   const router = useRouter(),
     mount = useRef<HTMLDivElement>(null),
@@ -181,9 +183,10 @@ export function CardCheckoutPanel({
   if (hasActiveSubscription && pluginId !== "booksms") return null;
   if (hasActiveSubscription)
     return (
-      <section aria-label="Manage card subscription">
+      <section aria-label={t("Manage card subscription")}>
         <button
           type="button"
+          className={styles.secondary}
           disabled={busy}
           onClick={async () => {
             if (pending.current) return;
@@ -209,9 +212,9 @@ export function CardCheckoutPanel({
             }
           }}
         >
-          Manage subscription
+          {t("Manage subscription")}
         </button>
-        <p role="status">{message}</p>
+        <p role="status"><WorkspaceText text={message} /></p>
       </section>
     );
   if (!item) return null;
@@ -350,33 +353,33 @@ export function CardCheckoutPanel({
     }
   }
   return (
-    <section aria-label="Card payment" style={{ margin: "16px 0" }}>
+    <section aria-label={t("Card payment")} style={{ margin: "16px 0" }}>
       {quote ? (
         <>
           <p>
             <strong>
-              {cardMoney(quote.totalCents)} / month
+              {cardMoney(quote.totalCents)} {t("/ month")}
               {automaticTax?.enabled &&
               automaticTax.price_behavior === "exclusive"
-                ? " + applicable tax"
+                ? ` ${t("+ applicable tax")}`
                 : ""}
             </strong>{" "}
-            · renews monthly until canceled
+            {t("· renews monthly until canceled")}
           </p>
           {automaticTax?.enabled ? (
             <p>
-              Price {cardMoney(quote.baseCents)} · Fees{" "}
+              {t("Price")} {cardMoney(quote.baseCents)} {t("· Fees")}{" "}
               {cardMoney(quote.feeCents)} ·{" "}
-              {automaticTax.price_behavior === "inclusive"
+              {t(automaticTax.price_behavior === "inclusive"
                 ? "Applicable tax is included."
-                : "Tax is added based on your location."}{" "}
-              Your final total is shown in the card form before you confirm.
+                : "Tax is added based on your location.")}{" "}
+              {t("Your final total is shown at checkout before you confirm.")}
             </p>
           ) : (
             quote.taxCents + quote.feeCents > 0 && (
               <p>
-                Price {cardMoney(quote.baseCents)} · Tax{" "}
-                {cardMoney(quote.taxCents)} · Fees {cardMoney(quote.feeCents)}
+                {t("Price")} {cardMoney(quote.baseCents)} {t("· Tax")}{" "}
+                {cardMoney(quote.taxCents)} {t("· Fees")} {cardMoney(quote.feeCents)}
               </p>
             )
           )}
@@ -385,41 +388,41 @@ export function CardCheckoutPanel({
         <p>
           {pluginId === "print-check" && !CHECK_WRITER_PRINTING_AVAILABLE
             ? <WorkspaceText text={CHECK_WRITER_UNAVAILABLE_MESSAGE} />
-            : <>Paid purchases are being prepared and are not available yet. Free
-              trial access remains available.</>}
+            : t("Paid purchases are currently unavailable.")}
         </p>
       )}
       <div ref={mount} />
       {!opened && supported && (pluginId !== "print-check" || CHECK_WRITER_PRINTING_AVAILABLE) && (
-        <button type="button" disabled={busy || !ready} onClick={buy}>
-          {busy
+        <button type="button" className={styles.primary} disabled={busy || !ready} onClick={buy}>
+          {t(busy
             ? "Preparing secure payment…"
             : ready
               ? taxReturnPath
                 ? "Pay with card"
                 : "Buy with card"
-              : "Card payments not available yet"}
+              : "Card payments not available yet")}
         </button>
       )}
-      <p role="status">{message}</p>
+      <p role="status"><WorkspaceText text={message} /></p>
       {checkoutUrl && (
         <a
           href={checkoutUrl}
           rel="noreferrer"
           className="my-3 inline-flex min-h-11 items-center rounded-lg bg-zinc-950 px-4 text-white"
         >
-          Continue to secure checkout
+          {t("Continue to secure checkout")}
         </a>
       )}
       {opened && (
         <button
           type="button"
+          className={styles.secondary}
           disabled={busy}
           aria-busy={busy}
           onClick={checkPaymentStatus}
         >
-          <ActionFeedback pending={busy} pendingLabel="Checking…">
-            Check payment status
+          <ActionFeedback pending={busy} pendingLabel={t("Checking…")}>
+            {t("Check payment status")}
           </ActionFeedback>
         </button>
       )}

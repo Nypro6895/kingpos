@@ -92,9 +92,17 @@ test('actual guest client bounds initial links, native dates, drafts and returne
    await mount({...legacy,settings:{...base.settings}},{clear:false});
    assert.equal(await date().inputValue(),'2026-12-17');assert.equal(await next().isDisabled(),true,'Previously saved time is revalidated after owner enables a window');
    // A focused tab rechecks the advancing notice period, including a changed minimum date.
+   const refreshedSlots=page.waitForResponse(response=>
+    new URL(response.url()).pathname==='/__fixture/slots' &&
+    response.request().postDataJSON()?.selection?.date==='2026-12-18');
    await page.clock.setSystemTime(new Date('2026-12-18T05:30:00.000Z'));
    await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
    await page.waitForFunction(()=>document.querySelector('input[type=date]').value==='2026-12-18');
+   // The date input updates before the async lookup. Do not unload the WebKit
+   // document while its same-origin availability request is still in flight.
+   const refreshed=await refreshedSlots;
+   assert.equal(refreshed.status(),200);
+   assert.equal(await refreshed.finished(),null);
    assert.equal(await date().getAttribute('min'),'2026-12-18');
    assert.equal(await date().getAttribute('max'),'2026-12-19');
    for(const mode of ['payment','confirmed']){

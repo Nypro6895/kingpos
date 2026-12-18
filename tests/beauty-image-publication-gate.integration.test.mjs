@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import cp from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {startIsolatedSupabase} from './helpers/isolated-supabase-fixture.mjs';
+import {setFixturePhone} from './helpers/fixture-phone-proof.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const migration='20261119184500_beauty_image_publication_gate.sql';
@@ -61,9 +62,10 @@ test('Beauty publication transitions require exact existing image pins, includin
   const claims=(person,role='authenticated')=>{const token=JSON.parse(Buffer.from(person.token.split('.')[1],'base64url').toString());return `select set_config('request.jwt.claims',${q(JSON.stringify({role,sub:person.authId,session_id:token.session_id,aal:token.aal}))},true);`;};
   const owner=f.person('beauty-gate-public'),privateOwner=f.person('beauty-gate-private'),reviewer=f.person('beauty-gate-reviewer');
   const publicProfile=uuid(),privateProfile=uuid();
-  f.sql(`update auth.users set phone='+12025550211',phone_confirmed_at=now() where id=${q(owner.authId)};
-   update auth.users set phone='+12025550212',phone_confirmed_at=now() where id=${q(privateOwner.authId)};
-   update auth.users set phone='+12025550213',phone_confirmed_at=now() where id=${q(reviewer.authId)};
+  setFixturePhone(f,owner,'+12025550211');
+  setFixturePhone(f,privateOwner,'+12025550212');
+  setFixturePhone(f,reviewer,'+12025550213');
+  f.sql(`
    insert into public.beauty_profiles(id,user_id,visibility) values(${q(publicProfile)},${q(owner.profileId)},'public'),(${q(privateProfile)},${q(privateOwner.profileId)},'self');
    insert into public.platform_admin_roles(slug,name) values('beauty-gate-reviewer','Synthetic reviewer');
    insert into public.platform_admin_role_permissions(role_id,permission_id) select r.id,p.id from public.platform_admin_roles r cross join public.platform_admin_permissions p where r.slug='beauty-gate-reviewer' and p.code in('admin.access','admin.reports.read','admin.reports.update');

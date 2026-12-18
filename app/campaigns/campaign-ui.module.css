@@ -35,3 +35,5 @@
 .postTotals[open] summary::after{content:"⌃"}
 .postTotals summary .muted{margin-left:auto;font-weight:400}
 @media(min-width:900px){.postCampaign{max-width:760px;margin-inline:auto}.postTotals{max-width:760px;margin-inline:auto}}
+.management .nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+.management .historyActions button,.management .postCampaign>.row .link{min-width:44px}

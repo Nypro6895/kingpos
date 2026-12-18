@@ -92,7 +92,10 @@ test('row menu keeps details local and mutations versioned, acknowledged, scoped
     });
     await t.test('a late server acknowledgment cannot refresh or paint success into a different account', async () => {
       const p = await h.page(); await p.evaluate(() => fixture.mode = 'hold'); await open(p); await p.getByRole('button', { name: 'Confirm', exact: true }).click(); await p.waitForFunction(() => fixture.calls.length === 1);
-      await p.evaluate(() => { fixture.scope = 'other:salon'; window.patch({ canManage: false }); }); await p.evaluate(() => window.release()); await p.waitForTimeout(30);
+      await p.evaluate(() => { fixture.scope = 'other:salon'; window.patch({ canManage: false }); });
+      // Deliver the old response after React has committed the new account's permissions.
+      await p.locator('[data-appointment-row-menu] [data-compact-filter-panel] button').filter({ hasText: /^Confirm$/ }).waitFor({ state: 'detached' });
+      await p.evaluate(() => window.release()); await p.waitForTimeout(30);
       assert.deepEqual(await p.evaluate(() => ({ commits: fixture.commits.length, refreshes: fixture.refreshes })), { commits: 0, refreshes: 0 }); assert.equal(await p.getByRole('status').filter({ hasText: 'Appointment changes saved.' }).count(), 0); await p.close();
     });
     assert.deepEqual(h.errors, []);

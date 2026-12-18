@@ -331,6 +331,8 @@ function normalizeRequestedService(
   const sortOrder = Number(payload.sortOrder ?? payload.sort_order ?? 1);
 
   return {
+    ...(payload.assignedStaffId === undefined ? {} : { assignedStaffId: typeof payload.assignedStaffId === "string" ? payload.assignedStaffId : null }),
+    ...(payload.assignedStaffName === undefined ? {} : { assignedStaffName: typeof payload.assignedStaffName === "string" ? payload.assignedStaffName : null }),
     basePrice: Number.isFinite(basePrice) ? basePrice : 0,
     category: typeof payload.category === "string" ? payload.category : null,
     durationMinutes: Number.isFinite(durationMinutes) ? durationMinutes : 0,
@@ -1605,7 +1607,10 @@ export async function createLiveDraftCustomer(input: {
   name: string;
   phone: string;
   token: string;
-}): Promise<ActionResult<PosLiveDraftCustomer>> {
+  identityChoice?: string;
+  newCustomer?: boolean;
+  requestId?: string;
+}): Promise<ActionResult<PosLiveDraftCustomer> | { ok: false; error: string; code?: string; candidates?: CustomerIdentityChoice[] }> {
   try {
     const supabase = createSupabaseServerClient();
 
@@ -1614,11 +1619,14 @@ export async function createLiveDraftCustomer(input: {
     }
 
     const { data, error } = await supabase.rpc(
-      "create_pos_live_draft_customer_by_phone",
+      "resolve_pos_live_draft_customer_identity",
       {
         p_name: input.name,
         p_phone: input.phone,
         p_token: input.token,
+        p_choice: input.identityChoice ?? null,
+        p_new: input.newCustomer ?? false,
+        p_request_id: input.requestId ?? null,
       },
     );
 
@@ -1626,7 +1634,8 @@ export async function createLiveDraftCustomer(input: {
       throw new Error(error.message);
     }
 
-    return { data: data as PosLiveDraftCustomer, ok: true };
+    if (data?.ok !== true) return { ok: false, error: data?.message ?? "Unable to select customer.", code: data?.code, candidates: data?.candidates ?? [] };
+    return { data: data.customer as PosLiveDraftCustomer, ok: true };
   } catch (error) {
     return {
       error: error instanceof Error ? error.message : "Unable to create customer.",

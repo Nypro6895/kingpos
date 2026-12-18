@@ -9,6 +9,7 @@ import {
   useWorkspaceTranslation,
 } from "@/components/workspace-language";
 import styles from "./account-profile-editor.module.css";
+import { PhoneSafety, ReleaseRequest } from "./phone-safety";
 import { authorizePhoneChangeAction } from "@/app/account/phone-change-actions";
 import { LanguageSetting } from "@/components/salon-language-preferences";
 import { TimeZoneSelect } from "@/components/time-zone-select";
@@ -81,6 +82,7 @@ type EditableFieldProps = {
 };
 
 type PhoneVerificationDialogProps = {
+  conflict: boolean;
   busy: boolean;
   claim: VerificationPhoneClaimState;
   code: string;
@@ -450,6 +452,7 @@ function VerificationDialogLayer({ children, onClose, returnFocusRef, canDismiss
 }
 
 function PhoneVerificationDialog({
+  conflict,
   busy,
   claim,
   code,
@@ -481,7 +484,7 @@ function PhoneVerificationDialog({
       <div
         aria-labelledby="phone-verification-title"
         aria-modal="true"
-        className="settings-compact-v2 settings-personal-dialog relative min-h-0 max-h-full w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-surface p-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] shadow-[0_24px_80px_rgba(23,19,22,0.22)] outline-none sm:p-6"
+        className={styles.phoneVerification + " settings-compact-v2 settings-personal-dialog relative min-h-0 max-h-full w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-surface p-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] shadow-[0_24px_80px_rgba(23,19,22,0.22)] outline-none sm:p-6"}
         role="dialog"
         tabIndex={-1}
       >
@@ -496,7 +499,7 @@ function PhoneVerificationDialog({
             <p className="mt-2 text-sm font-medium leading-6 text-text-secondary">
               <WorkspaceText
                 text={
-                  sent
+                  conflict ? "Review a request for" : sent
                     ? "Enter the verification code sent to"
                     : "Send a verification code to"
                 }
@@ -508,7 +511,7 @@ function PhoneVerificationDialog({
             </p>
           </div>
           <button
-            className="min-h-10 rounded-full px-3 text-sm font-bold text-text-secondary transition hover:bg-surface-muted hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange disabled:pointer-events-none disabled:opacity-0"
+            className="min-h-11 rounded-full px-3 text-sm font-bold text-text-secondary transition hover:bg-surface-muted hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange disabled:pointer-events-none disabled:opacity-0"
             disabled={Boolean(successMessage)}
             onClick={onClose}
             type="button"
@@ -523,7 +526,8 @@ function PhoneVerificationDialog({
           </div>
         ) : (
           <div className="mt-5 grid gap-4">
-            {!sent ? (
+            {conflict ? <ReleaseRequest key={claim.normalizedPhone} phone={claim.normalizedPhone} /> : null}
+            {conflict ? null : !sent ? (
               <button
                 className="min-h-12 rounded-full bg-brand-orange px-5 text-sm font-extrabold text-white shadow-[0_14px_30px_rgba(255,107,53,0.2)] transition hover:bg-brand-orange/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange disabled:cursor-wait disabled:opacity-60"
                 disabled={!claim.canSendOtp || busy}
@@ -593,8 +597,8 @@ function PhoneVerificationDialog({
                 <WorkspaceText text={notice} />
               </p>
             ) : null}
-            {error ? (
-              <p className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
+            {error && !conflict ? (
+              <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
                 <WorkspaceText text={error} />
               </p>
             ) : null}
@@ -643,6 +647,8 @@ export function AccountProfileEditor({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [phoneClaim, setPhoneClaim] = useState<PhoneClaimState | null>(null);
+  const [conflict, setConflict] = useState(false);
+  const [emailChallenge, setEmailChallenge] = useState("");
   const [phoneOtpCode, setPhoneOtpCode] = useState("");
   const [phoneOtpError, setPhoneOtpError] = useState("");
   const [phoneOtpNotice, setPhoneOtpNotice] = useState("");
@@ -748,6 +754,7 @@ export function AccountProfileEditor({
       first_name: values.first_name,
       last_name: values.last_name,
       phone: phoneOverride ?? values.phone,
+      verify_phone: !phoneOverride && !!values.phone && !phoneVerified && (phoneOnly || !editing || emailAuthorizedPhone === values.phone),
       timezone: values.timezone,
     };
 
@@ -766,6 +773,7 @@ export function AccountProfileEditor({
   }
 
   function resetPhoneOtpState() {
+    setConflict(false);
     clearOtpSuccessTimer();
     setPhoneOtpCode("");
     setPhoneOtpError("");
@@ -776,6 +784,7 @@ export function AccountProfileEditor({
   }
 
   function closePhoneVerificationDialog() {
+    setEmailAuthorizedPhone(null);
     setPhoneVerificationOpen(false);
     resetPhoneOtpState();
   }
@@ -799,7 +808,8 @@ export function AccountProfileEditor({
     setSavedAvatarUrl(avatarUrl);
     setSnapshotAvatarUrl(avatarUrl);
     setSnapshotValues(nextValues);
-    setEditing(false);
+    setEditing(phoneOnly);
+    setEmailAuthorizedPhone(null);
     setPhoneOtpError("");
     setPhoneOtpNotice("");
     setPhoneOtpSuccessMessage(input.message);
@@ -826,6 +836,7 @@ export function AccountProfileEditor({
     try {
       const result = await authorizePhoneChangeAction({
         phone: values.phone,
+        challenge: emailChallenge,
         code: emailSent ? emailCode : undefined,
       });
       if (result.error) {
@@ -834,11 +845,12 @@ export function AccountProfileEditor({
       }
       if (result.verified) {
         setEmailAuthorizedPhone(values.phone);
+        if (!editing && !phoneOnly) setEditing(true);
         setEmailVerificationOpen(false);
         setEmailCode("");
         setEmailSent(false);
-        setNotice("Email verified. Save to continue verifying your new phone.");
-      } else setEmailSent(true);
+        setNotice(values.phone.trim() ? "Email verified. Save to verify your new phone." : "Email verified. Save to remove your phone.");
+      } else { setEmailChallenge(result.challenge ?? ""); setEmailSent(true); }
     } catch {
       setError("Could not verify your email. Try again.");
     } finally {
@@ -848,8 +860,7 @@ export function AccountProfileEditor({
   function saveProfile() {
     verificationTriggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (
-      values.phone !== snapshotValues.phone &&
-      snapshotValues.phone &&
+      (values.phone !== snapshotValues.phone || (values.phone && !phoneVerified && (phoneOnly || !editing))) &&
       emailAuthorizedPhone !== values.phone
     ) {
       setEmailVerificationOpen(true);
@@ -872,6 +883,7 @@ export function AccountProfileEditor({
         const result = await updateAccountProfileAction(profilePayload());
 
         if (result.error) {
+          setEmailAuthorizedPhone(null);
           setError(result.error);
           return;
         }
@@ -885,7 +897,8 @@ export function AccountProfileEditor({
         setSavedAvatarUrl(avatarUrl);
         setSnapshotAvatarUrl(avatarUrl);
         setSnapshotValues(values);
-        setEditing(false);
+        setEditing(phoneOnly);
+        setEmailAuthorizedPhone(null);
         setPhoneClaim(result.phoneClaim ?? null);
         setNotice(result.phoneClaim?.message ?? "Profile saved.");
         onSaved?.();
@@ -916,11 +929,13 @@ export function AccountProfileEditor({
     setPhoneOtpNotice("");
 
     startPhoneOtpSend(async () => {
+      try {
       const result = await sendAccountPhoneVerificationOtpAction({
         phone: phoneClaim.normalizedPhone,
       });
 
       if (result.error) {
+        setConflict(result.code === "phone_conflict");
         setPhoneOtpError(result.error);
         return;
       }
@@ -965,6 +980,7 @@ export function AccountProfileEditor({
       setResendWaitSeconds(
         result.resendAfterSeconds ?? phoneClaim.resendCooldownSeconds,
       );
+      } catch { setPhoneOtpError("Delivery could not be confirmed. Please retry."); }
     });
   }
 
@@ -980,12 +996,14 @@ export function AccountProfileEditor({
     setPhoneOtpNotice("");
 
     startPhoneOtpVerify(async () => {
+      try {
       const result = await verifyAccountPhoneOtpAction({
         code: phoneOtpCode,
         phone: phoneClaim.normalizedPhone,
       });
 
       if (result.error) {
+        setConflict(result.code === "phone_conflict");
         setPhoneOtpError(result.error);
         return;
       }
@@ -1009,7 +1027,7 @@ export function AccountProfileEditor({
       const message =
         result.message ??
         (linkedCount > 0
-          ? "Phone verified and eligible visit history was connected."
+          ? "Your phone is verified. Your visits stay with your account."
           : "Phone verified.");
 
       finishVerifiedPhoneSave({
@@ -1021,6 +1039,7 @@ export function AccountProfileEditor({
           (profileResult.phoneClaim?.status === "connected" &&
             profileResult.phoneClaim.selectionRequired),
       });
+      } catch { setPhoneOtpError("Check your current phone in Settings before retrying."); }
     });
   }
 
@@ -1188,7 +1207,7 @@ export function AccountProfileEditor({
                         </span>
                       ) : (
                         <button
-                          className="min-h-8 text-xs font-semibold text-[#d65c2b] hover:underline disabled:opacity-50"
+                          className="min-h-11 text-xs font-semibold text-[#d65c2b] hover:underline disabled:opacity-50"
                           disabled={busy}
                           type="button"
                           onClick={values.phone ? saveProfile : beginEdit}
@@ -1303,6 +1322,14 @@ export function AccountProfileEditor({
                     onChange={updateValue}
                     value={values.phone}
                   />
+                  <div className={styles.phoneVerification}><PhoneSafety onRemoved={() => {
+                    setValues(previous => ({ ...previous, phone: "" }));
+                    setSnapshotValues(previous => ({ ...previous, phone: "" }));
+                    setPhoneClaim(null);
+                    setEmailAuthorizedPhone(null);
+                    setNotice("Phone removed. Your history stays with your account.");
+                    onSaved?.();
+                  }} /></div>
                   {!phoneOnly ? (
                     <>
                       <div className="settings-profile-legal grid gap-2 border-b border-zinc-100 px-4 py-3">
@@ -1430,7 +1457,7 @@ export function AccountProfileEditor({
         {emailVerificationOpen ? (
           <VerificationDialogLayer onClose={() => setEmailVerificationOpen(false)} returnFocusRef={verificationTriggerRef} canDismiss={!emailBusy}>
           <div
-            className="settings-security-dialog settings-compact-v2 settings-personal-dialog"
+            className={styles.phoneVerification + " settings-security-dialog settings-compact-v2 settings-personal-dialog"}
             style={{ position: "absolute" }}
             role="dialog"
             aria-modal="true"
@@ -1442,9 +1469,10 @@ export function AccountProfileEditor({
                 <WorkspaceText text="Verify phone change" />
               </h3>
               <p>
-                <WorkspaceText text="Verify your account email before replacing or removing your phone." />{" "}
-                {user.email}
+                <WorkspaceText text="Verify your account email to change your phone." />{" "}
+                <span className="break-all">{user.email}</span>
               </p>
+              {!values.phone.trim() ? <p>Saving will remove this number from sign-in and pause messages to it. Your salon history will stay in place.</p> : null}
               {emailSent ? (
                 <label className="grid gap-2">
                   <WorkspaceText text="Email code" />
@@ -1494,6 +1522,7 @@ export function AccountProfileEditor({
         ) : null}
         {phoneVerificationClaim ? (
           <PhoneVerificationDialog
+            conflict={conflict}
             busy={busy}
             claim={phoneVerificationClaim}
             code={phoneOtpCode}

@@ -49,7 +49,7 @@ async function createMissingKingUser(
     .insert({
       auth_user_id: authUser.id,
       email: authUser.email ?? null,
-      phone: authUser.phone ?? null,
+      phone: authUser.phone_confirmed_at ? authUser.phone ?? null : null,
       first_name: readMetadataString(authUser.user_metadata, "first_name"),
       last_name: readMetadataString(authUser.user_metadata, "last_name"),
       display_name: displayName,

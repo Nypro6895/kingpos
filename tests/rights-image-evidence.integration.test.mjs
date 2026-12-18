@@ -6,6 +6,7 @@ import cp from 'node:child_process';
 import sharp from 'sharp';
 import {build} from 'esbuild';
 import {startIsolatedSupabase} from './helpers/isolated-supabase-fixture.mjs';
+import {setFixturePhone} from './helpers/fixture-phone-proof.mjs';
 
 const migration='supabase/migrations/20261119010000_rights_image_evidence.sql';
 const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
@@ -22,7 +23,8 @@ test('real isolated rights evidence: full schema, actual Storage, authorization,
   receipt.migrations=f.evidence.migrationHashes;receipt.sqlSha256=sha(fs.readFileSync(migration));
   const author=f.person('rights-author'),reviewer=f.person('rights-reviewer'),reader=f.person('rights-reader'),stranger=f.person('rights-stranger');
   const service={token:f.serviceToken},svc=`set request.jwt.claims='{"role":"service_role"}';`;
-  f.sql(`update auth.users set phone='15550001881',phone_confirmed_at=now() where id='${author.authId}';
+  setFixturePhone(f,author,'15550001881');
+  f.sql(`
    insert into platform_admin_roles(slug,name) values('rights-fixture-reviewer','Fixture reviewer'),('rights-fixture-reader','Fixture reader');
    insert into platform_admin_role_permissions(role_id,permission_id) select r.id,p.id from platform_admin_roles r cross join platform_admin_permissions p
    where r.slug in('rights-fixture-reviewer','rights-fixture-reader') and(p.code in('admin.access','admin.reports.read')or(r.slug='rights-fixture-reviewer'and p.code='admin.reports.update'));

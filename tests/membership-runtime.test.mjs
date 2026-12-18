@@ -145,7 +145,15 @@ test('booking SMS reserves each encoded message before sending and refunds defin
   process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://fixture.invalid'; process.env.SUPABASE_SERVICE_ROLE_KEY = 'synthetic';
   const f = { manageReads: 0, config: { enabled: true, accountSid: 'ACtest', authToken: 'test-token', from: '+15550000000' }, reserved: true, status: 200, throw: false, calls: [], sends: 0 };
   const notifications = load('lib/booking-notifications.ts', {
-    '@supabase/supabase-js': { createClient: () => ({ rpc: async (name, args) => { if (name === 'booking_message_manage_path') { f.manageReads++; return { data: '/booking/manage/' + 'a'.repeat(64), error: null }; } f.calls.push({ name, args }); return { data: name === 'booksms_reserve_send' ? f.reserved : true, error: null }; } }) },
+    '@supabase/supabase-js': { createClient: () => ({ rpc: async (name, args) => {
+      if (name === 'booking_message_manage_path') {
+        f.manageReads++;
+        if (f.manageReads % 2 === 0 && f.recheck) return f.recheck();
+        return { data: '/booking/manage/' + 'a'.repeat(64), error: null };
+      }
+      f.calls.push({ name, args });
+      return { data: name === 'booksms_reserve_send' ? f.reserved : !f.releaseFailed, error: null };
+    } }) },
     '@/lib/booksms': { bookSmsConfig: async () => f.config },
     '@/lib/sms-segments': load('lib/sms-segments.ts'),
     '@/lib/phone-normalization': load('lib/phone-normalization.ts'),
@@ -157,7 +165,17 @@ test('booking SMS reserves each encoded message before sending and refunds defin
   try {
     assert.equal((await notifications.sendBookingMessage(message)).state, 'accepted');
     assert.deepEqual(f.calls, [{ name: 'booksms_reserve_send', args: { p_salon: 'salon-a', p_reminder: true, p_reference: 'message-a', p_segments: load('lib/sms-segments.ts').smsSegments(load('lib/booking-message-body.ts').bookingMessageBody(message.message, '/booking/manage/' + 'a'.repeat(64))) } }]);
-    assert.equal(f.manageReads, 1, 'the fresh manage capability is revalidated before sending');
+    assert.equal(f.manageReads, 2, 'the same private link must be valid before and after reserving the SMS allowance');
+    for (const recheck of [() => ({ data: null }), () => ({ data: '/booking/manage/' + 'b'.repeat(64) }), () => { throw Error('offline'); }]) {
+      f.calls = []; f.recheck = recheck;
+      assert.equal((await notifications.sendBookingMessage(message)).state, 'failed');
+      assert.deepEqual(f.calls.map(row => row.name), ['booksms_reserve_send', 'booksms_release_send']);
+      assert.equal(f.sends, 1, 'no SMS sent after revocation, replacement or lookup failure');
+    }
+    f.releaseFailed = true;
+    assert.match((await notifications.sendBookingMessage(message)).detail, /original SMS allowance reservation/);
+    assert.equal(f.sends, 1);
+    f.releaseFailed = false; f.recheck = null;
     f.calls = []; f.status = 400;
     assert.equal((await notifications.sendBookingMessage(message)).state, 'failed');
     assert.equal(f.calls[1].name, 'booksms_release_send'); assert.equal(f.calls[1].args.p_reference, 'message-a');

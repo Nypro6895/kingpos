@@ -147,9 +147,10 @@ test('parallel enrichment preserves complete workspace output against the shippe
   const old = execFileSync('git', ['show', '32d64f5:lib/bookings.ts'], { encoding: 'utf8' });
   const current = await full(readFileSync('lib/bookings.ts', 'utf8'));
   const expected = await full(old);
-  // The coordinated booking workflow adds a salon-scoped add-on catalog read;
-  // all original enrichment output, table reads and RPC arguments remain exact.
+  // The shipped reference predates the add-on catalog and the default-off booking window.
+  // Preserve exact comparison of all other output, table reads and RPC arguments.
   expected.result.options.addOnLinks = [];
+  expected.result.settings.online_booking_window_enabled = false;
   expected.tables.push('service_add_on_links');expected.tables.sort();
   assert.deepEqual(current, expected);
 });

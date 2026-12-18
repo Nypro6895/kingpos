@@ -13,7 +13,6 @@ import {
 import {
   claimCustomersForVerifiedPhone,
   getPhoneVerificationRequirement,
-  inspectProfilePhoneClaim,
   type PhoneVerificationRequirement,
 } from "@/lib/customer-identity-claims";
 import {
@@ -25,8 +24,8 @@ import {
   recordCustomerVerifiedPhoneFromAuth,
 } from "@/lib/customer-phone-verification";
 import { accountPhoneAvailabilityError } from "@/lib/account-phone-availability";
-import { phoneChangeAuthorized } from "@/lib/account-phone-change";
-import { normalizePhoneForIdentity } from "@/lib/phone-normalization";
+import { phoneChangeAuthorized, preparePhoneOtp, removeAccountPhone } from "@/lib/account-phone-change";
+import { normalizeAccountPhone, normalizePhoneForIdentity } from "@/lib/phone-normalization";
 import {
   sendPhoneVerificationOtp,
   verifyPhoneVerificationOtp,
@@ -211,8 +210,8 @@ export async function updateAccountProfileAction(
     return { error: "Sign in before updating your account." };
   }
 
-  const rawPhone = readActionOptionalString(input, "phone");
-  const normalizedPhone = rawPhone ? normalizePhoneForIdentity(rawPhone) : null;
+  const rawPhone = actionHasKey(input, "phone") ? readActionOptionalString(input, "phone") : user.phone;
+  const normalizedPhone = rawPhone ? (rawPhone === user.phone ? normalizePhoneForIdentity(rawPhone) : normalizeAccountPhone(rawPhone)) : null;
 
   if (rawPhone && !normalizedPhone) {
     return { error: "Enter a valid phone number." };
@@ -220,79 +219,23 @@ export async function updateAccountProfileAction(
 
   const currentProfilePhone = normalizePhoneForIdentity(user.phone);
   const phoneChanged = normalizedPhone !== currentProfilePhone;
-  if(!await phoneChangeAuthorized(user,normalizedPhone))return {error:"Verify your account email before changing your phone."};
-  let phoneClaim:
-    | AccountProfileActionResult["phoneClaim"]
-    | undefined;
-
-  if (normalizedPhone) {
-    const inspection = await inspectProfilePhoneClaim(normalizedPhone);
-
-    if (!inspection.ok) {
-      if (phoneChanged) {
-        return { error: inspection.message };
-      }
-    } else if (!inspection.data.verifiedByCurrentUser) {
-      const authSupabase =
-        await createAuthenticatedSupabaseAuthSessionServerClient();
-
-      if (!authSupabase) {
-        return {
-          error: "Your session expired. Sign in again to verify your phone.",
-        };
-      }
-
-      const authPhoneMatch = await getConfirmedAuthPhoneMatch(
-        authSupabase,
-        inspection.data.normalizedPhone,
-      );
-
-      if (!authPhoneMatch.ok) {
-        return {
-          error: "Your session expired. Sign in again to verify your phone.",
-        };
-      }
-
-      if (authPhoneMatch.matches) {
-        if (!user.auth_user_id || authPhoneMatch.authUserId !== user.auth_user_id) {
-          return {
-            error: "Your session changed. Sign in again to verify your phone.",
-          };
-        }
-
-        const connectionResult = await connectCurrentConfirmedAuthPhone({
-          normalizedPhone: inspection.data.normalizedPhone,
-        });
-
-        if (!connectionResult.ok) {
-          return { error: connectionResult.error };
-        }
-
-        phoneClaim = connectionResult.data;
-      } else if (phoneChanged) {
-        return {
-          error: null,
-          phoneClaim: await getPhoneVerificationRequirement(
-            inspection.data.normalizedPhone,
-          ),
-        };
-      }
-    } else if (inspection.data.eligibleUnclaimedCount > 0) {
-      const claimResult = await claimCustomersForVerifiedPhone(normalizedPhone);
-
-      if (!claimResult.ok) {
-        return { error: claimResult.message };
-      }
-
-      if (claimResult.data.linkedCount > 0 || claimResult.data.selectionRequired) {
-        phoneClaim = {
-          selectionRequired: claimResult.data.selectionRequired,
-          linkedCount: claimResult.data.linkedCount,
-          message: verifiedPhoneConnectedMessage(claimResult.data.linkedCount),
-          normalizedPhone: inspection.data.normalizedPhone,
-          status: "connected",
-        };
-      }
+  let phoneClaim: AccountProfileActionResult["phoneClaim"];
+  if (phoneChanged || (normalizedPhone && readActionBoolean(input, "verify_phone"))) {
+    if (!await phoneChangeAuthorized(user, normalizedPhone)) {
+      return { error: "Verify your account email before changing your phone." };
+    }
+    if (!normalizedPhone) {
+      const error = await removeAccountPhone(user);
+      if (error) return { error };
+    } else {
+      const auth = await createAuthenticatedSupabaseAuthSessionServerClient();
+      if (!auth) return { error: "Sign in again to verify your phone." };
+      const match = await getConfirmedAuthPhoneMatch(auth, normalizedPhone);
+      if (!match.ok || match.authUserId !== user.auth_user_id) return { error: "Your session changed. Sign in again." };
+      if (!match.matches) return { error: null, phoneClaim: await getPhoneVerificationRequirement(normalizedPhone) };
+      const confirmed = await connectCurrentConfirmedAuthPhone({ normalizedPhone });
+      if (!confirmed.ok) return { error: confirmed.error };
+      phoneClaim = confirmed.data;
     }
   }
 
@@ -300,7 +243,7 @@ export async function updateAccountProfileAction(
     display_name: readActionOptionalString(input, "display_name"),
     first_name: readActionOptionalString(input, "first_name"),
     last_name: readActionOptionalString(input, "last_name"),
-    phone: normalizedPhone,
+    ...(phoneChanged ? { phone: normalizedPhone } : {}),
     timezone: readActionOptionalString(input, "timezone") ?? "America/Chicago",
   };
 
@@ -350,7 +293,7 @@ function genericOtpVerifyError() {
 
 function verifiedPhoneConnectedMessage(linkedCount: number) {
   return linkedCount > 0
-    ? "Phone verified and visit history connected."
+    ? "Phone verified. Your existing visits stay with your account."
     : "Phone verified.";
 }
 
@@ -516,7 +459,7 @@ export async function sendAccountPhoneVerificationOtpAction(
   input: ActionInput,
 ): Promise<AccountPhoneOtpActionResult> {
   const phone = readActionOptionalString(input, "phone");
-  const normalizedPhone = normalizePhoneForIdentity(phone);
+  const normalizedPhone = normalizeAccountPhone(phone);
 
   if (!normalizedPhone) {
     return { error: "Enter a valid phone number." };
@@ -549,6 +492,9 @@ export async function sendAccountPhoneVerificationOtpAction(
   const availabilityError = await accountPhoneAvailabilityError(supabase, normalizedPhone);
   if (availabilityError) return availabilityError;
 
+  if (authPhoneMatch.authUserId !== profileUser.auth_user_id) return sessionExpiredOtpResult(normalizedPhone);
+  const limit = await preparePhoneOtp(profileUser, normalizedPhone, "throttle");
+  if (limit.error) return { error: limit.error };
   const challenge = await beginCustomerPhoneOtpChallenge(normalizedPhone);
 
   if (!challenge.ok) {
@@ -567,13 +513,7 @@ export async function sendAccountPhoneVerificationOtpAction(
   }
 
   if (challenge.data.status === "already_verified") {
-    return {
-      code: "already_verified",
-      error: null,
-      message: "This phone is already verified.",
-      normalizedPhone: challenge.data.normalizedPhone,
-      status: "already_verified",
-    };
+    return { code: "confirmation_pending", error: "Refresh your account to check your current verified phone." };
   }
 
   const sendResult = await sendPhoneVerificationOtp({
@@ -632,7 +572,7 @@ export async function verifyAccountPhoneOtpAction(
 ): Promise<AccountPhoneOtpActionResult> {
   const phone = readActionOptionalString(input, "phone");
   const code = readActionString(input, "code");
-  const normalizedPhone = normalizePhoneForIdentity(phone);
+  const normalizedPhone = normalizeAccountPhone(phone);
 
   if (!normalizedPhone) {
     return { error: "Enter a valid phone number." };
@@ -652,7 +592,10 @@ export async function verifyAccountPhoneOtpAction(
     return sessionExpiredOtpResult(normalizedPhone);
   }
 
-  if(!await phoneChangeAuthorized(user,normalizedPhone))return {error:"Verify your account email before changing your phone."};
+  const current = await getConfirmedAuthPhoneMatch(authSupabase, normalizedPhone);
+  if (!current.ok || current.authUserId !== user.auth_user_id) return sessionExpiredOtpResult(normalizedPhone);
+  if (current.matches) return alreadyConfirmedPhoneOtpResult(normalizedPhone, current.authUserId);
+  if (!await phoneChangeAuthorized(user, normalizedPhone)) return { error: "Verify your account email before changing your phone." };
   const availabilityError = await accountPhoneAvailabilityError(supabase, normalizedPhone);
   if (availabilityError) return availabilityError;
 
@@ -674,6 +617,8 @@ export async function verifyAccountPhoneOtpAction(
     };
   }
 
+  const permit = await preparePhoneOtp(user, normalizedPhone, "arm");
+  if (permit.error) return { error: permit.error };
   const verifyResult = await verifyPhoneVerificationOtp({
     code,
     phone: challenge.data.normalizedPhone,
@@ -779,7 +724,7 @@ export async function verifyAccountPhoneOtpAction(
     selectionRequired: claimResult.data.selectionRequired,
     message:
       claimResult.data.linkedCount > 0
-        ? "Phone verified and eligible visit history was connected."
+        ? "Phone verified. Your existing visits stay with your account."
         : "Phone verified.",
     normalizedPhone: verifiedPhone.data.normalizedPhone,
     status: "verified",

@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { marketTargetHref } from "@/lib/market-target-url";
+import { isReylumiIOSClient } from "@/lib/ios-client";
 import { useScopedMarketActions } from "@/app/market/scoped-market-client";
 import {
   campaignQuote,
@@ -145,6 +146,10 @@ export function OwnerCampaignDialog({
     };
   }, []);
   async function save() {
+    if (isReylumiIOSClient(navigator.userAgent)) {
+      setError("This advertising action is unavailable in the app.");
+      return;
+    }
     if (previous && rerunError) {
       setError(rerunError);
       return;
@@ -160,6 +165,7 @@ export function OwnerCampaignDialog({
           })
         : target;
       setPhotoState("ready");
+      if (isReylumiIOSClient(navigator.userAgent)) throw new Error("This advertising action is unavailable in the app.");
       const result = previous
         ? await runAgainOwnerCampaignAction({
             id,

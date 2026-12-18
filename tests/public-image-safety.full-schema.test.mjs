@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import cp from 'node:child_process';
 import sharp from 'sharp';
 import {startIsolatedSupabase} from './helpers/isolated-supabase-fixture.mjs';
+import {setFixturePhone} from './helpers/fixture-phone-proof.mjs';
 
 test('actual private upload, service promotion, SQL post approval and immutable legacy-token boundary',{
  skip:process.env.RUN_ISOLATED_SUPABASE!=='1',timeout:900000,
@@ -62,7 +63,8 @@ test('actual private upload, service promotion, SQL post approval and immutable 
 
   // Exercise the real canonical Beauty RPC and once-wrapper; only fixture phone
   // verification and signed-context admission are seeded, with no message send.
-  f.sql(`update auth.users set phone='15550001817',phone_confirmed_at=now() where id='${user.authId}';update abuse_system_settings set require_signed_context=false where id;`);
+  setFixturePhone(f,user,'15550001817');
+  f.sql(`update abuse_system_settings set require_signed_context=false where id;`);
   const requestId=crypto.randomUUID(),input={postType:'regular',caption:'Synthetic integration photo',media:[{objectPath,role:'image',mimeType:'image/webp',bytes:bytes.length,width:2,height:2}],salonId:null,staffId:null,attributionSource:'customer_claimed'};
   const rawInput={...input,media:input.media.map(m=>({...m,width:20,height:20,bytes:1234}))};
   assert.equal(f.rpc(user,'lookup_beauty_post_submission',{p_request_id:requestId,p_input:rawInput}),null);
@@ -70,7 +72,8 @@ test('actual private upload, service promotion, SQL post approval and immutable 
   assert.equal(first.ok,true,JSON.stringify(first));
   // A saved receipt is resolved before redoing phone/abuse admission or image
   // normalization. Original intent is stable even if transport dimensions vary.
-  f.sql(`update auth.users set phone_confirmed_at=null where id='${user.authId}';update abuse_system_settings set require_signed_context=true where id;`);
+  setFixturePhone(f,user,'15550001817',{confirmed:false});
+  f.sql(`update abuse_system_settings set require_signed_context=true where id;`);
   assert.deepEqual(f.rpc(user,'lookup_beauty_post_submission',{p_request_id:requestId,p_input:rawInput}),first);
   const repeated=f.rpc(user,'create_beauty_post_once',{p_request_id:requestId,p_input:{...input,media:[]},p_request_input:rawInput});assert.deepEqual(repeated,first);
   const changed=f.http(3000,'/rpc/create_beauty_post_once','POST',{p_request_id:requestId,p_input:input,p_request_input:{...rawInput,caption:'Different'}},user.token);assert.ok(changed.status>=400);
@@ -80,7 +83,8 @@ test('actual private upload, service promotion, SQL post approval and immutable 
   assert.ok(f.http(3000,'/rpc/lookup_beauty_post_submission','POST',{p_request_id:requestId,p_input:rawInput},user.token).status>=400);
   assert.ok(f.http(3000,'/rpc/create_beauty_post_once','POST',{p_request_id:requestId,p_input:input,p_request_input:rawInput},user.token).status>=400);
 
-  f.sql(`update auth.users set phone_confirmed_at=now() where id='${user.authId}';update abuse_system_settings set require_signed_context=false where id;`);
+  setFixturePhone(f,user,'15550001817');
+  f.sql(`update abuse_system_settings set require_signed_context=false where id;`);
   const account=f.rpc(user,'ensure_personal_account_for_current_user',{p_account_name:'Public image fixture'})[0].account_id;
   const salon=f.rpc(user,'create_account_salon_with_owner_staff',{p_account_id:account,p_create_request_key:crypto.randomUUID(),p_name:'Public image fixture',p_owner_is_staff:false,p_phone:null,p_address_line1:null,p_address_line2:null,p_city:null,p_state:null,p_postal_code:null,p_country:'US'}).salon_id;
   for(const kind of ['look','update']){
@@ -164,7 +168,7 @@ test('actual private upload, service promotion, SQL post approval and immutable 
   assert.equal(Number(f.sql(`select count(*) from account_erasure_objects where user_id='${racing.profileId}' and disposition='purge' and object_path in ('${racePath}','${raceManifest.quarantine_path}')`)),2);
 
   const businessAuthor=f.person('legacy-business-creator'),businessPath=`${salon}/updates/${crypto.randomUUID()}.webp`,businessId=crypto.randomUUID();
-  f.sql(`update auth.users set phone='15550001818',phone_confirmed_at=now() where id='${businessAuthor.authId}'`);
+  setFixturePhone(f,businessAuthor,'15550001818');
   // Model an old published business image whose author is NULL but creator and
   // Auth storage owner point at the deleting account. Legacy registration must
   // not turn its original retain_business plan into personal purge.

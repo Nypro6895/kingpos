@@ -1,0 +1,26 @@
+{
+  "kind": "change",
+  "changeId": "appointment-checkin-assignment-20261216",
+  "status": "working",
+  "summary": "Only physical check-in enters Waiting; prioritize booked arrivals and preserve booked/manual staff assignments.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [],
+  "source": {
+    "commit": "1a38954bad94c67e7028ef8caadf087272a1f0ac"
+  },
+  "validation": [
+    {
+      "name": "implementation and regression verification",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "0d19868f-8c8d-4727-802a-354443ef679a",
+  "recordedAt": "2026-12-16T16:50:24.083Z",
+  "worktree": "C:\\Reylumi-worktrees\\appointment-checkin-assignment-20261216",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

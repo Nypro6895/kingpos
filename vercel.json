@@ -1,7 +1,9 @@
 {
   "git": {
     "deploymentEnabled": {
-      "codex/ios-session-role-stability-20261019": false
+      "codex/ios-session-role-stability-20261019": false,
+      "release/combined-20261217-2055": false,
+      "release/combined-ios-20261217-2055": false
     }
   },
   "$schema": "https://openapi.vercel.sh/vercel.json",

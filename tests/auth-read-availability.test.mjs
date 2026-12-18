@@ -171,6 +171,7 @@ test("direct Settings web reads accept a valid slow response within the server b
   });
   const { getAppLocalHost } = load("lib/app-local-host.ts", {
     "./bounded-get": deadline,
+    "./app-local-availability": load("lib/app-local-availability.ts"),
     "./experience-persistent-cache": {},
     "./read-request-trace-protocol": {
       newReadRequestId: () => undefined,

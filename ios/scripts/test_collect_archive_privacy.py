@@ -19,6 +19,44 @@ COMMIT = 'a' * 40
 
 
 class InventoryTests(unittest.TestCase):
+    def test_reylumi_declares_reviewed_data_and_preserves_required_reasons(self):
+        path = Path(__file__).resolve().parents[1] / 'Reylumi' / 'PrivacyInfo.xcprivacy'
+        value = plistlib.loads(path.read_bytes())
+        _, errors = collector.manifest_claims(value)
+        self.assertEqual(errors, [])
+        self.assertIs(value['NSPrivacyTracking'], False)
+        self.assertFalse(value.get('NSPrivacyTrackingDomains'))
+        api = {row['NSPrivacyAccessedAPIType']: row['NSPrivacyAccessedAPITypeReasons']
+               for row in value['NSPrivacyAccessedAPITypes']}
+        self.assertEqual(api, {'NSPrivacyAccessedAPICategoryUserDefaults': ['CA92.1'],
+                               'NSPrivacyAccessedAPICategorySystemBootTime': ['35F9.1']})
+
+        # Independent, human-readable inventory for the App Privacy worksheet.
+        functionality = ('Name EmailAddress PhoneNumber PhysicalAddress PaymentInfo OtherFinancialInfo '
+                         'PreciseLocation CoarseLocation Contacts EmailsOrTextMessages PhotosorVideos '
+                         'CustomerSupport OtherUserContent SearchHistory UserID DeviceID PurchaseHistory '
+                         'ProductInteraction AdvertisingData OtherUsageData PerformanceData '
+                         'OtherDiagnosticData OtherDataTypes')
+        purposes = {
+            'AppFunctionality': functionality,
+            'ProductPersonalization': ('PreciseLocation CoarseLocation Contacts OtherUserContent '
+                                       'SearchHistory UserID ProductInteraction'),
+            'ThirdPartyAdvertising': ('PreciseLocation CoarseLocation PhotosorVideos OtherUserContent '
+                                      'SearchHistory UserID DeviceID PurchaseHistory ProductInteraction AdvertisingData'),
+            'DeveloperAdvertising': 'UserID DeviceID ProductInteraction AdvertisingData',
+            'Analytics': 'UserID DeviceID PurchaseHistory ProductInteraction AdvertisingData',
+        }
+        prefix = 'NSPrivacyCollectedDataType'
+        rows = value[prefix + 's']
+        self.assertCountEqual([row[prefix] for row in rows], [prefix + name for name in functionality.split()])
+        for row in rows:
+            with self.subTest(data_type=row[prefix]):
+                self.assertIs(row[prefix + 'Linked'], True)
+                self.assertIs(row[prefix + 'Tracking'], False)
+                expected = [prefix + 'Purpose' + p for p, names in purposes.items()
+                            if row[prefix][len(prefix):] in names.split()]
+                self.assertCountEqual(row[prefix + 'Purposes'], expected)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='reylumi-privacy-fixture-')
         self.root = Path(self.temp.name)

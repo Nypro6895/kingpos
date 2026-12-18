@@ -1,6 +1,36 @@
 "use server";
 import type { PortableSharedDraft, SharedDraftSaveInput } from "@/types/portable-shared-draft";
+import type { AppointmentVisitStaffInput, AppointmentVisitStaffResult } from "@/types/service-relay";
 import { isValidSharedRecovery } from "@/lib/portable-shared-draft";
+
+export async function portableLoadAppointmentVisitStaff(visitId: string): Promise<AppointmentVisitStaffResult> {
+  try {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(visitId)) throw new Error("Refresh Waiting before changing staff.");
+    const { keyId, signature, portableSession, supabase } = await requirePortableCapability(PORTABLE_POS_CAPABILITIES.posUse);
+    const { data, error } = await supabase.rpc("get_appointment_visit_assignment", {
+      p_salon: portableSession.salon_id, p_visit: visitId, p_key: keyId, p_signature: signature,
+    });
+    if (error) throw new Error(error.message);
+    return { data };
+  } catch (error) { return { error: error instanceof Error ? error.message : "Could not load assigned staff." }; }
+}
+
+export async function portableReassignAppointmentVisitStaff(input: AppointmentVisitStaffInput): Promise<AppointmentVisitStaffResult> {
+  try {
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!input || ![input.visitId, input.staffId, input.bookingLineId].every(id => uuid.test(id)) ||
+        !Number.isSafeInteger(input.revision) || input.revision < 0) throw new Error("Refresh Waiting before changing staff.");
+    const { keyId, signature, portableSession, supabase } = await requirePortableCapability(PORTABLE_POS_CAPABILITIES.posUse);
+    const { data, error } = await supabase.rpc("reassign_appointment_visit_staff", {
+      p_salon: portableSession.salon_id, p_visit: input.visitId, p_staff: input.staffId,
+      p_expected: input.revision, p_booking_line: input.bookingLineId, p_key: keyId, p_signature: signature,
+    });
+    if (error) throw new Error(error.message);
+    await broadcastPosStaffChange(portableSession.salon_id, "waiting");
+    await broadcastPosStaffChange(portableSession.salon_id, "pos");
+    return { data };
+  } catch (error) { return { error: error instanceof Error ? error.message : "Could not change assigned staff." }; }
+}
 
 export async function portableListSharedDrafts(): Promise<{ rows?: PortableSharedDraft[]; error?: string }> {
   try {
@@ -941,6 +971,8 @@ function normalizePortableRequestedService(
   }
 
   return {
+    ...(payload.assignedStaffId === undefined ? {} : { assignedStaffId: normalizePortableNullableString(payload.assignedStaffId) }),
+    ...(payload.assignedStaffName === undefined ? {} : { assignedStaffName: normalizePortableNullableString(payload.assignedStaffName) }),
     basePrice: normalizePortableNumber(payload.basePrice ?? payload.base_price),
     category: normalizePortableNullableString(payload.category),
     durationMinutes: normalizePortableNumber(
@@ -2034,6 +2066,8 @@ export async function getPortablePosDeskData(protocolVersion: 1 | 2 = 1): Promis
   today: string;
   waitingVisits: CustomerVisitQueueItem[];
 }> {
+  // Both supported wire versions now expose physical check-ins only.
+  void protocolVersion;
   const { portableSession, keyId, signature, supabase } = await requirePortableCapability(
     PORTABLE_POS_CAPABILITIES.posUse,
   );
@@ -2044,7 +2078,7 @@ export async function getPortablePosDeskData(protocolVersion: 1 | 2 = 1): Promis
   if(queue.error) throw new Error("Could not load the current waiting list.");
   return {
     ...deskData,
-    waitingVisits:normalizePortableWaitingVisits(queue.data).filter(visit=>protocolVersion===2 || visit.queueKind!=="booking"),
+    waitingVisits:normalizePortableWaitingVisits(queue.data).filter(visit=>visit.queueKind!=="booking"),
     canAdjustStaffTurn: hasPortableCapability(
       portableSession,
       PORTABLE_POS_CAPABILITIES.turnAdjust,
@@ -3272,6 +3306,7 @@ export async function portableGetPosLiveDraft(
 }
 
 export async function portableGetWaitingQueue(protocolVersion: 1 | 2 = 1) {
+  void protocolVersion;
   try {
     const { keyId, signature, supabase } = await requirePortableCapability(
       PORTABLE_POS_CAPABILITIES.posUse,
@@ -3281,7 +3316,7 @@ export async function portableGetWaitingQueue(protocolVersion: 1 | 2 = 1) {
       { p_key_id: keyId, p_session_signature: signature },
     );
     if (error) throw error;
-    return { ok: true as const, data: normalizePortableWaitingVisits(data).filter(visit=>protocolVersion===2 || visit.queueKind!=="booking") };
+    return { ok: true as const, data: normalizePortableWaitingVisits(data).filter(visit=>visit.queueKind!=="booking") };
   } catch {
     return { ok: false as const };
   }

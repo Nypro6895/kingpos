@@ -68,6 +68,22 @@ test('paired customer preserves the identity-choice business result and opens it
   });
 });
 
+test('paired customer sharing a phone can start a separate profile without choosing another person', { timeout: 45000 }, async () => {
+  await checkinUI('shared-phone-separate-person', async env => {
+    await enterPhone(env.page, '4145550103');
+    await env.page.getByRole('button', { name: /Maya Fixture/ }).waitFor();
+    await env.page.getByRole('button', { name: 'Continue as a new customer', exact: true }).click();
+    const profile = env.page.locator('[data-customer-display-create-profile]');
+    await profile.getByLabel('Customer name', { exact: true }).fill('Family Member');
+    await profile.getByRole('button', { name: 'Continue', exact: true }).click();
+    await chooseAndConfirm(env);
+    const submitted = env.server.journey.calls.find(call => call.args?.p_new_customer === true);
+    assert.ok(submitted, 'the explicit separate-person choice reaches the domain RPC');
+    assert.equal(submitted.args.p_identity_choice, null);
+    assert.equal((await env.f.db.query('select first_name from fixture_customer_checkins')).rows[0].first_name, 'Family');
+  });
+});
+
 const emptyPreview = (cartId, revision) => ({ cartId, revision, payload: { customer: null, selectedStaffId: null, staffLines: [], subtotal: 0, total: 0, totalBeforeTip: 0, tip: 0, tax: 0, discount: 0 } });
 async function waitForBoundary(ready) { const deadline = Date.now() + 5000; while (!ready()) { if (Date.now() > deadline) throw Error('Expected scoped RPC boundary was not reached.'); await new Promise(resolve => setTimeout(resolve, 10)); } }
 
@@ -171,5 +187,12 @@ test('temporary paired-stream reconnect cannot strand an in-flight valid phone s
 });
 
 test('enrolled standalone customer can check in while employee POS is signed out', { timeout: 45000 }, async () => {
-  await checkinUI('staff-signed-out', async env => { await enterPhone(env.page, '4145550101'); await chooseAndConfirm(env); }, { staffOnline: false });
+  await checkinUI('staff-signed-out', async env => {
+    // Touch mode deliberately renders a readonly phone display. Use its real
+    // keypad, whose enabled state also waits for paired-window admission.
+    for(const digit of '4145550101') await env.page.locator('[data-customer-display-keypad-panel]').getByRole('button',{name:`Digit ${digit}`,exact:true}).click();
+    await chooseAndConfirm(env);
+    const submission=env.server.journey.calls.find(call=>call.name==='resolve_customer_display_check_in_identity');
+    assert.match(submission.args.p_request_id,/^[0-9a-f-]{36}$/i,'the actual paired action preserves its retry/request identity');
+  }, { staffOnline: false });
 });

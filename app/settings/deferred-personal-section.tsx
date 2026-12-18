@@ -46,7 +46,7 @@ function NativePersonalSection({kind}:{kind:"security"|"deletion"}) {
  const scope=getAppLocalCommandScope();
  const state=useAppLocalResource<Awaited<ReturnType<typeof loadPersonalSettingsSection>>>(scope,"settings.personal",{kind},{refreshAfterMs:15_000});
  const content=state.available&&!state.accessDenied?state.data:undefined;
- if(content&&content.kind===kind)return content.kind==="deletion"?<AccountDeletionPanel impact={content.impact} onSaved={()=>void state.refresh()}/>:<LoginSecurityPanel overview={content.overview} onSaved={()=>void state.refresh()} contactEditor={<AccountProfileEditor embedded sectionId="settings-security-profile-contact" user={content.user} createdAtLabel={new Date(content.user.created_at).toLocaleDateString("en-US")}/>}/>;
+ if(content&&content.kind===kind)return content.kind==="deletion"?<AccountDeletionPanel impact={content.impact} onSaved={()=>void state.refresh()}/>:<LoginSecurityPanel overview={content.overview} onSaved={()=>void state.refresh()} contactEditor={<AccountProfileEditor embedded phoneOnly sectionId="settings-security-profile-contact" user={content.user} createdAtLabel={new Date(content.user.created_at).toLocaleDateString("en-US")}/>}/>;
  const error=!scope||state.accessDenied?"Your account has changed. Please open the page again.":state.error;
  return <div role="status">{error?<><p><WorkspaceText text={error}/></p><button type="button" onClick={()=>void state.refresh()}><WorkspaceText text="Try again"/></button></>:<SettingsLoading label="Loading account details…"/>}</div>;
 }

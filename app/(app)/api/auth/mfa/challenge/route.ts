@@ -23,6 +23,8 @@ export async function POST(request: Request) {
   const tokens = await getPendingMfaSessionTokensFromRequest();
   if (!tokens) return reply({ error: "Two-factor verification expired. Log in again." }, 401);
   if (request.headers.get("x-reylumi-mfa-continuation") !== pendingMfaContinuationId(tokens)) return reply({ error: "Your sign-in changed. Log in again to continue." }, 409);
+  const selectedFactorId = request.headers.get("x-reylumi-mfa-factor") ?? undefined;
+  if (selectedFactorId && !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(selectedFactorId)) return reply({ error: "Choose a verified method already enrolled on this account." }, 400);
   let pending;
   try { pending = await createPendingMfaSupabaseAuthSessionServerClient({ throwOnUnavailable: true }); }
   catch { return reply({ error: "Your sign-in could not be checked. Please try again later." }, 503); }
@@ -31,7 +33,7 @@ export async function POST(request: Request) {
   const assurance = await readMfaAssurance(pending.supabase, pending.accessToken);
   if (assurance === "unavailable") return reply({ error: "Two-factor authentication status could not be checked. Please try again later." }, 503);
   if (assurance !== "required") return reply({ error: "Log in again to continue." }, 409);
-  const result = await resumeMfaChallenge(pending.supabase, pending.accessToken, pending.challengeReceipt);
+  const result = await resumeMfaChallenge(pending.supabase, pending.accessToken, pending.challengeReceipt, selectedFactorId);
   if (result.error) return reply({ error: result.error }, 503);
   const response = reply({ mfa: result.challenge });
   response.cookies.set(PENDING_MFA_CHALLENGE_COOKIE, result.cookie!, getSupabaseCookieOptions(PENDING_MFA_MAX_AGE_SECONDS));

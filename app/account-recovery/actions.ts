@@ -3,8 +3,9 @@ import {after} from "next/server";
 import {getSupportEmailConfig,sendSupportEmail} from "@/lib/support-email";
 
 import { normalizePhoneForIdentity } from "@/lib/phone-normalization";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createHash } from "node:crypto";
+import { abuseServiceClient, assertAbuseRequest, getAbuseErrorResponse } from "@/lib/abuse-server";
+import { accountAccessIssue } from "@/lib/account-access-help";
 
 type ActionInput = FormData | Record<string, unknown>;
 
@@ -107,19 +108,19 @@ export async function redeemRecoveryCodeAction(
   if (!contactEmail) {
     return { error: "Enter an email you can access now so support can contact you." };
   }
+  try { await assertAbuseRequest("recovery", accountIdentifier); }
+  catch (error) { return { error: getAbuseErrorResponse(error).error }; }
 
-  const supabase = createSupabaseServerClient();
-
-  if (!supabase) {
-    return { error: "Account recovery is temporarily unavailable. Please try again later." };
-  }
+  let supabase;
+  try { supabase = abuseServiceClient(); }
+  catch { return { error: "Account recovery is temporarily unavailable. Please try again later." }; }
 
   const { data, error } = await supabase.rpc("redeem_account_recovery_code", {
     p_account_identifier: accountIdentifier,
     p_code_digest: recoveryCodeDigest(recoveryCode),
     p_contact_email: contactEmail,
     p_contact_phone: contactPhone,
-    p_details: readActionString(input, "details") || null,
+    p_details: `[Account access: ${accountAccessIssue(readActionString(input, "access_issue")).id}]\n${readActionString(input, "details")}`.slice(0, 2000),
   });
 
   if (error) {

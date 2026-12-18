@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createServer } from "node:http";
 import { build } from "esbuild";
-import { chromium } from "playwright-core";
+import { chromium, webkit } from "playwright-core";
 import { browserServerBoundary } from "./helpers/browser-server-boundary.mjs";
 
 const root = process.cwd();
@@ -13,6 +13,8 @@ const ipad = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15
 const safari = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1";
 const android = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 ReylumiAndroid/1.0 ReylumiAndroidPOS/1.0";
 const notice = "New automatic purchases and changes to their setup are unavailable in this iOS app.";
+const creditNotice = "Credit purchases and card setup are unavailable in this app.";
+const websiteLabel = "Open Reylumi website";
 const wallet = {
   available_credits: 1234, reserved_credits: 222, welcome_credits: 100,
   installed: true, auto_topup_enabled: false, topup_credits: 500,
@@ -27,7 +29,9 @@ const scopedTransport = names.map(name => `export async function ${name}(salon,.
   switch(${JSON.stringify(name)}){
     case 'loadCampaignCardAction':return {brand:'Visa',last4:'4242'};
     case 'loadCampaignLedgerAction':return {entries:[{id:'fixture-ledger',kind:'purchase',credits:500,created_at:'2026-01-01T12:00:00Z'}],hasMore:false};
-    case 'buyCampaignCreditsAction':case 'campaignCardSetupAction':return {ok:true,message:'Fixture payment prepared.',url:'https://checkout.stripe.com/c/pay/cs_test_fixture_only'};
+    case 'buyCampaignCreditsAction':case 'campaignCardSetupAction':
+      if(window.holdCheckout)return new Promise(resolve=>window.finishCheckout=()=>resolve({ok:true,message:'Prepared.',url:'https://checkout.stripe.com/c/pay/cs_test_fixture_only'}));
+      return {ok:true,message:'Fixture payment prepared.'};
     case 'campaignPaymentControlAction':if(window.holdControl)return new Promise(resolve=>window.finishControl=()=>resolve({ok:true,message:'Payments already processing may still finish.'}));return {ok:true,message:'Payments already processing may still finish.'};
     case 'saveCampaignTopupAction':return {ok:true,message:'Credit settings saved.'};
     case 'saveCampaignRemindersAction':return;
@@ -68,7 +72,8 @@ async function fixture(options, run) {
   let browser, context;
   const external = [], errors = [];
   try {
-    browser = await chromium.launch({ executablePath: process.env.TEST_BROWSER_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: true });
+    browser = process.env.CAMPAIGN_CREDIT_WEBKIT === "1" ? await webkit.launch({ headless: true }) :
+      await chromium.launch({ executablePath: process.env.TEST_BROWSER_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: true });
     context = await browser.newContext({ viewport: options.viewport ?? { width: 390, height: 844 }, userAgent: options.ua ?? ios, serviceWorkers: "block" });
     await context.route("**/*", route => {
       if (route.request().url().startsWith(origin + "/") && route.request().method() === "GET") return route.continue();
@@ -78,11 +83,20 @@ async function fixture(options, run) {
     const page = await context.newPage(); page.setDefaultTimeout(5000);
     page.on("pageerror", e => errors.push(e.message));
     await page.goto(origin + "/campaigns");
-    await page.evaluate(({ wallet, view, hydrate, language }) => {
+    await page.evaluate(({ wallet, view, hydrate, language, eligibility }) => {
       Object.assign(window, { fixtureWallet: wallet, fixtureView: view, hydrateFixture: hydrate,
-        fixtureLanguage: language, calls: [], bridgeCalls: [], refreshes: 0, closes: 0,
+        fixtureLanguage: language, calls: [], bridgeCalls: [], websiteCalls: [], refreshes: 0, closes: 0,
         __reylumiNativePayments: 1, webkit: { messageHandlers: { reylumi: { postMessage: message => window.bridgeCalls.push(message) } } } });
-    }, { wallet: { ...wallet, ...options.wallet }, view: options.view, hydrate: options.hydrate, language: options.language });
+      if (eligibility !== undefined) {
+        window.eligibility = eligibility;
+        window.webkit.messageHandlers.reylumiCampaignWebsite = { async postMessage(...args) {
+          window.websiteCalls.push(args);
+          if (window.eligibility === "error") throw new Error("Storefront unavailable");
+          if (window.eligibility === "pending") return new Promise(resolve => { window.resolveStorefront = resolve; });
+          return window.eligibility;
+        } };
+      }
+    }, { wallet: { ...wallet, ...options.wallet }, view: options.view, hydrate: options.hydrate, language: options.language, eligibility: options.eligibility });
     await page.addStyleTag({ content: `*{box-sizing:border-box}body{margin:0;padding:16px;font:16px Arial;background:#fcfdfb;color:#222}button,input,select{font:inherit}${css}` });
     await page.addScriptTag({ url: origin + "/fixture.js" });
     await run(page);
@@ -93,6 +107,13 @@ async function fixture(options, run) {
   }
 }
 async function calls(page, name) { return page.evaluate(name => window.calls.filter(c => c.name === name), name); }
+async function noNativeCheckout(page) {
+  assert.deepEqual(await page.evaluate(() => window.calls.filter(call =>
+    ["buyCampaignCreditsAction", "campaignCardSetupAction", "saveCampaignTopupAction"].includes(call.name))), []);
+  assert.deepEqual(await page.evaluate(() => window.bridgeCalls), []);
+  assert.equal(await page.locator("form, select, button[aria-pressed], dialog input").count(), 0);
+  assert.doesNotMatch(await page.locator("body").innerText(), /secure payment|Replace saved card|Add a card|Review payment|reylumi\.com/i);
+}
 async function screenshot(page, name) {
   if (!process.env.CAMPAIGN_IOS_QA_OUTPUT_DIR) return;
   const target = path.resolve(process.env.CAMPAIGN_IOS_QA_OUTPUT_DIR); fs.mkdirSync(target, { recursive: true });
@@ -145,18 +166,25 @@ test("existing native automatic authorization stays visible and stoppable, inclu
   await screenshot(page, "iphone-existing-authorization-stop");
 }));
 
-test("native one-off pack/card setup, Block/Unblock, reminders, history and scoped target retain their original transports", () => fixture({}, async page => {
+test("web retains one-off packs, card setup and selected salon without using the iOS bridge", () => fixture({ ua: safari, eligibility: true }, async page => {
   await page.getByRole("button", { name: "Add credits", exact: true }).click();
   await page.getByRole("button", { name: /1,800 credits/ }).click();
   await page.getByRole("button", { name: "Review payment →", exact: true }).click();
   await page.getByLabel("Save my card for future purchases", { exact: true }).check();
   await page.getByRole("button", { name: "Continue to secure payment →", exact: true }).click();
-  await page.waitForFunction(() => window.bridgeCalls.length === 1);
+  await page.waitForFunction(() => window.refreshes === 1);
   assert.deepEqual((await calls(page, "buyCampaignCreditsAction")).map(c => [c.salon, c.args]), [["fixture-salon-a", [1500, true]]]);
   assert.equal(await page.getByLabel("Save my card for future purchases", { exact: true }).isChecked(), true);
   await page.getByRole("button", { name: "Replace saved card", exact: true }).click();
-  await page.waitForFunction(() => window.bridgeCalls.length === 2);
-  assert.deepEqual(await page.evaluate(() => window.bridgeCalls.map(x => x.action)), ["open-payment", "open-payment"]);
+  await page.waitForFunction(() => window.refreshes === 2);
+  assert.deepEqual((await calls(page, "campaignCardSetupAction")).map(c => [c.salon, c.args]), [["fixture-salon-a", []]]);
+  assert.deepEqual(await page.evaluate(() => [...window.bridgeCalls, ...window.websiteCalls]), []);
+}));
+
+test("legacy iOS keeps Block, Stop, reminders, history and scoped salon access", () => fixture({}, async page => {
+  await page.getByRole("button", { name: "Manage card & payments", exact: true }).click();
+  await page.getByText("Visa •••• 4242", { exact: true }).waitFor();
+  await noNativeCheckout(page);
   page.once("dialog", d => d.accept());
   await page.getByRole("button", { name: "Block new payments with this card", exact: true }).click();
   await page.waitForFunction(() => window.refreshes === 1);
@@ -175,8 +203,9 @@ test("native one-off pack/card setup, Block/Unblock, reminders, history and scop
   assert.deepEqual((await calls(page, "saveCampaignRemindersAction")).map(c => [c.salon, c.args]), [["fixture-salon-b", [false]]]);
 }));
 
-test("native already-blocked payments keep Unblock while manual purchase stays disabled", () => fixture({ view: "payment", wallet: { payment_blocked: true } }, async page => {
-  assert.equal(await page.getByRole("button", { name: "Continue to secure payment →", exact: true }).isDisabled(), true);
+test("native already-blocked payments keep Unblock and omit manual purchase", () => fixture({ view: "payment", wallet: { payment_blocked: true } }, async page => {
+  await page.getByRole("dialog").waitFor();
+  await noNativeCheckout(page);
   page.once("dialog", d => d.accept()); await page.getByRole("button", { name: "Allow new payments", exact: true }).click();
   await page.waitForFunction(() => window.refreshes === 1);
   assert.deepEqual((await calls(page, "campaignPaymentControlAction")).map(c => c.args), [["unblock"]]);
@@ -204,6 +233,7 @@ test("submit and confirmation recheck the native marker at the event boundary ev
   for (const stage of ["setup", "confirmation"]) {
     await fixture({ ua: safari, view: "auto" }, async page => {
       if (stage === "confirmation") await reviewWebSetup(page);
+      else await page.locator("form").waitFor();
       await page.evaluate(({ stage, ios }) => {
         Object.defineProperty(navigator, "userAgent", { configurable: true, value: ios });
         if (stage === "setup") document.querySelector("form").requestSubmit();
@@ -218,7 +248,7 @@ test("submit and confirmation recheck the native marker at the event boundary ev
 
 test("approved iOS deferred state has translated copy without introducing a checkout or web bridge", () => fixture({ ua: ios, view: "auto", language: "vi" }, async page => {
   await page.getByText("App iOS hiện chưa hỗ trợ bật mới hoặc chỉnh thiết lập tự mua credit.", { exact: true }).waitFor();
-  await page.getByText("Quản lý tự mua credit tại reylumi.com bằng trình duyệt.", { exact: true }).waitFor();
+  assert.doesNotMatch(await page.locator("body").innerText(), /reylumi\.com|Mở trang web Reylumi/i);
   assert.equal(await page.getByRole("dialog").locator("a,form,input,select").count(), 0);
   assert.deepEqual(await page.evaluate(() => window.bridgeCalls), []);
   await screenshot(page, "iphone-deferred-auto-setup-vi");
@@ -231,9 +261,91 @@ test("native setup restriction preserves current membership-first balances and a
 } }, async page => {
   await page.getByText(/600 membership credits · 880\.8 wallet credits\. Membership credits are used first/).waitFor();
   await page.getByText(/Current allowance ends/).waitFor();
-  await page.getByRole("button", { name: "Add credits", exact: true }).click();
-  await page.getByRole("dialog").getByText("600 included in your membership · 880.8 in your wallet.", { exact: true }).waitFor();
+  await page.getByText(creditNotice, { exact: true }).waitFor();
+  await noNativeCheckout(page);
   assert.equal((await calls(page, "saveCampaignTopupAction")).length, 0);
   assert.equal(await page.evaluate(() => window.fixtureWallet.membership_credits), 500);
   assert.equal(await page.evaluate(() => window.fixtureWallet.purchased_credits), 734);
+}));
+
+test("confirmed US iOS opens only the fixed website from settings and every purchase deep link", async () => {
+  for (const view of [undefined, "add", "payment", "auto"]) {
+    const vi = view === "payment";
+    await fixture({ ua: vi ? ipad : ios, view, eligibility: true, language: vi ? "vi" : "en", hydrate: !view,
+      wallet: { membership_credits: 500, purchased_credits: 734 } }, async page => {
+      const button = page.getByRole("button", { name: vi ? "Mở trang web Reylumi" : websiteLabel, exact: true });
+      await button.waitFor();
+      await noNativeCheckout(page);
+      if (view === "add") await page.getByText("600 included in your membership · 880.8 in your wallet.", { exact: true }).waitFor();
+      assert.deepEqual(await page.evaluate(() => window.websiteCalls), [["available"]]);
+      await button.click();
+      assert.deepEqual(await page.evaluate(() => window.websiteCalls), [["available"], ["open"]]);
+      await noNativeCheckout(page);
+      await screenshot(page, "ios-verified-us-" + (view ?? "settings"));
+    });
+  }
+});
+
+test("non-US, unavailable, malformed and legacy storefronts have no website link or payment path", async () => {
+  for (const [eligibility, view] of [[false, "payment"], ["error", "add"], ["true", "auto"], [undefined, "add"]]) {
+    await fixture({ eligibility, view }, async page => {
+      const dialog = page.getByRole("dialog");
+      await dialog.getByText(view === "auto" ? notice : creditNotice, { exact: true }).waitFor();
+      if (eligibility !== undefined) await page.waitForFunction(() => window.websiteCalls.length > 0);
+      assert.equal(await dialog.locator("a").count(), 0);
+      assert.equal(await page.getByRole("button", { name: websiteLabel }).count(), 0);
+      assert.deepEqual(await page.evaluate(() => window.websiteCalls), eligibility === undefined ? [] : [["available"]]);
+      await noNativeCheckout(page);
+    });
+  }
+});
+
+test("pending and stale storefronts fail closed, including a denied open after an affirmative check", () => fixture({ eligibility: "pending", view: "add" }, async page => {
+  await page.waitForFunction(() => typeof window.resolveStorefront === "function");
+  const website = page.getByRole("button", { name: websiteLabel, exact: true });
+  assert.equal(await website.count(), 0);
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event("reylumi:background"));
+    window.resolveStorefront(true);
+  });
+  assert.equal(await website.count(), 0);
+  await page.evaluate(() => {
+    window.eligibility = true;
+    window.dispatchEvent(new Event("reylumi:foreground"));
+  });
+  await website.waitFor();
+  await page.evaluate(() => { window.eligibility = false; });
+  page.once("dialog", dialog => dialog.accept());
+  await website.click();
+  await page.getByText(creditNotice, { exact: true }).waitFor();
+  assert.equal(await website.count(), 0);
+  assert.deepEqual(await page.evaluate(() => window.websiteCalls), [["available"], ["available"], ["open"]]);
+  await noNativeCheckout(page);
+}));
+
+test("stale web buttons cannot dispatch a native pack, card setup or replacement", async () => {
+  for (const target of ["Continue to secure payment →", "Replace saved card", "Add a card securely"]) {
+    await fixture({ ua: safari, view: "payment", wallet: { has_payment_method: target !== "Add a card securely" } }, async page => {
+      await page.getByRole("button", { name: target, exact: true }).evaluate((button, ios) => {
+        Object.defineProperty(navigator, "userAgent", { configurable: true, value: ios });
+        button.click();
+      }, ios);
+      assert.equal(await page.getByRole("status").innerText(), creditNotice);
+      await noNativeCheckout(page);
+    });
+  }
+});
+
+test("a late web checkout URL cannot reach the native payment bridge", () => fixture({ ua: safari, view: "payment" }, async page => {
+  await page.evaluate(() => { window.holdCheckout = true; });
+  await page.getByRole("button", { name: "Continue to secure payment →", exact: true }).click();
+  await page.waitForFunction(() => typeof window.finishCheckout === "function");
+  await page.evaluate(ios => {
+    Object.defineProperty(navigator, "userAgent", { configurable: true, value: ios });
+    window.finishCheckout();
+  }, ios);
+  await page.getByRole("status").waitFor();
+  assert.equal(await page.getByRole("status").innerText(), creditNotice);
+  assert.equal((await calls(page, "buyCampaignCreditsAction")).length, 1);
+  assert.deepEqual(await page.evaluate(() => [...window.bridgeCalls, ...window.websiteCalls]), []);
 }));

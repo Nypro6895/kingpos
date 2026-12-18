@@ -11,6 +11,7 @@ export type UserRecoveryCase = {
     recovery_request_id?: string; recovery_state?: {identity_verified:boolean;contact_verified:boolean;secured:boolean;reset_link_sent:boolean;password_changed:boolean;access_restored:boolean;mfa_reenrollment_required:boolean}; verification_evidence?: string; attachments?: Array<{path:string;name:string}> };
 };
 export type UserWorkspace = PlatformAdminUserDetail & {
+  phone_holds?:Array<{id:string;suffix:string;state:string;updated_at:string;review_needed:boolean}>;
   access_stores?:UserAccessStore[]|null;
   permissions: PlatformAdminPermission[]; ownAccount: boolean; identityReady: boolean;
   authentication: {email_confirmed_at:string|null; invited_at:string|null; last_sign_in_at:string|null; banned_until:string|null;

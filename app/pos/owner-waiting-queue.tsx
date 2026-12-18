@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { WorkspaceText } from "@/components/workspace-language";
+import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import { useNativeDialogNavigation, useTransientOverlay } from "@/components/overlay-dismissal";
 import { useOverlayViewport } from "@/components/use-overlay-viewport";
 import { subscribePosChanges } from "@/lib/pos-workspace-sync";
 import { startPosWaitingClock } from "@/lib/pos-waiting-clock";
 import { OwnerPosIcon } from "./owner-pos-icon";
+import { AppointmentStaffDialog } from "./appointment-staff-dialog";
+import { loadAppointmentVisitStaff, reassignAppointmentVisitStaff } from "@/app/service-relay/actions";
 import type { CustomerVisitQueueItem } from "@/types/customer-visit";
 import styles from "./owner-waiting-queue.module.css";
 
@@ -21,7 +23,9 @@ type Props = {
 };
 
 export function OwnerWaitingQueue({ salonId, ownerScope, disabled, onChoose, load }: Props) {
+  const t = useWorkspaceTranslation();
   const [open, setOpen] = useState(false);
+  const [assignmentVisit, setAssignmentVisit] = useState<CustomerVisitQueueItem | null>(null);
   const [data, setData] = useState<Queue | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -81,15 +85,15 @@ export function OwnerWaitingQueue({ salonId, ownerScope, disabled, onChoose, loa
       <OwnerPosIcon name="employees" /><span><WorkspaceText text="Waiting" />{queue ? ` ${queue.data.length}` : ""}</span>
     </button>
     {open && createPortal(<dialog ref={dialog} className={styles.dialog} aria-labelledby="owner-waiting-title"
-      onClose={() => setOpen(false)} onCancel={event => { if (pending.current) event.preventDefault(); }}>
+      onClose={() => { setOpen(false); setAssignmentVisit(null); }} onCancel={event => { if (pending.current) event.preventDefault(); }}>
       <header className={styles.header}><div><h2 id="owner-waiting-title"><WorkspaceText text="Waiting" />{queue ? ` · ${queue.data.length}` : ""}</h2>
-        <p><WorkspaceText text="Appointments appear when they start. Walk-ins appear after check-in." /></p></div>
+        <p><WorkspaceText text="Customers appear after check-in. Appointments have priority over walk-ins." /></p></div>
         <button type="button" aria-label="Close Waiting" disabled={choosing !== null} onClick={() => setOpen(false)}>×</button></header>
       <div className={styles.content}>
         {error && <p role="alert" className={styles.error}><WorkspaceText text={error} /></p>}
         {!queue && loading ? <p role="status" className={styles.empty}><WorkspaceText text="Loading waiting customers…" /></p> : null}
         {queue?.data.length === 0 ? <p className={styles.empty}><WorkspaceText text="No customers waiting" /></p> : null}
-        {queue?.data.map(visit => <button type="button" className={styles.row} key={visit.id} disabled={choosing !== null || disabled}
+        {queue?.data.map(visit => <div key={visit.id} className={styles.queueRow}><button type="button" className={styles.row} disabled={choosing !== null || disabled}
           aria-busy={choosing === visit.id} onClick={async () => {
             if (pending.current) return;
             pending.current = true; setChoosing(visit.id); setError("");
@@ -102,10 +106,14 @@ export function OwnerWaitingQueue({ salonId, ownerScope, disabled, onChoose, loa
               {visit.assignedStaffName ? ` · ${visit.assignedStaffName}` : ""}</span>
             {visit.serviceLabel ? <small>{visit.serviceLabel}</small> : null}</span>
           <span className={styles.rowAction}><WorkspaceText text={choosing === visit.id ? "Opening…" : "Open"} /></span>
-        </button>)}
+        </button>{visit.appointmentId && <button type="button" className={styles.changeStaff} aria-label={t(`Change staff for ${visit.customerName}`)}
+          disabled={choosing !== null || disabled} onClick={() => setAssignmentVisit(visit)}><WorkspaceText text="Change staff" /></button>}</div>)}
       </div>
       <footer className={styles.footer}><span role="status">{loading && queue ? <WorkspaceText text="Refreshing…" /> : null}</span>
         <button type="button" disabled={loading || choosing !== null} onClick={() => { void refresh(); }}><WorkspaceText text="Refresh" /></button></footer>
     </dialog>, document.body)}
+    {assignmentVisit && open && <AppointmentStaffDialog key={`${ownerScope}:${assignmentVisit.id}`} visitId={assignmentVisit.id}
+      customerName={assignmentVisit.customerName} load={loadAppointmentVisitStaff} save={reassignAppointmentVisitStaff}
+      onSaved={async () => { await refresh(); }} onClose={() => setAssignmentVisit(null)} />}
   </>;
 }

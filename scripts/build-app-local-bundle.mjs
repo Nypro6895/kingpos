@@ -72,6 +72,8 @@ const nextPlugin = {
           : originalModule === 'app/pos/portable-pairs-actions.ts' && name === 'managePortablePairAction' ? 'values[1]?.action!=="list"'
           : originalModule === 'app/settings/language-actions.ts' && name === 'languageAction' ? 'values[1]==="choose"'
           : originalModule === 'app/staff/staff-link-code-actions.ts' ? String(name === 'acceptStaffLinkCode' || name === 'issueStaffLinkCode')
+          // The scoped wrapper prepends salonId before the domain action's (pluginId, start, expectedSalonId).
+          : originalModule === 'app/market/scoped-market-actions.ts' && name === 'marketTrialAction' ? 'values[2]===true'
           : originalModule === 'app/market/trial-actions.ts' && name === 'marketTrialAction' ? 'values[1]===true' : String(!/^(load|get|read|search|referenceLoveStates)/.test(name));
         // Notification booking commands now target freshly checked grants in
         // their own transaction. Their authoritative receipt patches retained

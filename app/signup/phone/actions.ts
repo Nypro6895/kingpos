@@ -25,7 +25,7 @@ async function verifiedContext() {
 
 export async function loadSignupHistoryAction(): Promise<SignupHistoryResult> {
   const context = await verifiedContext();
-  if (!context) return { error: "Verify your phone to connect your salon history." };
+  if (!context) return { error: "Verify your phone to finish setting up your account." };
   const { phone, db, user } = context;
   const verified = await recordCustomerVerifiedPhoneFromAuth(phone);
   if (!verified.ok) return { error: verified.message };

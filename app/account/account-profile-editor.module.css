@@ -6,6 +6,15 @@
   }
 }
 
+/* Keep phone consent and verification controls usable inside compact settings. */
+.phoneVerification :is(button, input, a) {
+  min-height: 44px !important;
+}
+.phoneVerification :is(button, a) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) and (pointer: coarse) {
   :global(body:has(.workspace-mobile-nav)) .actions {
     bottom: calc(69px + env(safe-area-inset-bottom));

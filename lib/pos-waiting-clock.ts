@@ -1,5 +1,5 @@
-/** Due appointments create no realtime event until Waiting is read. Keep the
- * current, visible POS reconciled without touching its cart or draft. */
+/** Reconcile check-ins after missed realtime events without touching the
+ * current POS cart or draft. Reading Waiting never admits a due appointment. */
 export function startPosWaitingClock(refresh: () => void) {
   const timer = window.setInterval(refresh, 15000);
   window.addEventListener("focus", refresh);

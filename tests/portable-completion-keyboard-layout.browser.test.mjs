@@ -69,6 +69,61 @@ test('Current fixed keypad and Two touch entry retain checkout/benefits across v
  fs.writeFileSync(`${output}/pos-viewports.json`,JSON.stringify({passed:true,cases:records,limits:'Real React components with isolated navigation and synthetic read-only transport. Browser geometry does not certify native/physical-device behavior.'},null,2));
 });
 
+test('Current keypad grows on tablets without displacing checkout or the service grid on rotation', {timeout:60000}, async () => {
+ const server = await desks();
+ const {page, close} = await context(server, {customer:true});
+ try {
+  await page.goto(server.origin + '/pos/portable');
+  const keys = page.locator('[data-pos-fixed-number-keys] > button');
+  await page.locator('[data-gift-pos]').waitFor();
+  assert.equal(await keys.count(), 12);
+  await page.locator('[data-pos-staff-grid] > button').first().click();
+  await page.locator('[data-pos-service-id$="802"]').first().click();
+  await page.locator('[data-pos-current-input]').click();
+  for (const name of ['4','5']) await page.locator('[data-pos-fixed-number-keys]').getByRole('button', {name,exact:true}).click();
+  const amount = page.locator('[data-pos-current-input] p').last();
+  // Minimum key height, digit size and catalog columns for each viewport.
+  for (const [width,height,keyHeight,font,columns] of [
+   [768,1024,68,23,2], [1024,768,64,22,4], [820,1180,68,23,2], [1180,820,68,23,4],
+   [1024,1366,68,23,4], [1366,1024,62,22,5], [1280,720,60,21,4],
+   [1440,900,52,19,6], [1920,1080,52,19,6], [884,611,52,19,3], [900,500,44,18,3], [768,401,44,18,2],
+  ]) {
+   await page.setViewportSize({width,height});
+   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+   assert.equal(await amount.textContent(), '$45');
+   const metrics = await page.evaluate(() => {
+    const root = document.querySelector('[data-pos-desk-root]');
+    const numberKeys = [...root.querySelectorAll('[data-pos-fixed-number-keys] > button')];
+    const rows = numberKeys.map(key => key.getBoundingClientRect().height);
+    const panel = root.querySelector('[data-pos-amount-scroll]');
+    const count = selector => getComputedStyle(root.querySelector(selector)).gridTemplateColumns.split(' ').length;
+    const staff = root.querySelector('[data-pos-staff-grid]');
+    const selected = staff.querySelector('button[aria-pressed=true]');
+    const tile = selected.getBoundingClientRect();
+    const name = selected.querySelector('[data-pos-staff-name]');
+    return {
+     min:Math.min(...rows), max:Math.max(...rows), digit:parseFloat(getComputedStyle(numberKeys[0]).fontSize),
+     services:count('[data-pos-service-tiles]'), staff:count('[data-pos-staff-grid]'),
+     tileWidth:tile.width, tileHeight:tile.height, nameSize:parseFloat(getComputedStyle(name).fontSize),
+     selection:getComputedStyle(selected).boxShadow !== 'none' && getComputedStyle(selected,'::after').display === 'none',
+     staffOverflow:staff.scrollWidth > staff.clientWidth + 1 || selected.scrollHeight > selected.clientHeight + 1,
+     overflow:panel.scrollHeight > panel.clientHeight + 1 || document.documentElement.scrollWidth > innerWidth,
+    };
+   });
+   const detail = JSON.stringify({width,height,...metrics});
+   assert(!metrics.overflow && metrics.services >= columns && metrics.staff >= 4, detail);
+   assert(metrics.selection && !metrics.staffOverflow && metrics.nameSize >= 14, detail);
+   assert(metrics.tileHeight >= 60 && metrics.tileWidth >= (width >= 1024 ? 72 : 60), detail);
+   if (width === 900) assert(metrics.staff >= 6, detail);
+   assert(metrics.min >= keyHeight && metrics.max <= 72 && metrics.max - metrics.min < 1 && metrics.digit >= font, detail);
+   if (width >= 1440 || height === 401) assert.equal(metrics.max, keyHeight, detail);
+   for (const control of ['[data-pos-keypad-edit]', '[data-pos-compact-adjustments]', '[data-pos-checkout-actions]']) {
+    for (const button of await page.locator(control + ' > button').all()) await hit(button);
+   }
+  }
+ } finally { await close(); }
+});
+
 test('Windows-sized Current keypad remains fixed at 125%, 150% and 200% pixel density',{timeout:30000},async()=>{
  const server=await desks();for(const deviceScaleFactor of [1.25,1.5,2]){
   const{page,close}=await context(server,{windows:true,viewport:{width:900,height:650},deviceScaleFactor,customer:true});try{

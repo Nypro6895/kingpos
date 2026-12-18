@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { OwnerAgendaCells } from "./owner-agenda-layout";
 import { useRouter } from "next/navigation";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import { useExperienceScope } from "@/components/experience-scope";
@@ -15,10 +16,11 @@ import { createBookingPosTicketAction, type BookingActionResult } from "./action
 import { AppointmentRowMenu, AppointmentRowQuickEditor } from "./appointment-row-menu";
 import { OwnerBookingPaymentLink } from "./owner-booking-payment-link";
 import { canApplyBookingConfirmation, type BookingConfirmationReceipt } from "@/lib/booking-status-receipt";
+import { bookingPhoneDisplay } from "@/lib/booking-phone-display";
 
 /** Already authorized board data; opening this section performs no detail read. */
-export function OwnerAppointmentInlineDetails({ booking, timezone, canManage, inspiration }: {
-  booking: BookingWorkspaceItem; timezone: string; canManage: boolean; inspiration?: ReactNode;
+export function OwnerAppointmentInlineDetails({ booking, timezone, canManage, inspiration, relatedActions }: {
+  booking: BookingWorkspaceItem; timezone: string; canManage: boolean; inspiration?: ReactNode; relatedActions?: ReactNode;
 }) {
   const router = useRouter(), scope = useExperienceScope()?.context.scope;
   const now = useBookingClock(), running = useRef(false), activeRef = useRef(false);
@@ -59,21 +61,20 @@ export function OwnerAppointmentInlineDetails({ booking, timezone, canManage, in
   }
   const time = (value: string) => new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: timezone }).format(new Date(value));
   const money = (value: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(value);
-  return <section data-booking-inline-details aria-label="Appointment details">
-    <div className="owner-agenda-contact-actions">
-      <div className="owner-agenda-contact">
-        <span>{new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: timezone }).format(new Date(booking.start_at))} · {time(booking.start_at)} – {time(booking.end_at)}</span>
-        <span><WorkspaceText text={bookingStatusLabel(appointmentState(booking.normalizedStatus, booking.start_at, now), booking.no_show_kind)} /></span>
-        {canManage && booking.customer?.phone ? <a href={`tel:${booking.customer.phone}`}>{booking.customer.phone}</a> : null}
-        {canManage && booking.customer?.email ? <a href={`mailto:${booking.customer.email}`}>{booking.customer.email}</a> : null}
-        {canManage && !booking.customer?.phone && !booking.customer?.email ? <span><WorkspaceText text="No contact information" /></span> : null}
+  const currentStatus = appointmentState(booking.normalizedStatus, booking.start_at, now);
+  return <section className="owner-appointment-details" data-booking-inline-details aria-label="Appointment details">
+    <header className="owner-appointment-details-header">
+      <div className="owner-appointment-datetime">
+        <span className="owner-appointment-date">{new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: timezone }).format(new Date(booking.start_at))}</span>
+        <span className="owner-appointment-time">{time(booking.start_at)} – {time(booking.end_at)} · {booking.durationMinutes} <WorkspaceText text="min" /></span>
       </div>
-      <div className="owner-agenda-actions" aria-busy={pending}>
-        {canTicket ? <button type="button" disabled={pending} onClick={createTicket}><WorkspaceText text={pending ? "Creating…" : "Create ticket"} /></button> : null}
-        {ticketId ? <a href={`/pos-tickets/${ticketId}`}><WorkspaceText text="POS ticket" /></a> : null}
-      </div>
-    </div>
-    {booking.lines?.length ? <dl>{booking.lines.map(line => <div key={line.id}><dt><WorkspaceText text={line.service_name_snapshot} /></dt><dd>{line.assignedStaffName || booking.assignedStaffNames.join(", ") || <WorkspaceText text="Unassigned" />} · {money(Number(line.line_total))}{line.service_note ? <p className="owner-agenda-note"><BookingNote text={line.service_note} /></p> : null}</dd></div>)}</dl> : null}
+      <span className="owner-appointment-details-status" data-status={currentStatus}><WorkspaceText text={bookingStatusLabel(currentStatus, booking.no_show_kind)} /></span>
+    </header>
+    {booking.lines?.length ? <dl className="owner-appointment-lines">{booking.lines.map(line => <div key={line.id}>
+      <dt><WorkspaceText text={line.service_name_snapshot} /><span className="owner-appointment-line-staff"> · {line.assignedStaffName || booking.assignedStaffNames.join(", ") || <WorkspaceText text="Unassigned" />}</span></dt>
+      <dd>{money(Number(line.line_total))}</dd>
+      {line.service_note ? <p className="owner-agenda-note"><BookingNote text={line.service_note} /></p> : null}
+    </div>)}</dl> : null}
     {(booking.public_notes || booking.notes) ? <p className="owner-agenda-note"><WorkspaceText text="Customer note" />: <BookingNote text={booking.public_notes || booking.notes || ""} /></p> : null}
     {canManage && booking.internal_notes ? <p className="owner-agenda-note"><WorkspaceText text="Internal note" />: {booking.internal_notes}</p> : null}
     {canManage && booking.no_show_reason ? <p className="owner-agenda-note"><WorkspaceText text="No-show reason" />: {booking.no_show_reason}</p> : null}
@@ -82,14 +83,26 @@ export function OwnerAppointmentInlineDetails({ booking, timezone, canManage, in
     {inspiration}
     <BookingDepositReceipt booking={booking} />
     {canManage && booking.payment_status === "pending" ? <OwnerBookingPaymentLink bookingId={booking.id} /> : null}
+    {canManage || relatedActions || ticketId ? <footer className="owner-appointment-details-footer">
+      <div className="owner-appointment-contacts">
+        {canManage && booking.customer?.phone ? <a href={`tel:${booking.customer.phone}`}>{bookingPhoneDisplay(booking.customer.phone)}</a> : null}
+        {canManage && booking.customer?.email ? <a href={`mailto:${booking.customer.email}`}>{booking.customer.email}</a> : null}
+        {canManage && !booking.customer?.phone && !booking.customer?.email ? <span><WorkspaceText text="No contact information" /></span> : null}
+      </div>
+      <div className="owner-agenda-actions owner-appointment-primary" aria-busy={pending}>
+        {canTicket ? <button type="button" disabled={pending} onClick={createTicket}><WorkspaceText text={pending ? "Creating…" : "Create ticket"} /></button> : null}
+        {ticketId ? <a href={`/pos-tickets/${ticketId}`}><WorkspaceText text="POS ticket" /></a> : null}
+        {relatedActions}
+      </div>
+    </footer> : null}
     {result ? <p role={result.ok ? "status" : "alert"} className="owner-agenda-result"><WorkspaceText text={result.message} /></p> : null}
   </section>;
 }
 
-export function OwnerAgendaRow({ booking: incomingBooking, timezone, canManage, inspiration, relatedActions, onSaved, onEditingChange, onConfirmed }: {
+export function OwnerAgendaRow({ booking: incomingBooking, timezone, canManage, inspiration, relatedActions, relatedMenuActions, onSaved, onEditingChange, onConfirmed }: {
   booking: BookingWorkspaceItem; timezone: string; canManage: boolean;
   onOpen?: (booking: BookingWorkspaceItem) => void;
-  inspiration?: ReactNode; relatedActions?: ReactNode; onSaved?: (booking: BookingWorkspaceItem) => void; onEditingChange?: (editing: boolean) => void;
+  inspiration?: ReactNode; relatedActions?: ReactNode; relatedMenuActions?: ReactNode; onSaved?: (booking: BookingWorkspaceItem) => void; onEditingChange?: (editing: boolean) => void;
   onConfirmed?: (receipt: BookingConfirmationReceipt, expectedUpdatedAt: string) => boolean;
 }) {
   const translate = useWorkspaceTranslation(), scope = useExperienceScope()?.context.scope;
@@ -120,7 +133,6 @@ export function OwnerAgendaRow({ booking: incomingBooking, timezone, canManage, 
   const editingCallback = useRef(onEditingChange);
   useLayoutEffect(() => { editingCallback.current = onEditingChange; });
   useLayoutEffect(() => { editingCallback.current?.(editing); return () => editingCallback.current?.(false); }, [editing]);
-  const time = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: timezone }).format(new Date(booking.start_at));
   const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(booking.subtotal);
   function open(next: "details" | "edit") {
     if (editPending) return;
@@ -128,17 +140,17 @@ export function OwnerAgendaRow({ booking: incomingBooking, timezone, canManage, 
   }
   return <details ref={row} className="owner-agenda-item" name="owner-appointment" data-busy={editPending || editing} data-booking-id={booking.id} onToggle={event => { if (editing && !event.currentTarget.open) { event.currentTarget.open = true; return; } setExpanded(event.currentTarget.open); }}>
     <summary className="owner-agenda-row" aria-label={translate(`Appointment for ${getCustomerDisplayName(booking.customer ?? {})}`)} onClick={event => { if (editing) { event.preventDefault(); if (row.current) row.current.open = true; } }}>
-      <time dateTime={booking.start_at}>{time}</time>
-      <span className="owner-agenda-staff">{booking.assignedStaffNames.join(", ") || translate("Unassigned")}</span>
-      <span className="owner-agenda-service"><WorkspaceText text={booking.serviceNames.join(" / ") || "No services"} /><small>{booking.durationMinutes} <WorkspaceText text="min" /> · {money}</small></span>
-      <span className="owner-agenda-customer"><strong>{translate(getCustomerDisplayName(booking.customer ?? {}))}</strong>{(!active || booking.posTicket) ? <small><WorkspaceText text={bookingStatusLabel(appointmentState(status, booking.start_at, now), booking.no_show_kind)} /></small> : null}</span>
-      <AppointmentRowMenu booking={booking} canManage={canManage && !editing} disabled={editing} timezone={timezone} onDetails={() => open("details")} onQuickEdit={editAllowed ? () => open("edit") : undefined}
+      <OwnerAgendaCells startAt={booking.start_at} timezone={timezone} staffNames={booking.assignedStaffNames}
+        serviceNames={booking.serviceNames} customerName={getCustomerDisplayName(booking.customer ?? {})}
+        details={<>{booking.durationMinutes} <WorkspaceText text="min" /> · {money}</>}
+        status={!active || booking.posTicket ? <WorkspaceText text={bookingStatusLabel(appointmentState(status, booking.start_at, now), booking.no_show_kind)} /> : null} />
+      <AppointmentRowMenu booking={booking} canManage={canManage && !editing} disabled={editing} timezone={timezone} relatedActions={relatedMenuActions} onDetails={() => open("details")} onQuickEdit={editAllowed ? () => open("edit") : undefined}
         onCommitted={(command, result) => command === "confirm" && canApplyBookingConfirmation(booking, booking.updated_at, result.committedBooking)
           && onConfirmed?.(result.committedBooking, booking.updated_at) === true} />
     </summary>
     {expanded || editing ? <div className="owner-agenda-expanded">
       {editing ? <AppointmentRowQuickEditor booking={booking} timezone={timezone} onPendingChange={setEditPending} onBack={() => setSelection({ owner, view: "details" })} onSaved={next => { setSaved({ scope, booking: next }); setSelection({ owner, view: "details" }); onSaved?.(next); }} />
-        : <><OwnerAppointmentInlineDetails booking={booking} timezone={timezone} canManage={canManage} inspiration={inspiration} />{relatedActions}</>}
+        : <OwnerAppointmentInlineDetails booking={booking} timezone={timezone} canManage={canManage} inspiration={inspiration} relatedActions={relatedActions} />}
     </div> : null}
   </details>;
 }

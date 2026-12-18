@@ -25,6 +25,8 @@ import { canRunAgainOwnerCampaign } from "@/lib/owner-campaign-rules";
 import { campaignLifetimeCosts } from "@/lib/campaign-report";
 import { money } from "@/lib/owner-campaign-rules";
 import { campaignIsActive, campaignStatus } from "@/lib/campaign-status";
+import { isReylumiIOSClient } from "@/lib/ios-client";
+import { useCampaignWebHandoff } from "@/lib/campaign-web-handoff";
 import {
   changeOwnerCampaignAction,
   loadOwnerCampaignAction,
@@ -93,6 +95,11 @@ export function CampaignWorkspace({
 
   const t = useWorkspaceTranslation(),
     router = useRouter();
+  const { isNative, canOpenWebsite, openWebsite } = useCampaignWebHandoff();
+  const nativeClientNow = useCallback(
+    () => isNative || isReylumiIOSClient(navigator.userAgent),
+    [isNative],
+  );
   const [tab, setTab] = useState<Tab>(initialTab),
     [campaigns, setCampaigns] = useState(initialCampaigns),
     [active, setActive] = useState(
@@ -185,7 +192,7 @@ export function CampaignWorkspace({
       const current = campaignStatus(c, Date.now());
       if (
         (action === "pause" && !current.canPause) ||
-        (action === "resume" && !current.canResume)
+        (action === "resume" && (nativeClientNow() || !current.canResume))
       ) {
         setNow(Date.now());
         setMessage(
@@ -221,10 +228,11 @@ export function CampaignWorkspace({
         }
       });
     },
-    [refresh],
+    [refresh, nativeClientNow],
   );
   const requestResume = useCallback(
     (c: OwnerCampaign) => {
+      if (nativeClientNow()) return;
       if (campaignStatus(c, Date.now()).resumeNewPeriod) {
         setDetail(null);
         setEdit(null);
@@ -232,7 +240,7 @@ export function CampaignWorkspace({
         setResume(c);
       } else change(c, "resume");
     },
-    [change],
+    [change, nativeClientNow],
   );
   function playback(c: OwnerCampaign, primary = false) {
     const state = campaignStatus(c, now),
@@ -247,7 +255,7 @@ export function CampaignWorkspace({
           {text("Pause")}
         </button>
       );
-    if (state.canResume)
+    if (!isNative && state.canResume)
       return (
         <button
           className={className}
@@ -260,6 +268,7 @@ export function CampaignWorkspace({
     return null;
   }
   function fund(c: OwnerCampaign) {
+    if (nativeClientNow()) return;
     if (
       balance.available_credits < c.total_price_cents &&
       (!balance.auto_topup_enabled || balance.payment_blocked)
@@ -278,7 +287,7 @@ export function CampaignWorkspace({
     });
   }
   function runAgain(c: OwnerCampaign) {
-    if (!canRunAgainOwnerCampaign(c)) return;
+    if (nativeClientNow() || !canRunAgainOwnerCampaign(c)) return;
     setDraft({
       target: {
         sourceType: c.source_type,
@@ -401,10 +410,23 @@ export function CampaignWorkspace({
     balance.low_credit_reminders !== false &&
     balance.available_credits <= balance.threshold_credits;
   return (
-    <main className={styles.page}>
+    <main className={isNative ? `${styles.page} ${styles.management}` : styles.page}>
       <header className={styles.heading}>
         <h1>{text("Your salon, discovered")}</h1>
-        <p>{text("Create an ad so more customers discover your salon.")}</p>
+        <p>{text(isNative
+          ? "Review campaign results, pause delivery or cancel a campaign here."
+          : "Create an ad so more customers discover your salon.")}</p>
+        {canOpenWebsite && tab !== "settings" && !creditView ? (
+          <button
+            className={styles.link}
+            type="button"
+            onClick={() => {
+              if (!openWebsite()) setMessage("The campaign website could not open. Please reopen Campaigns and try again.");
+            }}
+          >
+            {text("Open Reylumi website")}
+          </button>
+        ) : null}
       </header>
       <div className={styles.nav} aria-label={t("Campaign workspace")}>
         {(
@@ -424,14 +446,16 @@ export function CampaignWorkspace({
             <span>{text(name)}</span>
           </button>
         ))}
-        <button
-          className={styles.create}
-          onClick={() => setChoose(true)}
-          disabled={!settings.enabled}
-        >
-          <Icon name="plus" />
-          <span>{text("Create new")}</span>
-        </button>
+        {!isNative ? (
+          <button
+            className={styles.create}
+            onClick={() => { if (!nativeClientNow()) setChoose(true); }}
+            disabled={!settings.enabled}
+          >
+            <Icon name="plus" />
+            <span>{text("Create new")}</span>
+          </button>
+        ) : null}
       </div>
       {message ? (
         <p className={styles.notice} role="status">
@@ -465,12 +489,16 @@ export function CampaignWorkspace({
           </strong>
           <div>
             {text(
-              "Funded ads keep their reserved credits. Add credits to continue with a new period.",
+              isNative
+                ? "Funded ads keep their reserved credits."
+                : "Funded ads keep their reserved credits. Add credits to continue with a new period.",
             )}
           </div>
-          <button className={styles.link} onClick={() => setCreditView("add")}>
-            {text("Add credits →")}
-          </button>
+          {!isNative ? (
+            <button className={styles.link} onClick={() => setCreditView("add")}>
+              {text("Add credits →")}
+            </button>
+          ) : null}
         </div>
       ) : null}
       {tab === "settings" ? (
@@ -506,7 +534,7 @@ export function CampaignWorkspace({
                     <button onClick={() => setDetail(c)}>
                       {text("Details")}
                     </button>
-                    {canRunAgainOwnerCampaign(c, now) ? (
+                    {!isNative && canRunAgainOwnerCampaign(c, now) ? (
                       <button
                         disabled={!settings.enabled}
                         onClick={() => runAgain(c)}
@@ -514,7 +542,7 @@ export function CampaignWorkspace({
                         {text("Run again")}
                       </button>
                     ) : campaignIsActive(c) ? (
-                      c.status === "awaiting_payment" ? (
+                      !isNative && c.status === "awaiting_payment" ? (
                         <button disabled={busy} onClick={() => fund(c)}>
                           {text(
                             c.approved_at
@@ -625,7 +653,7 @@ export function CampaignWorkspace({
                     >
                       {text("View results →")}
                     </button>
-                    {canRunAgainOwnerCampaign(c, now) ? (
+                    {!isNative && canRunAgainOwnerCampaign(c, now) ? (
                       <button
                         className={styles.button}
                         disabled={!settings.enabled}
@@ -633,7 +661,7 @@ export function CampaignWorkspace({
                       >
                         {text("Run again")}
                       </button>
-                    ) : c.status === "awaiting_payment" ? (
+                    ) : !isNative && c.status === "awaiting_payment" ? (
                       <button
                         className={styles.button}
                         disabled={busy}
@@ -652,6 +680,10 @@ export function CampaignWorkspace({
                 </article>
               ))}
             </>
+          ) : isNative ? (
+            <section className={styles.empty}>
+              {text("Your campaigns will appear here.")}
+            </section>
           ) : (
             <section className={styles.empty}>
               <h2>{text("Your next customer could discover you here.")}</h2>
@@ -663,7 +695,7 @@ export function CampaignWorkspace({
               <button
                 className={styles.primary}
                 disabled={!settings.enabled}
-                onClick={() => setChoose(true)}
+                onClick={() => { if (!nativeClientNow()) setChoose(true); }}
               >
                 {text("Create your first ad")}
               </button>
@@ -683,7 +715,7 @@ export function CampaignWorkspace({
           onClose={() => setPreview(null)}
         />
       ) : null}
-      {choose ? (
+      {!isNative && choose ? (
         <CampaignModal
           title="What would you like to promote?"
           onClose={() => setChoose(false)}
@@ -707,7 +739,7 @@ export function CampaignWorkspace({
           </div>
         </CampaignModal>
       ) : null}
-      {showPosts ? (
+      {!isNative && showPosts ? (
         <CampaignModal
           title="Choose your salon post"
           onClose={() => setShowPosts(false)}
@@ -744,7 +776,7 @@ export function CampaignWorkspace({
           )}
         </CampaignModal>
       ) : null}
-      {newCreative ? (
+      {!isNative && newCreative ? (
         <CreateCampaign
           onClose={() => setNewCreative(false)}
           onCreated={(target, prepare) => {
@@ -753,7 +785,7 @@ export function CampaignWorkspace({
           }}
         />
       ) : null}
-      {draft ? (
+      {!isNative && draft ? (
         <OwnerCampaignDialog
           target={draft.target}
           prepareCreative={draft.prepare}
@@ -808,7 +840,7 @@ export function CampaignWorkspace({
               {text("Settings & credit limit")}
             </button>
           ) : null}
-          {canRunAgainOwnerCampaign(detail, now) ? (
+          {!isNative && canRunAgainOwnerCampaign(detail, now) ? (
             <button
               className={styles.primary}
               disabled={!settings.enabled}
@@ -844,13 +876,15 @@ export function CampaignWorkspace({
               )}
             </p>
           ) : null}
-          {edit.status === "completed" ? (
+          {isNative || edit.status === "completed" ? (
             <>
-              <p>
-                {text(
-                  "This period is settled. Your campaign stays paused until you resume it in a new period.",
-                )}
-              </p>
+              {edit.status === "completed" ? (
+                <p>
+                  {text(
+                    "This period is settled. Your campaign stays paused until you resume it in a new period.",
+                  )}
+                </p>
+              ) : null}
               <div className={styles.detailRow}>
                 <span>{text("Maximum credits per period")}</span>
                 <strong>
@@ -863,7 +897,9 @@ export function CampaignWorkspace({
               <p>
                 {text(
                   edit.keep_running
-                    ? "Keep running is on for periods after you resume."
+                    ? edit.status === "completed"
+                      ? "Keep running is on for periods after you resume."
+                      : "Keep running is on."
                     : "Keep running is off.",
                 )}
               </p>
@@ -873,6 +909,7 @@ export function CampaignWorkspace({
             <form
               onSubmit={(e) => {
                 e.preventDefault();
+                if (nativeClientNow()) return;
                 start(async () => {
                   try {
                     const result = await saveCampaignLimitAction(
@@ -934,7 +971,7 @@ export function CampaignWorkspace({
             </form>
           )}
           <button
-            className={styles.link}
+            className={isNative ? `${styles.link} ${styles.full}` : styles.link}
             disabled={busy}
             onClick={() => {
               setEdit(null);
@@ -965,7 +1002,7 @@ export function CampaignWorkspace({
           </button>
         </CampaignModal>
       ) : null}
-      {resume ? (
+      {!isNative && resume ? (
         <CampaignModal
           title="Resume in a new period?"
           busy={busy}

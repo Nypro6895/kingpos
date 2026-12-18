@@ -24,7 +24,17 @@ export async function userWorkspaceAction(form:FormData):Promise<UserOperationRe
     const reason=operation==="note"?"Internal note added from user administration":readReason(form);
     const args={p_user_id:id,p_reason:reason};
     let message="Changes saved.";let caseId:string|undefined;
-    if(operation==="recovery_secure"||operation==="recovery_deny") {
+    if(operation==="phone_hold_review") {
+      await requirePlatformAdmin(P.recoveryManage);await requirePlatformAdmin(P.usersReadSensitive);
+      await requirePlatformAdmin(P.usersAuthManage);await requirePlatformAdmin(P.reportsUpdate);
+      const caseId=assertUuid(readRequiredFormString(form,"case_id","Approved recovery case"));
+      await callPlatformAdminRpc("admin_review_phone_hold",{p_user_id:id,p_case_id:caseId,
+        p_hold_id:assertUuid(readRequiredFormString(form,"hold_id","Phone protection")),
+        p_expected:readRequiredFormString(form,"expected_updated_at","Protection version"),
+        p_decision:readRequiredFormString(form,"decision","Review decision"),p_reason:reason,
+        p_request_id:assertUuid(readRequiredFormString(form,"request_id","Review request"))});
+      refresh(id);return {ok:true,userId:id,caseId,message:"Phone protection review recorded. Credentials, phone ownership, salon history and wallets were not transferred. Fresh verification is still required."};
+    } else if(operation==="recovery_secure"||operation==="recovery_deny") {
       await requirePlatformAdmin(P.recoveryManage);await requirePlatformAdmin(P.usersReadSensitive);
       const caseId=assertUuid(readRequiredFormString(form,"case_id","Recovery case"));
       await callPlatformAdminRpc(operation==="recovery_secure"?"admin_secure_recovery":"admin_deny_recovery",{p_case:caseId,p_reason:reason});

@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { BookingCardPayment } from "./booking-card-payment";
 import { BookingPaymentStatus } from "./booking-payment-status";
+import { openBookingPayment } from "@/lib/open-market-payment";
 import type { PublicBookingActionResult } from "@/lib/public-booking";
 import type { manualBookingDepositView } from "@/lib/manual-booking-deposit";
 
@@ -15,6 +16,7 @@ export function ManualBookingPayment({ view }: { view: View }) {
   const [error, setError] = useState("");
   const [cancelled, setCancelled] = useState(false);
   const [completed, setCompleted] = useState(false);
+  const [receipt, setReceipt] = useState<PublicBookingActionResult | null>(null);
   const [payment, setPayment] = useState<PublicBookingActionResult["payment"]>();
   const submitting = useRef(false);
   const dateTime = new Intl.DateTimeFormat("en-US", { timeZone: view.timezone, dateStyle: "medium", timeStyle: "short" });
@@ -30,7 +32,8 @@ export function ManualBookingPayment({ view }: { view: View }) {
       const next = await response.json() as PublicBookingActionResult;
       if (response.ok && next.ok) { setCompleted(true); return; }
       if (!response.ok || !next.payment) { setError(next.message || "Payment could not open. Please retry."); return; }
-      if (next.payment.url) { window.location.assign(next.payment.url); return; }
+      if (next.payment.token.toLowerCase() !== view.token.toLowerCase()) { setError("Payment could not open. Please retry."); return; }
+      if (next.payment.url && openBookingPayment(next.payment.url) === "browser") return;
       setPayment(next.payment);
     } catch { setError("Payment could not open. Check your connection and retry."); }
     finally { submitting.current = false; setBusy(false); }
@@ -56,11 +59,12 @@ export function ManualBookingPayment({ view }: { view: View }) {
     <p className="text-sm">The salon is holding this time until {dateTime.format(new Date(view.expiresAt))}. Payment is required before the appointment can be confirmed.</p>
     {view.testMode ? <p className="text-sm">Test checkout · No money will be charged.</p> : null}
     {error ? <p role="alert">{error}</p> : null}
-    {payment ? <BookingCardPayment payment={payment} /> : <form className="grid gap-3" onSubmit={submit}>
+    {payment?.url ? <BookingPaymentStatus token={payment.token} initialCheckout={payment} onResult={setReceipt} />
+      : payment ? <BookingCardPayment payment={payment} /> : <form className="grid gap-3" onSubmit={submit}>
       <label className="grid gap-2">Email for your receipt<input className="min-h-11 rounded-lg border border-zinc-300 px-3 text-base" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} required disabled={busy} /></label>
       <p className="text-sm">Your receipt email does not change the customer or link this appointment to the salon operator’s account.</p>
       <button className="min-h-11 rounded-lg bg-zinc-900 p-3 text-white disabled:opacity-60" type="submit" disabled={busy} aria-busy={busy}>{busy ? "Opening payment…" : "Continue to payment"}</button>
     </form>}
-    <button className="min-h-11 rounded-lg border border-zinc-300 p-3 disabled:opacity-60" type="button" disabled={busy} onClick={cancel}>Cancel unpaid hold</button>
+    {!receipt?.ok ? <button className="min-h-11 rounded-lg border border-zinc-300 p-3 disabled:opacity-60" type="button" disabled={busy} onClick={cancel}>Cancel unpaid hold</button> : null}
   </section>;
 }

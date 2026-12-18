@@ -8,5 +8,5 @@ export async function accountPhoneAvailabilityError(supabase: SupabaseClient, ph
   if (error || typeof data !== "boolean") {
     return { code: "verification_unavailable" as const, error: "Phone verification is temporarily unavailable. Your attempt was not counted. Please try again shortly." };
   }
-  return data ? null : { code: "phone_conflict" as const, error: "This phone number is already used by another account. Use a different number or contact support to recover the existing account." };
+  return data ? null : { code: "phone_conflict" as const, error: "This number needs review. Use another number or request a release. No account or salon history will move." };
 }

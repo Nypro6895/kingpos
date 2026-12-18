@@ -113,7 +113,13 @@ export async function startIsolatedSupabase(labelPrefix = 'booking-access', imag
     spawn('auth', 'public.ecr.aws/supabase/gotrue:v2.193.1', { GOTRUE_API_HOST: '127.0.0.1', GOTRUE_API_PORT: '9999', API_EXTERNAL_URL: 'http://127.0.0.1:9999',
       GOTRUE_DB_DRIVER: 'postgres', GOTRUE_DB_DATABASE_URL: `postgres://supabase_auth_admin:${password}@127.0.0.1:5432/postgres`, GOTRUE_SITE_URL: 'http://fixture.invalid',
       GOTRUE_JWT_SECRET: jwtSecret, GOTRUE_JWT_EXP: '3600', GOTRUE_JWT_AUD: 'authenticated', GOTRUE_JWT_DEFAULT_GROUP_NAME: 'authenticated',
-      GOTRUE_DISABLE_SIGNUP: 'false', GOTRUE_EXTERNAL_EMAIL_ENABLED: 'true', GOTRUE_EXTERNAL_PHONE_ENABLED: 'false', GOTRUE_MAILER_AUTOCONFIRM: 'true', GOTRUE_RATE_LIMIT_EMAIL_SENT: '100', GOTRUE_LOG_LEVEL: 'error' });
+      GOTRUE_DISABLE_SIGNUP: 'false', GOTRUE_EXTERNAL_EMAIL_ENABLED: 'true', GOTRUE_EXTERNAL_PHONE_ENABLED: options.phoneTest ? 'true' : 'false',
+      ...(options.phoneTest ? {
+        GOTRUE_SECURITY_MANUAL_LINKING_ENABLED: 'true', GOTRUE_SMS_AUTOCONFIRM: 'false',
+        GOTRUE_SMS_PROVIDER: 'twilio', GOTRUE_SMS_TWILIO_ACCOUNT_SID: 'fixture', GOTRUE_SMS_TWILIO_AUTH_TOKEN: 'fixture',
+        GOTRUE_SMS_TWILIO_MESSAGE_SERVICE_SID: 'fixture', GOTRUE_SMS_MAX_FREQUENCY: '1s',
+        GOTRUE_SMS_TEST_OTP: '12025550123:123456,12025550124:654321,12025550125:345678,12125550123:456789',
+      } : {}), GOTRUE_MAILER_AUTOCONFIRM: 'true', GOTRUE_RATE_LIMIT_EMAIL_SENT: '100', GOTRUE_LOG_LEVEL: 'error' });
     await ready(() => http(9999, '/health').status === 200, 'Fixture Auth unavailable');
     spawn('storage', 'public.ecr.aws/supabase/storage-api:v1.67.8', { ANON_KEY: jwt('anon'), SERVICE_KEY: jwt('service_role'), PGRST_JWT_SECRET: jwtSecret,
       POSTGREST_URL: 'http://127.0.0.1:3000', DATABASE_URL: `postgres://supabase_storage_admin:${password}@127.0.0.1:5432/postgres`, STORAGE_BACKEND: 'file',

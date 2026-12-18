@@ -5,6 +5,14 @@ export function phoneDigits(value: string | null | undefined) {
   return (value ?? "").replace(/\D/g, "");
 }
 
+/** Reject malformed account input without rewriting stored salon search keys. */
+export function normalizeAccountPhone(value: string | null | undefined) {
+  const raw = value?.trim();
+  if (!raw || !/^\+?[\d ().-]+$/.test(raw)) return null;
+  const digits = phoneDigits(raw);
+  if (raw.startsWith("+") && (digits.startsWith("0") || digits.length === 10)) return null;
+  return normalizePhoneForIdentity(raw);
+}
 export function normalizePhoneForIdentity(value: string | null | undefined) {
   const trimmed = value?.trim() ?? "";
 

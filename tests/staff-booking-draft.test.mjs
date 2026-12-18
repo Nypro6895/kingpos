@@ -27,7 +27,10 @@ const declarations = client.statements.filter(node =>
     ts.isIdentifier(declaration.name) && constantNames.has(declaration.name.text)));
 assert.equal(declarations.filter(ts.isFunctionDeclaration).length, functionNames.length,
   "all production draft functions must be extracted");
-const compiled = ts.transpileModule(declarations.map(node => node.getText(client)).join("\n") +
+// Draft normalization now also clamps dates against the salon's booking window.
+// Compile the real helper in the same clock-controlled context as the component.
+const calendarBounds = readFileSync("lib/public-booking-calendar-bounds.ts", "utf8");
+const compiled = ts.transpileModule(calendarBounds + "\n" + declarations.map(node => node.getText(client)).join("\n") +
   `\nexport { ${functionNames.join(", ")} };`, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText;

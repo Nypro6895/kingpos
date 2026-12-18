@@ -1,11 +1,12 @@
 import "server-only";
+import { tokenSessionId } from "@/lib/supabase/session-policy";
 import {systemSmsReady} from "@/lib/system-sms";
 
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { normalizePhoneForIdentity } from "@/lib/phone-normalization";
 import {
   getSupabaseConfig,
-  setSupabaseSessionCookies,
+  getAccessTokenFromRequest,
 } from "@/lib/supabase/server";
 
 export const PHONE_OTP_ATTEMPT_LIMIT = 5;
@@ -404,8 +405,9 @@ export async function verifyPhoneVerificationOtp(input: {
     return mapVerifyProviderError(error);
   }
 
-  if (data.session) {
-    await setSupabaseSessionCookies(data.session);
+  if ((data.user && data.user.id !== beforeAuthUserId) ||
+      (data.session && data.session.user.id !== beforeAuthUserId)) {
+    return failure("auth_user_changed");
   }
 
   const afterUserResult = await input.supabase.auth.getUser();
@@ -428,6 +430,17 @@ export async function verifyPhoneVerificationOtp(input: {
     return failure("confirmation_pending");
   }
 
+  // Phone confirmation is not a sign-in. A delayed response must not replace
+  // a later login or downgrade an existing AAL2 session to a fresh AAL1 one.
+  if (data.session) {
+    const original = tokenSessionId(await getAccessTokenFromRequest() ?? "");
+    const temporary = tokenSessionId(data.session.access_token);
+    if (original && temporary && original !== temporary) {
+      // This server-only provider client now holds only the OTP session.
+      // Never revoke all sessions or send its new credentials to the browser.
+      await input.supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+    }
+  }
   return {
     authUserId: afterAuthUserId,
     ok: true,

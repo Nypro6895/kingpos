@@ -29,6 +29,8 @@
       "submitCustomerDisplayPhone"
     ],
     "app/service-relay/actions.ts": [
+      "loadAppointmentVisitStaff",
+      "reassignAppointmentVisitStaff",
       "findServiceRelay",
       "loadServiceRelay",
       "respondServiceRelay",
@@ -454,6 +456,8 @@
       "createCampaignCreativeAction"
     ],
     "app/pos/portable/actions.ts": [
+      "portableLoadAppointmentVisitStaff",
+      "portableReassignAppointmentVisitStaff",
       "correctPortableClosedPosTicketInline",
       "getPortableTicketData",
       "getPortableReportInputHistory",

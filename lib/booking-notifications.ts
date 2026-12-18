@@ -52,6 +52,24 @@ export async function sendBookingMessage(message: Message): Promise<BookingMessa
       const smsClient=messageClient;
       const {data:reserved,error:reserveError}=await smsClient.rpc('booksms_reserve_send',{p_salon:message.salon_id,p_reminder:message.event_key.startsWith('reminder:'),p_reference:message.id,p_segments:smsSegments(messageText)});
       if(reserveError || reserved!==true) return {state:'unconfigured',detail:'BookSMS access, message policy or SMS allowance is unavailable.'};
+      // Configuration and quota checks can race a phone release or a contact
+      // correction. Re-read the capability after those waits, before Twilio.
+      // A failed lookup here is a definite non-send, never an uncertain send.
+      let current = false;
+      try {
+        const latest = await smsClient.rpc("booking_message_manage_path", { p_message_id: message.id });
+        current = !latest.error && latest.data === link.data;
+      } catch { /* A failed authority check must not deliver a private link. */ }
+      if (!current) {
+        let released = false;
+        try {
+          const result = await smsClient.rpc("booksms_release_send", { p_salon: message.salon_id, p_reference: message.id });
+          released = !result.error && result.data === true;
+        } catch { /* The worker must retain the original reservation for review. */ }
+        return { state: "failed", detail: released
+          ? "Appointment delivery could not be verified. Check the saved contact before retrying."
+          : "SMS was not sent. Review the original SMS allowance reservation." };
+      }
       const sid = config.accountSid;
       const token = config.authToken;
       const service = config.messagingServiceSid;

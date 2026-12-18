@@ -1,5 +1,5 @@
 import "server-only";
-import { customerPhoneKey, customerNameKey, customerNameSimilarity } from "@/lib/customer-identity-match";
+import { customerPhoneKey, customerNameKey } from "@/lib/customer-identity-match";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
@@ -182,19 +182,22 @@ export async function resolveBookingCustomer(input: {
       p_salon: input.salonId, p_name: input.customer.name ?? user?.display_name ?? "", p_phone: normalizedPhone, p_email: normalizedEmail,
     });
     if (identityError) throw new BookingDomainError("database_error", identityError.message);
-    const candidates = (identityRows ?? []) as Customer[];
+    // Contact equality cannot grant ownership of an old unclaimed record.
+    // Reuse only this account's already linked identity, or unclaimed CRM
+    // records for an operator who is not assigning a personal account.
+    const candidates = ((identityRows ?? []) as Customer[]).filter(customer => user?.id
+      ? customer.customer_user_id === user.id : !customer.customer_user_id);
     if (candidates.length >= 20) throw new BookingDomainError("conflict", "Multiple customer profiles matched. Select the correct customer.");
     const matchName = input.customer.name?.trim() || user?.display_name || "";
     const phoneMatches = candidates.filter(c => normalizedPhone && customerPhoneKey(c.phone) === normalizedPhone);
-    const emailMatches = candidates.filter(c => normalizedEmail && normalizeBookingEmail(c.email) === normalizedEmail);
-    const safePhoneMatches = phoneMatches.filter(c => customerNameKey(matchName).length >= 3 && customerNameSimilarity(matchName,c.name) >= 0.75);
+    const emailMatches = candidates.filter(c => normalizedEmail && normalizeBookingEmail(c.email) === normalizedEmail && customerNameKey(matchName) === customerNameKey(c.name));
+    const safePhoneMatches = phoneMatches.filter(c => customerNameKey(matchName).length >= 2 && customerNameKey(matchName) === customerNameKey(c.name));
     const phoneMatch = safePhoneMatches[0] ?? null;
     const emailMatch = emailMatches.length === 1 ? emailMatches[0] : null;
-    if (new Set(safePhoneMatches.map(c => c.customer_user_id).filter(Boolean)).size > 1 || emailMatches.length > 1 || (phoneMatch && emailMatch && phoneMatch.id !== emailMatch.id)) {
+    if (safePhoneMatches.length > 1 || emailMatches.length > 1 || (phoneMatch && emailMatch && phoneMatch.id !== emailMatch.id)) {
       throw new BookingDomainError("conflict", "Multiple customer profiles matched. Select the correct customer.");
     }
     const matchedCustomer = phoneMatch ?? emailMatch;
-    if (!matchedCustomer && candidates.length > 0) throw new BookingDomainError("conflict", "Possible existing customer. Check the name and phone or select the correct profile.");
 
     if (matchedCustomer) {
       if (
@@ -207,38 +210,6 @@ export async function resolveBookingCustomer(input: {
           "Matched customer is already linked to another account.",
           { field: "customerUserId" },
         );
-      }
-
-      if (user?.id && !matchedCustomer.customer_user_id && !input.deferWrites) {
-        const { data: linkedCustomer, error: linkError } = await input.supabase
-          .from("customers")
-          .update({
-            customer_user_id: user.id,
-            source:
-              matchedCustomer.source === "manual"
-                ? "account_link"
-                : matchedCustomer.source,
-            updated_by_user_id: input.actorUserId ?? matchedCustomer.updated_by_user_id,
-          })
-          .eq("id", matchedCustomer.id)
-          .eq("location_id", input.salonId)
-          .is("customer_user_id", null)
-          .select(CUSTOMER_SELECT)
-          .single<Customer>();
-
-        if (linkError || !linkedCustomer) {
-          throw new BookingDomainError(
-            "database_error",
-            linkError?.message ?? "Unable to link customer account.",
-          );
-        }
-
-        return bookingOk({
-          created: false,
-          customer: linkedCustomer,
-          customerUserId: user.id,
-          matchedBy: "customer_user",
-        });
       }
 
       return bookingOk({

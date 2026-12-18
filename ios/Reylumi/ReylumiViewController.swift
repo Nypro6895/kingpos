@@ -168,6 +168,10 @@ final class ReylumiViewController: UIViewController, WKNavigationDelegate, WKUID
         configuration.ignoresViewportScaleLimits = false
         // Register with the WebView and unregister when the controller is destroyed.
         configuration.userContentController.add(WeakMessageHandler(self), name: "reylumi")
+        configuration.userContentController.addScriptMessageHandler(CampaignWebsiteBridge { [weak self] view, url in
+            guard let self, self.webView === view else { return false }
+            return self.policy.isInternal(url) && !self.policy.isExcluded(url)
+        }, contentWorld: .page, name: CampaignWebsiteBridge.name)
         for resource in ["AppViewport", "NativeBridge", "ReceiptPrintBridge"] {
             if let scriptURL = Bundle.main.url(forResource: resource, withExtension: "js"),
                var script = try? String(contentsOf: scriptURL, encoding: .utf8) {

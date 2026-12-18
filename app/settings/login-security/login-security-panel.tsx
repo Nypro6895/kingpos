@@ -1,7 +1,6 @@
 "use client";
 import "../settings-personal-compact.css";
 import {SettingsChildPage,useSettingsChildNavigation} from "@/app/settings/settings-child-pages";
-import { SettingsDialogLayer } from "@/app/settings/settings-dialog-layer";
 
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import {
@@ -23,7 +22,7 @@ import {
   type PhoneMfaEnrollmentActionResult,
   type TotpEnrollmentActionResult,
 } from "@/app/settings/login-security/actions";
-import { LoginSecurityQuickEditor } from "@/app/settings/login-security/login-security-quick-editor";
+import { LoginSecurityQuickEditor, QuickDialogShell } from "@/app/settings/login-security/login-security-quick-editor";
 import type {
   AccountLoginActivity,
   AccountLoginSession,
@@ -664,6 +663,17 @@ export function LoginSecurityPanel({ overview, contactEditor, onSaved }: LoginSe
         passwordOnly
       />
 
+      <Section id="account-phone" label={__vt("Account phone")} description={__vt("Manage your verified number, lost-phone protection and release requests. This does not change your salon phone or two-factor methods.")}>
+        <div className="settings-security-row">
+          <p className="min-w-0 text-sm text-zinc-600"><WorkspaceText text={overview.account.phone ? `Profile phone: ${maskPhone(overview.account.phone)}` : "No verified account phone saved."} /></p>
+          <button type="button" className={primaryButtonClassName} disabled={isBusy} onClick={()=>setPhoneProfileOpen(true)}><WorkspaceText text="Manage account phone" /></button>
+        </div>
+      </Section>
+      {phoneProfileOpen ? <QuickDialogShell onClose={()=>setPhoneProfileOpen(false)} title={__vt("Manage account phone")}>
+        {contactEditor || <a className="flex min-h-11 items-center font-semibold text-brand-orange underline" href="/settings?section=personal-profile"><WorkspaceText text="Open Profile" /></a>}
+        <button className={secondaryButtonClassName+" !min-h-11 mt-4"} type="button" onClick={()=>{setPhoneProfileOpen(false);if(onSaved)void onSaved();else router.refresh();}}><WorkspaceText text="Done" /></button>
+      </QuickDialogShell> : null}
+
       <Section
         description={__vt("Devices and browsers with an active Reylumi app session.")}
         id="sessions"
@@ -802,7 +812,6 @@ export function LoginSecurityPanel({ overview, contactEditor, onSaved }: LoginSe
           <div>
             {!hasVerifiedTotp?<div className="settings-security-row"><div><WorkspaceText text="Authenticator app"/></div><button className={primaryButtonClassName} disabled={isBusy} onClick={beginTotpEnrollment} type="button"><WorkspaceText text={pendingKey==="mfa-begin"?"Starting...":"Set up"}/></button></div>:null}
             {!hasVerifiedPhoneMfa?<div className="settings-security-row"><div><WorkspaceText text="Phone SMS"/>{overview.account.phone?<p className="text-xs text-zinc-500">{maskPhone(overview.account.phone)}</p>:null}</div><button className={primaryButtonClassName} disabled={isBusy} onClick={beginPhoneMfaEnrollment} type="button"><WorkspaceText text={pendingKey==="mfa-phone-begin"?"Sending...":"Send"}/></button></div>:null}
-            {phoneProfileOpen?<SettingsDialogLayer onClose={()=>setPhoneProfileOpen(false)}><div className="settings-security-dialog settings-compact-v2 settings-personal-dialog" style={{position:"absolute"}} role="dialog" aria-modal="true" aria-label={__vt("Add phone")} tabIndex={-1}><section className="min-h-0 overscroll-contain" style={{maxHeight:"min(85dvh,100%)"}}><div className="flex items-center justify-between gap-3"><h3><WorkspaceText text="Add phone"/></h3><button type="button" className={secondaryButtonClassName} onClick={()=>setPhoneProfileOpen(false)}><WorkspaceText text="Close"/></button></div>{contactEditor||<a href="/settings?section=personal-profile"><WorkspaceText text="Open Profile"/></a>}<button className={secondaryButtonClassName} type="button" onClick={()=>{setPhoneProfileOpen(false);void onSaved?.();}}><WorkspaceText text="Done"/></button></section></div></SettingsDialogLayer>:null}
             {totpEnrollment ? (
               <form
                 className="content-surface grid gap-3 border-zinc-200 bg-zinc-50 p-3 lg:col-span-2 rounded-none border-y shadow-none"
@@ -907,7 +916,7 @@ export function LoginSecurityPanel({ overview, contactEditor, onSaved }: LoginSe
       </Section>
 
       <Section
-        description={__vt("Recovery contacts and login alerts used when access looks risky.")}
+        description={__vt("Saved recovery contacts are unverified information for support, not a sign-in or password reset method.")}
         id="recovery-contact"
         label={__vt("Login alerts & recovery contacts")}
         right={

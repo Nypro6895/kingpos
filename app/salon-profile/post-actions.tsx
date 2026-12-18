@@ -11,6 +11,7 @@ import type { SalonReportTarget } from "@/lib/salon-report";
 import { PostSafetyDialog } from "@/components/post-safety";
 import { announcePostChange } from "@/components/post-change-state";
 import { postModerationAction } from "@/app/post-moderation/actions";
+import { isReylumiIOSClient } from "@/lib/ios-client";
 import type { PostCommentTarget } from "@/types/post-comments";
 import type { PostChange } from "@/types/post-actions";
 
@@ -89,7 +90,7 @@ export function PostActions({ plain = false, extraActions = [], onOpen, onShare,
     { label: "Edit post", action: target && owner ? () => setMode("edit") : undefined },
     { label: "View post", action: onOpen },
     { label: (permitted?.isPinned ?? isFeatured) ? "Remove featured selection" : "Use as featured photo", action: target && permitted?.canFeature ? feature : undefined },
-    { label: "Let more people see it", action: target && permitted?.canPromote ? () => { window.dispatchEvent(new CustomEvent("reylumi:promote-post", { detail: target })); } : undefined },
+    { label: "Let more people see it", action: target && permitted?.canPromote && !isReylumiIOSClient(navigator.userAgent) ? () => { window.dispatchEvent(new CustomEvent("reylumi:promote-post", { detail: target })); } : undefined },
     { label: "Share post", action: onShare },
     { label: "Archive post", action: target && owner ? () => setMode("archive") : undefined },
     { label: "Delete post", action: target && owner ? () => setMode("delete") : undefined },

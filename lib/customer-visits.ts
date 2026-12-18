@@ -122,6 +122,8 @@ function readRequestedService(value: unknown): CustomerVisitRequestedService | n
   }
 
   return {
+    ...(payload.assignedStaffId === undefined ? {} : { assignedStaffId: readString(payload.assignedStaffId) }),
+    ...(payload.assignedStaffName === undefined ? {} : { assignedStaffName: readString(payload.assignedStaffName) }),
     basePrice: readNumber(payload.basePrice),
     category: readString(payload.category),
     durationMinutes: readNumber(payload.durationMinutes),

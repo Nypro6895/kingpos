@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {PGlite} from '@electric-sql/pglite';
 import {startIsolatedSupabase} from './helpers/isolated-supabase-fixture.mjs';
+import {setFixturePhone} from './helpers/fixture-phone-proof.mjs';
 
 const migration='supabase/migrations/20261118210000_moderation_operations.sql';
 const blockSource='supabase/migrations/202610140002_user_blocking.sql';
@@ -191,8 +192,9 @@ test('full current schema: real Auth/RPC/RLS report, block, reviewer takedown an
   },{allowConcurrentFixtureCleanup:true});
   const author=f.person('mod-author'),viewer=f.person('mod-viewer'),outsider=f.person('mod-outsider'),reader=f.person('mod-reader'),reviewer=f.person('mod-reviewer');
   // Synthetic admission only: no outbound SMS/email or real production roles.
+  setFixturePhone(f,author,'15550001918');
   f.sql(`update abuse_system_settings set require_signed_context=false where id;
-   update auth.users set phone='15550001918',phone_confirmed_at=now() where id='${author.authId}';
+
    insert into platform_admin_roles(slug,name) values('fixture-report-reader','Fixture reader'),('fixture-report-reviewer','Fixture reviewer');
    insert into platform_admin_role_permissions(role_id,permission_id) select r.id,p.id from platform_admin_roles r cross join platform_admin_permissions p
    where r.slug in ('fixture-report-reader','fixture-report-reviewer') and (p.code in ('admin.access','admin.reports.read') or (r.slug='fixture-report-reviewer' and p.code='admin.reports.update'));

@@ -62,7 +62,7 @@ before(async()=>{
     b.onResolve({filter:/(app-local-host|experience-persistent-cache|experience-scope|today-dashboard-view|inline-financial-history|use-live-experience-refresh|use-experience-resource|fetch-live-experience-resource)$/},a=>({path:a.path.split('/').at(-1),namespace:'fixture'}));
     b.onLoad({filter:/.*/,namespace:'fixture'},a=>({loader:'tsx',resolveDir:resolve('.'),contents:{
       'app-local-host':'export const getAppLocalHost=()=>window.host;',
-      'experience-persistent-cache':'export const getExperienceOfflineGrant=()=>null;export const isExperienceSnapshotAuthorized=()=>false;export const readExperienceSnapshot=async()=>null;export const writeExperienceSnapshot=async()=>{};export const removeExperienceSnapshot=async()=>{};',
+      'experience-persistent-cache':'export const getExperienceOfflineGrant=()=>null;export const isExperienceSnapshotAuthorized=()=>false;export const readExperienceSnapshot=async()=>null;export const writeExperienceSnapshot=async()=>{};export const removeExperienceSnapshot=async()=>{};export const redactStaffContactSnapshots=async()=>{};',
       'experience-scope':'export const useExperienceScope=()=>({validate:async()=>true});',
       'today-dashboard-view':"export function TodayDashboardView({dashboard,sectionReads}){if(dashboard.rightNow.upcomingBookings.some(b=>b.id==='new-booking'))window.h.bookingVisibleAt??=performance.now();return <><pre data-dashboard>{JSON.stringify(dashboard)}</pre><pre data-status>{JSON.stringify(sectionReads)}</pre></>;}",
       'inline-financial-history':'export const FinancialHistoryProvider=({children})=>children;',

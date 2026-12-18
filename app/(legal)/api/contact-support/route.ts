@@ -4,6 +4,7 @@ import {guestSupportToken} from "@/lib/guest-support";
 import { NextResponse } from "next/server";
 import { supportNetworkHash, supportServiceClient } from "@/lib/support-server";
 import { validateSupportContact } from "@/lib/support-rules";
+import { accountAccessIssue } from "@/lib/account-access-help";
 
 export async function POST(request: Request) {
   if (!isSameOriginMutation(request)) return NextResponse.json({ error: "Submit the form from this website." }, { status: 403 });
@@ -28,10 +29,13 @@ export async function POST(request: Request) {
   try {
     const contact = validateSupportContact(input);
     if (input.website) return NextResponse.json({ ok: true, reference: contact.requestId.slice(0, 8).toUpperCase() });
-    if(input.topic==="account_recovery") { contact.message="[Account recovery]\n"+contact.message; if(contact.message.length>5000) return NextResponse.json({error:"Keep the recovery message under 4,980 characters."},{status:400}); }
+    const recovery = input.topic === "account_recovery";
+    const accessIssue = accountAccessIssue(input.accessIssue);
+    if (recovery && contact.message.length > 4800) return NextResponse.json({error:"Keep the recovery message under 4,800 characters."},{status:400});
     const network = request.headers.get("x-vercel-forwarded-for") || request.headers.get("x-real-ip") || request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-    const { data, error } = await supportServiceClient().rpc("submit_support_contact", {
+    const { data, error } = await supportServiceClient().rpc(recovery ? "submit_account_access_support" : "submit_support_contact", {
       p_request_id: contact.requestId, p_name: contact.name, p_email: contact.email, p_message: contact.message, p_network_hash: supportNetworkHash(network),
+      ...(recovery ? { p_issue: accessIssue.id } : {}),
     });
     if (error) {
       if (error.message.includes("Too many")) return NextResponse.json({ error: "Too many messages. Please try again in an hour." }, { status: 429, headers: { "Retry-After": "3600" } });

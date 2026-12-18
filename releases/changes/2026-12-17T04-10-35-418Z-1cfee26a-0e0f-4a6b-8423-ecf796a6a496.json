@@ -1,0 +1,83 @@
+{
+  "kind": "change",
+  "changeId": "customer-checkin-responsive-20261216",
+  "status": "ready",
+  "summary": "Fit Customer check-in keypad/form to actual Windows panel space; remove avoidable scroll, keep name Continue above keyboard, and retain service selection in low landscape.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/pos/customer-display/customer-idle-screen.css",
+    "app/pos/customer-display/customer-display-responsive.css",
+    "app/pos/portable/touch-keyboard.tsx",
+    "app/pos/portable/touch-keyboard.module.css",
+    "components/portable-glass.css",
+    "tests/customer-checkin-responsive.browser.test.mjs",
+    "tests/helpers/customer-checkin-layout-ui.tsx",
+    "DEPLOY_QUEUE.md",
+    "docs/customer-checkin-responsive-20261216.md",
+    "releases/evidence/customer-checkin-responsive-20261216/verification.json",
+    "releases/evidence/customer-checkin-responsive-20261216/phone-1366x768.png",
+    "releases/evidence/customer-checkin-responsive-20261216/name-900x650.png"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\customer-checkin-unavailable-20261216\\artifacts\\customer-checkin-responsive-20261216\\frozen-source",
+    "commit": "b83596d21663385c8d06d4b45c06b3c1220ae60b"
+  },
+  "validation": [
+    {
+      "name": "Responsive5 tests:25 viewport flows,3densities,4same-document resizes,4wide name forms; actual on-screen keyboard direct completion",
+      "result": "passed",
+      "evidence": "releases/evidence/customer-checkin-responsive-20261216/verification.json"
+    },
+    {
+      "name": "Related6 keyboard/POS/benefit browser tests plus final existing Customer name matrix rerun; no dedicated page/console errors",
+      "result": "passed",
+      "evidence": "releases/evidence/customer-checkin-responsive-20261216/verification.json"
+    },
+    {
+      "name": "Scoped ESLint,TypeScript,web build593assets and Safari16 bundle441actions1292modules0unsupported",
+      "result": "passed",
+      "evidence": "releases/evidence/customer-checkin-responsive-20261216/verification.json"
+    }
+  ],
+  "dependencies": [],
+  "relatedChanges": [
+    "customer-checkin-unavailable-20261216"
+  ],
+  "windowsInstallerRequired": false,
+  "iosBundleRebuildRequired": true,
+  "nativeAssetsWritten": false,
+  "productionWrites": false,
+  "deployed": false,
+  "releaseRequirements": [
+    "Integrate these UI source files into the latest authorized release baseline",
+    "Windows hosted/guarded web generation delivers this UI; retain separate queued Origin repair requiring a Windows installer",
+    "Refresh bundled Customer/Portable components and build compatible iOS binary in coordinated release",
+    "No new environment variable,migration,API or payment behavior change"
+  ],
+  "limitations": [
+    "No actual salon monitor/touch/DPI acceptance",
+    "No native iOS/device acceptance or upload"
+  ],
+  "id": "1cfee26a-0e0f-4a6b-8423-ecf796a6a496",
+  "recordedAt": "2026-12-17T04:10:35.418Z",
+  "worktree": "C:\\Reylumi-worktrees\\customer-checkin-unavailable-20261216",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/pos/customer-display/customer-idle-screen.css": "ace283ebba318f48b7a67e852c66e4099e78b39f14440a2e69f3ab92fb8858b8",
+    "app/pos/customer-display/customer-display-responsive.css": "f8156b9d69720c9fa9596665f77b66e808ce1f86e5ff76e1d04524d985760b7a",
+    "app/pos/portable/touch-keyboard.tsx": "0fb7a17eea6601cf34ee8b1c23151dfdf1cc9ece4fa8ecf3f5b9c3cd473879c7",
+    "app/pos/portable/touch-keyboard.module.css": "9fbc9b47aeb5025fbf31eb903aa31e241a8681405cb512ede1c7785a6fda6508",
+    "components/portable-glass.css": "44b89efd9858e2fe391f43e9d52e50e906459b0df8fb48a5c628decd69e7d18a",
+    "tests/customer-checkin-responsive.browser.test.mjs": "94995652cc2571c2122696e5927e318247e488d79a08ff822352bdafcbd30d72",
+    "tests/helpers/customer-checkin-layout-ui.tsx": "20e087d306465a75c9494de24175b9d71dfafc83fb1a1733296227cfdfc2856f",
+    "DEPLOY_QUEUE.md": "abff15523b8127893ba0004763b22389b8450c557fff01995f945bd949b01a65",
+    "docs/customer-checkin-responsive-20261216.md": "e3e543ab8306ef91a8b0aca01ad9023a8a5564ccd529b0e66900b50e9aa4cece",
+    "releases/evidence/customer-checkin-responsive-20261216/verification.json": "1c87b824cf8c9b87747cf1b3e270b4838cacb81561c64c00f285a1a128d3a4ec",
+    "releases/evidence/customer-checkin-responsive-20261216/phone-1366x768.png": "cc937e6edeff03dba62149319db5939495076c802d246dab224783948bc85a4a",
+    "releases/evidence/customer-checkin-responsive-20261216/name-900x650.png": "047119fe93843c55b381481390acbda76901a91713ef88b5a55a0706529ea88b"
+  }
+}

@@ -16,7 +16,9 @@ import { portableBookingTime as localDateTimeToUtcIso } from "@/lib/portable-boo
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import { salonSetupHref, staffSetupAction } from "@/lib/salon-setup-navigation";
 import Link from "next/link";
-import { ContextualSupport } from "@/components/contextual-support";
+import { OwnerAgendaColumns } from "./owner-agenda-layout";
+import { OwnerScheduleHeader } from "./owner-schedule-header";
+import { dateParts, formatDateOnly, formatShortDateFromDate, todayInTimeZone } from "./owner-agenda-date";
 
 import { SettingsIcon as SharedSettingsIcon } from "@/components/settings-icon";
 import "./booking-workspace.css";
@@ -25,6 +27,8 @@ import { OwnerAppointmentEditor } from "./owner-appointment-editor";
 import { OwnerDayCalendar } from "./owner-day-calendar";
 import { OwnerBookAgain, OwnerCalendarViewChoice } from "./owner-book-again";
 import { OwnerBookingPaymentLink } from "./owner-booking-payment-link";
+import { AppointmentRelatedPanel } from "./appointment-related-panel";
+import { OwnerAppointmentHistory } from "./owner-appointment-history";
 import type { OwnerCalendarStart, OwnerRepeatPrefill } from "@/lib/owner-booking-shortcuts";
 import { AppointmentDetailDialog } from "./appointment-detail-dialog";
 import { useExperienceScope } from "@/components/experience-scope";
@@ -36,7 +40,7 @@ import { useBookingClock } from "@/components/booking-ui/use-booking-clock";
 import { confirmNoShowHistory } from "@/components/booking-ui/no-show-confirmation";
 import { bookingStatusLabel } from "@/lib/booking-no-show";
 import { getSalonOnlineBookingStatus } from "@/lib/booking-status";
-import { BookingGlance, BookingReadStatus, type BookingReadFeedback } from "./booking-glance";
+import { BookingGlance, BookingReadStatus, glanceCountLabel, type BookingReadFeedback } from "./booking-glance";
 import { projectNotificationOwnerBookings, useNotificationBookingCommits } from "@/lib/notification-booking-commit-client";
 import { canApplyBookingConfirmation, type BookingConfirmationReceipt } from "@/lib/booking-status-receipt";
 
@@ -227,25 +231,6 @@ function formatTime(value: string, timeZone: string) {
   }).format(new Date(value));
 }
 
-function dateParts(value: string, timeZone: string) {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    day: "2-digit",
-    hour: "2-digit",
-    hourCycle: "h23",
-    minute: "2-digit",
-    month: "2-digit",
-    timeZone,
-    year: "numeric",
-  }).formatToParts(new Date(value));
-  const getPart = (type: string) =>
-    parts.find((part) => part.type === type)?.value ?? "";
-
-  return {
-    date: `${getPart("year")}-${getPart("month")}-${getPart("day")}`,
-    time: `${getPart("hour")}:${getPart("minute")}`,
-  };
-}
-
 function toLocalInputValue(value: string | null | undefined, timeZone: string) {
   if (!value) {
     return "";
@@ -253,22 +238,6 @@ function toLocalInputValue(value: string | null | undefined, timeZone: string) {
 
   const parts = dateParts(value, timeZone);
   return `${parts.date}T${parts.time}`;
-}
-
-function addDays(date: string, days: number) {
-  const [year, month, day] = date.split("-").map(Number);
-  const utcDate = new Date(Date.UTC(year, month - 1, day + days));
-  const pad = (value: number) => value.toString().padStart(2, "0");
-
-  return `${utcDate.getUTCFullYear()}-${pad(utcDate.getUTCMonth() + 1)}-${pad(
-    utcDate.getUTCDate(),
-  )}`;
-}
-
-
-
-function todayInTimeZone(timeZone: string) {
-  return dateParts(new Date().toISOString(), timeZone).date;
 }
 
 function timeZoneParts(date: Date, timeZone: string) {
@@ -415,14 +384,6 @@ function summarizeBookingHours(options: BookingWorkspaceClientProps["options"]) 
   }
 
   return `${staffWithHours} professional${staffWithHours === 1 ? "" : "s"} with hours`;
-}
-
-function formatDateOnly(value: string, timeZone: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    day: "numeric",
-    month: "short",
-    timeZone,
-  }).format(new Date(value));
 }
 
 function bookingRulesSummary(settings: BookingWorkspaceClientProps["settings"]) {
@@ -1251,96 +1212,9 @@ function buildUrl(
 
 
 
-function ChevronIcon({ direction }: { direction: "left" | "right" }) {
-  return (
-    <svg aria-hidden="true" className="size-4" fill="none" viewBox="0 0 24 24">
-      <path
-        d={direction === "left" ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"}
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="2"
-      />
-    </svg>
-  );
-}
-
-function CalendarIcon() {
-  return (
-    <svg aria-hidden="true" className="size-4" fill="none" viewBox="0 0 24 24">
-      <path
-        d="M8 2v4M16 2v4M3 10h18"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeWidth="2"
-      />
-      <rect
-        height="18"
-        rx="3"
-        stroke="currentColor"
-        strokeWidth="2"
-        width="18"
-        x="3"
-        y="4"
-      />
-    </svg>
-  );
-}
-
-
-
 function SettingsIcon() {
   return <SharedSettingsIcon className="size-4 shrink-0" />;
 }
-
-function formatToolbarDate(date: string, timezone: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    day: "numeric",
-    month: "long",
-    timeZone: timezone,
-    weekday: "long",
-  }).format(new Date(`${date}T12:00:00Z`));
-}
-
-function formatToolbarRange(filters: BookingWorkspaceFilters, timezone: string) {
-  if (filters.dateRange === "all") {
-    return new Intl.DateTimeFormat("en-US", {
-      month: "long",
-      timeZone: timezone,
-      year: "numeric",
-    }).format(new Date(`${filters.date.slice(0, 7)}-01T12:00:00Z`));
-  }
-
-  if (filters.dateRange === "next7") {
-    return `${formatShortDateFromDate(filters.date, timezone)} - ${formatShortDateFromDate(
-      addDays(filters.date, 6),
-      timezone,
-    )}`;
-  }
-
-  if (filters.view === "week") {
-    const weekStart = addDays(filters.date, -new Date(`${filters.date}T12:00:00Z`).getUTCDay());
-
-    return `${formatShortDateFromDate(weekStart, timezone)} - ${formatShortDateFromDate(
-      addDays(weekStart, 6),
-      timezone,
-    )}`;
-  }
-
-  return formatToolbarDate(filters.date, timezone);
-}
-
-function formatShortDateFromDate(date: string, timezone: string) {
-  return new Intl.DateTimeFormat("en-US", {
-    day: "numeric",
-    month: "short",
-    timeZone: timezone,
-  }).format(new Date(`${date}T12:00:00Z`));
-}
-
-
-
-
 
 function WorkspaceTabs({
   appointmentCount,
@@ -4301,19 +4175,13 @@ function BookingPagePanel({
   );
 }
 
-function OwnerAgendaColumns({ viewControl }: { viewControl?: ReactNode }) {
-  return <div className="owner-agenda-columns">
-    {["Time", "Staff", "Services", "Customer"].map(label => <span key={label}><WorkspaceText text={label} /></span>)}
-    <span className="owner-agenda-view-control">{viewControl}</span>
-  </div>;
-}
-
-function OwnerAgenda({bookings, filters, range, timezone, canManage, onOpen, onSaved, viewControl, editingBookingId, onEditingChange, relatedActions, scopeKey, onConfirmed}: {
+function OwnerAgenda({bookings, filters, range, timezone, canManage, onOpen, onSaved, viewControl, editingBookingId, onEditingChange, relatedActions, relatedMenuActions, scopeKey, onConfirmed}: {
   bookings: BookingWorkspaceItem[]; filters: BookingWorkspaceFilters; range: BookingWorkspaceClientProps["range"];
   timezone: string; canManage: boolean; onOpen: (booking: BookingWorkspaceItem) => void;
   onSaved?: (booking: BookingWorkspaceItem) => void; viewControl?: ReactNode;
   editingBookingId?: string | null; onEditingChange?: (id: string, editing: boolean) => void;
   relatedActions?: (booking: BookingWorkspaceItem) => ReactNode;
+  relatedMenuActions?: (booking: BookingWorkspaceItem) => ReactNode;
   scopeKey: string;
   onConfirmed?: (receipt: BookingConfirmationReceipt, expectedUpdatedAt: string) => boolean;
 }) {
@@ -4339,7 +4207,6 @@ function OwnerAgenda({bookings, filters, range, timezone, canManage, onOpen, onS
     [...new Set(visible.map(displayDate))].map(date=>({date,label:formatDateOnly(`${date}T12:00:00Z`,timezone)}));
   return <div className="owner-agenda" ref={root}>
     {!groups.length ? <OwnerAgendaColumns viewControl={viewControl} /> : null}
-    {!visible.length && filters.view !== "week" ? <p className="owner-agenda-empty"><WorkspaceText text="No appointments for this selection. Choose another date or clear filters." /></p> : null}
     {groups.map((day, dayIndex) => {
       const items = visible.filter(item=>displayDate(item)===day.date);
       return <section key={day.date} className="owner-agenda-day">
@@ -4348,9 +4215,10 @@ function OwnerAgenda({bookings, filters, range, timezone, canManage, onOpen, onS
         {items.map(booking=><div key={booking.id} inert={editingBookingId && editingBookingId !== booking.id ? true : undefined}><OwnerAgendaRow booking={booking} timezone={timezone} canManage={canManage} onOpen={onOpen} onSaved={onSaved} onConfirmed={onConfirmed} onEditingChange={editing => {
           setEditingSnapshot(current => editing ? current?.scope === scopeKey && current.booking.id === booking.id ? current : { scope: scopeKey, date: dateParts(booking.start_at, timezone).date, booking } : current?.booking.id === booking.id ? null : current);
           onEditingChange?.(booking.id, editing);
-        }} inspiration={<CustomerInspirationSection booking={booking}/>} relatedActions={relatedActions?.(booking)}/></div>)}
+        }} inspiration={<CustomerInspirationSection booking={booking}/>} relatedActions={relatedActions?.(booking)} relatedMenuActions={relatedMenuActions?.(booking)}/></div>)}
       </section>;
     })}
+    {!visible.length && filters.view !== "week" ? <p className="owner-agenda-empty"><WorkspaceText text="No appointments for this selection. Choose another date or clear filters." /></p> : null}
   </div>;
 }
 
@@ -4488,7 +4356,7 @@ export function BookingWorkspaceClient({
     document.addEventListener('click',dismiss);document.addEventListener('keydown',escape);
     return ()=>{document.removeEventListener('click',dismiss);document.removeEventListener('keydown',escape);};
   },[]);
-  const today=todayInTimeZone(timezone), tomorrow=addDays(today,1);
+  const today = todayInTimeZone(timezone);
   const loadMonthCounts = useCallback((month: string, options?: {signal?: AbortSignal}) => loadBookingMonthCounts(month, scope, options?.signal), [scope]);
   function goDay(date:string) {
     setTimeline(false);
@@ -4567,14 +4435,16 @@ export function BookingWorkspaceClient({
     timezone,
   ));
   function inlineRelatedActions(booking: BookingWorkspaceItem) {
-    return <div className="owner-booking-related-actions">
+    return canManageBookings ? <OwnerBookAgain compact booking={booking} options={options} date={today} onRepeat={openRepeatAppointment} /> : null;
+  }
+  function inlineMenuActions(booking: BookingWorkspaceItem) {
+    return <>
       {canManageBookings ? <>
-        <OwnerBookAgain booking={booking} options={options} date={today} onRepeat={openRepeatAppointment} />
-        <HistoryLinkControl key={`${scope}:${booking.id}`} owner bookingId={booking.id} timezone={timezone} />
-        {["pending", "scheduled", "confirmed"].includes(booking.status) && bookingClock > 0 && Date.parse(booking.start_at) > bookingClock ? <ResendBookingLink key={`resend:${scope}:${booking.id}`} bookingId={booking.id} email={booking.customer?.email} phone={booking.customer?.phone} /> : null}
+        <HistoryLinkControl key={`${scope}:${booking.id}`} menu owner bookingId={booking.id} timezone={timezone} />
+        {["pending", "scheduled", "confirmed"].includes(booking.status) && bookingClock > 0 && Date.parse(booking.start_at) > bookingClock && (booking.customer?.email || booking.customer?.phone) ? <AppointmentRelatedPanel key={`resend:${scope}:${booking.id}`} label="Send booking link"><ResendBookingLink key={JSON.stringify([booking.id, booking.customer?.email, booking.customer?.phone])} expanded bookingId={booking.id} email={booking.customer?.email} phone={booking.customer?.phone} /></AppointmentRelatedPanel> : null}
       </> : null}
-      {booking.events?.length ? <details className="owner-booking-history"><summary><WorkspaceText text="Appointment history" /></summary>{booking.events.map(event => <p key={event.id}><WorkspaceText text={event.event_type.replace(/_/g, " ")} /> · {new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: timezone }).format(new Date(event.created_at))}</p>)}</details> : null}
-    </div>;
+      {booking.events?.length ? <OwnerAppointmentHistory key={`history:${scope}:${booking.id}`} booking={booking} timezone={timezone} /> : null}
+    </>;
   }
   const setupIncomplete = Object.values(bookingReadinessSteps({ settings, warnings })).some((ready) => !ready);
 
@@ -4585,32 +4455,24 @@ export function BookingWorkspaceClient({
       data-booking-surface="owner"
       data-testid="booking-owner-root"
     >
-      <section className="booking-owner-header owner-schedule-header" ref={navigation} inert={editingBookingId ? true : undefined}>
-        <div className="flex min-w-0 items-center gap-3">
-<nav style={{ flex: "1 1 auto", minWidth: 0 }} className="owner-schedule-tabs" aria-label={__vt("Booking schedule")}>
-          <button type="button" aria-current={filters.tab==='calendar' && filters.date===today && filters.dateRange==='day' && filters.view!=='week'?"page":undefined} onClick={()=>goDay(today)}><CalendarIcon/><span><WorkspaceText text="Today" /></span></button>
-          <button type="button" aria-current={filters.tab==='calendar' && filters.date===tomorrow && filters.dateRange==='day' && filters.view!=='week'?"page":undefined} onClick={()=>goDay(tomorrow)}><ChevronIcon direction="right"/><span><WorkspaceText text="Next day" /></span></button>
-          <details data-dismissible-popover className="owner-schedule-menu" onToggle={event => setCalendarOpen(event.currentTarget.open)}><summary><CalendarIcon/><span><WorkspaceText text="Calendar" /></span></summary><div className="owner-schedule-popover">
-            <SchedulePicker enabled={calendarOpen} today={today} loadCounts={loadMonthCounts} key={filters.date} date={filters.date} range={filters.dateRange} status={filters.status ?? ""} onChange={value => {
+      <OwnerScheduleHeader
+        filters={calendarRead?.preview?.filters ?? filters}
+        timezone={timezone}
+        navigation={navigation}
+        editing={Boolean(editingBookingId)}
+        onDay={goDay}
+        onCalendarToggle={setCalendarOpen}
+        calendarPicker={<SchedulePicker enabled={calendarOpen} today={today} loadCounts={loadMonthCounts} key={filters.date} date={filters.date} range={filters.dateRange} status={filters.status ?? ""} onChange={value => {
               setTimeline(false); setStaffCalendar(false);
               router.push(buildUrl(pathname, searchParams, { date:value.date, range:value.range === "day" ? null : value.range, status:value.status || null, view:"list", tab:"calendar", bookingId:null }), {scroll:false});
               navigation.current?.querySelectorAll<HTMLDetailsElement>('details[open]').forEach(item=>item.open=false);
-            }}/>
-          </div></details>
-          <details data-dismissible-popover className="owner-schedule-menu"><summary aria-current={filters.tab!=="calendar"?"page":undefined}><SettingsIcon/><span><WorkspaceText text="Settings" /></span></summary><div className="owner-schedule-popover owner-settings-menu">
-            <WorkspaceTabs appointmentCount={appointmentCount} filters={filters} salonId={salonId} setupIncomplete={setupIncomplete}/>
-          </div></details>
-        </nav>
-<ContextualSupport />
-</div>
-        <div className="owner-schedule-date">
-          <div className="owner-schedule-date-label">
-          <h1 data-pos-context-title>{filters.tab==='calendar' && calendarRead?.preview ? calendarRead.preview.range.label : filters.tab==='calendar' ? `${filters.dateRange==='day' && filters.view!=='week' ? filters.date===today?'Today, ':filters.date===tomorrow?'Tomorrow, ':'' : ''}${filters.dateRange==='day' && filters.view!=='week' ? new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(`${filters.date}T12:00:00Z`)):formatToolbarRange(filters,timezone)}` : filters.tab==='booking-page'?'Booking page':filters.tab==='availability'?'Availability':<WorkspaceText text="Booking settings" />}</h1>
-          </div>
-          <div><span><WorkspaceText text={filters.tab === "availability" ? `${options.staff.length} professionals` : calendarRead?.preview ? "Schedule ready" : calendarRead && !bookings.length && (calendarRead.checking || calendarRead.offline || calendarRead.error) ? "Checking the latest schedule…" : `${appointmentCount} booked`} /></span>{canManageBookings && filters.tab !== "availability" ? <button type="button" className="owner-schedule-new" data-testid="booking-owner-new-appointment" disabled={Boolean(calendarRead?.preview && calendarRead.preview.filters.date !== filters.date)} onClick={openNewAppointment}><WorkspaceText text="＋ New" /></button>:null}</div>
-        </div>
+            }}/>}
+        settingsMenu={<WorkspaceTabs appointmentCount={appointmentCount} filters={filters} salonId={salonId} setupIncomplete={setupIncomplete} />}
+        count={filters.tab === "availability" ? `${options.staff.length} professionals` : calendarRead?.preview ? glanceCountLabel(calendarRead.preview) : waitingForSchedule ? undefined : `${appointmentCount} booked`}
+        newAppointment={canManageBookings && filters.tab !== "availability" ? <button type="button" className="owner-schedule-new" data-testid="booking-owner-new-appointment" disabled={Boolean(calendarRead?.preview && calendarRead.preview.filters.date !== filters.date)} onClick={openNewAppointment}><WorkspaceText text="＋ New" /></button> : null}
+      >
         {filters.query || filters.staffId || filters.status || filters.serviceId || filters.source ? <div className="owner-active-filter"><WorkspaceText text="Filtered appointments" /> <a href={buildUrl(pathname,searchParams,{q:null,staff:null,status:null,service:null,source:null})}><WorkspaceText text="Clear filters" /></a></div>:null}
-      </section>
+      </OwnerScheduleHeader>
 
       <section className={styles.ownerContent}>
         {notificationProjection.dirtyBookingIds.length > 0 ? <p role="status" className="px-4 py-2 text-sm text-zinc-600"><WorkspaceText text="An appointment changed. Check its latest details before making further changes." /></p> : null}
@@ -4621,11 +4483,12 @@ export function BookingWorkspaceClient({
               className={styles.workspaceCard}
               data-testid="booking-owner-board"
             >
-              {waitingForSchedule ? <OwnerAgendaColumns viewControl={scheduleViewControl} /> : null}
-              {calendarRead?.preview ? <BookingGlance data={calendarRead.preview} /> : !bookings.length && calendarRead && (calendarRead.checking || calendarRead.offline || calendarRead.error) ? <p role="status" className="p-5 text-sm text-zinc-600"><WorkspaceText text={calendarRead.offline ? "Saved schedule · connect to check for changes." : calendarRead.error ? "The latest schedule could not be checked." : "Checking the latest schedule…"} /></p> : pathname === "/bookings" && staffCalendar && filters.dateRange === "day" && filters.view !== "week" ? <OwnerDayCalendar bookings={bookings} options={options} date={filters.date} timezone={timezone}
+              {calendarRead?.preview ? <BookingGlance data={calendarRead.preview} saved={calendarRead.offline} viewControl={scheduleViewControl} />
+                : waitingForSchedule ? <OwnerAgendaColumns viewControl={scheduleViewControl} />
+                : pathname === "/bookings" && staffCalendar && filters.dateRange === "day" && filters.view !== "week" ? <OwnerDayCalendar bookings={bookings} options={options} date={filters.date} timezone={timezone}
                 staffId={filters.staffId} intervalMinutes={settings.slot_interval_minutes} canCreate={canManageBookings}
-                filtered={Boolean(filters.query || filters.serviceId || filters.source || filters.staffId || filters.status)} onCreate={openCalendarSlot} onSaved={rememberSavedBooking} onEditingChange={editing => setInlineEditing("professional-calendar", editing)} viewControl={scheduleViewControl} relatedActions={inlineRelatedActions} /> :
-              !timeline ? <OwnerAgenda bookings={bookings} canManage={canManageBookings} filters={filters} range={range} timezone={timezone} onOpen={openBooking} onSaved={rememberSavedBooking} onConfirmed={acceptConfirmation} viewControl={scheduleViewControl} editingBookingId={editingBookingId} onEditingChange={setInlineEditing} relatedActions={inlineRelatedActions} scopeKey={bookingScope}/> :
+                filtered={Boolean(filters.query || filters.serviceId || filters.source || filters.staffId || filters.status)} onCreate={openCalendarSlot} onSaved={rememberSavedBooking} onEditingChange={editing => setInlineEditing("professional-calendar", editing)} viewControl={scheduleViewControl} relatedActions={inlineRelatedActions} relatedMenuActions={inlineMenuActions} /> :
+              !timeline ? <OwnerAgenda bookings={bookings} canManage={canManageBookings} filters={filters} range={range} timezone={timezone} onOpen={openBooking} onSaved={rememberSavedBooking} onConfirmed={acceptConfirmation} viewControl={scheduleViewControl} editingBookingId={editingBookingId} onEditingChange={setInlineEditing} relatedActions={inlineRelatedActions} relatedMenuActions={inlineMenuActions} scopeKey={bookingScope}/> :
               <CalendarView
                 bookings={bookings}
                 canManage={canManageBookings}

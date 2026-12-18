@@ -10,9 +10,9 @@ const savedPhone = (value: unknown) => text(value).replace(/\D/g, "").length >= 
 export function bookingAccountContact(profile: Profile, identity?: AuthIdentity | null) {
   const sameAccount = identity?.id === profile.auth_user_id;
   const confirmedPhone = sameAccount && identity?.phone_confirmed_at ? normalizePhoneForIdentity(identity.phone) : null;
-  const signupPhone = sameAccount ? normalizePhoneForIdentity(text(identity?.user_metadata?.signup_phone)) : null;
+  // A signup hint may now belong to someone else, even after a successful removal.
   return {
-    phone: savedPhone(profile.phone) ?? confirmedPhone ?? signupPhone,
+    phone: savedPhone(profile.phone) ?? confirmedPhone,
     email: email(profile.email) ?? (sameAccount ? email(identity?.email) : null),
   };
 }

@@ -15,11 +15,12 @@ export function AccountSelectionPanel({ candidates, disabled, onChoose, onBack }
   candidates: CustomerIdentityChoice[]; disabled?: boolean; onChoose: (id: string | null) => void; onBack?: () => void;
 }) {
   if (!candidates.length) return null;
-  return <section className="grid gap-4 rounded-2xl bg-white p-5" aria-label="Choose your account">
-    <h2 className="text-3xl font-semibold"><WorkspaceText text="Choose your account" /></h2>
+  return <section className="grid max-h-full min-h-0 gap-4 overflow-y-auto rounded-2xl bg-white p-5" aria-label="Choose your profile">
+    <h2 className="text-3xl font-semibold"><WorkspaceText text="Choose your profile" /></h2>
     {onBack ? <button type="button" disabled={disabled} onClick={onBack} className="min-h-11 justify-self-end rounded-xl border px-4"><WorkspaceText text="Back" /></button> : null}
     {candidates.map(candidate => <button type="button" disabled={disabled} key={candidate.id} onClick={() => onChoose(candidate.id)}
-      className="min-h-16 rounded-xl border border-stone-200 p-4 text-left text-xl font-semibold">{candidate.label}<span className="ml-3 text-sm font-normal text-zinc-500">{candidate.phoneHint}</span></button>)}
+      className="min-h-16 min-w-0 break-words rounded-xl border border-stone-200 p-4 text-left text-xl font-semibold">{candidate.label}<span className="ml-3 text-sm font-normal text-zinc-500">{candidate.phoneHint}</span></button>)}
+    <button type="button" disabled={disabled} onClick={() => onChoose(null)} className="min-h-11 rounded-xl border border-stone-200 p-4 text-left font-semibold"><WorkspaceText text="Continue as a new customer" /></button>
   </section>;
 }
 

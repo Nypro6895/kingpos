@@ -1,0 +1,116 @@
+{
+  "dependencies": [],
+  "files": [
+    ".github/workflows/reylumi-ios-testflight.yml",
+    "DEPLOY_QUEUE.md",
+    "app/book/[salonId]/public-booking-client.tsx",
+    "app/campaigns/actions.ts",
+    "app/campaigns/campaign-ui.module.css",
+    "app/campaigns/campaign-workspace.tsx",
+    "app/campaigns/credit-actions.ts",
+    "app/campaigns/credit-panel.tsx",
+    "app/market/booking-deposit-product.tsx",
+    "app/market/booking-policy-panel.tsx",
+    "app/market/card-checkout-panel.tsx",
+    "app/market/market-client.tsx",
+    "app/market/market.module.css",
+    "app/market/trial-panel.tsx",
+    "app/market/vietnamese-plugin-panel.tsx",
+    "app/salon-profile/post-actions.tsx",
+    "components/booking-card-payment.tsx",
+    "components/booking-payment-status.tsx",
+    "components/manual-booking-payment.tsx",
+    "components/owner-campaign-dialog.tsx",
+    "components/owner-campaign-runtime.tsx",
+    "docs/store-preflight-20261217.md",
+    "ios/Reylumi/CampaignWebsiteBridge.swift",
+    "ios/Reylumi/PrivacyInfo.xcprivacy",
+    "ios/Reylumi/ReylumiLocalAppViewController.swift",
+    "ios/Reylumi/ReylumiViewController.swift",
+    "ios/ReylumiTests/CampaignWebsiteBridgeTests.swift",
+    "ios/scripts/test_collect_archive_privacy.py",
+    "lib/booking-checkout-url.ts",
+    "lib/booking-deposit.ts",
+    "lib/campaign-spending-server.ts",
+    "lib/campaign-web-handoff.ts",
+    "lib/open-market-payment.ts",
+    "lib/vietnamese-booking-deposit-market.json",
+    "lib/vietnamese-campaign-copy.json",
+    "lib/vietnamese-context-copy.json",
+    "scripts/build-app-local-bundle.mjs",
+    "scripts/revise-vietnamese-context.mjs",
+    "tests/auth-read-availability.test.mjs",
+    "tests/booking-glance-runtime.test.mjs",
+    "tests/booking-hosted-checkout.browser.test.mjs",
+    "tests/booking-hosted-checkout.test.mjs",
+    "tests/booking-link-recovery.test.mjs",
+    "tests/campaign-ios-auto-credit-ui.test.mjs",
+    "tests/campaign-ios-spending.test.mjs",
+    "tests/campaign-ios-workspace.browser.test.mjs",
+    "tests/helpers/market-publisher-readonly-browser.mjs",
+    "tests/market-payment-signature.test.mjs",
+    "tests/market-trial-native-invalidation.test.mjs",
+    "tests/membership-market-ui.test.mjs",
+    "tests/owner-book-shared-loading.test.mjs",
+    "tests/owner-staff-shared-loading.test.mjs",
+    "tests/payroll-shared-loading.test.mjs",
+    "tests/priority-live-loading-book-ui.test.mjs",
+    "tests/public-booking-window-ui.test.mjs",
+    "tests/staff-booking-draft.test.mjs",
+    "tests/today-priority-live.test.mjs"
+  ],
+  "status": "needs-integration",
+  "validation": [
+    {
+      "result": "passed",
+      "name": "Verified web and offline build, TypeScript, no new scoped lint diagnostics",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\verified-web.json"
+    },
+    {
+      "result": "passed",
+      "name": "269 targeted checks including isolated Supabase",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\targeted-candidate.log"
+    },
+    {
+      "result": "passed",
+      "name": "Initial whole suite had 38 failures in 8 files. All eight rerun, 57 passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\regressions\\full-test-recovered.log"
+    },
+    {
+      "result": "failed",
+      "name": "Whole-tree lint inherited 25 errors and 186 warnings",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\lint-source-compare.json"
+    },
+    {
+      "result": "passed",
+      "name": "23 declared data types, 16 manifest and archive checks",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\simulator\\frozen\\privacy-match.json"
+    },
+    {
+      "result": "passed",
+      "name": "Final iOS app-local QA, iPhone and iPad 131 each plus strict restart",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\simulator\\frozen\\verified.json"
+    },
+    {
+      "result": "pending",
+      "name": "Real device, US storefront, provider sandbox, ASC privacy and final operator checks. No upload authorized",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\checklist.vi.md"
+    }
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\source-e20ba67",
+    "commit": "e20ba67532618d064e826b27512f3d06f89e04dd"
+  },
+  "changeId": "store-preflight-20261217",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "kind": "change",
+  "summary": "Reviewed privacy manifest, US-only campaign website handoff, iOS spending guards, Market renewal disclosures and booking checkout recovery. No deployment or submission.",
+  "id": "5822bf52-ba9a-408e-9975-19ce725d10d2",
+  "recordedAt": "2026-12-18T03:09:45.373Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-preflight-20261217",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

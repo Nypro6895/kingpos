@@ -1,0 +1,21 @@
+{
+  "kind": "change",
+  "changeId": "combined-integration-20261217-2055",
+  "status": "working",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "commit": "a9d8a3a2a616d3780d5674bfe4ae0a99cca27543"
+  },
+  "summary": "Integrate completed Booking, check-in, Portable and phone safety changes on the verified production baseline, including Windows host 0.7.12.",
+  "id": "5a2deeb0-79f4-4786-ae29-68d7dec051ed",
+  "recordedAt": "2026-12-18T03:06:13.667Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-20261217-2055",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

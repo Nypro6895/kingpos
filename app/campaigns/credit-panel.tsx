@@ -3,7 +3,7 @@ import { useTransientOverlay } from "@/components/overlay-dismissal";
 import { marketTargetHref } from "@/lib/market-target-url";
 import { useMarketTargetSalon } from "@/app/market/scoped-market-client";
 import { useScopedMarketActions } from "@/app/market/scoped-market-client";
-import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import {
   WorkspaceText,
@@ -21,14 +21,14 @@ import {
 import { money } from "@/lib/owner-campaign-rules";
 import { openMarketPayment } from "@/lib/open-market-payment";
 import { isReylumiIOSClient } from "@/lib/ios-client";
+import { useCampaignWebHandoff } from "@/lib/campaign-web-handoff";
 
 import { CampaignModal } from "./campaign-modal";
 import styles from "./campaign-ui.module.css";
-const subscribeIOSClient = () => () => {};
-const iosClientSnapshot = () => isReylumiIOSClient(navigator.userAgent);
-const serverIOSClientSnapshot = () => false;
 const iosAutoSetupNotice =
   "New automatic purchases and changes to their setup are unavailable in this iOS app.";
+const iosPurchaseNotice =
+  "Credit purchases and card setup are unavailable in this app.";
 export type CreditView = "add" | "payment" | "auto" | "ledger";
 export function CreditPanel({
   wallet,
@@ -53,11 +53,9 @@ export function CreditPanel({
   } = useScopedMarketActions();
 
   const t = useWorkspaceTranslation();
-  const deferAutoSetup = useSyncExternalStore(
-    subscribeIOSClient,
-    iosClientSnapshot,
-    serverIOSClientSnapshot,
-  );
+  const { isNative, canOpenWebsite, openWebsite } = useCampaignWebHandoff();
+  // Recheck on taps and after async replies, including replayed web events.
+  const nativeClientNow = () => isNative || isReylumiIOSClient(navigator.userAgent);
   const [view, setView] = useState<CreditView | null>(initialView ?? null),
     [message, setMessage] = useState(""),
     [busy, start] = useTransition();
@@ -136,8 +134,13 @@ export function CreditPanel({
       try {
         const result = await work();
         setMessage(result.message);
-        if (result.ok && result.url) openMarketPayment(result.url);
-        else if (result.ok) {
+        if (result.ok && result.url) {
+          if (nativeClientNow()) {
+            setMessage(iosPurchaseNotice);
+            return;
+          }
+          openMarketPayment(result.url);
+        } else if (result.ok) {
           await onRefresh?.();
           if (closeAfter) close();
         }
@@ -146,7 +149,29 @@ export function CreditPanel({
       }
     });
   }
+  function startWebCheckout(work: Parameters<typeof run>[0]) {
+    if (nativeClientNow()) {
+      setMessage(iosPurchaseNotice);
+      return;
+    }
+    run(work);
+  }
   const text = (s: string) => <WorkspaceText text={s} />;
+  const websiteButton = isNative && canOpenWebsite ? (
+    <button
+      type="button"
+      className={styles.button}
+      disabled={busy}
+      onClick={() => {
+        if (!openWebsite()) {
+          setMessage("The campaign website could not open. Please reopen Campaigns and try again.");
+        }
+      }}
+    >
+      {text("Open Reylumi website")}
+    </button>
+  ) : null;
+  const nativeCreditOptions = websiteButton ?? <p>{text(iosPurchaseNotice)}</p>;
   const autoSummary = autoReview ? (
     <>
       <div className={styles.detailRow}>
@@ -176,16 +201,32 @@ export function CreditPanel({
                   {formatCredits(wallet.available_credits)}{" "}
                   {text("credits available")}
                 </strong>
-                {(wallet.membership_credits ?? 0) > 0 && <p>{formatCredits(wallet.membership_credits!)} membership credits · {formatCredits(wallet.purchased_credits ?? 0)} wallet credits. Membership credits are used first{wallet.membership_credit_ends_at ? `. Current allowance ends ${new Date(wallet.membership_credit_ends_at).toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"})}` : ""}.</p>}
+                {(wallet.membership_credits ?? 0) > 0 && (
+                  <p>
+                    {formatCredits(wallet.membership_credits!)} {text("membership credits")} ·{" "}
+                    {formatCredits(wallet.purchased_credits ?? 0)} {text("wallet credits")}.{" "}
+                    {text("Membership credits are used first.")}
+                    {wallet.membership_credit_ends_at && (
+                      <>
+                        {" "}{text("Current allowance ends")}{" "}
+                        {new Date(wallet.membership_credit_ends_at).toLocaleString("en-US", {
+                          dateStyle: "medium", timeStyle: "short",
+                        })}.
+                      </>
+                    )}
+                  </p>
+                )}
                 <p>
                   {text(
                     "Funded ads use their reserved credits. New periods need enough credits to continue.",
                   )}
                 </p>
               </div>
-              <button className={styles.button} onClick={() => setView("add")}>
-                {text("Add credits")}
-              </button>
+              {isNative ? nativeCreditOptions : (
+                <button className={styles.button} onClick={() => setView("add")}>
+                  {text("Add credits")}
+                </button>
+              )}
             </div>
             <label className={styles.switch}>
               {text("Automatically buy more credits")}
@@ -193,7 +234,7 @@ export function CreditPanel({
                 type="checkbox"
                 role="switch"
                 checked={wallet.auto_topup_enabled}
-                disabled={busy || (deferAutoSetup && !wallet.auto_topup_enabled)}
+                disabled={busy || (isNative && !wallet.auto_topup_enabled)}
                 onChange={() =>
                   wallet.auto_topup_enabled
                     ? run(() => campaignPaymentControlAction("stop"))
@@ -205,7 +246,7 @@ export function CreditPanel({
               {wallet.auto_topup_enabled
                 ? `${formatCredits(wallet.topup_credits)} ${t("credits each time")} · ${formatCredits(wallet.monthly_limit_cents)} ${t("credits maximum per month")}`
                 : t(
-                    deferAutoSetup
+                    isNative
                       ? iosAutoSetupNotice
                       : "To keep future ads running, choose automatic purchases and a monthly limit.",
                   )}
@@ -227,7 +268,9 @@ export function CreditPanel({
                   ? "New payments are blocked."
                   : wallet.has_payment_method
                     ? "A saved card is available."
-                    : "Add a card for future credit purchases.",
+                    : isNative
+                      ? "No saved card."
+                      : "Add a card for future credit purchases.",
               )}
             </p>
             <button
@@ -266,7 +309,7 @@ export function CreditPanel({
           </section>
           <section className={styles.section}>
             <Link
-              className={styles.link}
+              className={isNative ? `${styles.link} inline-flex items-center` : styles.link}
               href={marketTargetHref("/market?q=Campaigns", salonId)}
             >
               {text("Manage advertising in Market →")}
@@ -283,7 +326,7 @@ export function CreditPanel({
         <CampaignModal
           title={
             view === "add"
-              ? "Add credits"
+              ? isNative ? "Salon credits" : "Add credits"
               : view === "auto"
                 ? autoReview
                   ? "Payment method · Confirm automatic purchases"
@@ -301,43 +344,47 @@ export function CreditPanel({
                 {formatCredits(wallet.available_credits)}{" "}
                 {text("credits available")}
               </p>
-              {(wallet.membership_credits ?? 0) > 0 && <p>{formatCredits(wallet.membership_credits!)} included in your membership · {formatCredits(wallet.purchased_credits ?? 0)} in your wallet.</p>}
-              <div className={styles.chartChoice}>
-                {[500, 1500, 5000].map((n) => (
+              {(wallet.membership_credits ?? 0) > 0 && (
+                <p>
+                  {formatCredits(wallet.membership_credits!)} {text("included in your membership")} ·{" "}
+                  {formatCredits(wallet.purchased_credits ?? 0)} {text("in your wallet")}.
+                </p>
+              )}
+              {isNative ? nativeCreditOptions : (
+                <>
+                  <div className={styles.chartChoice}>
+                    {[500, 1500, 5000].map((n) => (
+                      <button
+                        key={n}
+                        aria-pressed={pack === n}
+                        onClick={() => setPack(n)}
+                      >
+                        {formatCredits(n)} {text("credits")} · {money(n)}
+                      </button>
+                    ))}
+                  </div>
+                  <p>
+                    {text(
+                      "Credits are sold in packs. Unused campaign credits return to your salon balance; cancelling an ad does not refund your card.",
+                    )}
+                  </p>
                   <button
-                    key={n}
-                    aria-pressed={pack === n}
-                    onClick={() => setPack(n)}
+                    className={`${styles.primary} ${styles.full}`}
+                    onClick={() => {
+                      setConsent(false);
+                      setAutoReview(false);
+                      setView("payment");
+                    }}
                   >
-                    {formatCredits(n)} {text("credits")} · {money(n)}
+                    {text("Review payment →")}
                   </button>
-                ))}
-              </div>
-              <p>
-                {text(
-                  "Credits are sold in packs. Unused campaign credits return to your salon balance; cancelling an ad does not refund your card.",
-                )}
-              </p>
-              <button
-                className={`${styles.primary} ${styles.full}`}
-                onClick={() => {
-                  setConsent(false);
-                  setAutoReview(false);
-                  setView("payment");
-                }}
-              >
-                {text("Review payment →")}
-              </button>
+                </>
+              )}
             </>
           ) : null}
-          {view === "auto" && deferAutoSetup ? (
+          {view === "auto" && isNative ? (
             <>
-              <p className={styles.notice}>{text(iosAutoSetupNotice)}</p>
-              <p>
-                {text(
-                  "Manage automatic purchases on reylumi.com in your browser.",
-                )}
-              </p>
+              {websiteButton ?? <p className={styles.notice}>{text(iosAutoSetupNotice)}</p>}
               <p>
                 {text(
                   wallet.auto_topup_enabled
@@ -345,20 +392,24 @@ export function CreditPanel({
                     : "Automatic purchases are off.",
                 )}
               </p>
-              <div className={styles.detailRow}>
-                <span>{text("Buy each time")}</span>
-                <strong>
-                  {formatCredits(wallet.topup_credits)} {text("credits")} ·{" "}
-                  {money(wallet.topup_credits)}
-                </strong>
-              </div>
-              <div className={styles.detailRow}>
-                <span>{text("Monthly maximum")}</span>
-                <strong>
-                  {formatCredits(wallet.monthly_limit_cents)} {text("credits")} ·{" "}
-                  {money(wallet.monthly_limit_cents)}
-                </strong>
-              </div>
+              {wallet.auto_topup_enabled && (
+                <>
+                  <div className={styles.detailRow}>
+                    <span>{text("Buy each time")}</span>
+                    <strong>
+                      {formatCredits(wallet.topup_credits)} {text("credits")} ·{" "}
+                      {money(wallet.topup_credits)}
+                    </strong>
+                  </div>
+                  <div className={styles.detailRow}>
+                    <span>{text("Monthly maximum")}</span>
+                    <strong>
+                      {formatCredits(wallet.monthly_limit_cents)} {text("credits")} ·{" "}
+                      {money(wallet.monthly_limit_cents)}
+                    </strong>
+                  </div>
+                </>
+              )}
               <p>
                 {text(
                   "Existing authorizations and payments already processing are unchanged.",
@@ -381,12 +432,12 @@ export function CreditPanel({
               </button>
             </>
           ) : null}
-          {view === "auto" && !deferAutoSetup && !autoReview ? (
+          {view === "auto" && !isNative && !autoReview ? (
             <form
               onSubmit={(event) => {
                 event.preventDefault();
                 // Recheck at the event boundary, including hydration/replayed events.
-                if (iosClientSnapshot()) {
+                if (nativeClientNow()) {
                   setMessage(iosAutoSetupNotice);
                   return;
                 }
@@ -477,7 +528,7 @@ export function CreditPanel({
               ) : null}
             </form>
           ) : null}
-          {view === "auto" && !deferAutoSetup && autoReview ? (
+          {view === "auto" && !isNative && autoReview ? (
             <>
               <p>
                 {text(
@@ -504,7 +555,7 @@ export function CreditPanel({
                 className={`${styles.primary} ${styles.full}`}
                 disabled={!consent || busy}
                 onClick={() => {
-                  if (iosClientSnapshot()) {
+                  if (nativeClientNow()) {
                     setAutoReview(false);
                     return;
                   }
@@ -533,7 +584,7 @@ export function CreditPanel({
           ) : null}
           {view === "payment" ? (
             <>
-              <p>{text("$1 = 120 credits")}</p>
+              {!isNative && <p>{text("$1 = 120 credits")}</p>}
               <p>
                 {text(
                   wallet.payment_blocked
@@ -550,53 +601,59 @@ export function CreditPanel({
                   {text(cardError)}
                 </p>
               ) : null}
-              <div className={styles.detailRow}>
-                <span>
-                  {formatCredits(pack)} {text("credits")}
-                </span>
-                <strong>{money(pack)}</strong>
-              </div>
-              <p>
-                {text(
-                  "Review the final total on the secure payment page before paying.",
-                )}
-              </p>
-              <label className={styles.switch}>
-                {text("Save my card for future purchases")}
-                <input
-                  type="checkbox"
-                  checked={saveCard}
-                  onChange={(e) => setSaveCard(e.target.checked)}
-                />
-              </label>
-              <button
-                className={`${styles.primary} ${styles.full}`}
-                disabled={
-                  busy || !wallet.payment_ready || wallet.payment_blocked
-                }
-                onClick={() =>
-                  run(() => buyCampaignCreditsAction(pack, saveCard))
-                }
-              >
-                {text("Continue to secure payment →")}
-              </button>
-              <div className={styles.divider} />
-              <button
-                className={styles.button}
-                disabled={busy || !wallet.payment_ready}
-                onClick={() => run(campaignCardSetupAction)}
-              >
-                {text(
-                  wallet.has_payment_method
-                    ? "Replace saved card"
-                    : "Add a card securely",
-                )}
-              </button>
-              <p>
-                {text(
-                  "Replacing a card does not turn on automatic purchases. Card details are entered on the secure payment page.",
-                )}
-              </p>
+              {isNative ? (
+                <div className={styles.actions}>{nativeCreditOptions}</div>
+              ) : (
+                <>
+                  <div className={styles.detailRow}>
+                    <span>
+                      {formatCredits(pack)} {text("credits")}
+                    </span>
+                    <strong>{money(pack)}</strong>
+                  </div>
+                  <p>
+                    {text(
+                      "Review the final total on the secure payment page before paying.",
+                    )}
+                  </p>
+                  <label className={styles.switch}>
+                    {text("Save my card for future purchases")}
+                    <input
+                      type="checkbox"
+                      checked={saveCard}
+                      onChange={(e) => setSaveCard(e.target.checked)}
+                    />
+                  </label>
+                  <button
+                    className={`${styles.primary} ${styles.full}`}
+                    disabled={
+                      busy || !wallet.payment_ready || wallet.payment_blocked
+                    }
+                    onClick={() =>
+                      startWebCheckout(() => buyCampaignCreditsAction(pack, saveCard))
+                    }
+                  >
+                    {text("Continue to secure payment →")}
+                  </button>
+                  <div className={styles.divider} />
+                  <button
+                    className={styles.button}
+                    disabled={busy || !wallet.payment_ready}
+                    onClick={() => startWebCheckout(campaignCardSetupAction)}
+                  >
+                    {text(
+                      wallet.has_payment_method
+                        ? "Replace saved card"
+                        : "Add a card securely",
+                    )}
+                  </button>
+                  <p>
+                    {text(
+                      "Replacing a card does not turn on automatic purchases. Card details are entered on the secure payment page.",
+                    )}
+                  </p>
+                </>
+              )}
               <button
                 className={styles.link}
                 disabled={busy}

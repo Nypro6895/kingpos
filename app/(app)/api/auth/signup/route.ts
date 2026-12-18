@@ -19,7 +19,7 @@ import { sanitizeAuthReturnPath } from "@/lib/auth-routing";
 import { getSupabaseAuthErrorResponse } from "@/lib/supabase/auth-errors";
 import { writeNormalizedWorkspaceContextCookies } from "@/lib/current-context";
 import { NextResponse } from "next/server";
-import { normalizePhoneForIdentity } from "@/lib/phone-normalization";
+import { normalizeAccountPhone } from "@/lib/phone-normalization";
 import { signupPhonePath } from "@/lib/signup-phone-routing";
 import { getGuestManageBooking } from "@/lib/public-booking";
 import { postBookingClaimPath, postBookingPersonalPath } from "@/lib/post-booking-account";
@@ -76,7 +76,7 @@ export async function POST(request: Request) {
   let email = readString(formData, "email").toLowerCase();
   const password = readString(formData, "password");
   let displayName = readString(formData, "display_name");
-  let phone = normalizePhoneForIdentity(readString(formData, "phone"));
+  let phone = normalizeAccountPhone(readString(formData, "phone"));
   const requestedPath = readString(formData, "next");
   let nextPath = sanitizeAuthReturnPath(requestedPath);
   const bookingToken = readString(formData, "booking_token").toLowerCase();
@@ -92,7 +92,7 @@ export async function POST(request: Request) {
       // Posted contacts and arbitrary booking IDs cannot bind an appointment.
       email = booking.booking.customer.email?.trim().toLowerCase() ?? "";
       displayName = booking.booking.customer.name?.trim() ?? "";
-      phone = normalizePhoneForIdentity(booking.booking.customer.phone);
+      phone = normalizeAccountPhone(booking.booking.customer.phone);
       const existing = await createAuthenticatedSupabaseServerClient();
       if (existing) {
         const claimed = await existing.rpc("claim_guest_booking_by_manage_token", { raw_token: bookingToken });

@@ -201,6 +201,11 @@ function BookingDepositProductBody({
         />
       )}
       <footer className={styles.action}>
+        {!installed && (
+          <p className={styles.notice}>
+            {t("Paid subscriptions to this plugin renew monthly until canceled. Review the total at checkout before you pay.")}
+          </p>
+        )}
         {cancelled && (
           <p className={styles.notice} role="status">
             {t(

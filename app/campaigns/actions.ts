@@ -1,5 +1,6 @@
 "use server";
 import { requireCampaignOwner, ownerCampaignSettings, readOwnerCampaigns } from "@/lib/owner-campaigns";
+import { isNativeCampaignRequest, requireCampaignSpendingAllowed } from "@/lib/campaign-spending-server";
 import { campaignQuote, validateCampaignLocation } from "@/lib/owner-campaign-rules";
 import type { CampaignArea, CampaignPrompt, OwnerCampaign } from "@/types/owner-campaign";
 import type { CampaignCreativeTarget } from "@/types/owner-campaign";
@@ -20,6 +21,7 @@ export async function loadOwnerCampaignAction(id: string): Promise<OwnerCampaign
 }
 export async function ownerCampaignPromptAction(): Promise<CampaignPrompt | null> {
   const { client, salonId, userId } = await requireCampaignOwner();
+  if (await isNativeCampaignRequest()) return null;
   const settings = await ownerCampaignSettings();
   if (!settings.enabled || !settings.promptsEnabled) return null;
   const { data, error } = await client.rpc("owner_campaign_claim_prompt", { p_salon: salonId, p_user: userId });
@@ -36,6 +38,7 @@ export async function createOwnerCampaignAction(input: {
 }) {
   try {
     const { client, salonId, userId } = await requireCampaignOwner();
+    await requireCampaignSpendingAllowed();
     const settings = await ownerCampaignSettings();
     if (!settings.enabled) throw new Error("New campaigns are temporarily unavailable.");
     const quote = campaignQuote(settings, input.dailyViews, input.days, input.area);
@@ -65,6 +68,7 @@ export async function createOwnerCampaignAction(input: {
 export async function changeOwnerCampaignAction(id: string, action: "pause" | "resume" | "cancel", pauseEpisode?: string | null, resumeIntent?: "non_owner") {
   try {
     const { client, salonId, userId } = await requireCampaignOwner();
+    if (action !== "pause" && action !== "cancel") await requireCampaignSpendingAllowed();
     const nonOwnerResume = action === "resume" && resumeIntent === "non_owner" && pauseEpisode === null;
     if (action === "resume" && !nonOwnerResume && (typeof pauseEpisode !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(pauseEpisode))) throw new Error("Refresh this campaign before resuming it.");
     // The displayed pause episode is required. Reading the newest episode here
@@ -85,6 +89,7 @@ export async function runAgainOwnerCampaignAction(input: {
 }) {
   try {
     const { client, salonId, userId } = await requireCampaignOwner();
+    await requireCampaignSpendingAllowed();
     const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     if (!uuid.test(input.id) || !uuid.test(input.previousId) || input.id === input.previousId) throw new Error("Reopen this campaign and try again.");
     if (!Number.isSafeInteger(input.days) || input.days < 1 || input.days > 90) throw new Error("Choose a valid number of days.");
@@ -116,6 +121,7 @@ export async function runAgainOwnerCampaignAction(input: {
 export async function fundSavedCampaignAction(id:string){
  try{
   const {client,salonId,userId}=await requireCampaignOwner();
+  await requireCampaignSpendingAllowed();
   const {data:campaign}=await client.from("owner_campaigns").select("keep_running").eq("id",id).eq("salon_id",salonId).single();
   if(!campaign)throw new Error("Ad not found.");
   const {data,error}=await client.rpc("campaign_credit_fund",{p_id:id,p_salon:salonId,p_owner:userId,p_keep:campaign.keep_running});
@@ -153,6 +159,8 @@ export async function loadCampaignReportAction(id: string, days = 7): Promise<im
 export async function saveCampaignLimitAction(id: string, limit: number, keepRunning: boolean) {
   try {
     const { client, salonId, userId } = await requireCampaignOwner();
+    // A separate read cannot guarantee a decrease under the RPC's wallet lock.
+    await requireCampaignSpendingAllowed();
     if (!/^[0-9a-f-]{36}$/i.test(id) || !Number.isSafeInteger(limit) || limit < 1 || typeof keepRunning !== "boolean") throw new Error("Choose a valid credit limit.");
     const { error } = await client.rpc("campaign_set_credit_limit", { p_salon: salonId, p_owner: userId, p_campaign: id, p_limit: limit, p_keep: keepRunning });
     if (error) throw new Error(error.message);

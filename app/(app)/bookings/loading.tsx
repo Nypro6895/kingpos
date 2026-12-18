@@ -1,5 +1,6 @@
-import { PosWorkspaceLoading } from "@/app/pos/workspace-loading";
+import { BookingAgendaFallback } from "@/app/bookings/booking-glance";
+import "@/app/bookings/booking-workspace.css";
 
 export default function BookingsLoading() {
-  return <PosWorkspaceLoading />;
+  return <BookingAgendaFallback hosted feedback={{ checking: true }} />;
 }

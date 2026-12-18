@@ -1,0 +1,124 @@
+{
+  "kind": "change",
+  "changeId": "appointment-checkin-assignment-20261216",
+  "status": "ready",
+  "summary": "Check-in only Waiting, appointment priority, per-service booked staff pinning and authorized manual reassignment; preserves existing work and old clients. Local verification complete; awaiting coordinated deployment.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/pos/actions.ts",
+    "app/pos/appointment-staff-dialog.tsx",
+    "app/pos/owner-waiting-queue.module.css",
+    "app/pos/owner-waiting-queue.tsx",
+    "app/pos/portable/actions.ts",
+    "app/pos/pos-desk-client.tsx",
+    "app/service-relay/actions.ts",
+    "DEPLOY_QUEUE.md",
+    "docs/appointment-checkin-assignment-20261216.md",
+    "docs/sql/appointment-checkin-assignment-preflight-20261216.sql",
+    "lib/app-local-command-policy.json",
+    "lib/app-local-commands-server.generated.ts",
+    "lib/appointment-waiting-selection.ts",
+    "lib/customer-visits.ts",
+    "lib/held-pos-ticket.ts",
+    "lib/pos-waiting-clock.ts",
+    "lib/vietnamese-workspace-copy.json",
+    "releases/changes/2026-12-16T16-50-24-083Z-0d19868f-8c8d-4727-802a-354443ef679a.json",
+    "supabase/migrations/20261216120000_appointment_checkin_assignment.sql",
+    "tests/appointment-staff-actions.test.mjs",
+    "tests/appointment-staff-dialog.browser.test.mjs",
+    "tests/appointment-waiting-prefill.test.mjs",
+    "tests/due-appointment-waiting.integration.test.mjs",
+    "tests/owner-waiting-queue.browser.test.mjs",
+    "tests/portable-waiting-current-ticket.browser.test.mjs",
+    "tests/portable-waiting-lookup-identity.browser.test.mjs",
+    "tests/portable-waiting-protocol.test.mjs",
+    "types/customer-visit.ts",
+    "types/service-relay.ts"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\appointment-checkin-assignment-20261216\\artifacts\\appointment-checkin-assignment\\frozen-source",
+    "commit": "a373987bcf8a103204d6b35794e9b317117387aa"
+  },
+  "validation": [
+    {
+      "name": "21/21 installed PostgreSQL/Auth/PostgREST tests; 543 migrations; final SQL hash matched",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\appointment-checkin-assignment-20261216\\artifacts\\appointment-checkin-assignment\\appointment-checkin-assignment-results.json"
+    },
+    {
+      "name": "53/53 core action/queue/POS/native protocol/prefill browser tests; zero skips",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\appointment-checkin-assignment-20261216\\artifacts\\appointment-checkin-assignment\\core-r2.log"
+    },
+    {
+      "name": "76 effective related check-in/receipt/notification/add-on/identity tests, including final corrected 6/6 lookup suite",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\appointment-checkin-assignment-20261216\\artifacts\\appointment-checkin-assignment\\verification-completion.json"
+    },
+    {
+      "name": "Changed-source ESLint; no new full-repository findings (25 errors/186 warnings remain in 57 unchanged baseline files)",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\appointment-checkin-assignment-20261216\\artifacts\\appointment-checkin-assignment\\lint-baseline-comparison.json"
+    },
+    {
+      "name": "TypeScript noEmit and production/offline build",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\appointment-checkin-assignment-20261216\\artifacts\\appointment-checkin-assignment\\build-final.log"
+    },
+    {
+      "name": "24 responsive viewport sizes and long/error/disabled/stale/localized states",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\appointment-checkin-assignment-20261216\\artifacts\\appointment-checkin-assignment\\screenshots\\viewport-checks.json"
+    },
+    {
+      "name": "Safari16 native bundle verify:445 pinned actions, no unsupported actions, no bundled assets written",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\appointment-checkin-assignment-20261216\\artifacts\\appointment-checkin-assignment\\native-final.log"
+    },
+    {
+      "name": "29 patch source files frozen with byte-identical SHA256 manifest",
+      "result": "passed",
+      "evidence": "C:\\Reylumi-worktrees\\appointment-checkin-assignment-20261216\\artifacts\\appointment-checkin-assignment\\source-manifest.json"
+    }
+  ],
+  "dependencies": [],
+  "id": "fdd6c2e9-1564-4555-99f1-557e55abe998",
+  "recordedAt": "2026-12-16T17:17:18.476Z",
+  "worktree": "C:\\Reylumi-worktrees\\appointment-checkin-assignment-20261216",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/pos/actions.ts": "1a4daf22173256465a4c664b7d33130017bc7d4f79278d84245062daefa7e407",
+    "app/pos/appointment-staff-dialog.tsx": "57ec1eaa3eecfe66fe0baea8a1ab583a856cd1f02e4ed3f0b02adf8e8a93c4de",
+    "app/pos/owner-waiting-queue.module.css": "13c6cf7d7441ef27a72ab34896c3212d55e2cb43def565eb11c4ec7f6901b0aa",
+    "app/pos/owner-waiting-queue.tsx": "ff2a361472af41ce94566d50c91ba8fd733538cc391c3333af7d158cb633608a",
+    "app/pos/portable/actions.ts": "a6f19d5d2570e77ff29aa71aa26ca0160325772f35c45a4d918f25fb06401cf7",
+    "app/pos/pos-desk-client.tsx": "9fb8753f3e73dfa26ea83f2d3855c39156ff8c20995df247cdf0deb2dc505d9e",
+    "app/service-relay/actions.ts": "bb01c06274d5d3cbea99332acf55f9da840a16ee726e400c6eda9b79b404436e",
+    "DEPLOY_QUEUE.md": "4b234b9683b28f6620c264a2c5f2fb45f9e0202281f6b532f0ac7b8ad2459e77",
+    "docs/appointment-checkin-assignment-20261216.md": "4460d7a3a7f99f3d55a72b0376a3111206739982dd2dd656b6cd54d0f0c8272b",
+    "docs/sql/appointment-checkin-assignment-preflight-20261216.sql": "5b27f5ecc45db28adb13fa7d6fa877791cafde55f4bd9272be89d23447978478",
+    "lib/app-local-command-policy.json": "9f420dbf41ecc3d84469729d8c296cc02b136e08f18ac81c2b2565e1ac05b427",
+    "lib/app-local-commands-server.generated.ts": "3daf498504dec571ac2a026e2e455fd3e6c15f8494817bf41916a1ed14862007",
+    "lib/appointment-waiting-selection.ts": "cf761a57d07c385e73ed867f0a970f3b42a8dc9aefd8b5fd1d44a2f273384f0a",
+    "lib/customer-visits.ts": "38243d234db97c96c6049af2a58efe05abda99007ac316d0ca166befcedb5dfa",
+    "lib/held-pos-ticket.ts": "46cff22e74fe051582d249d6824a22b1167d7565a83e788ff4dd9606c200c02c",
+    "lib/pos-waiting-clock.ts": "9bf7d7c805a274b53018d99c164380dc17ad331faffdcced111ed25fa6b4a7d8",
+    "lib/vietnamese-workspace-copy.json": "6d9a3e50e720fe1a9065cdc227df13fbb4faeef598a11a81e435d85c2f9d8f4f",
+    "releases/changes/2026-12-16T16-50-24-083Z-0d19868f-8c8d-4727-802a-354443ef679a.json": "cf95c219a99368335f604fa671b54340ee0f700ad353da0fcfc2c5a3114d600b",
+    "supabase/migrations/20261216120000_appointment_checkin_assignment.sql": "751297b4a145f0501cc67cda12527f2c8cd0a879e39be6312bc2f47bc73e35ff",
+    "tests/appointment-staff-actions.test.mjs": "56d4f9347db9ac3b2f00ab278a5e4f097d6e04472dbbd30566bd3178a4c2061d",
+    "tests/appointment-staff-dialog.browser.test.mjs": "1dae760dba5eeadfbdebffecc9f51bbec4145c2bdbb03435e030bbb4cd925ca4",
+    "tests/appointment-waiting-prefill.test.mjs": "c95ee008626ad0dccb40d0447ae7a46512dca557bf4a1fd85d8b0db44a072652",
+    "tests/due-appointment-waiting.integration.test.mjs": "bf15bcced5d5603693187de9a0c63247a7aaa342a49cd6c728743c0e01d12e65",
+    "tests/owner-waiting-queue.browser.test.mjs": "22c1b196600120133838c4d4819652982afc1be28ebdca23b7d2653ceded8011",
+    "tests/portable-waiting-current-ticket.browser.test.mjs": "bd33a5d6a4bfc5843187f63bb0b66d40af45ffc28a8c38f09c271193f1c3a4e6",
+    "tests/portable-waiting-lookup-identity.browser.test.mjs": "cc59f802c930c06542a289659cb73dad324d4a70148b2f6aaf354d39e4a34814",
+    "tests/portable-waiting-protocol.test.mjs": "22a93f7ab21cdfc59ad07e61c5eff238e224eccde055b5e11d9a6371c5d199d1",
+    "types/customer-visit.ts": "b6f43eae782adf50e1eabe16c2fcf5f3912ba05d6762f5c78739b94f15ad2753",
+    "types/service-relay.ts": "5e3336704fc058fe01309a8af1599e41a2b5104bb4d76f738b753e869e170471"
+  }
+}

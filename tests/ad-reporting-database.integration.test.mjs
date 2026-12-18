@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import cp from 'node:child_process';
 import {startIsolatedSupabase} from './helpers/isolated-supabase-fixture.mjs';
+import {setFixturePhone} from './helpers/fixture-phone-proof.mjs';
 
 const uuid=()=>crypto.randomUUID();
 const literal=v=>`'${JSON.stringify(v).replaceAll("'","''")}'::jsonb`;
@@ -100,10 +101,13 @@ test('actual full-schema ad intake: canonical authority, private evidence, actor
   checks.push('concurrent reporter/source erasure prevents stale private evidence recreation under actual row locks');
   const staffAuthor=f.person('staff-author'),creator=f.person('staff-creator');
   const look=uuid(),update=uuid(),lookCampaign=uuid(),updateCampaign=uuid();
+  setFixturePhone(f,owner,'15550001981');
+  setFixturePhone(f,staffAuthor,'15550001982');
+  setFixturePhone(f,creator,'15550001983');
   f.sql(`set request.jwt.claims='{"role":"service_role"}';
-   update auth.users set phone='15550001981',phone_confirmed_at=now() where id='${owner.authId}';
-   update auth.users set phone='15550001982',phone_confirmed_at=now() where id='${staffAuthor.authId}';
-   update auth.users set phone='15550001983',phone_confirmed_at=now() where id='${creator.authId}';
+
+
+
    insert into salon_profile_looks(id,salon_id,author_user_id,created_by_user_id,title) values('${look}','${salon}','${staffAuthor.profileId}','${owner.profileId}','Synthetic staff look');
    insert into salon_profile_updates(id,salon_id,author_user_id,created_by_user_id,title) values('${update}','${salon}','${owner.profileId}','${creator.profileId}','Synthetic staff update');
    insert into owner_campaigns(id,salon_id,owner_id,source_type,source_id,title,area,location,country,days,daily_views,daily_price_cents,total_price_cents,credit_view_limit) values

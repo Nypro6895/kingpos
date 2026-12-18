@@ -1,6 +1,7 @@
 import type { RelayTicket } from "@/types/service-relay";
 import type { PosDeskSessionLine } from "@/types/pos-desk";
 import { portableDeviceStorage } from "@/lib/portable-device-storage";
+import { appointmentSelectionAssignments } from "@/lib/appointment-waiting-selection";
 
 export function savedPosDraft<T>(value: T, label: string) {
   return { id: crypto.randomUUID(), at: Date.now(), label, value };
@@ -26,7 +27,10 @@ export function heldTicketCustomer(ticket: RelayTicket) {
   return { id: ticket.customerId, name: ticket.customerName, phone: null, email: null, visitId: ticket.visitId };
 }
 export function heldTicketOwnerCart(ticket: RelayTicket) {
-  return { id: crypto.randomUUID(), amount: "", staffId: null, serviceId: null, inputTarget: "amount" as const,
+  const offer = ticket.offers.find(item => item.status === "working" || item.status === "offered");
+  const assignment = ticket.appointmentId ? appointmentSelectionAssignments(ticket)[0] : undefined;
+  return { id: crypto.randomUUID(), amount: "", staffId: ticket.lines.length ? null : offer?.staffId ?? assignment?.staffId ?? null,
+    serviceId: ticket.lines.length ? null : offer?.serviceId ?? assignment?.serviceId ?? null, inputTarget: "amount" as const,
     requestedServices: ticket.requestedServices, customer: heldTicketCustomer(ticket), heldTicket: { visitId: ticket.visitId, revision: ticket.revision },
     lines: ticket.lines.map(l => ({ id: l.id, staffId: l.staffId, staffName: l.staffName, serviceId: l.serviceId, serviceLabel: l.serviceName, total: l.amount, amountInput: String(l.amount), amountParts: [l.amount] })),
     note: ticket.draftNote ?? "", tip: String(ticket.draftTip || ""), discount: String(ticket.draftDiscount || ""), activeLineId: ticket.lines[0]?.id ?? null };

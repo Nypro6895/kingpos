@@ -32,6 +32,8 @@ export function AccountDeletionRecoveryPanel({ recovery, unavailable = false, sa
       </>}
       {error ? <p role="alert" className="text-sm leading-6 text-red-700">{error}</p> : null}
       <p className="text-sm leading-6 text-text-secondary">Keep your receipt link private. It shows status and cannot cancel or change your request.</p>
+      <a href="/account-recovery?issue=pending-deletion" className="flex min-h-11 items-center text-sm font-semibold text-text-primary underline">Lost access before your deletion deadline? Get support help</a>
+      <p className="text-sm leading-6 text-text-secondary">Contact support promptly if you cannot sign in. A support request does not pause deletion, bypass verification or guarantee restoration after erasure starts.</p>
       <a href="/privacy#account-deletion" className="flex min-h-11 items-center text-sm font-semibold text-text-primary underline" rel="noreferrer">Deletion and retention policy</a>
     </section>
   </main>;

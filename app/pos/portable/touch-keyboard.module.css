@@ -11,6 +11,7 @@
 .row button:active,.row button[aria-pressed=true],.letters button:active,.numeric button:active { background:var(--surface-selected,#f0fdfa); }
 .keyboard button:focus-visible {outline:2px solid var(--brand-orange,#ea642b);outline-offset:2px}
 .row .space { flex:4; }
+.keyboard[data-touch-keyboard-role="customer"] :is(.top, .letters, .row) { max-width: 768px; }
 @media(max-width:559px) { .row { gap:4px; } .row button { font-size:14px; } .letters,.letters.symbols{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));gap:4px}.letters button{font-size:16px}.letterRow{display:contents} }
 @media(min-width:480px) and (max-width:559px){.letters,.letters.symbols{grid-template-columns:repeat(9,minmax(44px,1fr))}}
 @media(max-height:480px){.keyboard[data-touch-keyboard-kind="name"] .top{display:none}}

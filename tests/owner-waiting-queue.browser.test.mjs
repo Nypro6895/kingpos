@@ -17,7 +17,8 @@ test('Owner Waiting actual component: states, duplicate selection and responsive
   b.onResolve({filter:/pos-workspace-sync$/},()=>({path:'sync',namespace:'qa'}));
   b.onResolve({filter:/overlay-dismissal$/},()=>({path:'overlay',namespace:'qa'}));
   b.onResolve({filter:/workspace-language$/},()=>({path:'language',namespace:'qa'}));
-  b.onLoad({filter:/.*/,namespace:'qa'},args=>({contents:args.path==='sync'?'export const subscribePosChanges=(_,fn)=>{window.qaWake=fn;return()=>{}};':args.path==='overlay'?'export const useNativeDialogNavigation=()=>{};export const useTransientOverlay=()=>{};':'export const WorkspaceText=({text})=>text;export const useWorkspaceTranslation=()=>text=>text;'}));
+  b.onResolve({filter:/service-relay\/actions$/},()=>({path:'assignments',namespace:'qa'}));
+  b.onLoad({filter:/.*/,namespace:'qa'},args=>({contents:args.path==='sync'?'export const subscribePosChanges=(_,fn)=>{window.qaWake=fn;return()=>{}};':args.path==='overlay'?'export const useNativeDialogNavigation=()=>{};export const useTransientOverlay=()=>{};':args.path==='assignments'?'export const loadAppointmentVisitStaff=async()=>({error:"Assignment fixture unavailable"});export const reassignAppointmentVisitStaff=async()=>({error:"Assignment fixture unavailable"});':'export const WorkspaceText=({text})=>text;export const useWorkspaceTranslation=()=>text=>text;'}));
  }}]});
  const js=built.outputFiles.find(f=>f.path.endsWith('.js')).text,css=built.outputFiles.find(f=>f.path.endsWith('.css')).text;
  const server=createServer((req,res)=>{res.setHeader('Content-Type',req.url==='/app.js'?'text/javascript':req.url==='/app.css'?'text/css':'text/html');res.end(req.url==='/app.js'?js:req.url==='/app.css'?css:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;font-family:Arial}*{box-sizing:border-box}</style><link rel="stylesheet" href="/app.css"><div id="root"></div><script src="/app.js"></script>');});
@@ -33,7 +34,8 @@ test('Owner Waiting actual component: states, duplicate selection and responsive
   await page.getByText('No customers waiting',{exact:true}).waitFor();
   await page.evaluate(()=>window.qa.mode='ready');await page.clock.fastForward(15001);
   await page.getByRole('button',{name:/Maya.*Open/}).waitFor();
-  assert.equal(await page.evaluate(()=>window.qa.chooseCalls),0,'idle due admission never selects a customer or touches the current ticket');
+  await page.getByText('Customers appear after check-in. Appointments have priority over walk-ins.',{exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>window.qa.chooseCalls),0,'refresh never selects a customer or touches the current ticket');
   await page.getByRole('button',{name:'Close Waiting',exact:true}).click();
   await page.evaluate(()=>window.qa.rows.push({...window.qa.rows[0],id:'visit-2',customerName:'Ava',customerId:'customer-2'}));
   await page.clock.fastForward(15001);await page.getByRole('button',{name:'Open waiting list, 2 waiting',exact:true}).waitFor();

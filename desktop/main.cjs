@@ -3,7 +3,7 @@ const { app, BrowserWindow, Menu, dialog, ipcMain, session, safeStorage, screen,
 const { join } = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { createHash } = require('node:crypto');
-const { validConfig, allowedPage, allowedCustomerDisplay } = require('./policy.cjs');
+const { validConfig, allowedPage, allowedCustomerDisplay, rendererSessionRequest } = require('./policy.cjs');
 const { Vault } = require('./vault.cjs');
 const { OfflineShell } = require('./offline-shell.cjs');
 const { UpdatePlan } = require('./update-plan.cjs');
@@ -111,7 +111,7 @@ async function start() {
   nativeSessionStore = new NativeSessionStore(nativeDirectory, safeStorage);
   preferredCustomerDisplay = nativeSessionStore.read()?.preferredCustomerDisplay;
   customerShell = new OfflineShell(join(nativeDirectory, 'customer'), safeStorage, config.origin,
-    request => customerPartition.fetch(request, { bypassCustomProtocolHandlers: true }), { screenOnly: true, blockedDocument: () => '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Welcome</title><style>body{margin:0;background:#09090b;color:white;font-family:system-ui}main{height:100vh;display:grid;place-content:center;text-align:center;padding:0 24px}h1{font-size:32px}p{font-size:18px}</style></head><body><main data-desktop-customer-welcome><h1>Welcome</h1><p>Please wait for staff to open the POS.</p></main></body></html>', authorized: async scope => {
+    request => customerPartition.fetch(rendererSessionRequest(request, config.origin), { bypassCustomProtocolHandlers: true }), { screenOnly: true, blockedDocument: () => '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Welcome</title><style>body{margin:0;background:#09090b;color:white;font-family:system-ui}main{height:100vh;display:grid;place-content:center;text-align:center;padding:0 24px}h1{font-size:32px}p{font-size:18px}</style></head><body><main data-desktop-customer-welcome><h1>Welcome</h1><p>Please wait for staff to open the POS.</p></main></body></html>', authorized: async scope => {
       const state = nativeSession?.publicState();
       if (state?.locked !== false || !state.customer || scope && scope !== state.scope + ':' + state.customer.workstationId + ':' + state.customer.generation) return false;
       const cookie = (await customerPartition.cookies.get({url:config.origin,name:'reylumi-customer-workstation'}))[0];
@@ -221,10 +221,7 @@ async function start() {
   offlineShell = new OfflineShell(join(app.getPath('userData'), 'data', originId), safeStorage, config.origin,
     request => {
       if (!app.isPackaged && process.env.KINGPOS_DESKTOP_TEST_OFFLINE === '1') return Promise.reject(Error('Test network disconnected'));
-      const sameOrigin = new URL(request.url).origin === config.origin;
-      const headers = new Headers(request.headers);
-      if (sameOrigin && !['GET','HEAD'].includes(request.method) && request.initiatorOrigin === config.origin) headers.set('Origin', config.origin);
-      return partition.fetch(sameOrigin ? new Request(request, {credentials:'include', headers}) : request, { bypassCustomProtocolHandlers: true });
+      return partition.fetch(rendererSessionRequest(request, config.origin), { bypassCustomProtocolHandlers: true });
     }, { authorized: async (scope, preparedAuthority) => {
       const state = nativeSession?.publicState();
       if (state?.locked !== false || state.scope !== scope || preparedAuthority?.scope !== state.scope || preparedAuthority?.generation !== state.generation) return false;

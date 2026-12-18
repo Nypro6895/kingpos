@@ -337,6 +337,9 @@ html[data-portable-glass=customer] .customer-gift-toolbar {
 }
 html[data-portable-glass=customer] .customer-gift-toolbar .customer-gift-card { margin: 0; min-height: 52px; }
 html[data-portable-glass=customer] :is([data-customer-display-checkin-shell], .customer-idle-screen, [data-customer-display-completed], .customer-checkout) { padding-bottom: 88px; }
+/* The keyboard already reserves its measured height on the customer root. */
+html[data-portable-glass=customer] [data-customer-keyboard-scope][data-touch-keyboard-open] :is([data-customer-display-checkin-shell], .customer-checkout) { padding-bottom: 12px; }
+html[data-portable-glass=customer] [data-customer-keyboard-scope][data-touch-keyboard-open] > .customer-gift-toolbar { display: none; }
 html[data-portable-glass=customer] [data-customer-display-service-select] { background: transparent; border: 0; box-shadow: none; backdrop-filter: none; }
 html[data-portable-glass=customer] [data-customer-display-service-card] { background: #ffffff38!important; color: var(--pg-ink); min-height: 78px; }
 html[data-portable-glass=customer] [data-customer-display-service-card][aria-pressed=true] { background: #e2f5edc9!important; color: #153f39!important; }

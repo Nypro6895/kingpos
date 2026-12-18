@@ -44,7 +44,7 @@ test("All Settings loads the security panel while retaining its dedicated route"
   assert.match(read("app/settings/deferred-personal-section.tsx"), /LoginSecurityPanel/);
   assert.match(loginSecurityPage, /loadLoginSecurityOverview/);
   assert.match(loginSecurityPage, /redirect\("\/login\?next=\/settings\/login-security"\)/);
-  assert.match(loginSecurityPage, /<LoginSecurityPanel overview=\{overview\} \/>/);
+  assert.match(loginSecurityPage, /<LoginSecurityPanel overview=\{overview\}[\s\S]*?\/>/);
 });
 
 test("Login Security UI covers password, sessions, trusted devices, MFA, alerts, recovery, and secure account", () => {

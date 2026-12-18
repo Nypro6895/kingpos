@@ -186,7 +186,7 @@ function Field({
   );
 }
 
-function QuickDialogShell({
+export function QuickDialogShell({
   children,
   onClose,
   title,
@@ -217,7 +217,7 @@ function QuickDialogShell({
         <div className="mb-4 flex items-start justify-between gap-3">
           <h3 className="text-lg font-semibold text-zinc-950"><WorkspaceText text={title} /></h3>
           <button
-            className="min-h-10 rounded-md px-3 text-sm font-semibold text-zinc-600 transition hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950"
+            className="min-h-11 rounded-md px-3 text-sm font-semibold text-zinc-600 transition hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950"
             onClick={onClose}
             type="button"
           >
@@ -437,7 +437,7 @@ export function LoginSecurityQuickEditor({
     ? `${verifiedFactors.length} enabled`
     : "Not enabled";
   const recoveryContactStatus =
-    preferences.recoveryEmail || preferences.recoveryPhone ? "Saved" : "Missing";
+    preferences.recoveryEmail || preferences.recoveryPhone ? "Saved · unverified" : "Missing";
   const isBusy = pendingKey !== null;
 
   async function runAction(
@@ -847,11 +847,11 @@ export function LoginSecurityQuickEditor({
 
           <QuickActionRow
             actionLabel="Edit"
-            description={__vt("Recovery email and phone used for risky login and access recovery.")}
+            description={__vt("Saved contacts for support. Saving does not verify them or enable password reset.")}
             label={__vt("Recovery contacts")}
             onAction={() => setDialog("recovery-contact")}
             status={recoveryContactStatus}
-            tone={recoveryContactStatus === "Saved" ? "success" : "warning"}
+            tone="warning"
           />
 
           <QuickActionRow
@@ -953,6 +953,7 @@ export function LoginSecurityQuickEditor({
 
       {dialog === "recovery-contact" ? (
         <QuickDialogShell onClose={closeDialog} title={__vt("Recovery contacts")}>
+          <p className="mb-4 text-sm leading-6 text-zinc-600"><WorkspaceText text="These contacts are unverified. They do not replace your account email, phone verification or two-factor methods. Support verifies a safe contact and the original account owner separately before restoring access. Save recovery codes and keep an enrolled authenticator available." /></p>
           <form className="grid gap-3" onSubmit={submitRecoveryContact}>
             <Field label={__vt("Recovery email")}>
               <input

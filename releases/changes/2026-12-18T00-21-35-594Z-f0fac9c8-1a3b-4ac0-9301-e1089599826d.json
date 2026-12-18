@@ -1,0 +1,99 @@
+{
+  "validation": [
+    {
+      "name": "Booking-related regressions: 106 passed, no skips",
+      "evidence": "artifacts/book-stable-agenda/test-final.log",
+      "result": "passed"
+    },
+    {
+      "name": "Authenticated local web: 48 viewport journeys, 120 identical row bounds, guest and staff guards",
+      "evidence": "qa-evidence/book-stable-agenda-20261217/verification.json",
+      "result": "passed"
+    },
+    {
+      "name": "Chromium and Playwright WebKit: one table, late reply protection and draft continuity",
+      "evidence": "qa-evidence/book-stable-agenda-20261217/verification.json",
+      "result": "passed"
+    },
+    {
+      "name": "TypeScript and ESLint for all changed scripts; no new repository findings. Global lint still reports 18 errors and 186 warnings in unchanged files.",
+      "evidence": "qa-evidence/book-stable-agenda-20261217/verification.json",
+      "result": "passed"
+    },
+    {
+      "name": "Next production build: 336 pages and 593 offline assets",
+      "evidence": "artifacts/book-stable-agenda/web-build.log",
+      "result": "passed"
+    },
+    {
+      "name": "Local Safari 16 bundle verification, zero unsupported actions",
+      "evidence": "artifacts/book-stable-agenda/bundle.log",
+      "result": "passed"
+    }
+  ],
+  "summary": "Owner /bookings and shared POS agenda retain one four-column grid during cold, retained and reordered reads. Keep the access gate and previously queued compact details. Web and iOS bundle changes for coordinated release.",
+  "kind": "change",
+  "changeId": "book-stable-agenda-20261217",
+  "files": [
+    "DEPLOY_QUEUE.md",
+    "app/(app)/bookings/loading.tsx",
+    "app/(app)/bookings/page.tsx",
+    "app/bookings/booking-glance.tsx",
+    "app/bookings/booking-workspace-client.tsx",
+    "app/bookings/booking-workspace.css",
+    "app/bookings/owner-agenda-date.ts",
+    "app/bookings/owner-agenda-layout.tsx",
+    "app/bookings/owner-agenda-row.tsx",
+    "app/bookings/owner-booking-read.tsx",
+    "app/bookings/owner-schedule-header.tsx",
+    "qa-evidence/book-stable-agenda-20261217/verification.json",
+    "tests/booking-glance-runtime.test.mjs",
+    "tests/booking-hosted-streaming.test.mjs",
+    "tests/booking-new-calendar-date.test.cjs",
+    "tests/booking-new-calendar-date.test.mjs",
+    "tests/booking-stable-agenda.browser.test.mjs",
+    "tests/owner-book-shared-loading.test.mjs",
+    "tests/priority-live-loading-book-ui.test.mjs"
+  ],
+  "dependencies": [
+    "booking-details-compact-20261216"
+  ],
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\book-stable-agenda-20261217\\artifacts\\book-stable-agenda\\snapshot-d5edff0b522f",
+    "commit": "d5edff0b522fc597a49bd8271efaed29661b8834",
+    "baseCommit": "c2b58460f974b2fa0837e179fc5b4850a454cf4f"
+  },
+  "status": "ready",
+  "deletedFiles": [
+    "tests/booking-new-calendar-date.test.cjs"
+  ],
+  "id": "f0fac9c8-1a3b-4ac0-9301-e1089599826d",
+  "recordedAt": "2026-12-18T00:21:35.594Z",
+  "worktree": "C:\\Reylumi-worktrees\\book-stable-agenda-20261217",
+  "supersedesEvents": [],
+  "fileHashes": {
+    "DEPLOY_QUEUE.md": "ecb70d28532035e40b2ced7771c7f31765e6feebc2a9c788353c640901953316",
+    "app/(app)/bookings/loading.tsx": "b4b707eed5ce4a81068bf8817a3594ac6769dfe1baf05ac354ea425100621be2",
+    "app/(app)/bookings/page.tsx": "96f0069beef936da6cf55005643234ed615c2a9e4a70173c6ec98a7b891838ff",
+    "app/bookings/booking-glance.tsx": "dbb291c3c913eef66750f605828fffa01ce24cd79a5e673da7445780b94f78a7",
+    "app/bookings/booking-workspace-client.tsx": "b152338cd5247105593b624a88cb2e34b9c93750095731015fdec6e9585e59e2",
+    "app/bookings/booking-workspace.css": "f17d627c685d1c8ae9752d4200c6d0474e32b9c457a82ab7a85c7482645a25b0",
+    "app/bookings/owner-agenda-date.ts": "9874d6445fe0b7b6de3ef8fecf5cc483f3ad7af673a4464586c16aa3f241e181",
+    "app/bookings/owner-agenda-layout.tsx": "d0aa592abfbb0e9ca139cd4fcdba8e520a662fa41a2784c4150a42c189fe1b88",
+    "app/bookings/owner-agenda-row.tsx": "499ae1ea9590f9e77b0f167a186ff48acb08bbef56ab412c878acb1e794c3a9f",
+    "app/bookings/owner-booking-read.tsx": "05fa47dc1ee236d352ddfd180b5d8575cb67768e4c0a66c8d2f3d73a86d5c7f0",
+    "app/bookings/owner-schedule-header.tsx": "86b85dacf2097327db32bd66a282f5b832ef0a47795c84932c15f5e04a6724d9",
+    "qa-evidence/book-stable-agenda-20261217/verification.json": "48ba721e85feaeaba805f2646bfed618caa26277f0951b96c35b52c9cd7a65be",
+    "tests/booking-glance-runtime.test.mjs": "fbc616f824e542f9ff7772094f0617a9ec6c4adfe0efd12b346ba0913708e598",
+    "tests/booking-hosted-streaming.test.mjs": "91106a2806b9de47135974b46d155a12bf080d27f7084f8a842094898f18eb2c",
+    "tests/booking-new-calendar-date.test.cjs": null,
+    "tests/booking-new-calendar-date.test.mjs": "47476b4bba60b5204666102a2ed3fc5964e4ea0d56b4f5b07801b7172a2f2606",
+    "tests/booking-stable-agenda.browser.test.mjs": "0b3a4d35fa6942d89597f8b6f96a9a5d0787774014c91513e7132a978565368c",
+    "tests/owner-book-shared-loading.test.mjs": "4fac944f5dde0ef0551bd2599a50983ae2881e476c657a8d0819fcfd0d4e371f",
+    "tests/priority-live-loading-book-ui.test.mjs": "280f4cd5de19849642e577281f6905255a21c30ca070b126e5c76ac15bec22fb"
+  }
+}

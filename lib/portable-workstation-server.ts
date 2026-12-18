@@ -497,9 +497,11 @@ async function runCustomerAction(commandName: string, input: RecordValue, reques
       if (input.localCheckout === true) {
         const preview = station.latest_envelope?.payload;
         if (!summary(station).staffOnline || !preview || preview.cartId !== input.cartId || preview.revision !== input.revision || preview.busy || preview.completedAt) throw new PortableWorkstationError("The receipt changed. Please enter your phone again.", 409);
-        const found = typeof input.name === "string" && input.name.trim()
-          ? await actions.createLiveDraftCustomer({ name: input.name.trim(), phone: String(input.phone ?? ""), token })
-          : await actions.findLiveDraftCustomerByPhone({ phone: String(input.phone ?? ""), token });
+        const found = await actions.createLiveDraftCustomer({
+          name: typeof input.name === "string" ? input.name.trim() : "", phone: String(input.phone ?? ""), token,
+          identityChoice: typeof input.identityChoice === "string" ? input.identityChoice : undefined,
+          newCustomer: input.newCustomer === true, requestId: typeof input.requestId === "string" ? input.requestId : undefined,
+        });
         if (!found.ok) { result = found; break; }
         if (!found.data) { result = { ok: false, code: "profile_required", error: "Enter your name to continue." }; break; }
         await command("allowCustomer", actor, { cartId: input.cartId, revision: input.revision, customer: found.data });

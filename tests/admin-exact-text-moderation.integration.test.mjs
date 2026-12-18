@@ -6,6 +6,7 @@ import cp from 'node:child_process';
 import {PGlite} from '@electric-sql/pglite';
 import {build} from 'esbuild';
 import {startIsolatedSupabase} from './helpers/isolated-supabase-fixture.mjs';
+import {setFixturePhone} from './helpers/fixture-phone-proof.mjs';
 import {functionSql} from './helpers/tax-erasure-fixture.mjs';
 
 const migration='supabase/migrations/20261118230000_admin_exact_text_moderation.sql';
@@ -191,7 +192,9 @@ test('compiled exact-text projection and direct-read inventory',{
 
   const author=f.person('exact-author'),replyAuthor=f.person('exact-reply'),viewer=f.person('exact-viewer'),reader=f.person('exact-reader'),reviewer=f.person('exact-reviewer');
   const service=`set request.jwt.claims='{"role":"service_role"}';`;
-  f.sql(`update auth.users set phone='15550001851',phone_confirmed_at=now() where id='${author.authId}';update auth.users set phone='15550001852',phone_confirmed_at=now() where id='${replyAuthor.authId}';update abuse_system_settings set require_signed_context=false where id;
+  setFixturePhone(f,author,'15550001851');
+  setFixturePhone(f,replyAuthor,'15550001852');
+  f.sql(`update abuse_system_settings set require_signed_context=false where id;
    insert into platform_admin_roles(slug,name) values('exact-fixture-reader','Fixture reader'),('exact-fixture-reviewer','Fixture reviewer');
    insert into platform_admin_role_permissions(role_id,permission_id) select r.id,p.id from platform_admin_roles r cross join platform_admin_permissions p where r.slug in('exact-fixture-reader','exact-fixture-reviewer') and(p.code in('admin.access','admin.reports.read')or(r.slug='exact-fixture-reviewer'and p.code='admin.reports.update'));
    insert into platform_admin_memberships(user_id,role_id) select '${reader.profileId}',id from platform_admin_roles where slug='exact-fixture-reader';insert into platform_admin_memberships(user_id,role_id) select '${reviewer.profileId}',id from platform_admin_roles where slug='exact-fixture-reviewer';

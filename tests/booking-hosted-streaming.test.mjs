@@ -12,16 +12,17 @@ new Function('module', 'exports', transformSync(readFileSync('lib/salon-setup-na
 function fixture({ allowed = true } = {}) {
   const full = deferred(), preview = deferred(), calls = [];
   const Body = () => null, Glance = () => null;
+  let pendingFallback;
   const module = { exports: {} };
   const code = transformSync(readFileSync('app/(app)/bookings/page.tsx', 'utf8'), { loader: 'tsx', jsx: 'automatic', format: 'cjs', target: 'es2022' }).code;
   new Function('module', 'exports', 'require', code)(module, module.exports, name => {
     if (name === 'react' || name === 'react/jsx-runtime') return require(name);
     if (name === 'next/navigation') return { redirect: href => { throw Object.assign(new Error('Expected Settings redirect'), { href }); } };
     if (name === '@/lib/salon-setup-navigation') return setupModule.exports;
-    if (name === '@/components/experience-page') return { withExperiencePage: value => value };
+    if (name === '@/components/experience-page') return { withExperiencePage: (value, options) => { pendingFallback = options.pendingFallback; return value; } };
     if (name === '@/components/workspace-language') return { WorkspaceText: ({ text }) => text };
     if (name === '@/app/bookings/owner-live-booking-workspace') return { OwnerLiveBookingWorkspace: Body };
-    if (name === '@/app/bookings/booking-glance') return { BookingGlance: Glance };
+    if (name === '@/app/bookings/booking-glance') return { BookingAgendaFallback: Glance };
     if (name === '@/lib/permissions') return { hasPermission: async () => allowed };
     if (name === '@/lib/route-context-guards') return { requireSalonManagePageContext: async path => { calls.push(['context', path]); return context; } };
     if (name === '@/lib/bookings') return {
@@ -31,9 +32,8 @@ function fixture({ allowed = true } = {}) {
     };
     throw new Error('Unexpected dependency ' + name);
   });
-  return { Page: module.exports.default, full, preview, calls, Body, Glance };
+  return { Page: module.exports.default, full, preview, calls, Body, Glance, pendingFallback };
 }
-const descendants = value => !value || typeof value !== 'object' ? [] : [value, ...[value.props?.children].flat(Infinity).flatMap(descendants)];
 
 test('authorized hosted page returns Suspense before full data; independent schedule is renderable while full waits', async () => {
   const f = fixture(), params = { date: '2026-12-08', q: 'kim' };
@@ -51,7 +51,14 @@ test('authorized hosted page returns Suspense before full data; independent sche
   f.preview.resolve(glance);
   const shown = await previewOutput;
   assert.equal(fullSettled, false);
-  assert.equal(descendants(shown).find(element => element.type === f.Glance).props.data, glance);
+  assert.equal(f.pendingFallback.type, f.Glance);
+  assert.deepEqual(f.pendingFallback.props, { hosted: true, feedback: { checking: true } }, 'access revalidation gets only the public frame');
+  assert.equal(page.props.fallback.props.fallback.type, f.Glance);
+  assert.equal(page.props.fallback.props.fallback.props.feedback.checking, true);
+  assert.equal(shown.type, f.Glance);
+  assert.equal(shown.props.hosted, true);
+  assert.equal(shown.props.feedback.preview, glance);
+  assert.equal(shown.props.query, 'q=1', 'the shell gets only the presence of a filter, never its customer query');
   assert.deepEqual(f.calls.find(([kind]) => kind === 'glance').slice(1), [params, context]);
   const workspace = Object.fromEntries(['bookings', 'canManageBookings', 'canViewBookings', 'filters', 'options', 'range', 'requests', 'setupPermissions', 'settings', 'timezone', 'warnings'].map(key => [key, key]));
   f.full.resolve(workspace);
@@ -71,11 +78,11 @@ test('preview failure is isolated and cannot turn into an empty day or hide full
   const pending = element.type(element.props);
   f.preview.reject(new Error('synthetic slow source failure'));
   const output = await pending;
-  const text = descendants(output).map(element => element.props?.text).filter(Boolean).join(' ');
-  assert.match(text, /could not be checked/);
-  assert.doesNotMatch(text, /No appointments/);
-  assert.equal(descendants(output).some(element => element.type === f.Glance), false);
-  assert.ok(descendants(output).some(element => element.type === 'a' && element.props.href === ''));
+  assert.equal(output.type, f.Glance);
+  assert.equal(output.props.hosted, true);
+  assert.equal(output.props.feedback.error, 'unavailable');
+  assert.equal(output.props.feedback.preview, undefined);
+  assert.equal(output.props.feedback.checking, true);
 });
 
 test('denied page never starts either private reader', async () => {

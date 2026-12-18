@@ -1,3 +1,93 @@
+## 2026-12-17 — Phát hành chung tám nhóm thay đổi sau bản 16/12
+- Phạm vi: web, backend, DB, Windows Online và iOS TestFlight cho iPhone và iPad.
+- File chính: app/pos, desktop, app/bookings, app/account, lib/booking-notifications.ts, app/campaigns, app/market, ios/Reylumi, supabase/migrations và vercel.json.
+- Thay đổi & lý do: cập nhật Portable, Customer check-in, Waiting, lịch hẹn, an toàn tài khoản và các luồng thanh toán đã rà soát. Tắt phát hành Git tự động trên đúng hai nhánh tích hợp để chỉ chuyển tên miền một lần.
+- Ảnh hưởng / rủi ro: giữ dữ liệu cũ và giá. Máy cũ có thể cần cập nhật. Auth có thể từ chối gỡ số. Kiểm duyệt bảo mật yêu cầu MFA.
+- Cần làm khi deploy: kiểm tra bản dựng cố định, chuyển sáu migration trong một giao dịch, đồng bộ bộ cài Windows, xác minh web và TestFlight. Chưa gửi App Store.
+- Đã kiểm tra: đối chiếu nguồn với bản đang chạy, kiểm thử schema cô lập và Electron. Xem hồ sơ combined-20261217-2055.
+- Trạng thái: chờ deploy
+
+## 2026-12-17 — App Privacy, quảng cáo iOS tại Mỹ và thanh toán trước App Review
+- Phạm vi: web / iOS iPhone và iPad / backend, không đổi schema.
+- File chính: ios/Reylumi/PrivacyInfo.xcprivacy, CampaignWebsiteBridge.swift, hai WebView controller, .github/workflows/reylumi-ios-testflight.yml, app/campaigns, app/market, app/book, components/booking-*, lib/campaign-*, lib/booking-deposit.ts, scripts/build-app-local-bundle.mjs, tests và docs/store-preflight-20261217.md. Danh sách đầy đủ có trong event store-preflight-20261217.
+- Thay đổi & lý do: khai 23 loại có liên kết và không tracking theo xác nhận của chủ dự án, sửa tên biên nhận privacy. Chuyển mua credit và chạy quảng cáo sang web, chỉ cho liên kết sau khi xác minh StoreKit USA. Rõ hóa gia hạn, ngăn lặp tải trạng thái dùng thử, giữ phiên đặt cọc khi mở Safari.
+- Ảnh hưởng / rủi ro: iOS giữ số dư, lịch sử, quản lý và quyền dừng chi. Hạn mức chỉ xem. Web giữ giá và cách tính. Ứng dụng cũ có thể còn giao diện mua nhưng máy chủ sẽ từ chối kênh iOS. Không tạo giao dịch thật, sửa dữ liệu hay quyền đang có.
+- Cần làm khi deploy: xác minh lại nguồn web và native đang chạy, ghép đồng thời máy chủ và bundle mới, kiểm tra archive và IPA mới hơn 119. Không migration hay biến môi trường mới. Đối chiếu nhãn Apple và bản cài thật, kiểm StoreKit, Stripe thử và APNs. Chưa có lệnh gửi duyệt.
+- Đã kiểm tra: build 336 trang, 596 tài nguyên, TypeScript, lint 43 tệp không lỗi mới. 269 ca tập trung, 16 kiểm tra manifest, 57 ca chạy lại từ 8 tệp từng lỗi. Chromium và WebKit 320–1920 px, dọc và ngang. Simulator iPhone và iPad 131/131 mỗi máy cộng kiểm tra khởi động lại. Nhật ký lint toàn kho còn lỗi cũ. Xem hồ sơ C:/Reylumi/artifacts/store-preflight-20261217/checklist.vi.md.
+- Trạng thái: chờ deploy. Cần ghép và nghiệm thu, chưa gửi Apple.
+
+## 2026-12-17 — Bảo vệ số xác minh, khôi phục tài khoản và lịch sử khách
+- Phạm vi: web, backend, DB, thông báo nền, POS và Portable, Windows Online, iPhone và iPad dùng chung luồng tài khoản.
+- File chính: app/account, app/signup/phone, app/account-recovery, app/pos, app/(app)/admin, lib/account-phone-change.ts, lib/phone-otp.ts, lib/booking-notifications.ts, 5 migration 20261217210000–20261217210400 và docs/phone-access-safety-20261217.md.
+- Thay đổi & lý do: bỏ chặn do số đăng ký chưa xác minh. Xác nhận email và số, bảo vệ phiên, xét yêu cầu gỡ và tranh chấp, bổ sung phục hồi khi mất kênh. Tách khách cùng số tại quầy và bảo vệ liên kết lịch, cọc và lời mời nhân viên.
+- Ảnh hưởng / rủi ro: không tự gắn số, chuyển lịch sử, ví, quyền hoặc đồng bộ hàng loạt. Liên kết quản lý cũ có thể cần cấp lại. Máy khách cũ thiếu xác minh có thể bị chặn. Gỡ số phụ thuộc cấu hình Auth và MFA.
+- Cần làm khi deploy: ghép lại trên nguồn live, đối chiếu docs/sql/phone-access-preflight-20261217.sql trước và sau. Nghiệm thu Auth, SMS, email, thiết bị, truy vấn và quyền. Phối hợp 5 migration theo thứ tự với máy chủ, giao diện và tác vụ gửi. Đánh giá lại gói iOS và Windows.
+- Đã kiểm tra: 98/98 kiểm thử tập trung, 547 migration với Auth và PostgREST cô lập, 23 kích thước mỗi nhóm, ESLint phạm vi sửa, TypeScript, build và kiểm tra gói đạt. Toàn kho còn lỗi test/lint, xem docs/phone-access-safety-20261217.md và qa-evidence/phone-access-safety-20261217/report.json. Chưa kiểm tra dịch vụ hay thiết bị thật.
+- Trạng thái: chờ deploy (needs-integration). Chưa phát hành hoặc chạy migration thật.
+
+## 2026-12-17 — Tăng nhẹ ô nhân viên trong Portable Current
+- Phạm vi: web Portable POS, Windows hosted, iPad/iOS dùng giao diện đóng gói.
+- File chính: app/pos/pos-approved-layout.css và tests/portable-completion-keyboard-layout.browser.test.mjs.
+- Thay đổi & lý do: tăng chiều cao ô thường từ 52–56 lên 60–64 px, tên từ 12 lên 14 px. Viền chọn thay dấu tròn từng che tên. Hàng tự cao thêm nếu cần hiển thị Working hoặc Holding. Danh sách dài vẫn cuộn riêng, trong giới hạn 35% vùng làm việc.
+- Ảnh hưởng / rủi ro: chỉ CSS cho ô nhân viên Current. Giữ phím số, số cột dịch vụ và ít nhất số ô nhân viên cũ trên 18 khung đối chiếu. Giữ nguyên các thao tác chọn, giữ để điều chỉnh lượt, tính tiền, quyền và dữ liệu. Chưa nghiệm thu trên iPad hoặc POS cảm ứng thật.
+- Cần làm khi deploy: dùng bản mới nhất của portable-keypad-tablet-20261217 đã gồm mục bàn phím bên dưới. Ghép web, cập nhật bundle và build iOS khi phát hành chung. Không cần migration, biến môi trường hay bộ cài Windows mới.
+- Đã kiểm tra: 59 kiểm tra liên quan đạt, TypeScript, build 336 trang, kiểm tra bundle Safari 16. Chromium và WebKit mỗi bên 38 kích thước × 3 trạng thái dùng CSS đã build, thêm 18 ca Working/Holding. Kiểm tra mobile 320–430 cả hai chiều, tablet 768/820/1024 hai chiều, Windows 884 × 611, desktop 1280–1920. Lint toàn dự án còn 25 lỗi và 186 cảnh báo khớp nguồn gốc, không có lỗi mới. Ảnh và kết quả tại C:/Reylumi/artifacts/portable-staff-tiles-20261217/.
+- Trạng thái: chờ deploy
+
+## 2026-12-17 — Cân đối bàn phím số Portable Current trên iPad và cửa sổ vừa
+- Phạm vi: web Portable POS, Windows dùng giao diện web, iPad/iOS dùng chung giao diện trong bundle.
+- File chính: app/pos/pos-approved-layout.css và tests/portable-completion-keyboard-layout.browser.test.mjs.
+- Thay đổi & lý do: khi đủ chiều cao, phím số cao 52–72 px và chữ số lớn theo phím. Back và Clear nằm dưới dãy số. Màn hình thấp vẫn dùng hàng phím 44 px. Cột phím có giới hạn chiều rộng để giữ bốn ô dịch vụ mỗi hàng ở 1024 × 768.
+- Ảnh hưởng / rủi ro: chỉ CSS của Current. Ở 834 × 1194, một hàng hiện bốn nhân viên thay vì năm. Không đổi Two, bàn phím chữ, điện thoại dùng giao diện riêng, tính tiền, lưu nháp, API, quyền hoặc dữ liệu. Chưa thử trên iPad và máy POS cảm ứng thật.
+- Cần làm khi deploy: ghép thay đổi portable-keypad-tablet-20261217 vào nguồn web mới nhất, cập nhật bundle và build iOS cho giao diện đóng gói. Windows hosted không cần bộ cài mới. Không migration hoặc biến môi trường mới.
+- Đã kiểm tra: 72 kiểm tra liên quan đạt, TypeScript, build 336 trang, kiểm tra bundle Safari 16. Chromium và WebKit mỗi bên 38 kích thước × 3 trạng thái với CSS Next đã build. Đã thử mobile 320/360/375/390/414/430 và ngang, tablet 768/820/1024 hai chiều, Windows 884 × 611, desktop 1280/1366/1440/1920. Ảnh 1440 × 900 và 1920 × 1080 trùng bản gốc. Lint tệp sửa đạt, toàn dự án còn 25 lỗi và 186 cảnh báo giống mã gốc. Ảnh và kết quả tại C:/Reylumi/artifacts/portable-keypad-tablet-20261217/.
+- Trạng thái: chờ deploy
+
+## 2026-12-17 — Giữ nguyên bảng bốn cột khi mở Book
+- Phạm vi: web / iOS và iPadOS dùng giao diện đóng gói / Windows dùng web. Màn Bookings của Owner và bảng lịch dùng chung trong POS.
+- File chính: app/(app)/bookings/{loading,page}.tsx, app/bookings/{booking-glance,booking-workspace-client,owner-booking-read,owner-agenda-row,owner-agenda-layout,owner-schedule-header}.tsx, app/bookings/owner-agenda-date.ts, app/bookings/booking-workspace.css, tests/booking-stable-agenda.browser.test.mjs và các kiểm thử liên quan.
+- Thay đổi & lý do: khung chờ, lịch xem trước và từng cuộc hẹn đầy đủ dùng chung tiêu đề và bốn cột Time, Staff, Services, Customer. Giữ chỗ cho giá, thời lượng và thao tác. Chặn bản tóm tắt đến trễ thay thế lịch đã tải xong, kể cả ngày trống. Giữ hàng đang mở và bản nháp khi làm mới cùng ngày.
+- Ảnh hưởng / rủi ro: chỉ lịch đầy đủ được thao tác. Giữ kiểm tra phiên, quyền, tiệm, múi giờ và ngày, bộ lọc, lịch theo thợ, quy tắc đặt lịch và tiền. Không đổi API hoặc DB. Tải lại toàn bộ web có thể tạm ẩn ứng dụng trong lúc kiểm tra phiên.
+- Cần làm khi deploy: ghép sau booking-details-compact-20261216 (c2b5846) vào đợt chung. Build web và gói giao diện iOS mới. Không cần migration, biến môi trường hay thay đổi shell Windows. Đổi tên kiểm thử booking-new-calendar-date.test.cjs thành .test.mjs để bộ kiểm thử mặc định tự nhận.
+- Đã kiểm tra: 106/106 kiểm thử, TypeScript, ESLint phạm vi thay đổi, build 336 trang, 593 tài nguyên offline, kiểm tra bundle Safari 16. Web cục bộ với dữ liệu thử riêng giữ vị trí và kích thước 120/120 hàng qua 48 lượt trên 24 khung hình, gồm điện thoại 320–430 và tablet 768–1024 hai hướng, desktop 1280–1920, Windows 900×600/650. Khách và Staff không thấy lịch Owner. Chromium và WebKit cục bộ, chưa nghiệm thu thiết bị thật. Lint toàn kho còn 18 lỗi và 186 cảnh báo ở 56 tệp giữ nguyên so với bản gốc. Xem qa-evidence/book-stable-agenda-20261217/verification.json.
+- Trạng thái: chờ deploy
+
+## 2026-12-16 — Details lịch hẹn gọn; thao tác phụ trong menu ⋯
+- Phạm vi: web / iOS bundle / Windows hosted.
+- File chính: app/bookings/{owner-agenda-row.tsx,booking-workspace-client.tsx,booking-workspace.css,appointment-row-menu.tsx,appointment-row-menu.module.css,owner-day-calendar.tsx,owner-book-again.tsx,owner-booking-shortcuts.module.css,appointment-related-panel.tsx,owner-appointment-history.tsx}; app/activity/history-link-control.tsx; components/{compact-filters.tsx,booking-ui/resend-booking-link.tsx}.
+- Thay đổi & lý do: thực hiện phương án đã duyệt; ngày giờ và trạng thái ở đầu, dịch vụ–thợ–giá trên một dòng, điện thoại/email và Book again ở cuối. Visit history, Send booking link và Appointment history chuyển vào menu ⋯ sẵn có của danh sách và lịch theo thợ.
+- Ảnh hưởng / rủi ro: giữ quyền quản lý, trạng thái/phiên bản lịch hẹn, ghi chú, cọc, payment link, ticket và lý do khóa Book again. Giữ hai lịch sử riêng; gửi link vẫn chọn kênh rồi xác nhận, giữ request ID khi thử lại và chặn phản hồi cũ sau đổi quyền/tài khoản. Nội dung dài tự tăng chiều cao, không cắt dữ liệu.
+- Cần làm khi deploy: ghép patch vào baseline của đợt chung, build web và bundle iOS mới theo kênh hiện có; không migration hoặc biến môi trường mới. Windows hosted nhận giao diện web; không đổi shell Windows hoặc Swift.
+- Đã kiểm tra: ESLint 0 lỗi/cảnh báo; TypeScript; build 336 trang và 593 offline assets; 37/37 regression tests, không bỏ qua. App local với Auth/PostgREST riêng đã đạt 24 khung hình; details/menu/điện thoại/email và luồng mở history/gửi link đạt, không phát sinh lỗi console sản phẩm. Mẫu hai dịch vụ, một số điện thoại ở 393px: toàn khối mở rộng 162px. Xem qa-evidence/booking-details-compact/report.md.
+- Trạng thái: chờ deploy
+
+## 2026-12-16 — Customer check-in co giãn theo khung Windows, bàn phím gọn hơn
+- Phạm vi: web / Windows hosted Customer UI / iOS bundle dùng chung.
+- File chính: app/pos/customer-display/customer-idle-screen.css, app/pos/customer-display/customer-display-responsive.css, app/pos/portable/touch-keyboard.tsx, app/pos/portable/touch-keyboard.module.css, components/portable-glass.css; docs/customer-checkin-responsive-20261216.md.
+- Thay đổi & lý do: giới hạn form384px, phím số44–64px theo chiều cao panel thực tế; bỏ scrollbar dư và Continue bị cắt. Giới hạn hàng bàn phím tên768px, bỏ phần chừa footer lặp khi keyboard mở; màn hình ngang thấp cuộn toàn bước chọn dịch vụ để tránh list cao0px.
+- Ảnh hưởng / rủi ro: chỉ layout và data attribute định scope; giữ nguyên nhập/validation/API/lưu khách/lịch/Waiting/tiền/quyền. Keyboard nhân viên không đổi; màn hình nhỏ vẫn cuộn khi thật sự thiếu chỗ. Kiểm tra các màn Customer dùng chung trên browser/iPad/native; chưa nghiệm thu monitor/DPI/touch thật.
+- Cần làm khi deploy: web theo release được cho phép; Windows nhận UI qua hosted/guarded web-generation update. Riêng bản sửa Origin phía dưới vẫn cần bộ cài Windows mới. Với route iOS đóng gói, cập nhật bundle/build native trong lần phát hành chung. Không migration/env/API mới.
+- Đã kiểm tra: trước1366×768 cuộn dư44px, sau0; phím1920×1080 từ242×89 xuống123×64px. Matrix mobile320–430 và ngang, tablet768/820/1024 hai chiều, desktop1280–1920, Windows900×600/650 và1100×800; kiểm tra đổi kích thước cùng form, nhập tên, chọn dịch vụ, dài/loading/error và mật độ1.25/1.5/2. Kết quả cuối lint/type-check/test/build và giới hạn trong releases/evidence/customer-checkin-responsive-20261216/verification.json.
+- Trạng thái: chờ deploy; chưa publish/upload/thay app đang cài. Change ID: customer-checkin-responsive-20261216.
+
+## 2026-12-16 — Sửa Customer check-in Windows báo Unable to connect
+- Phạm vi: Windows POS/Portable và màn hình Customer.
+- File chính: desktop/main.cjs, desktop/policy.cjs, desktop/tests/renderer-session-request.test.cjs, desktop/tests/customer-origin.electron.cjs; docs/customer-checkin-unavailable-20261216.md.
+- Thay đổi & lý do: Electron làm mất HTTP Origin khi chuyển tiếp POST từ màn hình Customer; máy chủ từ chối 403 trước khi lưu check-in. Dùng chung helper chuyển tiếp cho Customer và Staff, chỉ khôi phục Origin bị thiếu từ Chromium initiator chính xác.
+- Ảnh hưởng / rủi ro: giữ cookie Customer/Staff riêng, body và request-id; không đổi UI, logic khách/lịch/dịch vụ/Waiting, tiền, schema hay API. Giữ nguyên origin guard và phân quyền máy chủ; Origin null/khác nguồn, initiator thiếu/khác nguồn và URL ngoài không được nâng quyền. Chỉ mã Electron, cần bộ cài Windows mới.
+- Cần làm khi deploy: tích hợp vào Windows baseline mới nhất; tăng version mới hơn bản đã phát hành, build/kiểm tra và phát hành Online installer/feed qua quy trình hiện có. Không migration/env/web API/iOS build mới. Web HMR hoặc POS web-generation update không sửa được host 0.7.11 đang cài. Giữ nguyên vé lưu và outbox khi cập nhật; nghiệm thu lại trên máy tiệm sau cài.
+- Đã kiểm tra: Electron 44.4.5 sandbox thực với profile riêng/localhost: Customer trước sửa403/403, sau sửa200/200, Staff200/200; body Unicode và cookie riêng đúng. Desktop46/46; lint phạm vi, Node syntax, TypeScript đạt. Kết quả web build, Windows installer/package và hồi quy check-in/security cuối trong artifacts/customer-checkin-unavailable-20261216/verification.json. Không đổi layout nên không có ma trận viewport mới; chưa nghiệm thu trên máy tiệm/thiết bị khách thật.
+- Trạng thái: chờ deploy; chưa publish, upload, migration hoặc thay app đang cài. Change ID: customer-checkin-unavailable-20261216.
+
+## 2026-12-16 — Check-in mới vào Waiting; ưu tiên lịch hẹn và giữ đúng thợ
+- Phạm vi: web / backend / DB / iOS bundle / Windows hosted.
+- File chính: supabase/migrations/20261216120000_appointment_checkin_assignment.sql; app/pos/{appointment-staff-dialog,owner-waiting-queue,pos-desk-client}.tsx; app/pos/{actions,portable/actions}.ts; app/service-relay/actions.ts; lib/{appointment-waiting-selection,customer-visits,held-pos-ticket,pos-waiting-clock}.ts; types/{customer-visit,service-relay}.ts; app-local command policy/registry và bản dịch.
+- Thay đổi & lý do: bỏ cả hai đường tự đưa lịch tới giờ vào Waiting; check-in thật gắn một visit với lịch hẹn, ưu tiên trước walk-in và giữ thợ từng dịch vụ. Decline/timeout không tự chuyển thợ. Thêm Change staff theo quyền/revision; sửa prefill POS/paired và phục vụ nhiều dịch vụ liên tiếp; bỏ qua cache Waiting tự xếp lịch cũ.
+- Ảnh hưởng / rủi ro: khách / thợ / chủ, POS Owner/Portable, Today/Scan, QR/customer display. Giữ công việc đã bắt đầu, giá/tiền/receipt và dữ liệu cũ; không xoá/merge visit. Work cũ không rõ thợ/dòng dịch vụ sẽ chặn migration để review. Chi tiết: docs/appointment-checkin-assignment-20261216.md.
+- Cần làm khi deploy: ghép trên baseline live mới nhất; chạy SQL preflight chỉ đọc trong docs/sql/, ambiguous_work_groups phải bằng 0. Apply migration bổ sung trước server/UI tương ứng; cập nhật registry và build iOS bundle/binary qua kênh hiện có. Không cần biến môi trường mới; Windows hosted nhận web mới, không đổi native installer.
+- Đã kiểm tra: 543 migrations với PostgreSQL/Auth/PostgREST thật cục bộ, 21/21 tests không skip; frontend/action/protocol/prefill và các regression check-in/Save/Submit liên quan; 24 kích thước Owner Waiting và Change staff, ảnh main POS desktop/mobile. Changed-source lint, TypeScript, production/offline build và Safari 16 bundle verify đạt. Lint toàn repo có 25 lỗi/186 cảnh báo ở 57 file không đổi so baseline; chưa test máy thật/provider/two-device.
+- Trạng thái: chờ deploy
+
 ## 2026-12-16 — Phát hành chung 13 nhóm thay đổi từ sau bản 11/12
 - Phạm vi: web, backend, DB, Windows Online, iPhone và iPad qua TestFlight.
 - File chính: app/bookings, app/notifications, app/staff, app/settings, app/pos, lib/app-local-online-routes.json, desktop, ios, supabase/migrations và các tệp ghi trong 13 mục dưới đây.

@@ -91,7 +91,7 @@ export function LoginForm({
   const [showRecoveryHelp, setShowRecoveryHelp] = useState(
     showRecoveryHelpInitially,
   );
-  const [submissionPhase, setSubmissionPhase] = useState<"login" | "verify" | "opening" | null>(resumeMfa ? "verify" : null);
+  const [submissionPhase, setSubmissionPhase] = useState<"login" | "verify" | "method" | "opening" | null>(resumeMfa ? "verify" : null);
   const isSubmitting = submissionPhase !== null;
   const [mfaChallenge, setMfaChallenge] = useState<AuthResponse["mfa"] | null>(
     null,
@@ -198,6 +198,28 @@ export function LoginForm({
         request.current = null;
         submitting.current = false;
         setSubmissionPhase(null);
+      }
+    }
+  }
+
+  async function chooseMfaMethod(factorId: string) {
+    if (submitting.current || !mounted.current) return;
+    if (!navigator.onLine) { setError(AUTH_OFFLINE_MESSAGE); return; }
+    const controller = new AbortController();
+    request.current = controller;
+    submitting.current = true;
+    setSubmissionPhase("method");
+    setError(null);
+    try {
+      const { ok, result } = await resumePendingMfa(factorId);
+      if (controller.signal.aborted || !mounted.current || request.current !== controller) return;
+      if (ok && result.mfa) setMfaChallenge(result.mfa);
+      else setError(result.error ?? "This verification method could not be started. Use recovery help if you cannot access your enrolled methods.");
+    } catch {
+      if (!controller.signal.aborted && mounted.current && request.current === controller) setError(SUPABASE_AUTH_CONNECTION_ERROR_MESSAGE);
+    } finally {
+      if (!controller.signal.aborted && mounted.current && request.current === controller) {
+        request.current = null; submitting.current = false; setSubmissionPhase(null);
       }
     }
   }
@@ -309,11 +331,24 @@ export function LoginForm({
             </p>
           </div>
 
+          {mfaChallenge.methods && mfaChallenge.methods.length > 1 ? (
+            <fieldset disabled={isSubmitting} className="grid gap-2">
+              <legend className="mb-2 text-sm font-semibold text-text-primary"><WorkspaceText text="Use another enrolled method" /></legend>
+              {mfaChallenge.methods.filter(method => method.factorId !== mfaChallenge.factorId).map(method => (
+                <button key={method.factorId} type="button" onClick={() => void chooseMfaMethod(method.factorId)} className="min-h-11 rounded-2xl border border-border-subtle px-4 py-3 text-left text-sm font-semibold text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange disabled:opacity-70">
+                  <WorkspaceText text={method.factorType === "totp" ? "Use authenticator app" : `Use SMS to ${maskPhone(method.phone)}`} />
+                </button>
+              ))}
+            </fieldset>
+          ) : null}
+          <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-orange underline" href={`/account-recovery?issue=lost-mfa&next=${encodeURIComponent(serverNextPath)}`}><WorkspaceText text="Cannot access these methods? Get recovery help" /></Link>
+
           <div>
             <label className="block text-sm font-extrabold text-text-primary" htmlFor="mfa_code">
               <WorkspaceText text="Security code" />
             </label>
             <input
+              key={mfaChallenge.challengeId}
               aria-invalid={Boolean(error)}
               autoComplete="one-time-code"
               className={fieldClassName(Boolean(error))}
@@ -339,7 +374,7 @@ export function LoginForm({
                 isSubmitting ? "animate-spin motion-reduce:animate-none" : "hidden",
               ].join(" ")}
             />
-            <WorkspaceText text={submissionPhase === "opening" ? "Opening your account..." : isSubmitting ? "Verifying..." : "Verify and log in"} />
+            <WorkspaceText text={submissionPhase === "opening" ? "Opening your account..." : submissionPhase === "method" ? "Switching method..." : isSubmitting ? "Verifying..." : "Verify and log in"} />
           </button>
 
           <button

@@ -474,7 +474,12 @@ async function getStaffConnectionAuthContext(): Promise<StaffConnectionAuthConte
   };
 }
 
-function mapSearchRow(row: AccountSearchRpcRow | null): StaffAccountExactSearchResult {
+function mapSearchRows(
+  rows: AccountSearchRpcRow[],
+  contact: ReturnType<typeof requireStaffConnectionContact>,
+): StaffAccountExactSearchResult {
+  if (rows.length > 1) return { status: "ambiguous" };
+  const row = rows[0];
   if (!row || row.result_status === "not_found") {
     return { status: "not_found" };
   }
@@ -483,7 +488,10 @@ function mapSearchRow(row: AccountSearchRpcRow | null): StaffAccountExactSearchR
     return { status: "ambiguous" };
   }
 
-  if (!row.account_user_id || !row.match_type) {
+  // An existing-account invite copies the supplied contacts. Never deliver
+  // its email token to an unverified address matched only by the phone.
+  if (!row.account_user_id || !row.match_type ||
+      (contact.email && contact.phone && row.match_type !== "email_phone")) {
     return { status: "not_found" };
   }
 
@@ -521,7 +529,7 @@ export async function searchStaffAccountExact(input: {
 
     const rows = Array.isArray(data) ? (data as AccountSearchRpcRow[]) : [];
 
-    return mapSearchRow(rows[0] ?? null);
+    return mapSearchRows(rows, { email, phone });
   } catch (error) {
     throw toConnectionError(error);
   }
@@ -627,7 +635,7 @@ async function resolveExistingInviteAccount(
   }
 
   const rows = Array.isArray(data) ? (data as AccountSearchRpcRow[]) : [];
-  const result = mapSearchRow(rows[0] ?? null);
+  const result = mapSearchRows(rows, contact);
 
   if (result.status === "ambiguous") {
     throw new StaffSalonConnectionError(

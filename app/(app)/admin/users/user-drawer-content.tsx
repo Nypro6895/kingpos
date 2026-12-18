@@ -164,6 +164,17 @@ function UserCaseEditor({data,existing,onResult,onClose}:{data:UserWorkspace;exi
     <UserOperationForm operation="recovery_secure" userId={data.user.id} onResult={onResult} label="Secure account" confirm="Revoke this account's sessions and trusted devices? Existing access tokens may remain valid until expiry."><input type="hidden" name="case_id" value={existing.id}/><UserReason/></UserOperationForm>
     <UserOperationForm operation="recovery_deny" userId={data.user.id} onResult={onResult} label="Deny recovery" confirm="Deny this recovery request and close its case with the recorded reason?"><input type="hidden" name="case_id" value={existing.id}/><UserReason label="Why ownership could not be verified"/></UserOperationForm>
    </>}
+   {writable&&can(P.usersAuthManage)&&can(P.usersReadSensitive)&&can(P.reportsUpdate)&&(data.phone_holds??[]).length>0&&<div className={styles.phoneReview} data-phone-protection-review>
+    <h4>Phone protection review</h4>
+    <p className={styles.notice}>Use an approved recovery request for this original owner, independently documented identity evidence and a currently verified recovery email. Sign in with MFA within 10 minutes before deciding. Closing protection does not move the number or grant access; the account must still complete fresh verification. Unidentified or erased owners remain in manual review.</p>
+    <Link className={styles.button} href="/login?next=%2Fadmin%2Fusers">Sign in again with MFA</Link>
+    {(data.phone_holds??[]).map(hold=><UserOperationForm key={hold.id+hold.updated_at} operation="phone_hold_review" userId={data.user.id} onResult={onResult} label="Record phone review" confirm="Record this decision for this exact owner's phone protection? No credentials, phone ownership or history will be transferred.">
+     <input type="hidden" name="case_id" value={existing.id}/><input type="hidden" name="hold_id" value={hold.id}/><input type="hidden" name="expected_updated_at" value={hold.updated_at}/>
+     <p>Phone ending {hold.suffix} · {hold.state} · Updated {userDate(hold.updated_at)}</p>
+     <label>Decision<select name="decision" defaultValue="retain"><option value="retain">Keep protection for further review</option><option value="cancel">Close protection after verified owner review</option></select></label>
+     <UserReason label="Independent verification and decision reason"/>
+    </UserOperationForm>)}
+   </div>}
   </section>}
   {existing&&<small className={styles.notice}>Created {userDate(existing.created_at)} · Updated {userDate(existing.updated_at)}</small>}
  </section>;

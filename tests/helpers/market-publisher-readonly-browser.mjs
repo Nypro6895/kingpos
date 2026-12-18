@@ -39,7 +39,7 @@ function browserBoundaries({ allowServerStubs = false } = {}) {
               ? "export const usePathname=()=>location.pathname;export const useSearchParams=()=>new URLSearchParams(location.search);export const useRouter=()=>({refresh(){window.__publisherQa.navigation.push('refresh')},push(href){location.assign(href)},replace(href){location.replace(href)},prefetch(){},back(){history.back()}});"
               : args.path === "server-only"
                 ? "throw Error('Unexpected server-only module executed in read-only browser fixture');"
-                : `const copy=${JSON.stringify(dictionaries)};export const translate=text=>(new URLSearchParams(location.search).get('lang')??sessionStorage.getItem('publisher-fixture-language'))==='vi'?(copy[text]??text):text;export const WorkspaceText=({text})=>translate(text);export const useWorkspaceTranslation=()=>translate;`;
+                : `const copy=${JSON.stringify(dictionaries)};export const useWorkspaceLocale=()=>(new URLSearchParams(location.search).get('lang')??sessionStorage.getItem('publisher-fixture-language'))==='vi'?'vi-VN':'en-US';export const translate=text=>useWorkspaceLocale()==='vi-VN'?(copy[text]??text):text;export const WorkspaceText=({text})=>translate(text);export const useWorkspaceTranslation=()=>translate;`;
         return { contents: source, loader: "tsx", resolveDir: process.cwd() };
       });
       b.onLoad({ filter: /\.tsx?$/ }, ({ path: filename }) => {

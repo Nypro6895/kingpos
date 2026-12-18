@@ -1,5 +1,5 @@
 "use client";
-import { SalonName } from "@/components/salon-member-badge";
+import { PhoneProof, PhoneSafety, ReleaseRequest } from "@/app/account/phone-safety";
 
 
 import { useEffect, useState, useTransition } from "react";
@@ -8,7 +8,7 @@ import { sendAccountPhoneVerificationOtpAction, verifyAccountPhoneOtpAction } fr
 import { StaffLinkCodeDialog } from "@/app/my-place/staff-link-code-dialog";
 import { listStaffLinkCodeCandidates } from "@/app/staff/staff-link-code-actions";
 import type { StaffLinkCodeCandidate } from "@/types/staff-salon-connection";
-import { finishSignupPhoneAction, loadSignupHistoryAction, type PhoneHistoryProfile } from "./actions";
+import { finishSignupPhoneAction, loadSignupHistoryAction } from "./actions";
 import { getSignupStaffLinkOffer } from "./staff-link-code-offer";
 
 const button = "min-h-12 w-full rounded-full bg-brand-orange px-4 text-sm font-bold text-white disabled:opacity-50";
@@ -22,8 +22,8 @@ export function SignupPhoneForm({ initialPhone, initiallyVerified, nextPath, off
   const [code, setCode] = useState("");
   const [sentPhone, setSentPhone] = useState<string | null>(null);
   const [verified, setVerified] = useState(initiallyVerified);
-  const [profiles, setProfiles] = useState<PhoneHistoryProfile[] | null>(null);
-  const [selected, setSelected] = useState<string[]>([]);
+  const [approved, setApproved] = useState("");
+  const [conflict, setConflict] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [staffOffer, setStaffOffer] = useState<{ candidate: StaffLinkCodeCandidate; destination: string } | null>(null);
@@ -57,13 +57,11 @@ export function SignupPhoneForm({ initialPhone, initiallyVerified, nextPath, off
   async function loadHistory() {
     const result = await loadSignupHistoryAction();
     if (result.error) { setError(result.error); return; }
-    const rows = result.profiles ?? [];
-    if (!rows.some(row => !row.linked)) { await finish([]); return; }
-    setProfiles(rows);
+    await finish([]);
   }
   function send() { run(async () => {
     const result = await sendAccountPhoneVerificationOtpAction({ phone });
-    if (result.error) { setError(result.error); return; }
+    if (result.error) { setConflict(result.code === "phone_conflict"); setError(result.error); return; }
     if (result.status === "already_verified") { setVerified(true); await loadHistory(); return; }
     setSentPhone(result.normalizedPhone ?? phone);
     setWait(result.resendAfterSeconds ?? 60);
@@ -73,47 +71,42 @@ export function SignupPhoneForm({ initialPhone, initiallyVerified, nextPath, off
     const result = await verifyAccountPhoneOtpAction({ phone: sentPhone, code });
     if (result.error) { setError(result.error); return; }
     setVerified(true);
-    setNotice("Phone verified. Connecting your history…");
+    setNotice("Phone verified. Completing setup…");
     await loadHistory();
   }); }
-  const choices = profiles?.filter(row => !row.linked) ?? [];
+
   if (staffOffer) {
     const { candidate, destination } = staffOffer;
     const finishOffer = () => continueTo(destination);
     return <StaffLinkCodeDialog offer candidate={candidate} onClose={finishOffer} onConnected={finishOffer} />;
   }
   return <div className="mt-6 grid gap-4" aria-busy={busy}>
-    {error ? <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p> : null}
-    {profiles ? <>
-      <div><h2 className="font-bold">Which profiles are yours?</h2>
-        <p className="mt-1 text-sm text-text-secondary">This number has more than one profile. Select yours, or select several to combine their history in your account.</p></div>
-      {choices.length > 1 ? <button type="button" disabled={busy} className="min-h-11 text-left text-sm font-bold text-brand-orange" onClick={() => setSelected(selected.length === choices.length ? [] : choices.map(row => row.id))}>{selected.length === choices.length ? "Clear selection" : "Select all my profiles"}</button> : null}
-      <div className="grid max-h-[40dvh] gap-2 overflow-y-auto">
-        {profiles.map(row => <label key={row.id} className="flex min-h-14 items-center gap-3 rounded-xl border border-border-subtle p-3">
-          <input type="checkbox" disabled={busy || row.linked} checked={row.linked || selected.includes(row.id)} onChange={event => setSelected(ids => event.target.checked ? [...ids, row.id] : ids.filter(id => id !== row.id))} />
-          <span className="min-w-0 text-sm"><strong className="block break-words">{row.name}</strong><span className="break-words text-text-secondary"><SalonName name={row.salonName} />{row.linked ? " · Connected" : ""}</span></span>
-        </label>)}
-      </div>
-      <button className={button} type="button" disabled={busy || !selected.length} onClick={() => run(() => finish(selected))}>{busy ? "Connecting…" : "Connect selected history"}</button>
-      <button className="min-h-11 text-sm font-semibold text-text-secondary" type="button" disabled={busy} onClick={() => run(() => finish([]))}>None of these profiles are mine</button>
-    </> : verified ? <>
-      <p className="text-sm text-text-secondary">Your phone is verified. Your matching salon history is ready to connect.</p>
+    {error && !conflict ? <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p> : null}
+    {verified ? <>
+      <p className="text-sm text-text-secondary">Your phone is verified. Your existing visits and rewards stay with your account.</p>
       <button className={button} type="button" disabled={busy} onClick={() => run(loadHistory)}>{busy ? "Connecting…" : "Continue to my history"}</button>
     </> : <>
-      <form className="grid gap-4" onSubmit={event => { event.preventDefault(); if (!busy) { if (sentPhone) verify(); else send(); } }}>
+      <form className="grid gap-4" onSubmit={event => { event.preventDefault(); if (!busy && approved === phone && phone.trim()) { if (sentPhone) verify(); else send(); } }}>
         <label className="text-sm font-bold">Phone number
-          <input className={input} type="tel" autoComplete="tel" required value={phone} disabled={busy || Boolean(sentPhone)} onChange={event => setPhone(event.target.value)} />
+          <input className={input} type="tel" autoComplete="tel" required value={phone} disabled={busy || Boolean(sentPhone)} onChange={event => { setPhone(event.target.value); setApproved(""); setConflict(false); setError(""); setNotice(""); }} />
         </label>
         {sentPhone ? <label className="text-sm font-bold">Verification code
           <input className={input} autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" required maxLength={6} value={code} disabled={busy} onChange={event => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} />
         </label> : null}
-        <button className={button} disabled={busy} type="submit">{busy ? "Processing…" : sentPhone ? "Verify & connect history" : "Send verification code"}</button>
+        {phone.trim() && approved !== phone ? <PhoneProof key={phone} input={{ phone }} onDone={() => { setApproved(phone); setError(""); }} />
+          : conflict ? <ReleaseRequest key={phone} phone={phone} />
+          : <button className={button} disabled={busy || !phone.trim()} type="submit">{busy ? "Processing…" : sentPhone ? "Verify phone" : "Send verification code"}</button>}
       </form>
       {sentPhone ? <div className="flex flex-wrap justify-between gap-2 text-sm">
         <button className="min-h-11 font-bold text-brand-orange disabled:opacity-50" disabled={busy || wait > 0} type="button" onClick={send}>{wait ? `Resend in ${wait}s` : "Resend code"}</button>
         <button className="min-h-11 font-semibold text-text-secondary" disabled={busy} type="button" onClick={() => { setSentPhone(null); setCode(""); setNotice(""); }}>Change number</button>
       </div> : null}
     </>}
-    {notice && !profiles ? <p role="status" className="text-sm text-text-secondary">{notice}</p> : null}
+    {!verified ? <>
+      {approved && !sentPhone ? <button type="button" className="min-h-11 text-sm font-semibold text-text-secondary" disabled={busy}
+        onClick={() => { setApproved(""); setConflict(false); setError(""); }}>Restart verification</button> : null}
+      <PhoneSafety />
+    </> : null}
+    {notice ? <p role="status" className="text-sm text-text-secondary">{notice}</p> : null}
   </div>;
 }

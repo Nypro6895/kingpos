@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
+import { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { CompactFilters, dismissCompactFilters } from "@/components/compact-filters";
@@ -27,6 +27,7 @@ type Props = {
   onQuickEdit?: () => void;
   onCommitted?: (command: AppointmentRowCommand, result: BookingActionResult) => boolean | void;
   disabled?: boolean;
+  relatedActions?: ReactNode;
 };
 type Operation = { owner: string; command: AppointmentRowCommand; version: string; note: string; review: boolean };
 
@@ -47,7 +48,7 @@ function commandLabel(command: AppointmentRowCommand) {
 }
 
 /** The menu opens from data already on the board. Only an explicit mutation contacts the server. */
-export function AppointmentRowMenu({ booking, canManage, timezone, onDetails, onQuickEdit, onCommitted, disabled = false }: Props) {
+export function AppointmentRowMenu({ booking, canManage, timezone, onDetails, onQuickEdit, onCommitted, disabled = false, relatedActions }: Props) {
   const translate = useWorkspaceTranslation(), router = useRouter();
   const scope = useExperienceScope()?.context.scope;
   const owner = `${scope ?? "unavailable"}:${booking.id}`;
@@ -134,6 +135,7 @@ export function AppointmentRowMenu({ booking, canManage, timezone, onDetails, on
         <button type="button" disabled={busy} onClick={event => choose(event.currentTarget, "details")}><WorkspaceText text="Details" /></button>
         {onQuickEdit && allowed.edit ? <button type="button" disabled={busy || waitingForVersion} onClick={event => choose(event.currentTarget, "edit")}><WorkspaceText text="Quick edit" /></button> : null}
         {allowed.confirm ? <button type="button" disabled={busy || waitingForVersion} onClick={event => choose(event.currentTarget, "confirm")}><WorkspaceText text="Confirm" /></button> : null}
+        {relatedActions ? <div className={styles.relatedActions} inert={busy || waitingForVersion || undefined}>{relatedActions}</div> : null}
         {allowed.cancel ? <button type="button" className={styles.destructive} disabled={busy || waitingForVersion} onClick={event => choose(event.currentTarget, "cancel")}><WorkspaceText text="Cancel appointment" /></button> : null}
         {allowed.noShow ? <><button type="button" className={styles.destructive} disabled={busy || waitingForVersion} onClick={event => choose(event.currentTarget, "mark_no_show")}><WorkspaceText text="No-show" /></button><button type="button" className={styles.destructive} disabled={busy || waitingForVersion} onClick={event => choose(event.currentTarget, "mark_no_show_excused")}><WorkspaceText text="No-show with reason" /></button></> : null}
         {booking.payment_status === "pending" ? <p className={styles.feedback}><WorkspaceText text="Awaiting deposit. Open Details to review the payment link." /></p> : null}

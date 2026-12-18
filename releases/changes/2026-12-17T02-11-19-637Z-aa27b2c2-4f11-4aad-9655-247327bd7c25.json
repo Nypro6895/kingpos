@@ -1,0 +1,26 @@
+{
+  "kind": "change",
+  "changeId": "customer-checkin-unavailable-20261216",
+  "status": "working",
+  "summary": "Investigate and fix POS/Portable customer check-in failing after entering customer information.",
+  "channels": [
+    "web"
+  ],
+  "files": [],
+  "source": {
+    "snapshot": "C:/Reylumi-worktrees/customer-checkin-unavailable-20261216",
+    "commit": "1a38954bad94c67e7028ef8caadf087272a1f0ac"
+  },
+  "validation": [
+    {
+      "name": "Customer check-in root-cause investigation",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [],
+  "id": "aa27b2c2-4f11-4aad-9655-247327bd7c25",
+  "recordedAt": "2026-12-17T02:11:19.637Z",
+  "worktree": "C:\\Reylumi-worktrees\\customer-checkin-unavailable-20261216",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

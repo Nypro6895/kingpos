@@ -25,7 +25,7 @@ import { initializeStaffProfileDefaultsForStaffId } from "@/lib/staff-profile";
 import { getKingUserForAuthUser } from "@/lib/users/current-user";
 import { NextResponse } from "next/server";
 import type { StaffConnectionRpcResult } from "@/types/staff-salon-connection";
-import { normalizePhoneForIdentity } from "@/lib/phone-normalization";
+import { normalizeAccountPhone } from "@/lib/phone-normalization";
 import { isSignupPhoneAvailable } from "@/lib/signup-phone-availability";
 import { DUPLICATE_SIGNUP_PHONE_MESSAGE } from "@/lib/signup-phone-policy";
 import { signupPhonePath } from "@/lib/signup-phone-routing";
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
   const token = readString(formData, "token");
   const email = readString(formData, "email").toLowerCase();
   const password = readString(formData, "password");
-  const phone = normalizePhoneForIdentity(readString(formData, "phone"));
+  const phone = normalizeAccountPhone(readString(formData, "phone"));
 
   if (!supabase) {
     return jsonError(

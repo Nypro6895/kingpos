@@ -1,18 +1,21 @@
 "use client";
+import { useId } from "react";
 import { WorkspaceText } from "@/components/workspace-language";
 import { CompactFilters, dismissCompactFilters } from "@/components/compact-filters";
 import { prepareOwnerBookAgain, type OwnerRepeatPrefill } from "@/lib/owner-booking-shortcuts";
 import type { BookingWorkspaceItem, BookingWorkspaceOptions } from "@/lib/bookings";
 import styles from "./owner-booking-shortcuts.module.css";
 
-export function OwnerBookAgain({ booking, options, date, disabled, onRepeat }: {
-  booking: BookingWorkspaceItem; options: BookingWorkspaceOptions; date: string; disabled?: boolean;
+export function OwnerBookAgain({ booking, options, date, disabled, compact = false, onRepeat }: {
+  booking: BookingWorkspaceItem; options: BookingWorkspaceOptions; date: string; disabled?: boolean; compact?: boolean;
   onRepeat: (prefill: OwnerRepeatPrefill) => void;
 }) {
   const repeat = prepareOwnerBookAgain(booking, options, date);
-  return <div className={styles.repeat}>
-    <button type="button" className={styles.repeatButton} disabled={disabled || !repeat.ok} onClick={() => { if (repeat.ok) onRepeat(repeat.prefill); }}><WorkspaceText text="Book again" /></button>
-    <p className={styles.repeatNote} role={repeat.ok ? undefined : "status"}><WorkspaceText text={repeat.ok ? "Use these services for a new appointment. Choose a new date and time." : repeat.message} /></p>
+  const noteId = useId();
+  const showNote = !compact || !repeat.ok;
+  return <div className={compact ? `${styles.repeat} ${styles.repeatCompact}` : styles.repeat}>
+    <button type="button" className={compact ? `${styles.repeatButton} ${styles.repeatButtonCompact}` : styles.repeatButton} disabled={disabled || !repeat.ok} aria-describedby={showNote ? noteId : undefined} onClick={() => { if (repeat.ok) onRepeat(repeat.prefill); }}><WorkspaceText text="Book again" /></button>
+    {showNote ? <p id={noteId} className={styles.repeatNote} role={repeat.ok ? undefined : "status"}><WorkspaceText text={repeat.ok ? "Use these services for a new appointment. Choose a new date and time." : repeat.message} /></p> : null}
   </div>;
 }
 

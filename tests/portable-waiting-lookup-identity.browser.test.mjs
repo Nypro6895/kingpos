@@ -14,7 +14,7 @@ const stubs=Function('return ('+initializer('stubs').getText(ast)+')')();
 const options=initializer('bundle').expression.arguments[0];
 const stdin=options.properties.find(node=>node.name?.getText(ast)==='stdin').initializer;
 const contents=stdin.properties.find(node=>node.name?.getText(ast)==='contents').initializer.text;
-const bundle=await build({stdin:{contents,resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,format:'iife',jsx:'automatic',loader:{'.css':'empty'},plugins:[{name:'isolated-main-providers',setup(builder){
+const bundle=await build({stdin:{contents,resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,outdir:'fixture',format:'iife',jsx:'automatic',loader:{'.css':'empty'},plugins:[{name:'isolated-main-providers',setup(builder){
  builder.onResolve({filter:/.*/},args=>args.path in stubs?{path:args.path,namespace:'fixture'}:undefined);
  builder.onLoad({filter:/.*/,namespace:'fixture'},args=>({contents:stubs[args.path],loader:'jsx',resolveDir:process.cwd()}));
 }}]});
@@ -47,7 +47,7 @@ for(const actualVisit of [false,true])test(`reselecting the current customer pro
   const version='2026-12-10T20:00:00Z';window.fixtureVisits=[{...window.fixtureVisits[0],id:'booking:appointment',queueKind:'booking',appointmentId:'appointment',appointmentUpdatedAt:version,appointmentStartAt:'2026-12-10T20:30:00Z'}];
   window.fixtureBookingMeta={id:'appointment',updatedAt:version,startAt:'2026-12-10T20:30:00Z',status:'confirmed',confirmationStatus:'confirmed',customerId:'customer-jamie',receiptId:null};
  });
- await mount(page,false);await waiting(page);await page.getByText(/^Booking\s+\d/).waitFor();await page.getByRole('button',{name:'Start ticket for Jamie',exact:true}).click();
+ await mount(page,false);await waiting(page);await page.getByText(/^Appointment\s+\d/).waitFor();await page.getByRole('button',{name:'Start ticket for Jamie',exact:true}).click();
  await page.waitForFunction(()=>window.fixtureRecovery.draft.sourceBookingId==='appointment');
  if(actualVisit) {
   await page.evaluate(()=>{const value=window.fixtureRecovery,next={...value,draft:{...value.draft,customerVisitId:'actual-arrival',customerQueueNumber:27},customer:{...value.customer,visitId:'actual-arrival'}};window.restoreFixtureDraft(next);window.sharedRows=window.sharedRows.map(row=>({...row,visitId:'actual-arrival',payload:next}));});

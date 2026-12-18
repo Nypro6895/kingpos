@@ -77,6 +77,12 @@ export async function workstationBrowserServer(f, { actualUI = false, customerJo
           const promise = (async () => {
             try {
               if (benefits) { const result = await benefits.rpc(name, args); if (result !== undefined) return result; }
+              // Optional uninstalled providers have ordinary empty read states.
+              // Reject every mutation below; background reads must not turn this
+              // check-in-only fixture into repeated unrelated 500 responses.
+              if (customerJourney && !benefits && name === 'personal_checkin_entry') return {data:null,error:null};
+              if (customerJourney && !benefits && name === 'reward_display' && args.p_op === 'load') return {data:{enabled:false,available:0,reserved:0,pending:0,offers:[],request:null},error:null};
+              if (customerJourney && !benefits && name === 'gift_card_display' && args.p_op === 'read') return {data:{installed:false,session:null},error:null};
               if (name === 'portable_workstation_command') return { data: await f.command(args.p_action, args.p_actor, args.p_input), error: null };
               if (customerJourney && ['issue_checkin_receipt', 'issue_configured_checkin_receipt', 'read_configured_checkin_receipt'].includes(name)) {
                 const draft = await f.db.query('select id from pos_live_drafts where token=$1', [args.p_token]); assert.equal(draft.rows.length, 1);

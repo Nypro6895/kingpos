@@ -153,7 +153,7 @@ function TouchKeyboard({ scopeSelector, desktopOnly, role }: { scopeSelector: st
   }
   const letters = kind === "name" ? "qwertyuiopasdfghjklzxcvbnm'-" : symbols ? "1234567890@#$%&*()-+_/:;!?.,'\"=<>[]{}\\|^~`" : "qwertyuiopasdfghjklzxcvbnm";
   const letterRows = symbols && kind !== "name" ? [letters] : ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
-  return createPortal(<div ref={panel} className={`${styles.keyboard} ${kind === "numeric" ? styles.numericKeyboard : ""}`} data-touch-keyboard-kind={kind} role="group" aria-label={__vt("Touch keyboard")} onPointerDown={(event) => { if ((event.target as HTMLElement).closest("button")) event.preventDefault(); }}>
+  return createPortal(<div ref={panel} className={`${styles.keyboard} ${kind === "numeric" ? styles.numericKeyboard : ""}`} data-touch-keyboard-kind={kind} data-touch-keyboard-role={role} role="group" aria-label={__vt("Touch keyboard")} onPointerDown={(event) => { if ((event.target as HTMLElement).closest("button")) event.preventDefault(); }}>
     <div className={styles.top}><span><WorkspaceText text={editor.getAttribute("aria-label") || editor.placeholder || "Touch keyboard"} /></span><button type="button" onClick={() => setEditor(null)}><WorkspaceText text="Hide keyboard" /></button></div>
     {dateEditor ? <div className={styles.row}>
       {editor.type !== "time" && <label><WorkspaceText text="Date" /> <input aria-label={__vt("Touch date")} type="date" min={editor.min.slice(0,10)} max={editor.max.slice(0,10)} value={dateValue.slice(0,10)} onChange={event => setDate(editor.type === "date" ? event.target.value : `${event.target.value}T${dateValue.slice(11,16) || "09:00"}`)} /></label>}

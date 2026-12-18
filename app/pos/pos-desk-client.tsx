@@ -1,5 +1,8 @@
 "use client";
 import { startPosWaitingClock } from "@/lib/pos-waiting-clock";
+import { AppointmentStaffDialog } from "./appointment-staff-dialog";
+import { loadAppointmentVisitStaff, reassignAppointmentVisitStaff } from "@/app/service-relay/actions";
+import { portableLoadAppointmentVisitStaff, portableReassignAppointmentVisitStaff } from "@/app/pos/portable/actions";
 import { readCheckInServiceOptions, CHECKIN_SERVICES_CHANGED } from '@/lib/customer-checkin-services';
 import { serviceAddOnIds as checkInExtraIds } from '@/lib/pos-service-catalog';
 import { isCatalogAddOn as isCheckInAddOn } from '@/lib/service-addons';
@@ -115,6 +118,13 @@ import { CustomServiceDialog } from "./custom-service-dialog";
 import { useSupplementalKeyboard } from "@/lib/portable-keyboard-preference";
 import { CompactCheckoutAdjustments } from "./compact-checkout-adjustments";
 import { WAITING_CHANGED } from "@/lib/portable-waiting";
+import {
+  appointmentSelectionAssignments,
+  appointmentCustomerSelection,
+  appointmentServiceStaffId,
+  appointmentWaitingSelection,
+  type AppointmentSelectionAssignment,
+} from "@/lib/appointment-waiting-selection";
 import { isPosConnectionError, posUserMessage } from "@/lib/pos-user-messages";
 import { usePortableDraft, portableDraftStates } from "@/app/pos/portable/use-portable-draft";
 import { StaffAvatar } from "@/app/pos/portable/staff-avatar";
@@ -158,6 +168,8 @@ type PosDeskDefaults = {
 type CustomerSelectionIntent = { cartId: string | null; revision: string; isCurrent?: () => boolean };
 
 type DraftState = {
+  appointmentAssignments?: AppointmentSelectionAssignment[];
+  appointmentStaffSelectionExplicit?: boolean;
   sharedDraft?: SharedDraftLink;
   sharedDraftAttemptId?: string;
   customerQueueNumber?: number | null;
@@ -666,6 +678,8 @@ export function PosDeskClient({
       ),
     [serverStaff, portableWorkspaceState, today, defaults.staffCheckInEnabled],
   );
+  const assignmentStaffIds = useRef(new Set(staff.map(member => member.id)));
+  useEffect(() => { assignmentStaffIds.current = new Set(staff.map(member => member.id)); }, [staff]);
   useEffect(() => {
     if (
       !portableWorkspaceState ||
@@ -776,6 +790,7 @@ export function PosDeskClient({
     null,
   );
   const [waitingDrawerOpen, setWaitingDrawerOpen] = useState(false);
+  const [assignmentVisit, setAssignmentVisit] = useState<CustomerVisitQueueItem | null>(null);
   const [pendingWaitingCustomer, setPendingWaitingCustomer] = useState<CustomerVisitQueueItem | null>(null);
   const pendingWaitingIntent = useRef<CustomerSelectionIntent | null>(null);
   const [pendingExternalCustomer, setPendingExternalCustomer] = useState<PosLiveDraftCustomer | null>(null);
@@ -982,7 +997,7 @@ export function PosDeskClient({
         setCurrentWaitingVisits(rows);
         try {
           if (waitingScope && localFirstDraft) localStorage.setItem(
-            `kingpos:waiting:${waitingScope}`,
+            `kingpos:waiting:checkin-only:${waitingScope}`,
             JSON.stringify({ at: Date.now(), rows }),
           );
         } catch {
@@ -999,7 +1014,7 @@ export function PosDeskClient({
     if (!localFirstDraft) return;
     try {
       const cached = JSON.parse(
-        localStorage.getItem(`kingpos:waiting:${waitingScope}`) ?? "null",
+        localStorage.getItem(`kingpos:waiting:checkin-only:${waitingScope}`) ?? "null",
       );
       if (
         cached &&
@@ -1048,8 +1063,8 @@ export function PosDeskClient({
     window.addEventListener("online", refresh);
     window.addEventListener(WAITING_CHANGED, refresh);
     window.addEventListener(PORTABLE_OPERATIONS_CHANGED, refresh);
-    // Time reaching a confirmed appointment creates no realtime mutation until
-    // its queue is read. Reconcile the active POS even while Waiting is closed.
+    // Recover missed check-in events while Waiting is closed. The versioned
+    // cache above intentionally ignores the former scheduled-only queue.
     const stopClock = startPosWaitingClock(refresh);
     return () => {
       stopClock();
@@ -1456,9 +1471,15 @@ export function PosDeskClient({
     const lines = heldTicketSessionLines(found),
       customer = heldTicketCustomer(found),
       first = lines[0];
+    const appointmentAssignments = found.appointmentId ? appointmentSelectionAssignments(found) : undefined;
+    const pendingOffer = found.offers.find(offer => offer.status === "working" || offer.status === "offered");
+    const bookedServiceId = appointmentAssignments?.[0]?.serviceId ?? null;
+    const bookedStaffId = appointmentServiceStaffId(appointmentAssignments, bookedServiceId, new Set(staff.map(member => member.id)));
     return {
       draft: {
         ...emptyDraft,
+        appointmentAssignments,
+        appointmentStaffSelectionExplicit: false,
         heldRequestedServices: found.requestedServices,
         heldTicket: { visitId: found.visitId, revision: found.revision },
         customerQueueNumber: found.queueNumber,
@@ -1467,8 +1488,8 @@ export function PosDeskClient({
         customerName: customer.name,
         customerVisitId: found.visitId,
         editingLineId: first?.id ?? null,
-        selectedStaffId: first?.staff_id ?? null,
-        selectedServiceId: first?.service_id ?? null,
+        selectedStaffId: first?.staff_id ?? pendingOffer?.staffId ?? bookedStaffId ?? null,
+        selectedServiceId: first?.service_id ?? pendingOffer?.serviceId ?? bookedServiceId,
         amountInput: first?.amount_input ?? "",
         tipInput: String(found.draftTip || ""),
         discountInput: String(found.draftDiscount || ""),
@@ -1637,6 +1658,8 @@ export function PosDeskClient({
       sourceBookingId:preserveCurrentLinks ? value.draft.sourceBookingId : visit?.queueKind === "booking" ? visit.appointmentId : null,
       sourceBookingUpdatedAt:preserveCurrentLinks ? value.draft.sourceBookingUpdatedAt : visit?.queueKind === "booking" ? visit.appointmentUpdatedAt ?? null : null,
       customerQueueNumber:preserveCurrentLinks ? value.draft.customerQueueNumber : visit?.queueNumber,
+      ...(visit && !preserveCurrentLinks ? appointmentWaitingSelection(visit, serviceIdSet, new Set(staff.map(member => member.id))) :
+        appointmentCustomerSelection(customer, value.draft, serviceIdSet, new Set(staff.map(member => member.id)))),
       ...(value.draft.heldTicket && value.draft.customerId!==customer.id ? {convertedHeldTicket:value.draft.heldTicket,heldTicket:undefined} : {}),
     };
     const next=await saveSharedRecovery({...value,draft:nextDraft,customer:{...(preserveCurrentLinks ? value.customer : {}),...customer,visitId:nextDraft.customerVisitId}},"active");
@@ -1895,10 +1918,6 @@ export function PosDeskClient({
           try{return await sharedHandlers.current.customer(customer,{cartId:request.cartId,revision:request.revision});}
           catch(error){setError(error instanceof Error ? error.message : "Could not sync this customer. Your ticket is kept.");return false;}
         }
-        const nextPayload = {
-          ...JSON.parse(currentPortablePayload.current),
-          customer,
-        };
         const nextRecovery = {
           ...localRecovery.current,
           customer,
@@ -1908,7 +1927,13 @@ export function PosDeskClient({
             customerName: customer.name,
             customerLookup: customer.phone ?? "",
             customerVisitId: customer.visitId ?? null,
+            ...appointmentCustomerSelection(customer, localRecovery.current.draft, new Set(services.map(service => service.id)), assignmentStaffIds.current),
           },
+        };
+        const nextPayload = {
+          ...JSON.parse(currentPortablePayload.current),
+          customer,
+          selectedStaffId: nextRecovery.draft.selectedStaffId,
         };
         if (!persistLocalPortableDraft(nextPayload, nextRecovery)) return false;
         currentPortablePayload.current = JSON.stringify(nextPayload);
@@ -2068,7 +2093,11 @@ export function PosDeskClient({
 
   const updateDraft = useCallback((next: Partial<DraftState>) => {
     if(sharedMutationRef.current) return;
-    setDraft((current) => ({ ...current, ...next }));
+    setDraft((current) => ({ ...current,
+      ...((next.customerId !== undefined && next.customerId !== current.customerId) ||
+        (next.customerVisitId !== undefined && next.customerVisitId !== current.customerVisitId) ?
+        {appointmentAssignments:undefined,appointmentStaffSelectionExplicit:undefined} : {}),
+      ...next }));
     setError(null);
   }, []);
 
@@ -2690,6 +2719,7 @@ export function PosDeskClient({
           ) {
             next.selectedServiceId = firstRequestedServiceId;
           }
+          Object.assign(next, appointmentCustomerSelection(snapshot.customer, current, serviceIdSet, assignmentStaffIds.current));
         }
 
         if (
@@ -2700,6 +2730,8 @@ export function PosDeskClient({
           next.customerLookup = "";
           next.customerName = "";
           next.customerVisitId = null;
+          next.appointmentAssignments = undefined;
+          next.appointmentStaffSelectionExplicit = undefined;
         }
 
         return next;
@@ -3045,6 +3077,9 @@ export function PosDeskClient({
     }
 
     releaseCompletedDisplayHold();
+    if (draft.appointmentAssignments?.length) {
+      setDraft(current => ({ ...current, appointmentStaffSelectionExplicit: true }));
+    }
 
     const existingStaffLine = getStaffLine(staffId);
     const activeLine = getActiveLine();
@@ -3235,10 +3270,14 @@ export function PosDeskClient({
     releaseCompletedDisplayHold();
 
     const service = services.find((item) => item.id === serviceId);
+    const bookedStaffId = draft.appointmentStaffSelectionExplicit ? undefined :
+      appointmentServiceStaffId(draft.appointmentAssignments, serviceId, new Set(staff.map(member => member.id)));
+    const selectedStaffId = bookedStaffId !== undefined ? bookedStaffId : draft.selectedStaffId;
 
-    if (!draft.editingLineId && !draft.selectedStaffId) {
+    if (!draft.editingLineId && !selectedStaffId) {
       updateDraft({
         selectedServiceId: serviceId,
+        selectedStaffId,
         customServiceName: customName,
       });
       setShowServicePicker(false);
@@ -3249,8 +3288,17 @@ export function PosDeskClient({
 
     const activeLine = getActiveLine();
 
+    if (bookedStaffId === null && activeLine) {
+      updateDraft({ selectedServiceId: serviceId, customServiceName: customName,
+        selectedStaffId: null, editingLineId: null, amountInput: "" });
+      setShowServicePicker(false);
+      setServiceSearch("");
+      setKeypadMode("amount");
+      return;
+    }
+
     if (activeLine && hasPositiveAmount(activeLine)) {
-      const staffId = activeLine.staff_id ?? draft.selectedStaffId;
+      const staffId = bookedStaffId !== undefined ? bookedStaffId : activeLine.staff_id ?? selectedStaffId;
 
       if (!staffId) {
         updateDraft({
@@ -3280,10 +3328,10 @@ export function PosDeskClient({
     }
 
     const lineToUpdate =
-      activeLine ??
-      (draft.selectedStaffId
+      activeLine && (bookedStaffId === undefined || activeLine.staff_id === bookedStaffId) ? activeLine :
+      (selectedStaffId
         ? createStaffLine(
-            draft.selectedStaffId,
+            selectedStaffId,
             staffLines.length + 1,
             serviceId,
             customName,
@@ -4056,6 +4104,7 @@ export function PosDeskClient({
       try {
         const nextDraft = { ...draft, customerId: null, customerLookup: "", customerName: "", customerVisitId: null,
           sourceBookingId: null, sourceBookingUpdatedAt: null, newCustomer: undefined,
+          appointmentAssignments: undefined, appointmentStaffSelectionExplicit: undefined,
           ...(draft.heldTicket ? {convertedHeldTicket:draft.heldTicket,heldTicket:undefined} : {}) };
         applySharedRecovery(await saveSharedRecovery({...recovery,draft:nextDraft,customer:null}, "active"));
         setCustomerResults([]);setCustomerSearchComplete(false);setShowCustomerCreateModal(false);
@@ -4072,6 +4121,8 @@ export function PosDeskClient({
       customerLookup: "",
       customerName: "",
       customerVisitId: null,
+      appointmentAssignments: undefined,
+      appointmentStaffSelectionExplicit: undefined,
     });
     setCustomerResults([]);
     setCustomerSearchComplete(false);
@@ -4129,6 +4180,7 @@ export function PosDeskClient({
           customerQueueNumber:visit.queueNumber,
           sourceBookingId:visit.queueKind === "booking" ? visit.appointmentId : null,sourceBookingUpdatedAt:visit.queueKind === "booking" ? visit.appointmentUpdatedAt ?? null : null,newCustomer:undefined,
           selectedServiceId:draft.selectedServiceId ?? visit.requestedServices.find(service=>serviceIdSet.has(service.id))?.id ?? null,
+          ...appointmentWaitingSelection(visit, serviceIdSet, new Set(staff.map(member => member.id))),
           ...(draft.heldTicket && draft.heldTicket.visitId !== visitId ? {convertedHeldTicket:draft.heldTicket,heldTicket:undefined} : {}),
         };
         applySharedRecovery(await saveSharedRecovery({...recovery,draft:nextDraft,customer}, "active"));
@@ -4175,11 +4227,12 @@ export function PosDeskClient({
           visit.requestedServices.find((service) =>
             serviceIdSet.has(service.id),
           )?.id ?? draft.selectedServiceId,
+        ...appointmentWaitingSelection(visit, serviceIdSet, new Set(staff.map(member => member.id))),
       };
       const nextRecovery = { ...recovery, draft: nextDraft, customer };
       if (
         !persistLocalPortableDraft(
-          { ...JSON.parse(liveDraftPayloadKey), customer },
+          { ...JSON.parse(liveDraftPayloadKey), customer, selectedStaffId: nextDraft.selectedStaffId },
           nextRecovery,
         )
       ) {
@@ -4229,6 +4282,9 @@ export function PosDeskClient({
           });
         }
 
+        if (visit.appointmentId) {
+          updateDraft(appointmentWaitingSelection(visit, serviceIdSet, new Set(staff.map(member => member.id))));
+        }
         setLastAction("Waiting client selected");
         setOpenWaitingVisitMenuId(null);
         setWaitingDrawerOpen(false);
@@ -4376,6 +4432,7 @@ export function PosDeskClient({
         const value=localRecovery.current;
         const nextDraft:DraftState={...value.draft,customerId:null,customerName:name,customerLookup:customer.phone || customer.email,customerVisitId:null,
           sourceBookingId:null,sourceBookingUpdatedAt:null,customerQueueNumber:null,newCustomer:customer,
+          appointmentAssignments:undefined,appointmentStaffSelectionExplicit:undefined,
           ...(value.draft.heldTicket ? {convertedHeldTicket:value.draft.heldTicket,heldTicket:undefined} : {}),
         };
         applySharedRecovery(await saveSharedRecovery({...value,draft:nextDraft,customer:{id:null,name,phone:customer.phone || null}},"active"));
@@ -4600,6 +4657,9 @@ export function PosDeskClient({
                 <button type="button" className="min-h-11 min-w-11 rounded-lg border border-zinc-200" aria-label={__vt(`More actions for ${visit.customerName}`)} aria-expanded={menuOpen}
                   onClick={()=>setOpenWaitingVisitMenuId(menuOpen ? null : visit.id)} disabled={receiptLocked || busy}>•••</button>
                 {menuOpen && <div className="absolute right-0 top-full z-30 mt-1 min-w-44 rounded-lg border border-zinc-200 bg-white p-1 shadow-xl">
+                  {visit.appointmentId && visit.queueKind !== "booking" && <button type="button" className="block min-h-11 w-full px-3 text-left text-sm"
+                    onClick={() => { setOpenWaitingVisitMenuId(null); setAssignmentVisit(visit); }}><WorkspaceText text="Change staff" /></button>}
+                  {visit.appointmentId && visit.queueKind !== "booking" && <a className="block min-h-11 px-3 py-3 text-sm" href={`/pos/portable/book?date=${visit.appointmentStartAt ? portableBusinessDate(portableWorkspaceState?.timezone ?? "America/Chicago",visit.appointmentStartAt) : today}`}><WorkspaceText text="Manage booking" /></a>}
                   {visit.queueKind === "booking" ? <a className="block min-h-11 px-3 py-3 text-sm" href={`/pos/portable/book?date=${visit.appointmentStartAt ? portableBusinessDate(portableWorkspaceState?.timezone ?? "America/Chicago",visit.appointmentStartAt) : today}`}><WorkspaceText text="Manage booking"/></a> : <>
                     <button type="button" className="block min-h-11 w-full px-3 text-left text-sm" onClick={()=>{setOpenWaitingVisitMenuId(null);setEditingVisit(visit);setVisitEditName(visit.customerName);setVisitEditPhone(visit.customerPhone ?? "");}}><WorkspaceText text="Edit customer details"/></button>
                     <button type="button" className="block min-h-11 w-full px-3 text-left text-sm" onClick={()=>{setOpenWaitingVisitMenuId(null);setPendingWaitingRemoval({visit,action:"left"});}}><WorkspaceText text="Left salon"/></button>
@@ -4608,7 +4668,7 @@ export function PosDeskClient({
                 </div>}
               </div>
             </div>
-            <p className="mt-1 text-xs text-zinc-500"><WorkspaceText text={visit.queueKind === "booking" ? "Booking" : "Check-in"}/>{" "}{draftClock(visit.queueKind === "booking" ? visit.appointmentStartAt ?? visit.checkedInAt : visit.checkedInAt,portableWorkspaceState?.timezone)}</p>
+            <p className="mt-1 text-xs text-zinc-500"><WorkspaceText text={visit.appointmentId ? "Appointment" : "Check-in"}/>{" "}{draftClock(visit.appointmentId ? visit.appointmentStartAt ?? visit.checkedInAt : visit.checkedInAt,portableWorkspaceState?.timezone)}</p>
             <p className="mt-1 text-sm">{visit.serviceLabel || visit.requestedServices.map(service=>service.name).join(" / ") || __vt("Services not selected")}</p>
             <p className="mt-1 text-xs text-zinc-500">{[visit.assignedStaffName,visit.customerPhone ? `•••• ${visit.customerPhone.replace(/\D/g,"").slice(-4)}` : null].filter(Boolean).join(" · ")}</p>
           </article>
@@ -4666,8 +4726,12 @@ export function PosDeskClient({
                 </p>
               </div>
             </button>
-            {localFirstDraft ? (
-              <div className="flex gap-1">
+            {localFirstDraft || visit.appointmentId ? (
+              <div className="flex flex-wrap justify-end gap-1">
+                {visit.appointmentId && visit.queueKind !== "booking" && <button type="button" className="min-h-11 max-w-24 rounded-lg border border-zinc-200 px-2 text-xs font-semibold text-teal-700"
+                  aria-label={__vt(`Change staff for ${visit.customerName}`)} disabled={receiptLocked || busy}
+                  onClick={() => setAssignmentVisit(visit)}><WorkspaceText text="Change staff" /></button>}
+                {localFirstDraft && <>
                 <PortableCustomerAction
                   action="edit"
                   name={visit.customerName}
@@ -4687,6 +4751,7 @@ export function PosDeskClient({
                   name={visit.customerName}
                   onClick={() => removeWaitingVisit(visit)}
                 />
+                </>}
               </div>
             ) : (
               <div className="relative">
@@ -4847,7 +4912,7 @@ export function PosDeskClient({
               {waitingDrawerTitle}
             </h2>
             <p className="text-xs font-medium text-zinc-500">
-              <WorkspaceText text={isPortableSurface ? "Check-ins and appointments due" : "Oldest check-in first"} />
+              <WorkspaceText text="Checked-in appointments first, then walk-ins." />
             </p>
           </div>
           <button
@@ -5225,6 +5290,11 @@ export function PosDeskClient({
         />
       )}
       {waitingDrawerLayer}
+      {assignmentVisit && <AppointmentStaffDialog key={`${portableWorkspaceState?.scope ?? staffRealtimeSalonId}:${assignmentVisit.id}`}
+        visitId={assignmentVisit.visitId ?? assignmentVisit.id} customerName={assignmentVisit.customerName}
+        load={isPortableSurface ? portableLoadAppointmentVisitStaff : loadAppointmentVisitStaff}
+        save={isPortableSurface ? portableReassignAppointmentVisitStaff : reassignAppointmentVisitStaff}
+        onSaved={async () => { await refreshWaiting(); }} onClose={() => setAssignmentVisit(null)} />}
       {showCustomerCreateModal ? (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/40 px-4"

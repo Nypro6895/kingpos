@@ -5,6 +5,7 @@ import {
   type AccountRecoveryCodeActionResult,
 } from "@/app/account-recovery/actions";
 import Link from "next/link";
+import { ACCOUNT_ACCESS_ISSUES, accountAccessIssue, accountAccessSupportPath } from "@/lib/account-access-help";
 import { useState, type FormEvent } from "react";
 
 const inputClassName =
@@ -23,9 +24,13 @@ function fieldClassName(hasError: boolean, baseClassName = inputClassName) {
 
 export function AccountRecoveryForm({
   nextPath = "/explore",
+  initialIssue,
 }: {
   nextPath?: string;
+  initialIssue?: string;
 }) {
+  const [issueId, setIssueId] = useState(accountAccessIssue(initialIssue).id);
+  const issue = accountAccessIssue(issueId);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -58,6 +63,15 @@ export function AccountRecoveryForm({
 
   return (
     <>
+      <div className="mt-5 grid gap-3">
+        <label className="grid gap-2 text-sm font-extrabold text-text-primary" htmlFor="recovery_issue">What do you need help with?
+          <select id="recovery_issue" value={issueId} onChange={event => setIssueId(accountAccessIssue(event.target.value).id)} className={inputClassName}>
+            {ACCOUNT_ACCESS_ISSUES.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
+          </select>
+        </label>
+        <p className="text-sm leading-6 text-text-secondary" aria-live="polite">{issue.guidance}</p>
+        <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-orange underline" href={accountAccessSupportPath(issue.id)}>Contact support without signing in</Link>
+      </div>
       {error ? (
         <p
           className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800"
@@ -77,6 +91,7 @@ export function AccountRecoveryForm({
         </p>
       ) : null}
 
+      <h2 className="mt-6 text-lg font-semibold text-text-primary">Use a saved recovery code</h2>
       <form
         aria-describedby={
           error
@@ -88,6 +103,7 @@ export function AccountRecoveryForm({
         className="relative z-10 mt-6 space-y-5"
         onSubmit={handleSubmit}
       >
+        <input type="hidden" name="access_issue" value={issue.id} />
         <div>
           <label
             className="block text-sm font-extrabold text-text-primary"
@@ -192,7 +208,7 @@ export function AccountRecoveryForm({
         </button>
       </form>
 
-      <p className="mt-5 text-sm leading-6">No saved recovery code? <Link className="font-semibold underline" href="/contact-support?topic=account-recovery">Contact support without signing in</Link>. Use an email you can access now; support will verify ownership before restoring access.</p>
+      <p className="mt-5 text-sm leading-6">The form above requires a saved recovery code. Invalid, used or revoked codes receive the same response; that response does not confirm ownership or restored access. No code? Use the support link above. Saved recovery contacts are unverified contact information, not a password reset or sign-in method.</p>
       <div className="mt-5 grid gap-3 text-center text-sm font-extrabold sm:grid-cols-2">
         <Link
           className="inline-flex min-h-11 items-center justify-center text-brand-orange underline-offset-4 transition hover:text-brand-orange-hover hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange motion-reduce:transition-none"

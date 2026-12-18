@@ -1,7 +1,7 @@
 import { withExperiencePage } from "@/components/experience-page";
 import { WorkspaceText } from "@/components/workspace-language";
 import { OwnerLiveBookingWorkspace } from "@/app/bookings/owner-live-booking-workspace";
-import { BookingGlance } from "@/app/bookings/booking-glance";
+import { BookingAgendaFallback } from "@/app/bookings/booking-glance";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { salonSetupHref } from "@/lib/salon-setup-navigation";
@@ -20,11 +20,14 @@ type BookingsPageProps = {
 
 type BookingPageContext = Awaited<ReturnType<typeof requireSalonManagePageContext>>;
 
-function CheckingSchedule() {
-  return <main className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6" aria-busy="true">
-    <h1 className="text-xl font-semibold"><WorkspaceText text="Bookings" /></h1>
-    <p className="py-4 text-sm text-zinc-600" role="status"><WorkspaceText text="Checking the latest schedule…" /></p>
-  </main>;
+function agendaQuery(params: BookingWorkspaceSearchParams) {
+  const query = new URLSearchParams();
+  for (const key of ["tab", "q", "staff", "status", "service", "source"] as const) {
+    const value = params[key];
+    const first = Array.isArray(value) ? value[0] : value;
+    if (first) query.set(key, key === "tab" ? first : "1");
+  }
+  return query.toString();
 }
 
 async function SchedulePreview({ params, context }: { params: BookingWorkspaceSearchParams; context: BookingPageContext }) {
@@ -32,19 +35,8 @@ async function SchedulePreview({ params, context }: { params: BookingWorkspaceSe
   try {
     data = await getCurrentSalonBookingGlance(params, context);
   } catch { /* The original full read owns terminal route errors. */ }
-  if (!data) {
-    // A failed preview cannot imply an empty day or fail the complete read.
-    return <main className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6" aria-busy="true">
-      <h1 className="text-xl font-semibold"><WorkspaceText text="Bookings" /></h1>
-      <p className="py-4 text-sm text-zinc-600" role="status"><WorkspaceText text="The latest schedule could not be checked. Appointment details are still loading." /></p>
-      <a href="" className="inline-flex min-h-11 items-center text-sm underline"><WorkspaceText text="Try again" /></a>
-    </main>;
-  }
-  return <main className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6" aria-busy="true">
-    <h1 className="text-xl font-semibold"><WorkspaceText text="Bookings" /></h1>
-    <p className="py-2 text-sm text-zinc-600">{data.range.label}</p>
-    {data.filters.tab === "calendar" ? <BookingGlance data={data} /> : <p role="status"><WorkspaceText text="Appointment details are loading." /></p>}
-  </main>;
+  return <BookingAgendaFallback hosted query={agendaQuery(params)}
+    feedback={{ checking: true, preview: data, error: data ? undefined : "unavailable" }} />;
 }
 
 async function CompleteBookingWorkspace({ params, context }: { params: BookingWorkspaceSearchParams; context: BookingPageContext }) {
@@ -103,10 +95,12 @@ async function BookingsPage({ searchParams }: BookingsPageProps) {
   // here can outlive an abandoned render before the child ever observes it.
   // The independent preview still streams while the complete child is pending.
   return (
-    <Suspense fallback={<Suspense fallback={<CheckingSchedule />}><SchedulePreview params={params} context={context} /></Suspense>}>
+    <Suspense fallback={<Suspense fallback={<BookingAgendaFallback hosted query={agendaQuery(params)} feedback={{ checking: true }} />}><SchedulePreview params={params} context={context} /></Suspense>}>
       <CompleteBookingWorkspace params={params} context={context} />
     </Suspense>
   );
 }
 
-export default withExperiencePage(BookingsPage);
+export default withExperiencePage(BookingsPage, {
+  pendingFallback: <BookingAgendaFallback hosted feedback={{ checking: true }} />,
+});

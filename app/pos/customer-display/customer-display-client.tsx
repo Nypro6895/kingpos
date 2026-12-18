@@ -37,7 +37,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { browserFullscreenSupported } from "@/lib/portable-fullscreen";
 import {
   confirmCustomerDisplayLiveDraftTip,
-  findLiveDraftCustomerByPhone,
   createLiveDraftCustomer,
   getCustomerDisplayLiveDraftTipOptions,
   getPosLiveDraft,
@@ -1560,6 +1559,7 @@ export function CustomerDisplayClient({
   const [reportedNameCheck, setReportedNameCheck] = useState(false);
   const [reportedAppOnly, setReportedAppOnly] = useState(false);
   const [identityCandidates, setIdentityCandidates] = useState<CustomerIdentityChoice[]>([]);
+  const separateCustomerPhone = useRef<string | null>(null);
   const [newCustomerKey, setNewCustomerKey] = useState<string | null>(null);
   const [receiptPrinting, setReceiptPrinting] = useState(false);
   const [checkInState, setCheckInState] = useState<CheckInState | null>(null);
@@ -1774,6 +1774,7 @@ export function CustomerDisplayClient({
       (snapshot.status === "draft" && !snapshot.customer && !hasMeaningfulReceipt(snapshot) && hasMeaningfulReceipt(previousSnapshot))
     ) {
       phoneEntryEditingRef.current = false;
+      separateCustomerPhone.current = null;
       standaloneCheckIn.current = false;
       cancelEntryRequests();
       setPhoneInput("");
@@ -1919,6 +1920,7 @@ export function CustomerDisplayClient({
       setIsServicePending(false);
       setConfirmedPhone(null);
       setPhoneInput(nextDigits);
+      separateCustomerPhone.current = null;
       setReportedNameCheck(false);
       setReportedAppOnly(false);
       setGuestConfirmed(false);
@@ -1945,6 +1947,7 @@ export function CustomerDisplayClient({
       options?: { newCustomer?: boolean },
     ) => {
       phoneEntryEditingRef.current = false;
+      separateCustomerPhone.current = null;
       setConfirmedPhone(phone);
       setGuestConfirmed(false);
       setIsChangingCustomer(false);
@@ -2020,9 +2023,7 @@ export function CustomerDisplayClient({
       if (transport) {
         result = await transport.command<Awaited<ReturnType<typeof submitCustomerDisplayPhone>>>("phone", { ...input, phone: localPhoneKey(input.phone), name: input.name?.trim(), requestId: ticket.requestId, checkInOnly, localCheckout, cartId: preview?.value.cartId, revision: preview?.value.revision });
       } else if (localCheckout && baseline) {
-        const found = input.name
-          ? await createLiveDraftCustomer({ ...input, name: input.name, token })
-          : await findLiveDraftCustomerByPhone({ phone: input.phone, token });
+        const found = await createLiveDraftCustomer({ ...input, name: input.name ?? "", token, requestId: ticket.requestId });
         result = !found.ok ? found : !found.data
           ? { ok: false, code: "profile_required", error: "Enter your name to continue." }
           : { ok: true, data: { mode: "checkout", visit: null, snapshot: { ...baseline, customer: found.data } } };
@@ -2425,6 +2426,14 @@ export function CustomerDisplayClient({
       return;
     }
 
+    if (identityChoice === null) {
+      separateCustomerPhone.current = phone;
+      setIdentityCandidates([]);
+      setCustomerNameInput("");
+      setCustomerStatus("Enter your name to continue as a separate customer.");
+      return;
+    }
+
     if (!name && !identityChoice) {
       setCustomerStatus("Customer name is required.");
       return;
@@ -2438,7 +2447,7 @@ export function CustomerDisplayClient({
     markCustomerInteraction();
     setError(null);
 
-    const result = await submitDisplayPhone({ name, phone, identityChoice: identityChoice ?? undefined, newCustomer: identityChoice === null });
+    const result = await submitDisplayPhone({ name, phone, identityChoice: identityChoice ?? undefined, newCustomer: separateCustomerPhone.current === phone });
 
     if (!result.ok && result.code === "request_superseded") return;
 
@@ -2578,6 +2587,7 @@ export function CustomerDisplayClient({
   }
 
   function returnToPhoneEntry() {
+    separateCustomerPhone.current = null;
     reportedScreenEpoch.current++;
     markCustomerInteraction();
     phoneEntryEditingRef.current = true;

@@ -1,0 +1,72 @@
+{
+  "kind": "change",
+  "changeId": "customer-checkin-unavailable-20261216",
+  "status": "ready",
+  "summary": "Fix Windows POS/Portable Customer check-in HTTP403 from missing Electron Origin. NEW WINDOWS INSTALLER REQUIRED; no web API, DB or iOS changes.",
+  "channels": [
+    "web"
+  ],
+  "nativePlatforms": [
+    "windows"
+  ],
+  "windowsInstallerRequired": true,
+  "webCodeChanged": false,
+  "iosBuildRequired": false,
+  "files": [
+    "desktop/main.cjs",
+    "desktop/policy.cjs",
+    "desktop/tests/customer-origin.electron.cjs",
+    "desktop/tests/renderer-session-request.test.cjs",
+    "DEPLOY_QUEUE.md",
+    "docs/customer-checkin-unavailable-20261216.md",
+    "releases/evidence/customer-checkin-unavailable-20261216/verification.json",
+    "releases/evidence/customer-checkin-unavailable-20261216/electron-origin-result.json",
+    "releases/evidence/customer-checkin-unavailable-20261216/windows-package-verification.json"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\customer-checkin-unavailable-20261216\\artifacts\\customer-checkin-unavailable-20261216\\frozen-source",
+    "commit": "61f2ea8955912bc429fdcd09290933f92bac550d"
+  },
+  "validation": [
+    {
+      "name": "Sandboxed Electron44.4.5: customer403 before; customer200/staff200 after; isolated cookies and Unicode body",
+      "result": "passed",
+      "evidence": "releases/evidence/customer-checkin-unavailable-20261216/electron-origin-result.json"
+    },
+    {
+      "name": "Desktop46 plus API/browser/security62 regression cases; lint/syntax/TypeScript/web build",
+      "result": "passed",
+      "evidence": "releases/evidence/customer-checkin-unavailable-20261216/verification.json"
+    },
+    {
+      "name": "Windows NSIS build, packaged source hashes/dependencies and executable module loading",
+      "result": "passed",
+      "evidence": "releases/evidence/customer-checkin-unavailable-20261216/windows-package-verification.json"
+    }
+  ],
+  "dependencies": [],
+  "releaseRequirements": [
+    "Integrate into current Windows baseline and choose newer published version",
+    "Build/publish/install the existing Windows Online channel only after explicit deploy authorization",
+    "Keep existing server Origin/auth/enrollment/visit guards and isolated Customer session",
+    "No production migration, environment change or iOS rebuild"
+  ],
+  "productionWrites": false,
+  "deployed": false,
+  "id": "426830a9-045e-485e-a7ae-dfbab0c850e5",
+  "recordedAt": "2026-12-17T02:26:57.525Z",
+  "worktree": "C:\\Reylumi-worktrees\\customer-checkin-unavailable-20261216",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "desktop/main.cjs": "67cb455d1b7e9fa22d7a4e3c42dd798549f85f707fe2af10397a085c5c791b5c",
+    "desktop/policy.cjs": "467dc11a8b7862021e2d8130bd2971beac7a9d9b5e18d1c15a32c4d57b1f4104",
+    "desktop/tests/customer-origin.electron.cjs": "efb913b953c0d09fde451ff685d6be090571c801ac57696e4648836d39774840",
+    "desktop/tests/renderer-session-request.test.cjs": "5cbfdcf48ecd057b0c4fb446d5ad824ebcd7a4a01226dd2433be4d7653827d23",
+    "DEPLOY_QUEUE.md": "a7b1380267f0fea540b3c51300393c97709026e9da5cb79952852bdf6b338f4a",
+    "docs/customer-checkin-unavailable-20261216.md": "10eeb4f1d2402ecc3c0aeb14bab9f3dbc38a3a517ae1e9b613e8c13772981272",
+    "releases/evidence/customer-checkin-unavailable-20261216/verification.json": "e4ef58c545c48f7d582c65e2cf38cdd2ce59ea36fc19e33115b8c1967076be88",
+    "releases/evidence/customer-checkin-unavailable-20261216/electron-origin-result.json": "62a78472ba554cc4b9a634e0b47357f97b196f717f1ee89358c09a713e8cecc0",
+    "releases/evidence/customer-checkin-unavailable-20261216/windows-package-verification.json": "9dd6feaf2bb9b7070f814d40c3a454ff1f079b2ff0b9b13e3d52e44c016dca43"
+  }
+}

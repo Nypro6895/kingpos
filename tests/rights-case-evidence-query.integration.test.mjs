@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import {startIsolatedSupabase} from './helpers/isolated-supabase-fixture.mjs';
+import {setFixturePhone} from './helpers/fixture-phone-proof.mjs';
 
 const migration='supabase/migrations/20261119011000_rights_case_evidence_query.sql';
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
@@ -18,7 +19,8 @@ test('actual full-schema authenticated case enumeration has no private pointers 
   },{allowConcurrentFixtureCleanup:true});
   const author=f.person('case-author'),reviewer=f.person('case-reviewer'),reader=f.person('case-reader'),stranger=f.person('case-stranger'),service={token:f.serviceToken};
   const svc=`set request.jwt.claims='{"role":"service_role"}';`;
-  f.sql(`update auth.users set phone='15550001891',phone_confirmed_at=now() where id='${author.authId}';
+  setFixturePhone(f,author,'15550001891');
+  f.sql(`
    insert into platform_admin_roles(slug,name) values('case-fixture-reviewer','Fixture reviewer'),('case-fixture-reader','Fixture reader');
    insert into platform_admin_role_permissions(role_id,permission_id) select r.id,p.id from platform_admin_roles r cross join platform_admin_permissions p
    where r.slug in('case-fixture-reviewer','case-fixture-reader') and(p.code in('admin.access','admin.reports.read')or(r.slug='case-fixture-reviewer'and p.code='admin.reports.update'));

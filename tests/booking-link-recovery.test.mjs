@@ -42,29 +42,43 @@ const sender = await compile('lib/booking-notifications.ts', {
   '@/lib/smtp-mail': `export const sendSmtp=async()=>{throw Error('Unexpected SMTP');};`,
 });
 test('SMS uses normalized saved US/international numbers and counts final link body before sending', async () => {
-  const before = globalThis.fetch, saved = { url: process.env.NEXT_PUBLIC_SUPABASE_URL, key: process.env.SUPABASE_SERVICE_ROLE_KEY, dispatchDisabled: process.env.KINGPOS_DISABLE_BACKGROUND_DISPATCH };
-  process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://fixture.invalid'; process.env.SUPABASE_SERVICE_ROLE_KEY = 'synthetic';
+  const before = globalThis.fetch;
+  const saved = new Map([
+    'NEXT_PUBLIC_SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY',
+    'KINGPOS_DISABLE_BACKGROUND_DISPATCH', 'REYLUMI_DISABLE_BACKGROUND_DISPATCH',
+  ].map(key => [key, process.env[key]]));
   Object.assign(state, { rpc: [], sends: [], updates: [], recoveryError: null, normal: [] });
   globalThis.fetch = async (url, init) => { state.sends.push({ url, init }); return Response.json({ sid: 'synthetic-message' }); };
   try {
+    process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://fixture.invalid';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'synthetic';
     for (const [recipient, expected] of [['(469) 555-1234', '+14695551234'], ['1 469 555 1234', '+14695551234'], ['+44 7700 900123', '+447700900123']]) {
       const outcome = await sender.sendBookingMessage({ id: id(30), salon_id: id(1), channel: 'sms', event_key: 'recovery:' + id(7), message: 'Your appointment', recipient });
       assert.equal(outcome.state, 'accepted'); const params = state.sends.at(-1).init.body;
       assert.equal(params.get('To'), expected); assert.ok(params.get('Body').includes(`https://reylumi.com/booking/manage/${token}`));
-      assert.equal(state.rpc.at(-1).name, 'booksms_reserve_send'); assert.equal(state.rpc.at(-1).args.p_reminder, false); assert.ok(state.rpc.at(-1).args.p_segments >= 1);
+      const reservation = state.rpc.at(-2);
+      assert.equal(reservation.name, 'booksms_reserve_send'); assert.equal(reservation.args.p_reminder, false); assert.ok(reservation.args.p_segments >= 1);
+      assert.equal(state.rpc.at(-1).name, 'booking_message_manage_path');
     }
     const reservations = state.rpc.filter(x => x.name === 'booksms_reserve_send').length;
     assert.equal((await sender.sendBookingMessage({ id: id(30), salon_id: id(1), channel: 'sms', event_key: 'recovery:' + id(7), message: 'Your appointment', recipient: '123' })).state, 'failed');
     assert.equal(state.rpc.filter(x => x.name === 'booksms_reserve_send').length, reservations); assert.equal(state.sends.length, 3);
     state.normal = [{ id: id(31), salon_id: id(1), channel: 'sms', event_key: 'confirmed', message: 'Your appointment', recipient: '(469) 555-1234' }];
     state.recoveryError = { code: 'fixture-unavailable' };
-    // The sender and fetch above are synthetic; the outer QA server stays disabled.
+    // Enable dispatch only inside this test's synthetic provider and fetch boundary.
     process.env.KINGPOS_DISABLE_BACKGROUND_DISPATCH = '0';
+    process.env.REYLUMI_DISABLE_BACKGROUND_DISPATCH = '0';
     await assert.rejects(sender.dispatchBookingMessages(), /Unable to claim requested booking links/);
     assert.equal(state.sends.length, 4, 'An unavailable recovery queue must not prevent an already claimed normal notification from sending');
     assert.equal(state.updates.length, 1); assert.equal(state.updates[0].state, 'accepted');
 
-  } finally { globalThis.fetch = before; for (const [key, value] of [['NEXT_PUBLIC_SUPABASE_URL', saved.url], ['SUPABASE_SERVICE_ROLE_KEY', saved.key], ['KINGPOS_DISABLE_BACKGROUND_DISPATCH', saved.dispatchDisabled]]) { if (value === undefined) delete process.env[key]; else process.env[key] = value; } }
+  } finally {
+    for (const [key, value] of saved) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+    globalThis.fetch = before;
+  }
 });
 
 test('recovery queue preserves delivery gates, retry safety, stored-contact authority and owner permissions', async t => {

@@ -26,6 +26,7 @@ type Props = {
   onEditingChange?: (editing: boolean) => void;
   viewControl?: ReactNode;
   relatedActions?: (booking: BookingWorkspaceItem) => ReactNode;
+  relatedMenuActions?: (booking: BookingWorkspaceItem) => ReactNode;
 };
 const subscribeWidth = (listener: () => void) => { window.addEventListener("resize", listener); return () => window.removeEventListener("resize", listener); };
 const columnCount = () => window.innerWidth < 640 ? 1 : window.innerWidth < 980 ? 2 : window.innerWidth < 1280 ? 4 : 6;
@@ -37,7 +38,7 @@ function salonDate(instant: string, timezone: string) {
   return { date: `${part("year")}-${part("month")}-${part("day")}`, minutes: Number(part("hour")) * 60 + Number(part("minute")) };
 }
 
-export function OwnerDayCalendar({ bookings, options, date, timezone, staffId, intervalMinutes, canCreate, filtered, onCreate, onSaved, onEditingChange, viewControl, relatedActions }: Props) {
+export function OwnerDayCalendar({ bookings, options, date, timezone, staffId, intervalMinutes, canCreate, filtered, onCreate, onSaved, onEditingChange, viewControl, relatedActions, relatedMenuActions }: Props) {
   const count = useSyncExternalStore(subscribeWidth, columnCount, () => 1);
   const [selected, setSelected] = useState("all");
   const [page, setPage] = useState(0);
@@ -123,7 +124,7 @@ export function OwnerDayCalendar({ bookings, options, date, timezone, staffId, i
     {selectedBooking ? <div className={styles.inlinePanel} ref={inlineHost} data-calendar-inline-booking={selectedBooking.id}>
       {!editing ? <header><h2><WorkspaceText text="Appointment details" /> · {selectedBooking.customer?.name ?? <WorkspaceText text="Unknown customer" />}</h2><button type="button" aria-label="Close appointment details" onClick={() => setInlinePanel(null)}>×</button></header> : null}
       {editing ? <AppointmentRowQuickEditor key={selectedBooking.id} ref={editor} booking={selectedBooking} timezone={timezone} onBack={() => setInlinePanel(null)} onSaved={booking => { callbacks.current.onSaved?.(booking); setInlinePanel({ scope: panelScope, bookingId: booking.id, booking, kind: "details" }); }} />
-        : <div className="owner-agenda-expanded"><OwnerAppointmentInlineDetails booking={selectedBooking} timezone={timezone} canManage={canCreate} />{relatedActions?.(selectedBooking)}</div>}
+        : <div className="owner-agenda-expanded"><OwnerAppointmentInlineDetails booking={selectedBooking} timezone={timezone} canManage={canCreate} relatedActions={relatedActions?.(selectedBooking)} /></div>}
     </div> : null}
     <div className={styles.scroll} ref={scroll} inert={editing ? true : undefined}>
       <div className={styles.heading} style={{ gridTemplateColumns: template }}><span><WorkspaceText text="Time" /></span>{columns.map((column, index) => <strong key={column.id}><span>{column.name}</span>{index === columns.length - 1 ? <span className={styles.viewControl}>{viewControl}</span> : null}</strong>)}</div>
@@ -142,7 +143,7 @@ export function OwnerDayCalendar({ bookings, options, date, timezone, staffId, i
               <button type="button" className={styles.appointment} onClick={() => openInline(item.booking, "details")}>
               <strong>{item.booking.customer?.name ?? "Unknown customer"}</strong><span>{timeLabel(item.from)}–{timeLabel(item.to)}</span><small>{item.booking.serviceNames.join(" · ")}</small>
               </button>
-              <AppointmentRowMenu booking={item.booking} canManage={canCreate} timezone={timezone} onDetails={() => openInline(item.booking, "details")} onQuickEdit={() => openInline(item.booking, "edit")} />
+              <AppointmentRowMenu booking={item.booking} canManage={canCreate} timezone={timezone} relatedActions={relatedMenuActions?.(item.booking)} onDetails={() => openInline(item.booking, "details")} onQuickEdit={() => openInline(item.booking, "edit")} />
             </div>)}
             {!beginning.length && occupying.length ? <span className={styles.busy}><WorkspaceText text="Booked" /></span> : !occupying.length && blocked ? <span className={styles.busy}><WorkspaceText text="Unavailable" /></span> : !occupying.length ? <button type="button" className={styles.slot} disabled={!canCreate || past}
               aria-label={`New appointment ${date} ${timeLabel(time)}, ${column.name}`} onClick={() => onCreate({ startLocal, staffId: column.id === "__other" ? null : column.id || null })}>

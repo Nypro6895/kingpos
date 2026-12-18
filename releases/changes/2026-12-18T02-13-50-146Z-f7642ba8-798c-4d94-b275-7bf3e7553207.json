@@ -1,0 +1,83 @@
+{
+  "files": [
+    "app/pos/pos-approved-layout.css",
+    "tests/portable-completion-keyboard-layout.browser.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "status": "ready",
+  "summary": "Resize the Current Portable amount keypad and digits on tablets, preserve checkout and the large desktop layout. Rebuild bundled iOS UI during release. Browser acceptance only.",
+  "dependencies": [],
+  "kind": "change",
+  "source": {
+    "baseline": "a9d8a3a2a616d3780d5674bfe4ae0a99cca27543",
+    "commit": "cf82deb457147aabd05b9d6391ee174ef8840c07",
+    "snapshot": "C:\\Reylumi\\artifacts\\portable-keypad-tablet-20261217\\source"
+  },
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "changeId": "portable-keypad-tablet-20261217",
+  "validation": [
+    {
+      "name": "Production build with 336 pages and 593 offline assets",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/portable-keypad-tablet-20261217/build.log"
+    },
+    {
+      "name": "TypeScript noEmit",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/portable-keypad-tablet-20261217/type-status.txt"
+    },
+    {
+      "name": "Scoped lint and baseline comparison. No new findings. Full lint retains 25 errors and 186 warnings.",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/portable-keypad-tablet-20261217/lint-comparison.txt"
+    },
+    {
+      "name": "Chromium targeted regression tests 56/56 including 27 viewport matrix and layout switch",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/portable-keypad-tablet-20261217/chromium-test.log"
+    },
+    {
+      "name": "WebKit keyboard and layout tests 11/11",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/portable-keypad-tablet-20261217/webkit-test.log"
+    },
+    {
+      "name": "Portable Next CSS cascade and associated workspace regressions 5/5",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/portable-keypad-tablet-20261217/next-parity.log"
+    },
+    {
+      "name": "Chromium built CSS, 38 sizes with populated, empty and long tickets. Fixture intentionally declines draft writes.",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/portable-keypad-tablet-20261217/full-after/checks.json"
+    },
+    {
+      "name": "WebKit built CSS, 38 sizes by 3 states, including low portrait and landscape bounds.",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/portable-keypad-tablet-20261217/full-webkit/checks.json"
+    },
+    {
+      "name": "Local app bundle verification targeting Safari 16 without writing native assets",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/portable-keypad-tablet-20261217/native.log"
+    },
+    {
+      "name": "18 matched before and after screenshot pairs. Unchanged 1440x900 and 1920x1080 image hashes.",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/portable-keypad-tablet-20261217/Portable.html"
+    }
+  ],
+  "id": "f7642ba8-798c-4d94-b275-7bf3e7553207",
+  "recordedAt": "2026-12-18T02:13:50.146Z",
+  "worktree": "C:\\Reylumi-worktrees\\portable-keypad-tablet-20261217",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "app/pos/pos-approved-layout.css": "f7f755168b665859ac16af2125b3bbe52bfef6f809bd583f8f2abfb822e1f963",
+    "tests/portable-completion-keyboard-layout.browser.test.mjs": "b7e78719909fdced397d8667f28c5e617b934d26f8891fba5661cfa1838797bd",
+    "DEPLOY_QUEUE.md": "9025c8995c3b933cb30093687398ea2e12160f9d44c34495f9e346e619ce31d0"
+  }
+}

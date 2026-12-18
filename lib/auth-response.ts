@@ -9,6 +9,7 @@
     factorId: string;
     factorType: "phone" | "totp";
     phone: string | null;
+    methods?: { factorId: string; factorType: "phone" | "totp"; phone: string | null }[];
   };
   redirectTo?: string;
   accountExists?: boolean;

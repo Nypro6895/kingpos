@@ -125,7 +125,7 @@ before(async () => {
       b.onResolve({ filter: /\/(app-local-host|experience-persistent-cache)$/ }, a => ({ path: a.path.split('/').at(-1), namespace: 'fixture' }));
       b.onLoad({ filter: /.*/, namespace: 'fixture' }, a => ({ loader: 'js', contents: a.path === 'app-local-host'
         ? 'export const getAppLocalHost=()=>window.host;'
-        : 'export const getExperienceOfflineGrant=()=>null;export const isExperienceSnapshotAuthorized=()=>false;export const readExperienceSnapshot=async()=>null;export const writeExperienceSnapshot=async()=>{};export const removeExperienceSnapshot=async()=>{};' }));
+        : 'export const getExperienceOfflineGrant=()=>null;export const isExperienceSnapshotAuthorized=()=>false;export const readExperienceSnapshot=async()=>null;export const writeExperienceSnapshot=async()=>{};export const removeExperienceSnapshot=async()=>{};export const redactStaffContactSnapshots=async()=>{};' }));
     } }],
   });
   server = createServer((req, res) => {

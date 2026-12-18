@@ -21,8 +21,14 @@ function closeCompactPanel(element: HTMLElement | null) {
 }
 
 /** Close the containing menu before an action opens another top-layer panel. */
-export function dismissCompactFilters(source: Element) {
-  closeCompactPanel(source.closest<HTMLElement>("[data-compact-filter-panel]"));
+export function dismissCompactFilters(source: Element, restoreFocus = false) {
+  const panel = source.closest<HTMLElement>("[data-compact-filter-panel]");
+  const trigger = restoreFocus && panel?.id
+    ? Array.from(panel.ownerDocument.querySelectorAll<HTMLElement>("[aria-controls]"))
+      .find(element => element.getAttribute("aria-controls")?.split(/\s+/).includes(panel.id))
+    : null;
+  closeCompactPanel(panel);
+  if (trigger?.isConnected) trigger.focus({ preventScroll: true });
 }
 
 /** Both top-layer variants keep controls in their original form while closed. */

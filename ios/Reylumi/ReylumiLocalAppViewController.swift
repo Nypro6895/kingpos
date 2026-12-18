@@ -97,6 +97,10 @@ final class ReylumiLocalAppViewController: UIViewController, WKNavigationDelegat
         configuration.setURLSchemeHandler(ReylumiLocalSchemeHandler(bundle: bundle), forURLScheme: ReylumiLocalBundle.scheme)
         configuration.userContentController.addScriptMessageHandler(ReylumiWeakLocalMessageHandler(self), contentWorld: .page, name: "appLocal")
         configuration.userContentController.add(ReylumiWeakLocalUIHandler(self), name: "reylumi")
+        configuration.userContentController.addScriptMessageHandler(CampaignWebsiteBridge { [weak self] view, url in
+            guard let self, self.webView === view else { return false }
+            return self.bundle.owns(url)
+        }, contentWorld: .page, name: CampaignWebsiteBridge.name)
         let metadata = (try? JSONSerialization.data(withJSONObject: transport.metadata)).map { String(decoding: $0, as: UTF8.self) } ?? "{}"
         var script = "window.__reylumiAppLocalContext=\(metadata);\n"
         if transport.diagnostics.isEnabled { script += "window.__reylumiDiagnosticsEnabled=true;\n" }

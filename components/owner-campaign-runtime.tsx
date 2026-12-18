@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { dismissCampaignPromptAction, ownerCampaignPromptAction } from "@/app/campaigns/actions";
 import { OwnerCampaignDialog } from "./owner-campaign-dialog";
+import { isReylumiIOSClient } from "@/lib/ios-client";
 import type { CampaignPrompt, OwnerCampaignSettings } from "@/types/owner-campaign";
 import type { PostCommentTarget } from "@/types/post-comments";
 
@@ -16,7 +17,7 @@ export function OwnerCampaignRuntime({ scope, settings, location, availableCredi
   const [prompt, setPrompt] = useState<CampaignPrompt | null>(null);
   useTransientOverlay(() => setPrompt(null), Boolean(prompt));
   useEffect(() => {
-    if (excluded || !settings.enabled) return;
+    if (excluded || !settings.enabled || isReylumiIOSClient(navigator.userAgent)) return;
     let alive = true;
     const check = () => { if (document.visibilityState !== "visible" || document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) return; void ownerCampaignPromptAction().then(result => { if (alive && result) setPrompt(result); }).catch(() => {}); };
     const timer = window.setTimeout(check, 2000);

@@ -19,7 +19,7 @@ test('account contact uses own identity, keeps saved contact and never turns ano
   assert.equal(contact(user,auth).phone,'+14695551234');
   assert.equal(contact({...user,phone:'(214) 555-1234'},auth).phone,'(214) 555-1234');
   assert.equal(contact(user,{...auth,id:'account-b'}).phone,null);
-  assert.equal(contact(user,{...auth,phone_confirmed_at:undefined}).phone,'+14695559999');
+  assert.equal(contact(user,{...auth,phone_confirmed_at:undefined}).phone,null, 'signup metadata cannot revive a removed contact');
   assert.equal(contact(user,{...auth,phone_confirmed_at:undefined,user_metadata:{}}).phone,null);
   assert.equal(contact({...user,email:null},auth).email,null);
   assert.deepEqual(user,{auth_user_id:'account-a',phone:null,email:'saved@example.test'});

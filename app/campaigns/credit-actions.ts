@@ -1,5 +1,6 @@
 "use server";
 import { requireCampaignOwner } from "@/lib/owner-campaigns";
+import { requireCampaignSpendingAllowed } from "@/lib/campaign-spending-server";
 import { revalidatePath } from "next/cache";
 import type { CampaignWallet } from "@/types/owner-campaign";
 import { campaignPaymentReady, createCreditCheckout, createCampaignCardSetup, finishCampaignCardSetup, getCampaignCardSummary } from "@/lib/campaign-payments";
@@ -34,6 +35,7 @@ export async function setCampaignPluginAction(installed:boolean) {
 export async function saveCampaignTopupAction(input:{enabled:boolean;amount:number;threshold:number;limit:number}) {
   try {
     const {client,salonId,userId}=await requireCampaignOwner();
+    if (input.enabled !== false) await requireCampaignSpendingAllowed();
     if(typeof input.enabled!=="boolean" || ![500,1500,5000].includes(input.amount) || !Number.isSafeInteger(input.threshold) || input.threshold<0 || input.threshold>5000 || !Number.isSafeInteger(input.limit) || input.limit<input.amount || input.limit>100000) throw new Error("Choose a valid amount and monthly limit.");
     if(input.enabled && !(await campaignPaymentReady()))throw new Error("Automatic top-ups will be available when payment is connected.");
     const {error}=await client.rpc("campaign_credit_preferences",{p_salon:salonId,p_owner:userId,p_enabled:input.enabled,p_amount:input.amount,p_threshold:input.threshold,p_limit:input.limit});
@@ -44,6 +46,7 @@ export async function saveCampaignTopupAction(input:{enabled:boolean;amount:numb
 export async function buyCampaignCreditsAction(credits:number,saveCard:boolean) {
   try {
     const owner=await requireCampaignOwner();
+    await requireCampaignSpendingAllowed();
     if(![500,1500,5000].includes(credits) || typeof saveCard!=="boolean")throw new Error("Choose an available credit pack.");
     if(!(await campaignPaymentReady()))throw new Error("Credit purchases will be available when payment is connected.");
     const url=await createCreditCheckout(owner,credits,saveCard);
@@ -61,7 +64,11 @@ export async function campaignPaymentControlAction(action: "block" | "unblock" |
   } catch (error) { return { ok: false, message: error instanceof Error ? error.message : "Please retry." }; }
 }
 export async function campaignCardSetupAction() {
-  try { return { ok: true, url: await createCampaignCardSetup(await requireCampaignOwner()), message: "Continue to save your card securely." }; }
+  try {
+    const owner = await requireCampaignOwner();
+    await requireCampaignSpendingAllowed();
+    return { ok: true, url: await createCampaignCardSetup(owner), message: "Continue to save your card securely." };
+  }
   catch (error) { return { ok: false, message: error instanceof Error ? error.message : "Please retry." }; }
 }
 export async function completeCampaignCardAction(session: string) {

@@ -7,6 +7,7 @@ import sharp from 'sharp';
 import {build} from 'esbuild';
 import {taxErasureFixture,seedPerson,personId} from './helpers/tax-erasure-fixture.mjs';
 import {startIsolatedSupabase} from './helpers/isolated-supabase-fixture.mjs';
+import {setFixturePhone} from './helpers/fixture-phone-proof.mjs';
 
 const migration='supabase/migrations/20261118220000_public_post_media_deletion.sql';
 const source=fs.readFileSync(migration,'utf8');
@@ -185,7 +186,8 @@ test('real PostgreSQL lock races and real Storage API removal checkpoint',{
  try{
   f=await startIsolatedSupabase('post-media-deletion',images,{allowConcurrentFixtureCleanup:true});
   const person=f.person('post-media-author'),service={token:f.serviceToken};
-  f.sql(`update auth.users set phone='15550001841',phone_confirmed_at=now() where id='${person.authId}';`);
+  setFixturePhone(f,person,'15550001841');
+
   const serviceContext=`set request.jwt.claims='{"role":"service_role"}';`;
   const docker=process.env.TEST_DOCKER_PATH||'C:/Program Files/Docker/Docker/resources/bin/docker.exe';
   const context=process.env.TEST_DOCKER_CONTEXT||'desktop-linux';
