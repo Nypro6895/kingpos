@@ -1,3 +1,12 @@
+## 2026-12-18 — Khôi phục Explore khi iPhone dừng ở Loading
+- Phạm vi: iOS 1.0.1, ứng dụng đóng gói cho iPhone và iPad.
+- File chính: app/local-app/entry.tsx, tests/app-local-explore-denial.browser.test.mjs, vercel.json.
+- Thay đổi & lý do: khi máy chủ từ chối xác thực ngay tại Explore, dừng điều hướng về chính trang đang mở. Dùng lại hai nút đăng nhập và tiếp tục với tư cách khách. Ẩn khung tải Explore khi phiên bị từ chối.
+- Ảnh hưởng / rủi ro: thu hồi quyền cũ trước khi hiển thị. Giữ địa chỉ quay về của trang riêng, không xóa cookie, không tự cấp phiên khách, không gửi lại lệnh ghi hay thanh toán. Nếu máy chủ tiếp tục từ chối, người dùng vẫn có thể đăng nhập qua HTTPS. Giữ bản sửa WebKit cho iPad.
+- Cần làm khi deploy: dựng lại tài nguyên cục bộ bằng quy trình iOS, đối chiếu ứng dụng đã ký và kiểm tra TestFlight nội bộ trên hai máy. Tắt tự triển khai web cho riêng nhánh CI. Không gửi App Review.
+- Đã kiểm tra: iPhone thật bản 120 hiển thị Loading cùng phần tìm kiếm trong WebView, không có nút khôi phục. Tái hiện bằng 401 giả lập, chưa xác nhận HTTP của máy thật. Gói mới đạt lint, TypeScript, 14 kiểm thử và 52 trường hợp trên Chromium ở 23 kích thước. Kiểm thử đầy đủ iOS và nghiệm thu máy thật được ghi riêng sau khi hoàn tất.
+- Trạng thái: chờ deploy
+
 ## 2026-12-18 — Sửa lỗi văng khi WebKit thiếu yêu cầu trang nguồn trên iPad
 - Phạm vi: iOS 1.0.1, iPad và iPhone, TestFlight nội bộ.
 - File chính: WebFrameRequest.swift, WebFrameRequestTests.swift, hai WebView controller, CampaignWebsiteBridge, ReylumiNotifications, ReylumiPortableBridge, vercel.json.

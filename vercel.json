@@ -1,6 +1,7 @@
 {
   "git": {
     "deploymentEnabled": {
+      "release/iphone-startup-20261218-1311": false,
       "release/ipad-hotfix-20261218-1226": false,
       "codex/ios-session-role-stability-20261019": false,
       "release/combined-20261217-2055": false,

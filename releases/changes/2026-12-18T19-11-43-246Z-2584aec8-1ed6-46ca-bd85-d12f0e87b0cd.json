@@ -1,0 +1,37 @@
+{
+  "kind": "change",
+  "changeId": "ios-iphone-explore-session-recovery-20261218",
+  "status": "working",
+  "summary": "Recover the signed app when Explore is left showing Loading without a retry after session verification. Preserve the iPad WebKit fix, authority checks and existing guest path.",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "app/local-app/entry.tsx",
+    "tests/app-local-expired-session-recovery.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "dependencies": [
+    "ios-webkit-empty-source-frame-20261218"
+  ],
+  "source": {
+    "commit": "bc3b6049ae3b98f16e0ff047d6d02216624956f4",
+    "snapshot": "C:\\Reylumi-worktrees\\iphone-startup-20261218-1311"
+  },
+  "validation": [
+    {
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\ipad-hotfix\\explore-phone-20261218-131010.json",
+      "name": "Physical iPhone build 120 shows the Explore search control with a web loader and no retry",
+      "result": "passed"
+    },
+    {
+      "result": "pending",
+      "name": "Session denial and guest recovery regression"
+    }
+  ],
+  "id": "2584aec8-1ed6-46ca-bd85-d12f0e87b0cd",
+  "recordedAt": "2026-12-18T19:11:43.246Z",
+  "worktree": "C:\\Reylumi-worktrees\\iphone-startup-20261218-1311",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}
