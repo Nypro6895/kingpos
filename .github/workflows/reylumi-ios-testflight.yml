@@ -1,30 +1,61 @@
-name: Reylumi TestFlight
+name: Verify and export the signed iOS candidate without an Apple upload
 on:
   workflow_dispatch:
-  push:
-    branches: [codex/reylumi-ios-webview]
-    paths:
-      - '.github/workflows/reylumi-ios-testflight.yml'
-      - 'ios/scripts/testflight.sh'
+    inputs:
+      release_source_commit:
+        description: Exact new source requiring fresh full native gates
+        required: true
+        type: string
 permissions:
   contents: read
 concurrency:
   group: reylumi-testflight
   cancel-in-progress: false
 jobs:
-  upload:
-    runs-on: macos-15
-    timeout-minutes: 45
+  signed-export:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/qa/store-sign-20261218-0002' && inputs.release_source_commit == '5bba7a4607e3a027b3e4be7e04bb73552342ded1'
+    runs-on: macos-15-intel
+    timeout-minutes: 75
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      REYLUMI_COLD_POS_PREFLIGHT: '1'
+      REYLUMI_SIMULATOR_FAMILY: iphone
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 5bba7a4607e3a027b3e4be7e04bb73552342ded1
+      - name: Verify exact new source and Xcode
+        run: |
+          test "$(git rev-parse HEAD)" = "5bba7a4607e3a027b3e4be7e04bb73552342ded1"
+          python3 - <<'PY'
+          import subprocess
+          assert subprocess.check_output(['xcodebuild','-version'],text=True).strip()=='Xcode 26.3\nBuild version 17C529'
+          PY
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
+      - name: Bind reviewed GET tools to runner temporary paths
+        run: |
+          printf '%s\n' "RECOVERY_H_ASSETS=$RUNNER_TEMP/reylumi-profile-read" >> "$GITHUB_ENV"
+          printf '%s\n' "REYLUMI_PROFILE_FETCH_AUDIT=$RUNNER_TEMP/reylumi-approved-profile-fetch-audit.jsonl" >> "$GITHUB_ENV"
+      - name: Materialize reviewed scoped GET tools outside checkout
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from'node:fs';import path from'node:path';import{gunzipSync}from'node:zlib';import{createHash}from'node:crypto';
+          const assets=JSON.parse(gunzipSync(Buffer.from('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','base64')).toString()),expected={"approved-profile-fetch-loader.mjs":"43456d49e984a6b70feead016c3650266eed5cf8c249ce9c2bf30eb1d84ea466","profile-get-probe.mjs":"cd40af06e4eea17e35469b46f1d94726beb9e39c5af70c025754ce5a9f403b7d"};fs.mkdirSync(process.env.RECOVERY_H_ASSETS,{recursive:true});for(const[name,body]of Object.entries(assets)){if(createHash('sha256').update(body).digest('hex')!==expected[name])throw Error('REVIEWED_ASSET_CHANGED');fs.writeFileSync(path.join(process.env.RECOVERY_H_ASSETS,name),body,{flag:'wx',mode:0o600});}
+          NODE
+      - name: GET-only approved profile diagnostic before full build
+        env:
+          REYLUMI_APPROVED_PROFILE_READ_RETRY: '1'
+          NODE_OPTIONS: --import=${{ runner.temp }}/reylumi-profile-read/approved-profile-fetch-loader.mjs
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          APP_STORE_CONNECT_KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+        run: node "$RECOVERY_H_ASSETS/profile-get-probe.mjs"
       - run: npm ci
-      - name: Rebuild source-bound production bundle (Services pilot OFF)
+      - name: Rebuild exact new source-bound production bundle
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
@@ -33,39 +64,260 @@ jobs:
           KINGPOS_DISABLE_BACKGROUND_DISPATCH: '1'
           NEXT_TELEMETRY_DISABLED: '1'
         run: node scripts/ios/local-bundle-release.mjs prepare
-      - run: brew install xcodegen
+      - name: Verify actual compiled Booking review CSS
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';import path from 'node:path';import{createHash}from'node:crypto';import{createRequire}from'node:module';import{execFileSync}from'node:child_process';import{fileURLToPath}from'node:url';
+          const require=createRequire(path.join(process.cwd(),'package.json')),ts=require('typescript'),postcss=require('postcss'),hash=b=>createHash('sha256').update(b).digest('hex'),check=(v,m)=>{if(!v)throw Error(m)};
+          export function inspectCompiledReview(js,css){
+           const ast=ts.createSourceFile('actual-app.js',js,ts.ScriptTarget.Latest,true,ts.ScriptKind.JS),candidates=[],anchors=['root','shell','progress','service','check','staffGroup','auth','avatar','textLink'];
+           function visit(node){if(ts.isObjectLiteralExpression(node)){const values={};for(const property of node.properties)if(ts.isPropertyAssignment(property)&&(ts.isIdentifier(property.name)||ts.isStringLiteral(property.name))&&ts.isStringLiteral(property.initializer))values[property.name.text]=property.initializer.text;if(anchors.every(k=>typeof values[k]==='string'))candidates.push({auth:values.auth,textLink:values.textLink});}ts.forEachChild(node,visit);}visit(ast);
+           check(candidates.length===1&&Object.values(candidates[0]).every(x=>/^[A-Za-z_][A-Za-z0-9_-]*$/.test(x)),'Exact emitted Booking CSS-module mapping is not unique');
+           const mapped=candidates[0],selector='.'+mapped.auth+'>button.'+mapped.textLink,baseHeightSelector='.'+mapped.textLink,root=postcss.parse(css),matches=[],heights=[];
+           root.walkRules(rule=>{const parents=[];for(let p=rule.parent;p;p=p.parent)if(p.type==='atrule')parents.push(p.name);if(parents.some(name=>name!=='layer'))return;const selectors=rule.selector.split(',').map(x=>x.replace(/\s+/g,''));if(selectors.includes(selector)){const declarations={};rule.walkDecls(d=>declarations[d.prop]=d.value);matches.push(declarations);}if(selectors.includes(baseHeightSelector))rule.walkDecls('min-height',d=>heights.push(d.value));});
+           check(matches.length===1&&matches[0]['min-width']==='44px'&&matches[0]['justify-content']==='center'&&heights.at(-1)==='44px','Actual compiled Booking Edit/Done 44px rule missing');return{moduleMapping:mapped,compiledSelector:selector,targetRule:{minWidth:matches[0]['min-width'],justifyContent:matches[0]['justify-content']},retainedBaseMinHeight:heights.at(-1)};
+          }
+          export function verifyCurrentBundle(source){
+           check(/^[a-f0-9]{40}$/.test(source??''),'Exact source required');const repo=process.cwd(),cssSourcePath='app/book/[salonId]/booking-wizard.module.css',sourceCss=execFileSync('git',['cat-file','blob',source+':'+cssSourcePath],{cwd:repo});check(sourceCss.equals(fs.readFileSync(path.join(repo,cssSourcePath))),'Working Booking stylesheet differs from frozen Git source');
+           const folder=path.join(repo,'ios/Reylumi/LocalAppBundle'),css=fs.readFileSync(path.join(folder,'app.css')),js=fs.readFileSync(path.join(folder,'app.js')),manifestRaw=fs.readFileSync(path.join(folder,'manifest.json')),manifest=JSON.parse(manifestRaw);check(manifest.files.find(f=>f.path==='app.css')?.sha256===hash(css)&&manifest.files.find(f=>f.path==='app.js')?.sha256===hash(js),'Actual compiled bundle hashes differ from manifest');
+           const proof={verified:true,checkedAt:new Date().toISOString(),source,sourceCssPath:cssSourcePath,sourceCssSha256:hash(sourceCss),appCssSha256:hash(css),appJavaScriptSha256:hash(js),bundleBuildId:manifest.buildId,bundleManifestSha256:hash(manifestRaw),...inspectCompiledReview(js.toString(),css.toString()),appJavaScriptMayRemainByteIdentical:true,proofIsReadOnly:true,physicalHitboxMeasured:false,packageBytesChangedByProof:false};fs.mkdirSync(path.join(repo,'ios/build'),{recursive:true});fs.writeFileSync(path.join(repo,'ios/build/booking-review-css-proof.json'),JSON.stringify(proof,null,2)+'\n',{flag:'wx'});console.log(JSON.stringify(proof));return proof;
+          }
+          if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))verifyCurrentBundle(process.argv[2]);
+          verifyCurrentBundle('5bba7a4607e3a027b3e4be7e04bb73552342ded1');
+          NODE
+      - name: Build exact tested XcodeGen2.49.0
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --proto "=https" --proto-redir "=https" "https://github.com/yonaskolb/XcodeGen/releases/download/2.49.0/xcodegen.artifactbundle.zip" -o xcodegen.artifactbundle.zip
+          echo "06e03a845e559e433f7f74e44c95f40e098ce0a0b9eb55a46fccabd83ed0db18  xcodegen.artifactbundle.zip" | shasum -a 256 --check
+          unzip -q xcodegen.artifactbundle.zip
+          bin="$RUNNER_TEMP/xcodegen.artifactbundle/xcodegen-2.49.0-macosx/bin"
+          test -x "$bin/xcodegen"
+          export PATH="$bin:$PATH"
+          test "$(xcodegen --version)" = "Version: 2.49.0"
+          echo "$bin" >> "$GITHUB_PATH"
       - name: Test simulator and unsigned archive
         working-directory: ios
         run: bash scripts/check-build.sh
-      - name: Sign and upload to TestFlight
+      - name: Verify distribution signature and export locally
         working-directory: ios
-        shell: bash
         env:
+          REYLUMI_APPROVED_PROFILE_READ_RETRY: '1'
+          NODE_OPTIONS: --import=${{ runner.temp }}/reylumi-profile-read/approved-profile-fetch-loader.mjs
           IOS_DISTRIBUTION_P12: ${{ secrets.IOS_DISTRIBUTION_P12 }}
           IOS_DISTRIBUTION_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_PASSWORD }}
           IOS_PROVISIONING_PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE }}
           APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
           APP_STORE_CONNECT_KEY_ID: ${{ vars.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ vars.APP_STORE_CONNECT_ISSUER_ID }}
-          APP_STORE_CONNECT_APP_ID: ${{ vars.APP_STORE_CONNECT_APP_ID }}
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
-        run: bash scripts/testflight.sh
+          APP_STORE_CONNECT_APP_ID: ${{ vars.APP_STORE_CONNECT_APP_ID }}
+        run: |
+          set -euo pipefail
+          test "$(git hash-object scripts/testflight.sh)" = 6aa299dc73cedc30eda7923f0951dceb0253e63a
+          node -e 'require("fs").writeFileSync(process.env.RUNNER_TEMP+"/signed-export-only.sh",Buffer.from("IyEvYmluL2Jhc2gKc2V0IC1ldW8gcGlwZWZhaWwKdW1hc2sgMDc3ClJPT1Q9IiRQV0QiCiMgRmFpbCBiZWZvcmUgY3JlYXRpbmcvaW1wb3J0aW5nIHNpZ25pbmcgbWF0ZXJpYWwgd2hlbiBzb3VyY2Ugb3IgYnVuZGxlIGlzIHN0YWxlLgpub2RlIC4uL3NjcmlwdHMvaW9zL2xvY2FsLWJ1bmRsZS1yZWxlYXNlLm1qcyB2ZXJpZnkKU0lHTklORz0kKG1rdGVtcCAtZCAiJFJVTk5FUl9URU1QL3JleWx1bWktc2lnbmluZy5YWFhYWFgiKQpLRVlDSEFJTj0iJFNJR05JTkcvc2lnbmluZy5rZXljaGFpbi1kYiIKS0VZQ0hBSU5fUEFTU1dPUkQ9JChvcGVuc3NsIHJhbmQgLWhleCAyNCkKUFJPRklMRV9QQVRIPSIiClBST0ZJTEVfTEVHQUNZPSIiCmNsZWFudXAoKSB7CiAgc2VjdXJpdHkgZGVsZXRlLWtleWNoYWluICIkS0VZQ0hBSU4iID4vZGV2L251bGwgMj4mMSB8fCB0cnVlCiAgaWYgWyAtbiAiJFBST0ZJTEVfUEFUSCIgXTsgdGhlbiBybSAtZiAiJFBST0ZJTEVfUEFUSCIgIiRQUk9GSUxFX0xFR0FDWSI7IGZpCiAgcm0gLWYgIiRTSUdOSU5HL2NlcnRpZmljYXRlLnAxMiIgIiRTSUdOSU5HL3Byb2ZpbGUubW9iaWxlcHJvdmlzaW9uIiAiJFNJR05JTkcvcHJvZmlsZS5wbGlzdCIgIiRTSUdOSU5HL3ByaXZhdGVfa2V5cy9BdXRoS2V5XyR7QVBQX1NUT1JFX0NPTk5FQ1RfS0VZX0lEfS5wOCIKfQp0cmFwIGNsZWFudXAgRVhJVApta2RpciAtcCBidWlsZCAiJFNJR05JTkcvcHJpdmF0ZV9rZXlzIgpweXRob24zIC0gIiRTSUdOSU5HIiA8PCdQWScKaW1wb3J0IG9zLGJhc2U2NCxwYXRobGliLHN5cwpwPXBhdGhsaWIuUGF0aChzeXMuYXJndlsxXSkKKHAvJ2NlcnRpZmljYXRlLnAxMicpLndyaXRlX2J5dGVzKGJhc2U2NC5iNjRkZWNvZGUob3MuZW52aXJvblsnSU9TX0RJU1RSSUJVVElPTl9QMTInXSx2YWxpZGF0ZT1UcnVlKSkKKHAvJ3ByaXZhdGVfa2V5cycvKCdBdXRoS2V5Xycrb3MuZW52aXJvblsnQVBQX1NUT1JFX0NPTk5FQ1RfS0VZX0lEJ10rJy5wOCcpKS53cml0ZV90ZXh0KG9zLmVudmlyb25bJ0FQUF9TVE9SRV9DT05ORUNUX1BSSVZBVEVfS0VZJ10pClBZCiMgUmVhZCB0aGUgYXBwcm92ZWQgc2FtZS10ZWFtL2J1bmRsZS9jZXJ0aWZpY2F0ZSBwdXNoLWVuYWJsZWQgcHJvZmlsZSBkaXJlY3RseQojIGluc2lkZSB0aGlzIGVwaGVtZXJhbCBydW5uZXIuIFRoZSBoaXN0b3JpY2FsIENJIHNlY3JldCByZW1haW5zIHVudG91Y2hlZC4Kbm9kZSBzY3JpcHRzL2ZldGNoLW5vdGlmaWNhdGlvbi1kaXN0cmlidXRpb24tcHJvZmlsZS5tanMgIiRTSUdOSU5HL3Byb2ZpbGUubW9iaWxlcHJvdmlzaW9uIgpzZWN1cml0eSBjcmVhdGUta2V5Y2hhaW4gLXAgIiRLRVlDSEFJTl9QQVNTV09SRCIgIiRLRVlDSEFJTiIKc2VjdXJpdHkgc2V0LWtleWNoYWluLXNldHRpbmdzIC1sdXQgMjE2MDAgIiRLRVlDSEFJTiIKc2VjdXJpdHkgdW5sb2NrLWtleWNoYWluIC1wICIkS0VZQ0hBSU5fUEFTU1dPUkQiICIkS0VZQ0hBSU4iCnNlY3VyaXR5IGltcG9ydCAiJFNJR05JTkcvY2VydGlmaWNhdGUucDEyIiAtUCAiJElPU19ESVNUUklCVVRJT05fUEFTU1dPUkQiIC1rICIkS0VZQ0hBSU4iIC1UIC91c3IvYmluL2NvZGVzaWduIC1UIC91c3IvYmluL3NlY3VyaXR5CnNlY3VyaXR5IHNldC1rZXktcGFydGl0aW9uLWxpc3QgLVMgYXBwbGUtdG9vbDosYXBwbGU6LGNvZGVzaWduOiAtcyAtayAiJEtFWUNIQUlOX1BBU1NXT1JEIiAiJEtFWUNIQUlOIiA+L2Rldi9udWxsCnNlY3VyaXR5IGxpc3Qta2V5Y2hhaW5zIC1kIHVzZXIgLXMgIiRLRVlDSEFJTiIgIiRIT01FL0xpYnJhcnkvS2V5Y2hhaW5zL2xvZ2luLmtleWNoYWluLWRiIgpzZWN1cml0eSBjbXMgLUQgLWkgIiRTSUdOSU5HL3Byb2ZpbGUubW9iaWxlcHJvdmlzaW9uIiA+ICIkU0lHTklORy9wcm9maWxlLnBsaXN0IgpQUk9GSUxFX1VVSUQ9JChweXRob24zIC0gIiRTSUdOSU5HIiA8PCdQWScKaW1wb3J0IHBsaXN0bGliLHBhdGhsaWIsc3lzLG9zLGRhdGV0aW1lCnA9cGF0aGxpYi5QYXRoKHN5cy5hcmd2WzFdKTsgcHJvZmlsZT1wbGlzdGxpYi5sb2FkcygocC8ncHJvZmlsZS5wbGlzdCcpLnJlYWRfYnl0ZXMoKSkKdGVhbT1vcy5lbnZpcm9uWydBUFBMRV9URUFNX0lEJ107IGJ1bmRsZT0nY29tLnJleWx1bWkuaW9zJwphc3NlcnQgcHJvZmlsZVsnRW50aXRsZW1lbnRzJ11bJ2FwcGxpY2F0aW9uLWlkZW50aWZpZXInXT09dGVhbSsnLicrYnVuZGxlCmFzc2VydCBwcm9maWxlWydUZWFtSWRlbnRpZmllciddPT1bdGVhbV0KYXNzZXJ0IG5vdCBwcm9maWxlLmdldCgnUHJvdmlzaW9uZWREZXZpY2VzJykgYW5kIG5vdCBwcm9maWxlLmdldCgnUHJvdmlzaW9uc0FsbERldmljZXMnKQphc3NlcnQgbm90IHByb2ZpbGVbJ0VudGl0bGVtZW50cyddLmdldCgnZ2V0LXRhc2stYWxsb3cnKQphc3NlcnQgcHJvZmlsZVsnRW50aXRsZW1lbnRzJ10uZ2V0KCdhcHMtZW52aXJvbm1lbnQnKT09J3Byb2R1Y3Rpb24nLCAnUHVzaCBjYXBhYmlsaXR5IG1pc3NpbmcgZnJvbSBkaXN0cmlidXRpb24gcHJvZmlsZTsgcmVmcmVzaCB0aGUgcHJvZmlsZSBiZWZvcmUgcmVsZWFzZScKYXNzZXJ0IHByb2ZpbGVbJ0V4cGlyYXRpb25EYXRlJ10+ZGF0ZXRpbWUuZGF0ZXRpbWUubm93KGRhdGV0aW1lLnRpbWV6b25lLnV0YykucmVwbGFjZSh0emluZm89Tm9uZSkKb3B0aW9ucz17J21ldGhvZCc6J2FwcC1zdG9yZS1jb25uZWN0Jywnc2lnbmluZ1N0eWxlJzonbWFudWFsJywndGVhbUlEJzp0ZWFtLCdzaWduaW5nQ2VydGlmaWNhdGUnOidBcHBsZSBEaXN0cmlidXRpb24nLCdwcm92aXNpb25pbmdQcm9maWxlcyc6e2J1bmRsZTpwcm9maWxlWydVVUlEJ119LCdtYW5hZ2VBcHBWZXJzaW9uQW5kQnVpbGROdW1iZXInOkZhbHNlLCdzdHJpcFN3aWZ0U3ltYm9scyc6VHJ1ZSwnZGVzdGluYXRpb24nOidleHBvcnQnfQoocC8nRXhwb3J0T3B0aW9ucy5wbGlzdCcpLndyaXRlX2J5dGVzKHBsaXN0bGliLmR1bXBzKG9wdGlvbnMpKQpwcmludChwcm9maWxlWydVVUlEJ10pClBZCikKUFJPRklMRV9QQVRIPSIkSE9NRS9MaWJyYXJ5L0RldmVsb3Blci9YY29kZS9Vc2VyRGF0YS9Qcm92aXNpb25pbmcgUHJvZmlsZXMvJFBST0ZJTEVfVVVJRC5tb2JpbGVwcm92aXNpb24iClBST0ZJTEVfTEVHQUNZPSIkSE9NRS9MaWJyYXJ5L01vYmlsZURldmljZS9Qcm92aXNpb25pbmcgUHJvZmlsZXMvJFBST0ZJTEVfVVVJRC5tb2JpbGVwcm92aXNpb24iCm1rZGlyIC1wICIkKGRpcm5hbWUgIiRQUk9GSUxFX1BBVEgiKSIgIiQoZGlybmFtZSAiJFBST0ZJTEVfTEVHQUNZIikiCmNwICIkU0lHTklORy9wcm9maWxlLm1vYmlsZXByb3Zpc2lvbiIgIiRQUk9GSUxFX1BBVEgiCmNwICIkU0lHTklORy9wcm9maWxlLm1vYmlsZXByb3Zpc2lvbiIgIiRQUk9GSUxFX0xFR0FDWSIKRVhQRUNURURfTUFSS0VUSU5HX1ZFUlNJT049JChweXRob24zIC1jICdpbXBvcnQgcmUscGF0aGxpYjsgcHJpbnQocmUuc2VhcmNoKHIiTUFSS0VUSU5HX1ZFUlNJT046IFwiKFteXCJdKylcIiIsIHBhdGhsaWIuUGF0aCgicHJvamVjdC55bWwiKS5yZWFkX3RleHQoKSkuZ3JvdXAoMSkpJykKZXhwb3J0IEVYUEVDVEVEX01BUktFVElOR19WRVJTSU9OCm5vZGUgc2NyaXB0cy9yZWxlYXNlLXZlcnNpb24tcHJlZmxpZ2h0Lm1qcwpCVUlMRF9WRVJTSU9OPSQocHl0aG9uMyAtYyAnaW1wb3J0IGpzb247IHByaW50KGpzb24ubG9hZChvcGVuKCJidWlsZC9yZWxlYXNlLXZlcnNpb24tcHJlZmxpZ2h0Lmpzb24iKSlbIm5leHRCdWlsZCJdKScpCm5vZGUgLi4vc2NyaXB0cy9pb3MvbG9jYWwtYnVuZGxlLXJlbGVhc2UubWpzIHZlcmlmeQp4Y29kZWdlbiBnZW5lcmF0ZQp4Y29kZWJ1aWxkIGFyY2hpdmUgLXByb2plY3QgUmV5bHVtaS54Y29kZXByb2ogLXNjaGVtZSBSZXlsdW1pIC1jb25maWd1cmF0aW9uIFJlbGVhc2UgLWRlc3RpbmF0aW9uICdnZW5lcmljL3BsYXRmb3JtPWlPUycgLWFyY2hpdmVQYXRoICIkUk9PVC9idWlsZC9SZXlsdW1pLnhjYXJjaGl2ZSIgLWRlcml2ZWREYXRhUGF0aCAiJFJPT1QvYnVpbGQvRGVyaXZlZERhdGEtc2lnbmVkIiBDT0RFX1NJR05fU1RZTEU9TWFudWFsIERFVkVMT1BNRU5UX1RFQU09IiRBUFBMRV9URUFNX0lEIiBDT0RFX1NJR05fSURFTlRJVFk9J0FwcGxlIERpc3RyaWJ1dGlvbicgUFJPVklTSU9OSU5HX1BST0ZJTEVfU1BFQ0lGSUVSPSIkUFJPRklMRV9VVUlEIiBDVVJSRU5UX1BST0pFQ1RfVkVSU0lPTj0iJEJVSUxEX1ZFUlNJT04iIDI+JjEgfCB0ZWUgYnVpbGQvdGVzdGZsaWdodC1hcmNoaXZlLmxvZwpub2RlIC4uL3NjcmlwdHMvaW9zL2xvY2FsLWJ1bmRsZS1yZWxlYXNlLm1qcyB2ZXJpZnkgIiRST09UL2J1aWxkL1JleWx1bWkueGNhcmNoaXZlL1Byb2R1Y3RzL0FwcGxpY2F0aW9ucy9SZXlsdW1pLmFwcC9Mb2NhbEFwcEJ1bmRsZSIKY29kZXNpZ24gLS12ZXJpZnkgLS1kZWVwIC0tc3RyaWN0ICIkUk9PVC9idWlsZC9SZXlsdW1pLnhjYXJjaGl2ZS9Qcm9kdWN0cy9BcHBsaWNhdGlvbnMvUmV5bHVtaS5hcHAiCmNvZGVzaWduIC1kIC0tZW50aXRsZW1lbnRzIDotICIkUk9PVC9idWlsZC9SZXlsdW1pLnhjYXJjaGl2ZS9Qcm9kdWN0cy9BcHBsaWNhdGlvbnMvUmV5bHVtaS5hcHAiIDI+L2Rldi9udWxsID4gIiRTSUdOSU5HL2FyY2hpdmUtZW50aXRsZW1lbnRzLnBsaXN0IgpweXRob24zIC0gIiRTSUdOSU5HL2FyY2hpdmUtZW50aXRsZW1lbnRzLnBsaXN0IiA8PCdQWScKaW1wb3J0IHBsaXN0bGliLHN5cyxvcwplPXBsaXN0bGliLmxvYWQob3BlbihzeXMuYXJndlsxXSwncmInKSkKYXNzZXJ0IGUuZ2V0KCdhcHBsaWNhdGlvbi1pZGVudGlmaWVyJyk9PW9zLmVudmlyb25bJ0FQUExFX1RFQU1fSUQnXSsnLmNvbS5yZXlsdW1pLmlvcycKYXNzZXJ0IGUuZ2V0KCdhcHMtZW52aXJvbm1lbnQnKT09J3Byb2R1Y3Rpb24nLCAnQXJjaGl2ZWQgYXBwIGlzIG1pc3NpbmcgcHJvZHVjdGlvbiBBUE5zIGVudGl0bGVtZW50Jwphc3NlcnQgYWxsKHggaW4gZS5nZXQoJ2NvbS5hcHBsZS5kZXZlbG9wZXIuYXNzb2NpYXRlZC1kb21haW5zJyxbXSkgZm9yIHggaW4gWydhcHBsaW5rczpyZXlsdW1pLmNvbScsJ2FwcGxpbmtzOnd3dy5yZXlsdW1pLmNvbSddKQpQWQp4Y29kZWJ1aWxkIC1leHBvcnRBcmNoaXZlIC1hcmNoaXZlUGF0aCAiJFJPT1QvYnVpbGQvUmV5bHVtaS54Y2FyY2hpdmUiIC1leHBvcnRQYXRoICIkUk9PVC9idWlsZC9leHBvcnQiIC1leHBvcnRPcHRpb25zUGxpc3QgIiRTSUdOSU5HL0V4cG9ydE9wdGlvbnMucGxpc3QiIDI+JjEgfCB0ZWUgYnVpbGQvdGVzdGZsaWdodC1leHBvcnQubG9nCnVuemlwIC1xICIkUk9PVC9idWlsZC9leHBvcnQvUmV5bHVtaS5pcGEiIC1kICIkU0lHTklORy9leHBvcnQtY2hlY2siCm5vZGUgLi4vc2NyaXB0cy9pb3MvbG9jYWwtYnVuZGxlLXJlbGVhc2UubWpzIHZlcmlmeSAiJFNJR05JTkcvZXhwb3J0LWNoZWNrL1BheWxvYWQvUmV5bHVtaS5hcHAvTG9jYWxBcHBCdW5kbGUiCiMgSW52ZW50b3J5IG9ubHkgbWVhc3VyZWQgYXJjaGl2ZS9leHBvcnQgYnVuZGxlIGRlY2xhcmF0aW9ucy4gRXJyb3JzIHN0b3AgYmVmb3JlIHVwbG9hZDsKIyB0aGlzIGlzIG5vdCBYY29kZSdzIGdlbmVyYXRlZCBQcml2YWN5IFJlcG9ydCBvciBhbiBBcHAgU3RvcmUgcHJpdmFjeSBhdHRlc3RhdGlvbi4KIyBSZXNvbHZlIG9ubHkgdGhlc2UgYWxyZWFkeS1jcmVhdGVkIG93biBwYXJlbnQgcm9vdHMgKG1hY09TIC92YXIgbWF5IGJlIGFuIE9TIGFsaWFzKS4KIyBBcHBlbmQgZml4ZWQgYnVuZGxlIGxlYXZlcyBhZnRlcndhcmQ7IHRoZSBjb2xsZWN0b3Igc3RpbGwgcmVqZWN0cyBidW5kbGUgc3ltbGlua3MuClBSSVZBQ1lfQlVJTERfUk9PVD0kKGNkICIkUk9PVC9idWlsZCIgJiYgcHdkIC1QKQpQUklWQUNZX1NJR05JTkdfUk9PVD0kKGNkICIkU0lHTklORyIgJiYgcHdkIC1QKQpweXRob24zIHNjcmlwdHMvY29sbGVjdC1hcmNoaXZlLXByaXZhY3kucHkgXAogIC0tYXJjaGl2ZSAiJFBSSVZBQ1lfQlVJTERfUk9PVC9SZXlsdW1pLnhjYXJjaGl2ZSIgXAogIC0tZXhwb3J0ZWQtYXBwICIkUFJJVkFDWV9TSUdOSU5HX1JPT1QvZXhwb3J0LWNoZWNrL1BheWxvYWQvUmV5bHVtaS5hcHAiIFwKICAtLXNvdXJjZS1jb21taXQgIiQoZ2l0IHJldi1wYXJzZSBIRUFEKSIgXAogIC0tb3V0cHV0ICIkUk9PVC9idWlsZC9hcmNoaXZlLXByaXZhY3ktaW52ZW50b3J5Lmpzb24iIFwKICAtLXJlY2VpcHQgIiRST09UL2J1aWxkL2FyY2hpdmUtcHJpdmFjeS1pbnZlbnRvcnktcmVjZWlwdC5qc29uIgpjb2Rlc2lnbiAtLXZlcmlmeSAtLWRlZXAgLS1zdHJpY3QgIiRTSUdOSU5HL2V4cG9ydC1jaGVjay9QYXlsb2FkL1JleWx1bWkuYXBwIgpweXRob24zIC0gIiRST09UIiAiJEJVSUxEX1ZFUlNJT04iICIkU0lHTklORyIgPDwnUFknCmltcG9ydCBzeXMscGxpc3RsaWIscGF0aGxpYixoYXNobGliLGpzb24sc3VicHJvY2Vzcwpyb290LGJ1aWxkLHRtcD1wYXRobGliLlBhdGgoc3lzLmFyZ3ZbMV0pLHN5cy5hcmd2WzJdLHBhdGhsaWIuUGF0aChzeXMuYXJndlszXSkKZGVzdD1yb290LyJidWlsZCIKc3JjPXBsaXN0bGliLmxvYWRzKChyb290LyJSZXlsdW1pL1ByaXZhY3lJbmZvLnhjcHJpdmFjeSIpLnJlYWRfYnl0ZXMoKSkKYXNzZXJ0IGxlbihzcmNbIk5TUHJpdmFjeUNvbGxlY3RlZERhdGFUeXBlcyJdKT09MjMgYW5kIG5vdCBzcmNbIk5TUHJpdmFjeVRyYWNraW5nIl0KYXNzZXJ0IGFsbChpWyJOU1ByaXZhY3lDb2xsZWN0ZWREYXRhVHlwZUxpbmtlZCJdIGFuZCBub3QgaVsiTlNQcml2YWN5Q29sbGVjdGVkRGF0YVR5cGVUcmFja2luZyJdIGZvciBpIGluIHNyY1siTlNQcml2YWN5Q29sbGVjdGVkRGF0YVR5cGVzIl0pCmZvciBhcHAgaW4gW2Rlc3QvIlJleWx1bWkueGNhcmNoaXZlL1Byb2R1Y3RzL0FwcGxpY2F0aW9ucy9SZXlsdW1pLmFwcCIsdG1wLyJleHBvcnQtY2hlY2svUGF5bG9hZC9SZXlsdW1pLmFwcCJdOgogICAgaW5mbz1wbGlzdGxpYi5sb2FkcygoYXBwLyJJbmZvLnBsaXN0IikucmVhZF9ieXRlcygpKQogICAgYXNzZXJ0IGluZm9bIkNGQnVuZGxlSWRlbnRpZmllciJdPT0iY29tLnJleWx1bWkuaW9zIiBhbmQgaW5mb1siQ0ZCdW5kbGVTaG9ydFZlcnNpb25TdHJpbmciXT09IjEuMC4xIiBhbmQgaW5mb1siQ0ZCdW5kbGVWZXJzaW9uIl09PWJ1aWxkIGFuZCBpbnQoYnVpbGQpPjExOQogICAgYXNzZXJ0IGluZm9bIklUU0FwcFVzZXNOb25FeGVtcHRFbmNyeXB0aW9uIl0gaXMgRmFsc2UgYW5kIHBsaXN0bGliLmxvYWRzKChhcHAvIlByaXZhY3lJbmZvLnhjcHJpdmFjeSIpLnJlYWRfYnl0ZXMoKSk9PXNyYwpyZWNlaXB0PWRpY3Qoc291cmNlPXN1YnByb2Nlc3MuY2hlY2tfb3V0cHV0KFsiZ2l0IiwicmV2LXBhcnNlIiwiSEVBRCJdLHRleHQ9VHJ1ZSkuc3RyaXAoKSxidWlsZD1idWlsZCx2ZXJzaW9uPWluZm9bIkNGQnVuZGxlU2hvcnRWZXJzaW9uU3RyaW5nIl0sYnVuZGxlPWluZm9bIkNGQnVuZGxlSWRlbnRpZmllciJdLHRyYWNraW5nPUZhbHNlLHNpZ25lZD1UcnVlLGlwYVNIQTI1Nj1oYXNobGliLnNoYTI1NigoZGVzdC8iZXhwb3J0L1JleWx1bWkuaXBhIikucmVhZF9ieXRlcygpKS5oZXhkaWdlc3QoKSx1cGxvYWQ9RmFsc2Usc3VibWlzc2lvbj1GYWxzZSxwcml2YWN5VmVyaWZpZWQ9VHJ1ZSkKKGRlc3QvImxvY2FsLXNpZ25hdHVyZS5qc29uIikud3JpdGVfdGV4dChqc29uLmR1bXBzKHJlY2VpcHQpKQpQWQo=","base64"),{flag:"wx",mode:384})'
+          echo "ec3727dc1d8edc385f936e79ed2f030fdfc7d4e5d230646b584af7c1637bcd7c  $RUNNER_TEMP/signed-export-only.sh" | shasum -a 256 --check -
+          bash "$RUNNER_TEMP/signed-export-only.sh"
+      - name: Inspect actual signed Mach-O SDK and privacy inputs
+        run: |
+          python3 - --source '5bba7a4607e3a027b3e4be7e04bb73552342ded1' <<'PY'
+          """Read-only final archive/IPA inspection. No signing, provider calls or app edits."""
+          import argparse, hashlib, json, os, pathlib, plistlib, re, shlex, stat, subprocess, tempfile, zipfile
+          
+          MAGIC = {bytes.fromhex(h) for h in ['feedface', 'cefaedfe', 'feedfacf', 'cffaedfe', 'cafebabe', 'bebafeca', 'cafebabf', 'bfbafeca']}
+          LIMIT = 64 * 1024 * 1024
+          sha = lambda b: hashlib.sha256(b).hexdigest()
+          
+          def parse_libraries(text):
+              result = []
+              for line in text.splitlines():
+                  match = re.match(r'^\s+(.+?)\s+\(compatibility version ([^,]+), current version ([^)]+)\)', line)
+                  if match:
+                      result.append({'installName': match[1], 'compatibilityVersion': match[2], 'currentVersion': match[3]})
+              return result
+          
+          def parse_uuids(text):
+              return [{'uuid': m[1], 'architecture': m[2]} for m in re.finditer(r'UUID: ([0-9A-Fa-f-]{36}) \(([^)]+)\)', text)]
+          
+          def parse_linker(text):
+              results = []
+              for line in text.splitlines():
+                  if not re.search(r'/(?:clang|clang\+\+|ld)\s', line) or ' -o ' not in line:
+                      continue
+                  tokens = shlex.split(line)
+                  frameworks, libraries, archives, lists, responses = [], [], [], [], []
+                  for i, token in enumerate(tokens):
+                      if token in ['-framework', '-weak_framework'] and i + 1 < len(tokens):
+                          frameworks.append({'name': tokens[i+1], 'weak': token == '-weak_framework'})
+                      elif token.startswith('-l') and len(token) > 2 and token not in ['-linker-signed', '-ld_classic']:
+                          libraries.append(token[2:])
+                      elif token.endswith('.a'):
+                          archives.append(token)
+                      elif token == '-filelist' and i + 1 < len(tokens):
+                          lists.append(tokens[i+1])
+                      elif token.startswith('@') and token.endswith('.resp'):
+                          responses.append(token[1:])
+                  results.append({'frameworks': frameworks, 'libraries': libraries, 'staticArchives': archives, 'fileLists': lists, 'responseFiles': responses})
+              return results
+          
+          def command(args):
+              p = subprocess.run(args, capture_output=True, text=True, timeout=30, check=False)
+              if p.returncode != 0:
+                  raise RuntimeError('Inspection tool failed: ' + args[0] + '/' + args[1])
+              if len(p.stdout.encode()) > LIMIT:
+                  raise RuntimeError('Oversized inspection output')
+              return p.stdout
+          
+          def safe_leaf(name):
+              p = pathlib.PurePosixPath(name)
+              assert not p.is_absolute() and '..' not in p.parts and '\\' not in name
+              return p
+          
+          def relative_input(value, checkout):
+              # Record provenance without leaking runner/user-directory prefixes.
+              p = pathlib.Path(value)
+              if p.is_relative_to(checkout):
+                  return p.relative_to(checkout).as_posix()
+              if value.startswith('/Applications/Xcode_26.3.app/'):
+                  return '<Xcode26.3>/' + value[len('/Applications/Xcode_26.3.app/'):]
+              if value.startswith(('/usr/', '/System/')) or value.startswith('@'):
+                  return value
+              return '<external>/' + p.name
+          
+          def main():
+              parser = argparse.ArgumentParser()
+              parser.add_argument('--source', required=True)
+              args = parser.parse_args()
+              assert re.fullmatch('[a-f0-9]{40}', args.source)
+              checkout = pathlib.Path.cwd().resolve()
+              assert command(['git', 'rev-parse', 'HEAD']).strip() == args.source
+              archive = checkout / 'ios/build/Reylumi.xcarchive/Products/Applications/Reylumi.app'
+              ipa = checkout / 'ios/build/export/Reylumi.ipa'
+              output = checkout / 'ios/build/native-sdk-link-inventory.json'
+              assert archive.is_dir() and not archive.is_symlink() and ipa.is_file() and not output.exists()
+              inventory_path = checkout / 'ios/build/archive-privacy-inventory.json'
+              receipt_path = checkout / 'ios/build/archive-privacy-inventory-receipt.json'
+              privacy_receipt = json.loads(receipt_path.read_text())
+              assert privacy_receipt['sourceCommit'] == args.source and privacy_receipt['status'] == 'collected'
+              assert privacy_receipt['inventorySha256'] == sha(inventory_path.read_bytes())
+              bundle = json.loads((checkout / 'ios/build/local-bundle-provenance.json').read_text())
+              assert bundle['source']['commit'] == args.source
+              identities, executables, manifests, framework_infos = [], [], [], []
+              def inspect(kind, name, content, actual_path):
+                  if content[:4] not in MAGIC:
+                      return
+                  libraries = parse_libraries(command(['xcrun', 'otool', '-L', str(actual_path)]))
+                  uuids = parse_uuids(command(['xcrun', 'dwarfdump', '--uuid', str(actual_path)]))
+                  assert uuids, 'Mach-O UUID unavailable'
+                  executables.append({'input': kind, 'path': name, 'bytes': len(content), 'sha256': sha(content), 'uuids': uuids, 'linkedDynamicLibraries': libraries})
+              def metadata(kind, name, content):
+                  if name.endswith('/Info.plist') or name == 'Info.plist':
+                      info = plistlib.loads(content)
+                      if name == 'Info.plist':
+                          assert info['CFBundleIdentifier'] == 'com.reylumi.ios' and info['CFBundleShortVersionString'] == '1.0.1' and int(info['CFBundleVersion']) > 116
+                          identities.append({'input': kind, 'bundle': info['CFBundleIdentifier'], 'version': info['CFBundleShortVersionString'], 'build': info['CFBundleVersion'], 'infoSha256': sha(content)})
+                      elif '.framework/' in name:
+                          framework_infos.append({'input': kind, 'path': name, 'sha256': sha(content), 'bundle': info.get('CFBundleIdentifier'), 'name': info.get('CFBundleName'), 'version': info.get('CFBundleShortVersionString')})
+                  if name.endswith('PrivacyInfo.xcprivacy'):
+                      claims = plistlib.loads(content)
+                      manifests.append({'input': kind, 'path': name, 'sha256': sha(content), 'claims': claims})
+              archive_files = sorted(p for p in archive.rglob('*') if p.is_file())
+              assert len(archive_files) < 10000
+              for p in archive_files:
+                  assert not p.is_symlink() and p.resolve().is_relative_to(archive)
+                  name = p.relative_to(archive).as_posix()
+                  with p.open('rb') as stream:
+                      magic = stream.read(4)
+                  if magic in MAGIC:
+                      inspect('signed-archive', name, p.read_bytes(), p)
+                  elif name.endswith(('Info.plist', 'PrivacyInfo.xcprivacy')):
+                      metadata('signed-archive', name, p.read_bytes())
+              temp_parent = pathlib.Path(os.environ['RUNNER_TEMP']).resolve()
+              with tempfile.TemporaryDirectory(prefix='reylumi-sdk-inspect-', dir=temp_parent) as temp:
+                  with zipfile.ZipFile(ipa) as z:
+                      assert len(z.infolist()) < 10000 and sum(i.file_size for i in z.infolist()) < 512 * 1024 * 1024
+                      seen = set()
+                      for entry in z.infolist():
+                          safe_leaf(entry.filename)
+                          assert entry.filename not in seen and not stat.S_ISLNK(entry.external_attr >> 16)
+                          seen.add(entry.filename)
+                          if entry.is_dir() or not entry.filename.startswith('Payload/Reylumi.app/'):
+                              continue
+                          assert entry.file_size <= LIMIT
+                          name = entry.filename[len('Payload/Reylumi.app/'):]
+                          with z.open(entry) as stream:
+                              magic = stream.read(4)
+                          if magic in MAGIC:
+                              content = z.read(entry)
+                              p = pathlib.Path(temp) / str(len(executables))
+                              p.write_bytes(content)
+                              inspect('exported-ipa', name, content, p)
+                          elif name.endswith(('Info.plist', 'PrivacyInfo.xcprivacy')):
+                              metadata('exported-ipa', name, z.read(entry))
+              assert len(identities) == 2 and identities[0]['build'] == identities[1]['build']
+              assert any(e['input'] == 'signed-archive' and e['path'] == 'Reylumi' for e in executables)
+              assert any(e['input'] == 'exported-ipa' and e['path'] == 'Reylumi' for e in executables)
+              linker_log = checkout / 'ios/build/testflight-archive.log'
+              linker = parse_linker(linker_log.read_text())
+              assert linker, 'Actual archive linker command unavailable'
+              for row in linker:
+                  files = []
+                  for raw in row['fileLists']:
+                      p = pathlib.Path(raw)
+                      assert p.resolve().is_relative_to(checkout / 'ios/build/DerivedData-signed') and p.is_file() and not p.is_symlink()
+                      content = p.read_bytes()
+                      lines = [s.strip().strip('"') for s in content.decode().splitlines() if s.strip()]
+                      files.append({'path': relative_input(raw, checkout), 'sha256': sha(content), 'objects': [relative_input(s, checkout) for s in lines]})
+                  row['fileLists'] = files
+                  responses = []
+                  for raw in row['responseFiles']:
+                      p = pathlib.Path(raw)
+                      assert p.resolve().is_relative_to(checkout / 'ios/build/DerivedData-signed') and p.is_file() and not p.is_symlink()
+                      content = p.read_bytes()
+                      parsed = parse_linker('/clang ' + ' '.join(content.decode().splitlines()) + ' -o <observed>')
+                      assert len(parsed) == 1 and not parsed[0]['responseFiles'] and not parsed[0]['fileLists'], 'Nested linker response requires review'
+                      parsed = parsed[0]
+                      parsed['staticArchives'] = [relative_input(s, checkout) for s in parsed['staticArchives']]
+                      responses.append({'path': relative_input(raw, checkout), 'sha256': sha(content), 'observedInputs': parsed})
+                  row['responseFiles'] = responses
+                  row['staticArchives'] = [relative_input(s, checkout) for s in row['staticArchives']]
+              report = {'schemaVersion': 1, 'sourceCommit': args.source, 'readOnly': True, 'providerCalls': 0, 'bundleBuildId': bundle['bundle']['buildId'], 'identities': identities, 'ipaSha256': sha(ipa.read_bytes()), 'executables': executables, 'embeddedFrameworkMetadata': framework_infos, 'privacyManifests': manifests, 'archiveLinkerInputs': linker, 'archiveLogSha256': sha(linker_log.read_bytes()), 'existingPrivacyInventorySha256': sha(inventory_path.read_bytes()), 'xcodeAggregatedPrivacyReport': {'generated': False, 'reason': 'Apple documents Organizer Generate Privacy Report; no documented headless command was established. This measured inventory is not that report.'}, 'limits': ['Dynamic load commands identify linked binary dependencies, not data collection behavior.', 'Static inputs and object provenance are observed; unnamed or inlined SDK code cannot be classified exhaustively.', 'Manifest declarations are supplied claims. No provider tracking attestation or App Store submission is implied.']}
+              output.write_text(json.dumps(report, indent=2) + '\n')
+              print(json.dumps({'collected': True, 'source': args.source, 'build': identities[0]['build'], 'executables': len(executables), 'manifests': len(manifests), 'frameworkMetadata': len(framework_infos), 'file': output.name, 'sha256': sha(output.read_bytes())}))
+          
+          if __name__ == '__main__':
+              main()
+          PY
+      - name: Preserve sanitized scoped GET audit
+        if: always()
+        run: |
+          mkdir -p ios/build
+          if [ -f "$REYLUMI_PROFILE_FETCH_AUDIT" ]; then cp "$REYLUMI_PROFILE_FETCH_AUDIT" ios/build/profile-get-fetch-audit.jsonl; fi
+      - name: Seal local QA output for the owner
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import pathlib,os,zipfile
+          root=pathlib.Path("ios/build")
+          with zipfile.ZipFile(pathlib.Path(os.environ["RUNNER_TEMP"])/"checks.zip","w",compression=zipfile.ZIP_DEFLATED) as z:
+              for f in "profile-get-diagnostic.json profile-get-fetch-audit.jsonl cold-pos-preflight-receipt.json test-execution-receipt.json build-receipt.json booking-review-css-proof.json local-bundle-provenance.json archive-privacy-inventory.json native-sdk-link-inventory.json archive-privacy-inventory-receipt.json notification-profile-selection.json local-signature.json release-version-preflight.json export/Reylumi.ipa".split():
+                  p=root/f
+                  if p.is_file() and not p.is_symlink():z.write(p,f)
+          PY
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";import crypto from "node:crypto";import path from "node:path";
+          const src=path.resolve(process.env.RUNNER_TEMP,"checks.zip");if(fs.existsSync(src)){
+            const data=fs.readFileSync(src),key=crypto.randomBytes(32),iv=crypto.randomBytes(12),pk=crypto.createPublicKey({format:"der",type:"spki",key:Buffer.from("MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAyxsOXyPLap6Z43ZYojv8XLwiP69QSQetRHctvA6tBWSqnsMMcUAkvSKAxBICKy0wx4XoLa+VEJcvHKAtcNjKYnokCKGNKoej9qvcDPloPr00Ph1IUcaj/OX5Cal0C6OkAMy44WXhou1gsohURv1tPFNMOEQUs0wrIEiEgjZ0zk/XFu4s97hD4PUKYKsVMmr7oiC1hWUzOpe/8hfs65G8mWaeVas/kMIH12LgtTRSuGQs4b9x82Kf1DIR7pO4ZueFmIhi7DNy/T8gbHA0TwitirUFcbdbG9DB3uix0K97zxTvqu9RqDPkNK0TmF8sLqstE4+yWKmVfvlU6VbSkU+oCx5VdZqmxyA53LbI67GxAUjAXpnJjhXk0u5u5s/R6Lr5eyORmUpOoduugQVHrdtaLTE5TOjnIxxWz+TOL4hopa2aeHALxi99nsknKSjfEbQyTKgTfPwAFTaNCjDc+5Zbni89rcfF8dONfxFJZqBanYdTiLUriwNVrpBF1D0heujZAgMBAAE=","base64")});
+            const enc=crypto.createCipheriv("aes-256-gcm",key,iv),out=Buffer.concat([enc.update(data),enc.final()]);
+            const envelope=crypto.publicEncrypt({key:pk,oaepHash:"sha256",padding:crypto.constants.RSA_PKCS1_OAEP_PADDING},key);
+            fs.writeFileSync(path.resolve(process.env.RUNNER_TEMP,"signed-output.sealed"),Buffer.concat([envelope,iv,enc.getAuthTag(),out]),{flag:"wx",mode:0o600});key.fill(0);
+          }
+          NODE
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: reylumi-testflight-${{ github.run_number }}-${{ github.run_attempt }}
-          path: |
-            ios/build/test.log
-            ios/build/test-build.log
-            ios/build/test-execution-receipt.json
-            ios/build/archive.log
-            ios/build/build-receipt.json
-            ios/build/local-bundle-provenance.json
-            ios/build/archive-privacy-inventory.json
-            ios/build/archive-privacy-inventory-receipt.json
-            ios/build/notification-profile-selection.json
-            ios/build/testflight-*.log
-            ios/build/testflight-receipt.json
-            ios/build/testflight-processing.json
-            ios/build/release-version-preflight.json
-          retention-days: 7
+          name: signed-output-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/signed-output.sealed
+          if-no-files-found: error
+          retention-days: 1
