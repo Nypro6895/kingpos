@@ -12,7 +12,7 @@ import { CampaignPluginProvider } from "./campaign-plugin-context";
 import { ExploreAccountActionsProvider } from "./explore-account-actions";
 import { ExploreAdvertising } from "./explore-advertising";
 import { QuickBooking } from "./quick-booking";
-import { AppLocalSessionExpiryPrompt } from "./app-local-session-expiry-prompt";
+import { AppLocalSessionExpiryPrompt, useAppLocalSignInPresentation } from "./app-local-session-expiry-prompt";
 import { OverlayDismissal } from "./overlay-dismissal";
 import { OwnerCampaignRuntime } from "./owner-campaign-runtime";
 import { OwnerQueueRuntime } from "@/app/pos/owner-queue-runtime";
@@ -35,6 +35,7 @@ export function AppLocalShell({ context, presentationContext, children, path, ch
   // A public Help page has no private authority. Expiry of decorative Staff
   // chrome is not a confirmed logout; return through the ordinary home gate.
   const helpReturn = neutralHelp ? <button type="button" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-border-subtle bg-white px-4 text-sm font-semibold text-text-primary" onClick={() => router.push("/")}>{new URLSearchParams((path ?? pathname).split("?")[1] ?? "").get("lang") === "vi" ? "Quay lại ứng dụng" : "Back to app"}</button> : undefined;
+  const signInPresentation = useAppLocalSignInPresentation(context?.context.authenticated ?? null, signInReturnPath);
   const accountEnabled = !publicInitial && !deviceContext;
   const navigation = useAppLocalResource<AppLocalShellNavigation>(scope, "shell.navigation", {}, { enabled: accountEnabled });
   const auxiliary = useAppLocalResource<AppLocalShellAuxiliary>(scope, "shell.auxiliary", {}, { enabled: accountEnabled, refreshAfterMs: 60_000 });
@@ -66,7 +67,7 @@ export function AppLocalShell({ context, presentationContext, children, path, ch
   return <SalonLanguagePreferences key={scope ?? "public"} initial={config?.language.preference ?? PERSONAL_LANGUAGE}><WorkspaceLanguageProvider scope={scope ?? ""} enabled={config?.language.enabled ?? false} portableEnabled={config?.language.portableEnabled ?? false} expiresAt={config?.language.expiresAt ?? null}>
     <CampaignPluginProvider scope={scope ?? ""} installed={config?.campaign.installed ?? false}>
       <OverlayDismissal />
-      <AppLocalSessionExpiryPrompt key={guestContinuation} authenticated={context ? context.context.authenticated : null} scope={scope} enabled={!publicInitial} checkContext={checkContext} onContinueAsGuest={onContinueAsGuest} signInReturnPath={signInReturnPath} />
+      <AppLocalSessionExpiryPrompt key={guestContinuation} presentation={signInPresentation} authenticated={context ? context.context.authenticated : null} scope={scope} enabled={!publicInitial} checkContext={checkContext} onContinueAsGuest={onContinueAsGuest} signInReturnPath={signInReturnPath} />
       {!publicInitial && menu ? <OwnerQueueRuntime scope={menu.ownerQueueScope} /> : null}
       {!publicInitial && menu && pendingSummary ? <WorkspaceSummarySeed scope={pendingSummary.notificationScope} summary={pendingSummary.summary} /> : null}
       {noticeData?.scope === scope ? <AbuseNoticeView mode={noticeData?.mode ?? null} /> : null}

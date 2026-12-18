@@ -1,0 +1,38 @@
+{
+  "kind": "change",
+  "changeId": "ios-guest-signin-return-20261218",
+  "status": "working",
+  "summary": "Restore manual sign-in after returning from hosted login as a verified guest. Keep the original private next route, guest choice and one automatic open.",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "components/app-local-session-expiry-prompt.tsx",
+    "tests/app-local-signin-return.browser.test.mjs",
+    "tests/app-local-signin-return.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "dependencies": [
+    "ios-iphone-explore-session-recovery-20261218"
+  ],
+  "source": {
+    "commit": "3f8b3391a298c1ad48403cb739b9f2b4332839eb",
+    "snapshot": "C:\\Reylumi-worktrees\\ios-signin-return-20261218-1354"
+  },
+  "validation": [
+    {
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\ipad-hotfix\\boot-lab\\explore-cancel\\README.vi.md",
+      "name": "Reproduced disabled Opening sign-in following guest return on iPhone simulator before fix",
+      "result": "passed"
+    },
+    {
+      "result": "pending",
+      "name": "Verify retry, late responses, guest choice and bundled layouts"
+    }
+  ],
+  "id": "31601e3c-14f9-4bf3-b3e2-72c852d7b678",
+  "recordedAt": "2026-12-18T19:54:19.818Z",
+  "worktree": "C:\\Reylumi-worktrees\\ios-signin-return-20261218-1354",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

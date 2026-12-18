@@ -31,7 +31,8 @@ export const appLocalResourceCache = createExperienceResourceCache({ canUse: () 
 export type AppLocalResourceState<T> = { data?: T; etag?: string; updatedAt: number; verifiedAt?: number; loading: boolean; refreshing: boolean; error?: string; accessDenied?: boolean; offline?: boolean };
 // Cells contain React view state only. Request ownership, freshness, conditional
 // responses and failure cooldown belong to the shared scoped read cache.
-type Cell = { context: ExperienceResourceContext; state: AppLocalResourceState<unknown>; listeners: Set<() => void>; active: number; validatedAt: number; invalidated?: boolean; epoch: number; revision: number; deliveryRevision: number; revalidate?: boolean; hydrated?: Promise<void>; pending?: Promise<void> };
+type Revalidation = "resource" | "staff-contacts";
+type Cell = { context: ExperienceResourceContext; state: AppLocalResourceState<unknown>; listeners: Set<() => void>; active: number; validatedAt: number; invalidated?: boolean; epoch: number; revision: number; deliveryRevision: number; revalidate?: Revalidation; hydrated?: Promise<void>; pending?: Promise<void> };
 const cells = new Map<string, Cell>();
 const roleReads = createAppLocalRoleReadCache();
 let epoch = 0;
@@ -59,14 +60,16 @@ export function peekAppLocalResource<T>(scope: string | undefined, name: string,
 }
 function emit(cell: Cell, patch: Partial<AppLocalResourceState<unknown>>) { cell.state = { ...cell.state, ...patch }; for (const listener of cell.listeners) listener(); }
 function retainActiveResource(cell: Cell) { cell.active++; return () => { cell.active--; }; }
-function invalidateResourceCell(scope: string, name: string, args: Record<string, unknown>, cell: Cell) {
+function invalidateResourceCell(scope: string, name: string, args: Record<string, unknown>, cell: Cell, reason: Revalidation = "resource") {
   cell.invalidated = true;
   cell.revision++;
   // An authoritative hint must also withdraw an older in-flight cache read.
   // Hidden readers retain their display state and reconcile when enabled again.
   appLocalResourceCache.forget(cell.context);
-  if (cell.pending) cell.revalidate = true;
-  else if (cell.active) void refreshAppLocalResource(scope, name, args);
+  if (cell.pending) {
+    // A policy-only retry may be withdrawn. Never lose a business invalidation.
+    if (cell.revalidate !== "resource") cell.revalidate = reason;
+  } else if (cell.active) void refreshAppLocalResource(scope, name, args);
 }
 /** Invalidate an existing named cell without refreshing unrelated page/shell reads. */
 export async function invalidateAppLocalResource(scope: string, name: string, args: Record<string, unknown> = {}): Promise<void> {
@@ -215,9 +218,15 @@ if (typeof window !== "undefined") {
   });
   window.addEventListener(STAFF_CONTACTS_VERIFIED_EVENT, event => {
     const scope = (event as CustomEvent<{ scope?: string }>).detail?.scope;
+    if (!scope || staffCustomerContactsWithdrawn(scope) || !canAutomaticallyRefreshRead()) return;
     for (const [key, cell] of cells) {
       const [owner, name, args] = JSON.parse(key) as [string, string, Record<string, unknown>];
-      if (owner === scope && isStaffContactResource(name) && cell.active) void refreshAppLocalResource(owner, name, args);
+      if (owner !== scope || !isStaffContactResource(name)) continue;
+      // A redacted display can still carry the full response's ETag. Require a
+      // new projection and fence any pre-verification read, even if still busy.
+      // Inactive cells only lose freshness; they read when next enabled.
+      emit(cell, { etag: undefined });
+      invalidateResourceCell(owner, name, args, cell, "staff-contacts");
     }
   });
   for (const event of ["reylumi:app-local-reset", "reylumi:experience-reset", "reylumi:offline-clear", "reylumi:offline-grant-invalidated", "reylumi:experience-access-changed"]) window.addEventListener(event, value => {
@@ -423,7 +432,16 @@ export async function refreshAppLocalResource<T>(scope: string, name: string, ar
     }
     if ((error as { name?: string })?.name === "AbortError") { emit(cell, { loading: false, refreshing: false }); return; }
     emit(cell, { error: isAppLocalContextCancellation(error) ? "The app changed while loading. Please try again." : error instanceof Error ? error.message : "Could not update this page", loading: false, refreshing: false });
-  }).finally(() => { if (epoch === started && cells.get(key) === cell) { cell.pending = undefined; if (cell.state.refreshing) emit(cell, { refreshing: false }); if (cell.revalidate) { cell.revalidate = false; if (cell.active) void refreshAppLocalResource(scope, name, args); } } });
+  }).finally(() => {
+    if (epoch !== started || cells.get(key) !== cell) return;
+    cell.pending = undefined;
+    const reason = cell.revalidate;
+    cell.revalidate = undefined;
+    if (cell.state.refreshing) emit(cell, { refreshing: false });
+    if (!reason || !cell.active) return;
+    if (reason === "staff-contacts" && (staffCustomerContactsWithdrawn(scope) || !canAutomaticallyRefreshRead())) return;
+    void refreshAppLocalResource(scope, name, args);
+  });
   await cell.pending;
   if (options.background && deniedRead) throw deniedRead;
 }

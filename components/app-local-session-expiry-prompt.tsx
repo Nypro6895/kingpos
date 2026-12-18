@@ -5,60 +5,93 @@ import { getAppLocalHost } from "@/lib/app-local-host";
 import { WorkspaceText } from "./workspace-language";
 import { nextExperienceTraceOperation, recordExperienceTrace } from "@/lib/experience-trace";
 
-/** The installed application signs in on the original HTTPS origin, where its
- * cookie, CAPTCHA and MFA controls already run. No auth form runs on its scheme. */
-export function AppLocalSessionExpiryPrompt({ authenticated, scope, enabled = true, checkContext, onContinueAsGuest, signInReturnPath }: { authenticated: boolean | null; scope?: string; enabled?: boolean; checkContext?: () => Promise<void>; onContinueAsGuest?: () => void; signInReturnPath?: string | null }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const openingRef = useRef(false);
-  const sessionEpoch = useRef(0);
+// prepareHostedReturn issues a fresh marker after native context verification.
+// It stays on the retained document, so the previous marker is not a return.
+function hostedReturnMarker() {
+  return (window as Window & { __reylumiHostedReturn?: string }).__reylumiHostedReturn;
+}
+
+// The language provider remounts its children when the guest scope arrives.
+// Keep only the presentation attempt above that key, never session authority.
+export function useAppLocalSignInPresentation(authenticated: boolean | null, signInReturnPath?: string | null) {
+  const openingRef = useRef<{ previousReturn?: string } | null>(null);
   const autoOpenedPath = useRef<string | null>(null);
-  const [session, setSession] = useState({ authenticated, scope, enabled, hadSession: enabled && authenticated === true, expired: false });
   const [opening, setOpening] = useState(false), [error, setError] = useState("");
-  if (session.authenticated !== authenticated || session.scope !== scope || session.enabled !== enabled) {
-    setSession({ authenticated, scope, enabled, hadSession: enabled && (session.hadSession || authenticated === true), expired: !enabled || authenticated === true ? false : authenticated === false && session.hadSession ? true : session.expired });
-    if (authenticated === true) { setOpening(false); setError(""); }
-  }
-  const expired = enabled && (session.expired || Boolean(signInReturnPath && authenticated !== true));
+  const clearOpening = useCallback(() => {
+    openingRef.current = null;
+    setOpening(false); setError("");
+  }, []);
+  if (authenticated === true && (opening || error)) { setOpening(false); setError(""); }
   const openSignIn = useCallback(() => {
     if (openingRef.current) return;
-    openingRef.current = true;
-    const epoch = sessionEpoch.current;
+    const attempt = { previousReturn: hostedReturnMarker() };
+    openingRef.current = attempt;
     setOpening(true); setError("");
     void getAppLocalHost().openOnline(`/login?${new URLSearchParams({ next: signInReturnPath ?? location.pathname + location.search })}`).catch(() => {
-      if (epoch !== sessionEpoch.current) return;
-      openingRef.current = false; setOpening(false); setError("Sign-in could not be opened. Please try again.");
+      if (openingRef.current !== attempt) return;
+      openingRef.current = null; setOpening(false); setError("Sign-in could not be opened. Please try again.");
     });
   }, [signInReturnPath]);
+  useEffect(() => {
+    if (authenticated === true) { openingRef.current = null; return; }
+    if (authenticated !== false || !opening) return;
+    // openOnline acknowledges presentation, not completion. A guest context
+    // may arrive before or after the retained WebView becomes visible again.
+    const returned = () => {
+      const marker = hostedReturnMarker(), attempt = openingRef.current;
+      if (!attempt || !marker || marker === attempt.previousReturn || document.visibilityState !== "visible") return;
+      openingRef.current = null;
+      setOpening(false);
+    };
+    window.addEventListener("reylumi:app-local-return-visible", returned);
+    document.addEventListener("visibilitychange", returned);
+    returned();
+    return () => {
+      window.removeEventListener("reylumi:app-local-return-visible", returned);
+      document.removeEventListener("visibilitychange", returned);
+    };
+  }, [authenticated, opening]);
+  return { opening, error, openSignIn, clearOpening, autoOpenedPath };
+}
+
+/** The installed application signs in on the original HTTPS origin, where its
+ * cookie, CAPTCHA and MFA controls already run. No auth form runs on its scheme. */
+export function AppLocalSessionExpiryPrompt({ authenticated, scope, enabled = true, checkContext, onContinueAsGuest, signInReturnPath, presentation }: { presentation: ReturnType<typeof useAppLocalSignInPresentation>; authenticated: boolean | null; scope?: string; enabled?: boolean; checkContext?: () => Promise<void>; onContinueAsGuest?: () => void; signInReturnPath?: string | null }) {
+  const { opening, error, openSignIn, clearOpening, autoOpenedPath: autoOpenedPathRef } = presentation;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const sessionEpoch = useRef(0);
+  const [session, setSession] = useState({ authenticated, scope, enabled, hadSession: enabled && authenticated === true, expired: false });
+  if (session.authenticated !== authenticated || session.scope !== scope || session.enabled !== enabled) {
+    setSession({ authenticated, scope, enabled, hadSession: enabled && (session.hadSession || authenticated === true), expired: !enabled || authenticated === true ? false : authenticated === false && session.hadSession ? true : session.expired });
+  }
+  const expired = enabled && (session.expired || Boolean(signInReturnPath && authenticated !== true));
   const continueAsGuest = () => {
     sessionEpoch.current++;
-    openingRef.current = false;
-    setOpening(false); setError("");
+    clearOpening();
     // This dismisses presentation only. Entry still withdraws all private
     // authority and admits Explore through its ordinary public context read.
     setSession({ authenticated, scope, enabled, hadSession: false, expired: false });
     if (onContinueAsGuest) onContinueAsGuest();
     else window.dispatchEvent(new CustomEvent("reylumi:app-local-navigate", { detail: { path: "/explore" } }));
   };
-  useEffect(() => { if (authenticated === true) openingRef.current = false; }, [authenticated, scope]);
   useEffect(() => {
     // One presentation per confirmed expiry, including a cold start with no
     // previous React session. Transport outages never set signInReturnPath.
-    if (!signInReturnPath || authenticated === true) { autoOpenedPath.current = null; return; }
-    if (!expired || autoOpenedPath.current === signInReturnPath) return;
-    autoOpenedPath.current = signInReturnPath;
+    if (!signInReturnPath || authenticated === true) { autoOpenedPathRef.current = null; return; }
+    if (!expired || autoOpenedPathRef.current === signInReturnPath) return;
+    autoOpenedPathRef.current = signInReturnPath;
     openSignIn();
-  }, [expired, signInReturnPath, authenticated, openSignIn]);
+  }, [expired, signInReturnPath, authenticated, openSignIn, autoOpenedPathRef]);
   useEffect(() => {
     const logout = (event: Event) => {
       if ((event as CustomEvent<{ reason?: string }>).detail?.reason !== "logout") return;
       sessionEpoch.current++;
-      openingRef.current = false;
-      setOpening(false); setError("");
+      clearOpening();
       setSession(previous => ({ ...previous, hadSession: false, expired: false }));
     };
     window.addEventListener("reylumi:app-local-reset", logout);
     return () => window.removeEventListener("reylumi:app-local-reset", logout);
-  }, []);
+  }, [clearOpening]);
   useEffect(() => {
     if (!enabled || authenticated !== true || !scope) return;
     let alive = true, pending = false;

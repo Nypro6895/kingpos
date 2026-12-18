@@ -1,3 +1,21 @@
+## 2026-12-18 — Đọc lại lịch Staff sau khi quyền xem liên hệ được xác minh
+- Phạm vi: lịch hẹn và My Work của Staff trong gói iOS cho iPhone và iPad, kế thừa bản sửa quay lại màn hình đăng nhập.
+- File chính: lib/app-local-resource.ts, tests/app-local-staff-contact-recheck.test.mjs.
+- Thay đổi & lý do: khi quyền đã được xác minh, bỏ ETag của lịch đã che liên hệ và loại kết quả đang chờ từ trước đó. Gộp các yêu cầu đọc lại theo từng lịch trong cùng phạm vi phiên. Lịch ẩn đợi tới khi mở lại.
+- Ảnh hưởng / rủi ro: giữ tên, dịch vụ, ghi chú và số tiền. Việc thu quyền, mất mạng, ẩn trang hoặc đổi phiên chặn lượt đọc lại chỉ dành cho liên hệ. Lượt cập nhật do thao tác nghiệp vụ vẫn được giữ. Không đổi xác thực, quyền truy cập, API, cơ sở dữ liệu hoặc thanh toán.
+- Cần làm khi deploy: ghép sau ios-guest-signin-return-20261218, dựng lại gói iOS và tạo bản native mới. Kiểm tra quyền bật, tắt và chuyển lịch trên TestFlight. Không cần migration hoặc cấu hình mới.
+- Đã kiểm tra: 123/123 ca hồi quy, 17/17 ca WebKit riêng và 36/36 tình huống dùng JavaScript đã đóng gói trên WebKit và Chromium với dữ liệu giả lập. TypeScript và lint hai tệp sửa đạt. ESLint toàn dự án còn nguyên 18 lỗi và 186 cảnh báo ở 56 tệp khác. Xác minh 381 tệp của gói QA. Không đổi bố cục. Chưa thử trên thiết bị thật.
+- Trạng thái: chờ deploy
+
+## 2026-12-18 — Cho phép thử đăng nhập lại sau khi quay về Explore với phiên khách
+- Phạm vi: giao diện iOS đóng gói trên iPhone và iPad, sau bản sửa Explore của build 122.
+- File chính: components/app-local-session-expiry-prompt.tsx, components/app-local-shell.tsx, tests/app-local-signin-return.test.mjs, tests/app-local-signin-return.browser.test.mjs, tests/app-local-shell-auxiliary.test.mjs.
+- Thay đổi & lý do: giữ trạng thái mở trang đăng nhập khi ứng dụng nhận phạm vi khách và dựng lại hộp thoại. Khi trở về với phiên khách đã xác minh, nút Sign in cho phép thử lại với đúng địa chỉ ban đầu. Vẫn có lựa chọn Continue as guest.
+- Ảnh hưởng / rủi ro: chỉ giữ trạng thái trình bày trong bộ nhớ. Chặn bấm đúp, bỏ qua phản hồi cũ và không tự mở lại khi đổi phạm vi. Giữ nguyên kiểm tra quyền, cookie, MFA, CAPTCHA, API và dữ liệu. Không thay đổi web hoặc Windows.
+- Cần làm khi deploy: tích hợp trên nguồn iOS mới nhất có bản sửa Explore của 122, dựng lại tài nguyên đóng gói rồi tạo bản native mới. Xác minh quay về, thử lại và chọn khách trên TestFlight bằng tài khoản kiểm thử. Không cần migration hoặc cấu hình mới.
+- Đã kiểm tra: TypeScript, lint cho các tệp sửa, 33 kiểm thử hồi quy và 100 tình huống Chromium với 23 kích thước từ 320 px đến 1920 px, cả hai hướng điện thoại và máy tính bảng cùng cửa sổ 900 × 650. Xác minh 381 tệp của gói QA. Trình mô phỏng iPhone iOS 27 đã mở lại đúng đích và tiếp tục với tư cách khách. ESLint toàn dự án còn 18 lỗi và 186 cảnh báo ngoài các tệp sửa. Chưa thử trên thiết bị thật.
+- Trạng thái: chờ deploy
+
 ## 2026-12-18 — Khôi phục Explore khi iPhone dừng ở Loading
 - Phạm vi: iOS 1.0.1, ứng dụng đóng gói cho iPhone và iPad.
 - File chính: app/local-app/entry.tsx, tests/app-local-explore-denial.browser.test.mjs, vercel.json.

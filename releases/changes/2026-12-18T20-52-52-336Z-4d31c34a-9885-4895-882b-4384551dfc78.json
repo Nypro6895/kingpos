@@ -1,0 +1,37 @@
+{
+  "kind": "change",
+  "changeId": "ios-staff-contact-recheck-20261218",
+  "status": "working",
+  "summary": "Revalidate active Staff schedules after verified contact access returns while an older schedule request is pending. Keep disclosure and revocation decisions unchanged.",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "lib/app-local-resource.ts",
+    "tests/app-local-staff-contact-recheck.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "dependencies": [
+    "ios-guest-signin-return-20261218"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\ios-staff-contact-recheck-20261218-1452",
+    "commit": "5b42ec3b814064216e67a63bf9e488a03f5f5674"
+  },
+  "validation": [
+    {
+      "result": "passed",
+      "name": "Build 122 WebKit late Staff contact schedule reproduction",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\iphone-startup\\staff-race\\webkit-extended.json"
+    },
+    {
+      "name": "Coalesced recovery, privacy and reset coverage",
+      "result": "pending"
+    }
+  ],
+  "id": "4d31c34a-9885-4895-882b-4384551dfc78",
+  "recordedAt": "2026-12-18T20:52:52.336Z",
+  "worktree": "C:\\Reylumi-worktrees\\ios-staff-contact-recheck-20261218-1452",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

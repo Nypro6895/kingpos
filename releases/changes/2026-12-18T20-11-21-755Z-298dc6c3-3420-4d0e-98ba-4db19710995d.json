@@ -1,0 +1,79 @@
+{
+  "kind": "change",
+  "changeId": "ios-guest-signin-return-20261218",
+  "status": "ready",
+  "summary": "Restore manual sign-in after returning from hosted login as a verified guest. Keep the original private next route, guest choice and one automatic open.",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "DEPLOY_QUEUE.md",
+    "components/app-local-session-expiry-prompt.tsx",
+    "components/app-local-shell.tsx",
+    "tests/app-local-shell-auxiliary.test.mjs",
+    "tests/app-local-signin-return.browser.test.mjs",
+    "tests/app-local-signin-return.test.mjs"
+  ],
+  "dependencies": [
+    "ios-iphone-explore-session-recovery-20261218"
+  ],
+  "source": {
+    "commit": "5b42ec3b814064216e67a63bf9e488a03f5f5674",
+    "snapshot": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\signin-return\\frozen"
+  },
+  "validation": [
+    {
+      "name": "Frozen commit regenerated exactly 381/381 verified iOS bundle files after matching the 122 baseline.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\signin-return\\snapshot.json"
+    },
+    {
+      "name": "33/33 focused host, browser, shell, denial and session tests passed with zero skips.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\signin-return\\candidate3-tests.log"
+    },
+    {
+      "name": "TypeScript no emit passed.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\signin-return\\candidate3-tsc.json"
+    },
+    {
+      "name": "ESLint passed for all five changed source and test files.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\signin-return\\candidate3-lint.json"
+    },
+    {
+      "name": "No new project lint findings. Both full scans fail on the same 18 errors and 186 warnings in 56 untouched files.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\signin-return\\project-lint-comparison.json"
+    },
+    {
+      "name": "48/48 guest return and retry cases on 23 Chromium viewports with a synthetic bridge, no private UI, commands or remote requests.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\signin-return\\all-candidate3\\results.json"
+    },
+    {
+      "name": "52/52 earlier root and Explore denial cases on the same compiled bundle.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\signin-return\\denial-matrix\\candidate3\\results.json"
+    },
+    {
+      "name": "4/4 iPhone iOS 27 simulator login handoff cases, local login pages and synthetic auth. Both login attempts retained the private destination. Physical-device retest remains pending.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\signin-return\\sim-cancel\\outcomes.json"
+    }
+  ],
+  "id": "298dc6c3-3420-4d0e-98ba-4db19710995d",
+  "recordedAt": "2026-12-18T20:11:21.755Z",
+  "worktree": "C:\\Reylumi-worktrees\\ios-signin-return-20261218-1354",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "DEPLOY_QUEUE.md": "a60d5b1c1fde98724d4f97f6d0cb86f90a8a697f33ab4a1a12e2009c677e9bff",
+    "components/app-local-session-expiry-prompt.tsx": "8682a1007b661e853c9ce56f60ed2cb4a0544fc965d7f6f4b1864166c332d3a9",
+    "components/app-local-shell.tsx": "a0bd2406c58f4a715aa78bde82ad0a4ec97cb327cb64e580b0fb36c12898532d",
+    "tests/app-local-shell-auxiliary.test.mjs": "3b7c137bfd59922003e41d6294b066acae02c2607518411f53197d9afbd5a79a",
+    "tests/app-local-signin-return.browser.test.mjs": "476f3732c26b115e29f622910e854a569a292453c1a8600b8eb8064cdff35986",
+    "tests/app-local-signin-return.test.mjs": "d4b22f41fe7535607c311f0d204244dc460f69574abfa519b2d1ce5322703118"
+  }
+}

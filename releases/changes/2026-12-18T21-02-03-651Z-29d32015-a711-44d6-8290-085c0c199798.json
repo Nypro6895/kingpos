@@ -1,0 +1,68 @@
+{
+  "kind": "change",
+  "changeId": "ios-staff-contact-recheck-20261218",
+  "status": "ready",
+  "summary": "Revalidate the affected Staff schedule or My Work on verified contact access. Fence pre-verification deliveries and request a full projection. Hidden readers wait for activation. Keep the existing policy, redaction and independent business invalidations.",
+  "channels": [
+    "ios"
+  ],
+  "files": [
+    "DEPLOY_QUEUE.md",
+    "lib/app-local-resource.ts",
+    "tests/app-local-staff-contact-recheck.test.mjs"
+  ],
+  "dependencies": [
+    "ios-guest-signin-return-20261218"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\staff-recheck\\frozen",
+    "commit": "db4889287277b1d244e4530f144a8438580b4641"
+  },
+  "validation": [
+    {
+      "name": "A clean rebuild from the pinned source commit exactly matched all 381 iOS bundle files. Only app.js and its manifest differ from the prior Sign In bundle.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\staff-recheck\\snapshot.json"
+    },
+    {
+      "name": "All 123 focused tests passed, no skips. Includes 12 new resource cases, policy RPC, route, cache, owner and Staff, Explore, hosted login and read scheduling regressions.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\staff-recheck\\tests.log"
+    },
+    {
+      "name": "Independent repeat of 17 Staff contact cache and policy UI checks on WebKit passed.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\staff-recheck\\controls-webkit.log"
+    },
+    {
+      "name": "36 compiled JS browser checks passed on WebKit and Chromium with synthetic inputs. Includes OFF, regrant, late responses, ETag, hidden views and scope. No physical device or production acceptance claimed.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\staff-recheck\\browser-candidate2.json"
+    },
+    {
+      "name": "TypeScript no emit passed.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\staff-recheck\\tsc.json"
+    },
+    {
+      "name": "ESLint passed for the changed source and regression test.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\staff-recheck\\lint.json"
+    },
+    {
+      "name": "No new full-project lint issues. Both full scans still fail on the same 18 errors and 186 warnings in 56 untouched files.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\staff-recheck\\project-lint-comparison.json"
+    }
+  ],
+  "id": "29d32015-a711-44d6-8290-085c0c199798",
+  "recordedAt": "2026-12-18T21:02:03.651Z",
+  "worktree": "C:\\Reylumi-worktrees\\ios-staff-contact-recheck-20261218-1452",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "DEPLOY_QUEUE.md": "17b950524fb7acd2f8a01b14b4d613eb2f0a5ddf666f4883faf75d190ebeecc2",
+    "lib/app-local-resource.ts": "dbeedace94e862547dfd2fee6d5588f94c63279b1efc9781376046b6161cf382",
+    "tests/app-local-staff-contact-recheck.test.mjs": "a681f86d15d10f40866e1233cd96978b6b54ab412c453b7b9b7f886509d3ade8"
+  }
+}
