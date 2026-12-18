@@ -1,0 +1,40 @@
+{
+  "kind": "release",
+  "releaseId": "combined-20261217-2055-ios-blocked",
+  "summary": "Native delivery blocked by Apple during organization transfer. Approved profile read returned 403 before signing or upload on both runs. Selected iOS revisions are still pending.",
+  "changes": [
+    "fdd6c2e9-1564-4555-99f1-557e55abe998",
+    "1cfee26a-0e0f-4a6b-8423-ecf796a6a496",
+    "9d650299-573d-4bbf-a803-febe89fbf74c",
+    "f0fac9c8-1a3b-4ac0-9301-e1089599826d",
+    "f7e95c20-8a4f-4bc5-9a9d-87905dc9b64b",
+    "0decbdca-688f-44cf-8f23-7aac4f05451e",
+    "06ec5592-addf-4892-92dc-5b44b73542ae",
+    "5ec573bc-0f30-4e5c-85c9-eb76cb1682aa"
+  ],
+  "targets": {
+    "ios": {
+      "status": "failed",
+      "verified": false,
+      "commit": "5bba7a4607e3a027b3e4be7e04bb73552342ded1",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-20261217-2055\\ios\\iphone-profile-denial-verification.json",
+      "signed": false,
+      "uploaded": false,
+      "submitted": false,
+      "runs": [
+        50215709388,
+        50216387700
+      ],
+      "lastVerifiedVersion": "1.0.1",
+      "lastVerifiedBuild": "119"
+    }
+  },
+  "source": {
+    "commit": "5bba7a4607e3a027b3e4be7e04bb73552342ded1",
+    "priorTestFlightSource": "effc3441466bab60b8cc5410eef1951faa1dd252"
+  },
+  "followUp": "When Apple restores Certificates, Identifiers & Profiles, check the latest native baseline, repeat approved-profile validation, fresh tests, archive, signing and upload. Verify Apple processing and existing TestFlight groups. No profile or agreement changes. No App Store submission.",
+  "id": "39dd396f-4e25-4c7e-9140-384099970db2",
+  "recordedAt": "2026-12-18T03:24:50.856Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-20261217-2055"
+}

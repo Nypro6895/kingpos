@@ -1,0 +1,77 @@
+{
+  "kind": "release",
+  "releaseId": "combined-20261217-2055-web",
+  "summary": "Published eight recent groups in one web promotion with Windows Online 0.7.12 and six atomic database migrations. TestFlight is tracked independently.",
+  "changes": [
+    "fdd6c2e9-1564-4555-99f1-557e55abe998",
+    "426830a9-045e-485e-a7ae-dfbab0c850e5",
+    "1cfee26a-0e0f-4a6b-8423-ecf796a6a496",
+    "9d650299-573d-4bbf-a803-febe89fbf74c",
+    "f0fac9c8-1a3b-4ac0-9301-e1089599826d",
+    "f7e95c20-8a4f-4bc5-9a9d-87905dc9b64b",
+    "0decbdca-688f-44cf-8f23-7aac4f05451e",
+    "06ec5592-addf-4892-92dc-5b44b73542ae",
+    "5ec573bc-0f30-4e5c-85c9-eb76cb1682aa"
+  ],
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_b5TXL9BmrcoRyjbxb32xXakfM4Wu",
+      "baselineDeploymentId": "dpl_Di35TfReikV2ArWcavrcFPAyB2C8",
+      "sourceSha256": "dc98633c93015464bf2988cff6efe5c92b488f24d387b0625771e21877a1fe3d",
+      "overlaySha256": "107ba41e9da03b8142bb80f1ac797fd5094d77c73b202d1383515d89d066c977",
+      "commit": "5bba7a4607e3a027b3e4be7e04bb73552342ded1",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-20261217-2055\\web-final\\live-verified.json"
+    }
+  },
+  "source": {
+    "commit": "5bba7a4607e3a027b3e4be7e04bb73552342ded1",
+    "priorCommit": "1a38954bad94c67e7028ef8caadf087272a1f0ac",
+    "branch": "release/combined-20261217-2055",
+    "files": 5622,
+    "retained": 5435,
+    "changed": 187,
+    "deployedArchiveVerified": true,
+    "archiveSha256": "1a1772771d03afbd46461e52c298b8b386fcc6e43dbdce4b77c20926a5ac5dc1"
+  },
+  "database": {
+    "verified": true,
+    "transactionSha256": "9d984af088a644d00d2c7f13f6ae73b432db538ce78134fffeb5f3765ee82e1a",
+    "applied": 6,
+    "ledgerBefore": 533,
+    "ledgerAfter": 539,
+    "protectedAggregateParity": true,
+    "evidence": "C:\\Reylumi\\artifacts\\combined-20261217-2055\\db\\production-apply-success.json"
+  },
+  "windows": {
+    "version": "0.7.12",
+    "sha256": "5d75712cd34d40c355e90533fafece1e56105f52b5b2aa5e77ac509364eff566",
+    "assetBytes": 111719554,
+    "verified": true,
+    "source": "5bba7a4607e3a027b3e4be7e04bb73552342ded1",
+    "releaseId": 487341399,
+    "installerStreamVerified": true,
+    "physicalUpdateConfirmed": false
+  },
+  "checks": {
+    "candidate": 26,
+    "live": 26,
+    "localTests": 403,
+    "isolatedDatabase": 28,
+    "archivePrivacyTests": 16,
+    "hostTests": 46,
+    "types": true,
+    "scopedLintErrors": 0,
+    "inheritedWarnings": 10
+  },
+  "rollback": "Inspect alias and ledger before acting. Roll forward server and installers, preserving phone suppression, customer ownership, transaction safety and the new DB constraints. Never replay SQL or undo a live account action automatically.",
+  "limits": [
+    "No provider messages, payments or physical-device updates exercised.",
+    "Self-service phone unlink unavailable under live Auth settings. Verified replacement and support remain. Admin review requires fresh MFA.",
+    "Native availability requires separate Apple proof. No App Store submission."
+  ],
+  "id": "f163b158-7487-4f2b-a7c6-91c92b3b78fb",
+  "recordedAt": "2026-12-18T03:24:12.569Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-20261217-2055"
+}
