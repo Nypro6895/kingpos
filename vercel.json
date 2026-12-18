@@ -3,12 +3,15 @@
     "deploymentEnabled": {
       "codex/ios-session-role-stability-20261019": false,
       "release/combined-20261217-2055": false,
-      "release/combined-ios-20261217-2055": false
+      "release/combined-ios-20261217-2055": false,
+      "qa/store-demo-20261218-0002": false
     }
   },
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "regions": ["pdx1"],
+  "regions": [
+    "pdx1"
+  ],
   "buildCommand": "npm run build",
   "crons": [
     {
