@@ -242,12 +242,32 @@ try {
     ),
   );
   assert.equal(await page.getByLabel("Business details", { exact: true }).count(),0);
-  for(const width of [320,360,375,390,414,430,568,768,820,1024,1280,1366,1440,1920]){
-    await page.setViewportSize({width,height:840});
-    const overflow=await page.locator('[aria-label="Business directory"] table').evaluate(el=>el.scrollWidth-el.parentElement.clientWidth);
-    assert.ok(overflow<=1,`Business table overflow at ${width}px: ${overflow}`);
-  }
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`http://127.0.0.1:${server.address().port}/admin/locations`);
+ await page.getByLabel('Details of Luna Nail Studio',{exact:true}).waitFor();
+ const measurements=[];
+ const viewports=[[320,568],[360,800],[375,812],[390,844],[414,896],[430,932],[768,1024],[820,1180],[1024,1366]];
+ for (const [width,height] of [...viewports,...viewports.map(([w,h])=>[h,w]),[1280,720],[1366,768],[1440,900],[1920,1080]]) {
+   await page.setViewportSize({width,height});
+   await page.evaluate(()=>window.scrollTo(0,0));
+   const metrics=await page.locator('[aria-label="Business directory"] table').evaluate(table=>{
+     const rows=[...table.querySelectorAll("tbody tr")];
+     const controls=[...table.querySelectorAll('tbody button,tbody a,tbody summary,tbody label')].filter(n=>n.getClientRects().length);
+     const tooSmall=controls.filter(n=>n.getBoundingClientRect().height<43.9 || n.getBoundingClientRect().width<43.9);
+     return {
+       overflow:Math.max(table.scrollWidth-table.parentElement.clientWidth,document.documentElement.scrollWidth-innerWidth),
+       tallest:Math.ceil(Math.max(...rows.map(n=>n.getBoundingClientRect().height))),
+       firstRow:Math.ceil(rows[0].getBoundingClientRect().height),
+       undersized:tooSmall.map(n=>[n.tagName,n.textContent,n.getBoundingClientRect().width,n.getBoundingClientRect().height]),
+     };
+   });
+   assert.ok(metrics.overflow<=1,`Directory overflow at ${width}px: ${metrics.overflow}`);
+   assert.deepEqual(metrics.undersized,[],`Small hit targets at ${width}px`);
+   if([320,390,568,768,1024,1366].includes(width))await page.screenshot({path:`${out}/directory-${width}x${height}.png`});
+   if(width===768 || width===820 || width===1024)assert.ok(metrics.firstRow<=135,`Tall tablet row at ${width}px: ${metrics.firstRow}px`);
+   measurements.push({width,height,...metrics});
+ }
+ fs.writeFileSync(out+'/layout.json',JSON.stringify(measurements,null,2));
+ await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(()=>window.scrollTo(0,0));
   await page.screenshot({path:out+"/directory-mobile.png"});
   await page.getByLabel("Details of Luna Nail Studio", { exact: true }).click();

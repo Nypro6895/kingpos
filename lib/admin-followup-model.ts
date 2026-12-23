@@ -14,15 +14,20 @@ export function followupSchedule(dueAt: string | null | undefined, now: number) 
 }
 
 export function filterAdminFollowups(records: AttentionRecord[], view: FollowupView, now: number) {
-  const unique = new Map(records.map(record => [`${record.target_type}:${record.target_id}`, record]));
-  return [...unique.values()].filter(record => {
-    if (view === "all") return true;
-    const schedule = followupSchedule(record.due_at, now);
-    return view === "due" ? schedule === "overdue" || schedule === "today" : schedule === view;
-  }).sort((a, b) => {
-    const dueA = a.due_at ? Date.parse(a.due_at) : Number.POSITIVE_INFINITY;
-    const dueB = b.due_at ? Date.parse(b.due_at) : Number.POSITIVE_INFINITY;
-    return dueA - dueB || Date.parse(a.created_at) - Date.parse(b.created_at) ||
-      `${a.target_type}:${a.target_id}`.localeCompare(`${b.target_type}:${b.target_id}`);
-  });
+  // The RPC is ordered by creation, so every authorized page must participate. Parse dates
+  // once per unique mark, rather than at every comparison in the cross-kind sort.
+  const unique = new Map<string, AttentionRecord>();
+  for (const record of records) unique.set(`${record.target_type}:${record.target_id}`, record);
+  const today = view === "due" ? chicagoDay.format(now) : null;
+  const selected = [];
+  for (const [key, record] of unique) {
+    const due = record.due_at ? Date.parse(record.due_at) : Number.POSITIVE_INFINITY;
+    const scheduled = Number.isFinite(due);
+    if (view === "undated" && scheduled) continue;
+    if (view === "overdue" && !(due < now)) continue;
+    if (view === "due" && (!scheduled || (due >= now && chicagoDay.format(due) !== today))) continue;
+    selected.push({ key, record, due, created: Date.parse(record.created_at) });
+  }
+  selected.sort((a, b) => a.due - b.due || a.created - b.created || a.key.localeCompare(b.key));
+  return selected.map(item => item.record);
 }

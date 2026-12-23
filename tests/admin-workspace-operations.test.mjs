@@ -291,3 +291,47 @@ test("global search distinguishes namesakes without adding contact details or qu
   actor.permissions.length = 0;
   assert.equal((await run()).options.status, 403);
 });
+
+test("dashboard activity rechecks each permission before lookup, limits fields and never caches a response", async () => {
+  let reads = 0;
+  let fail = false;
+  const actor = { permissions: [] };
+  const { GET } = load(admin + "dashboard/activity/route.ts", {
+    "next/server": { NextResponse: { json: (body, options) => ({ body, options }) } },
+    "@/types/platform-admin": { PLATFORM_ADMIN_PERMISSIONS: permissions },
+    "@/lib/platform-admin/auth": { getCurrentPlatformAdminContext: async () => actor },
+    "@/lib/platform-admin/audit": { searchPlatformAdminAuditLogs: async input => {
+      assert.deepEqual(input, { pageSize: "8" });
+      reads++;
+      if (fail) throw new Error("internal query error");
+      return { items: Array.from({ length: 10 }, (_, id) => ({
+        id, action: "update_status", reason: "verified", before_data: { active: false }, after_data: { active: true },
+        metadata: "internal", request_id: "internal", actor_user_id: "actor",
+        actor: { id: "actor", display_name: "Reviewer", extra: "internal" },
+      })) };
+    } },
+  });
+  const required = [permissions.access, permissions.dashboardRead, permissions.auditRead];
+  async function run(status) {
+    const response = await GET();
+    assert.equal(response.options.status ?? 200, status);
+    assert.equal(response.options.headers["Cache-Control"], "private, no-store");
+    assert.doesNotMatch(JSON.stringify(response.body), /internal/);
+    return response.body;
+  }
+  for (const missing of required) {
+    actor.permissions = required.filter(value => value !== missing);
+    await run(403);
+  }
+  assert.equal(reads, 0);
+  actor.permissions = [...required];
+  const { items } = await run(200);
+  assert.equal(items.length, 8);
+  assert.deepEqual(items[0].actor, { id: null, display_name: "Reviewer" });
+  assert.equal(items[0].after_data.active, true);
+  actor.permissions.push(permissions.usersRead);
+  assert.equal((await run(200)).items[0].actor.id, "actor");
+  fail = true;
+  await run(503);
+  assert.equal(reads, 3);
+});

@@ -20,17 +20,45 @@ function statusLabel(value:string) {
  const label = value.replaceAll('_',' ');
  return label.charAt(0).toUpperCase()+label.slice(1);
 }
+function placeRowMenu(menu:HTMLDetailsElement|null){
+ const panel=menu?.querySelector("div");
+ if(!menu?.open||!panel)return;
+ const rect=menu.getBoundingClientRect();
+ const bottom=window.innerHeight-rect.bottom-8;
+ const top=rect.top-(document.querySelector(".admin-topbar")?.getBoundingClientRect().bottom??0)-8;
+ const upward=bottom<panel.scrollHeight+2 && top>bottom;
+ menu.dataset.side=upward?"above":"below";
+ panel.style.maxHeight=Math.max(44,upward?top:bottom)+"px";
+}
 function UserRowMenu({label,children}:{label:string;children:ReactNode}) {
- const ref=useRef<HTMLDetailsElement>(null);
- useEffect(()=>{
-  const outside=(event:Event)=>{if(event.target instanceof Node&&!ref.current?.contains(event.target)&&ref.current)ref.current.open=false;};
-  const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'&&ref.current?.open){event.preventDefault();event.stopPropagation();ref.current.open=false;ref.current.querySelector('summary')?.focus();}};
-  document.addEventListener('pointerdown',outside);document.addEventListener('focusin',outside);document.addEventListener('keydown',escape,true);
-  return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('focusin',outside);document.removeEventListener('keydown',escape,true);};
- },[]);
- return <details ref={ref} className={styles.rowMenu} onPointerLeave={event=>{if(event.pointerType==='mouse')event.currentTarget.open=false;}}><summary aria-label={label}><AdminIcon name="more" /></summary><div onClick={event=>{if((event.target as HTMLElement).closest('button')&&ref.current)ref.current.open=false;}}>{children}</div></details>;
+ return <details data-user-row-menu onToggle={event=>placeRowMenu(event.currentTarget)} className={styles.rowMenu} onPointerLeave={event=>{if(event.pointerType==='mouse')event.currentTarget.open=false;}}>
+  <summary aria-label={label}><AdminIcon name="more" /></summary>
+  <div onClick={event=>{if((event.target as HTMLElement).closest('button'))event.currentTarget.closest("details")?.removeAttribute("open");}}>{children}</div>
+ </details>;
 }
 export function UsersWorkspace({users,context,query,initialUserId,initialTab='profile',identityReady}:Props) {
+ const listRef=useRef<HTMLDivElement>(null);
+ // One listener group handles all visible rows, including Escape before the native toggle event.
+ useEffect(()=>{
+  const currentMenu=()=>listRef.current?.querySelector<HTMLDetailsElement>("details[data-user-row-menu][open]")??null;
+  const place=()=>placeRowMenu(currentMenu());
+  const outside=(event:Event)=>{
+   const menu=currentMenu();
+   if(menu&&event.target instanceof Node&&!menu.contains(event.target))menu.open=false;
+  };
+  const escape=(event:KeyboardEvent)=>{
+   if(event.key!=='Escape')return;
+   const menu=currentMenu();
+   if(!menu)return;
+   event.preventDefault();event.stopPropagation();menu.open=false;menu.querySelector('summary')?.focus();
+  };
+  document.addEventListener('pointerdown',outside);document.addEventListener('focusin',outside);document.addEventListener('keydown',escape,true);
+  window.addEventListener('resize',place);window.addEventListener('scroll',place,true);
+  return()=>{
+   document.removeEventListener('pointerdown',outside);document.removeEventListener('focusin',outside);document.removeEventListener('keydown',escape,true);
+   window.removeEventListener('resize',place);window.removeEventListener('scroll',place,true);
+  };
+ },[]);
  const router=useRouter();const [selected,setSelected]=useState<string[]>([]);
  const [current,setCurrent]=useState<string|null>(initialUserId??null);
  useTransientOverlay(() => setCurrent(null), Boolean(current) && !initialUserId);const [tab,setTab]=useState<UserDrawerTab>(initialTab);
@@ -81,8 +109,18 @@ export function UsersWorkspace({users,context,query,initialUserId,initialTab='pr
  const pageHref=(page:number)=>{const q=new URLSearchParams(filterParams);q.set('page',String(page));q.set('pageSize',String(users.page_size));return `/admin/users?${q}`;};
  return <div className={styles.workspace} data-user-workspace>
   <div className={`${styles.body} ${open?styles.withDrawer:''}`}>
-   <div className={styles.list} inert={open&&mobile}>
-    <header className={styles.header}><h1>Users</h1><div className={styles.actions}><button type="button" className={styles.button} onClick={()=>{if(guard())router.refresh();}}><AdminIcon name="refresh" />Refresh</button><a className={styles.button} href={`/admin/users/export?${filterParams}`}><AdminIcon name="download" />Export CSV</a>{can(P.usersCreate)&&<><button className={styles.button} disabled={!identityReady} onClick={()=>newUser('invite')}><AdminIcon name="plus" />Invite</button><button className={styles.primary} disabled={!identityReady} onClick={()=>newUser('create')}><AdminIcon name="plus" />Create user</button></>}</div></header>
+   <div ref={listRef} className={styles.list} inert={open&&mobile}>
+    <header className={styles.header}>
+     <h1>Users</h1>
+     <div className={styles.actions}>
+      <button type="button" className={styles.button} aria-label="Refresh" title="Refresh" onClick={()=>{if(guard())router.refresh();}}><AdminIcon name="refresh" /><span className={styles.utilityLabel}>Refresh</span></button>
+      <a className={styles.button} aria-label="Export CSV" title="Export CSV" href={`/admin/users/export?${filterParams}`}><AdminIcon name="download" /><span className={styles.utilityLabel}>Export CSV</span></a>
+      {can(P.usersCreate)&&<>
+       <button className={styles.button} disabled={!identityReady} onClick={()=>newUser('invite')}>Invite</button>
+       <button className={styles.primary} disabled={!identityReady} onClick={()=>newUser('create')}><AdminIcon name="plus" />Create user</button>
+      </>}
+     </div>
+    </header>
     <FeedbackSearchForm action="/admin/users" key={JSON.stringify(query)} className={styles.toolbar} onSubmit={e=>{if(!guard())e.preventDefault();}}>
      <label className={styles.search}><span className="sr-only">Search users</span><input type="search" name="q" defaultValue={query.q} maxLength={100} placeholder="Name, email, phone, ID"/></label>
      <label><span className="sr-only">Status</span><select name="status" defaultValue={query.status??''}><option value="">Status · All</option>{['active','inactive','suspended','pending_deletion','deleted'].map(s=><option key={s} value={s}>{statusLabel(s)}</option>)}</select></label>
@@ -104,7 +142,7 @@ export function UsersWorkspace({users,context,query,initialUserId,initialTab='pr
     {chosen.length>0&&<div className={styles.bulkBar}><strong>{chosen.length} selected</strong>{can(P.usersSuspend)&&<button className={styles.button} onClick={()=>setBulk(bulk==='suspend'?null:'suspend')}><AdminIcon name="lock" />Suspend</button>}{can(P.usersRestore)&&<button className={styles.button} onClick={()=>setBulk(bulk==='restore'?null:'restore')}>Restore</button>}<a className={styles.button} href={`/admin/users/export?ids=${chosen.join(',')}`}><AdminIcon name="download" />Export selected</a><button className={styles.ghost} onClick={()=>{setSelected([]);setBulk(null);}}>Clear selection</button></div>}
     {bulk&&chosen.length>0&&<UserOperationForm operation={bulk} action={bulkUserAccessAction} onResult={r=>{setNotice(r);if(r.results){setSelected(r.results.filter(v=>!v.ok).map(v=>v.id));setBulk(null);router.refresh();if(current&&(r.ok||r.requestStatus))setRevision(v=>v+1);}}} label={`${bulk==='suspend'?'Suspend':'Restore'} ${chosen.length} users`} confirm={`Apply ${bulk} to ${chosen.length} selected users? Each result will be recorded separately.`} onCancel={()=>setBulk(null)}><input type="hidden" name="selection" value={JSON.stringify(chosen)}/><UserReason/></UserOperationForm>}
     {notice&&(!open||notice.results)&&<div className={notice.ok?styles.success:styles.error} role={notice.ok?'status':'alert'}>{notice.message}<button className={styles.ghost} aria-label="Dismiss result" onClick={()=>setNotice(null)}><AdminIcon name="close" /></button>{notice.results&&<ul>{notice.results.map(r=><li key={r.id}>{userName(users.items.find(u=>u.id===r.id)??{display_name:r.id})} · {r.message}</li>)}</ul>}</div>}
-    <div className={styles.tableScroll}><table className={styles.table}><caption className="sr-only">Platform users matching current filters</caption><thead><tr><th><label className={styles.checkTarget}><input ref={allRef} type="checkbox" aria-label="Select all users on this page" checked={all} disabled={!eligible.length} onChange={e=>setSelected(e.target.checked?eligible:[])}/><span className={styles.cardOnly}>Select page</span></label></th><th scope="col">User / ID</th><th scope="col">Contact</th><th scope="col">Status</th><th scope="col">Business / role</th><th scope="col">Last login</th><th scope="col">Actions</th></tr></thead>
+    <div className={styles.tableScroll}><table className={styles.table}><caption className="sr-only">Platform users matching current filters</caption><thead><tr><th><label className={styles.checkTarget}><input ref={allRef} type="checkbox" aria-label="Select all users on this page" checked={all} disabled={!eligible.length} onChange={e=>setSelected(e.target.checked?eligible:[])}/><span className={styles.cardOnly}>Select page</span></label><span className={styles.cardCount}>{users.total.toLocaleString("en-US")} {users.total===1?"user":"users"}</span></th><th scope="col">User / ID</th><th scope="col">Contact</th><th scope="col">Status</th><th scope="col">Business / role</th><th scope="col">Last login</th><th scope="col">Actions</th></tr></thead>
     <tbody>{users.items.map(u=><tr key={u.id} className={current===u.id?styles.selectedRow:undefined}>
      <td><label className={styles.checkTarget}><input type="checkbox" aria-label={`Select ${userName(u)}`} disabled={u.id===context.userId} checked={chosen.includes(u.id)} onChange={e=>setSelected(e.target.checked?[...chosen,u.id]:chosen.filter(id=>id!==u.id))}/></label></td>
      <td><button className={`${styles.name} ${styles.identity}`} aria-label={userName(u)} onClick={()=>choose(u.id)}>
@@ -114,7 +152,7 @@ export function UsersWorkspace({users,context,query,initialUserId,initialTab='pr
      <td><span className={styles.contact} title={users.can_read_sensitive?u.email??undefined:undefined}>{users.can_read_sensitive?u.email??'—':'Restricted'}</span>{users.can_read_sensitive&&u.phone&&<small>{u.phone}</small>}</td>
      <td><span className={`${styles.status} ${styles[u.status]??''}`}>{statusLabel(u.status)}</span></td>
      <td>{u.businesses?.length?u.businesses.slice(0,2).map(b=><span key={b.id}>{b.name}</span>):<span>—</span>}<small>{u.roles?.join(', ')||'Customer'}{(u.businesses?.length??0)>2&&` · +${u.businesses!.length-2} more`}</small></td>
-     <td className={styles.dates}><span className={styles.cardOnly}>Last login · </span>{u.last_login_at?<span>{userDate(u.last_login_at)}</span>:<small>Never signed in</small>}</td>
+     <td className={styles.dates}><span className={styles.cardOnly}>Last login</span>{u.last_login_at?<span>{userDate(u.last_login_at)}</span>:<small>Never signed in</small>}</td>
      <td><div className={styles.rowActions}><button className={styles.button} onClick={()=>choose(u.id,'profile')}><AdminIcon name={can(P.usersUpdate)&&u.status!=='deleted'?'edit':'next'} />{can(P.usersUpdate)&&u.status!=='deleted'?'Edit':'View'}</button><button className={styles.button} onClick={()=>choose(u.id,'security')}><AdminIcon name="lock" />Security</button><UserRowMenu label={`More actions for ${userName(u)}`}><button onClick={()=>choose(u.id,'access')}>Access & roles</button><button onClick={()=>choose(u.id,'activity')}>Activity</button>{can(P.reportsCreate)&&can(P.recoveryManage)&&can(P.usersReadSensitive)&&<button onClick={()=>{if(choose(u.id,'security'))setCaseId('new');}}>Support case</button>}</UserRowMenu></div></td>
     </tr>)}{!users.items.length&&<tr><td colSpan={7} className={styles.empty}>No users match these filters.</td></tr>}</tbody></table></div>
     <footer className={styles.pagination}><span>{users.total?`${(users.page-1)*users.page_size+1}–${Math.min(users.page*users.page_size,users.total)} of ${users.total}`:'0 users'}</span><div className={styles.actions}>{users.page>1&&<Link className={styles.button} href={pageHref(users.page-1)} onClick={e=>{if(!guard())e.preventDefault();}}><AdminIcon name="previous" />Previous</Link>}<span className={styles.pageNumber}>{users.page}</span>{users.page*users.page_size<users.total&&<Link className={styles.button} href={pageHref(users.page+1)} onClick={e=>{if(!guard())e.preventDefault();}}>Next<AdminIcon name="next" /></Link>}</div></footer>

@@ -15,17 +15,60 @@ import type { DashboardRecoveryCase, DashboardSafetyCase } from "@/types/admin-d
 import type { PlatformAdminPageResult } from "@/types/platform-admin";
 
 const OPEN_REPORT_STATUSES = ["new", "under_review", "action_required"];
+const REVIEW_TABLES = {
+  post_safety: { table: "post_safety_cases", columns: "id,reason,origin,source_type,created_at,platform_report_id,status", statuses: ["pending"] },
+  recovery: { table: "account_recovery_requests", columns: "id,request_type,status,priority,risk_level,assigned_to_user_id,created_at", statuses: ["open", "reviewing", "needs_info"] },
+};
+type ReviewKind = keyof typeof REVIEW_TABLES;
+type AdminClient = NonNullable<Awaited<ReturnType<typeof createAuthenticatedSupabaseServerClient>>>;
+type WorkCounts = Record<string, number | null>;
+
+// React owns the lifetime of this state (one server render). A navigation-only render
+// stays count-only, and a page-only render never starts a work-count RPC of its own.
+const renderReads = cache((): { dashboard: boolean; navigation: boolean; workCounts?: Promise<WorkCounts | null> } =>
+  ({ dashboard: false, navigation: false }));
+const readClient = cache(() => createAuthenticatedSupabaseServerClient());
+const firstInboxPage = cache(() => listSupportInbox({ status: "new", page: "1", pageSize: "100" }));
+const TABLE_PAGE_SIZE = 500;
+
+async function readReviewPage(client: AdminClient, kind: ReviewKind, offset: number, count: boolean) {
+  const { table, columns, statuses } = REVIEW_TABLES[kind];
+  const result = await client.from(table).select(columns, count ? { count: "exact" } : {})
+    .in("status", statuses).order("created_at").order("id").range(offset, offset + TABLE_PAGE_SIZE - 1);
+  if (result.error || !result.data) throw new Error("Queue unavailable.");
+  return { rows: result.data, count: result.count };
+}
+const firstReviewPage = cache((client: AdminClient, kind: ReviewKind) =>
+  readReviewPage(client, kind, 0, renderReads().navigation));
+
+async function reviewCount(client: AdminClient, kind: ReviewKind, shared: boolean) {
+  if (shared) {
+    // Preserve independently available badges if the detail query fails or omits its count.
+    const first = await firstReviewPage(client, kind).catch(() => null);
+    if (first?.count != null) return first.count;
+  }
+  const { table, statuses } = REVIEW_TABLES[kind];
+  const query = client.from(table).select("id", { count: "exact", head: true });
+  const result = await (statuses.length === 1 ? query.eq("status", statuses[0]) : query.in("status", statuses));
+  return result.error ? null : result.count;
+}
 
 export const loadAdminNavigationCounts = cache(async (): Promise<Record<string, number>> => {
   const actor = await getCurrentPlatformAdminContext();
   if (!actor) return {};
   const can = (permission: typeof P[keyof typeof P]) => actor.permissions.includes(permission);
-  const client = await createAuthenticatedSupabaseServerClient();
+  const render = renderReads();
+  render.navigation = can(P.dashboardRead);
+  if (can(P.dashboardRead) && can(P.locationsRead)) {
+    render.workCounts = callPlatformAdminRpc<WorkCounts>("get_platform_admin_work_queues").catch(() => null);
+  }
+  const client = can(P.reportsRead) || can(P.recoveryRead) ? await readClient() : null;
+  const shared = render.dashboard && can(P.dashboardRead);
   const results = await Promise.allSettled([
-    can(P.dashboardRead) ? callPlatformAdminRpc<Record<string, number | null>>("get_platform_admin_work_queues") : Promise.resolve(null),
-    can(P.inboxRead) ? listSupportInbox({ pageSize: "1" }) : Promise.resolve(null),
-    can(P.reportsRead) && client ? client.from("post_safety_cases").select("id", { count: "exact", head: true }).eq("status", "pending") : Promise.resolve(null),
-    can(P.recoveryRead) && client ? client.from("account_recovery_requests").select("id", { count: "exact", head: true }).in("status", ["open", "reviewing", "needs_info"]) : Promise.resolve(null),
+    render.workCounts,
+    can(P.inboxRead) ? (shared ? firstInboxPage().catch(() => listSupportInbox({ pageSize: "1" })) : listSupportInbox({ pageSize: "1" })) : null,
+    can(P.reportsRead) && client ? reviewCount(client, "post_safety", shared) : null,
+    can(P.recoveryRead) && client ? reviewCount(client, "recovery", shared) : null,
     // Match search_platform_admin_reports. The legacy queue RPC includes post moderation.
     can(P.reportsRead) && client ? client.from("platform_reports").select("id", { count: "exact", head: true })
       .in("status", OPEN_REPORT_STATUSES).neq("category", "post_content")
@@ -39,8 +82,8 @@ export const loadAdminNavigationCounts = cache(async (): Promise<Record<string, 
     }
   }
   if (inbox.status === "fulfilled" && inbox.value) counts["/admin/inbox"] = inbox.value.counts.new + inbox.value.counts.in_progress;
-  if (safety.status === "fulfilled" && safety.value && !safety.value.error && safety.value.count != null) counts["/admin/post-safety"] = safety.value.count;
-  if (recovery.status === "fulfilled" && recovery.value && !recovery.value.error && recovery.value.count != null) counts["/admin/recovery"] = recovery.value.count;
+  if (safety.status === "fulfilled" && safety.value != null) counts["/admin/post-safety"] = safety.value;
+  if (recovery.status === "fulfilled" && recovery.value != null) counts["/admin/recovery"] = recovery.value;
   if (cases.status === "fulfilled" && cases.value && !cases.value.error && cases.value.count != null) counts["/admin/reports"] = cases.value.count;
   return counts;
 });
@@ -58,23 +101,32 @@ export async function collectAdminPages<T>(load: (page: number) => Promise<Platf
 }
 
 export const loadAdminDashboardWorkspace = cache(async (): Promise<DashboardQueueSource[]> => {
+  const render = renderReads();
+  render.dashboard = true;
   const actor = await getCurrentPlatformAdminContext();
   if (!actor) return [];
-  const client = await createAuthenticatedSupabaseServerClient();
+  const client = await readClient();
   if (!client) throw new Error("Admin data service is unavailable.");
   const source = async (kind: DashboardQueueKind, load: () => Promise<DashboardQueueItem[]>): Promise<DashboardQueueSource | null> => {
     if (!actor.permissions.includes(DASHBOARD_QUEUE_PERMISSIONS[kind])) return null;
+    // The navigation RPC counts all waiting attempts, whereas the queue uses the latest per salon.
+    // Only a certified zero can skip history. Missing totals and failed summaries require a full read.
+    if (render.workCounts && (kind === "claims" || kind === "verification" || kind === "pending_deletion")
+      && (await render.workCounts)?.[kind] === 0) return { kind, items: [], error: null };
     try { return { kind, items: await load(), error: null }; }
     catch { return { kind, items: [], error: "This queue could not be loaded. Refresh or open its management page to retry." }; }
   };
   const reference = (id: string) => id.slice(0, 8).toUpperCase();
-  const tableRows = async <T,>(table: string, columns: string, statuses: string[]) => {
-    const rows: T[] = [];
-    for (let offset = 0; ; offset += 500) {
-      const { data, error } = await client.from(table).select(columns).in("status", statuses).order("created_at").order("id").range(offset, offset + 499);
-      if (error) throw new Error("Queue unavailable.");
-      rows.push(...(data as unknown as T[]));
-      if (!data || data.length < 500) break;
+  const tableRows = async <T,>(kind: ReviewKind) => {
+    const first = await firstReviewPage(client, kind);
+    const rows = [...first.rows] as unknown as T[];
+    // Advance by the actual range returned if the service caps a page below the requested size.
+    // Without a total, retain the original full-page rule.
+    let received = rows.length;
+    while (received > 0 && (first.count == null ? received === TABLE_PAGE_SIZE : rows.length < first.count)) {
+      const next = await readReviewPage(client, kind, rows.length, false);
+      received = next.rows.length;
+      rows.push(...(next.rows as unknown as T[]));
     }
     return rows;
   };
@@ -97,7 +149,8 @@ export const loadAdminDashboardWorkspace = cache(async (): Promise<DashboardQueu
       }));
     }),
     source("inbox", async () => {
-      const statuses = await Promise.all(["new", "in_progress"].map(status => collectAdminPages(page => listSupportInbox({ status, page: String(page), pageSize: "100" }))));
+      const statuses = await Promise.all(["new", "in_progress"].map(status => collectAdminPages(page =>
+        status === "new" && page === 1 ? firstInboxPage() : listSupportInbox({ status, page: String(page), pageSize: "100" }))));
       return statuses.flat().map(row => ({
         id: row.id, kind: "inbox", title: row.customer_name, reference: reference(row.id), preview: row.preview,
         status: row.status, priority: row.needs_delivery_review ? "high" : "normal", createdAt: row.created_at,
@@ -118,7 +171,7 @@ export const loadAdminDashboardWorkspace = cache(async (): Promise<DashboardQueu
             : row.preview?.review?.kind === "post_report" ? { kind: "post_safety", id: row.preview.review.id } : null,
       }));
     }),
-    source("post_safety", async () => (await tableRows<DashboardSafetyCase>("post_safety_cases", "id,reason,origin,source_type,source_id,created_at,platform_report_id,status", ["pending"])).map(row => ({
+    source("post_safety", async () => (await tableRows<DashboardSafetyCase>("post_safety")).map(row => ({
       id: row.id, kind: "post_safety", title: `Reported post · ${row.reason.replaceAll("_", " ")}`, reference: reference(row.id), preview: `${row.origin === "automatic" ? "Automatic hold" : "User report"} · ${row.source_type.replaceAll("_", " ")}`,
       status: row.status, priority: "normal", createdAt: row.created_at, assignedUserId: null, assignee: null,
       linkedReportId: row.platform_report_id, href: `/admin/post-safety?origin=${row.origin}&case=${row.id}&status=all`,
@@ -127,7 +180,7 @@ export const loadAdminDashboardWorkspace = cache(async (): Promise<DashboardQueu
       id: row.id, kind: "pending_deletion", title: row.display_name || "Unnamed user", reference: reference(row.id), preview: "Account in its deletion grace period",
       status: row.status, priority: "normal", createdAt: row.updated_at, assignedUserId: null, assignee: null, href: `/admin/users/${row.id}`,
     }))),
-    source("recovery", async () => (await tableRows<DashboardRecoveryCase>("account_recovery_requests", "id,user_id,request_type,status,priority,risk_level,assigned_to_user_id,created_at", ["open", "reviewing", "needs_info"])).map(row => ({
+    source("recovery", async () => (await tableRows<DashboardRecoveryCase>("recovery")).map(row => ({
       id: row.id, kind: "recovery", title: row.request_type.replaceAll("_", " "), reference: reference(row.id), preview: `Account recovery · ${row.risk_level} risk`,
       status: row.status, priority: row.priority, createdAt: row.created_at, assignedUserId: row.assigned_to_user_id,
       assignee: row.assigned_to_user_id === actor.userId ? "You" : row.assigned_to_user_id ? "Assigned admin" : null, href: `/admin/recovery?case=${row.id}`,

@@ -355,10 +355,10 @@ export function BusinessesWorkspace({
                </div>
               </CompactFilters>
             </form>
-            <div className={s.results}>
+            {filtered && <div className={s.results}>
               <span>{[data.total.toLocaleString() + (data.total === 1 ? " match" : " matches"), params.get("city"), params.get("ownership")].filter(Boolean).join(" · ")}</span>
-              {filtered && <Link href="/admin/locations">Reset filters</Link>}
-            </div>
+              <Link href="/admin/locations">Reset filters</Link>
+            </div>}
             <div className={s.tableWrap}>
               <table aria-label="Businesses">
                 <thead>
@@ -380,6 +380,7 @@ export function BusinessesWorkspace({
                             )
                           }
                         /><span>Select page</span></label>
+                        {!filtered && <span className={s.cardCount}>{data.total.toLocaleString("en-US")} {data.total===1?"business":"businesses"}</span>}
                       </th>
                     )}
                     <th>Business</th>
@@ -434,15 +435,15 @@ export function BusinessesWorkspace({
                       </td>
                       <td className={s.ownerCell}>
                         {b.owners.length ? (
-                          b.owners.map((owner) => (
-                            <div key={owner.id}>
-                              {can(P.usersRead) ? <Link href={`/admin/users/${owner.id}`}>{owner.name}</Link> : owner.name}
-                              <small>
-                                {owner.contact ||
-                                  "Contact restricted or unavailable"}
-                              </small>
-                            </div>
-                          ))
+                          b.owners.map((owner) => {
+                            const details = <>
+                              <span className={s.ownerName}>{owner.name}</span>
+                              <small>{owner.contact || "Contact restricted or unavailable"}</small>
+                            </>;
+                            return can(P.usersRead) ? (
+                              <Link className={s.ownerInfo} key={owner.id} aria-label={owner.name} href={`/admin/users/${owner.id}`}>{details}</Link>
+                            ) : <div className={s.ownerInfo} key={owner.id}>{details}</div>;
+                          })
                         ) : (
                           <small>
                             {can(P.usersRead)
@@ -471,7 +472,7 @@ export function BusinessesWorkspace({
                         <Badge value={b.status} />
                       </td>
                       <td className={s.dateCell}>
-                        <small><span>Created · </span>{date(b.created_at, true)}</small>
+                        <small><span>Created</span> {date(b.created_at, true)}</small>
                       </td>
                       <td className={s.actionCell}>
                         <div className={s.icons}>

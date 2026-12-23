@@ -3,15 +3,54 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { NavigationForm, NavigationSubmitButton } from "@/components/navigation-form";
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { adminAuditTargetHref, readableAdminAction } from "@/lib/admin-dashboard-model";
 import { PLATFORM_ADMIN_PERMISSIONS as P, type PlatformAdminAuditLogItem, type PlatformAdminPermission } from "@/types/platform-admin";
 import { NotificationComposer } from "../_components/notification-composer";
 import { EntityPicker } from "../_components/entity-picker";
 import { routes } from "@/lib/routes";
 
-export function DashboardAudit({ items, permissions }: { items: PlatformAdminAuditLogItem[]; permissions: PlatformAdminPermission[] }) {
+type RecentActivity = Pick<PlatformAdminAuditLogItem,
+  "id" | "created_at" | "actor" | "action" | "reason" | "target_type" | "target_id" | "before_data" | "after_data">;
+
+export function DashboardAudit({ loadedAt, permissions }: { loadedAt: string; permissions: PlatformAdminPermission[] }) {
+  const [open, setOpen] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  return <details className="dashboard-recent-audit" onToggle={event => setOpen(event.currentTarget.open)}>
+    <summary className="dashboard-link">Recent admin activity</summary>
+    {open && <section aria-label="Recent admin activity">
+      <Link className="dashboard-link" href="/admin/audit">View audit log →</Link>
+      <ActivityPreview key={loadedAt + ":" + attempt} permissions={permissions} retry={() => setAttempt(value => value + 1)} />
+    </section>}
+  </details>;
+}
+
+function ActivityPreview({ permissions, retry }: { permissions: PlatformAdminPermission[]; retry: () => void }) {
+  const [items, setItems] = useState<RecentActivity[] | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const response = await fetch("/admin/dashboard/activity", { cache: "no-store", signal: controller.signal });
+        if (response.status === 403) {
+          if (!controller.signal.aborted) setError("Your account cannot view this activity.");
+          return;
+        }
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        if (!Array.isArray(data.items)) throw new Error();
+        if (!controller.signal.aborted) setItems(data.items);
+      } catch {
+        if (!controller.signal.aborted) setError("Recent activity could not load.");
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, []);
   const [expanded, setExpanded] = useState<string | null>(null);
+  if (error) return <div className="dashboard-notice is-error" role="alert">{error} <button className="dashboard-button" type="button" onClick={retry}>Retry</button></div>;
+  if (!items) return <p role="status" className="dashboard-muted">Loading recent activity…</p>;
   if (!items.length) return <p className="dashboard-muted">No activity recorded yet.</p>;
   return <div className="dashboard-table-scroll"><table className="dashboard-audit-table"><caption className="sr-only">Recent admin activity with expandable changes</caption><thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Target</th><th><span className="sr-only">Details</span></th></tr></thead><tbody>{items.map(item => {
     const href = adminAuditTargetHref(item.target_type, item.target_id, permissions);

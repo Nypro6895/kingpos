@@ -1,0 +1,33 @@
+{
+  "kind": "change",
+  "changeId": "admin-workspace-20261222",
+  "status": "working",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/admin/dashboard/dashboard-workspace.tsx",
+    "app/(app)/admin/admin-workspace.css",
+    "app/(app)/admin/users/users.module.css",
+    "app/(app)/admin/locations/businesses.module.css",
+    "app/(app)/admin/_components/admin-support-hub.tsx",
+    "lib/platform-admin/dashboard-workspace.ts",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "commit": "e47cc604088dd1306ae23ba0c4bd1d8d801315da"
+  },
+  "summary": "Optimize Admin UI density, queue controls, data reads and background refresh for the pending web Admin redesign.",
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Local admin UX checks",
+      "result": "pending"
+    }
+  ],
+  "id": "4700a3a5-6ed0-42b2-8343-f15ae116ba9d",
+  "recordedAt": "2026-12-23T03:55:27.444Z",
+  "worktree": "C:\\Reylumi-worktrees\\admin-workspace-20261222",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

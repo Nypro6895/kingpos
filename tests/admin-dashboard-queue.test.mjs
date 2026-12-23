@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { transformSync } from "esbuild";
@@ -108,6 +109,183 @@ function workspace(permissions, overrides = {}) {
     "./inbox": {}, "./reports": {}, "./users": {}, "./rpc": {}, ...overrides,
   });
 }
+
+// Model React.cache's argument identity and per-render lifetime without running a web server.
+const renders = new AsyncLocalStorage();
+function renderCache(fn) {
+  return (...args) => {
+    const store = renders.getStore();
+    if (!store) return fn(...args);
+    if (!store.has(fn)) store.set(fn, []);
+    const entries = store.get(fn);
+    const found = entries.find(entry => entry.args.length === args.length && entry.args.every((arg, i) => Object.is(arg, args[i])));
+    if (found) return found.value;
+    const value = fn(...args);
+    entries.push({ args, value });
+    return value;
+  };
+}
+const render = fn => renders.run(new Map(), fn);
+const emptyPage = { page_size: 100, total: 0, items: [], page: 1 };
+
+test("only explicit zeroes from a concurrent authorized navigation read can suppress expensive history reads", async () => {
+  const calls = [];
+  let summary;
+  const api = workspace([P.dashboardRead, P.locationsRead, P.usersRead], {
+    react: { cache: renderCache },
+    "./rpc": { callPlatformAdminRpc: async name => {
+      calls.push(name);
+      if (name === "get_platform_admin_work_queues") {
+        if (summary instanceof Error) throw summary;
+        return summary;
+      }
+      if (name === "get_salon_verification_requests") return [
+        { salon_id: "s", id: "old", attempt: 1, status: "waiting" },
+        { salon_id: "s", id: "latest", attempt: 2, status: "approved" },
+      ];
+      return [{ id: "claim", status: "waiting", salon_name: "Salon" }];
+    } },
+    "./users": { searchPlatformAdminUsers: async () => { calls.push("users"); return emptyPage; } },
+  });
+  const both = () => render(() => Promise.all([api.loadAdminNavigationCounts(), api.loadAdminDashboardWorkspace()]));
+  summary = { claims: 0, verification: 0, pending_deletion: 0 };
+  const [counts, queues] = await both();
+  assert.equal(counts["/admin/claims"], 0);
+  assert.deepEqual(queues.map(source => [source.kind, source.items.length, source.error]),
+    [["claims", 0, null], ["verification", 0, null], ["pending_deletion", 0, null]]);
+  assert.deepEqual(calls.splice(0), ["get_platform_admin_work_queues"]);
+  for (summary of [{ claims: 1, verification: 1, pending_deletion: 1 }, {}, { claims: null }, new Error("offline")]) {
+    const [, sources] = await both();
+    assert.deepEqual(calls.splice(0).sort(), ["get_business_claim_requests", "get_platform_admin_work_queues", "get_salon_verification_requests", "users"]);
+    assert.equal(sources.find(source => source.kind === "claims").items.length, 1);
+    assert.equal(sources.find(source => source.kind === "verification").items.length, 0, "latest attempt is still authoritative");
+  }
+  await render(() => api.loadAdminDashboardWorkspace());
+  assert.deepEqual(calls.sort(), ["get_business_claim_requests", "get_salon_verification_requests", "users"]);
+});
+
+test("the dashboard shares inbox and exact moderation/recovery counts with navigation without sharing actors across renders", async () => {
+  const reads = [];
+  let clientReads = 0;
+  const client = { from(table) {
+    const request = { table };
+    reads.push(request);
+    return {
+      count: 2,
+      select(columns, options) { Object.assign(request, { columns, ...options }); return this; },
+      in(key, values) { request[key] = values; return this; },
+      neq() { return this; }, eq() { return this; }, order() { return this; },
+      range(start, end) {
+        request.range = [start, end];
+        const safety = table === "post_safety_cases", count = safety ? 500 : 501;
+        const data = Array.from({ length: count }, (_, i) => ({
+          id: String(i), reason: "reason", source_type: "post", request_type: "recovery", status: safety ? "pending" : "open",
+        })).slice(start, end + 1);
+        return { count: request.count === "exact" ? count : null, data };
+      },
+    };
+  } };
+  const api = workspace([], {
+    react: { cache: renderCache },
+    "./auth": { getCurrentPlatformAdminContext: async () => renders.getStore().get("actor") },
+    "@/lib/supabase/server": { createAuthenticatedSupabaseServerClient: async () => { clientReads++; return client; } },
+    "./rpc": { callPlatformAdminRpc: async () => assert.fail("No locations permission") },
+    "./inbox": { listSupportInbox: async params => {
+      reads.push({ table: "inbox", ...params });
+      return { ...emptyPage, counts: { new: 0, in_progress: 0 } };
+    } },
+    "./reports": { searchPlatformAdminReports: async () => emptyPage },
+  });
+  const run = (permissions, fn) => render(() => {
+    renders.getStore().set("actor", { userId: String(permissions.length), permissions });
+    return fn();
+  });
+  const permissions = [P.dashboardRead, P.reportsRead, P.recoveryRead, P.inboxRead];
+  const [[sources, counts], [restrictedSources, restrictedCounts]] = await Promise.all([
+    run(permissions, () => Promise.all([api.loadAdminDashboardWorkspace(), api.loadAdminNavigationCounts()])),
+    run([P.dashboardRead], () => Promise.all([api.loadAdminDashboardWorkspace(), api.loadAdminNavigationCounts()])),
+  ]);
+  assert.deepEqual(restrictedSources, []);
+  assert.deepEqual(restrictedCounts, {});
+  assert.equal(clientReads, 2, "the two renders never share client state");
+  assert.equal(counts["/admin/post-safety"], 500);
+  assert.equal(counts["/admin/recovery"], 501);
+  assert.equal(counts["/admin/inbox"], 0);
+  assert.equal(sources.find(source => source.kind === "recovery").items.length, 501);
+  assert.equal(sources.find(source => source.kind === "post_safety").items.length, 500);
+  assert.deepEqual(reads.filter(row => row.table === "inbox").map(row => row.status).sort(), ["in_progress", "new"]);
+  assert.deepEqual(reads.filter(row => row.table === "post_safety_cases").map(row => row.range), [[0, 499]]);
+  assert.deepEqual(reads.filter(row => row.table === "account_recovery_requests").map(row => row.range), [[0, 499], [500, 999]]);
+  reads.length = 0;
+  await run(permissions, () => api.loadAdminNavigationCounts());
+  assert.ok(reads.filter(row => row.table !== "inbox").every(row => row.head && !row.range));
+  assert.deepEqual(reads.filter(row => row.table === "inbox"), [{ table: "inbox", pageSize: "1" }]);
+  reads.length = 0;
+  await run(permissions, () => api.loadAdminDashboardWorkspace());
+  assert.ok(reads.every(row => !row.head && !row.count), "standalone page requests no aggregate");
+});
+
+test("a failed shared read keeps a working badge but never disguises missing rows as an empty queue", async () => {
+  const api = workspace([P.dashboardRead, P.recoveryRead, P.inboxRead], {
+    react: { cache: renderCache },
+    "./inbox": { listSupportInbox: async params => {
+      if (params.status) throw Error("inbox history unavailable");
+      return { ...emptyPage, counts: { new: 4, in_progress: 2 } };
+    } },
+    "@/lib/supabase/server": { createAuthenticatedSupabaseServerClient: async () => ({
+      from: () => ({ select: (_, options) => options.head ? { in: () => ({ count: 5 }) } :
+        { in() { return this; }, order() { return this; }, range() { return { error: true }; } } }),
+    }) },
+  });
+  const [counts, sources] = await render(() => Promise.all([api.loadAdminNavigationCounts(), api.loadAdminDashboardWorkspace()]));
+  assert.deepEqual(counts, { "/admin/inbox": 6, "/admin/recovery": 5 });
+  assert.ok(sources.every(source => source.error));
+  assert.deepEqual(queue(sources).byKind, {});
+});
+
+test("exact review totals survive short service ranges and missing aggregates fall back to independent counts", async () => {
+  for (const available of [true, false]) {
+    const starts = [];
+    let head = 0;
+    const size = available ? 3 : 501;
+    const all = Array.from({ length: size }, (_, i) => ({ id: "id" + i, request_type: "account", status: "open" }));
+    const api = workspace([P.dashboardRead, P.recoveryRead], {
+      react: { cache: renderCache },
+      "@/lib/supabase/server": { createAuthenticatedSupabaseServerClient: async () => ({
+        from: () => ({ select: (_, options) => {
+          if (options.head) { head++; return { in: () => ({ count: size }) }; }
+          return {
+            in() { return this; }, order() { return this; },
+            range(start, end) {
+              starts.push(start);
+              return { data: all.slice(start, available ? start + 2 : end + 1), count: available ? size : null };
+            },
+          };
+        } }),
+      }) },
+    });
+    const [counts, sources] = await render(() => Promise.all([api.loadAdminNavigationCounts(), api.loadAdminDashboardWorkspace()]));
+    assert.equal(counts["/admin/recovery"], size);
+    assert.equal(head, available ? 0 : 1);
+    assert.deepEqual(starts, available ? [0, 2] : [0, 500]);
+    assert.deepEqual(sources[0].items.map(row => row.id), all.map(row => row.id));
+  }
+});
+
+test("selection filters, ordering and pagination preserve full source counts and deterministic ties", () => {
+  const rows = Array.from({ length: 13 }, (_, i) => item("recovery", "r" + String(i).padStart(2, "0"), {
+    priority: i === 11 ? "urgent" : "normal", assignedUserId: i === 11 ? "me" : null,
+    createdAt: i === 12 ? "" : new Date(now - Math.floor(i / 2) * 86400000).toISOString(),
+  }));
+  const sources = [source("recovery", ...rows), source("cases", item("cases", "extra"))];
+  const filtered = queue(sources, { kind: "recovery", page: "99", sort: "newest" });
+  assert.deepEqual(filtered.items.map(row => row.id), ["r10", "r11", "r12"]);
+  assert.equal(filtered.page, 2);
+  assert.deepEqual(filtered.counts, { all: 13, mine: 1, urgent: 1, overdue: 8 });
+  assert.equal(filtered.byKind.cases, 1);
+  assert.equal(queue(sources, { kind: "recovery" }).items[0].id, "r11");
+  assert.equal(queue(sources, { kind: "recovery", sort: "oldest" }).items[0].id, "r12");
+});
 
 test("server links target exact review records and suppress related report IDs without reports access", async () => {
   const api = workspace([P.locationsRead], {

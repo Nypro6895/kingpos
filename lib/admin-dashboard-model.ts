@@ -59,11 +59,14 @@ export function dashboardQueueHref(filters: DashboardQueueFilters, patch: Partia
 const priority: Record<string, number> = { urgent: 0, high: 1, normal: 2, low: 3 };
 
 function combineDashboardRows(rows: DashboardQueueItem[]) {
-  const reports = new Map(rows.filter(row => row.kind === "cases").map(row => [row.id, row]));
+  const reports = new Map<string, DashboardQueueItem>();
   const byRequest = new Map<string, DashboardQueueItem>();
-  for (const report of reports.values()) {
+  for (const report of rows) {
+    if (report.kind !== "cases") continue;
+    reports.set(report.id, report);
     if (report.linkedRequest) byRequest.set(`${report.linkedRequest.kind}:${report.linkedRequest.id}`, report);
   }
+  if (!reports.size) return rows;
   const linked = new Set<string>();
   const combined = rows.map(row => {
     if (row.kind !== "post_safety" && row.kind !== "claims" && row.kind !== "inbox") return row;
@@ -86,24 +89,37 @@ function combineDashboardRows(rows: DashboardQueueItem[]) {
 
 export function filterDashboardQueue(sources: DashboardQueueSource[], filters: DashboardQueueFilters, userId: string, referenceTime?: number): DashboardQueuePage {
   // A status change between paginated requests can return the same record twice.
-  const rows = [...new Map(sources.flatMap(source => source.items).map(row => [`${row.kind}:${row.id}`, row])).values()];
-  const all = filters.kind === "cases" ? rows.filter(row => row.kind === "cases") : combineDashboardRows(rows);
-  const urgent = (row: DashboardQueueItem) => row.priority === "high" || row.priority === "urgent";
-  const mine = (row: DashboardQueueItem) => row.assignedUserId === userId || row.linkedCase?.assignedUserId === userId;
-  // A deletion grace period is scheduled work. updated_at is not an outstanding request's start time.
-  const overdue = (row: DashboardQueueItem) => row.kind !== "pending_deletion" && referenceTime !== undefined && Number.isFinite(Date.parse(row.createdAt)) && referenceTime - Date.parse(row.createdAt) >= 48 * 60 * 60 * 1000;
+  const unique = new Map<string, DashboardQueueItem>();
   const byKind: DashboardQueuePage["byKind"] = {};
-  for (const source of sources) if (!source.error) byKind[source.kind] = 0;
-  for (const row of rows) if (byKind[row.kind] !== undefined) byKind[row.kind] = (byKind[row.kind] ?? 0) + 1;
-  const scoped = all.filter(row => (filters.kind === "all" || row.kind === filters.kind) &&
-    (!filters.q || [row.title, row.reference, row.preview, DASHBOARD_QUEUE_LABELS[row.kind], row.assignee, row.linkedCase?.reference, row.linkedCase?.assignee].join(" ").toLowerCase().includes(filters.q.toLowerCase())));
-  const counts = { all: scoped.length, mine: scoped.filter(mine).length, urgent: scoped.filter(urgent).length, overdue: scoped.filter(overdue).length };
-  const filtered = scoped.filter(row => filters.view === "all" || (filters.view === "mine" ? mine(row) : filters.view === "overdue" ? overdue(row) : urgent(row)));
-  const time = (row: DashboardQueueItem) => Number.isFinite(Date.parse(row.createdAt)) ? Date.parse(row.createdAt) : 0;
-  filtered.sort((a, b) => (filters.sort === "priority" ? (priority[a.priority] ?? 2) - (priority[b.priority] ?? 2) : 0) ||
-    (filters.sort === "newest" ? time(b) - time(a) : time(a) - time(b)) || `${a.kind}:${a.id}`.localeCompare(`${b.kind}:${b.id}`));
+  for (const source of sources) {
+    if (!source.error) byKind[source.kind] = 0;
+    for (const row of source.items) unique.set(`${row.kind}:${row.id}`, row);
+  }
+  for (const row of unique.values()) if (byKind[row.kind] !== undefined) byKind[row.kind] = (byKind[row.kind] ?? 0) + 1;
+  const needsLinks = filters.kind === "all" || filters.kind === "inbox" || filters.kind === "claims" || filters.kind === "post_safety";
+  const all = needsLinks ? combineDashboardRows([...unique.values()]) : unique.values();
+  const query = filters.q.toLowerCase();
+  const counts = { all: 0, mine: 0, urgent: 0, overdue: 0 };
+  const filtered = [];
+  for (const row of all) {
+    if (filters.kind !== "all" && filters.kind !== row.kind) continue;
+    if (query && ![row.title, row.reference, row.preview, DASHBOARD_QUEUE_LABELS[row.kind], row.assignee, row.linkedCase?.reference, row.linkedCase?.assignee].join(" ").toLowerCase().includes(query)) continue;
+    const created = Date.parse(row.createdAt);
+    const mine = row.assignedUserId === userId || row.linkedCase?.assignedUserId === userId;
+    const urgent = row.priority === "high" || row.priority === "urgent";
+    // A grace period is scheduled work. updated_at is not an outstanding request's start time.
+    const overdue = row.kind !== "pending_deletion" && referenceTime !== undefined && referenceTime - created >= 48 * 60 * 60 * 1000;
+    counts.all++;
+    if (mine) counts.mine++;
+    if (urgent) counts.urgent++;
+    if (overdue) counts.overdue++;
+    if ((filters.view === "mine" && !mine) || (filters.view === "urgent" && !urgent) || (filters.view === "overdue" && !overdue)) continue;
+    filtered.push({ row, time: Number.isFinite(created) ? created : 0, rank: priority[row.priority] ?? 2 });
+  }
+  filtered.sort((a, b) => (filters.sort === "priority" ? a.rank - b.rank : 0) ||
+    (filters.sort === "newest" ? b.time - a.time : a.time - b.time) || `${a.row.kind}:${a.row.id}`.localeCompare(`${b.row.kind}:${b.row.id}`));
   const page = Math.min(filters.page, Math.max(1, Math.ceil(filtered.length / filters.pageSize)));
-  return { items: filtered.slice((page - 1) * filters.pageSize, page * filters.pageSize), total: filtered.length, page, pageSize: filters.pageSize, counts, byKind };
+  return { items: filtered.slice((page - 1) * filters.pageSize, page * filters.pageSize).map(item => item.row), total: filtered.length, page, pageSize: filters.pageSize, counts, byKind };
 }
 export function formatDashboardWaiting(value: string, now: number) {
   const date = Date.parse(value);

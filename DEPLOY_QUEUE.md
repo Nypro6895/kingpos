@@ -1,3 +1,12 @@
+## 2026-12-22 — Tối ưu bố cục và tải dữ liệu Admin
+- Phạm vi: web /admin trên máy tính, iPad và điện thoại. Bản hoàn thiện của admin-workspace-20261222 bao gồm toàn bộ thay đổi trong mục liền dưới. Khi ghép chỉ lấy bản mới nhất một lần.
+- File chính: app/(app)/admin/{page.tsx,admin-workspace.css,dashboard,_components,inbox/inbox-refresh.tsx,users,locations}, lib/{admin-dashboard-model.ts,admin-followup-model.ts,platform-admin/dashboard-workspace.ts}, scripts/qa-admin-*-workspace.mjs và tests/admin-*.test.mjs.
+- Thay đổi & lý do: thu gọn hàng chờ và hai danh mục, bổ sung chọn theo trang trên màn hình hẹp, giữ tiêu điểm khi chuyển trang và sửa trạng thái tìm kiếm. Chỉ tải bộ công cụ xét duyệt khi mở dòng và nhật ký khi mở mục. Tận dụng kết quả trong cùng lượt xử lý, tránh truy vấn trùng và tạm ngưng hẹn giờ khi ẩn trang hoặc mất mạng.
+- Ảnh hưởng / rủi ro: giới hạn trong Admin web. Đường đọc nội bộ /admin/dashboard/activity kiểm tra quyền truy cập, Dashboard và Audit, trả tối đa 8 dòng và không cho lưu cache. Không thay DB, giá, dữ liệu cũ hoặc quyền ghi. Giữ chu kỳ Support 5 giây, Inbox và quảng cáo 30 giây khi đang xem. Tốc độ mạng thật và danh sách theo dõi lớn chưa được đo.
+- Cần làm khi deploy: ghép bản web mới nhất theo nhật ký, không cần migration, biến môi trường hay bản native. Chạy lại kiểm tra cùng các thay đổi khác, gồm giới hạn tài nguyên offline (599/600 trong bản build này). Xác nhận các vai trò, bàn phím ảo và xoay máy trên thiết bị thật.
+- Đã kiểm tra: build, TypeScript và 18 tệp JS/TS vừa sửa sạch ESLint. Lint toàn dự án còn 18 lỗi và 184 cảnh báo cũ. 14 tệp test liên quan có 113 bài đạt, 1 bài Supabase độc lập bỏ qua. Chrome và WebKit mỗi trình duyệt 66 lượt ở 22 khung (320/360/375/390/414/430, 768/820/1024 và chiều xoay, 1280/1366/1440/1920). Kiểm tra bổ sung ở 5 khung mỗi trình duyệt, cả 10 lần giả lập lỗi đọc nhật ký đều thử lại thành công. Không sử dụng phiên production hoặc thiết bị thật. Bằng chứng tại C:/Reylumi/artifacts/admin-optimize-20261222.
+- Trạng thái: chờ deploy
+
 ## 2026-12-22 — Sắp xếp lại Admin và sửa quy trình hỗ trợ, xét duyệt, Membership
 - Phạm vi: web /admin trên máy tính, iPad và điện thoại. Thay đổi admin-workspace-20261222.
 - File chính: app/(app)/admin/{layout.tsx,admin-workspace.css,page.tsx,_components,dashboard,attention,users,locations,search,inbox,reports,claims,verification,membership,audit}, lib/{admin-dashboard-model.ts,admin-followup-model.ts,platform-admin/dashboard-workspace.ts,platform-admin/audit.ts}, scripts và tests kiểm tra Admin.

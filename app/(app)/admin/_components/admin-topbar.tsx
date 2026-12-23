@@ -19,20 +19,40 @@ export function AdminGlobalSearch() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [active, setActive] = useState(-1);
+  const term = query.trim();
+  const visible = open && term.length >= 2;
   const results = groups.flatMap(group => group.items);
+  function dismiss() {
+    setOpen(false);
+    setActive(-1);
+    setGroups([]);
+    setError("");
+    setLoading(false);
+  }
+  function beginSearch() {
+    setOpen(true);
+    setLoading(true);
+  }
   useEffect(() => {
-    const shortcut = (event: KeyboardEvent) => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); if (!document.querySelector('dialog:modal, [aria-modal="true"]')) inputRef.current?.focus(); } };
-    const close = () => setOpen(false);
+    const shortcut = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "k") return;
+      event.preventDefault();
+      if (document.querySelector('dialog:modal, [aria-modal="true"]')) return;
+      const input = inputRef.current;
+      input?.focus();
+      if (input?.getAttribute("aria-expanded") !== "true") beginSearch();
+      input?.select();
+    };
+    const close = () => dismiss();
     document.addEventListener("keydown", shortcut); window.addEventListener("admin:record", close);
     return () => { document.removeEventListener("keydown", shortcut); window.removeEventListener("admin:record", close); };
   }, []);
   useEffect(() => {
-    if (!open || query.trim().length < 2) return;
+    if (!visible) return;
     const controller = new AbortController();
     const timer = setTimeout(async () => {
-      setLoading(true); setError("");
       try {
-        const response = await fetch(`/admin/dashboard/search?q=${encodeURIComponent(query.trim())}`, { signal: controller.signal, cache: "no-store" });
+        const response = await fetch(`/admin/dashboard/search?q=${encodeURIComponent(term)}`, { signal: controller.signal, cache: "no-store" });
         if (!response.ok) throw new Error("Search unavailable. Please retry.");
         const data = await response.json();
         if (!controller.signal.aborted) setGroups(data.groups);
@@ -40,26 +60,30 @@ export function AdminGlobalSearch() {
       finally { if (!controller.signal.aborted) setLoading(false); }
     }, 250);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [query, open]);
+  }, [term, visible]);
   useEffect(() => {
     if (open && active >= 0) document.getElementById(id + "-" + active)?.scrollIntoView({ block: "nearest" });
   }, [active, id, open]);
-  const visible = open && query.trim().length >= 2;
-  return <form action="/admin/search" className="admin-global-search" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }} onSubmit={event => {
+  return <form action="/admin/search" className="admin-global-search" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) dismiss(); }} onSubmit={event => {
     event.preventDefault();
-    if (query.trim().length < 2) return;
-    const chosen = active >= 0 ? results[active] : null;
-    setOpen(false);
+    if (term.length < 2) return;
+    const chosen = visible && !loading && active >= 0 ? results[active] : null;
+    dismiss();
     if (chosen && openDashboardRecord(chosen.href)) return;
-    router.push(chosen?.href.startsWith("/admin/") ? chosen.href : `/admin/search?q=${encodeURIComponent(query.trim())}`);
+    router.push(chosen?.href.startsWith("/admin/") ? chosen.href : `/admin/search?q=${encodeURIComponent(term)}`);
   }}>
     <AdminIcon name="search" size={17} />
-    <input ref={inputRef} name="q" type="search" role="combobox" aria-label="Search admin records" aria-autocomplete="list" aria-expanded={visible} aria-controls={id} aria-activedescendant={active >= 0 ? `${id}-${active}` : undefined} autoComplete="off" placeholder="Search admin" title="Search users, salons, email, phone, or case ID" minLength={2} maxLength={100} value={query} onFocus={() => setOpen(true)} onChange={event => { setQuery(event.target.value); setGroups([]); setError(""); setLoading(false); setActive(-1); setOpen(true); }} onKeyDown={event => {
-      if (event.key === "Escape") { event.preventDefault(); setOpen(false); setActive(-1); }
-      if (event.key === "ArrowDown") { event.preventDefault(); setOpen(true); setActive(index => Math.min(results.length - 1, index + 1)); }
+    <input ref={inputRef} name="q" type="search" role="combobox" aria-label="Search admin records" aria-autocomplete="list" aria-expanded={visible} aria-controls={id} aria-activedescendant={active >= 0 ? `${id}-${active}` : undefined} autoComplete="off" placeholder="Search admin" title="Search users, salons, email, phone, or case ID" minLength={2} maxLength={100} value={query} onFocus={() => { if (!open) beginSearch(); }} onClick={() => { if (!open) beginSearch(); }} onChange={event => {
+      const value = event.target.value;
+      setQuery(value);
+      if (open && value.trim() === term) return;
+      setGroups([]); setError(""); setActive(-1); beginSearch();
+    }} onKeyDown={event => {
+      if (event.key === "Escape") { event.preventDefault(); dismiss(); }
+      if (event.key === "ArrowDown") { event.preventDefault(); if (!open) beginSearch(); setActive(index => Math.min(results.length - 1, index + 1)); }
       if (event.key === "ArrowUp") { event.preventDefault(); setActive(index => Math.max(-1, index - 1)); }
     }} />
-    <kbd className="admin-search-shortcut">Ctrl K</kbd>{visible && <div className="admin-search-results"><div role="listbox" id={id} aria-label="Matching admin records">{groups.map(group => <div role="group" key={group.label} aria-label={group.label}><p>{group.label}</p>{group.items.map(item => { const index = results.indexOf(item); return <Link id={`${id}-${index}`} role="option" aria-selected={index === active} className={index === active ? "is-active" : ""} key={item.id} href={item.href} onClick={() => setOpen(false)}><strong>{item.label}</strong><small>{item.detail}</small></Link>; })}{group.unavailable && <span className="admin-search-message">This group is temporarily unavailable.</span>}</div>)}</div>{loading && <p role="status" className="admin-search-message">Searching…</p>}{error && <p role="alert" className="admin-search-message">{error}</p>}{!loading && !error && !results.length && <p className="admin-search-message">No matching records.</p>}<Link className="admin-search-all" href={`/admin/search?q=${encodeURIComponent(query.trim())}`} onClick={() => setOpen(false)}>View all search results →</Link></div>}
+    <kbd className="admin-search-shortcut">Ctrl K</kbd>{visible && <div className="admin-search-results"><div role="listbox" id={id} aria-label="Matching admin records">{groups.map(group => <div role="group" key={group.label} aria-label={group.label}><p>{group.label}</p>{group.items.map(item => { const index = results.indexOf(item); return <Link prefetch={false} id={`${id}-${index}`} role="option" aria-selected={index === active} className={index === active ? "is-active" : ""} key={item.id} href={item.href} onClick={dismiss}><strong>{item.label}</strong><small>{item.detail}</small></Link>; })}{group.unavailable && <span className="admin-search-message">This group is temporarily unavailable.</span>}</div>)}</div>{loading && <p role="status" className="admin-search-message">Searching…</p>}{error && <p role="alert" className="admin-search-message">{error}</p>}{!loading && !error && !results.length && !groups.some(group => group.unavailable) && <p className="admin-search-message">No matching records.</p>}<Link prefetch={false} className="admin-search-all" href={`/admin/search?q=${encodeURIComponent(term)}`} onClick={dismiss}>View all search results →</Link></div>}
   </form>;
 }
 

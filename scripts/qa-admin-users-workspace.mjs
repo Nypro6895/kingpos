@@ -34,7 +34,7 @@ const aliases={
 
 };
 
-const entry=`import React from 'react';import {createRoot} from 'react-dom/client';import {UsersWorkspace} from './app/(app)/admin/users/users-workspace';import {PLATFORM_ADMIN_PERMISSIONS as P} from './types/platform-admin';const actor=${JSON.stringify(actor)};actor.permissions=actor.permissions.map(p=>P[p]);window.__calls=[];createRoot(document.getElementById('root')).render(<div className='admin-workspace'><aside className='admin-sidebar'><strong>REYLUMI</strong><nav className='admin-navigation'>${['Overview','Users','Businesses','Attention','Inbox','Reports','Recovery','Audit log','Admin team','Settings'].map(v=>`<div className='shell-nav ${v==='Users'?'selected':''}'>${v}</div>`).join('')}</nav></aside><div><header className='qa-topbar'>Admin / Users <span>Platform owner · Full access</span></header><main><UsersWorkspace users={{items:${JSON.stringify(users)},total:248,page:1,page_size:50,can_read_sensitive:true}} context={actor} query={{}} identityReady={true}/></main></div></div>);`;
+const entry=`import React from 'react';import {createRoot} from 'react-dom/client';import {UsersWorkspace} from './app/(app)/admin/users/users-workspace';import {PLATFORM_ADMIN_PERMISSIONS as P} from './types/platform-admin';const actor=${JSON.stringify(actor)};actor.permissions=actor.permissions.map(p=>P[p]);window.__calls=[];createRoot(document.getElementById('root')).render(<div className='admin-workspace'><aside className='admin-sidebar'><strong>REYLUMI</strong><nav className='admin-navigation'>${['Overview','Users','Businesses','Attention','Inbox','Reports','Recovery','Audit log','Admin team','Settings'].map(v=>`<div className='shell-nav ${v==='Users'?'selected':''}'>${v}</div>`).join('')}</nav></aside><div><header className='qa-topbar'>Admin / Users <span>Platform owner · Full access</span></header><main><UsersWorkspace users={{items:${JSON.stringify(users)},total:248,page:1,page_size:50,can_read_sensitive:true}} context={actor} query={{status:"active"}} identityReady={true}/></main></div></div>);`;
 
 const result=await build({stdin:{contents:entry,resolveDir:root,loader:'tsx'},bundle:true,write:false,outdir:'artifacts/admin-users-workspace',platform:'browser',jsx:'automatic',define:{'process.env.NODE_ENV':'"production"'},plugins:[{name:'fixture',setup(api){api.onResolve({filter:/.*/},args=>aliases[args.path]?{path:args.path,namespace:'fixture'}:undefined);api.onLoad({filter:/.*/,namespace:'fixture'},args=>({contents:aliases[args.path],loader:'tsx',resolveDir:root}));}}]});
 
@@ -61,15 +61,40 @@ try{
  await page.getByRole("button",{name:"User filters",exact:true}).click();
  await page.locator('select[name="role"]').selectOption("staff");
  await page.getByRole("button",{name:"Close User filters",exact:true}).click();
- for(const width of [320,360,375,390,414,430,568,768,820,1024,1280,1366,1440,1920]){
-   await page.setViewportSize({width,height:840});
-   const overflow=await page.locator('[data-user-workspace] table').evaluate(el=>el.scrollWidth-el.parentElement.clientWidth);
-   assert.ok(overflow<=1,`User table overflow at ${width}px: ${overflow}`);
+ const measurements=[];
+ const viewports=[[320,568],[360,800],[375,812],[390,844],[414,896],[430,932],[768,1024],[820,1180],[1024,1366]];
+ for (const [width,height] of [...viewports,...viewports.map(([w,h])=>[h,w]),[1280,720],[1366,768],[1440,900],[1920,1080]]) {
+   await page.setViewportSize({width,height});
+   await page.evaluate(()=>window.scrollTo(0,0));
+   const metrics=await page.locator('[data-user-workspace] table').evaluate(table=>{
+     const rows=[...table.querySelectorAll("tbody tr")];
+     const controls=[...table.querySelectorAll('tbody button,tbody a,tbody summary,tbody label')].filter(n=>n.getClientRects().length);
+     const tooSmall=controls.filter(n=>n.getBoundingClientRect().height<43.9 || n.getBoundingClientRect().width<43.9);
+     return {
+       overflow:Math.max(table.scrollWidth-table.parentElement.clientWidth,document.documentElement.scrollWidth-innerWidth),
+       tallest:Math.ceil(Math.max(...rows.map(n=>n.getBoundingClientRect().height))),
+       firstRow:Math.ceil(rows[0].getBoundingClientRect().height),
+       undersized:tooSmall.map(n=>[n.tagName,n.textContent,n.getBoundingClientRect().width,n.getBoundingClientRect().height]),
+     };
+   });
+   assert.ok(metrics.overflow<=1,`Directory overflow at ${width}px: ${metrics.overflow}`);
+   assert.deepEqual(metrics.undersized,[],`Small hit targets at ${width}px`);
+   if(width===768 || width===820 || width===1024)assert.ok(metrics.firstRow<=120,`Tall tablet row at ${width}px: ${metrics.firstRow}px`);
+   if([320,390,568,768,1024,1366].includes(width))await page.screenshot({path:`${out}/directory-${width}x${height}.png`});
+   measurements.push({width,height,...metrics});
  }
+ fs.writeFileSync(out+'/layout.json',JSON.stringify(measurements,null,2));
  await page.setViewportSize({width:320,height:704});
  await page.screenshot({path:out+'/directory-mobile.png'});
  const status=await page.getByText('Pending deletion',{exact:true}).filter({visible:true}).last().boundingBox();
  assert.ok(status && status.height<56,'Status should not wrap letter by letter');
+ await page.setViewportSize({width:390,height:470});
+ const lowMenu=page.getByLabel("More actions for Emma Nguyen",{exact:true});
+ await lowMenu.click();
+ await page.waitForFunction(()=>document.querySelector("details[open]")?.dataset.side==="above");
+ const panel=await lowMenu.locator("../div").boundingBox();
+ assert.ok(panel && panel.y>=0 && panel.y+panel.height<=470,"The menu must open inside a short viewport");
+ await page.keyboard.press("Escape");
  await page.setViewportSize({width:1536,height:1024});
  const more=page.getByLabel('More actions for Emma Nguyen',{exact:true});const menu=more.locator('..');
 
