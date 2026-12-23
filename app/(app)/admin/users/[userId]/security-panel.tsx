@@ -18,6 +18,11 @@ export async function UserSecurityPanel({ user, context }: { user: PlatformAdmin
     can(P.usersDelete) ? loadOptionalAdminSection(() => getAdminDeletionImpact(user.id)) : null,
   ]);
   return <>
+    {(can(P.usersAuthManage) || can(P.reportsRead)) && <div className="mt-4 flex flex-wrap items-center gap-3">
+      <SecondaryLink href={`/admin/users?user=${user.id}&tab=security`}>
+        {can(P.usersAuthManage) ? "Password, email & MFA →" : "Recovery & support →"}
+      </SecondaryLink>
+    </div>}
     <AdminSection title="Login sessions">{!can(P.recoveryRead) ? <EmptyState title="Session information is restricted by your role"/> : security?.error ? <SectionError message={security.error}/> : security?.data?.sessions.length ? <div className="grid gap-3">{security.data.sessions.map(session => <article key={session.id} className="flex flex-wrap justify-between gap-3 rounded-xl border bg-white p-4"><div><p className="font-medium">{session.device_label || session.browser_name || "Device"} · {session.os_name}</p><p className="mt-1 text-xs text-zinc-500">Last seen {formatAdminDateTime(session.last_seen_at)}</p></div><StatusBadge value={session.revoked_at ? "revoked" : "active"}/></article>)}</div> : <EmptyState title="No recorded login sessions"/>}
       {can(P.recoveryManage) && !ownAccount && <AdminActionForm action={revokeAdminSessionsAction} confirmMessage="Revoke all recorded login sessions for this user?" className="mt-4 grid max-w-xl gap-3 rounded-xl border bg-white p-5"><input name="user_id" type="hidden" value={user.id}/><TextArea label="Session revocation reason" name="reason" required rows={2}/><SubmitButton>Revoke all sessions</SubmitButton></AdminActionForm>}
     </AdminSection>

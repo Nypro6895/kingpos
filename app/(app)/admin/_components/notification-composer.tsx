@@ -1,17 +1,17 @@
 "use client";
 import { useState } from "react";
-import { AdminActionForm } from "./action-form";
+import { AdminActionForm, type AdminActionResult } from "./action-form";
 import { sendAdminNotificationAction } from "../workflow-actions";
 import { EntityPicker } from "./entity-picker";
 
-export function NotificationComposer({ userId }: { userId?: string }) {
+export function NotificationComposer({ userId, onSent }: { userId?: string; onSent?: (result: AdminActionResult) => void }) {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
   const [preview, setPreview] = useState(false);
   return <AdminActionForm action={async form => {
     const result = await sendAdminNotificationAction(form);
-    if (result.ok) { setRequestId(crypto.randomUUID()); setPreview(false); setTitle(""); setBody(""); }
+    if (result.ok) { setRequestId(crypto.randomUUID()); setPreview(false); setTitle(""); setBody(""); onSent?.(result); }
     return result;
   }} resetOnSuccess className="grid gap-4 rounded-xl border border-zinc-200 bg-white p-5" confirmMessage="Send this notification to the selected user's in-app inbox?">
     <p className="text-sm text-zinc-500">In-app delivery. Recipient preferences are respected. Internal notes are never included.</p>

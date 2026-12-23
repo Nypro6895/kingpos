@@ -43,7 +43,7 @@ async function AdminAuditPage({ searchParams }: AuditPageProps) {
   return (
     <>
       <AdminPageHeader eyebrow="Audit" title="Platform Audit Logs">
-        Append-only platform admin audit events. This page is read-only.
+        Read-only history of admin actions. Dates and times use Central Time (Chicago).
       </AdminPageHeader>
 
       <SearchForm defaultQuery={query}>
@@ -54,8 +54,8 @@ async function AdminAuditPage({ searchParams }: AuditPageProps) {
           name="targetType"
         />
         <EntityPicker kind="user" name="actorId" label="Performed by" defaultValue={read("actorId")} defaultLabel={read("actorId") ? "Selected admin" : ""}/>
-        <label className="grid gap-1 text-sm font-medium">From (UTC)<input name="from" type="date" defaultValue={read("from")} className="border border-zinc-300 px-3 py-2"/></label>
-        <label className="grid gap-1 text-sm font-medium">Through (UTC)<input name="to" type="date" defaultValue={read("to")} className="border border-zinc-300 px-3 py-2"/></label>
+        <label className="grid gap-1 text-sm font-medium">From (CT)<input name="from" type="date" defaultValue={read("from")} className="border border-zinc-300 px-3 py-2"/></label>
+        <label className="grid gap-1 text-sm font-medium">Through (CT)<input name="to" type="date" defaultValue={read("to")} className="border border-zinc-300 px-3 py-2"/></label>
         {read("targetId") && <input name="targetId" type="hidden" value={read("targetId")}/>}
       </SearchForm>
 

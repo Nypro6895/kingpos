@@ -6,6 +6,7 @@ import { callPlatformAdminRpc } from "@/lib/platform-admin/rpc";
 import { loadOptionalAdminSection, SectionError } from "@/app/(app)/admin/_components/optional-section";
 import { AdminActionForm } from "@/app/(app)/admin/_components/action-form";
 import Link from "next/link";
+import { supportQueueHref } from "./queue-navigation";
 import { createAdminReportAction } from "@/app/(app)/admin/actions";
 import {
   AdminPageHeader,
@@ -54,12 +55,14 @@ async function AdminReportsPage({ searchParams }: ReportsPageProps) {
     PLATFORM_ADMIN_PERMISSIONS.reportsCreate,
   );
 
-  const assignees = canCreate ? await loadOptionalAdminSection(() => callPlatformAdminRpc<Array<{id:string;name:string;role:string}>>("get_platform_admin_case_assignees")) : null;
+  const listHref = supportQueueHref("reports", params);
+  const canAssign = canCreate && hasAdminPermission(context, PLATFORM_ADMIN_PERMISSIONS.reportsAssign);
+  const assignees = canAssign ? await loadOptionalAdminSection(() => callPlatformAdminRpc<Array<{id:string;name:string;role:string}>>("get_platform_admin_case_assignees")) : null;
 
   return (
     <>
       <Link href="/admin/post-safety?origin=user" className="mb-4 inline-flex rounded-xl border bg-white px-4 py-2 text-sm font-semibold">Review reported posts</Link>
-      <AdminPageHeader eyebrow="Review & support" title="Support cases" actions={canCreate ? <Link className="dashboard-button dashboard-button-primary" href="/admin/reports?compose=1#create-case">Create case</Link> : undefined}>
+      <AdminPageHeader eyebrow="Review & support" title="Support cases" actions={canCreate ? <Link className="dashboard-button dashboard-button-primary" href={`${listHref}${listHref.includes("?") ? "&" : "?"}compose=1#create-case`}>Create case</Link> : undefined}>
         Customer requests, reported content and evidence. Read the context, assign an owner and record the outcome.
       </AdminPageHeader>
 
@@ -145,7 +148,7 @@ async function AdminReportsPage({ searchParams }: ReportsPageProps) {
                 <div className="md:col-span-1 md:text-right">
                   <Link
                     className="text-sm font-bold text-orange-700 hover:text-orange-800"
-                    href={`/admin/reports/${report.id}`}
+                    href={supportQueueHref("reports", params, report.id)}
                   >
                     View
                   </Link>
@@ -169,7 +172,7 @@ async function AdminReportsPage({ searchParams }: ReportsPageProps) {
       </AdminSection>
 
       {canCreate ? (
-        <div id="create-case"><AdminSection title="Create Manual Report"><details className="admin-compact-editor" open={params.compose === "1"}><summary>Create a support case</summary>
+        <div id="create-case"><AdminSection title="New support case"><details className="admin-compact-editor" open={params.compose === "1"}><summary>Create a support case</summary>
           <AdminActionForm
             action={createAdminReportAction}
             className="grid gap-4 rounded-lg border border-zinc-200 bg-white p-4 shadow-sm lg:grid-cols-2"
@@ -189,7 +192,7 @@ async function AdminReportsPage({ searchParams }: ReportsPageProps) {
             <TextInput defaultValue="manual" label="Source" name="source" required />
             <CaseSubjectPicker/>
             <EntityPicker kind="user" label="Reported by" name="reporter_user_id"/>
-            <SelectInput label="Assign to" name="assigned_membership_id" options={[{label:"Unassigned",value:""},...(assignees?.data ?? []).map(member=>({label:`${member.name ?? "Admin"} · ${member.role}`,value:member.id}))]}/>{assignees?.error && <SectionError message={assignees.error}/>}
+            {canAssign && <SelectInput label="Assign to" name="assigned_membership_id" options={[{label:"Unassigned",value:""},...(assignees?.data ?? []).map(member=>({label:`${member.name ?? "Admin"} · ${member.role}`,value:member.id}))]}/>}{assignees?.error && <SectionError message={assignees.error}/>}
             <div className="lg:col-span-2">
               <TextInput label="Summary" name="summary" required />
             </div>
@@ -197,7 +200,7 @@ async function AdminReportsPage({ searchParams }: ReportsPageProps) {
               <TextArea label="Description" name="description" />
             </div>
             <div className="lg:col-span-2">
-              <SubmitButton>Create report</SubmitButton>
+              <SubmitButton>Create case</SubmitButton>
             </div>
           </AdminActionForm></details>
         </AdminSection></div>

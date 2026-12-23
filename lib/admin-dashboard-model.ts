@@ -4,7 +4,7 @@ export const DASHBOARD_QUEUE_KINDS = ["inbox", "claims", "verification", "cases"
 export type DashboardQueueKind = typeof DASHBOARD_QUEUE_KINDS[number];
 export const DASHBOARD_QUEUE_LABELS: Record<DashboardQueueKind, string> = {
   inbox: "Support inbox", claims: "Ownership claims", verification: "Salon verification",
-  cases: "Support cases", post_safety: "Post safety", pending_deletion: "Pending deletion", recovery: "Account recovery",
+  cases: "Support cases", post_safety: "Post safety", pending_deletion: "Scheduled deletions", recovery: "Account recovery",
 };
 export const DASHBOARD_QUEUE_PERMISSIONS: Record<DashboardQueueKind, PlatformAdminPermission> = {
   inbox: P.inboxRead, claims: P.locationsRead, verification: P.locationsRead,
@@ -14,6 +14,8 @@ export type DashboardQueueItem = {
   id: string; kind: DashboardQueueKind; title: string; reference: string; preview: string;
   status: string; priority: string; createdAt: string; assignedUserId: string | null;
   assignee: string | null; href: string; linkedReportId?: string | null;
+  linkedRequest?: { kind: "inbox" | "claims" | "post_safety"; id: string } | null;
+  linkedCase?: Pick<DashboardQueueItem, "reference" | "href" | "assignedUserId" | "assignee">;
 };
 export type DashboardQueueSource = { kind: DashboardQueueKind; items: DashboardQueueItem[]; error: string | null };
 export type DashboardQueueFilters = {
@@ -24,6 +26,11 @@ export type DashboardQueuePage = {
   items: DashboardQueueItem[]; total: number; page: number; pageSize: number;
   counts: { all: number; mine: number; urgent: number; overdue: number }; byKind: Partial<Record<DashboardQueueKind, number>>;
 };
+
+export const DASHBOARD_ASSIGNMENT_LIMIT = 25;
+export function dashboardSelectionKeys(items: DashboardQueueItem[]) {
+  return items.slice(0, DASHBOARD_ASSIGNMENT_LIMIT).map(item => `${item.kind}:${item.id}`);
+}
 
 export function isDashboardQueueKind(value: unknown): value is DashboardQueueKind {
   return DASHBOARD_QUEUE_KINDS.includes(value as DashboardQueueKind);
@@ -49,26 +56,49 @@ export function dashboardQueueHref(filters: DashboardQueueFilters, patch: Partia
   if (next.pageSize !== 10) params.set("pageSize", String(next.pageSize));
   return `/admin${params.size ? `?${params}` : ""}`;
 }
-export function filterDashboardQueue(sources: DashboardQueueSource[], filters: DashboardQueueFilters, userId: string, referenceTime?: number): DashboardQueuePage {
-  const rows = sources.flatMap(source => source.items);
-  // A moderation request and its linked support case represent one piece of work.
-  // Keep the support case in the dedicated cases view, but avoid double counting the combined queue.
-  const linked = new Set(rows.filter(row => row.kind === "post_safety").map(row => row.linkedReportId).filter(Boolean));
+const priority: Record<string, number> = { urgent: 0, high: 1, normal: 2, low: 3 };
+
+function combineDashboardRows(rows: DashboardQueueItem[]) {
   const reports = new Map(rows.filter(row => row.kind === "cases").map(row => [row.id, row]));
-  const combined = rows.filter(row => row.kind !== "cases" || !linked.has(row.id)).map(row => {
-    const report = row.kind === "post_safety" && row.linkedReportId ? reports.get(row.linkedReportId) : null;
-    return report ? { ...row, priority: report.priority, assignedUserId: report.assignedUserId, assignee: report.assignee } : row;
+  const byRequest = new Map<string, DashboardQueueItem>();
+  for (const report of reports.values()) {
+    if (report.linkedRequest) byRequest.set(`${report.linkedRequest.kind}:${report.linkedRequest.id}`, report);
+  }
+  const linked = new Set<string>();
+  const combined = rows.map(row => {
+    if (row.kind !== "post_safety" && row.kind !== "claims" && row.kind !== "inbox") return row;
+    const report = (row.linkedReportId && reports.get(row.linkedReportId)) || byRequest.get(`${row.kind}:${row.id}`);
+    // Only collapse a pair when both authorized, open rows exist. Keep the source request's actions.
+    if (!report || linked.has(report.id)) return row;
+    linked.add(report.id);
+    const { reference, href, assignedUserId, assignee } = report;
+    return {
+      ...row,
+      priority: (priority[row.priority] ?? 2) < (priority[report.priority] ?? 2) ? row.priority : report.priority,
+      // Inbox assignment is independent. Its Take and Unassign controls only update the thread.
+      assignedUserId: row.kind === "inbox" ? row.assignedUserId : row.assignedUserId ?? assignedUserId,
+      assignee: row.kind === "inbox" || row.assignedUserId ? row.assignee : assignee,
+      linkedCase: { reference, href, assignedUserId, assignee },
+    };
   });
-  const all = filters.kind === "cases" ? rows.filter(row => row.kind === "cases") : combined;
+  return combined.filter(row => row.kind !== "cases" || !linked.has(row.id));
+}
+
+export function filterDashboardQueue(sources: DashboardQueueSource[], filters: DashboardQueueFilters, userId: string, referenceTime?: number): DashboardQueuePage {
+  // A status change between paginated requests can return the same record twice.
+  const rows = [...new Map(sources.flatMap(source => source.items).map(row => [`${row.kind}:${row.id}`, row])).values()];
+  const all = filters.kind === "cases" ? rows.filter(row => row.kind === "cases") : combineDashboardRows(rows);
   const urgent = (row: DashboardQueueItem) => row.priority === "high" || row.priority === "urgent";
-  const overdue = (row: DashboardQueueItem) => referenceTime !== undefined && Number.isFinite(Date.parse(row.createdAt)) && referenceTime - Date.parse(row.createdAt) >= 48 * 60 * 60 * 1000;
+  const mine = (row: DashboardQueueItem) => row.assignedUserId === userId || row.linkedCase?.assignedUserId === userId;
+  // A deletion grace period is scheduled work. updated_at is not an outstanding request's start time.
+  const overdue = (row: DashboardQueueItem) => row.kind !== "pending_deletion" && referenceTime !== undefined && Number.isFinite(Date.parse(row.createdAt)) && referenceTime - Date.parse(row.createdAt) >= 48 * 60 * 60 * 1000;
   const byKind: DashboardQueuePage["byKind"] = {};
-  for (const source of sources) if (!source.error) byKind[source.kind] = source.items.length;
+  for (const source of sources) if (!source.error) byKind[source.kind] = 0;
+  for (const row of rows) if (byKind[row.kind] !== undefined) byKind[row.kind] = (byKind[row.kind] ?? 0) + 1;
   const scoped = all.filter(row => (filters.kind === "all" || row.kind === filters.kind) &&
-    (!filters.q || `${row.title} ${row.reference} ${row.preview} ${DASHBOARD_QUEUE_LABELS[row.kind]} ${row.assignee ?? ""}`.toLowerCase().includes(filters.q.toLowerCase())));
-  const counts = { all: scoped.length, mine: scoped.filter(row => row.assignedUserId === userId).length, urgent: scoped.filter(urgent).length, overdue: scoped.filter(overdue).length };
-  const filtered = scoped.filter(row => filters.view === "all" || (filters.view === "mine" ? row.assignedUserId === userId : filters.view === "overdue" ? overdue(row) : urgent(row)));
-  const priority: Record<string, number> = { urgent: 0, high: 1, normal: 2, low: 3 };
+    (!filters.q || [row.title, row.reference, row.preview, DASHBOARD_QUEUE_LABELS[row.kind], row.assignee, row.linkedCase?.reference, row.linkedCase?.assignee].join(" ").toLowerCase().includes(filters.q.toLowerCase())));
+  const counts = { all: scoped.length, mine: scoped.filter(mine).length, urgent: scoped.filter(urgent).length, overdue: scoped.filter(overdue).length };
+  const filtered = scoped.filter(row => filters.view === "all" || (filters.view === "mine" ? mine(row) : filters.view === "overdue" ? overdue(row) : urgent(row)));
   const time = (row: DashboardQueueItem) => Number.isFinite(Date.parse(row.createdAt)) ? Date.parse(row.createdAt) : 0;
   filtered.sort((a, b) => (filters.sort === "priority" ? (priority[a.priority] ?? 2) - (priority[b.priority] ?? 2) : 0) ||
     (filters.sort === "newest" ? time(b) - time(a) : time(a) - time(b)) || `${a.kind}:${a.id}`.localeCompare(`${b.kind}:${b.id}`));

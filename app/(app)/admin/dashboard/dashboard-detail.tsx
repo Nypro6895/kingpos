@@ -5,7 +5,7 @@ import { SalonName } from "@/components/salon-member-badge";
 import Link from "next/link";
 import { ReportCaseView } from "../reports/report-case-view";
 import { PostSafetyCaseCard } from "../post-safety/case-card";
-import { useState, type ReactNode } from "react";
+import { useState, type MouseEvent, type ReactNode } from "react";
 import { PLATFORM_ADMIN_PERMISSIONS as P, PLATFORM_REPORT_PRIORITIES } from "@/types/platform-admin";
 import type { DashboardDetail } from "@/types/admin-dashboard";
 import type { DashboardQueueItem } from "@/lib/admin-dashboard-model";
@@ -31,6 +31,13 @@ function Panel({ title, children }: { title: string; children: ReactNode }) { re
 export function DashboardDetailPanel({ data, item, onComplete }: { data: DashboardDetail; item: DashboardQueueItem; onComplete: (result: AdminActionResult) => void }) {
   const can = (permission: string) => data.permissions.includes(permission);
   const [reviewMode, setReviewMode] = useState("approved");
+  function changeDecision(event: MouseEvent<HTMLButtonElement>, next: string) {
+    if (next === reviewMode) return;
+    const decision = event.currentTarget.closest(".dashboard-detail-section")?.querySelector("form");
+    if (decision?.getAttribute("aria-busy") === "true") return;
+    if (decision?.dataset.adminDraft === "true" && !window.confirm("Discard the current decision draft and switch actions?")) return;
+    setReviewMode(next);
+  }
   const [notificationId, setNotificationId] = useState(() => crypto.randomUUID());
   const fullDetails = <Link href={item.href} className="dashboard-link">Open full details ↗</Link>;
   const userLink = (id: string, label: string) => can(P.usersRead) ? <Link href={`/admin/users/${id}`} className="dashboard-link">{label}</Link> : label;
@@ -41,6 +48,12 @@ export function DashboardDetailPanel({ data, item, onComplete }: { data: Dashboa
     const actionable = row.status === "waiting" && (isClaim || data.latest);
     const canApprove = isClaim ? data.canApprove : data.latest;
     const files = row.attachments ?? [];
+    const applicant = isClaim ? data.request.applicant_name || "the applicant" : "the applicant";
+    const confirmation = reviewMode === "request_info"
+      ? `Send a message to the applicant for ${row.salon_name}? The verification will stay in review.`
+      : reviewMode === "needs_info"
+        ? `Request information from ${applicant} for ${row.salon_name}? The claim will wait for their reply.`
+        : `Confirm ${reviewMode === "approved" ? "approval" : reviewMode === "blocked" ? "blocking further verification requests" : "rejection"} for ${row.salon_name}? The explanation will be visible to ${applicant}.`;
     return <div className="dashboard-detail-grid">
       <Panel title={`${isClaim ? "Ownership claim" : "Verification"} · ${item.reference}`}>
         <Facts><Fact label="Business"><Link className="dashboard-link" href={`/admin/locations/${row.salon_id}`}><SalonName name={row.salon_name} salonId={row.salon_id}/></Link></Fact><Fact label="Applicant">{userLink(row.applicant_user_id, isClaim ? data.request.applicant_name || "Reylumi user" : "View applicant")}</Fact>
@@ -60,12 +73,14 @@ export function DashboardDetailPanel({ data, item, onComplete }: { data: Dashboa
       <Panel title="Decision">
         {!actionable ? <p className="dashboard-muted">This request is no longer awaiting a decision. Refresh the queue.</p> : can(P.locationsUpdateStatus) ? <>
           <p className="dashboard-muted">Review the evidence before deciding.</p>
-          <div className="dashboard-button-row dashboard-decision-modes"><button type="button" className={`dashboard-button ${reviewMode === "approved" ? "is-selected" : ""}`} disabled={!canApprove} onClick={() => setReviewMode("approved")}>Approve{isClaim ? " claim" : ""}</button>{can(P.notificationsSend) && <button type="button" className={`dashboard-button ${reviewMode === "request_info" ? "is-selected" : ""}`} onClick={() => setReviewMode("request_info")}>Request info</button>}<button type="button" className={`dashboard-button dashboard-button-danger ${reviewMode === "rejected" ? "is-selected" : ""}`} onClick={() => setReviewMode("rejected")}>Reject</button>{!isClaim && <button type="button" className={`dashboard-button dashboard-button-danger ${reviewMode === "blocked" ? "is-selected" : ""}`} onClick={() => setReviewMode("blocked")}>Block requests</button>}</div>
+          <div className="dashboard-button-row dashboard-decision-modes"><button type="button" className={`dashboard-button ${reviewMode === "approved" ? "is-selected" : ""}`} disabled={!canApprove} onClick={event => changeDecision(event, "approved")}>Approve{isClaim ? " claim" : ""}</button>{isClaim ? <button type="button" className={`dashboard-button ${reviewMode === "needs_info" ? "is-selected" : ""}`} onClick={event => changeDecision(event, "needs_info")}>Request information</button> : can(P.notificationsSend) && <button type="button" className={`dashboard-button ${reviewMode === "request_info" ? "is-selected" : ""}`} onClick={event => changeDecision(event, "request_info")}>Message applicant</button>}<button type="button" className={`dashboard-button dashboard-button-danger ${reviewMode === "rejected" ? "is-selected" : ""}`} onClick={event => changeDecision(event, "rejected")}>Reject</button>{!isClaim && <button type="button" className={`dashboard-button dashboard-button-danger ${reviewMode === "blocked" ? "is-selected" : ""}`} onClick={event => changeDecision(event, "blocked")}>Block requests</button>}</div>
           {!canApprove && <p className="dashboard-muted">Existing management requires an owner invitation or recovery. Approval cannot replace the owner.</p>}
-          {(reviewMode !== "approved" || canApprove) && <DashboardActionForm key={reviewMode} action={reviewDashboardRequestAction} onComplete={result => { if (result.ok) setNotificationId(crypto.randomUUID()); onComplete(result); }} confirmMessage={reviewMode === "request_info" ? "Send this information request to the applicant's in-app inbox?" : `Confirm ${reviewMode === "approved" ? "approval" : reviewMode === "blocked" ? "blocking further verification requests" : "rejection"} of this application?`}>
+          {(reviewMode !== "approved" || canApprove) && <DashboardActionForm key={reviewMode} action={reviewDashboardRequestAction} onComplete={result => { if (result.ok) setNotificationId(crypto.randomUUID()); onComplete(result); }} confirmMessage={confirmation}>
             <Hidden name="kind" value={data.kind} /><Hidden name="request_id" value={row.id} /><Hidden name="decision" value={reviewMode} /><Hidden name="notification_request_id" value={notificationId} />
-            {reviewMode === "request_info" && <><p className="dashboard-muted">Delivered in-app. The application stays waiting.</p><label>Message to applicant<textarea name="body" required maxLength={2000} rows={3} /></label></>}
-            <Reason label={reviewMode === "request_info" ? "Internal send reason" : "Decision reason"} /><button className={`dashboard-button ${reviewMode === "rejected" || reviewMode === "blocked" ? "dashboard-button-danger" : "dashboard-button-primary"}`}>{reviewMode === "request_info" ? "Send information request" : reviewMode === "approved" ? "Approve application" : reviewMode === "blocked" ? "Block verification requests" : "Reject application"}</button>
+            {reviewMode === "request_info" && <><p className="dashboard-muted">This in-app message does not change verification status.</p><label>Message to applicant<textarea name="body" required maxLength={2000} rows={3} /></label></>}
+            {reviewMode === "needs_info" && <p className="dashboard-muted">List the details needed. The claim will wait for the applicant’s reply.</p>}
+            <Reason label={reviewMode === "request_info" ? "Internal send reason" : "Explanation visible to the applicant"} />
+            {isClaim && <label>Internal note (optional)<textarea name="internal_note" maxLength={2000} rows={2} /></label>}<button className={`dashboard-button ${reviewMode === "rejected" || reviewMode === "blocked" ? "dashboard-button-danger" : "dashboard-button-primary"}`}>{reviewMode === "request_info" ? "Send message" : reviewMode === "needs_info" ? "Request information" : reviewMode === "approved" ? "Approve application" : reviewMode === "blocked" ? "Block verification requests" : "Reject application"}</button>
           </DashboardActionForm>}
         </> : <p className="dashboard-muted">Your role has read-only access to decisions.</p>}
       </Panel>
@@ -79,7 +94,7 @@ export function DashboardDetailPanel({ data, item, onComplete }: { data: Dashboa
         <details className="dashboard-history"><summary>Conversation history ({messages.length})</summary>{messages.map(message => <div className="dashboard-note" key={message.id}><strong>{message.kind.replaceAll("_", " ")} · {message.delivery_status}</strong><p>{message.body}</p><small>{message.actor_name || "Admin"} · {date(message.created_at)}</small>{message.failure_reason && <p className="dashboard-error">{message.failure_reason}</p>}
           {can(P.inboxReply) && message.kind === "email_reply" && ["sending", "unknown"].includes(message.delivery_status) && <DashboardActionForm action={resolveSupportDeliveryAction} onComplete={onComplete} confirmMessage="Record the delivery outcome you verified in the email provider? This does not resend the reply."><Hidden name="message_id" value={message.id} /><label>Verified delivery outcome<select name="outcome"><option value="sent">Accepted by email service</option><option value="failed">Not sent</option></select></label><Reason label="Delivery review reason" /><button className="dashboard-button">Record delivery outcome</button></DashboardActionForm>}
         </div>)}</details>{fullDetails}</Panel>
-      <Panel title="Reply & notes">{can(P.inboxManage) || can(P.inboxReply) ? <><p className="dashboard-muted">{data.emailReady ? "Preview your reply before sending." : "Email is not connected. You can save an internal note or record a reply sent outside Reylumi."}</p><SupportComposer threadId={thread.id} recipient={thread.customer_email} from={data.emailFrom} emailReady={data.emailReady} canReply={can(P.inboxReply)} canManage={can(P.inboxManage)} blocked={needsReview || thread.status === "spam"} onComplete={onComplete} /></> : <p className="dashboard-muted">Your role has read-only access.</p>}</Panel>
+      <Panel title="Reply & notes">{can(P.inboxManage) || can(P.inboxReply) ? <><p className="dashboard-muted">{needsReview ? "Review the unconfirmed delivery before replying again." : thread.status === "spam" ? "Email replies are disabled for spam." : !can(P.inboxReply) ? "Your role can record notes only." : data.emailReady ? "Preview your reply before sending." : "Email is not connected. You can save an internal note or record a reply sent outside Reylumi."}</p><SupportComposer key={thread.id} threadId={thread.id} recipient={thread.customer_email} from={data.emailFrom} emailReady={data.emailReady} canReply={can(P.inboxReply)} canManage={can(P.inboxManage)} blocked={needsReview || thread.status === "spam"} onComplete={onComplete} /></> : <p className="dashboard-muted">Your role has read-only access.</p>}</Panel>
       <Panel title="Handling"><p className="dashboard-muted">{data.detail.assignee ? `Assigned to ${data.detail.assignee}` : "Unassigned"}</p>{can(P.inboxManage) && <DashboardActionForm action={updateSupportThreadAction} onComplete={onComplete}><Hidden name="thread_id" value={thread.id} /><label>Status<select name="status" defaultValue={thread.status}>{SUPPORT_STATUSES.map(status => <option key={status} value={status}>{SUPPORT_STATUS_LABELS[status]}</option>)}</select></label><label>Assignment<select name="assignment"><option value="keep">Keep current assignment</option><option value="me">Assign to me</option><option value="unassign">Unassign</option></select></label><button className="dashboard-button dashboard-button-primary">Save handling</button></DashboardActionForm>}<a href={supportMailto(thread.customer_email, item.reference)} className="dashboard-link">Open email ↗</a></Panel>
     </div>;
   }

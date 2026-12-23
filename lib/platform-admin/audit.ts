@@ -1,4 +1,5 @@
 import "server-only";
+import { ticketDayBounds } from "@/lib/ticket-day-bounds";
 
 import { callPlatformAdminRpc } from "@/lib/platform-admin/rpc";
 import { parseAdminSearchParams } from "@/lib/platform-admin/validation";
@@ -78,6 +79,7 @@ function adminDateBoundary(value: string | null | undefined, inclusiveEnd = fals
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error("Invalid audit date.");
   const date = new Date(`${value}T00:00:00.000Z`);
   if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0,10) !== value) throw new Error("Invalid audit date.");
-  if (inclusiveEnd) date.setUTCDate(date.getUTCDate()+1);
-  return date.toISOString();
+  // The audit RPC uses a half-open range. Resolve each local midnight independently across DST.
+  const bounds = ticketDayBounds(value, "America/Chicago");
+  return inclusiveEnd ? new Date(Date.parse(bounds.openedTo) + 1).toISOString() : bounds.openedFrom;
 }

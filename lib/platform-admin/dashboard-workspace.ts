@@ -14,6 +14,8 @@ import type { SalonVerificationRequest } from "@/lib/salon-identity";
 import type { DashboardRecoveryCase, DashboardSafetyCase } from "@/types/admin-dashboard";
 import type { PlatformAdminPageResult } from "@/types/platform-admin";
 
+const OPEN_REPORT_STATUSES = ["new", "under_review", "action_required"];
+
 export const loadAdminNavigationCounts = cache(async (): Promise<Record<string, number>> => {
   const actor = await getCurrentPlatformAdminContext();
   if (!actor) return {};
@@ -24,17 +26,22 @@ export const loadAdminNavigationCounts = cache(async (): Promise<Record<string, 
     can(P.inboxRead) ? listSupportInbox({ pageSize: "1" }) : Promise.resolve(null),
     can(P.reportsRead) && client ? client.from("post_safety_cases").select("id", { count: "exact", head: true }).eq("status", "pending") : Promise.resolve(null),
     can(P.recoveryRead) && client ? client.from("account_recovery_requests").select("id", { count: "exact", head: true }).in("status", ["open", "reviewing", "needs_info"]) : Promise.resolve(null),
+    // Match search_platform_admin_reports. The legacy queue RPC includes post moderation.
+    can(P.reportsRead) && client ? client.from("platform_reports").select("id", { count: "exact", head: true })
+      .in("status", OPEN_REPORT_STATUSES).neq("category", "post_content")
+      .neq("source", "user_post_report").neq("source", "automatic_post_scan") : Promise.resolve(null),
   ]);
   const counts: Record<string, number> = {};
-  const [queues, inbox, safety, recovery] = results;
+  const [queues, inbox, safety, recovery, cases] = results;
   if (queues.status === "fulfilled" && queues.value) {
-    for (const [key, href] of [["claims", "/admin/claims"], ["verification", "/admin/verification"], ["cases", "/admin/reports"]]) {
+    for (const [key, href] of [["claims", "/admin/claims"], ["verification", "/admin/verification"]]) {
       const count = queues.value[key]; if (count != null) counts[href] = count;
     }
   }
   if (inbox.status === "fulfilled" && inbox.value) counts["/admin/inbox"] = inbox.value.counts.new + inbox.value.counts.in_progress;
   if (safety.status === "fulfilled" && safety.value && !safety.value.error && safety.value.count != null) counts["/admin/post-safety"] = safety.value.count;
   if (recovery.status === "fulfilled" && recovery.value && !recovery.value.error && recovery.value.count != null) counts["/admin/recovery"] = recovery.value.count;
+  if (cases.status === "fulfilled" && cases.value && !cases.value.error && cases.value.count != null) counts["/admin/reports"] = cases.value.count;
   return counts;
 });
 
@@ -74,7 +81,8 @@ export const loadAdminDashboardWorkspace = cache(async (): Promise<DashboardQueu
   const results = await Promise.all([
     source("claims", async () => (await callPlatformAdminRpc<BusinessClaimRequest[]>("get_business_claim_requests")).filter(row => row.status === "waiting").map(row => ({
       id: row.id, kind: "claims", title: row.salon_name, reference: reference(row.id), preview: `${row.address} · ${row.applicant_name || "Applicant"}`,
-      status: row.status, priority: "normal", createdAt: row.created_at, assignedUserId: null, assignee: null, href: `/admin/claims?status=waiting&q=${encodeURIComponent(row.salon_name)}`,
+      status: row.status, priority: "normal", createdAt: row.created_at, assignedUserId: null, assignee: null, href: `/admin/claims?case=${row.id}&status=all`,
+      linkedReportId: actor.permissions.includes(P.reportsRead) ? row.support_report_id : null,
     }))),
     source("verification", async () => {
       const requests = await callPlatformAdminRpc<SalonVerificationRequest[]>("get_salon_verification_requests");
@@ -85,7 +93,7 @@ export const loadAdminDashboardWorkspace = cache(async (): Promise<DashboardQueu
       }
       return [...latest.values()].filter(row => row.status === "waiting").map(row => ({
         id: row.id, kind: "verification", title: row.salon_name, reference: reference(row.id), preview: `${row.address} · Application ${row.attempt}`,
-        status: row.status, priority: "normal", createdAt: row.submitted_at || row.created_at, assignedUserId: null, assignee: null, href: `/admin/verification?status=waiting&q=${encodeURIComponent(row.salon_name)}`,
+        status: row.status, priority: "normal", createdAt: row.submitted_at || row.created_at, assignedUserId: null, assignee: null, href: `/admin/verification?case=${row.id}&status=all`,
       }));
     }),
     source("inbox", async () => {
@@ -97,11 +105,17 @@ export const loadAdminDashboardWorkspace = cache(async (): Promise<DashboardQueu
       }));
     }),
     source("cases", async () => {
-      const statuses = await Promise.all(["new", "under_review", "action_required"].map(status => collectAdminPages(page => searchPlatformAdminReports({ status, page: String(page), pageSize: "100" }))));
+      const statuses = await Promise.all(OPEN_REPORT_STATUSES.map(status => collectAdminPages(page => searchPlatformAdminReports({ status, page: String(page), pageSize: "100" }))));
       return statuses.flat().map(row => ({
         id: row.id, kind: "cases", title: reportTitle(row,row.preview), reference: row.report_number, preview: [row.preview?.reporter_name||row.preview?.guest_name||"Reporter not recorded", reportCustomerMessage(row.preview?.description??null,row.preview)?.slice(0,140)||row.subject?.label||reportCategoryLabel(row.category)].join(" · "),
         status: row.status, priority: row.priority, createdAt: row.created_at, assignedUserId: row.assignee?.user_id ?? null,
         assignee: row.assignee?.display_name ?? null, href: `/admin/reports/${row.id}`,
+        // These IDs come from server joins in get_admin_report_previews. Never infer a link from free text.
+        linkedRequest: row.preview?.inbox_thread_id && actor.permissions.includes(P.inboxRead)
+          ? { kind: "inbox", id: row.preview.inbox_thread_id }
+          : row.preview?.review?.kind === "claim" && actor.permissions.includes(P.locationsRead)
+            ? { kind: "claims", id: row.preview.review.id }
+            : row.preview?.review?.kind === "post_report" ? { kind: "post_safety", id: row.preview.review.id } : null,
       }));
     }),
     source("post_safety", async () => (await tableRows<DashboardSafetyCase>("post_safety_cases", "id,reason,origin,source_type,source_id,created_at,platform_report_id,status", ["pending"])).map(row => ({

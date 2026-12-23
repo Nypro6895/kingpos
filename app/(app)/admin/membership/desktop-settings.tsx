@@ -35,7 +35,7 @@ export function DesktopSettings({ plans, website, section, busy, editable, comma
     await command({ action: "save_settings", plans: changed.map(p => ({ key: p.key, revision: p.revision, config: { ...p.config, benefits: p.config.benefits.map(x => x.trim()).filter(Boolean) }, selling: p.selling })),
       ...(changedCopy ? { website: { revision: website?.revision ?? 1, config: copy } } : {}), publish, reason: publish ? "Publish membership settings" : "Save membership settings draft" });
   }
-  function row(label: string, cell: (p: MembershipPlan, i: number) => ReactNode) { return <tr key={label}><th scope="row">{label}</th>{drafts.map((p, i) => <td key={p.key}>{cell(p, i)}</td>)}</tr>; }
+  function row(label: string, cell: (p: MembershipPlan, i: number) => ReactNode) { return <tr key={label}><th scope="row">{label}</th>{drafts.map((p, i) => <td key={p.key} data-plan={p.config.name || p.key}>{cell(p, i)}</td>)}</tr>; }
   function select(i: number, label: string, value: string, options: string[][], change: (v: string) => void) {
     return <select aria-label={`${drafts[i].config.name} ${label}`} value={value} onChange={e => change(e.target.value)}>{options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}</select>;
   }

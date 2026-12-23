@@ -1,37 +1,80 @@
 "use client";
 
 import { SettingsIcon } from "@/components/settings-icon";
-
+import { useTransientOverlay } from "@/components/overlay-dismissal";
 import { AdminIcon, ADMIN_ICON_PATHS, type AdminIconName } from "./admin-icon";
 import Link from "@/components/feedback-link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
-export type AdminNavigationItem = { href: string; label: string; group: string; icon: string; count?: number };
+export type AdminNavigationItem = { href: string; label: string; group: string; count?: number };
 
-function AdminNavIcon({ href }: { href:string }) {
+function AdminNavIcon({ href }: { href: string }) {
   const section = href.split("/")[2] || "dashboard";
-  if ((section === "settings" || section === "system")) return <SettingsIcon className="h-[18px] w-[18px] shrink-0" strokeWidth="1.7" />;
-  const names: Record<string, AdminIconName> = { market: "business", plugins: "business", locations: "business", businesses: "business", inbox: "mail", recovery: "history", "post-safety": "flag" };
+  if (section === "system") return <SettingsIcon className="h-[18px] w-[18px] shrink-0" strokeWidth="1.7" />;
+  const names: Record<string, AdminIconName> = { locations: "business", inbox: "mail", recovery: "history", "post-safety": "flag" };
   const name = names[section] ?? (section in ADMIN_ICON_PATHS ? section as AdminIconName : "dashboard");
   return <AdminIcon name={name} size={18} className="shrink-0" />;
 }
 
-export function AdminNavigation({ items, mobile = false }: { items: AdminNavigationItem[]; mobile?: boolean }) {
+export function AdminNavigation({ items, mobile = false, children }: {
+  items: AdminNavigationItem[]; mobile?: boolean; children?: ReactNode;
+}) {
   const pathname = usePathname();
+  const dialog = useRef<HTMLDialogElement>(null);
   const [expanded, setExpanded] = useState(false);
-  const current = items.filter(item => pathname === item.href || (item.href !== "/admin" && pathname.startsWith(`${item.href}/`))).sort((a,b)=>b.href.length-a.href.length)[0];
+  const [groupsOpen, setGroupsOpen] = useState<Record<string, boolean>>({});
+  const [collapsedPath, setCollapsedPath] = useState<string | null>(null);
+  const current = items.find(item => pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href + "/")));
   const groups = [...new Set(items.map(item => item.group))];
-  return <div>
-    {mobile && <button type="button" aria-expanded={expanded} aria-controls="admin-mobile-menu" className="mt-3 flex w-full items-center justify-between rounded-lg border border-zinc-200 px-3 py-2 text-sm font-semibold" onClick={() => setExpanded(!expanded)}><span>{current?.label ?? "Admin navigation"}</span><span>{expanded ? "Close menu ×" : "Menu ☰"}</span></button>}
-    <nav id={mobile ? "admin-mobile-menu" : undefined} aria-label={mobile ? "Admin mobile" : "Admin"} className={mobile && !expanded ? "hidden" : "admin-navigation mt-5 grid gap-5"}>
-      {groups.map(group => <div key={group}>
-        {group && <p className="admin-nav-group">{group}</p>}
-        <div className="grid gap-1">{items.filter(item => item.group === group).map(item => {
-          const active = current?.href === item.href;
-          return <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} onClick={() => setExpanded(false)} className={`admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-orange-600 ${active ? "bg-orange-50 text-orange-700" : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950"}`}><AdminNavIcon href={item.href}/><span>{item.label}</span>{item.count != null && item.count > 0 && <span className="admin-nav-count" aria-label={`${item.count} pending`}>{item.count > 99 ? "99+" : item.count}</span>}</Link>;
-        })}</div>
-      </div>)}
-    </nav>
-  </div>;
+  const dismiss = () => dialog.current?.close();
+  useTransientOverlay(dismiss, expanded);
+  useEffect(() => {
+    if (!expanded) return;
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const resize = () => { if (desktop.matches) dialog.current?.close(); };
+    desktop.addEventListener("change", resize);
+    return () => desktop.removeEventListener("change", resize);
+  }, [expanded]);
+
+  const links = <nav aria-label={mobile ? "Admin mobile" : "Admin"} className="admin-navigation">
+    {groups.map(group => {
+      const entries = items.filter(item => item.group === group);
+      const activeGroup = current?.group === group;
+      const open = !group || (activeGroup ? collapsedPath !== pathname : (groupsOpen[group] ?? (group === "Users & businesses" || group === "Support")));
+      const pending = entries.some(item => (item.count ?? 0) > 0);
+      return <div key={group || "home"}>
+        {group && <button type="button" className="admin-nav-group" aria-expanded={open}
+          onClick={() => { if (activeGroup) setCollapsedPath(open ? pathname : null); else setGroupsOpen(before => ({ ...before, [group]: !open })); }}>
+          <span>{group}</span>
+          {!open && pending && <span className="admin-group-alert" aria-label="Pending work" />}
+          <AdminIcon name="next" size={14} />
+        </button>}
+        {open && entries.map(item =>
+          <Link key={item.href} href={item.href} aria-current={current?.href === item.href ? "page" : undefined}
+            onClick={() => { setCollapsedPath(null); dismiss(); }} className="admin-nav-link">
+            <AdminNavIcon href={item.href}/><span>{item.label}</span>
+            {item.count != null && item.count > 0 && <span className="admin-nav-count" aria-label={item.count + " pending"}>{item.count > 99 ? "99+" : item.count}</span>}
+          </Link>
+        )}
+      </div>;
+    })}
+  </nav>;
+
+  if (!mobile) return <div className="admin-rail-scroll">{links}</div>;
+  return <>
+    <button type="button" aria-label="Open admin menu" aria-expanded={expanded} aria-controls="admin-mobile-menu" className="admin-menu-trigger"
+      onClick={() => { dialog.current?.showModal(); setExpanded(true); }}>
+      <AdminIcon name="menu" size={22}/>
+    </button>
+    <dialog id="admin-mobile-menu" className="admin-mobile-sheet" aria-label="Admin menu" ref={dialog}
+      onClose={() => setExpanded(false)} onClick={event => {
+        if ((event.target as HTMLElement).closest("a")) dismiss();
+        if (event.target === event.currentTarget && event.clientX > event.currentTarget.getBoundingClientRect().right) dismiss();
+      }}>
+      <div className="admin-menu-heading"><strong>Reylumi Admin</strong><button type="button" onClick={dismiss} aria-label="Close menu"><AdminIcon name="close" size={20}/></button></div>
+      {links}
+      {children}
+    </dialog>
+  </>;
 }

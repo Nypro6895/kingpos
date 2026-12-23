@@ -12,7 +12,7 @@ import { ADMIN_SUPPORT_OPEN } from "@/lib/admin-support-client";
 
 type Activity = { id: string; report_id: string | null; kind: string; title: string; href: string; created_at: string; can_chat: boolean; unread: boolean };
 type Feed = { items: Activity[]; unread_count: number };
-export function AdminSupportHub() {
+export function AdminSupportHub({ canReadReports }: { canReadReports: boolean }) {
   const router = useRouter();
   const [feed, setFeed] = useState<Feed>({ items: [], unread_count: 0 });
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -21,6 +21,7 @@ export function AdminSupportHub() {
   const [conversation, setConversation] = useState<SupportConversation | null>(null);
   const [error, setError] = useState("");
   const [chatError, setChatError] = useState("");
+  const deferredRefresh = useRef(false);
   const [incoming, setIncoming] = useState<Activity | null>(null);
   const [minimized,setMinimized]=useState(false);
   const chatRef = useRef<HTMLElement>(null);
@@ -71,9 +72,13 @@ export function AdminSupportHub() {
       const fresh = seen.current ? data.items.filter(item => !seen.current!.has(item.id)) : [];
       seen.current = new Set(data.items.map(item => item.id));
       const reply = fresh.find(item => item.can_chat && item.report_id && ["user_reply", "user_attachment"].includes(item.kind));
+      const isEditing = draft.current || Boolean(document.querySelector('[data-admin-draft="true"], textarea:focus, input:focus, select:focus'));
+      if (reply || deferredRefresh.current) {
+        deferredRefresh.current = isEditing;
+        if (!isEditing) router.refresh();
+      }
       if (reply?.report_id) {
-        router.refresh();
-        if (!current.current) open(reply.report_id, true);
+        if (!current.current && !isEditing) open(reply.report_id, true);
         else if (current.current === reply.report_id) void loadConversation(reply.report_id);
         else setIncoming(reply);
       }
@@ -102,8 +107,8 @@ export function AdminSupportHub() {
   const close = () => { if (draft.current && !window.confirm("Discard the unsent reply?")) return; current.current = null; draft.current = false; loadVersion.current++; setReportId(null); setConversation(null); };
   return <div className="admin-support-hub">
     <button type="button" aria-label="Team notifications" aria-expanded={notificationsOpen} className="dashboard-icon-button admin-team-bell" onClick={() => { setNotificationsOpen(value => !value); void refresh(); }}><AdminIcon name="notifications" size={20} />{feed.unread_count > 0 && <span className="admin-team-count">{feed.unread_count > 99 ? "99+" : feed.unread_count}</span>}</button>
-    {notificationsOpen && <section className="admin-team-feed" aria-label="Team notifications"><header><strong>Team notifications</strong><button type="button" aria-label="Close team notifications" onClick={() => setNotificationsOpen(false)}>×</button></header><p className="admin-team-hint">New requests, replies and evidence · refreshes every 5 seconds</p>{error && <p role="alert">{error} <button type="button" onClick={() => void refresh()}>Retry</button></p>}<div className="admin-team-events">{feed.items.map(item => item.can_chat ? <button type="button" key={item.id} className={item.unread ? "is-unread" : ""} onClick={() => choose(item)}><strong>{item.title}</strong><small>{new Date(item.created_at).toLocaleString()}</small></button> : <Link key={item.id} className={item.unread ? "is-unread" : ""} href={item.href} onClick={() => choose(item)}><strong>{item.title}</strong><small>{new Date(item.created_at).toLocaleString()}</small></Link>)}{!feed.items.length && <p>No team notifications.</p>}</div><footer><button type="button" disabled={marking>0} aria-busy={marking>0} onClick={() => void mark(feed.items.filter(item => item.unread).map(item => item.id))}><ActionFeedback pending={marking>0} pendingLabel="Marking as read…">Mark shown as read</ActionFeedback></button><Link href="/admin/reports">All support cases</Link></footer></section>}
+    {notificationsOpen && <section className="admin-team-feed" aria-label="Team notifications"><header><strong>Team notifications</strong><button type="button" aria-label="Close team notifications" onClick={() => setNotificationsOpen(false)}>×</button></header><p className="admin-team-hint">New requests, replies and evidence · refreshes every 5 seconds</p>{error && <p role="alert">{error} <button type="button" onClick={() => void refresh()}>Retry</button></p>}<div className="admin-team-events">{feed.items.map(item => item.can_chat ? <button type="button" key={item.id} className={item.unread ? "is-unread" : ""} onClick={() => choose(item)}><strong>{item.title}</strong><small>{new Date(item.created_at).toLocaleString()}</small></button> : <Link key={item.id} className={item.unread ? "is-unread" : ""} href={item.href} onClick={() => choose(item)}><strong>{item.title}</strong><small>{new Date(item.created_at).toLocaleString()}</small></Link>)}{!feed.items.length && <p>No team notifications.</p>}</div><footer><button type="button" disabled={marking>0} aria-busy={marking>0} onClick={() => void mark(feed.items.filter(item => item.unread).map(item => item.id))}><ActionFeedback pending={marking>0} pendingLabel="Marking as read…">Mark shown as read</ActionFeedback></button>{canReadReports && <Link href="/admin/reports">All support cases</Link>}</footer></section>}
     {incoming && <div role="status" className="admin-support-incoming"><strong>{incoming.title}</strong><button type="button" onClick={() => choose(incoming)}>Open conversation</button><button type="button" aria-label="Dismiss new reply" onClick={() => setIncoming(null)}>×</button></div>}
-    {reportId && <aside ref={chatRef} role="dialog" aria-label="Reporter conversation" className={`admin-support-chat ${minimized?"is-minimized":""}`}><header><strong>Support conversation</strong><button type="button" aria-label={minimized?"Restore conversation":"Minimize conversation"} onClick={()=>setMinimized(v=>!v)}>{minimized?"□":"−"}</button><button type="button" aria-label="Close conversation" onClick={close}>×</button></header><div className="admin-support-chat-body">{chatError && <p role="alert">{chatError} <button type="button" onClick={() => void loadConversation(reportId)}>Retry</button></p>}{conversation ? <AdminConversationChat key={reportId} conversation={conversation} onRefresh={async()=>{await loadConversation(reportId);void refresh();}} onDraftChange={draftChanged} /> : !chatError && <p role="status">Loading conversation…</p>}</div><footer><Link href={conversation?.review?.kind === "claim" ? "/admin/claims?status=all" : `/admin/reports/${reportId}`}>Open case in Platform Admin</Link></footer></aside>}
+    {reportId && <aside ref={chatRef} role="dialog" aria-label="Reporter conversation" className={`admin-support-chat ${minimized?"is-minimized":""}`}><header><strong>Support conversation</strong><button type="button" aria-label={minimized?"Restore conversation":"Minimize conversation"} onClick={()=>setMinimized(v=>!v)}>{minimized?"□":"−"}</button><button type="button" aria-label="Close conversation" onClick={close}>×</button></header><div className="admin-support-chat-body">{chatError && <p role="alert">{chatError} <button type="button" onClick={() => void loadConversation(reportId)}>Retry</button></p>}{conversation ? <AdminConversationChat key={reportId} conversation={conversation} onRefresh={async()=>{await loadConversation(reportId);void refresh();}} onDraftChange={draftChanged} /> : !chatError && <p role="status">Loading conversation…</p>}</div><footer><Link href={conversation?.review?.kind === "claim" ? `/admin/claims?status=all&case=${encodeURIComponent(conversation.review.id)}` : `/admin/reports/${reportId}`}>Open case in Platform Admin</Link></footer></aside>}
   </div>;
 }

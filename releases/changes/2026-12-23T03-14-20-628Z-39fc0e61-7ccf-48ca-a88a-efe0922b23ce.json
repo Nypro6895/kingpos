@@ -1,0 +1,34 @@
+{
+  "kind": "change",
+  "changeId": "admin-workspace-20261222",
+  "status": "working",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/admin/page.tsx",
+    "app/(app)/admin/admin.css",
+    "app/(app)/admin/_components/admin-ui.tsx",
+    "app/(app)/admin/users/users-workspace.tsx",
+    "app/(app)/admin/locations/businesses-workspace.tsx",
+    "app/(app)/admin/inbox/support-composer.tsx",
+    "lib/admin-dashboard-model.ts",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "commit": "31f449047239e537068e1e7871bcdb25e5768e01"
+  },
+  "summary": "Reorganize web Admin navigation and queue, fix responsive layouts and audited workflow inconsistencies across roles.",
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Local admin UX checks",
+      "result": "pending"
+    }
+  ],
+  "id": "39fc0e61-7ccf-48ca-a88a-efe0922b23ce",
+  "recordedAt": "2026-12-23T03:14:20.628Z",
+  "worktree": "C:\\Reylumi-worktrees\\admin-workspace-20261222",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

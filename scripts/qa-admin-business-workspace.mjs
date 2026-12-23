@@ -1,3 +1,4 @@
+const out=(process.env.ADMIN_QA_OUT ?? 'artifacts')+'/admin-business-workspace';
 import { build } from "esbuild";
 import { chromium } from "playwright-core";
 import fs from "node:fs";
@@ -73,7 +74,7 @@ const data = {
 };
 const aliases = {
   "next/link": `export default function Link({href,children,...p}){return <a href={href} {...p}>{children}</a>}`,
-  "next/navigation": `export const useSearchParams=()=>new URLSearchParams(window.location.search);export const useRouter=()=>({push:(url)=>{window.__calls.push({navigation:url});history.pushState(null,'',url)},refresh:()=>window.__calls.push({refresh:true})});`,
+  "next/navigation": `export const usePathname=()=>location.pathname; export const useSearchParams=()=>new URLSearchParams(window.location.search);export const useRouter=()=>({push:(url)=>{window.__calls.push({navigation:url});history.pushState(null,'',url)},refresh:()=>window.__calls.push({refresh:true})});`,
   "../dashboard/dashboard-detail": `export const DashboardDetailPanel=()=> <div>Review details</div>`,
   "../dashboard/account-actions": `export const dashboardAccountAction=async f=>{window.__calls.push({action:'account',data:Object.fromEntries(f)});return {ok:true,message:'Saved'}};export const saveDashboardFollowupAction=async f=>{window.__calls.push({action:'followup',data:Object.fromEntries(f)});return {ok:true,message:'Saved'}}`,
   "../actions": `export const updateAdminLocationProfileAction=async f=>{window.__calls.push({action:'edit',data:Object.fromEntries(f)});return {ok:true,message:'Saved'}};export const createAdminNoteAction=async f=>{window.__calls.push({action:'note',data:Object.fromEntries(f)});return {ok:true,message:'Saved'}}`,
@@ -167,7 +168,7 @@ globalThis.permissions = Object.values(
     )
   ).PLATFORM_ADMIN_PERMISSIONS,
 );
-fs.mkdirSync("artifacts/admin-business-workspace", { recursive: true });
+fs.mkdirSync(out, { recursive: true });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
@@ -177,11 +178,14 @@ try {
     errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(`http://127.0.0.1:${server.address().port}/admin/locations`);
-  await page
-    .getByRole("heading", { name: "Luna Nail Studio", exact: true })
-    .waitFor();
+  await page.getByLabel("Details of Luna Nail Studio", { exact: true }).waitFor();
+  assert.equal(await page.getByLabel("Business details", { exact: true }).count(), 0);
+  await page.getByRole("button", { name: "Business filters", exact: true }).click();
+  await page.getByLabel("Ownership", { exact: true }).selectOption("unclaimed");
+  await page.getByRole("button", { name: "Apply filters", exact: true }).click();
+  assert.ok((await page.evaluate(()=>window.__calls)).some(c=>c.navigation?.includes("ownership=unclaimed")));
   await page.screenshot({
-    path: "artifacts/admin-business-workspace/desktop.png",
+    path: out+"/desktop.png",
     fullPage: true,
   });
   await page.getByLabel("Edit Bloom Salon", { exact: true }).click();
@@ -237,21 +241,30 @@ try {
       c.navigation?.includes("status=inactive"),
     ),
   );
-  await page.getByLabel("Close business details").click();
+  assert.equal(await page.getByLabel("Business details", { exact: true }).count(),0);
+  for(const width of [320,360,375,390,414,430,568,768,820,1024,1280,1366,1440,1920]){
+    await page.setViewportSize({width,height:840});
+    const overflow=await page.locator('[aria-label="Business directory"] table').evaluate(el=>el.scrollWidth-el.parentElement.clientWidth);
+    assert.ok(overflow<=1,`Business table overflow at ${width}px: ${overflow}`);
+  }
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(()=>window.scrollTo(0,0));
+  await page.screenshot({path:out+"/directory-mobile.png"});
   await page.getByLabel("Details of Luna Nail Studio", { exact: true }).click();
   await page
     .getByRole("heading", { name: "Luna Nail Studio", exact: true })
     .waitFor();
   await page.screenshot({
-    path: "artifacts/admin-business-workspace/mobile.png",
-    fullPage: true,
+    path: out+"/mobile.png",
+    fullPage: false,
   });
   assert.ok(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   );
+  const closeButton = page.getByLabel("Close business details");
+  await closeButton.click({trial:true, timeout:3000});
   await page.keyboard.press("Escape");
   assert.equal(
     await page.getByLabel("Business details", { exact: true }).count(),

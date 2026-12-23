@@ -93,15 +93,55 @@ export function GrantForm({plans,initial,busy,close,submit}:{plans:MembershipPla
   </fieldset></form>;
 }
 
+export function CreditAdjustment({ membership, balances, busy, close, command }: {
+  membership: SalonMembership;
+  balances?: MembershipDetail["balances"];
+  busy: boolean;
+  close: () => void;
+  command: Command;
+}) {
+  const [resource, setResource] = useState("sms");
+  const [direction, setDirection] = useState("add");
+  const [amount, setAmount] = useState("");
+  const current = balances?.find(b => b.resource === resource)?.balance
+    ?? (resource === "sms" ? membership.sms_balance : resource === "campaign" ? membership.campaign_balance : null);
+  const delta = (direction === "add" ? 1 : -1) * Number(amount);
+  const next = current == null ? null : current + delta;
+  return <form className={s.inlineForm} onSubmit={async event => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const result = await command({action:"adjust_credit", membership_id:membership.id, resource, delta, reason:form.get("reason")});
+    if (result) close();
+  }}>
+    <div className={s.subheading}>
+      <h2>Adjust balance · {membership.salon_name}</h2>
+      <button type="button" onClick={close} disabled={busy}>Close</button>
+    </div>
+    <fieldset className={s.fieldset} disabled={busy}>
+      <div className={s.quickFields}>
+        <Field label="Credit service"><select value={resource} onChange={e=>setResource(e.target.value)}>{usageResourceKeys.map(k=><option key={k} value={k}>{resourceLabels[k]}</option>)}</select></Field>
+        <Field label="Adjustment type"><select value={direction} onChange={e=>setDirection(e.target.value)}><option value="add">Add units</option><option value="remove">Remove units</option></select></Field>
+        <Field label="Credit adjustment"><input type="number" inputMode="numeric" required step={1} min={1} max={10000000} value={amount} onChange={e=>setAmount(e.target.value)}/></Field>
+        <Field label="Reason"><input name="reason" required minLength={3} maxLength={1000}/></Field>
+      </div>
+      <div className={s.subheading}>
+        <span aria-live="polite">{next == null ? "Balance will be checked before saving." : `Balance: ${current?.toLocaleString("en-US")} → ${next.toLocaleString("en-US")}`} · No payment is collected.</span>
+        <button className={s.primary} disabled={!delta || (next != null && next < 0)}>Apply adjustment</button>
+      </div>
+      {next != null && next < 0 && <p role="alert">This exceeds the available balance.</p>}
+    </fieldset>
+  </form>;
+}
+
 export function TermDetail({detail,busy,canManage,close,command,renew,replace,onTicket}:{detail:MembershipDetail;busy:boolean;canManage:boolean;close:()=>void;command:Command;renew:()=>void;replace:()=>void;onTicket:(t:MembershipSupport)=>void}) {
   const [action,setAction]=useState(''),m=detail.membership;
   return <section className={s.panel}><div className={s.subheading}><div><h2>{m.salon_name} · {m.config.name}</h2><p>{m.effective_status} · {date(m.starts_at)} — {date(m.ends_at)}</p></div><button onClick={close}>Close</button></div><p className={s.muted}>Version {m.version_id.slice(0,8)} · {m.source} · {membershipMoney(m.amount_cents)} recorded{m.payment_reference?` · ${m.payment_method}: ${m.payment_reference}`:''}</p>
     {canManage&&<div className={s.toolbar}><button disabled={busy} onClick={renew}>Renew</button>{m.effective_status==='active'&&<><button disabled={busy} onClick={replace}>Change plan</button><button onClick={()=>setAction(action==='credit'?'':'credit')}>Adjust credit</button><button onClick={()=>setAction(action==='support'?'':'support')}>Create service request</button></>}{['active','scheduled'].includes(m.effective_status)&&<button onClick={()=>setAction(action==='cancel'?'':'cancel')}>End access…</button>}</div>}
     <div className={s.balances}>{detail.balances.filter(b=>usageResourceKeys.includes(b.resource as typeof usageResourceKeys[number])).map(b=><div key={b.resource}><strong>{b.balance.toLocaleString()}</strong><span>{resourceLabels[b.resource]}</span><small>Period grant {b.amount} · resets / ends {date(b.ends_at)}</small></div>)}</div>{!detail.balances.length&&<p>No currently active allowance period.</p>}
-    {action&&<form className={s.inlineForm} onSubmit={async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const common={membership_id:m.id,reason:String(f.get('reason'))};const result=await command(action==='credit'?{...common,action:'adjust_credit',resource:f.get('resource'),delta:Number(f.get('delta'))}:action==='support'?{...common,action:'create_support',kind:f.get('kind'),subject:f.get('subject')}:{...common,action:'cancel'});if(result)setAction('');}}><fieldset className={s.fieldset} disabled={busy}><div className={s.formGrid}>
-      {action==='credit'&&<><Field label="Resource"><select name="resource">{usageResourceKeys.map(k=><option key={k} value={k}>{resourceLabels[k]}</option>)}</select></Field><Field label="Adjustment · negative removes credit"><input name="delta" type="number" required step={1} min={-10000000} max={10000000}/></Field></>}
+    {action==='credit'&&<CreditAdjustment key={m.id} membership={m} balances={detail.balances} busy={busy} close={()=>setAction('')} command={command}/>}
+    {action&&action!=='credit'&&<form className={s.inlineForm} onSubmit={async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const common={membership_id:m.id,reason:String(f.get('reason'))};const result=await command(action==='support'?{...common,action:'create_support',kind:f.get('kind'),subject:f.get('subject')}:{...common,action:'cancel'});if(result)setAction('');}}><fieldset className={s.fieldset} disabled={busy}><div className={s.formGrid}>
       {action==='support'&&<><Field label="Service"><select name="kind"><option value="setup">Setup</option><option value="training">Training</option><option value="support">Technical support</option></select></Field><Field label="Request"><input name="subject" required minLength={3} maxLength={200}/></Field></>}
-      {action==='cancel'&&<Notice>Access ends immediately. Data and history are retained. This does not refund payments or stop separate recurring charges.</Notice>}<Field label="Reason"><input name="reason" required minLength={3} maxLength={1000}/></Field></div><button className={s.primary}>{action==='credit'?'Apply adjustment':action==='support'?'Create request':'Confirm end of access'}</button></fieldset></form>}
+      {action==='cancel'&&<Notice>Access ends immediately. Data and history are retained. This does not refund payments or stop separate recurring charges.</Notice>}<Field label="Reason"><input name="reason" required minLength={3} maxLength={1000}/></Field></div><button className={s.primary}>{action==='support'?'Create request':'Confirm end of access'}</button></fieldset></form>}
     <details className={s.advanced}><summary>Service requests ({detail.support.length})</summary>{detail.support.map(t=><div className={s.row} key={t.id}><span>{t.subject} · {t.state}</span>{canManage&&!['completed','cancelled'].includes(t.state)&&<button onClick={()=>onTicket(t)}>Update</button>}</div>)}</details><details className={s.advanced}><summary>Term history</summary><EventList events={detail.events}/></details>
   </section>;
 }

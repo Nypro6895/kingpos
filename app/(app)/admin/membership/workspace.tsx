@@ -1,8 +1,8 @@
 "use client";
 import { useRef, useState, type FormEvent } from "react";
-import { usageResourceKeys, resourceLabels, type MembershipDetail, type MembershipSupport, type MembershipWorkspace, type SalonMembership } from "@/types/reylumi-membership";
+import { type MembershipDetail, type MembershipSupport, type MembershipWorkspace, type SalonMembership } from "@/types/reylumi-membership";
 import { membershipCommandAction, membershipDetailAction, membershipWorkspaceAction } from "./actions";
-import { ActivityPanel, GrantForm, SupportEditor, TermDetail, type Command, type GrantInitial } from "./operations";
+import { ActivityPanel, CreditAdjustment, GrantForm, SupportEditor, TermDetail, type Command, type GrantInitial } from "./operations";
 import { DesktopSettings } from "./desktop-settings";
 import s from "./membership.module.css";
 
@@ -16,38 +16,75 @@ export function MembershipAdmin({initial,canConfigure,canManage}:{initial:Member
  const [message,setMessage]=useState(''),[busy,setBusy]=useState(false),[detail,setDetail]=useState<MembershipDetail|null>(null);
  const [grant,setGrant]=useState<GrantInitial|null>(null),[quick,setQuick]=useState<SalonMembership|null>(null),[ticket,setTicket]=useState<MembershipSupport|null>(null);
  const sequence=useRef(0),retry=useRef<{payload:string;id:string}|null>(null),detailSequence=useRef(0);
- async function refresh(q=query,st=status,pg=page,pl=planFilter){const n=++sequence.current;try{const r=await membershipWorkspaceAction(q,st,pg,pl);if(n!==sequence.current)return;if(r.data)setData(r.data);else setMessage(r.error??'Could not refresh.');}catch(e){if(n===sequence.current)setMessage(messageOf(e));}}
+ const [stale,setStale]=useState(false),[refreshing,setRefreshing]=useState(false);
+ async function refresh(q=query,st=status,pg=page,pl=planFilter){
+  const n=++sequence.current;
+  setRefreshing(true);
+  try{
+   const r=await membershipWorkspaceAction(q,st,pg,pl);
+   if(n!==sequence.current)return false;
+   if(!r.data)throw new Error(r.error??'Could not refresh.');
+   setData(r.data);
+   return true;
+  }catch(e){
+   if(n===sequence.current)setMessage(messageOf(e));
+   return false;
+  }finally{if(n===sequence.current)setRefreshing(false);}
+ }
+ // Once a write succeeds, retries must only read. Never report a failed reload as a failed adjustment.
+ async function reloadSaved(){
+  const current=detail?.membership.id;
+  const version=detailSequence.current;
+  let fresh=await refresh();
+  if(current && version===detailSequence.current){
+   try{
+    const result=await membershipDetailAction(current);
+    if(version===detailSequence.current){
+     if(result.data)setDetail(result.data);
+     else fresh=false;
+    }
+   }catch{fresh=false;}
+  }
+  setStale(!fresh);
+  setMessage(fresh?'Saved. The change is recorded in membership history.':'Saved, but the latest data could not load. Refresh before making another change.');
+ }
  const command:Command=async input=>{
+  if(stale||busy)return null;
   setBusy(true);setMessage('');
-  try{const payload=JSON.stringify(input);if(retry.current?.payload!==payload)retry.current={payload,id:crypto.randomUUID()};const r=await membershipCommandAction({...input,request_id:retry.current.id});if(r.error)throw new Error(r.error);retry.current=null;await refresh();if(detail){const d=await membershipDetailAction(detail.membership.id);if(d.data)setDetail(d.data);}setMessage('Saved. The change is recorded in membership history.');return r.data;}
-  catch(e){setMessage(messageOf(e));return null;}finally{setBusy(false);}
+  try{
+   const payload=JSON.stringify(input);
+   if(retry.current?.payload!==payload)retry.current={payload,id:crypto.randomUUID()};
+   const r=await membershipCommandAction({...input,request_id:retry.current.id});
+   if(r.error)throw new Error(r.error);
+   retry.current=null;
+   await reloadSaved();
+   return r.data;
+  }catch(e){setMessage(messageOf(e));return null;}finally{setBusy(false);}
  };
  async function openDetail(id:string){const n=++detailSequence.current;setBusy(true);setMessage('');setGrant(null);setQuick(null);try{const r=await membershipDetailAction(id);if(n===detailSequence.current){if(r.data)setDetail(r.data);else setMessage(r.error??'Could not load membership.');}}catch(e){if(n===detailSequence.current)setMessage(messageOf(e));}finally{if(n===detailSequence.current)setBusy(false);}}
  function openGrant(mode:GrantInitial['mode'],term?:SalonMembership){++detailSequence.current;if(mode==='renew'&&term){const original=term;const row=data.memberships.find(x=>x.salon_id===original.salon_id);term={...original,renewal_starts_at:row?.renewal_starts_at??original.renewal_starts_at};}setGrant({mode,term,salon:term?{id:term.salon_id,name:term.salon_name}:undefined});setDetail(null);setQuick(null);setManage('salons');setMain('manage');}
  function openCredit(m:SalonMembership){++detailSequence.current;setQuick(m);setGrant(null);setDetail(null);}
- function search(e:FormEvent){e.preventDefault();setPage(1);void refresh(query,status,1,planFilter);}
+ function search(e:FormEvent){e.preventDefault();if(busy||stale)return;setMessage('');setPage(1);void refresh(query,status,1,planFilter);}
  const tabs=main==='settings'?[['plans','Plans & pricing'],['usage','SMS & credit'],['website','Website']]:[['salons','Salon list'],['credit','SMS & credit']];
  const settingsKey=data.plans.map(p=>`${p.key}:${p.revision}`).join('|')+`:${data.website?.revision??0}`;
  return <div className={s.workspace}>
-  <header className={s.heading}><div><h1>Membership</h1><p>Reylumi Platform Admin</p></div><div className={s.mainSwitch} aria-label="Membership workspace"><button aria-pressed={main==='manage'} onClick={()=>setMain('manage')}>Manage</button><button aria-pressed={main==='settings'} onClick={()=>setMain('settings')}>Settings</button></div></header>
-  <nav className={s.tabs} aria-label={main==='settings'?'Membership settings':'Membership management'}>{tabs.map(([key,label])=><button key={key} aria-pressed={(main==='settings'?settings:manage)===key} onClick={()=>main==='settings'?setSettings(key):setManage(key)}>{label}</button>)}<div className={s.navLinks}>{main==='manage'&&<button className={s.textButton} onClick={()=>{setManage('activity');setGrant(null);setQuick(null);setDetail(null);}}>History & support</button>}<a href="/membership" target="_blank" rel="noopener">View website ↗</a></div></nav>
-  <div role="status" aria-live="polite" className={message?s.feedback:s.srOnly}>{message}</div>
-  <div hidden={main!=='settings'}><DesktopSettings key={settingsKey} plans={data.plans} website={data.website} section={settings} busy={busy} editable={canConfigure} command={command} onSectionChange={setSettings}/></div>
+  <header className={s.heading}><div><h1>Membership</h1></div><div className={s.mainSwitch} aria-label="Membership workspace"><button aria-pressed={main==='manage'} onClick={()=>setMain('manage')}>Manage</button><button aria-pressed={main==='settings'} onClick={()=>setMain('settings')}>Settings</button></div></header>
+  <nav className={s.tabs} aria-label={main==='settings'?'Membership settings':'Membership management'}>{tabs.map(([key,label])=><button key={key} aria-pressed={(main==='settings'?settings:manage)===key} onClick={()=>main==='settings'?setSettings(key):setManage(key)}>{label}</button>)}<div className={s.navLinks}>{main==='manage'&&<button className={s.textButton} aria-pressed={manage==='activity'} onClick={()=>{setManage('activity');setGrant(null);setQuick(null);setDetail(null);}}>History & support</button>}<a href="/membership" target="_blank" rel="noopener">View website ↗</a></div></nav>
+  <div role="status" aria-live="polite" className={message?s.feedback:s.srOnly}>
+   {message}
+   {stale&&<button type="button" disabled={busy||refreshing} onClick={async()=>{setBusy(true);try{await reloadSaved();}finally{setBusy(false);}}}>Refresh data</button>}
+  </div>
+  <div hidden={main!=='settings'}><DesktopSettings key={settingsKey} plans={data.plans} website={data.website} section={settings} busy={busy||stale} editable={canConfigure} command={command} onSectionChange={setSettings}/></div>
   <div hidden={main!=='manage'}>{manage==='activity'?<ActivityPanel key={data.events[0]?.id??'empty'} initial={data} canManage={canManage} onTicket={setTicket}/>:<>
-   <form className={s.toolbar} onSubmit={search}><input aria-label="Find salon membership" placeholder="Salon name or ID" maxLength={100} value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Filter membership plan" value={planFilter} onChange={e=>{setPlanFilter(e.target.value);setPage(1);void refresh(query,status,1,e.target.value);}}><option value="">All plans</option>{data.plans.map(p=><option key={p.key} value={p.key}>{p.config.name}</option>)}</select><select aria-label="Membership status" value={status} onChange={e=>{setStatus(e.target.value);setPage(1);void refresh(query,e.target.value,1,planFilter);}}>{['all','active','scheduled','expiring','expired','cancelled'].map(x=><option key={x} value={x}>{x==='expiring'?'Expires within 14 days':x[0].toUpperCase()+x.slice(1)}</option>)}</select><button disabled={busy}>Search</button>{canManage&&<button type="button" className={s.primary} onClick={()=>openGrant('new')}>+ Add salon</button>}</form>
-   {grant&&<GrantForm key={`${grant.mode}:${grant.term?.id??'new'}`} plans={data.plans} initial={grant} busy={busy} close={()=>setGrant(null)} submit={async input=>{if(await command(input))setGrant(null);}}/>}
-   {quick&&<QuickCredit key={quick.id} membership={quick} busy={busy} close={()=>setQuick(null)} command={command}/>}
-   {detail&&<TermDetail detail={detail} busy={busy} canManage={canManage} close={()=>setDetail(null)} command={command} renew={()=>openGrant('renew',detail.membership)} replace={()=>openGrant('replace',detail.membership)} onTicket={setTicket}/>}
-   <section className={s.panel} aria-label="Salon memberships"><div className={s.tableWrap}><table className={s.manageTable}><thead><tr><th>Salon</th><th>Plan / valid until</th><th className={s.numeric}>SMS remaining</th><th className={s.numeric}>Campaign credit</th><th>Actions</th></tr></thead><tbody>{data.memberships.map(m=><tr key={m.id}><td><button className={s.rowLink} disabled={busy} onClick={()=>openDetail(m.id)}>{m.salon_name}</button><small>{m.effective_status}</small></td><td><strong>{m.config.name}</strong><small>{shortDate(m.ends_at)}</small>{m.renewal_starts_at&&new Date(m.renewal_starts_at)>new Date(m.ends_at)&&<small>Renewal scheduled through {shortDate(m.renewal_starts_at)}</small>}</td><td className={s.numeric}>{number(m.sms_balance)}</td><td className={s.numeric}>{number(m.campaign_balance)}</td><td><div className={s.rowActions}>{canManage&&<>{manage==='salons'&&<><button disabled={busy||m.effective_status!=='active'} onClick={()=>openGrant('replace',m)}>Change plan</button><button disabled={busy} onClick={()=>openGrant('renew',m)}>Renew</button></>}<button disabled={busy||m.effective_status!=='active'} onClick={()=>openCredit(m)}>{manage==='credit'?'Adjust balance':'Add credit'}</button></>}{manage==='credit'&&<button disabled={busy} onClick={()=>openDetail(m.id)}>History</button>}</div></td></tr>)}</tbody></table></div>
-    {!data.memberships.length&&<p>No matching salons. Use “Add salon” to assign a published plan.</p>}
-    <div className={s.tableFooter}><span>{data.total} salons · {data.due} active terms end within 14 days</span><div className={s.links}><button disabled={page===1||busy} onClick={()=>{setPage(page-1);void refresh(query,status,page-1);}}>Previous</button><span>Page {page}</span><button disabled={page*25>=data.total||busy} onClick={()=>{setPage(page+1);void refresh(query,status,page+1);}}>Next</button></div></div>
+   <form className={s.toolbar} onSubmit={search}><input aria-label="Find salon membership" placeholder="Salon name or ID" maxLength={100} value={query} onChange={e=>setQuery(e.target.value)}/><select disabled={busy||stale} aria-label="Filter membership plan" value={planFilter} onChange={e=>{setPlanFilter(e.target.value);setPage(1);void refresh(query,status,1,e.target.value);}}><option value="">All plans</option>{data.plans.map(p=><option key={p.key} value={p.key}>{p.config.name}</option>)}</select><select disabled={busy||stale} aria-label="Membership status" value={status} onChange={e=>{setStatus(e.target.value);setPage(1);void refresh(query,e.target.value,1,planFilter);}}>{['all','active','scheduled','expiring','expired','cancelled'].map(x=><option key={x} value={x}>{x==='expiring'?'Expires within 14 days':x[0].toUpperCase()+x.slice(1)}</option>)}</select><button disabled={busy||stale||refreshing}>Search</button>{canManage&&<button type="button" className={s.primary} disabled={busy||stale||refreshing} onClick={()=>openGrant('new')}>+ Add salon</button>}</form>
+   {grant&&<GrantForm key={`${grant.mode}:${grant.term?.id??'new'}`} plans={data.plans} initial={grant} busy={busy||stale} close={()=>setGrant(null)} submit={async input=>{if(await command(input))setGrant(null);}}/>}
+   {quick&&<CreditAdjustment key={quick.id} membership={quick} busy={busy||stale} close={()=>setQuick(null)} command={command}/>}
+   {detail&&<TermDetail detail={detail} busy={busy||stale} canManage={canManage} close={()=>{++detailSequence.current;setDetail(null);}} command={command} renew={()=>openGrant('renew',detail.membership)} replace={()=>openGrant('replace',detail.membership)} onTicket={setTicket}/>}
+   <section className={s.panel} aria-label="Salon memberships"><div className={s.tableWrap}><table className={s.manageTable} aria-busy={refreshing}><thead><tr><th>Salon</th><th>Plan / valid until</th><th className={s.numeric}>SMS remaining</th><th className={s.numeric}>Campaign credit</th><th>Actions</th></tr></thead><tbody>{data.memberships.map(m=><tr key={m.id}><td><button className={s.rowLink} disabled={busy||stale||refreshing} onClick={()=>openDetail(m.id)}>{m.salon_name}</button><small>{m.effective_status}</small></td><td><strong>{m.config.name}</strong><small>{shortDate(m.ends_at)}</small>{m.renewal_starts_at&&new Date(m.renewal_starts_at)>new Date(m.ends_at)&&<small>Renewal scheduled through {shortDate(m.renewal_starts_at)}</small>}</td><td className={s.numeric} data-label="SMS remaining">{number(m.sms_balance)}</td><td className={s.numeric} data-label="Campaign credit">{number(m.campaign_balance)}</td><td><div className={s.rowActions}>{canManage&&<>{manage==='salons'&&<><button disabled={busy||stale||refreshing||m.effective_status!=='active'} onClick={()=>openGrant('replace',m)}>Change plan</button><button disabled={busy||stale||refreshing} onClick={()=>openGrant('renew',m)}>Renew</button></>}<button disabled={busy||stale||refreshing||m.effective_status!=='active'} onClick={()=>openCredit(m)}>Adjust balance</button></>}{manage==='credit'&&<button disabled={busy||stale||refreshing} onClick={()=>openDetail(m.id)}>History</button>}</div></td></tr>)}</tbody></table></div>
+    {!data.memberships.length&&<p>No matching salons.{canManage&&" Use “Add salon” to assign a published plan."}</p>}
+    <div className={s.tableFooter}><span>{data.total} {data.total===1?"salon":"salons"} · {data.due} {data.due===1?"active term ends":"active terms end"} within 14 days</span><div className={s.links}><button disabled={page===1||busy||stale||refreshing} onClick={()=>{setPage(page-1);void refresh(query,status,page-1);}}>Previous</button><span>Page {page}</span><button disabled={page*25>=data.total||busy||stale||refreshing} onClick={()=>{setPage(page+1);void refresh(query,status,page+1);}}>Next</button></div></div>
    </section><p className={s.muted}>SMS balance is in segments. Campaign credit is for delivery, not ad spend. Scheduled and inactive terms have no current balance.</p>
   </>}</div>
-  {ticket&&<SupportEditor key={`${ticket.id}:${ticket.revision}`} ticket={ticket} busy={busy} close={()=>setTicket(null)} submit={async input=>{if(await command(input))setTicket(null);}}/>}
+  {ticket&&<SupportEditor key={`${ticket.id}:${ticket.revision}`} ticket={ticket} busy={busy||stale} close={()=>setTicket(null)} submit={async input=>{if(await command(input))setTicket(null);}}/>}
  </div>;
-}
-
-function QuickCredit({membership:m,busy,close,command}:{membership:SalonMembership;busy:boolean;close:()=>void;command:Command}){
- const [resource,setResource]=useState('sms'),[delta,setDelta]=useState('');const balance=resource==='sms'?m.sms_balance:resource==='campaign'?m.campaign_balance:null;
- return <form className={s.inlineForm} onSubmit={async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const result=await command({action:'adjust_credit',membership_id:m.id,resource,delta:Number(delta),reason:f.get('reason')});if(result)close();}}><div className={s.subheading}><h2>Adjust balance · {m.salon_name}</h2><button type="button" onClick={close}>Close</button></div><fieldset className={s.fieldset} disabled={busy}><div className={s.quickFields}><label className={s.field}><span>Service</span><select aria-label="Credit service" value={resource} onChange={e=>setResource(e.target.value)}>{usageResourceKeys.map(key=><option key={key} value={key}>{resourceLabels[key]}</option>)}</select></label><label className={s.field}><span>Adjustment · negative removes units</span><input aria-label="Credit adjustment" autoFocus type="number" required step={1} min={-10000000} max={10000000} value={delta} onChange={e=>setDelta(e.target.value)}/></label><label className={s.field}><span>Reason</span><input name="reason" required minLength={3} maxLength={1000} defaultValue="Additional service credit"/></label><button className={s.primary} disabled={!delta||Number(delta)===0}>Apply adjustment</button></div><small className={s.muted}>{balance==null?'Balance will be checked before saving.':`Balance: ${number(balance)} → ${number(balance+Number(delta||0))}`} · No payment is collected.</small></fieldset></form>;
 }

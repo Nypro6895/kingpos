@@ -26,29 +26,28 @@ type AdminNavItem = {
   label: string;
   permission: PlatformAdminPermission;
   group: string;
-  icon: string;
 };
 
 const ADMIN_NAV_ITEMS: AdminNavItem[] = [
-  { href: "/admin/membership", label: "Membership", permission: PLATFORM_ADMIN_PERMISSIONS.membershipRead, group: "Administration", icon: "◇" },
-  { href: "/admin/forum", label: "Owner forum", permission: PLATFORM_ADMIN_PERMISSIONS.forumModerate, group: "Review & support", icon: "☷" },
-  { href: "/admin/rewards", label: "Reward campaigns", permission: PLATFORM_ADMIN_PERMISSIONS.advertisingManage, group: "Plugins & content", icon: "☆" },
-  { href: "/admin", label: "Dashboard", permission: PLATFORM_ADMIN_PERMISSIONS.dashboardRead, group: "Platform", icon: "⌂" },
-  { href: "/admin/users", label: "Users", permission: PLATFORM_ADMIN_PERMISSIONS.usersRead, group: "Platform", icon: "♙" },
-  { href: "/admin/locations", label: "Businesses", permission: PLATFORM_ADMIN_PERMISSIONS.locationsRead, group: "Platform", icon: "▦" },
-  { href: "/admin/attention", label: "Attention list", permission: PLATFORM_ADMIN_PERMISSIONS.usersRead, group: "Support", icon: "△" },
-  { href: "/admin/inbox", label: "Support inbox", permission: PLATFORM_ADMIN_PERMISSIONS.inboxRead, group: "Support", icon: "✉" },
-  { href: "/admin/reports", label: "Support cases", permission: PLATFORM_ADMIN_PERMISSIONS.reportsRead, group: "Support", icon: "☷" },
-  { href: "/admin/claims", label: "Ownership claims", permission: PLATFORM_ADMIN_PERMISSIONS.locationsRead, group: "Review & safety", icon: "◇" },
-  { href: "/admin/verification", label: "Business verification", permission: PLATFORM_ADMIN_PERMISSIONS.locationsRead, group: "Review & safety", icon: "✓" },
-  { href: "/admin/post-safety", label: "Post safety", permission: PLATFORM_ADMIN_PERMISSIONS.reportsRead, group: "Review & safety", icon: "☷" },
-  { href: "/admin/recovery", label: "Recovery", permission: PLATFORM_ADMIN_PERMISSIONS.recoveryRead, group: "Review & safety", icon: "↺" },
-  { href: "/admin/plugins", label: "Plugins", permission: PLATFORM_ADMIN_PERMISSIONS.access, group: "Plugins & content", icon: "▦" },
-  { href: "/admin/advertising", label: "Advertising", permission: PLATFORM_ADMIN_PERMISSIONS.advertisingManage, group: "Plugins & content", icon: "◈" },
-  { href: "/admin/notifications", label: "Notifications", permission: PLATFORM_ADMIN_PERMISSIONS.notificationsRead, group: "Plugins & content", icon: "♧" },
-  { href: "/admin/system", label: "System", permission: PLATFORM_ADMIN_PERMISSIONS.teamManage, group: "Administration", icon: "⚙" },
-  { href: "/admin/team", label: "Admin team", permission: PLATFORM_ADMIN_PERMISSIONS.teamRead, group: "Administration", icon: "♙" },
-  { href: "/admin/audit", label: "Audit log", permission: PLATFORM_ADMIN_PERMISSIONS.auditRead, group: "Administration", icon: "◷" },
+  { href: "/admin", label: "Dashboard", permission: PLATFORM_ADMIN_PERMISSIONS.dashboardRead, group: "" },
+  { href: "/admin/users", label: "Users", permission: PLATFORM_ADMIN_PERMISSIONS.usersRead, group: "Users & businesses" },
+  { href: "/admin/locations", label: "Businesses", permission: PLATFORM_ADMIN_PERMISSIONS.locationsRead, group: "Users & businesses" },
+  { href: "/admin/membership", label: "Membership", permission: PLATFORM_ADMIN_PERMISSIONS.membershipRead, group: "Users & businesses" },
+  { href: "/admin/inbox", label: "Support inbox", permission: PLATFORM_ADMIN_PERMISSIONS.inboxRead, group: "Support" },
+  { href: "/admin/reports", label: "Support cases", permission: PLATFORM_ADMIN_PERMISSIONS.reportsRead, group: "Support" },
+  { href: "/admin/attention", label: "Attention list", permission: PLATFORM_ADMIN_PERMISSIONS.usersRead, group: "Support" },
+  { href: "/admin/recovery", label: "Recovery", permission: PLATFORM_ADMIN_PERMISSIONS.recoveryRead, group: "Support" },
+  { href: "/admin/claims", label: "Ownership claims", permission: PLATFORM_ADMIN_PERMISSIONS.locationsRead, group: "Review & safety" },
+  { href: "/admin/verification", label: "Business verification", permission: PLATFORM_ADMIN_PERMISSIONS.locationsRead, group: "Review & safety" },
+  { href: "/admin/post-safety", label: "Post safety", permission: PLATFORM_ADMIN_PERMISSIONS.reportsRead, group: "Review & safety" },
+  { href: "/admin/forum", label: "Owner forum", permission: PLATFORM_ADMIN_PERMISSIONS.forumModerate, group: "Review & safety" },
+  { href: "/admin/advertising", label: "Advertising", permission: PLATFORM_ADMIN_PERMISSIONS.advertisingManage, group: "Marketing & plugins" },
+  { href: "/admin/rewards", label: "Reward campaigns", permission: PLATFORM_ADMIN_PERMISSIONS.advertisingManage, group: "Marketing & plugins" },
+  { href: "/admin/notifications", label: "Notifications", permission: PLATFORM_ADMIN_PERMISSIONS.notificationsRead, group: "Marketing & plugins" },
+  { href: "/admin/plugins", label: "Plugins", permission: PLATFORM_ADMIN_PERMISSIONS.access, group: "Marketing & plugins" },
+  { href: "/admin/team", label: "Admin team", permission: PLATFORM_ADMIN_PERMISSIONS.teamRead, group: "Administration" },
+  { href: "/admin/audit", label: "Audit log", permission: PLATFORM_ADMIN_PERMISSIONS.auditRead, group: "Administration" },
+  { href: "/admin/system", label: "System", permission: PLATFORM_ADMIN_PERMISSIONS.teamManage, group: "Administration" },
 ];
 
 function AdminBrandLogo({ className }: { className: string }) {
@@ -74,51 +73,42 @@ export function hasAdminPermission(
 }
 
 export function AdminShell({ children, context, counts = {} }: AdminShellProps) {
-  const navItems = ADMIN_NAV_ITEMS.filter((item) =>
-    hasAdminPermission(context, item.permission) && (item.href!=="/admin/settings/twilio" || context.roleSlug==="platform_owner"),
-  ).map(item => ({ ...item, count: counts[item.href] }));
+  const can = (permission: PlatformAdminPermission) => hasAdminPermission(context, permission);
+  const owner = context.roleSlug === "platform_owner";
+  const canConfigure = owner && can(PLATFORM_ADMIN_PERMISSIONS.teamManage);
+  const canReviewAds = can(PLATFORM_ADMIN_PERMISSIONS.advertisingReview);
+  const navItems = ADMIN_NAV_ITEMS.filter((item) => {
+    if (item.href === "/admin/system") return canConfigure;
+    if (item.href === "/admin/plugins") return can(PLATFORM_ADMIN_PERMISSIONS.access) && (owner ? canConfigure : canReviewAds);
+    if (item.href === "/admin/attention") return can(PLATFORM_ADMIN_PERMISSIONS.usersRead) || can(PLATFORM_ADMIN_PERMISSIONS.locationsRead);
+    return can(item.permission);
+  }).map(({ href, label, group }) => ({ href, label, group, count: counts[href] }));
+  const home = navItems[0]?.href ?? "/account";
+  const account = <>
+    <Link href="/account" className="admin-sidebar-account">
+      <span className="admin-avatar" aria-hidden="true">{context.roleName.split(" ").map(word => word[0]).slice(0, 2).join("")}</span>
+      <span><strong>{context.roleName}</strong><small>My account</small></span>
+    </Link>
+    <LogoutButton className="admin-sidebar-logout"><DashboardIcon name="logout"/>Sign out</LogoutButton>
+  </>;
 
   return (
     <div className="admin-workspace min-h-screen bg-white text-zinc-950">
-      <aside className="admin-sidebar fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-zinc-200 bg-white px-4 py-5 lg:block">
-        <Link
-          aria-label="Reylumi Admin Control Center"
-          className="flex min-h-14 flex-col items-start justify-center rounded-lg px-2 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950"
-          href="/admin"
-        >
-          <AdminBrandLogo className="admin-brand-logo w-44 max-w-full" />
-          <span className="mt-1 block text-xs font-semibold text-zinc-500">
-            Admin Control Center
-          </span>
+      <aside className="admin-sidebar fixed inset-y-0 left-0 z-30 border-r bg-white">
+        <Link aria-label="Reylumi Admin Control Center" className="admin-brand" href={home}>
+          <AdminBrandLogo className="admin-brand-logo" />
+          <span>Admin</span>
         </Link>
         <AdminNavigation items={navItems} />
-        <Link href="/account" className="admin-sidebar-account"><span className="admin-avatar" aria-hidden="true">{context.roleName.split(" ").map(word => word[0]).slice(0, 2).join("")}</span><span><strong>{context.roleName}</strong><small>Platform administration</small></span></Link>
-        <LogoutButton className="admin-sidebar-logout"><DashboardIcon name="logout"/>Sign out</LogoutButton>
+        <div className="admin-account-footer">{account}</div>
       </aside>
-
-      <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 border-b border-zinc-200 bg-white/90 px-4 py-3 backdrop-blur lg:hidden">
-          <div className="flex items-center gap-3">
-            <Link
-              aria-label="Reylumi Admin Control Center"
-              className="inline-flex min-h-10 shrink-0 items-center rounded-md px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950"
-              href="/admin"
-            >
-              <AdminBrandLogo className="w-28 max-w-[42vw]" />
-            </Link>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-black uppercase tracking-[0.16em]">
-                Admin
-              </p>
-              <p className="truncate text-xs text-zinc-500">{context.roleName}</p>
-            </div>
-          </div>
-          <AdminNavigation items={navItems} mobile />
-        </header>
-        <AdminTopbar roleName={context.roleName} canReviewAds={hasAdminPermission(context, PLATFORM_ADMIN_PERMISSIONS.advertisingReview)} canNotifications={hasAdminPermission(context, PLATFORM_ADMIN_PERMISSIONS.notificationsRead)} />
-        <main className="admin-content mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          {children}
-        </main>
+      <div className="admin-stage">
+        <AdminTopbar roleName={context.roleName} canReadReports={can(PLATFORM_ADMIN_PERMISSIONS.reportsRead)} canConfigure={canConfigure} canReviewAds={canReviewAds} canNotifications={can(PLATFORM_ADMIN_PERMISSIONS.notificationsRead)}>
+          <AdminNavigation items={navItems} mobile>
+            <div className="admin-account-footer">{account}</div>
+          </AdminNavigation>
+        </AdminTopbar>
+        <main className="admin-content mx-auto w-full">{children}</main>
       </div>
     </div>
   );
@@ -509,4 +499,3 @@ export function formatAdminDateTime(value: string | null | undefined) {
     return value;
   }
 }
-

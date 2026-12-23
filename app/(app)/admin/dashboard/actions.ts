@@ -28,6 +28,8 @@ export async function reviewDashboardRequestAction(form: FormData): Promise<Admi
     const row = rows.find(row => row.id === id);
     if (!row || row.status !== "waiting") throw new Error("This request is no longer waiting. Refresh the queue.");
     const decision = String(form.get("decision"));
+    // Keep the message-only operation compatible with existing open forms.
+    // A claim decision uses needs_info and the audited claim workflow below.
     if (decision === "request_info") {
       if (!actor.permissions.includes(P.notificationsSend)) throw new Error("Notification permission is required to request information.");
       const body = readRequiredFormString(form, "body", "Message");
@@ -39,11 +41,12 @@ export async function reviewDashboardRequestAction(form: FormData): Promise<Admi
       revalidatePath("/admin"); revalidatePath("/admin/notifications");
       return { ok: true, message: outcome.status === "suppressed" ? "Request recorded; delivery was suppressed by the applicant's preferences. The application remains waiting." : "Information request delivered to the applicant's in-app inbox. The application remains waiting." };
     }
-    if (!["approved", "rejected", ...(kind === "verification" ? ["blocked"] : [])].includes(decision)) throw new Error("Choose a valid decision.");
+    if (!["approved", "rejected", ...(kind === "verification" ? ["blocked"] : ["needs_info"])].includes(decision)) throw new Error("Choose a valid decision.");
     readReason(form);
     const result = kind === "claims" ? await reviewBusinessClaimAction(form) : await reviewSalonVerificationAction(form);
     if (result.error) return { ok: false, message: result.error };
     revalidatePath("/admin");
+    if (decision === "needs_info") return { ok: true, message: "Information requested. The claim is now waiting for the applicant." };
     return { ok: true, message: decision === "approved" ? "Application approved." : decision === "blocked" ? "Verification requests blocked." : "Application rejected." };
   } catch (error) { return { ok: false, message: error instanceof Error ? error.message : "Unable to review this request." }; }
 }

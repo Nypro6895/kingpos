@@ -1,4 +1,9 @@
 export const ADMIN_ICON_PATHS = {
+  menu: "M3 6h18M3 12h18M3 18h18",
+  membership: "M3 5h18v14H3zM3 9h18M7 15h4",
+  forum: "M4 4h13v11H8l-4 4zM17 8h4v12l-4-3h-5",
+  rewards: "M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9C2 9 4 0 9 4l3 5 3-5c5-4 7 5-3 5Z",
+  plugins: "M6 4h4a2 2 0 1 1 4 0h4v5a2 2 0 1 1 0 4v6h-5a2 2 0 1 0-4 0H4v-6a2 2 0 1 0 0-4V4Z",
   users: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",
   business: "M3 9h18l-2-6H5ZM5 9v12h14V9M9 21v-7h6v7",
   salon: "M4 3l16 18M4 21 20 3M8 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0",

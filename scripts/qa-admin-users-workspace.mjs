@@ -1,10 +1,10 @@
+const out=(process.env.ADMIN_QA_OUT ?? 'artifacts')+'/admin-users-workspace';
 import {build} from 'esbuild';
 
 import {chromium} from 'playwright-core';
 
 import fs from 'node:fs';
 
-import path from 'node:path';
 
 import http from 'node:http';
 
@@ -24,11 +24,11 @@ const fixture=user=>({user:{...user,language:'en',timezone:'America/Chicago',aut
 
 const aliases={
 
- 'next/link':`import React from 'react';export default function Link({children,href,...p}){return <a href={href} {...p}>{children}</a>}`,
+ 'next/link':`import React from 'react';export const useLinkStatus=()=>({pending:false});export default function Link({children,href,...p}){return <a href={href} {...p}>{children}</a>}`,
 
  'next/form':`import React from 'react';export default function Form({action,...p}){return <form action={action} {...p}/>} `,
 
- 'next/navigation':`export function useRouter(){return {refresh:()=>{},replace:()=>{}}}`,
+ 'next/navigation':`export const usePathname=()=>location.pathname;export const useSearchParams=()=>new URLSearchParams(location.search);export function useRouter(){return {refresh:()=>{},replace:()=>{}}}`,
 
  './workspace-actions':`export async function userWorkspaceAction(form){const data=Object.fromEntries(form);window.__calls.push(data);if(data.operation==='profile'&&data.display_name==='Fail validation')return {ok:false,message:'This profile changed. Refresh before saving.'};return {ok:true,message:'Changes saved.',userId:data.user_id||'${id(1)}',caseId:data.operation==='case'?'${id(64)}':undefined};}export async function bulkUserAccessAction(form){const data=Object.fromEntries(form);window.__calls.push(data);return {ok:true,message:'Bulk complete',results:JSON.parse(data.selection).map(id=>({id,ok:true,message:'Suspended'}))};}`,
 
@@ -48,7 +48,7 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://loc
 
 const permissionMap=await build({entryPoints:['types/platform-admin.ts'],bundle:true,write:false,platform:'node',format:'esm'});globalThis.__qaPermissionMap=(await import('data:text/javascript;base64,'+Buffer.from(permissionMap.outputFiles[0].text).toString('base64'))).PLATFORM_ADMIN_PERMISSIONS;
 
-fs.mkdirSync('artifacts/admin-users-workspace',{recursive:true});
+fs.mkdirSync(out,{recursive:true});
 
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({channel:'chrome',headless:true});
 
@@ -58,6 +58,19 @@ try{
 
  await page.goto(`http://127.0.0.1:${server.address().port}/admin/users`);
 
+ await page.getByRole("button",{name:"User filters",exact:true}).click();
+ await page.locator('select[name="role"]').selectOption("staff");
+ await page.getByRole("button",{name:"Close User filters",exact:true}).click();
+ for(const width of [320,360,375,390,414,430,568,768,820,1024,1280,1366,1440,1920]){
+   await page.setViewportSize({width,height:840});
+   const overflow=await page.locator('[data-user-workspace] table').evaluate(el=>el.scrollWidth-el.parentElement.clientWidth);
+   assert.ok(overflow<=1,`User table overflow at ${width}px: ${overflow}`);
+ }
+ await page.setViewportSize({width:320,height:704});
+ await page.screenshot({path:out+'/directory-mobile.png'});
+ const status=await page.getByText('Pending deletion',{exact:true}).filter({visible:true}).last().boundingBox();
+ assert.ok(status && status.height<56,'Status should not wrap letter by letter');
+ await page.setViewportSize({width:1536,height:1024});
  const more=page.getByLabel('More actions for Emma Nguyen',{exact:true});const menu=more.locator('..');
 
  await more.click();assert.equal(await menu.getAttribute('open'),'');await page.getByRole('heading',{name:'Users',exact:true}).click();assert.equal(await menu.getAttribute('open'),null);
@@ -74,7 +87,7 @@ try{
 
  assert.equal(new URL(page.url()).pathname,'/admin/users');assert.equal(await page.getByRole('table').count(),1);
 
- await page.screenshot({path:'artifacts/admin-users-workspace/security-desktop.png',fullPage:true});
+ await page.screenshot({path:out+'/security-desktop.png',fullPage:true});
 
  await page.getByRole('tab',{name:'Profile',exact:true}).click();await page.getByLabel('Display name',{exact:true}).fill('Emma updated');assert.equal(await page.getByLabel('Display name',{exact:true}).evaluate(e=>document.activeElement===e),true);
 
@@ -82,13 +95,13 @@ try{
 
  await page.getByLabel('Display name',{exact:true}).fill('Fail validation');await page.getByLabel('Reason',{exact:true}).fill('Contact correction');await page.getByRole('button',{name:'Save changes',exact:true}).click();await page.getByRole('alert').waitFor();assert.equal(await page.getByLabel('Display name',{exact:true}).inputValue(),'Fail validation');
 
- page.once('dialog',dialog=>dialog.accept());await page.getByRole('tab',{name:'Access',exact:true}).click();await page.getByRole('button',{name:'Transfer ownership',exact:true}).waitFor();assert.equal(await page.getByRole('link',{name:'Lumi Beauty Bar',exact:true}).count(),1);assert.equal(await page.getByText('Shared access · 1 business',{exact:true}).isVisible(),false);await page.getByText('Access settings',{exact:true}).click();await page.getByText('Shared access · 1 business',{exact:true}).waitFor();await page.screenshot({path:'artifacts/admin-users-workspace/access-desktop.png',fullPage:true});
+ page.once('dialog',dialog=>dialog.accept());await page.getByRole('tab',{name:'Access',exact:true}).click();await page.getByRole('button',{name:'Transfer ownership',exact:true}).waitFor();assert.equal(await page.getByRole('link',{name:'Lumi Beauty Bar',exact:true}).count(),1);assert.equal(await page.getByText('Shared access · 1 business',{exact:true}).isVisible(),false);await page.getByText('Access settings',{exact:true}).click();await page.getByText('Shared access · 1 business',{exact:true}).waitFor();await page.screenshot({path:out+'/access-desktop.png',fullPage:true});
 
- await page.getByRole('tab',{name:'Security',exact:true}).click();await page.getByRole('button',{name:'+ Create support case',exact:true}).click();await page.locator('select[name=category]').waitFor();await page.screenshot({path:'artifacts/admin-users-workspace/case-desktop.png',fullPage:true});
+ await page.getByRole('tab',{name:'Security',exact:true}).click();await page.getByRole('button',{name:'+ Create support case',exact:true}).click();await page.locator('select[name=category]').waitFor();await page.screenshot({path:out+'/case-desktop.png',fullPage:true});
 
  await page.getByRole('button',{name:'Close drawer',exact:true}).click();await page.getByRole('checkbox',{name:'Select Emma Nguyen',exact:true}).check();await page.getByRole('checkbox',{name:'Select Michael Tran',exact:true}).check();await page.getByRole('button',{name:'Suspend',exact:true}).click();await page.getByLabel('Reason',{exact:true}).fill('Security containment');await page.getByRole('button',{name:'Suspend 2 users',exact:true}).click();assert.equal(await page.evaluate(()=>window.__calls.filter(c=>c.operation==='suspend').length),0);await page.getByRole('button',{name:'Confirm',exact:true}).click();await page.getByRole('status').filter({hasText:'Bulk complete'}).waitFor();
 
- await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'Security',exact:true}).first().click();await page.getByRole('button',{name:'Change email',exact:true}).waitFor();await page.screenshot({path:'artifacts/admin-users-workspace/security-mobile.png',fullPage:true});
+ await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'Security',exact:true}).first().click();await page.getByRole('button',{name:'Change email',exact:true}).waitFor();await page.screenshot({path:out+'/security-mobile.png',fullPage:false});
 
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);assert.equal(await page.getByRole('dialog').getAttribute('aria-modal'),'true');
 

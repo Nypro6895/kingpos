@@ -4,6 +4,7 @@ import { AdminShell } from "@/app/(app)/admin/_components/admin-ui";
 import { requirePlatformAdmin } from "@/lib/platform-admin/auth";
 import { loadAdminNavigationCounts } from "@/lib/platform-admin/dashboard-workspace";
 import "./admin.css";
+import "./admin-workspace.css";
 import { getRequestBusinessContext } from "@/lib/request-business-context";
 import { getAdminExperienceContext, getExperienceContext } from "@/lib/experience-context";
 import { ExperienceScopeProvider } from "@/components/experience-scope";

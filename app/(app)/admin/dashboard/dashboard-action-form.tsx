@@ -8,6 +8,7 @@ export function DashboardActionForm({ action, children, confirmMessage, onComple
   confirmMessage?: string; onComplete: (result: AdminActionResult) => void; className?: string; resetOnSuccess?: boolean;
 }) {
   const ref = useRef<HTMLFormElement>(null);
+  const [changed, setChanged] = useState(false);
   const [confirmation, setConfirmation] = useState<FormData | null>(null);
   const [notice, setNotice] = useState<AdminActionResult | null>(null);
   const [pending, startTransition] = useTransition();
@@ -18,11 +19,14 @@ export function DashboardActionForm({ action, children, confirmMessage, onComple
       try { result = await action(form); }
       catch { result = { ok: false, message: "The result could not be confirmed. Refresh before retrying." }; }
       setNotice(result);
-      if (result.ok && resetOnSuccess) ref.current?.reset();
+      if (result.ok) {
+        setChanged(false);
+        if (resetOnSuccess) ref.current?.reset();
+      }
       onComplete(result);
     });
   }
-  return <form ref={ref} className={className} onSubmit={event => {
+  return <form ref={ref} className={className} aria-busy={pending} data-admin-draft={changed || pending || Boolean(confirmation)} onChange={() => setChanged(true)} onSubmit={event => {
     event.preventDefault();
     if (pending) return;
     const data = new FormData(event.currentTarget);

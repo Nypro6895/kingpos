@@ -2,8 +2,8 @@
 
 import { AdminIcon } from "./admin-icon";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { openDashboardRecord } from "@/lib/admin-record-navigation";
 import { CampaignReviewAlerts } from "./campaign-review-alerts";
 import { AdminSupportHub } from "./admin-support-hub";
@@ -21,7 +21,7 @@ export function AdminGlobalSearch() {
   const [active, setActive] = useState(-1);
   const results = groups.flatMap(group => group.items);
   useEffect(() => {
-    const shortcut = (event: KeyboardEvent) => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); inputRef.current?.focus(); } };
+    const shortcut = (event: KeyboardEvent) => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); if (!document.querySelector('dialog:modal, [aria-modal="true"]')) inputRef.current?.focus(); } };
     const close = () => setOpen(false);
     document.addEventListener("keydown", shortcut); window.addEventListener("admin:record", close);
     return () => { document.removeEventListener("keydown", shortcut); window.removeEventListener("admin:record", close); };
@@ -41,6 +41,9 @@ export function AdminGlobalSearch() {
     }, 250);
     return () => { clearTimeout(timer); controller.abort(); };
   }, [query, open]);
+  useEffect(() => {
+    if (open && active >= 0) document.getElementById(id + "-" + active)?.scrollIntoView({ block: "nearest" });
+  }, [active, id, open]);
   const visible = open && query.trim().length >= 2;
   return <form action="/admin/search" className="admin-global-search" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }} onSubmit={event => {
     event.preventDefault();
@@ -51,7 +54,7 @@ export function AdminGlobalSearch() {
     router.push(chosen?.href.startsWith("/admin/") ? chosen.href : `/admin/search?q=${encodeURIComponent(query.trim())}`);
   }}>
     <AdminIcon name="search" size={17} />
-    <input ref={inputRef} name="q" type="search" role="combobox" aria-label="Search admin records" aria-autocomplete="list" aria-expanded={visible} aria-controls={id} aria-activedescendant={active >= 0 ? `${id}-${active}` : undefined} autoComplete="off" placeholder="Search users, salons, email, phone, or case ID…" minLength={2} maxLength={100} value={query} onFocus={() => setOpen(true)} onChange={event => { setQuery(event.target.value); setGroups([]); setError(""); setLoading(false); setActive(-1); setOpen(true); }} onKeyDown={event => {
+    <input ref={inputRef} name="q" type="search" role="combobox" aria-label="Search admin records" aria-autocomplete="list" aria-expanded={visible} aria-controls={id} aria-activedescendant={active >= 0 ? `${id}-${active}` : undefined} autoComplete="off" placeholder="Search admin" title="Search users, salons, email, phone, or case ID" minLength={2} maxLength={100} value={query} onFocus={() => setOpen(true)} onChange={event => { setQuery(event.target.value); setGroups([]); setError(""); setLoading(false); setActive(-1); setOpen(true); }} onKeyDown={event => {
       if (event.key === "Escape") { event.preventDefault(); setOpen(false); setActive(-1); }
       if (event.key === "ArrowDown") { event.preventDefault(); setOpen(true); setActive(index => Math.min(results.length - 1, index + 1)); }
       if (event.key === "ArrowUp") { event.preventDefault(); setActive(index => Math.max(-1, index - 1)); }
@@ -60,9 +63,27 @@ export function AdminGlobalSearch() {
   </form>;
 }
 
-export function AdminTopbar({ roleName, canNotifications, canReviewAds=false }: { roleName: string; canNotifications: boolean; canReviewAds?:boolean }) {
-  const pathname = usePathname();
-  const section = pathname.split("/")[2];
-  const labels: Record<string, string> = { users: "Users", businesses: "Shared access", locations: "Businesses", claims: "Ownership claims", verification: "Salon verification", reports: "Support cases", "post-safety": "Post safety", inbox: "Support inbox", notifications: "Notifications", audit: "Audit log", recovery: "Recovery", team: "Admin team", settings: "Settings", advertising: "Advertising", search: "Search" };
-  return <div className="admin-topbar"><nav aria-label="Admin breadcrumb"><Link href="/admin">Platform</Link><span>/</span><span>{labels[section] || "Dashboard"}</span></nav><AdminGlobalSearch /><div className="admin-topbar-account"><AdminSupportHub />{canReviewAds?<CampaignReviewAlerts/>:null}<details className="admin-account-menu"><summary><span className="admin-avatar" aria-hidden="true">{roleName.split(" ").map(word => word[0]).slice(0, 2).join("")}</span><span>{roleName}</span><span aria-hidden="true">⌄</span></summary><div><Link href="/account">My account</Link>{canNotifications && <Link href="/admin/notifications">Notification delivery history</Link>}<Link href="/admin/settings">Admin settings</Link></div></details></div></div>;
+export function AdminTopbar({ roleName, canReadReports, canNotifications, canReviewAds, canConfigure, children }: {
+  roleName: string; canReadReports: boolean; canNotifications: boolean; canReviewAds: boolean; canConfigure: boolean; children: ReactNode;
+}) {
+  return <header className="admin-topbar">
+    {children}
+    <AdminGlobalSearch />
+    <div className="admin-topbar-account">
+      <AdminSupportHub canReadReports={canReadReports} />
+      {canReviewAds && <CampaignReviewAlerts/>}
+      <details data-dismissible-popover className="admin-account-menu admin-profile-menu">
+        <summary aria-label={"Account menu for " + roleName}>
+          <span className="admin-avatar" aria-hidden="true">{roleName.split(" ").map(word => word[0]).slice(0, 2).join("")}</span>
+          <span>{roleName}</span>
+          <AdminIcon name="next" size={14}/>
+        </summary>
+        <div>
+          <Link href="/account">My account</Link>
+          {canNotifications && <Link href="/admin/notifications">Notification history</Link>}
+          {canConfigure && <Link href="/admin/system">Admin settings</Link>}
+        </div>
+      </details>
+    </div>
+  </header>;
 }

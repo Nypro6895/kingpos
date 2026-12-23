@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
-const root=process.cwd(),out=resolve('artifacts/membership-desktop');mkdirSync(out,{recursive:true});
+const root=process.cwd(),out=resolve(process.env.ADMIN_QA_OUT??'artifacts','membership-desktop');mkdirSync(out,{recursive:true});
 await build({entryPoints:{app:'tests/fixtures/membership-browser-entry.tsx','admin-shared':resolve('app/(app)/admin/admin.css')},bundle:true,outdir:out,jsx:'automatic',tsconfig:'tsconfig.json',alias:{'@':root},plugins:[{name:'local-actions',setup(b){b.onResolve({filter:/^\.\/actions$/},args=>args.importer.includes('/membership/')||args.importer.includes('\\membership\\')?{path:resolve('tests/fixtures/membership-browser-actions.ts')}:null);}}]});
 const db=new PGlite();
 await db.exec(`create role anon;create role authenticated;
@@ -47,9 +47,44 @@ try{
  assert.doesNotMatch(await page.locator('body').innerText(),/Setup minutes|Training minutes|Completed minutes/);
  await page.getByRole('button',{name:'Manage',exact:true}).click();await page.getByRole('button',{name:'+ Add salon',exact:true}).click();await page.getByRole('combobox',{name:/^Find active salon/}).fill('Test');await page.getByRole('listbox',{name:'Matching active salons'}).getByRole('option',{name:/Test Salon/}).click();await page.getByRole('button',{name:'Confirm membership',exact:true}).click();
  const salon=page.getByRole('region',{name:'Salon memberships'}).getByRole('row').filter({has:page.getByRole('button',{name:'Test Salon',exact:true})});await salon.waitFor();assert.match(await salon.innerText(),/100/);
- await salon.getByRole('button',{name:'Add credit',exact:true}).click();await page.getByLabel('Credit adjustment',{exact:true}).fill('25');await page.getByRole('button',{name:'Apply adjustment',exact:true}).click();await salon.getByRole('cell',{name:'125',exact:true}).waitFor();
+ await salon.getByRole('button',{name:'Adjust balance',exact:true}).click();await page.getByLabel('Credit adjustment',{exact:true}).fill('25');await page.getByLabel('Reason',{exact:true}).fill('Local adjustment check');await page.getByRole('button',{name:'Apply adjustment',exact:true}).click();await salon.getByRole('cell',{name:'125',exact:true}).waitFor();
+ for(const width of [320,360,375,390,414,430,568,768,820,1024,1280,1366,1440,1920]){
+   await page.setViewportSize({width,height:840});
+   const overflow=await page.locator('[aria-label="Salon memberships"] table').evaluate(el=>el.scrollWidth-el.parentElement.clientWidth);
+   assert.ok(overflow<=1,`Membership table overflow at ${width}px: ${overflow}`);
+ }
+ await page.setViewportSize({width:320,height:780});
+ await page.screenshot({path:out+'/membership-mobile.png'});
+ await page.getByRole('button',{name:'Settings',exact:true}).click();
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'membership settings phone overflow');
+ await page.screenshot({path:out+'/settings-mobile.png'});
+ await page.getByRole('button',{name:'Manage',exact:true}).click();
+ await page.setViewportSize({width:1440,height:1000});
  await page.screenshot({path:out+'/manage-salons-desktop.png',fullPage:true});
- await page.getByRole('button',{name:'SMS & credit',exact:true}).click();await salon.getByRole('button',{name:'Adjust balance',exact:true}).click();await page.getByLabel('Credit service',{exact:true}).selectOption('campaign');await page.getByLabel('Credit adjustment',{exact:true}).fill('20');await page.getByRole('button',{name:'Apply adjustment',exact:true}).click();await salon.getByRole('cell',{name:'70',exact:true}).waitFor();await page.screenshot({path:out+'/manage-credit-desktop.png',fullPage:true});
+ await page.getByRole('button',{name:'SMS & credit',exact:true}).click();await salon.getByRole('button',{name:'Adjust balance',exact:true}).click();await page.getByLabel('Credit service',{exact:true}).selectOption('campaign');await page.getByLabel('Credit adjustment',{exact:true}).fill('20');await page.getByLabel('Reason',{exact:true}).fill('Local adjustment check');await page.getByRole('button',{name:'Apply adjustment',exact:true}).click();await salon.getByRole('cell',{name:'70',exact:true}).waitFor();await page.screenshot({path:out+'/manage-credit-desktop.png',fullPage:true});
+ // A successful debit with a failed read must never be submitted twice.
+ let writes=0, failedRead=false;
+ await page.route('**/rpc',async route=>{
+   const body=route.request().postDataJSON();
+   if(body.name==='reylumi_membership_command')writes++;
+   if(writes && !failedRead && body.name==='reylumi_membership_workspace'){
+     failedRead=true;
+     return route.fulfill({json:{error:'Simulated refresh failure'}});
+   }
+   return route.continue();
+ });
+ await salon.getByRole('button',{name:'Adjust balance',exact:true}).click();
+ await page.getByLabel('Adjustment type',{exact:true}).selectOption('remove');
+ await page.getByLabel('Credit adjustment',{exact:true}).fill('150');
+ assert.equal(await page.getByRole('button',{name:'Apply adjustment',exact:true}).isDisabled(),true);
+ await page.getByLabel('Credit adjustment',{exact:true}).fill('10');
+ await page.getByLabel('Reason',{exact:true}).fill('Test correction');
+ await page.getByRole('button',{name:'Apply adjustment',exact:true}).click();
+ await page.getByText(/Saved, but the latest data could not load/).waitFor();
+ await page.getByRole('button',{name:'Refresh data',exact:true}).click();
+ await salon.getByRole('cell',{name:'115',exact:true}).waitFor();
+ assert.equal(writes,1,'refresh must not apply the adjustment twice');
+ await page.unroute('**/rpc');
  await salon.getByRole('button',{name:'History',exact:true}).click();await page.getByRole('button',{name:'Create service request',exact:true}).click();await page.getByLabel('Request',{exact:true}).fill('Initial remote setup');await page.getByLabel('Reason',{exact:true}).fill('Initial salon setup');await page.getByRole('button',{name:'Create request',exact:true}).click();
  await page.getByRole('button',{name:'History & support',exact:true}).click();await page.getByRole('button',{name:'Update',exact:true}).click();await page.getByLabel('Status',{exact:true}).selectOption('completed');await page.getByLabel('Assigned technician',{exact:true}).fill('Technician A');await page.getByRole('button',{name:'Save service update',exact:true}).click();await page.getByRole('dialog').waitFor({state:'hidden'});
  await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('button',{name:'Website',exact:true}).click();await page.screenshot({path:out+'/settings-website-desktop.png',fullPage:true});

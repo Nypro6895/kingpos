@@ -1,13 +1,41 @@
 'use client';
 import {useState,useTransition} from 'react';
+import {useRouter} from "next/navigation";
 import {reviewBusinessClaimAction,businessClaimAttachmentAction} from '@/app/claim/actions';
-export function ClaimReviewControls({requestId,canApprove}:{requestId:string;canApprove:boolean}) {
- const [error,setError]=useState<string|null>(null);const [pending,startTransition]=useTransition();
- return <form className="mt-3 grid gap-2" action={form=>startTransition(async()=>{try{const result=await reviewBusinessClaimAction(form);setError(result.error);}catch{setError('Could not save the decision.');}})}>
+export function ClaimReviewControls({ requestId, canApprove, salon, applicant, waitingForReply }: {
+  requestId: string; canApprove: boolean; salon: string; applicant: string; waitingForReply: boolean;
+}) {
+  const [error,setError] = useState<string|null>(null);
+  const [pending,startTransition] = useTransition();
+  const [dirty,setDirty] = useState(false);
+  const router = useRouter();
+  return <form className="mt-3 grid gap-2" data-admin-draft={dirty || pending} onChange={() => setDirty(true)} onSubmit={event => {
+    event.preventDefault();
+    const button = (event.nativeEvent as SubmitEvent).submitter;
+    if (pending || !(button instanceof HTMLButtonElement)) return;
+    const form = new FormData(event.currentTarget, button);
+    const reason = String(form.get("reason") ?? "").trim();
+    if (reason.length < 3) { setError("Enter a clear explanation for the applicant."); return; }
+    const decision = button.value === "approved" ? "Approve ownership" : button.value === "needs_info" ? "Request more information" : "Reject ownership";
+    if (!window.confirm(`${decision} for ${salon}? ${applicant} will see the following explanation.\n\n${reason}`)) return;
+    setError(null);
+    startTransition(async () => {
+      try {
+        const result = await reviewBusinessClaimAction(form);
+        if (result.error) { setError(result.error); return; }
+        setDirty(false);
+        router.refresh();
+      } catch { setError("The result is unconfirmed. Refresh before retrying."); }
+    });
+  }}>
+ <fieldset className="contents" disabled={pending}>
  <input type="hidden" name="request_id" value={requestId}/><label className="text-sm">Explanation for the applicant<textarea name="reason" required minLength={3} maxLength={1000} rows={3} className="mt-1 block w-full rounded-lg border border-zinc-300 p-2"/></label>
  <p className="text-xs text-zinc-500">Explain the decision, or list exactly which documents or details are needed. This message is visible to the applicant.</p>
  <label className="text-sm">Internal note (optional)<textarea name="internal_note" maxLength={2000} rows={2} className="mt-1 block w-full rounded-lg border border-zinc-300 p-2"/></label>
- <div className="flex flex-wrap gap-2"><button name="decision" value="approved" disabled={pending || !canApprove} className="rounded-lg bg-zinc-950 px-3 py-2 text-sm text-white disabled:opacity-50">Approve claim</button><button name="decision" value="needs_info" disabled={pending} className="rounded-lg border px-3 py-2 text-sm">Request information</button><button name="decision" value="rejected" disabled={pending} className="rounded-lg border px-3 py-2 text-sm">Reject</button></div>
+ <div className="flex flex-wrap gap-2"><button name="decision" value="approved" disabled={pending || !canApprove} className="dashboard-button dashboard-button-primary disabled:opacity-50">Approve claim</button>{!waitingForReply && <button name="decision" value="needs_info" disabled={pending} className="dashboard-button">Request information</button>}<button name="decision" value="rejected" disabled={pending} className="dashboard-button dashboard-button-danger">Reject</button></div>
+ </fieldset>
+ {pending && <p role="status" className="text-sm">Saving decision…</p>}
+ {waitingForReply && <p className="text-xs text-zinc-600">Information already requested. Continue in the applicant conversation.</p>}
  {!canApprove?<p className="text-xs text-amber-900">Existing management requires an owner invitation or the recovery workflow. A claim cannot replace the owner.</p>:null}
  {error?<p role="alert" className="text-sm text-red-700">{error}</p>:null}</form>;
 }

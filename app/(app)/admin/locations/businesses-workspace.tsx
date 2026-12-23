@@ -1,6 +1,8 @@
 "use client";
 import { SalonName } from "@/components/salon-member-badge";
 
+import { CompactFilters } from "@/components/compact-filters";
+import { useOverlayViewport } from "@/components/use-overlay-viewport";
 import { ActionFeedback } from "@/components/action-feedback";
 import { AdminIcon, type AdminIconName } from "../_components/admin-icon";
 import Link from "next/link";
@@ -91,7 +93,7 @@ export function BusinessesWorkspace({
     params = useSearchParams();
   const [pending, startTransition] = useTransition();
   const [selected, setSelected] = useState<string | null>(
-    () => params.get("business") || (data.items[0]?.id ?? null),
+    () => params.get("business") || null,
   );
   const [record, setRecord] = useState<BusinessRecord | null>(null),
     [error, setError] = useState(""),
@@ -106,19 +108,36 @@ export function BusinessesWorkspace({
   const drawerRef = useRef<HTMLElement>(null),
     lastFocus = useRef<HTMLElement | null>(null);
   const [notice, setNotice] = useState("");
+  const [mobile, setMobile] = useState(false);
+  const advanced = Boolean(params.get("ownership") || params.get("city") || (params.get("sort") && params.get("sort") !== "created_desc"));
+  const filtered = advanced || params.has("q") || (params.get("status") ?? "active") !== "active" || (params.get("tab") || "all") !== "all";
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 1099px)");
+    const update = () => setMobile(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  useOverlayViewport(drawerRef, Boolean(selected) && mobile);
   const can = (p: PlatformAdminPermission) => permissions.includes(p);
   function query(changes: Record<string, string>) {
+    setNotice("");
     const next = new URLSearchParams(params.toString());
     for (const [k, v] of Object.entries(changes)) {
       if (v || k === "status") next.set(k, v);
       else next.delete(k);
     }
     if (!("page" in changes)) next.delete("page");
+    next.delete("business");
+    setSelected(null);
+    setReview(null);
+    setChecked([]);
     startTransition(() =>
       router.push(`/admin/locations?${next}`, { scroll: false }),
     );
   }
   function open(id: string, nextMode = "overview") {
+    setNotice("");
     lastFocus.current = document.activeElement as HTMLElement;
     setSelected(id);
     setVersion((v) => v + 1);
@@ -213,13 +232,13 @@ export function BusinessesWorkspace({
       }
     };
     document.addEventListener("keydown", onKey);
-    if (window.innerWidth < 1100)
+    if (mobile)
       drawerRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
     return () => document.removeEventListener("keydown", onKey);
-  }, [selected]);
+  }, [selected, mobile]);
   const row = record?.id === selected ? record.business : null;
   const tabs = [
-    ["all", "All"],
+    ["all", "Directory"],
     ["new", "New today"],
     ["unclaimed", "Unclaimed"],
     ["review", "Needs review"],
@@ -231,7 +250,7 @@ export function BusinessesWorkspace({
         <div>
           <h1>Businesses</h1>
           <p>
-            Manage business information, ownership, verification and follow-up.
+            {data.counts.all.toLocaleString()} total · {data.counts.active.toLocaleString()} active
           </p>
         </div>
         <button
@@ -255,7 +274,7 @@ export function BusinessesWorkspace({
         </p>
       )}
       <div className={`${s.layout} ${selected ? s.withDrawer : ""}`}>
-        <div className={s.main}>
+        <div className={s.main} inert={Boolean(selected) && mobile}>
           <div className={s.overview}>
             <nav className={s.tabs} aria-label="Business views">
               {tabs.map(([key, label]) => (
@@ -267,42 +286,22 @@ export function BusinessesWorkspace({
                   onClick={() => query({ tab: key })}
                 >
                   {label}
-                  <span>{data.counts[key]}</span>
+                  {!advanced && !params.get("q") && params.get("status") === "" && <span>{data.counts[key]}</span>}
                 </button>
               ))}
             </nav>
-            <aside className={s.stats}>
-              <h2>Overview</h2>
-              {(
-                [
-                  ["all", "Total businesses"],
-                  ["active", "Active"],
-                  ["unclaimed", "Unclaimed"],
-                  ["review", "Pending review"],
-                ] as const
-              ).map(([key, label]) => (
-                <button
-                  key={key}
-                  onClick={() =>
-                    query({
-                      tab: key === "active" ? "all" : key,
-                      status: key === "active" ? "active" : "",
-                    })
-                  }
-                >
-                  <span>{label}</span>
-                  <strong>{data.counts[key]}</strong>
-                </button>
-              ))}
-            </aside>
           </div>
           <section className={s.panel} aria-label="Business directory">
             <form
               className={s.filters}
               onSubmit={(e) => {
                 e.preventDefault();
+                const fields = new FormData(e.currentTarget);
                 query({
-                  q: String(new FormData(e.currentTarget).get("q") || ""),
+                  q: String(fields.get("q") || ""),
+                  ownership: String(fields.get("ownership") || ""),
+                  city: String(fields.get("city") || ""),
+                  sort: String(fields.get("sort") || ""),
                 });
               }}
             >
@@ -314,12 +313,11 @@ export function BusinessesWorkspace({
                   maxLength={100}
                   defaultValue={params.get("q") || ""}
                   aria-label="Search businesses"
-                  placeholder="Search business, owner, phone or address…"
+                  placeholder="Find a business" title="Search by business, owner, phone or address"
                 />
                 <button type="submit" disabled={pending} aria-busy={pending}><ActionFeedback pending={pending} pendingLabel="Searching…">Search</ActionFeedback></button>
               </label>
-              <div className={s.selects}>
-                <select
+              <select
                   aria-label="Status"
                   value={params.get("status") ?? "active"}
                   onChange={(e) => query({ status: e.target.value })}
@@ -328,45 +326,46 @@ export function BusinessesWorkspace({
                   <option value="active">Active</option>
                   <option value="inactive">Inactive</option>
                 </select>
-                <select
-                  aria-label="Ownership"
-                  value={params.get("ownership") || ""}
-                  onChange={(e) => query({ ownership: e.target.value })}
+              <CompactFilters label="Business filters" active={advanced}>
+               <div className={s.selects} key={params.toString()}>
+                <label>Ownership<select name="ownership" aria-label="Ownership"
+                  defaultValue={params.get("ownership") || ""}
                 >
                   <option value="">Ownership: All</option>
                   <option value="claimed">Claimed</option>
                   <option value="unclaimed">Unclaimed</option>
                   <option value="pending">Claim pending</option>
-                </select>
-                <select
-                  aria-label="City"
-                  value={params.get("city") || ""}
-                  onChange={(e) => query({ city: e.target.value })}
+                </select></label>
+                <label>City<select name="city" aria-label="City"
+                  defaultValue={params.get("city") || ""}
                 >
                   <option value="">City: All</option>
                   {data.cities.map((city) => (
                     <option key={city}>{city}</option>
                   ))}
-                </select>
-                <select
-                  aria-label="Sort businesses"
-                  value={params.get("sort") || "created_desc"}
-                  onChange={(e) => query({ sort: e.target.value })}
+                </select></label>
+                <label>Sort by<select name="sort" aria-label="Sort businesses"
+                  defaultValue={params.get("sort") || "created_desc"}
                 >
                   <option value="created_desc">Newest first</option>
                   <option value="name_asc">Name A–Z</option>
                   <option value="updated_desc">Recently updated</option>
-                </select>
-              </div>
+                </select></label>
+                <button type="submit" className={s.primary} disabled={pending}>Apply filters</button>
+               </div>
+              </CompactFilters>
             </form>
+            <div className={s.results}>
+              <span>{[data.total.toLocaleString() + (data.total === 1 ? " match" : " matches"), params.get("city"), params.get("ownership")].filter(Boolean).join(" · ")}</span>
+              {filtered && <Link href="/admin/locations">Reset filters</Link>}
+            </div>
             <div className={s.tableWrap}>
-              <table>
-                <caption>Businesses</caption>
+              <table aria-label="Businesses">
                 <thead>
                   <tr>
                     {can(P.locationsUpdateStatus) && (
                       <th>
-                        <input
+                        <label className={s.checkTarget}><input
                           type="checkbox"
                           aria-label="Select all businesses on this page"
                           checked={
@@ -380,7 +379,7 @@ export function BusinessesWorkspace({
                                 : [],
                             )
                           }
-                        />
+                        /><span>Select page</span></label>
                       </th>
                     )}
                     <th>Business</th>
@@ -399,8 +398,8 @@ export function BusinessesWorkspace({
                     >
                       <>
                         {can(P.locationsUpdateStatus) && (
-                          <td>
-                            <input
+                          <td className={s.selectCell}>
+                            <label className={s.checkTarget}><input
                               type="checkbox"
                               aria-label={`Select ${b.name}`}
                               checked={visibleChecked.includes(b.id)}
@@ -413,11 +412,11 @@ export function BusinessesWorkspace({
                                       ),
                                 )
                               }
-                            />
+                            /></label>
                           </td>
                         )}
                       </>
-                      <td>
+                      <td className={s.nameCell}>
                         <button
                           className={s.businessName}
                           onClick={() => open(b.id)}
@@ -433,13 +432,11 @@ export function BusinessesWorkspace({
                           </span>
                         </button>
                       </td>
-                      <td>
+                      <td className={s.ownerCell}>
                         {b.owners.length ? (
                           b.owners.map((owner) => (
                             <div key={owner.id}>
-                              <Link href={`/admin/users/${owner.id}`}>
-                                {owner.name}
-                              </Link>
+                              {can(P.usersRead) ? <Link href={`/admin/users/${owner.id}`}>{owner.name}</Link> : owner.name}
                               <small>
                                 {owner.contact ||
                                   "Contact restricted or unavailable"}
@@ -454,7 +451,7 @@ export function BusinessesWorkspace({
                           </small>
                         )}
                       </td>
-                      <td>
+                      <td className={s.verificationCell}>
                         <div className={s.badges}>
                           <Badge
                             value={b.ownership}
@@ -470,13 +467,13 @@ export function BusinessesWorkspace({
                           />
                         </div>
                       </td>
-                      <td>
+                      <td className={s.statusCell}>
                         <Badge value={b.status} />
                       </td>
-                      <td>
-                        <small>{date(b.created_at, true)}</small>
+                      <td className={s.dateCell}>
+                        <small><span>Created · </span>{date(b.created_at, true)}</small>
                       </td>
-                      <td>
+                      <td className={s.actionCell}>
                         <div className={s.icons}>
                           {can(P.locationsUpdate) && (
                             <button
@@ -531,14 +528,7 @@ export function BusinessesWorkspace({
                   ))}
                 </tbody>
               </table>
-              {!data.items.length && (
-                <p className={s.empty}>
-                  No businesses match these filters.{" "}
-                  <button onClick={() => router.push("/admin/locations")}>
-                    Reset filters
-                  </button>
-                </p>
-              )}
+              {!data.items.length && <p className={s.empty}>No businesses match these filters.</p>}
             </div>
             {visibleChecked.length > 0 && (
               <DashboardActionForm
@@ -694,7 +684,7 @@ export function BusinessesWorkspace({
                   )}
                   <button
                     className={s.primary}
-                    onClick={() => open(b.id, "edit")}
+                    onClick={() => open(b.id, can(P.locationsUpdate) ? "edit" : "overview")}
                   >
                     Review
                   </button>
@@ -745,12 +735,15 @@ export function BusinessesWorkspace({
                 Open public profile ↗
               </Link>
             )}
-            <Link href="/admin/attention?kind=location">Attention list →</Link>
+            {can(P.usersRead) && <Link href="/admin/attention?kind=location">Attention list →</Link>}
           </section>
         </div>
+        {selected && mobile && <button type="button" tabIndex={-1} aria-label="Dismiss business details" className={s.backdrop} onClick={close} />}
         {selected && (
           <aside
             ref={drawerRef}
+            role={mobile ? "dialog" : undefined}
+            aria-modal={mobile || undefined}
             className={s.drawer}
             aria-label="Business details"
           >
@@ -788,7 +781,7 @@ export function BusinessesWorkspace({
                     <dd>{row.phone || "Not provided"}</dd>
                     <dt>Owner</dt>
                     <dd>
-                      {row.owners.length
+                      {row.owners.length && can(P.usersRead)
                         ? row.owners.map((o) => (
                             <Link key={o.id} href={`/admin/users/${o.id}`}>
                               {o.name}{" "}
@@ -800,7 +793,7 @@ export function BusinessesWorkspace({
                     </dd>
                     <dt>Created by</dt>
                     <dd>
-                      {row.creator ? (
+                      {row.creator && can(P.usersRead) ? (
                         <Link href={`/admin/users/${row.creator.id}`}>
                           {row.creator.name}
                         </Link>
@@ -843,7 +836,7 @@ export function BusinessesWorkspace({
                       </button>
                     ))}
                 </nav>
-                <div className={s.drawerBody}>
+                <div key={mode} className={s.drawerBody}>
                   {record.errors.map((e) => (
                     <p key={e} className={s.error} role="alert">
                       {e}
@@ -978,7 +971,7 @@ export function BusinessesWorkspace({
                             >
                               Verification history →
                             </Link>
-                            {row.account_id && (
+                            {row.account_id && can(P.businessesRead) && (
                               <Link
                                 href={`/admin/businesses/${row.account_id}`}
                               >

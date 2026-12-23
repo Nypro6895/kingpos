@@ -1,3 +1,12 @@
+## 2026-12-22 — Sắp xếp lại Admin và sửa quy trình hỗ trợ, xét duyệt, Membership
+- Phạm vi: web /admin trên máy tính, iPad và điện thoại. Thay đổi admin-workspace-20261222.
+- File chính: app/(app)/admin/{layout.tsx,admin-workspace.css,page.tsx,_components,dashboard,attention,users,locations,search,inbox,reports,claims,verification,membership,audit}, lib/{admin-dashboard-model.ts,admin-followup-model.ts,platform-admin/dashboard-workspace.ts,platform-admin/audit.ts}, scripts và tests kiểm tra Admin.
+- Thay đổi & lý do: đưa công việc lên đầu, nhóm menu theo quyền, gộp việc có liên kết xác thực, tách chờ 48 giờ khỏi quá hạn theo dõi, giới hạn phân công đúng 25 mục. Danh sách hẹp không cần kéo ngang, bảng chi tiết chỉ mở khi chọn. Tìm kiếm giữ bộ lọc trạng thái, mở đúng mã hồ sơ. Tách nháp email và ghi chú, bảo vệ bản nháp, thống nhất quyết định yêu cầu bổ sung, lọc nhật ký theo giờ Chicago và tách lưu credit khỏi tải lại.
+- Ảnh hưởng / rủi ro: chỉ khu vực quản trị web. Dùng kiểm tra quyền, xác nhận và RPC hiện có. Không thay schema, API công khai, giá hay ứng dụng native. Danh sách theo dõi phải đọc các trang được phép trước khi lọc ngày, cần theo dõi độ trễ khi có nhiều hồ sơ.
+- Cần làm khi deploy: ghép lên đúng nguồn web đang chạy, giữ các thay đổi dùng chung, chạy lại kiểm tra tích hợp. Không cần migration, biến môi trường mới hay bản native. Kiểm tra bằng các vai trò thực trên môi trường được phép, bao gồm bàn phím ảo và xoay thiết bị. Chưa thử trên máy thật, gửi thư thật hoặc tài khoản production.
+- Đã kiểm tra: build web, TypeScript, ESLint 50 tệp JS/TS thay đổi sạch. Nhóm Admin và liên quan 53 đạt, 1 bỏ qua, gồm 17 bài mới đạt. Chrome và WebKit mỗi trình duyệt 66 lượt trên Dashboard, Users, Businesses ở 22 khung gồm 320/360/375/390/414/430, 768/820/1024 và chiều xoay, 1280/1366/1440/1920. Users, Businesses, Membership chạy riêng ở 14 độ rộng. Toàn dự án còn 18 lỗi và 184 cảnh báo lint có sẵn. Lượt npm test có 3.273 đạt, 29 bỏ qua, 2 lỗi ngoài Admin. Payroll chạy riêng đạt 5/5, Booking dùng ngày 20/12 đã qua và lỗi tương tự trên nguồn gốc. Bằng chứng cục bộ tại C:/Reylumi/artifacts/admin-workspace-20261222.
+- Trạng thái: chờ deploy
+
 ## 2026-12-17 — Phát hành chung tám nhóm thay đổi sau bản 16/12
 - Phạm vi: web, backend, DB, Windows Online và iOS TestFlight cho iPhone và iPad.
 - File chính: app/pos, desktop, app/bookings, app/account, lib/booking-notifications.ts, app/campaigns, app/market, ios/Reylumi, supabase/migrations và vercel.json.
