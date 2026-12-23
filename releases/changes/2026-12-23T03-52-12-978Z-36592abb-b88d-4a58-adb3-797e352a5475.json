@@ -1,0 +1,205 @@
+{
+  "kind": "change",
+  "changeId": "admin-workspace-20261222",
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "DEPLOY_QUEUE.md",
+    "app/(app)/admin/_components/admin-icon.tsx",
+    "app/(app)/admin/_components/admin-navigation.tsx",
+    "app/(app)/admin/_components/admin-support-hub.tsx",
+    "app/(app)/admin/_components/admin-topbar.tsx",
+    "app/(app)/admin/_components/admin-ui.tsx",
+    "app/(app)/admin/_components/campaign-review-alerts.tsx",
+    "app/(app)/admin/_components/notification-composer.tsx",
+    "app/(app)/admin/admin-workspace.css",
+    "app/(app)/admin/attention/page.tsx",
+    "app/(app)/admin/audit/page.tsx",
+    "app/(app)/admin/claims/page.tsx",
+    "app/(app)/admin/claims/review-controls.tsx",
+    "app/(app)/admin/dashboard/account-row-actions.tsx",
+    "app/(app)/admin/dashboard/actions.ts",
+    "app/(app)/admin/dashboard/dashboard-action-form.tsx",
+    "app/(app)/admin/dashboard/dashboard-detail.tsx",
+    "app/(app)/admin/dashboard/dashboard-new-accounts.tsx",
+    "app/(app)/admin/dashboard/dashboard-operations.tsx",
+    "app/(app)/admin/dashboard/dashboard-secondary.tsx",
+    "app/(app)/admin/dashboard/dashboard-surface.tsx",
+    "app/(app)/admin/dashboard/dashboard-workspace.tsx",
+    "app/(app)/admin/dashboard/search/route.ts",
+    "app/(app)/admin/inbox/[threadId]/page.tsx",
+    "app/(app)/admin/inbox/inbox-refresh.tsx",
+    "app/(app)/admin/inbox/page.tsx",
+    "app/(app)/admin/inbox/support-composer.tsx",
+    "app/(app)/admin/layout.tsx",
+    "app/(app)/admin/locations/businesses-workspace.tsx",
+    "app/(app)/admin/locations/businesses.module.css",
+    "app/(app)/admin/membership/desktop-settings.tsx",
+    "app/(app)/admin/membership/membership.module.css",
+    "app/(app)/admin/membership/operations.tsx",
+    "app/(app)/admin/membership/workspace.tsx",
+    "app/(app)/admin/page.tsx",
+    "app/(app)/admin/reports/[reportId]/page.tsx",
+    "app/(app)/admin/reports/page.tsx",
+    "app/(app)/admin/reports/queue-navigation.ts",
+    "app/(app)/admin/search/page.tsx",
+    "app/(app)/admin/users/[userId]/security-panel.tsx",
+    "app/(app)/admin/users/users-workspace.tsx",
+    "app/(app)/admin/users/users.module.css",
+    "app/(app)/admin/verification/page.tsx",
+    "app/(app)/admin/verification/review-form.tsx",
+    "lib/admin-dashboard-model.ts",
+    "lib/admin-followup-model.ts",
+    "lib/platform-admin/audit.ts",
+    "lib/platform-admin/dashboard-workspace.ts",
+    "scripts/qa-admin-business-workspace.mjs",
+    "scripts/qa-admin-users-workspace.mjs",
+    "scripts/verify-membership-browser.mjs",
+    "tests/admin-dashboard-queue.test.mjs",
+    "tests/admin-workspace-operations.test.mjs",
+    "tests/fixtures/membership-browser-actions.ts",
+    "tests/fixtures/membership-browser-entry.tsx"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\admin-workspace-20261222\\snapshot",
+    "commit": "3e0c9f24d6bac33dd3e1f87a8f12edcf3d9f4837"
+  },
+  "summary": "Responsive web Admin, queue-first dashboard, record drawers, scoped navigation/search, account and membership operations, case/claim handling, separate drafts and Chicago audit dates. Scoped checks passed. Repository-wide lint debt and the unrelated dated booking fixture remain, see DEPLOY_QUEUE.md.",
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Scoped ESLint clean for 50 changed JS/TS files. No additional diagnostics against release baseline.",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/admin-workspace-20261222/verification.json"
+    },
+    {
+      "name": "TypeScript, no emit",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/admin-workspace-20261222/tsc-final.exit"
+    },
+    {
+      "name": "Production webpack build and offline assets",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/admin-workspace-20261222/build-final.log"
+    },
+    {
+      "name": "Admin and related regressions: 53 passed, 1 opt-in integration skipped, 0 failed. All 17 new cases passed.",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/admin-workspace-20261222/targeted-final.log"
+    },
+    {
+      "name": "Chrome: 22 sizes x 3 pages, real components on isolated fixtures, overflow, keyboard, close targets and drafts",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/admin-workspace-20261222/checks/matrix-chrome.json"
+    },
+    {
+      "name": "WebKit: 22 sizes x 3 pages, same isolated checks",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/admin-workspace-20261222/checks/matrix-webkit.json"
+    },
+    {
+      "name": "Users, role-sensitive actions and failed edits",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/admin-workspace-20261222/confirm-users.log"
+    },
+    {
+      "name": "Business filters, overlays and bulk actions",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/admin-workspace-20261222/confirm-businesses.log"
+    },
+    {
+      "name": "Isolated membership with PGlite: adjustment, failed read, retry without repeat debit",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/admin-workspace-20261222/confirm-membership.log"
+    },
+    {
+      "name": "Diff hygiene and byte comparison between tested source, commit and frozen files",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/admin-workspace-20261222/verification.json"
+    }
+  ],
+  "broader": {
+    "eslint": {
+      "errors": 18,
+      "warnings": 184,
+      "added": [],
+      "baseline": "C:/Reylumi/artifacts/combined-20261217-2055/lint-all.json",
+      "log": "C:/Reylumi/artifacts/admin-workspace-20261222/lint-final.json"
+    },
+    "suite": {
+      "passed": 3273,
+      "skipped": 29,
+      "failed": 2,
+      "log": "C:/Reylumi/artifacts/admin-workspace-20261222/all-tests.log",
+      "rechecks": [
+        "Payroll 5/5 isolated pass (payroll-recheck.log)",
+        "Notification read redirect uses a Dec 20 fixture now in the past. Fails identically on original commit (baseline-retest.log)."
+      ]
+    },
+    "limits": "No authenticated production, external dispatch, actual device, native window or load test. Validate on the current integration baseline before publication."
+  },
+  "id": "36592abb-b88d-4a58-adb3-797e352a5475",
+  "recordedAt": "2026-12-23T03:52:12.978Z",
+  "worktree": "C:\\Reylumi-worktrees\\admin-workspace-20261222",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "DEPLOY_QUEUE.md": "0269db27e0dcc5e141c02ecefc640b271cf58ad40f60f101af1b1dc46c3a8f08",
+    "app/(app)/admin/_components/admin-icon.tsx": "f5b1e57b48c1c2cf717da333bb1c12f978f653ea2e16b3ca9a75c65a8576d48a",
+    "app/(app)/admin/_components/admin-navigation.tsx": "f73a9ee676a6a52e6f491576b0e62e1231a28b061d45b087bc9fb619eaab0fc3",
+    "app/(app)/admin/_components/admin-support-hub.tsx": "4beb8da55d414c255255dc02419d42aefc447662994771a8101e6b18ea7d1dd1",
+    "app/(app)/admin/_components/admin-topbar.tsx": "8b5fd4b1fc5c5d41519d44d9db277b7c1f7eafa1cce3a96795df32c02e0e0375",
+    "app/(app)/admin/_components/admin-ui.tsx": "1053130b69e962a10ba89af50aec80792697bc720772c36b1d3b6a041c0d29b6",
+    "app/(app)/admin/_components/campaign-review-alerts.tsx": "3768a443a0b99027d053097cf6a5efa1e3cd9ba45ab1d2f96f85079d578e6b93",
+    "app/(app)/admin/_components/notification-composer.tsx": "6713820930077e89af43461e2b042c43b0c46525cf5172d8491a1fa0fd4d952a",
+    "app/(app)/admin/admin-workspace.css": "5e1f065d32f9032ef9f5b5e342c92aa085cdf07b02314ebcde7549542d2250d0",
+    "app/(app)/admin/attention/page.tsx": "f7a40d38ebbd8744df00f651819f8ef10eb0cc9269778006cdb4f9f8ba227970",
+    "app/(app)/admin/audit/page.tsx": "cb4a47da45de98f1878a414b56e383f9cb9e9fee62592a50fa20f807b068e275",
+    "app/(app)/admin/claims/page.tsx": "9c9a741f3c89e9cc490a0a34dd07caea089d0a7bd819711f6b2de2603d1cd3a2",
+    "app/(app)/admin/claims/review-controls.tsx": "78624cc7949d137f286c7d2d484c8c8ff656718de3a2c060fc73266569734072",
+    "app/(app)/admin/dashboard/account-row-actions.tsx": "396fadda0881cfc0280189e3ae119c409e16bb4feb5a14a4449369d04405c969",
+    "app/(app)/admin/dashboard/actions.ts": "5975bfc56bf1493623074a6249363d02c72dff1769b2517ecb0a94c771731d7f",
+    "app/(app)/admin/dashboard/dashboard-action-form.tsx": "59fbb8ab9d64675c310a63a25ca6083d90b76abbfd244fe7a966fe983831569c",
+    "app/(app)/admin/dashboard/dashboard-detail.tsx": "72c4f1ad4bea1bb4f591874ab47136313c24c971c653c71c0b0d72220db9cef6",
+    "app/(app)/admin/dashboard/dashboard-new-accounts.tsx": "dd12d0238171bd96512b08b985253260f519984048756484f69d021d28374a4d",
+    "app/(app)/admin/dashboard/dashboard-operations.tsx": "8aecc19e73e2b1f30da28a4385607d3b71592d9cf91195ae32a7e119c9645394",
+    "app/(app)/admin/dashboard/dashboard-secondary.tsx": "d771663b71dfdd8bfd3a45aea3bbbfa9faa8af132240259e749579ae6a513a6e",
+    "app/(app)/admin/dashboard/dashboard-surface.tsx": "c4cadeaa94b58ec3fd0db26824cd8c6fea75360088149f6b8a81394ec308bb7c",
+    "app/(app)/admin/dashboard/dashboard-workspace.tsx": "ba70004bb10533f3417832680e145930719b5c62a04287ba8915d6b16cf1b85f",
+    "app/(app)/admin/dashboard/search/route.ts": "ba3e951e1ad43d3fb1bdf81bd978972e093cae170ee573cfd6e37e7b61016a9e",
+    "app/(app)/admin/inbox/[threadId]/page.tsx": "35b457c59658b4b07f295a2b1a12dc745b641bf8ac55a488a5f48db24d7fed33",
+    "app/(app)/admin/inbox/inbox-refresh.tsx": "0272a575cbcf38272483a59f6a09d4246416f30f2e57ee54ff455eeeaee44332",
+    "app/(app)/admin/inbox/page.tsx": "eb03e915419c1c88612a2e38e52c243bb5d8037afbd5ee40ec3c56331bbf0794",
+    "app/(app)/admin/inbox/support-composer.tsx": "f195471e223c6093c0b7d6587f33d66b2181b2da45a8a19a7447701420e75af9",
+    "app/(app)/admin/layout.tsx": "eed412065a61aca9bec05b12752dcbb68842dcaeae8e48baeae39313ae0626ec",
+    "app/(app)/admin/locations/businesses-workspace.tsx": "aa42043c8f24cb569405f2da72cb1fc5fb7336df941f5d9b75ba8e1c7ce44b04",
+    "app/(app)/admin/locations/businesses.module.css": "987dbbef85821c53f27c563f67484411e3c26ef15dcd19461e7a25f761f73d13",
+    "app/(app)/admin/membership/desktop-settings.tsx": "e8403af5756a72dbbdd7fd30598c750f5e9476ddaa909f4c03164ab662428b12",
+    "app/(app)/admin/membership/membership.module.css": "0e45094769160600a7ef7d354b87b27d8f11c6759dddc5e6869c151158acb844",
+    "app/(app)/admin/membership/operations.tsx": "15cdc9fe6facb1c2e3cb072d881bb8295a38fac423888523b93ea9519fea5d42",
+    "app/(app)/admin/membership/workspace.tsx": "b3ea5400b01eb38a67fe9a001512faf3e4d23430997b30b6b1688945a8f4001c",
+    "app/(app)/admin/page.tsx": "4e70dd5d40e4a85929d2c38ce97bb0654123711b59a192efbe3204cc2ee35bf7",
+    "app/(app)/admin/reports/[reportId]/page.tsx": "c920b1d0333abef881500473eb4a3799da3b135ee083ec587c1c7cdeef02fe60",
+    "app/(app)/admin/reports/page.tsx": "63afdf95f7f624c3fcee72b172c6ce95f764ee494742eea24bc55bde5efd26cf",
+    "app/(app)/admin/reports/queue-navigation.ts": "73e306ee32396ec74f3f729fc4d2abe5fd0b037d22bf0d4e959caf56e8a42772",
+    "app/(app)/admin/search/page.tsx": "2be59fe0ccb77008cc445977e31ed39cffff33f6eb6bf1923e568ee4d92240ee",
+    "app/(app)/admin/users/[userId]/security-panel.tsx": "ea45c03c8a0dfa2aecbe9a81d139b706343ddb6877280fb6df99d2c9e2017a2b",
+    "app/(app)/admin/users/users-workspace.tsx": "01fd3abbb3e67420169a36ab287644a1152321d26f66e7d981f93270119db906",
+    "app/(app)/admin/users/users.module.css": "935b285f875b747f519de440f3ea7465225d9b443a994427dd63694714b64632",
+    "app/(app)/admin/verification/page.tsx": "a794aec0df73833048f3a5856ef2f9b45d5446a41249c5f66ecb44d0e0bc2010",
+    "app/(app)/admin/verification/review-form.tsx": "ec95ba129dbeb533fb3111a785c649851aa8b53a33b78f6ca64fd89063bbe0b9",
+    "lib/admin-dashboard-model.ts": "83d1af87a9c0ce1b97466eb63703978bd06c87fb7f39ae3f97b6511d6af84c90",
+    "lib/admin-followup-model.ts": "0918fc74c86f52e15d16e52c4383e078586d38ccb16d485d48c224ec7bce1c38",
+    "lib/platform-admin/audit.ts": "46918c4a95029883ad77f27f9b5e1a83bd61b131db802a252e07d71c0ee63aa3",
+    "lib/platform-admin/dashboard-workspace.ts": "1ee0f8e4258899d05003e66fe38f3d103c2aa56d65899a9197e3c201fc47cf5d",
+    "scripts/qa-admin-business-workspace.mjs": "b287f79973d9f224b2b040a5b0bdc0efd1a46bb282fe108996a57d61ca91a53f",
+    "scripts/qa-admin-users-workspace.mjs": "9ecb1c137c69cfa26ba2d11729e6a42404ff9be0a0a582bd134d250fb7551775",
+    "scripts/verify-membership-browser.mjs": "0b60668cc817840b823d73dc2912a1ee1e89942f8d5ffbcf04398465d1096dad",
+    "tests/admin-dashboard-queue.test.mjs": "5cb2f89698074206f6cb47b2d481cce3e6690d59ea2314c3b1ce79a8ffdf801f",
+    "tests/admin-workspace-operations.test.mjs": "95f139b92caa14af2b0ebf057cbddd96dc04e866a485eae8b0b6947aa7ce20cd",
+    "tests/fixtures/membership-browser-actions.ts": "0feeb9baced19800ff8282331ae502d2140be28e25191481ac6622170ae47286",
+    "tests/fixtures/membership-browser-entry.tsx": "e87c533ae8140992a890ccd36476e71e25f6f1c29ff565307a1947c02ed550fb"
+  }
+}
