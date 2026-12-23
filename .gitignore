@@ -1,20 +1,3 @@
-/node_modules/
-/.next*/
-/artifacts/
-/work/check-writer-*/
-/ios/build/
-/ios/Reylumi/LocalAppBundle/
-/ios/Reylumi.xcodeproj/
-/ios/Reylumi.xcworkspace/
-/desktop/build/
-/.env*
-!/.env.example
-/.vercel/
-/supabase/.temp/
-/tsconfig.tsbuildinfo
-/public/experience-build-assets.json
-# Isolated QA runtime: local keys, generated SQL, dummy credentials and data.
-/qa/runtime/
-/qa-evidence/portable-completion-20261215/native-*/profile/
-/qa-evidence/portable-approved-ui-20261215/native-*/profile/
-/artifacts/qa-local-20261111/
+.next/
+next-env.d.ts
+tsconfig.tsbuildinfo
