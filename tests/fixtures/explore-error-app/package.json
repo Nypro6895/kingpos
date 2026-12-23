@@ -1,0 +1,1 @@
+{"name":"explore-error-safari-fixture","private":true,"scripts":{"build":"next build --webpack","start":"next start --hostname 127.0.0.1 --port 3137"},"dependencies":{"next":"16.4.6","react":"19.2.9","react-dom":"19.2.9"},"devDependencies":{"typescript":"^5","@types/react":"^19","@types/node":"^20"}}

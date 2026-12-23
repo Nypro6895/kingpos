@@ -1,0 +1,109 @@
+{
+  "kind": "change",
+  "changeId": "explore-error-correlation-20261222",
+  "status": "needs-integration",
+  "summary": "Implemented and Safari-verified the Next 16.4 Explore retry repair and safe server/browser error correlation. Original production trigger remains pending an authorized live rollout and observation.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/explore/error.tsx",
+    "app/(app)/explore/page.tsx",
+    "app/api/explore/errors/route.ts",
+    "lib/explore-error-diagnostics.ts",
+    "lib/explore-error-server.ts",
+    "lib/explore-error-client.ts",
+    "instrumentation.ts",
+    "proxy.ts",
+    "tests/explore-error-diagnostics.test.mjs",
+    "docs/explore-error-diagnostics-20261222.md",
+    "tests/fixtures/explore-error-app/.gitignore",
+    "tests/fixtures/explore-error-app/package.json",
+    "tests/fixtures/explore-error-app/proxy.ts",
+    "tests/fixtures/explore-error-app/tsconfig.json",
+    "tests/fixtures/explore-error-app/fail-once.tsx",
+    "tests/fixtures/explore-error-app/instrumentation.ts",
+    "tests/fixtures/explore-error-app/next.config.ts",
+    "tests/fixtures/explore-error-app/app/layout.tsx",
+    "tests/fixtures/explore-error-app/app/page.tsx",
+    "tests/fixtures/explore-error-app/app/before/explore/error.tsx",
+    "tests/fixtures/explore-error-app/app/before/explore/page.tsx",
+    "tests/fixtures/explore-error-app/app/api/explore/errors/route.ts",
+    "tests/fixtures/explore-error-app/app/after/explore/error.tsx",
+    "tests/fixtures/explore-error-app/app/after/explore/page.tsx",
+    "releases/changes/2026-12-23T03-00-02-543Z-ac2daf4d-7744-46a0-9052-f0fbd4019fc5.json"
+  ],
+  "dependencies": [],
+  "source": {
+    "commit": "4c7aa73fdc1439147aabe1c9cc0cd719ebc351bd",
+    "baselineCommit": "5bba7a4607e3a027b3e4be7e04bb73552342ded1",
+    "baselineDeploymentId": "dpl_b5TXL9BmrcoRyjbxb32xXakfM4Wu",
+    "snapshot": "/Users/nytruong/Documents/Codex/2026-12-22/remote-desktop-commander-plugin-app-6a057d268ebc81919918d37eec718425/work/explore-error-frozen"
+  },
+  "fileHashes": {
+    "app/(app)/explore/error.tsx": "675c1eee392bd63e98d48dc6d08f619ebb62eef8d2b44fa90fc313169badfca3",
+    "app/(app)/explore/page.tsx": "f6ab1c53b58b4c100ba551707e3d787919d1d69788f564174c09d47a47ddff95",
+    "app/api/explore/errors/route.ts": "29a3d15104a571ddf5f55f38a0ea2437315e77b03e8d2ca60cfebf3a1e8755f5",
+    "lib/explore-error-diagnostics.ts": "e6017a08b59f5e3c3bc91e60c69ebe95f9eacf7cac15924cab1475bf5c65f200",
+    "lib/explore-error-server.ts": "8811c984d7199e4f516e3e38abfc1c1f3156ea6dd0fdd8398b3a1a9475a59f7d",
+    "lib/explore-error-client.ts": "ea33d7a128a5d145c785cc587be64533f61f7245899cd9eef01fc162ac36c577",
+    "instrumentation.ts": "87a9ed6af20e33361841362e1684e9d72d5feb0f8a10e96929a78cb21bb7f5c6",
+    "proxy.ts": "7512fd3e3df9ddf5c3bfec8fdb11df430bc53bff7e34cf4a3d78de23fae29d74",
+    "tests/explore-error-diagnostics.test.mjs": "7c3d755c209e1763a4e2337f7e4e5b55f4a8bc52ea691491cfaabc00e99f4a85",
+    "docs/explore-error-diagnostics-20261222.md": "b7c201e5d5dd7716bc7655e564aed757d56d0abdaed70dc0160dbfd0e78e1345",
+    "tests/fixtures/explore-error-app/.gitignore": "4189951c74cc1807c08e94963c08d92e1fc4f9f75587ad1d67a0012c1f129f9d",
+    "tests/fixtures/explore-error-app/package.json": "06561f70e3ecb82a75431e612640e4db7b5633edf239a9394f9a4cb5ffce4a86",
+    "tests/fixtures/explore-error-app/proxy.ts": "26c160993aeb23482f6b07f0cadddb5f88132306795eb77f77fad75aff0bd9d0",
+    "tests/fixtures/explore-error-app/tsconfig.json": "b48b228d7063dec03e1472961cd51003c29d1727e11d6c3d6e2842fa9be0192e",
+    "tests/fixtures/explore-error-app/fail-once.tsx": "5a5b01726d08c66ff1de4645d8fcc2ea638a2c05d994676ddf26d5f2fe7efecd",
+    "tests/fixtures/explore-error-app/instrumentation.ts": "fba96a1db446933803f38439f5f143c058d94d1a2be496334be300cb8cac9d49",
+    "tests/fixtures/explore-error-app/next.config.ts": "f73ba586a0986354ff1318e9be9a1033b1f1e1684077c2863f64e4a45434a4aa",
+    "tests/fixtures/explore-error-app/app/layout.tsx": "4557d1d9d1c420fbdef9569b3ee5390baf8b314176794da4ce0e95c02b9fa450",
+    "tests/fixtures/explore-error-app/app/page.tsx": "296d94d3b26a431724242680bd0a5ad9469c6b396c2056183de7d9fb2047092d",
+    "tests/fixtures/explore-error-app/app/before/explore/error.tsx": "fd7ef151d046ad0e5826e0c4dc95414e94c2ae22bcf7ed726926f3136730e988",
+    "tests/fixtures/explore-error-app/app/before/explore/page.tsx": "cb3fd4e9d1df475529d80df20ca17241f24ed2d890a403ba4773f56fd05f7c5a",
+    "tests/fixtures/explore-error-app/app/api/explore/errors/route.ts": "d6ea98e7c54e64a90a98bc2a8a386c1141ebba414762208fc70c9aa95be8ef4c",
+    "tests/fixtures/explore-error-app/app/after/explore/error.tsx": "ace4ade2626397ca810922ac484696eb314b4b053678178d9437ea735d9a9882",
+    "tests/fixtures/explore-error-app/app/after/explore/page.tsx": "7693c0246b310138dfd684e8a147287f0b9b7841dc5711d35492ee65cb12c48a",
+    "releases/changes/2026-12-23T03-00-02-543Z-ac2daf4d-7744-46a0-9052-f0fbd4019fc5.json": "81626ffb5d23ed3c24202687d49a02517788e72bb5575efd88e6c234b085c149"
+  },
+  "validation": [
+    {
+      "name": "Exact published production source and dependency versions",
+      "result": "passed"
+    },
+    {
+      "name": "29 targeted runtime tests: privacy/correlation/proxy/retry/cancellation/metrics",
+      "result": "passed"
+    },
+    {
+      "name": "TypeScript, scoped ESLint and full production build/offline asset generation",
+      "result": "passed"
+    },
+    {
+      "name": "Safari before/after synthetic timeout recovery",
+      "result": "passed",
+      "evidence": "docs/explore-error-diagnostics-20261222.md"
+    },
+    {
+      "name": "Preview browser/server digest/request ID correlation",
+      "result": "passed",
+      "evidence": "dpl_3bpGjM3uYgpWLFE87sAmwPXhBCEb log 01MAGDZXG2A4AXJ3BTEE9EFC1Y"
+    },
+    {
+      "name": "Original production exception and live diagnostics verification",
+      "result": "pending",
+      "evidence": "Historical error was not captured. Production has not been promoted; separate deploy authorization required by project release policy."
+    }
+  ],
+  "limits": [
+    "Synthetic timeout validates recovery, not the original database incident cause.",
+    "Web-only change. Native bundle and schema unchanged.",
+    "No production promotion or background dispatch during QA."
+  ],
+  "id": "be93fff3-7fd8-4507-ad63-6b9af8fcef2a",
+  "recordedAt": "2026-12-23T03:13:59.168Z",
+  "worktree": "/Users/nytruong/Documents/Codex/2026-12-22/remote-desktop-commander-plugin-app-6a057d268ebc81919918d37eec718425/work/reylumi-explore",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

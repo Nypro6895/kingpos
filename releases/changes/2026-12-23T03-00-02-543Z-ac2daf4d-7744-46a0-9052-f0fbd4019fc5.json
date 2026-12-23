@@ -1,0 +1,41 @@
+{
+  "kind": "change",
+  "changeId": "explore-error-correlation-20261222",
+  "status": "working",
+  "summary": "Diagnose Explore render failures on Safari; add bounded error/digest/request correlation and repair retry compatibility with the production Next.js version.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/explore/error.tsx",
+    "app/(app)/explore/page.tsx",
+    "app/api/explore/errors/route.ts",
+    "lib/explore-error-diagnostics.ts",
+    "lib/explore-error-server.ts",
+    "lib/explore-error-client.ts",
+    "instrumentation.ts",
+    "proxy.ts",
+    "tests/explore-error-diagnostics.test.mjs",
+    "docs/explore-error-diagnostics-20261222.md"
+  ],
+  "source": {
+    "commit": "5bba7a4607e3a027b3e4be7e04bb73552342ded1",
+    "snapshot": "production archive checked against GitHub blobs"
+  },
+  "validation": [
+    {
+      "name": "Production source identification",
+      "result": "passed",
+      "evidence": "Vercel dpl_b5TXL9BmrcoRyjbxb32xXakfM4Wu and matching published release journal"
+    },
+    {
+      "name": "Safari reproduction and runtime verification",
+      "result": "pending"
+    }
+  ],
+  "id": "ac2daf4d-7744-46a0-9052-f0fbd4019fc5",
+  "recordedAt": "2026-12-23T03:00:02.543Z",
+  "worktree": "/Users/nytruong/Documents/Codex/2026-12-22/remote-desktop-commander-plugin-app-6a057d268ebc81919918d37eec718425/work/reylumi-explore",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}
