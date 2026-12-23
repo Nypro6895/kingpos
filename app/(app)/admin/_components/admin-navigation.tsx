@@ -25,7 +25,9 @@ export function AdminNavigation({ items, mobile = false, children }: {
   const [expanded, setExpanded] = useState(false);
   const [groupsOpen, setGroupsOpen] = useState<Record<string, boolean>>({});
   const [collapsedPath, setCollapsedPath] = useState<string | null>(null);
-  const current = items.find(item => pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href + "/")));
+  const sectionPath = pathname.startsWith("/admin/businesses/") ? "/admin/locations" :
+    pathname === "/admin/market/tax" ? "/admin/system" : pathname;
+  const current = items.find(item => sectionPath === item.href || (item.href !== "/admin" && sectionPath.startsWith(item.href + "/")));
   const groups = [...new Set(items.map(item => item.group))];
   const dismiss = () => dialog.current?.close();
   useTransientOverlay(dismiss, expanded);

@@ -3,16 +3,18 @@ import {useState,useTransition} from 'react';
 import {useRouter} from "next/navigation";
 import {reviewBusinessClaimAction,businessClaimAttachmentAction} from '@/app/claim/actions';
 export function ClaimReviewControls({ requestId, canApprove, salon, applicant, waitingForReply }: {
-  requestId: string; canApprove: boolean; salon: string; applicant: string; waitingForReply: boolean;
+  requestId: string; canApprove: boolean | null; salon: string; applicant: string; waitingForReply: boolean;
 }) {
   const [error,setError] = useState<string|null>(null);
   const [pending,startTransition] = useTransition();
+  const [checking,recheck] = useTransition();
   const [dirty,setDirty] = useState(false);
   const router = useRouter();
   return <form className="mt-3 grid gap-2" data-admin-draft={dirty || pending} onChange={() => setDirty(true)} onSubmit={event => {
     event.preventDefault();
     const button = (event.nativeEvent as SubmitEvent).submitter;
-    if (pending || !(button instanceof HTMLButtonElement)) return;
+    if (pending || checking || !(button instanceof HTMLButtonElement)) return;
+    if (button.value === "approved" && canApprove !== true) return;
     const form = new FormData(event.currentTarget, button);
     const reason = String(form.get("reason") ?? "").trim();
     if (reason.length < 3) { setError("Enter a clear explanation for the applicant."); return; }
@@ -28,7 +30,7 @@ export function ClaimReviewControls({ requestId, canApprove, salon, applicant, w
       } catch { setError("The result is unconfirmed. Refresh before retrying."); }
     });
   }}>
- <fieldset className="contents" disabled={pending}>
+ <fieldset className="contents" disabled={pending || checking}>
  <input type="hidden" name="request_id" value={requestId}/><label className="text-sm">Explanation for the applicant<textarea name="reason" required minLength={3} maxLength={1000} rows={3} className="mt-1 block w-full rounded-lg border border-zinc-300 p-2"/></label>
  <p className="text-xs text-zinc-500">Explain the decision, or list exactly which documents or details are needed. This message is visible to the applicant.</p>
  <label className="text-sm">Internal note (optional)<textarea name="internal_note" maxLength={2000} rows={2} className="mt-1 block w-full rounded-lg border border-zinc-300 p-2"/></label>
@@ -36,7 +38,12 @@ export function ClaimReviewControls({ requestId, canApprove, salon, applicant, w
  </fieldset>
  {pending && <p role="status" className="text-sm">Saving decision…</p>}
  {waitingForReply && <p className="text-xs text-zinc-600">Information already requested. Continue in the applicant conversation.</p>}
- {!canApprove?<p className="text-xs text-amber-900">Existing management requires an owner invitation or the recovery workflow. A claim cannot replace the owner.</p>:null}
+ {canApprove===null?<div className="flex flex-wrap items-center gap-2">
+   <p role="status" className="text-sm text-amber-900">Ownership could not be verified. Approval is disabled.</p>
+   <button type="button" className="dashboard-button" disabled={pending || checking} onClick={() => recheck(() => router.refresh())}>
+     {checking ? "Checking ownership…" : "Retry ownership check"}
+   </button>
+ </div>:!canApprove?<p className="text-xs text-amber-900">Existing management requires an owner invitation or the recovery workflow. A claim cannot replace the owner.</p>:null}
  {error?<p role="alert" className="text-sm text-red-700">{error}</p>:null}</form>;
 }
 export function ClaimAttachment({requestId,path,name}:{requestId:string;path:string;name:string}) {

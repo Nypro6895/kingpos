@@ -72,7 +72,7 @@ export function hasAdminPermission(
   return context.permissions.includes(permission);
 }
 
-export function AdminShell({ children, context, counts = {} }: AdminShellProps) {
+function adminDestinations(context: PlatformAdminContext, counts: Record<string, number>) {
   const can = (permission: PlatformAdminPermission) => hasAdminPermission(context, permission);
   const owner = context.roleSlug === "platform_owner";
   const canConfigure = owner && can(PLATFORM_ADMIN_PERMISSIONS.teamManage);
@@ -83,6 +83,26 @@ export function AdminShell({ children, context, counts = {} }: AdminShellProps) 
     if (item.href === "/admin/attention") return can(PLATFORM_ADMIN_PERMISSIONS.usersRead) || can(PLATFORM_ADMIN_PERMISSIONS.locationsRead);
     return can(item.permission);
   }).map(({ href, label, group }) => ({ href, label, group, count: counts[href] }));
+  const tools = navItems.map(({ label, href, group }) => ({ id: href, label, href, detail: group || "Admin" }));
+  function include(label: string, href: string, detail: string) {
+    tools.push({ id: href, label, href, detail });
+  }
+  if (canReviewAds) include("Salon ad reviews", "/admin/plugins/campaigns", "Plugins · Campaigns");
+  if (canConfigure) {
+    include("Email connection", "/admin/system#email", "System · Support");
+    include("SMS & verification", "/admin/system#messaging", "System · Twilio");
+    include("Payment events", "/admin/system#events", "System · Stripe");
+    include("Automatic tax", "/admin/market/tax", "System · Tax");
+  }
+  return { navItems, tools, canConfigure, canReviewAds, can };
+}
+
+export function adminSearchTools(context: PlatformAdminContext) {
+  return adminDestinations(context, {}).tools;
+}
+
+export function AdminShell({ children, context, counts = {} }: AdminShellProps) {
+  const { navItems, tools, canConfigure, canReviewAds, can } = adminDestinations(context, counts);
   const home = navItems[0]?.href ?? "/account";
   const account = <>
     <Link href="/account" className="admin-sidebar-account">
@@ -103,7 +123,7 @@ export function AdminShell({ children, context, counts = {} }: AdminShellProps) 
         <div className="admin-account-footer">{account}</div>
       </aside>
       <div className="admin-stage">
-        <AdminTopbar roleName={context.roleName} canReadReports={can(PLATFORM_ADMIN_PERMISSIONS.reportsRead)} canConfigure={canConfigure} canReviewAds={canReviewAds} canNotifications={can(PLATFORM_ADMIN_PERMISSIONS.notificationsRead)}>
+        <AdminTopbar tools={tools} roleName={context.roleName} canReadReports={can(PLATFORM_ADMIN_PERMISSIONS.reportsRead)} canConfigure={canConfigure} canReviewAds={canReviewAds} canNotifications={can(PLATFORM_ADMIN_PERMISSIONS.notificationsRead)}>
           <AdminNavigation items={navItems} mobile>
             <div className="admin-account-footer">{account}</div>
           </AdminNavigation>

@@ -1,13 +1,13 @@
 "use client";
+import { SectionError } from "../_components/optional-section";
 import { AdvertisingInsights } from "./advertising-insights";
 import { CampaignPreview } from "./campaign-preview";
 import {
-  DEFAULT_ADVERTISING_LIMITS,
   type AdvertisingLimits,
   type AdvertisingReportRow,
 } from "@/types/advertising-report";
 /* eslint-disable @next/next/no-img-element -- Campaign thumbnail preserves GIF animations. */
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import type { Campaign } from "@/types/explore-advertising";
 import { campaignStatus } from "@/lib/explore-advertising-rules";
@@ -18,7 +18,6 @@ const tabs = [
   ["running", "Running"],
   ["draft", "Saved"],
   ["stopped", "Stopped"],
-  ["new", "Create new"],
   ["insights", "Reports & limits"],
 ] as const;
 const formats = {
@@ -29,16 +28,24 @@ const formats = {
 export function CampaignManager({
   initialCampaigns,
   error,
-  report = [],
-  limits = DEFAULT_ADVERTISING_LIMITS,
+  report,
+  limits,
 }: {
   initialCampaigns: Campaign[];
   error: string;
-  report?: AdvertisingReportRow[];
-  limits?: AdvertisingLimits;
+  report: AdvertisingReportRow[] | null;
+  limits: AdvertisingLimits | null;
 }) {
   const router = useRouter();
-  const [campaigns, setCampaigns] = useState(initialCampaigns);
+  const [localCampaigns, setCampaigns] = useState<Campaign[] | null>(null);
+  const campaigns = localCampaigns ?? initialCampaigns;
+  const dirty = useRef(false);
+  const [saving, setSaving] = useState(false);
+  function canLeave() {
+    if (saving || (dirty.current && !window.confirm("Discard unsaved campaign changes?"))) return false;
+    dirty.current = false;
+    return true;
+  }
   const [tab, setTab] = useState<string>("running");
   const [editing, setEditing] = useState<Campaign | null>(null);
   const [previewCampaign, setPreviewCampaign] = useState<Campaign | null>(null);
@@ -46,9 +53,10 @@ export function CampaignManager({
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const merge = (campaign: Campaign) => {
+    dirty.current = false;
     setCampaigns((current) => [
       campaign,
-      ...current.filter((item) => item.id !== campaign.id),
+      ...(current ?? initialCampaigns).filter((item) => item.id !== campaign.id),
     ]);
     setEditing(null);
     setTab(campaignStatus(campaign));
@@ -91,7 +99,7 @@ export function CampaignManager({
       form.set("id", campaign.id);
       await deleteCampaignAction(form);
       setCampaigns((current) =>
-        current.filter((item) => item.id !== campaign.id),
+        (current ?? initialCampaigns).filter((item) => item.id !== campaign.id),
       );
       setNotice("Campaign deleted.");
       router.refresh();
@@ -107,7 +115,7 @@ export function CampaignManager({
     (campaign) => campaignStatus(campaign) === tab,
   );
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <header className={styles.heading}>
         <div>
           <span className={styles.eyebrow}>EXPLORE</span>
@@ -116,9 +124,11 @@ export function CampaignManager({
             Manage your campaigns, placements and announcements in one place.
           </p>
         </div>
-        <button
+        {tab !== "new" && !editing && <button
           className={styles.primary}
+          disabled={Boolean(busy)}
           onClick={() => {
+            if (!canLeave()) return;
             setEditing(null);
             setPreviewCampaign(null);
             setVersion((v) => v + 1);
@@ -127,23 +137,24 @@ export function CampaignManager({
           }}
         >
           + Create campaign
-        </button>
+        </button>}
       </header>
       <nav className={styles.tabs} aria-label="Campaign status">
         {tabs.map(([key, label]) => (
           <button
             key={key}
-            aria-current={tab === key ? "page" : undefined}
+            disabled={Boolean(busy) || saving}
+            aria-current={!editing && tab === key ? "page" : undefined}
             onClick={() => {
+              if (!canLeave()) return;
               setEditing(null);
               setPreviewCampaign(null);
               setTab(key);
-              if (key === "new") setVersion((v) => v + 1);
               setNotice("");
             }}
           >
             {label}
-            {key !== "new" && key !== "insights" ? (
+            {!error && key !== "insights" ? (
               <span>
                 {campaigns.filter((c) => campaignStatus(c) === key).length}
               </span>
@@ -151,11 +162,6 @@ export function CampaignManager({
           </button>
         ))}
       </nav>
-      {error ? (
-        <p role="alert" className={styles.error}>
-          {error}
-        </p>
-      ) : null}
       {notice ? (
         <p role="status" className={styles.notice}>
           {notice}
@@ -170,6 +176,7 @@ export function CampaignManager({
         <AdvertisingInsights
           campaigns={campaigns}
           rows={report}
+          key={limits ? "loaded" : "unavailable"}
           limits={limits}
         />
       ) : tab === "new" || editing ? (
@@ -177,12 +184,15 @@ export function CampaignManager({
           key={editing?.id ?? `new-${version}`}
           campaign={editing ?? undefined}
           onSaved={merge}
+          onDirty={() => { dirty.current = true; }}
+          onSaving={setSaving}
           onCancel={() => {
+            if (!canLeave()) return;
             setEditing(null);
             if (tab === "new") setTab("draft");
           }}
         />
-      ) : (
+      ) : error ? <SectionError message={error} /> : (
         <>
           <div className={styles.listHeader}>
             <span>
@@ -267,18 +277,10 @@ export function CampaignManager({
                 Create a campaign, save it for later, or start it when you are
                 ready.
               </p>
-              <button
-                onClick={() => {
-                  setTab("new");
-                  setVersion((v) => v + 1);
-                }}
-              >
-                Create your first campaign →
-              </button>
             </div>
           )}
         </>
       )}
-    </main>
+    </div>
   );
 }

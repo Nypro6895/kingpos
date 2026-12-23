@@ -331,7 +331,7 @@ async function safeList<T>(input: {
   };
 }
 
-export async function loadRecoveryBackOfficeOverview(requestId?: string): Promise<RecoveryBackOfficeOverview | null> {
+async function recoveryReadAccess() {
   const [supabase, user] = await Promise.all([
     createAuthenticatedSupabaseServerClient(),
     getCurrentKingUser(),
@@ -343,19 +343,58 @@ export async function loadRecoveryBackOfficeOverview(requestId?: string): Promis
 
   if (!supabase) {
     return {
-      authorized: false,
+      authorized: false as const,
       reason: "Account security is temporarily unavailable. Please try again later.",
     };
   }
 
   if (!(await currentUserCanReadRecoveryBackOffice(supabase))) {
     return {
-      authorized: false,
+      authorized: false as const,
       reason:
         "Recovery back office is available only to support admins or platform recovery admins.",
     };
   }
 
+  return { authorized: true as const, supabase, user };
+}
+
+// Keep contacts, login history and recovery evidence on the individual case only.
+export type RecoveryQueueView = "pending" | "urgent" | "risk" | "all";
+export async function loadAdminRecoveryQueue(view: RecoveryQueueView, page: number, pageSize: number) {
+  const access = await recoveryReadAccess();
+  if (!access?.authorized) return access;
+  const { supabase } = access;
+  let query = supabase.from("account_recovery_requests")
+    .select("id, user_id, request_type, status, priority, risk_level, created_at", { count: "exact" });
+  if (view !== "all") query = query.in("status", ["open", "reviewing", "needs_info"]);
+  if (view === "urgent") query = query.eq("priority", "urgent");
+  if (view === "risk") query = query.in("risk_level", ["high", "critical"]);
+  const offset = (page - 1) * pageSize;
+  const { data, count, error } = await query.order("created_at", { ascending: false })
+    .order("id", { ascending: false }).range(offset, offset + pageSize - 1)
+    .returns<Pick<RecoveryRequestSupportRow, "id" | "user_id" | "request_type" | "status" | "priority" | "risk_level" | "created_at">[]>();
+  if (error && error.code !== "PGRST103") {
+    logSupabaseError("Recovery queue unavailable", error);
+    return { authorized: true as const, queue: null };
+  }
+  // A resolution in another tab can remove the last item on the current page.
+  if (page > 1 && !data?.length) return { authorized: true as const, queue: null, outOfRange: true };
+  if (error || !data || count == null) return { authorized: true as const, queue: null };
+  const users = data.length ? await safeList<{ id: string; display_name: string | null }>({
+    fallback: [], label: "Recovery names unavailable",
+    load: () => supabase.from("users").select("id, display_name").in("id", unique(data.map(row => row.user_id)))
+      .returns<{ id: string; display_name: string | null }[]>(),
+  }) : { data: [], warning: null };
+  const names = new Map(users.data.map(row => [row.id, row.display_name]));
+  return { authorized: true as const, queue: { count, warning: users.warning,
+    rows: data.map(row => ({ ...row, name: names.get(row.user_id) })) } };
+}
+
+export async function loadRecoveryBackOfficeOverview(requestId?: string): Promise<RecoveryBackOfficeOverview | null> {
+  const access = await recoveryReadAccess();
+  if (!access?.authorized) return access;
+  const { supabase, user } = access;
   let requestsQuery = supabase.from("account_recovery_requests").select(
     "id, admin_case_id, user_id, request_type, status, priority, risk_level, assigned_to_user_id, reviewed_by_user_id, reviewed_at, resolved_by_user_id, resolved_at, resolution_summary, contact_email, contact_phone, details, created_at, updated_at",
   ).order("created_at", { ascending: false });

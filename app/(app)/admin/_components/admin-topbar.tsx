@@ -4,12 +4,13 @@ import { AdminIcon } from "./admin-icon";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { matchingAdminTools, type AdminTool } from "@/lib/admin-tool-search";
 import { openDashboardRecord } from "@/lib/admin-record-navigation";
 import { CampaignReviewAlerts } from "./campaign-review-alerts";
 import { AdminSupportHub } from "./admin-support-hub";
 
 type SearchGroup = { label: string; items: Array<{ id: string; label: string; detail: string; href: string }>; unavailable: boolean };
-export function AdminGlobalSearch() {
+export function AdminGlobalSearch({ tools = [] }: { tools?: AdminTool[] }) {
   const router = useRouter();
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -21,7 +22,9 @@ export function AdminGlobalSearch() {
   const [active, setActive] = useState(-1);
   const term = query.trim();
   const visible = open && term.length >= 2;
-  const results = groups.flatMap(group => group.items);
+  const shortcuts = visible ? matchingAdminTools(tools, term).slice(0, 4) : [];
+  const sections = shortcuts.length ? [{ label: "Go to", items: shortcuts, unavailable: false }, ...groups] : groups;
+  const results = sections.flatMap(group => group.items);
   function dismiss() {
     setOpen(false);
     setActive(-1);
@@ -67,13 +70,13 @@ export function AdminGlobalSearch() {
   return <form action="/admin/search" className="admin-global-search" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) dismiss(); }} onSubmit={event => {
     event.preventDefault();
     if (term.length < 2) return;
-    const chosen = visible && !loading && active >= 0 ? results[active] : null;
+    const chosen = visible && active >= 0 ? results[active] : null;
     dismiss();
     if (chosen && openDashboardRecord(chosen.href)) return;
-    router.push(chosen?.href.startsWith("/admin/") ? chosen.href : `/admin/search?q=${encodeURIComponent(term)}`);
+    router.push(chosen && (chosen.href === "/admin" || chosen.href.startsWith("/admin/")) ? chosen.href : `/admin/search?q=${encodeURIComponent(term)}`);
   }}>
     <AdminIcon name="search" size={17} />
-    <input ref={inputRef} name="q" type="search" role="combobox" aria-label="Search admin records" aria-autocomplete="list" aria-expanded={visible} aria-controls={id} aria-activedescendant={active >= 0 ? `${id}-${active}` : undefined} autoComplete="off" placeholder="Search admin" title="Search users, salons, email, phone, or case ID" minLength={2} maxLength={100} value={query} onFocus={() => { if (!open) beginSearch(); }} onClick={() => { if (!open) beginSearch(); }} onChange={event => {
+    <input ref={inputRef} name="q" type="search" role="combobox" aria-label="Search admin records" aria-autocomplete="list" aria-expanded={visible} aria-controls={id} aria-activedescendant={active >= 0 ? `${id}-${active}` : undefined} autoComplete="off" placeholder="Search admin" title="Search admin tools, users, salons, email, phone, or case ID" minLength={2} maxLength={100} value={query} onFocus={() => { if (!open) beginSearch(); }} onClick={() => { if (!open) beginSearch(); }} onChange={event => {
       const value = event.target.value;
       setQuery(value);
       if (open && value.trim() === term) return;
@@ -83,16 +86,16 @@ export function AdminGlobalSearch() {
       if (event.key === "ArrowDown") { event.preventDefault(); if (!open) beginSearch(); setActive(index => Math.min(results.length - 1, index + 1)); }
       if (event.key === "ArrowUp") { event.preventDefault(); setActive(index => Math.max(-1, index - 1)); }
     }} />
-    <kbd className="admin-search-shortcut">Ctrl K</kbd>{visible && <div className="admin-search-results"><div role="listbox" id={id} aria-label="Matching admin records">{groups.map(group => <div role="group" key={group.label} aria-label={group.label}><p>{group.label}</p>{group.items.map(item => { const index = results.indexOf(item); return <Link prefetch={false} id={`${id}-${index}`} role="option" aria-selected={index === active} className={index === active ? "is-active" : ""} key={item.id} href={item.href} onClick={dismiss}><strong>{item.label}</strong><small>{item.detail}</small></Link>; })}{group.unavailable && <span className="admin-search-message">This group is temporarily unavailable.</span>}</div>)}</div>{loading && <p role="status" className="admin-search-message">Searching…</p>}{error && <p role="alert" className="admin-search-message">{error}</p>}{!loading && !error && !results.length && !groups.some(group => group.unavailable) && <p className="admin-search-message">No matching records.</p>}<Link prefetch={false} className="admin-search-all" href={`/admin/search?q=${encodeURIComponent(term)}`} onClick={dismiss}>View all search results →</Link></div>}
+    <kbd className="admin-search-shortcut">Ctrl K</kbd>{visible && <div className="admin-search-results"><div role="listbox" id={id} aria-label="Matching admin records">{sections.map(group => <div role="group" key={group.label} aria-label={group.label}><p>{group.label}</p>{group.items.map(item => { const index = results.indexOf(item); return <Link prefetch={false} id={`${id}-${index}`} role="option" aria-selected={index === active} className={index === active ? "is-active" : ""} key={item.id} href={item.href} onClick={dismiss}><strong>{item.label}</strong><small>{item.detail}</small></Link>; })}{group.unavailable && <span className="admin-search-message">This group is temporarily unavailable.</span>}</div>)}</div>{loading && <p role="status" className="admin-search-message">Searching…</p>}{error && <p role="alert" className="admin-search-message">{error}</p>}{!loading && !error && !results.length && !groups.some(group => group.unavailable) && <p className="admin-search-message">No matching records.</p>}<Link prefetch={false} className="admin-search-all" href={`/admin/search?q=${encodeURIComponent(term)}`} onClick={dismiss}>View all search results →</Link></div>}
   </form>;
 }
 
-export function AdminTopbar({ roleName, canReadReports, canNotifications, canReviewAds, canConfigure, children }: {
-  roleName: string; canReadReports: boolean; canNotifications: boolean; canReviewAds: boolean; canConfigure: boolean; children: ReactNode;
+export function AdminTopbar({ tools, roleName, canReadReports, canNotifications, canReviewAds, canConfigure, children }: {
+  tools: AdminTool[]; roleName: string; canReadReports: boolean; canNotifications: boolean; canReviewAds: boolean; canConfigure: boolean; children: ReactNode;
 }) {
   return <header className="admin-topbar">
     {children}
-    <AdminGlobalSearch />
+    <AdminGlobalSearch tools={tools} />
     <div className="admin-topbar-account">
       <AdminSupportHub canReadReports={canReadReports} />
       {canReviewAds && <CampaignReviewAlerts/>}

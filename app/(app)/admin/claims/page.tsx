@@ -27,7 +27,16 @@ async function BusinessClaimsAdminPage({searchParams}:{searchParams:Promise<Reco
  const canReview=context.permissions.includes(PLATFORM_ADMIN_PERMISSIONS.locationsUpdateStatus);
  const ids=canReview ? [...new Set(requests.filter(row=>["waiting","needs_info"].includes(row.status)).map(r=>r.salon_id))] : [];
  const states=new Map<string,boolean>();
- await Promise.all(ids.map(async id=>{const {data:listing}=await client!.rpc('get_public_salon_directory_listing',{target_salon_id:id});states.set(id,listing?.[0]?.claim_state==='unclaimed');}));
+ await Promise.all(ids.map(async id => {
+   try {
+     const {data:listing,error}=await client.rpc('get_public_salon_directory_listing',{target_salon_id:id});
+     if(error || listing?.length!==1) return;
+     const state=listing[0]?.claim_state;
+     if(state==="claimed" || state==="unclaimed") states.set(id,state==="unclaimed");
+   } catch {
+     // Keep only this salon's approval locked when its ownership check fails.
+   }
+ }));
  return <><AdminPageHeader eyebrow="Review & support" title="Ownership claims">Confirm the right to manage a salon. Approval does not grant a verification badge.</AdminPageHeader>{caseId ? <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm"><Link href="/admin/claims?status=all" className="dashboard-link">← All ownership claims</Link><span className="text-zinc-500">Request #{caseId.slice(0,8).toUpperCase()}</span></div> : <><nav className="admin-queue-summary" aria-label="Review status">{["waiting","needs_info","approved","rejected","all"].map(value => { const search = new URLSearchParams(); search.set("status",value); if(read("q")) search.set("q",read("q")!); if(read("sort")) search.set("sort",read("sort")!); return <Link key={value} href={`?${search.toString()}`} aria-current={status===value ? "page" : undefined}>{value==="all" ? "All requests" : value==="waiting" ? "Waiting for review" : value==="needs_info"?"More information needed":value.charAt(0).toUpperCase()+value.slice(1)}<strong>{value==="all" ? allRequests.length : allRequests.filter(request=>request.status===value).length}</strong></Link>; })}</nav><ReviewQueueFilters q={read("q")} status={status} sort={read("sort")}/></>}<div className="admin-review-list mt-4 grid gap-3">
  {requests.length===0?<EmptyState title={caseId ? "Ownership request unavailable" : "No ownership requests match these filters"}>{caseId ? "Open all ownership claims to find another request." : "Change the status or reset filters to see other requests."}</EmptyState>:requests.map(row=><article key={row.id} className="admin-review-card [overflow-wrap:anywhere] rounded-lg border border-zinc-200 bg-white p-4">
  <div className="flex flex-wrap justify-between gap-2"><Link className="font-semibold underline" href={`/admin/locations/${row.salon_id}`}><SalonName name={row.salon_name} salonId={row.salon_id}/></Link><StatusBadge value={row.status}/></div>
@@ -36,8 +45,8 @@ async function BusinessClaimsAdminPage({searchParams}:{searchParams:Promise<Reco
  <div className="mt-2 flex flex-wrap gap-3">{row.attachments.map(file=><ClaimAttachment key={file.path} requestId={row.id} path={file.path} name={file.name}/>)}</div>
  {row.support_report_id?<div className="mt-3"><AdminConversationButton reportId={row.support_report_id}>Open applicant conversation</AdminConversationButton></div>:null}
  {row.review_reason?<p className="mt-2 text-sm">Decision: {row.review_reason}</p>:null}
- <details className="mt-2 text-xs text-zinc-500"><summary>Request history</summary>{row.events.map((event,index)=><p key={index}>{formatAdminDateTime(event.created_at)} · {event.event} · {event.reason}</p>)}</details>
- {['waiting','needs_info'].includes(row.status) && canReview?<details className="admin-review-actions"><summary>Review ownership claim</summary><ClaimReviewControls key={row.status} requestId={row.id} salon={row.salon_name} applicant={row.applicant_name || "The applicant"} waitingForReply={row.status==="needs_info"} canApprove={states.get(row.salon_id)??false}/></details>:null}
+ <details className="mt-2 text-xs text-zinc-500"><summary className="flex min-h-11 items-center gap-2">Request history</summary>{row.events.map((event,index)=><p key={index}>{formatAdminDateTime(event.created_at)} · {event.event} · {event.reason}</p>)}</details>
+ {['waiting','needs_info'].includes(row.status) && canReview?<details className="admin-review-actions"><summary className="flex min-h-11 items-center gap-2">Review ownership claim</summary><ClaimReviewControls key={row.status} requestId={row.id} salon={row.salon_name} applicant={row.applicant_name || "The applicant"} waitingForReply={row.status==="needs_info"} canApprove={states.get(row.salon_id)??null}/></details>:null}
  </article>)}
  </div>{!caseId && <Pagination basePath="/admin/claims" page={queue.page} pageSize={queue.page_size} total={queue.total} query={{q:read("q"),status,sort:read("sort")}}/>}</>;
 }

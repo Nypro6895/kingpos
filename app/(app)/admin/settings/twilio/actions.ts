@@ -19,7 +19,7 @@ export async function saveTwilioSettingsAction(_previous:{message:string;ok:bool
  if(form.get('intent')==='test') return {ok:true,message:`Connected to ${name}. No SMS or call was sent.`};
  const {error}=await twilioSettingsClient().rpc('save_platform_twilio_settings',{p_actor:actor.userId,p_encrypted:encryptTwilioSettings(config),p_public:publicTwilioSettings(config)});
  if(error) throw new Error(error.message);
- revalidatePath('/admin/settings/twilio'); revalidatePath('/admin/settings'); revalidatePath('/admin/market');
+ revalidatePath('/admin/settings/twilio'); revalidatePath('/admin/settings'); revalidatePath("/admin/system"); revalidatePath('/admin/market');
  return {ok:true,message:`Saved. Connected to ${name}.`};
  } catch(error) {return {ok:false,message:error instanceof Error?error.message:'Could not save Twilio settings.'};}
 }

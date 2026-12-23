@@ -16,6 +16,7 @@ import { useState, type FormEvent } from "react";
 
 type RecoveryBackOfficePanelProps = {
   overview: Extract<RecoveryBackOfficeOverview, { authorized: true }>;
+  adminAccess?: { canManage: boolean; canViewUser: boolean };
   onSaved?: () => void | Promise<void>;
 };
 
@@ -121,12 +122,14 @@ function CaseList({
 }
 
 function RecoveryCaseCard({
+  adminAccess,
   isBusy,
   onSecure,
   onStatus,
   onUpdate,
   recoveryCase,
 }: {
+  adminAccess?: RecoveryBackOfficePanelProps["adminAccess"];
   isBusy: boolean;
   onSecure: (event: FormEvent<HTMLFormElement>, requestId: string) => void;
   onStatus: (event: FormEvent<HTMLFormElement>, requestId: string) => void;
@@ -201,7 +204,7 @@ function RecoveryCaseCard({
               <WorkspaceText text={recoveryCase.details || "No details provided."} />
             </p>
             <p className="mt-2 text-sm text-zinc-600">
-              {recoveryCase.adminCaseId&&recoveryCase.user&&<Link className="mb-3 block font-semibold underline" href={`/admin/users?user=${recoveryCase.user.id}&tab=security`}>Open linked recovery in Users — verify contact, secure access and track completion</Link>}
+              {adminAccess?.canViewUser !== false && recoveryCase.adminCaseId&&recoveryCase.user&&<Link className="mb-3 block font-semibold underline" href={`/admin/users?user=${recoveryCase.user.id}&tab=security`}>Open linked recovery in Users — verify contact, secure access and track completion</Link>}
               <WorkspaceText text="Contact:" /> {recoveryCase.contactEmail ?? "-"} /{" "}
               {recoveryCase.contactPhone ?? "-"}
             </p>
@@ -261,6 +264,7 @@ function RecoveryCaseCard({
         </div>
       </div>
 
+      {adminAccess?.canManage === false ? <p className="px-4 py-3 text-sm text-zinc-600">Read-only access</p> :
       <div className="grid gap-4 border-t border-zinc-100 px-4 py-4 lg:grid-cols-2">
         <form className="grid gap-3" onSubmit={(event) => onUpdate(event, recoveryCase.id)}>
           <input name="request_id" type="hidden" value={recoveryCase.id} />
@@ -338,7 +342,14 @@ function RecoveryCaseCard({
         </form>
 
         <div className="grid gap-3">
-          <form className="grid gap-2" onSubmit={(event) => onSecure(event, recoveryCase.id)}>
+          {adminAccess && !recoveryCase.adminCaseId ? <p className="text-sm text-zinc-600">Securing sessions requires a linked support case.</p> :
+          <form className="grid gap-2" onSubmit={event => {
+            if (adminAccess && !window.confirm(`Revoke sessions and trusted devices for ${recoveryCase.user?.display_name || "account"} (#${recoveryCase.userId.slice(0,8)})?`)) {
+              event.preventDefault();
+              return;
+            }
+            onSecure(event, recoveryCase.id);
+          }}>
             <input name="request_id" type="hidden" value={recoveryCase.id} />
             <label className="grid gap-1.5">
               <span className="text-sm font-semibold text-zinc-950">
@@ -353,9 +364,18 @@ function RecoveryCaseCard({
             <button className={dangerButtonClassName} disabled={isBusy} type="submit">
               <WorkspaceText text={isBusy ? "Securing..." : "Secure account"} />
             </button>
-          </form>
+          </form>}
 
-          <form className="grid gap-2" onSubmit={(event) => onStatus(event, recoveryCase.id)}>
+          {adminAccess && !["active", "suspended"].includes(recoveryCase.user?.status ?? "") ?
+            <p className="text-sm text-zinc-600">Account status cannot be changed from this request.</p> :
+          <form className="grid gap-2" onSubmit={event => {
+            const status = new FormData(event.currentTarget).get("user_status");
+            if (adminAccess && !window.confirm(`Set ${recoveryCase.user?.display_name || "account"} (#${recoveryCase.userId.slice(0,8)}) to ${status}?`)) {
+              event.preventDefault();
+              return;
+            }
+            onStatus(event, recoveryCase.id);
+          }}>
             <input name="request_id" type="hidden" value={recoveryCase.id} />
             <label className="grid gap-1.5">
               <span className="text-sm font-semibold text-zinc-950">
@@ -383,9 +403,9 @@ function RecoveryCaseCard({
             <button className={secondaryButtonClassName} disabled={isBusy} type="submit">
               <WorkspaceText text={isBusy ? "Updating..." : "Update account status"} />
             </button>
-          </form>
+          </form>}
         </div>
-      </div>
+      </div>}
 
       <div className="border-t border-zinc-100 bg-zinc-50 px-4 py-4">
         <h3 className="text-sm font-semibold text-zinc-950">
@@ -416,6 +436,7 @@ function RecoveryCaseCard({
 
 export function RecoveryBackOfficePanel({
   overview,
+  adminAccess,
   onSaved,
 }: RecoveryBackOfficePanelProps) {
   const router = useRouter();
@@ -499,7 +520,7 @@ export function RecoveryBackOfficePanel({
         </p>
       ) : null}
 
-      <section className="content-surface grid gap-3 border-border-subtle bg-white p-4 sm:grid-cols-4 rounded-none border-y shadow-none">
+      {!adminAccess && <section className="content-surface grid gap-3 border-border-subtle bg-white p-4 sm:grid-cols-4 rounded-none border-y shadow-none">
         <div className="content-surface border-zinc-200 p-3 rounded-none border-y shadow-none">
           <p className="text-xs font-semibold uppercase text-zinc-500"><WorkspaceText text="Total" /></p>
           <p className="mt-2 text-2xl font-semibold text-zinc-950">
@@ -528,12 +549,13 @@ export function RecoveryBackOfficePanel({
             {overview.stats.highRisk}
           </p>
         </div>
-      </section>
+      </section>}
 
       {overview.cases.length > 0 ? (
         <div className="grid gap-4">
           {overview.cases.map((recoveryCase) => (
             <RecoveryCaseCard
+              adminAccess={adminAccess}
               isBusy={
                 pendingKey === `case:${recoveryCase.id}` ||
                 pendingKey === `secure:${recoveryCase.id}` ||

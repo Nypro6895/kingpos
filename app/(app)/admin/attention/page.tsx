@@ -25,6 +25,7 @@ async function AttentionPage({ searchParams }: { searchParams: Promise<Record<st
   const actor = await requirePlatformAdmin();
   const kind = params.kind === "location" || params.kind === "user" ? params.kind : "all";
   const view: FollowupView = params.view === "due" || params.view === "overdue" || params.view === "undated" ? params.view : "all";
+  const assignee = params.assignee === "mine" || params.assignee === "unassigned" ? params.assignee : "all";
   const pageSize = [10, 25, 50, 100].includes(Number(params.pageSize)) ? Number(params.pageSize) : 25;
   const allowed = (["user", "location"] as const).filter(value => actor.permissions.includes(value === "user" ? P.usersRead : P.locationsRead));
   const requested = allowed.filter(value => kind === "all" || kind === value);
@@ -34,15 +35,20 @@ async function AttentionPage({ searchParams }: { searchParams: Promise<Record<st
     kind: value, ...await loadOptionalAdminSection(() => loadFollowups(value)),
   })));
   const now = new Date().getTime();
-  const records = filterAdminFollowups(results.flatMap(result => result.data ?? []), view, now);
+  const records = filterAdminFollowups(results.flatMap(result => result.data ?? []), view, now,
+    { assignee, userId: actor.userId });
   const page = Math.max(1, Math.min(Number.parseInt(String(params.page), 10) || 1, Math.ceil(records.length / pageSize)));
-  const href = (nextKind: Kind | "all", nextView: FollowupView) =>
-    `/admin/attention?kind=${nextKind}&view=${nextView}&pageSize=${pageSize}`;
+  const href = (nextKind: Kind | "all", nextView: FollowupView, owner: "all" | "mine" | "unassigned" = assignee) =>
+    `/admin/attention?kind=${nextKind}&view=${nextView}&pageSize=${pageSize}&assignee=${owner}`;
   return <div className="admin-dashboard">
     <AdminPageHeader eyebrow="Support" title="Attention list">Follow-ups in order of due date. Times are Central.</AdminPageHeader>
     {allowed.length > 1 && <nav className="admin-tabs" aria-label="Attention records">
       {(["all", ...allowed] as const).map(value => <Link key={value} href={href(value, view)} aria-current={kind === value ? "page" : undefined}>{labels[value]}</Link>)}
     </nav>}
+    <nav className="admin-queue-summary" aria-label="Follow-up assignee">
+      {([["all", "Everyone"], ["mine", "Assigned to me"], ["unassigned", "Unassigned"]] as const).map(([value, label]) =>
+        <Link key={value} href={href(kind, view, value)} aria-current={assignee === value ? "page" : undefined}>{label}</Link>)}
+    </nav>
     <nav className="admin-queue-summary" aria-label="Follow-up dates">
       {(Object.keys(views) as FollowupView[]).map(value => <Link key={value} href={href(kind, value)} aria-current={view === value ? "page" : undefined}>{views[value]}</Link>)}
     </nav>
@@ -55,7 +61,7 @@ async function AttentionPage({ searchParams }: { searchParams: Promise<Record<st
           const canEdit = actor.permissions.includes(user ? P.usersUpdate : P.locationsUpdateStatus) && actor.permissions.includes(P.dashboardRead);
           return <li key={`${record.target_type}:${record.target_id}`} className="admin-review-card flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200 bg-white p-4">
             <div className="min-w-0 flex-1 basis-64 [overflow-wrap:anywhere]">
-              <Link className="dashboard-link" href={`/admin/${user ? "users" : "locations"}/${record.target_id}`}><strong>{record.name}</strong></Link>
+              <Link className="admin-touch-link dashboard-link" href={`/admin/${user ? "users" : "locations"}/${record.target_id}`}><strong>{record.name}</strong></Link>
               <small> · {user ? "User" : "Business"} · {record.status?.replaceAll("_", " ") || "Status unavailable"}{record.contact && ` · ${record.contact}`}</small>
               <p className="dashboard-attention-reason">{record.reason}</p>
               <div className="flex flex-wrap gap-x-3 gap-y-1">
@@ -71,9 +77,9 @@ async function AttentionPage({ searchParams }: { searchParams: Promise<Record<st
           </li>;
         })}
       </ul>
-      <Pagination basePath="/admin/attention" page={page} pageSize={pageSize} total={records.length} query={{ kind, view }} />
+      <Pagination basePath="/admin/attention" page={page} pageSize={pageSize} total={records.length} query={{ kind, view, assignee }} />
     </> : !results.some(result => result.error) && <EmptyState title="No matching follow-ups">
-      {view === "all" ? "Mark a user or business for follow-up from its profile." : <Link className="dashboard-link" href={href(kind, "all")}>Show all dates →</Link>}
+      {assignee !== "all" ? <Link className="dashboard-link" href={href(kind, view, "all")}>Show everyone →</Link> : view === "all" ? "Mark a user or business for follow-up from its profile." : <Link className="dashboard-link" href={href(kind, "all")}>Show all dates →</Link>}
     </EmptyState>}
   </div>;
 }

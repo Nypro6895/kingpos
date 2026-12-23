@@ -13,7 +13,8 @@ export function followupSchedule(dueAt: string | null | undefined, now: number) 
   return chicagoDay.format(due) === chicagoDay.format(now) ? "today" : "later";
 }
 
-export function filterAdminFollowups(records: AttentionRecord[], view: FollowupView, now: number) {
+export function filterAdminFollowups(records: AttentionRecord[], view: FollowupView, now: number,
+  owner?: { assignee: "mine" | "unassigned" | "all"; userId: string }) {
   // The RPC is ordered by creation, so every authorized page must participate. Parse dates
   // once per unique mark, rather than at every comparison in the cross-kind sort.
   const unique = new Map<string, AttentionRecord>();
@@ -21,6 +22,8 @@ export function filterAdminFollowups(records: AttentionRecord[], view: FollowupV
   const today = view === "due" ? chicagoDay.format(now) : null;
   const selected = [];
   for (const [key, record] of unique) {
+    if (owner?.assignee === "mine" && record.assigned_user_id !== owner.userId) continue;
+    if (owner?.assignee === "unassigned" && record.assigned_user_id) continue;
     const due = record.due_at ? Date.parse(record.due_at) : Number.POSITIVE_INFINITY;
     const scheduled = Number.isFinite(due);
     if (view === "undated" && scheduled) continue;

@@ -67,7 +67,7 @@ async function AdminUserDetailPage({ params, searchParams }: { params: Promise<{
           </AdminActionForm>
         </details></AdminSection>}
         <AdminSection title="Related support cases">{detail.related_reports.length ? <FieldGrid>{detail.related_reports.map(report => <Field key={report.id} label={report.report_number} value={<Link className="font-medium text-orange-700" href={`/admin/reports/${report.id}`}>{report.summary} · {report.status}</Link>}/>)}</FieldGrid> : <EmptyState title="No related support cases"/>}</AdminSection>
-        {can(P.notificationsSend) && ["active","pending_deletion"].includes(user.status) && <AdminSection title="Send notification"><details id="send-notification" open={query.notify === "1"}><summary className="mb-3 cursor-pointer text-sm font-semibold">Compose an in-app message</summary><NotificationComposer userId={user.id}/></details></AdminSection>}
+        {can(P.notificationsSend) && ["active","pending_deletion"].includes(user.status) && <AdminSection title="Send notification"><details id="send-notification" open={query.notify === "1"}><summary className="mb-3 cursor-pointer text-sm font-semibold">Compose an in-app message</summary><NotificationComposer userId={user.id} recipientName={name}/></details></AdminSection>}
       </div>
       <aside>
         <AdminSection title="Business access"><FieldGrid><Field label="Businesses" value={stores.data?.length ?? "Unavailable"}/><Field label="Platform role" value={detail.platform_membership?.role_name ?? "Standard user"}/><Field label="Details" value={<Link className="text-orange-700" href={`${basePath}?tab=memberships`}>View memberships →</Link>}/></FieldGrid></AdminSection>

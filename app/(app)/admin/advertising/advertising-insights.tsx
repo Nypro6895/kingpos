@@ -2,27 +2,26 @@
 import { useState, type FormEvent } from "react";
 import type { Campaign } from "@/types/explore-advertising";
 import {
-  DEFAULT_ADVERTISING_LIMITS,
   type AdvertisingLimits,
   type AdvertisingReportRow,
 } from "@/types/advertising-report";
+import { SectionError } from "../_components/optional-section";
 import { saveAdvertisingLimitsAction } from "./actions";
 import styles from "./advertising.module.css";
 export function AdvertisingInsights({
   campaigns,
-  rows,
-  limits = DEFAULT_ADVERTISING_LIMITS,
+  rows: data,
+  limits,
 }: {
   campaigns: Campaign[];
-  rows: AdvertisingReportRow[];
-  limits?: AdvertisingLimits;
+  rows: AdvertisingReportRow[] | null;
+  limits: AdvertisingLimits | null;
 }) {
   const [days, setDays] = useState(30);
   const [device, setDevice] = useState("all");
   const [audience, setAudience] = useState("all");
-  const [values, setValues] = useState(limits);
-  const [message, setMessage] = useState("");
-  const [pending, setPending] = useState(false);
+  const rows = data ?? [];
+
   const today = new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Chicago",
   }).format(new Date());
@@ -58,25 +57,10 @@ export function AdvertisingInsights({
   );
   const rate = (value: number, total: number) =>
     total ? ((value / total) * 100).toFixed(1) + "%" : "—";
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setPending(true);
-    setMessage("");
-    try {
-      const form = new FormData();
-      for (const [key, value] of Object.entries(values))
-        form.set(key, String(value));
-      const result = await saveAdvertisingLimitsAction(form);
-      setMessage(result.message);
-    } catch {
-      setMessage("Settings could not be saved. Please try again.");
-    } finally {
-      setPending(false);
-    }
-  }
   return (
     <section>
       <h2 className={styles.sectionTitle}>Performance</h2>
+      {!data ? <SectionError message="Performance data could not load." /> : <>
       <div className={styles.previewControls}>
         <label>
           Period
@@ -170,7 +154,33 @@ export function AdvertisingInsights({
           after visitors see or click an ad.
         </p>
       ) : null}
+      </>}
       <h2 className={styles.sectionTitle}>Session limits</h2>
+      {limits ? <SessionLimits limits={limits} /> : <SectionError message="Session limits could not load. Retry before making changes." />}
+    </section>
+  );
+}
+
+function SessionLimits({ limits }: { limits: AdvertisingLimits }) {
+  const [message, setMessage] = useState("");
+  const [pending, setPending] = useState(false);
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    const form = new FormData(event.currentTarget);
+    setPending(true);
+    setMessage("");
+    try {
+      const result = await saveAdvertisingLimitsAction(form);
+      setMessage(result.message);
+    } catch {
+      setMessage("Settings could not be saved. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
+  return (
+    <>
       <p className={styles.metricHelp}>
         Shared across tabs and page navigation in the same browser. Set total or
         popup limit to 0 to disable that delivery. Changes apply to new
@@ -203,13 +213,10 @@ export function AdvertisingInsights({
                 min={min}
                 max={max}
                 step="1"
-                value={values[key]}
-                onChange={(e) =>
-                  setValues((current) => ({
-                    ...current,
-                    [key]: Number(e.target.value),
-                  }))
-                }
+                required
+                name={key}
+                defaultValue={limits[key]}
+                onChange={() => setMessage("")}
               />
             </label>
           ))}
@@ -221,6 +228,6 @@ export function AdvertisingInsights({
           <p role="status">{message}</p>
         </div>
       </form>
-    </section>
+    </>
   );
 }

@@ -17,10 +17,14 @@ export function CampaignForm({
   campaign,
   onSaved,
   onCancel,
+  onDirty,
+  onSaving,
 }: {
   campaign?: Campaign;
   onSaved: (campaign: Campaign) => void;
   onCancel: () => void;
+  onDirty: () => void;
+  onSaving: (saving: boolean) => void;
 }) {
   const date = (value?: string | null) =>
     value ? new Date(value).toISOString().slice(0, 16) : "";
@@ -65,6 +69,7 @@ export function CampaignForm({
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
   const change = (key: string, value: string) => {
+    onDirty();
     setValues((current) => ({ ...current, [key]: value }));
     setErrors((current) => ({ ...current, [key]: "" }));
   };
@@ -122,6 +127,7 @@ export function CampaignForm({
     event.preventDefault();
     const element = event.currentTarget;
     setPending(true);
+    onSaving(true);
     setErrors({});
     setMessage("");
     const data = new FormData();
@@ -184,6 +190,7 @@ export function CampaignForm({
       }
     } finally {
       setPending(false);
+      onSaving(false);
     }
   }
   return (
@@ -197,7 +204,7 @@ export function CampaignForm({
           Back to list
         </button>
       </div>
-      <form onSubmit={submit} noValidate className={styles.form}>
+      <form onChangeCapture={onDirty} onSubmit={submit} noValidate className={styles.form}>
         <fieldset disabled={pending} className={styles.fields}>
           {control("name", "Campaign name")}
           {control("kind", "Format", "select", [

@@ -17,7 +17,8 @@ export async function saveAdvertisingLimitsAction(form: FormData) {
     ["minPopupGapSeconds", 8, 3600],
     ["sessionMinutes", 5, 120],
   ] as const) {
-    const value = Number(form.get(key));
+    const raw = form.get(key);
+    const value = typeof raw === "string" && raw.trim() ? Number(raw) : NaN;
     if (!Number.isInteger(value) || value < min || value > max)
       return {
         ok: false,

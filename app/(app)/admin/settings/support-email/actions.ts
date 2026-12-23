@@ -35,7 +35,7 @@ export async function saveSupportEmailSettingsAction(form: FormData): Promise<Ad
     const visible = publicSupportEmailConfig(config);
     const { error } = await supportServiceClient().rpc("save_platform_support_email_settings", { p_actor: actor.userId, p_encrypted: encryptSupportEmail(config), p_public: { from: visible.from, enabled: visible.enabled, keyConfigured: visible.keyConfigured, domainVerified: visible.domainVerified } });
     if (error) throw new Error("Email settings could not be saved.");
-    revalidatePath("/admin/settings/support-email"); revalidatePath("/admin/settings"); revalidatePath("/admin/market"); revalidatePath("/admin/inbox", "layout");
+    revalidatePath("/admin/settings/support-email"); revalidatePath("/admin/settings"); revalidatePath("/admin/system"); revalidatePath("/admin/market"); revalidatePath("/admin/inbox", "layout");
     return { ok: true, message: config.enabled ? "Support email connected. Admins can now reply directly from Inbox." : "Direct email disabled. Messages continue to arrive in Inbox." };
   } catch (error) { return { ok: false, message: error instanceof Error ? error.message : "Unable to save support email settings." }; }
 }

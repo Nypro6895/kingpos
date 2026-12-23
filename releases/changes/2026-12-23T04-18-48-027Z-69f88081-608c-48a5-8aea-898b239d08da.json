@@ -1,0 +1,36 @@
+{
+  "kind": "change",
+  "changeId": "admin-workspace-20261222",
+  "status": "working",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "app/(app)/admin/_components/notification-composer.tsx",
+    "app/(app)/admin/_components/entity-picker.tsx",
+    "app/(app)/admin/notifications/page.tsx",
+    "app/(app)/admin/inbox/[threadId]/page.tsx",
+    "app/(app)/admin/plugins/campaigns/page.tsx",
+    "app/(app)/admin/_components/admin-ui.tsx",
+    "app/(app)/admin/_components/admin-topbar.tsx",
+    "app/(app)/admin/_components/admin-navigation.tsx",
+    "lib/admin-campaign-filters.ts",
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "commit": "2e2519524ea97ccc1c5de1d3e630909c989f384d"
+  },
+  "summary": "Simplify permission-aware navigation and improve recipient verification, support handoffs and campaign alerts after the Admin feature-by-feature review.",
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Local admin UX checks",
+      "result": "pending"
+    }
+  ],
+  "id": "69f88081-608c-48a5-8aea-898b239d08da",
+  "recordedAt": "2026-12-23T04:18:48.027Z",
+  "worktree": "C:\\Reylumi-worktrees\\admin-workspace-20261222",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

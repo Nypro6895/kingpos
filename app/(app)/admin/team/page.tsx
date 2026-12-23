@@ -55,9 +55,10 @@ async function AdminTeamPage({ searchParams }: TeamPageProps) {
     PLATFORM_ADMIN_PERMISSIONS.teamManage,
   );
 
+  const canReadUsers = hasAdminPermission(context, PLATFORM_ADMIN_PERMISSIONS.usersRead);
   return (
     <>
-      <AdminPageHeader eyebrow="Team" title="Platform Admin Team" actions={canManage ? <Link className="dashboard-button dashboard-button-primary" href="/admin/team?compose=1#add-admin">Add admin</Link> : undefined}>
+      <AdminPageHeader eyebrow="Team" title="Platform Admin Team" actions={canManage && canReadUsers ? <Link className="dashboard-button dashboard-button-primary" href="/admin/team?compose=1#add-admin">Add admin</Link> : undefined}>
         Independent platform admin membership. Tenant owners are not platform
         admins unless explicitly added here.
       </AdminPageHeader>
@@ -103,9 +104,9 @@ async function AdminTeamPage({ searchParams }: TeamPageProps) {
                 key={member.id}
               >
                 <div className="md:col-span-3">
-                  <Link href={`/admin/users/${member.user_id}`} className="font-semibold text-orange-700">
+                  {canReadUsers ? <Link href={`/admin/users/${member.user_id}`} className="admin-touch-link font-semibold text-orange-700">
                     {member.user_display_name ?? member.user_email ?? member.user_id}
-                  </Link>
+                  </Link> : <strong>{member.user_display_name ?? member.user_email ?? member.user_id}</strong>}
                   <p className="mt-1 break-all text-xs text-zinc-500">
                     {member.user_email ?? member.user_id}
                   </p>
@@ -122,10 +123,11 @@ async function AdminTeamPage({ searchParams }: TeamPageProps) {
                 <div className="text-sm text-zinc-600 md:col-span-3">
                   {formatAdminDateTime(member.updated_at)}
                 </div>
-                {canManage ? (
+                {canManage && context.userId === member.user_id ? <p className="text-xs text-zinc-600 md:col-span-12">Your membership can only be changed by another authorized admin.</p> : canManage ? (
                   <details className="admin-compact-editor md:col-span-12"><summary>Edit membership</summary>
                   <AdminActionForm
                     action={updateAdminTeamMembershipAction}
+                    confirmMessage={`Update admin access for ${member.user_display_name || member.user_email || "user"} (#${member.user_id.slice(0, 8)})?`}
                     className="grid gap-3 rounded-lg border border-zinc-200 bg-zinc-50 p-3 md:grid-cols-4 md:items-end"
                   >
                     <input name="membership_id" type="hidden" value={member.id} />
@@ -163,10 +165,11 @@ async function AdminTeamPage({ searchParams }: TeamPageProps) {
         />
       </AdminSection>
 
-      {canManage ? (
+      {canManage && canReadUsers ? (
         <AdminSection title="Add Existing User"><details id="add-admin" open={params.compose === "1"} className="admin-compact-editor"><summary>Add a platform admin</summary>
           <AdminActionForm
             action={createAdminTeamMembershipAction}
+            confirmMessage="Grant the selected user admin access with this role?"
             className="grid gap-4 rounded-lg border border-zinc-200 bg-white p-4 shadow-sm lg:grid-cols-3"
           >
             <EntityPicker kind="user" label="Existing user" name="user_id" required/>
