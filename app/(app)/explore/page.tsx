@@ -3,6 +3,9 @@ import { publicMetadata } from "@/lib/public-seo";
 export const metadata = publicMetadata({ title: "Explore salons, beauty looks and public posts | Reylumi", description: "Discover salons, beauty professionals, customer photos and public beauty posts on Reylumi. Explore services and find your next appointment.", path: "/explore" });
 import { withExperiencePage } from "@/components/experience-page";
 import { Suspense } from "react";
+import { headers } from "next/headers";
+import { EXPLORE_REQUEST_ID_HEADER, exploreRequestId } from "@/lib/explore-error-diagnostics";
+import { traceExploreRead } from "@/lib/explore-error-server";
 import { ExploreStartupShell } from "@/app/explore/explore-startup-shell";
 import { ExploreProgressiveClient } from "@/app/explore/explore-progressive-client";
 import { prepareExploreStartupFeed } from "@/lib/explore-startup-feed-server";
@@ -18,7 +21,7 @@ import { redirect } from "next/navigation";
 import type { ExploreUtilityContent, ExploreLocationSource } from "@/types/explore";
 import { buildQuickActions, buildExploreDiscoveryContent, getExploreUtilityContent, stringParam, clean, parsePage, type ExplorePageProps } from "@/lib/explore-page-resource-server";
 
-async function ExploreCorePage({ searchParams }: ExplorePageProps) {
+async function ExploreCorePage({ searchParams }: ExplorePageProps, requestId: string) {
   const params = (await searchParams) ?? {};
   const rawQuery = clean(stringParam(params.q));
   const requestedLocation = clean(stringParam(params.location));
@@ -45,9 +48,9 @@ async function ExploreCorePage({ searchParams }: ExplorePageProps) {
   const hasExplicitSearchParams = Boolean(
     rawQuery || (requestedLocation && stringParam(params.browse) !== "1") || category || target !== "auto" || Object.keys(filters).length > 0 || page > 1,
   );
-  const contextPromise = getCurrentBusinessContext();
+  const contextPromise = traceExploreRead("identity", requestId, () => getCurrentBusinessContext());
   const context = await contextPromise;
-  const workspaceLocationPromise = runReadWithDeadline(getExploreWorkspaceLocation(context), 8_000);
+  const workspaceLocationPromise = traceExploreRead("workspace", requestId, () => runReadWithDeadline(getExploreWorkspaceLocation(context), 8_000));
   const quickActionsPromise = buildQuickActions(context).catch(() => []);
   const utilityContentPromise = hasExplicitSearchParams ? Promise.resolve<ExploreUtilityContent>({
     bookingLoadError:false,notificationLoadError:false,notifications:[],unreadNotificationCount:0,upcomingBooking:null,
@@ -56,10 +59,10 @@ async function ExploreCorePage({ searchParams }: ExplorePageProps) {
   const urlSource = stringParam(params.locationSource);
   const locationInputSource = urlSource === "gps" || urlSource === "activity" || urlSource === "saved" || urlSource === "workspace" || urlSource === "none" ? urlSource : undefined;
   const requestedScope = stringParam(params.scope);
-  const routing = await runReadWithDeadline(resolveExploreQueryRouting({ query: rawQuery, category, location: requestedLocation, locationSource: locationInputSource,
+  const routing = await traceExploreRead("routing", requestId, () => runReadWithDeadline(resolveExploreQueryRouting({ query: rawQuery, category, location: requestedLocation, locationSource: locationInputSource,
     target: hasExplicitSearchParams ? target : "salons", scopePolicy: requestedScope === "fixed" || requestedScope === "expandable" ? requestedScope : undefined }, {
     fallbackLocation: hasLocationParam ? "" : workspaceLocation.label, fallbackSource: workspaceLocation.source,
-  }), 8_000);
+  }), 8_000));
   const queryLocation = routing.locationOrigin === "query" ? routing.location : "";
   const query = routing.query;
   const effectiveLocation = routing.location;
@@ -164,10 +167,11 @@ async function ExplorePage({ searchParams }: ExplorePageProps) {
   }
   // Start the authoritative load before awaiting the shared identity. Returning
   // this Suspense shell does not wait for search, optional rails or feed hydration.
-  const content = runReadWithDeadline(ExploreCorePage({ searchParams: Promise.resolve(params) }), 15_000);
+  const requestId = exploreRequestId((await headers()).get(EXPLORE_REQUEST_ID_HEADER)) ?? crypto.randomUUID();
+  const content = traceExploreRead("startup", requestId, () => runReadWithDeadline(ExploreCorePage({ searchParams: Promise.resolve(params) }, requestId), 15_000));
   // Identity may fail before the stream is returned; keep the parallel read handled.
   void content.catch(() => {});
-  const context = await getCurrentBusinessContext();
+  const context = await traceExploreRead("identity", requestId, () => getCurrentBusinessContext());
   const source = stringParam(params.locationSource);
   return <Suspense fallback={<ExploreStartupShell query={clean(stringParam(params.q))} category={clean(stringParam(params.category)) || "All"}
     location={clean(stringParam(params.location))} source={source === "gps" || source === "activity" || source === "saved" || source === "workspace" ? source : params.location ? "manual" : "none"}

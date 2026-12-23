@@ -6,6 +6,7 @@ import { ABUSE_DEVICE_COOKIE, ABUSE_HEADER, ABUSE_SIGNATURE_HEADER, abuseSigning
 import { refreshRequestSession } from "@/lib/supabase/refresh-session";
 import { ADMIN_SESSION_COOKIE, readAdminSession, touchAdminSession, sessionCookieOptions } from "@/lib/supabase/session-policy";
 import { APP_LOCAL_TRACE_REQUEST_ID, APP_LOCAL_TRACE_PROXY_REFRESH, APP_LOCAL_TRACE_PROXY_FAILURE, appLocalTraceRequestId, stripAppLocalCommandTraceHeaders, appLocalTraceNow, appLocalTraceDuration } from "@/lib/app-local-command-trace-protocol";
+import { EXPLORE_REQUEST_ID_HEADER } from "@/lib/explore-error-diagnostics";
 
 export async function proxy(request: NextRequest) {
   // Apple's association crawler has no user session. Serve this public OS
@@ -26,6 +27,10 @@ export async function proxy(request: NextRequest) {
     return response;
   }
   const headers = new Headers(request.headers);
+  // Never trust a browser-supplied correlation ID or persist one across requests.
+  headers.delete(EXPLORE_REQUEST_ID_HEADER);
+  const exploreRequestId = request.nextUrl.pathname === "/explore" || request.nextUrl.pathname.startsWith("/explore/") ? crypto.randomUUID() : null;
+  if (exploreRequestId) headers.set(EXPLORE_REQUEST_ID_HEADER, exploreRequestId);
   // The route is set here, never trusted from an incoming browser header.
   headers.set("x-reylumi-pos-path", request.nextUrl.pathname);
   stripAppLocalCommandTraceHeaders(headers);
@@ -44,6 +49,7 @@ export async function proxy(request: NextRequest) {
     } catch { /* Preserve the refresh result if diagnostics fail. */ }
   }
   const withTrace = <T extends NextResponse>(response: T): T => {
+    if (exploreRequestId) response.headers.set(EXPLORE_REQUEST_ID_HEADER, exploreRequestId);
     for (const header of privateCapabilityResponseHeaders(request.nextUrl.pathname)) response.headers.set(header.key, header.value);
     try { if (traceRequestId) response.headers.set(APP_LOCAL_TRACE_REQUEST_ID, traceRequestId); } catch { /* Headers are diagnostic only. */ }
     return response;
