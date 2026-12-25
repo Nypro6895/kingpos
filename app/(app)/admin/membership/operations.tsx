@@ -82,7 +82,7 @@ export function GrantForm({plans,initial,busy,close,submit}:{plans:MembershipPla
   const price=months===12?config?.annual_cents:months===1?config?.monthly_cents:null;
   async function save(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!salon||!config||!pl?.selling||!pl.published_version){setError('Choose a salon and a published plan open for enrollment.');return;}const f=new FormData(e.currentTarget);if(e.currentTarget.querySelector('[aria-invalid="true"]')){setError('Correct the payment amount.');return;}setError('');const exactStart=initial.mode==='renew'&&renewalStart&&start===localTime(new Date(renewalStart))?renewalStart:new Date(start).toISOString();await submit({action:'grant',salon_id:salon.id,key,version_id:pl.published_version,source,months,starts_at:exactStart,replace_id:initial.mode==='replace'?initial.term?.id:null,amount_cents:custom?amount:price,payment_method:method,payment_reference:f.get('reference'),reason:f.get('reason')});}
   let endText='';try{const d=new Date(start);const originalDay=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+months);const last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();d.setUTCDate(Math.min(originalDay,last));endText=date(d.toISOString());}catch{/* invalid input is caught by native required validation */}
-  return <form onSubmit={save} className={s.panel}><div className={s.subheading}><h2>{initial.mode==='renew'?'Renew membership':initial.mode==='replace'?'Replace current plan':'Add salon to a plan'}</h2><button type="button" onClick={close}>Close</button></div><fieldset disabled={busy} className={s.fieldset}>
+  return <form onSubmit={save} className={s.panel}><div className={s.subheading}><h2>{initial.mode==='renew'?'Renew membership':initial.mode==='replace'?'Replace current plan':'Assign plan to a salon'}</h2><button type="button" onClick={close}>Close</button></div><fieldset disabled={busy} className={s.fieldset}>
     {!salon?<SalonPicker onSelect={selected=>{setSalon(selected);setError('');}}/>:<div className={s.selectedSalon}><strong>{salon.name}</strong>{salon.profile_name&&salon.profile_name!==salon.name&&<small>Profile: {salon.profile_name}</small>}<small>Salon ID: {salon.id}</small>{!initial.salon&&<button type="button" onClick={()=>{setSalon(undefined);setError('');}}>Change salon</button>}</div>}
     <div className={s.formGrid}><Field label="Plan"><select value={key} onChange={e=>{setKey(e.target.value as typeof key);setCustom(false);}}>{plans.map(x=><option key={x.key} value={x.key} disabled={!x.selling||!x.published_version}>{x.published_config?.name??x.config.name}{!x.selling?' · enrollment closed':''}</option>)}</select></Field><Field label="Duration"><select value={months} onChange={e=>{setMonths(Number(e.target.value));setCustom(false);}}>{[1,3,6,12].map(x=><option key={x} value={x}>{x} month{x>1?'s':''}</option>)}</select></Field><Field label="Starts · your local time"><input type="datetime-local" required value={start} disabled={initial.mode==='replace'} onChange={e=>setStart(e.target.value)}/></Field><Field label="Grant / payment source"><select value={source} onChange={e=>setSource(e.target.value)}><option value="manual">Manual access · no payment</option><option value="paid_manual">Payment verified by admin</option><option value="trial">Trial · no payment</option><option value="gift">Gift · no payment</option></select></Field></div>
     {source==='paid_manual'&&<div className={s.formGrid}><Field label="Payment method"><select value={method} onChange={e=>setMethod(e.target.value)}>{config?.payment_methods.map(x=><option key={x} value={x}>{x}</option>)}</select></Field><Field label="Payment reference / receipt"><input name="reference" required minLength={3} maxLength={200}/></Field><label className={s.check}><input type="checkbox" checked={custom} onChange={e=>setCustom(e.target.checked)}/>Custom received amount</label>{custom?<MoneyField label="Received amount · USD" value={amount} setValue={setAmount}/>:<p>Received amount: <strong>{price===null||price===undefined?'Set a custom amount for this duration':membershipMoney(price)}</strong></p>}</div>}
@@ -93,9 +93,10 @@ export function GrantForm({plans,initial,busy,close,submit}:{plans:MembershipPla
   </fieldset></form>;
 }
 
-export function CreditAdjustment({ membership, balances, busy, close, command }: {
+export function CreditAdjustment({ membership, balances, busy, saving=busy, close, command }: {
   membership: SalonMembership;
   balances?: MembershipDetail["balances"];
+  saving?: boolean;
   busy: boolean;
   close: () => void;
   command: Command;
@@ -109,13 +110,14 @@ export function CreditAdjustment({ membership, balances, busy, close, command }:
   const next = current == null ? null : current + delta;
   return <form className={s.inlineForm} onSubmit={async event => {
     event.preventDefault();
+    if (busy) return;
     const form = new FormData(event.currentTarget);
     const result = await command({action:"adjust_credit", membership_id:membership.id, resource, delta, reason:form.get("reason")});
     if (result) close();
   }}>
     <div className={s.subheading}>
       <h2>Adjust balance · {membership.salon_name}</h2>
-      <button type="button" onClick={close} disabled={busy}>Close</button>
+      <button type="button" onClick={close} disabled={saving}>Close</button>
     </div>
     <fieldset className={s.fieldset} disabled={busy}>
       <div className={s.quickFields}>

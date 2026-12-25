@@ -193,6 +193,20 @@ try {
     .getByRole("button", { name: "Save information", exact: true })
     .waitFor();
   await page.locator('input[name="name"]').fill("Bloom Salon Updated");
+  for (const dismiss of [
+    () => page.keyboard.press("Escape"),
+    () => page.getByLabel("Close business details").click(),
+    () => page.getByRole("button", { name: "Cancel", exact: true }).click(),
+    () => page.getByLabel("Details of Luna Nail Studio", { exact:true }).click(),
+    () => page.getByLabel("Status", { exact: true }).selectOption("inactive"),
+    () => page.getByRole("link", {name:/Open full profile/}).click(),
+  ]) {
+    let prompted = false;
+    page.once("dialog", async dialog => { prompted = true; await dialog.dismiss(); });
+    await dismiss();
+    assert.ok(prompted, "Changing business context must confirm discarding the draft");
+    assert.equal(await page.locator('input[name="name"]').inputValue(),"Bloom Salon Updated");
+  }
   await page.locator('textarea[name="reason"]').fill("Correct business name");
   await page
     .getByRole("button", { name: "Save information", exact: true })
@@ -203,6 +217,7 @@ try {
       .data.location_id,
     items[1].id,
   );
+  await page.getByLabel("More actions for Bloom Salon", { exact: true }).click();
   await page.getByLabel("Disable Bloom Salon", { exact: true }).click();
   await page.locator('textarea[name="reason"]').fill("Temporary closure");
   await page
@@ -264,6 +279,14 @@ try {
    assert.deepEqual(metrics.undersized,[],`Small hit targets at ${width}px`);
    if([320,390,568,768,1024,1366].includes(width))await page.screenshot({path:`${out}/directory-${width}x${height}.png`});
    if(width===768 || width===820 || width===1024)assert.ok(metrics.firstRow<=135,`Tall tablet row at ${width}px: ${metrics.firstRow}px`);
+   const more=page.getByLabel("More actions for Luna Nail Studio",{exact:true});
+   await more.click();
+   await page.waitForFunction(()=>document.querySelector('details[name="business-actions"][open]')?.dataset.side);
+   const menu=await more.locator("../div").boundingBox();
+   assert.ok(menu && menu.x>=0 && menu.y>=0 && menu.x+menu.width<=width+1 && menu.y+menu.height<=height+1, "Menu must remain inside "+width+"×"+height);
+   await page.getByLabel("Follow up Luna Nail Studio",{exact:true}).click({trial:true});
+   await page.keyboard.press("Escape");
+   await page.locator('details[name="business-actions"][open]').waitFor({state:'hidden'});
    measurements.push({width,height,...metrics});
  }
  fs.writeFileSync(out+'/layout.json',JSON.stringify(measurements,null,2));

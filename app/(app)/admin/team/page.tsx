@@ -92,8 +92,8 @@ async function AdminTeamPage({ searchParams }: TeamPageProps) {
               <div className="grid grid-cols-12 gap-3">
                 <div className="col-span-3">User</div>
                 <div className="col-span-2">Role</div>
-                <div className="col-span-2">Status</div>
-                <div className="col-span-2">User status</div>
+                <div className="col-span-2">Admin access</div>
+                <div className="col-span-2">Account</div>
                 <div className="col-span-3">Updated</div>
               </div>
             }
@@ -115,10 +115,10 @@ async function AdminTeamPage({ searchParams }: TeamPageProps) {
                   {member.role_name}
                 </div>
                 <div className="md:col-span-2">
-                  <StatusBadge value={member.status} />
+                  <span className="mr-2 text-sm text-zinc-600 md:hidden">Admin access</span><StatusBadge value={member.status} />
                 </div>
                 <div className="md:col-span-2">
-                  <StatusBadge value={member.user_status} />
+                  <span className="mr-2 text-sm text-zinc-600 md:hidden">Account</span><StatusBadge value={member.user_status} />
                 </div>
                 <div className="text-sm text-zinc-600 md:col-span-3">
                   {formatAdminDateTime(member.updated_at)}

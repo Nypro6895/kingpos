@@ -91,6 +91,7 @@ async function audit({ permissions = [], params = {}, items = [] } = {}) {
       assert.equal(required, P.auditRead);
       return { permissions: [P.auditRead, ...permissions] };
     } },
+    "@/lib/admin-audit-changes": load("lib/admin-audit-changes.ts"),
     "@/lib/platform-admin/audit": { searchPlatformAdminAuditLogs: async input => {
       args = input;
       return { items, page: 3, page_size: 50, total: 140 };
@@ -139,4 +140,53 @@ test("audit uses the same five permission-checked target links as the dashboard 
     const { html } = await audit({ permissions: [permission], items });
     assert.deepEqual([...html.matchAll(/href="([^"]+)"/g)].map(match => match[1]), [`/admin/${route}/${id}`]);
   }
+});
+
+test("audit summarizes changed fields only and preserves the full escaped record", async () => {
+  const { adminAuditChanges } = load("lib/admin-audit-changes.ts");
+  const before = { role: "old", archived: null, stable: [{ a: 2, b: 1 }] };
+  const after = { role: "new", added: false, stable: [{ b: 1, a: 2 }] };
+  assert.deepEqual(adminAuditChanges(before, after).map(x => x.key), ["role", "archived", "added"]);
+  assert.equal(adminAuditChanges(before, null), null);
+  const { html } = await audit({ items: [{ id, action: "edit", before_data: before, after_data: after }] });
+  assert.match(html, /<dt[^>]*>role<\/dt>/);
+  assert.doesNotMatch(html, /<dt[^>]*>stable<\/dt>/);
+  assert.match(html, /Full recorded data/);
+  assert.match(html, /stable/);
+});
+
+test("plugin directory avoids unrelated system reads, keeps owner checks and loads deposit policy only for its editor", async () => {
+  const calls = [];
+  let owner = true;
+  const record = (name, result = null) => async () => { calls.push(name); return result; };
+  const { MarketSystemWorkspace } = load(admin + "market/system-workspace.tsx", {
+    "next/navigation": { notFound: () => { throw Error("denied"); } },
+    "@/lib/platform-admin/auth": { requirePlatformAdmin: async permission => {
+      assert.equal(permission, P.teamManage);
+      return { roleSlug: owner ? "platform_owner" : "support_agent" };
+    } },
+    "@/lib/platform-admin/permissions": types,
+    "@/lib/market-payments": { marketPaymentSettings: record("deposits", {}), marketServiceClient: () => ({
+      from: name => { calls.push(name); return { select() { return this; }, order() { return this; }, limit: async () => ({ data: [] }) }; },
+    }) },
+    "@/lib/platform-payment": { paymentConfig: record("payment") },
+    "@/lib/twilio-settings": { getTwilioSettings: record("sms") },
+    "@/lib/support-email": { getSupportEmailConfig: record("email") },
+    "@/lib/market-card-rules": { CARD_PLUGINS: [], cardMoney: () => "USD" },
+    "@/lib/market-tax": { loadMarketTaxAdminState: record("tax", { settings: {}, provider: {} }) },
+    "./billing-data": { loadMarketBillingAdminState: record("catalog", {
+      catalog: [{ plugin_id: "booking-deposit", name: "Booking deposit", version: 1 }],
+      settings: { tax_bps: 0, fee_bps: 0, fixed_fee_cents: 0 }, orders: [], ledger: [], refunds: [], receipts: [],
+    }) },
+  });
+  await MarketSystemWorkspace({ section: "plugins" });
+  assert.deepEqual(calls.splice(0), ["catalog"]);
+  await MarketSystemWorkspace({ section: "plugins", pluginId: "booking-deposit" });
+  assert.deepEqual(calls.splice(0), ["catalog", "deposits", "tax"]);
+  await MarketSystemWorkspace({ section: "system" });
+  assert.deepEqual(calls.splice(0), ["catalog", "payment", "sms", "email", "market_card_purchases", "market_card_events",
+    "market_card_invoices", "market_system_audit", "tax"]);
+  owner = false;
+  await assert.rejects(MarketSystemWorkspace({ section: "plugins" }), /denied/);
+  assert.deepEqual(calls, []);
 });

@@ -82,6 +82,7 @@ function NotificationDraft({ userId, recipientName, onSent }: ComposerProps) {
         <p className="text-sm">Recipient <strong>{recipientLabel(recipient)}</strong></p>
       </> : <EntityPicker key={pickerKey} kind="user" name="user_id" label="Recipient" required inlineResults
         onSelectionChange={item => { setSelection(item); setPreview(null); }} />}
+      {!userId && recipient && <p className="admin-notification-recipient text-sm md:hidden">To <strong>{recipientLabel(recipient)}</strong></p>}
       <label className="grid min-w-0 gap-1 text-sm font-medium">Title
         <input name="title" value={title} maxLength={120} required className={fieldClass}
           onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) event.preventDefault(); }}

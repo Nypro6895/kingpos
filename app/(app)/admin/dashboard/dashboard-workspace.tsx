@@ -12,6 +12,7 @@ import type { AdminActionResult } from "../_components/action-form";
 import type { DashboardDetailPanel } from "./dashboard-detail";
 import { DashboardActionForm } from "./dashboard-action-form";
 import { dashboardBulkAssignAction } from "./actions";
+import { focusSupportInput } from "../inbox/support-editing";
 
 function Chevron({ open }: { open: boolean }) { return <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" style={{ transform: open ? "rotate(90deg)" : undefined }}><path d="m9 5 7 7-7 7" /></svg>; }
 function queueAction(kind: DashboardQueueItem["kind"], permissions: readonly string[]) {
@@ -39,7 +40,25 @@ function QueueRow({ item, loadedAt, userId, actionLabel, selectable, selected, a
   const [loading, setLoading] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const panel = useRef<HTMLDivElement>(null);
+  const replyTrigger = useRef<HTMLButtonElement | null>(null);
   const [dirty, setDirty] = useState(false);
+  useEffect(() => {
+    if (loading || !expanded || !detail || !replyTrigger.current) return;
+    const trigger = replyTrigger.current;
+    replyTrigger.current = null;
+    // A slow response must not pull focus back from another control.
+    if (document.activeElement !== trigger && document.activeElement !== document.body) return;
+    const reply = panel.current?.querySelector<HTMLTextAreaElement>("textarea[data-support-input]");
+    if (detail.data.kind === "inbox" && reply) {
+      if (detail.data.emailReady && detail.data.detail.thread.status !== "spam"
+        && !detail.data.detail.messages.some(message => message.kind === "email_reply" && ["sending", "unknown"].includes(message.delivery_status))) {
+        focusSupportInput(reply);
+      } else {
+        reply.form?.scrollIntoView({ block: "center" });
+        reply.form?.querySelector("select")?.focus({ preventScroll: true });
+      }
+    }
+  }, [detail, expanded, loading]);
   useEffect(() => {
     if (!expanded) return;
     // A refresh of a different row must not unmount a draft or retry a failed submission.
@@ -65,7 +84,7 @@ function QueueRow({ item, loadedAt, userId, actionLabel, selectable, selected, a
   const toggle = () => {
     if (expanded && (dirty || panel.current?.querySelector('[data-admin-draft="true"]')) && !window.confirm("Discard unsaved changes in this request?")) return;
     setDirty(false);
-    if (expanded) setDetail(null);
+    if (expanded) { setDetail(null); replyTrigger.current = null; }
     setExpanded(!expanded);
   };
   function completeDetail(result: AdminActionResult) {
@@ -88,7 +107,10 @@ function QueueRow({ item, loadedAt, userId, actionLabel, selectable, selected, a
         {item.linkedCase?.assignedUserId && item.linkedCase.assignedUserId !== item.assignedUserId &&
           <small>Case · {item.linkedCase.assignedUserId === userId ? "You" : item.linkedCase.assignee || "Assigned admin"}</small>}
       </td>
-      <td className="dashboard-row-action">{selectable && !item.assignedUserId && <DashboardActionForm action={dashboardBulkAssignAction} onComplete={onComplete} className="dashboard-take-form"><input name="selection" type="hidden" value={JSON.stringify([{id:item.id,kind:item.kind}])}/><input name="assignment" type="hidden" value="me"/><input name="reason" type="hidden" value="Taken from dashboard work queue"/><button className="dashboard-button">Take</button></DashboardActionForm>}<button type="button" className="dashboard-link" aria-expanded={expanded} aria-controls={detailId} onClick={toggle}>{expanded ? "Collapse" : actionLabel}</button></td>
+      <td className="dashboard-row-action">{selectable && !item.assignedUserId && <DashboardActionForm action={dashboardBulkAssignAction} onComplete={onComplete} className="dashboard-take-form"><input name="selection" type="hidden" value={JSON.stringify([{id:item.id,kind:item.kind}])}/><input name="assignment" type="hidden" value="me"/><input name="reason" type="hidden" value="Taken from dashboard work queue"/><button className="dashboard-button">Take</button></DashboardActionForm>}<button type="button" className="dashboard-link" aria-expanded={expanded} aria-controls={detailId} onClick={event => {
+        if (!expanded && actionLabel === "Reply") replyTrigger.current = event.currentTarget;
+        toggle();
+      }}>{expanded ? "Collapse" : actionLabel}</button></td>
     </tr>
     {expanded && <tr className="dashboard-expanded-row"><td colSpan={7}><div id={detailId} ref={panel} data-admin-draft={dirty} onChangeCapture={event => {
       if (!(event.target as HTMLElement).closest("form[data-admin-draft]")) setDirty(true);
@@ -101,9 +123,27 @@ function QueueRow({ item, loadedAt, userId, actionLabel, selectable, selected, a
       }
     }} className="dashboard-expanded-content" aria-busy={loading}>
       {loading && <p role="status" className="dashboard-muted">Loading current details…</p>}
-      {error ? <div role="alert" className="dashboard-notice is-error">{error}<button type="button" className="dashboard-link" onClick={() => setAttempt(attempt + 1)}>Retry</button><Link className="dashboard-link" href={item.href}>Open management page ↗</Link></div> : !loading && detail && <detail.Panel data={detail.data} item={item} onComplete={completeDetail} />}
+      {error ? <div role="alert" className="dashboard-notice is-error">{error}<button type="button" className="dashboard-link" onClick={() => setAttempt(attempt + 1)}>Retry</button><Link className="dashboard-link" href={item.href}>Open management page ↗</Link></div> : !loading && detail && <detail.Panel data={detail.data} item={item} viewerId={userId} onComplete={completeDetail} />}
     </div></td></tr>}
   </Fragment>;
+}
+
+export function NewestUsersJump() {
+  const router = useRouter();
+  return <button type="button" className="dashboard-button dashboard-newest-jump" title="Newest users" aria-label="Newest users" onClick={() => {
+    const title = document.getElementById("dashboard-new-user");
+    const list = title?.closest("details");
+    if (!list) {
+      router.push("/admin/users?sort=created_desc&status=");
+      return;
+    }
+    list.open = true;
+    list.querySelector("summary")?.focus({ preventScroll: true });
+    list.scrollIntoView({ block: "center" });
+  }}>
+    <span className="min-[380px]:hidden"><AdminIcon name="users" /></span>
+    <span className="hidden min-[380px]:inline">Newest users</span>
+  </button>;
 }
 
 export function DashboardRefresh({ loadedAt }: { loadedAt: string }) {

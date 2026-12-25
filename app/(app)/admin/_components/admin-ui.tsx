@@ -41,7 +41,7 @@ const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { href: "/admin/verification", label: "Business verification", permission: PLATFORM_ADMIN_PERMISSIONS.locationsRead, group: "Review & safety" },
   { href: "/admin/post-safety", label: "Post safety", permission: PLATFORM_ADMIN_PERMISSIONS.reportsRead, group: "Review & safety" },
   { href: "/admin/forum", label: "Owner forum", permission: PLATFORM_ADMIN_PERMISSIONS.forumModerate, group: "Review & safety" },
-  { href: "/admin/advertising", label: "Advertising", permission: PLATFORM_ADMIN_PERMISSIONS.advertisingManage, group: "Marketing & plugins" },
+  { href: "/admin/advertising", label: "Platform advertising", permission: PLATFORM_ADMIN_PERMISSIONS.advertisingManage, group: "Marketing & plugins" },
   { href: "/admin/rewards", label: "Reward campaigns", permission: PLATFORM_ADMIN_PERMISSIONS.advertisingManage, group: "Marketing & plugins" },
   { href: "/admin/notifications", label: "Notifications", permission: PLATFORM_ADMIN_PERMISSIONS.notificationsRead, group: "Marketing & plugins" },
   { href: "/admin/plugins", label: "Plugins", permission: PLATFORM_ADMIN_PERMISSIONS.access, group: "Marketing & plugins" },

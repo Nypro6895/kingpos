@@ -429,3 +429,36 @@ body:has(.admin-mobile-sheet:modal,.dashboard-record-drawer:modal) { overflow: h
   .dashboard-record-drawer .dashboard-drawer-toolbar { position: sticky; top: 0; background: white; z-index: 1; }
   .dashboard-record-drawer .dashboard-record-scroll { overflow: visible; }
 }
+
+.admin-workspace .admin-notification-recipient {
+  position: sticky;
+  top: var(--admin-bar);
+  z-index: 1;
+  padding: 8px 12px;
+  background: var(--admin-selected);
+  border-radius: var(--admin-radius);
+  overflow-wrap: anywhere;
+}
+.admin-workspace .admin-followup-filters > summary { min-height: var(--admin-control); }
+@media (max-width: 479px) {
+  .admin-workspace [aria-label="Follow-up assignee"] { gap: 4px 8px; font-size: 13px; }
+}
+
+.admin-home .admin-home-actions .dashboard-newest-jump {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+}
+@media (max-width: 430px) {
+  .admin-home .dashboard-page-heading .admin-home-actions { gap: 4px; }
+  .admin-home .dashboard-page-heading h1 { font-size: 20px; }
+  .admin-home .dashboard-page-heading .admin-home-actions .dashboard-button { padding-inline: 8px; }
+  .admin-home .admin-home-actions .dashboard-button-primary svg { display: none; }
+}
+@media (max-width: 379px) {
+  .admin-home .dashboard-page-heading .admin-home-actions .dashboard-newest-jump svg { display: block; }
+  .admin-home .dashboard-page-heading .admin-home-actions .dashboard-newest-jump { padding-inline: 0; }
+}
+@media (max-width: 340px) {
+  .admin-home .dashboard-page-heading h1 { font-size: 18px; }
+}

@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 
 export type EntityOption = { id: string; label: string };
 type EntityPickerProps = {
-  kind: "user" | "business" | "location";
+  kind: "user" | "business" | "location" | "support";
   name: string;
   label: string;
   required?: boolean;
@@ -64,7 +64,7 @@ export function EntityPicker({
       <input ref={input} role="combobox" aria-autocomplete="list" aria-expanded={items.length > 0}
         aria-controls={items.length ? listId : undefined}
         aria-activedescendant={items[active] ? `${listId}-${active}` : undefined}
-        autoComplete="off" placeholder="Search by name…" value={query} maxLength={100} required={required}
+        autoComplete="off" placeholder={kind === "support" ? "Customer name or full thread ID" : "Search by name…"} value={query} maxLength={100} required={required}
         pattern={required && !selected ? "(?!)" : undefined} title="Select a matching record from the search results."
         onChange={e => change(e.target.value)}
         onKeyDown={e => {

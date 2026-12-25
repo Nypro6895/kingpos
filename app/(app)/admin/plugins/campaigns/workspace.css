@@ -24,3 +24,56 @@
 .campaign-inline-actions { flex-wrap: wrap; }
 .campaign-inline-heading { gap: 8px; }
 .campaign-inline-heading button { flex-shrink: 0; }
+.campaign-links, .campaign-detail-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.campaign-heading { flex-wrap: wrap; gap: 4px 12px; }
+.campaign-date-filter form {
+  width: min(288px, calc(100vw - 2 * var(--admin-gap)));
+  padding: 12px;
+  max-height: calc(100dvh - var(--admin-bar) - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.campaign-date-filter input { min-height: var(--admin-control); }
+.campaign-date-filter .campaign-inline-actions { justify-content: space-between; }
+.campaign-date-mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  border-bottom: 1px solid var(--admin-border);
+}
+.campaign-date-mode button { background: transparent; color: var(--admin-muted); border-bottom: 2px solid transparent; }
+.campaign-date-mode button[aria-pressed=true] { color: var(--admin-link); border-color: currentColor; font-weight: 600; }
+.campaign-date-filter a { color: var(--admin-link); font-weight: 600; }
+.campaign-date-filter .campaign-primary, .campaign-row-actions .campaign-primary {
+  background: var(--admin-link);
+  color: white;
+  border-radius: 6px;
+  font-weight: 600;
+  padding-inline: 12px;
+}
+.campaign-detail-footer { margin-top: 8px; border-top: 1px solid var(--admin-border); color: var(--admin-muted); }
+.campaign-approval {
+  width: min(480px, calc(100vw - 2 * var(--admin-gap)));
+  max-height: calc(100dvh - 2 * var(--admin-gap) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  margin: auto;
+  padding: 0;
+  border-radius: var(--admin-radius);
+  color: var(--admin-ink);
+  background: white;
+  overscroll-behavior: contain;
+}
+.campaign-approval[open] { overflow: auto; }
+.campaign-approval::backdrop { background: rgb(15 23 42 / 42%); }
+.campaign-approval-body { padding: 16px; display: grid; gap: 8px; }
+.campaign-approval h3 { font-size: 16px; font-weight: 600; outline: none; }
+.campaign-approval .campaign-preview-image { max-height: 30dvh; object-fit: contain; margin: 0; }
+.campaign-approval .campaign-inline-actions { padding: 12px 16px; border-top: 1px solid var(--admin-border); }
+.campaign-approval-terms { display: grid; gap: 4px; padding: 12px; border-radius: var(--admin-radius); background: var(--admin-selected); }
+.campaign-approval-terms strong { margin-right: 4px; }
+.campaign-approval [role=alert] { color: #b33030; }

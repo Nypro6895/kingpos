@@ -6,7 +6,8 @@ import { useOverlayViewport } from "@/components/use-overlay-viewport";
 import { ActionFeedback } from "@/components/action-feedback";
 import { AdminIcon, type AdminIconName } from "../_components/admin-icon";
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { useWorkspaceRecord, useWorkspaceNavigationGuard } from "@/lib/platform-admin/use-workspace-record";
 import { useRouter, useSearchParams } from "next/navigation";
 import type {
   BusinessWorkspace,
@@ -80,6 +81,56 @@ function Badge({ value, label }: { value: string; label?: string }) {
     </span>
   );
 }
+function BusinessMenu({ name, children }: { name: string; children: ReactNode }) {
+  const menu = useRef<HTMLDetailsElement>(null);
+  const [open, setOpen] = useState(false);
+  useLayoutEffect(() => {
+    const node = menu.current;
+    if (!open || !node) return;
+    const panel = node.querySelector("div");
+    if (!panel) return;
+    function place() {
+      if (!node?.open || !panel) return;
+      const rect = node.getBoundingClientRect();
+      const above = rect.top - (document.querySelector(".admin-topbar")?.getBoundingClientRect().bottom ?? 0) - 8;
+      const below = window.innerHeight - rect.bottom - 8;
+      const up = below < panel.scrollHeight + 2 && above > below;
+      node.dataset.side = up ? "above" : "below";
+      panel.style.maxHeight = Math.max(44, up ? above : below) + "px";
+    }
+    const outside = (event: Event) => {
+      if (event.target instanceof Node && !node.contains(event.target)) node.open = false;
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !node.open) return;
+      event.preventDefault();
+      event.stopPropagation();
+      node.open = false;
+      node.querySelector("summary")?.focus();
+    };
+    place();
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape, true);
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      delete node.dataset.side;
+      panel.style.removeProperty("max-height");
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", escape, true);
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [open]);
+  return <details className={s.rowMenu} ref={menu} name="business-actions" onToggle={event => setOpen(event.currentTarget.open)}>
+    <summary aria-label={`More actions for ${name}`} title="More actions"><Icon name="more" /></summary>
+    <div onClick={event => {
+      if ((event.target as HTMLElement).closest("button") && menu.current) menu.current.open = false;
+    }}>{children}</div>
+  </details>;
+}
 export function BusinessesWorkspace({
   data,
   permissions,
@@ -95,12 +146,20 @@ export function BusinessesWorkspace({
   const [selected, setSelected] = useState<string | null>(
     () => params.get("business") || null,
   );
-  const [record, setRecord] = useState<BusinessRecord | null>(null),
-    [error, setError] = useState(""),
-    [version, setVersion] = useState(0),
-    [mode, setMode] = useState("overview");
-  const [review, setReview] = useState<BusinessReview | null>(null),
-    [reviewData, setReviewData] = useState<DashboardDetail | null>(null);
+  const [version, setVersion] = useState(0);
+  const [mode, setMode] = useState("overview");
+  const [review, setReview] = useState<BusinessReview | null>(null);
+  const { data: record, error: recordError } = useWorkspaceRecord<BusinessRecord>(
+    selected ? `/admin/locations/workspace?id=${encodeURIComponent(selected)}` : null, version,
+    value => value.id === selected && value.business?.id === selected,
+    "Unable to load this business. Please retry.",
+  );
+  const { data: reviewData, error: reviewError } = useWorkspaceRecord<DashboardDetail>(
+    review ? `/admin/dashboard/detail?kind=${review.kind}&id=${encodeURIComponent(review.request_id)}` : null, version,
+    value => Boolean(review && value.kind === review.kind && "request" in value && value.request?.id === review.request_id),
+    "Unable to load this review. Please retry.",
+  );
+  const error = recordError || reviewError;
   const [checked, setChecked] = useState<string[]>([]);
   const visibleChecked = checked.filter((id) =>
     data.items.some((b) => b.id === id),
@@ -120,7 +179,32 @@ export function BusinessesWorkspace({
   }, []);
   useOverlayViewport(drawerRef, Boolean(selected) && mobile);
   const can = (p: PlatformAdminPermission) => permissions.includes(p);
+  const discard = useCallback(() => {
+    const panel = drawerRef.current;
+    if (panel?.querySelector('form[aria-busy="true"]')) return false;
+    return !panel?.querySelector('[data-admin-draft="true"]') || window.confirm("Discard unsaved changes in this business?");
+  }, []);
+  const close = useCallback(() => {
+    if (!discard()) return;
+    setSelected(null);
+    setReview(null);
+    const next = new URL(window.location.href);
+    next.searchParams.delete("business");
+    window.history.replaceState(null, "", next.href);
+    lastFocus.current?.focus();
+  }, [discard]);
+  function changeMode(next: string) {
+    if ((!review && next === mode) || !discard()) return;
+    setMode(next);
+    setReview(null);
+    drawerRef.current?.scrollTo(0, 0);
+  }
+  function retry() {
+    if (discard()) setVersion(v => v + 1);
+  }
+  useWorkspaceNavigationGuard(drawerRef, Boolean(selected), discard);
   function query(changes: Record<string, string>) {
+    if (!discard()) return;
     setNotice("");
     const next = new URLSearchParams(params.toString());
     for (const [k, v] of Object.entries(changes)) {
@@ -136,26 +220,19 @@ export function BusinessesWorkspace({
       router.push(`/admin/locations?${next}`, { scroll: false }),
     );
   }
-  function open(id: string, nextMode = "overview") {
+  function open(id: string, nextMode = "overview", task: BusinessReview | null = null) {
+    if (!discard()) return;
     setNotice("");
-    lastFocus.current = document.activeElement as HTMLElement;
+    const opener = document.activeElement as HTMLElement;
+    lastFocus.current = opener?.closest("details")?.querySelector("summary") ?? opener;
     setSelected(id);
     setVersion((v) => v + 1);
     setMode(nextMode);
-    setReview(null);
-    setError("");
-    setRecord(null);
+    setReview(task);
+    drawerRef.current?.scrollTo(0, 0);
     const next = new URLSearchParams(params.toString());
     next.set("business", id);
     window.history.replaceState(null, "", `?${next}`);
-  }
-  function close() {
-    setSelected(null);
-    setReview(null);
-    const next = new URLSearchParams(params.toString());
-    next.delete("business");
-    window.history.replaceState(null, "", `?${next}`);
-    lastFocus.current?.focus();
   }
   function complete(result: AdminActionResult) {
     setNotice(result.message);
@@ -166,58 +243,15 @@ export function BusinessesWorkspace({
   }
   useEffect(() => {
     if (!selected) return;
-    const control = new AbortController();
-    fetch(`/admin/locations/workspace?id=${selected}`, {
-      signal: control.signal,
-      cache: "no-store",
-    })
-      .then(async (response) => {
-        const value = await response.json();
-        if (!response.ok) throw new Error(value.error);
-        return value as BusinessRecord;
-      })
-      .then((value) => {
-        setRecord(value);
-        setError("");
-      })
-      .catch((e) => {
-        if (e.name !== "AbortError") setError(e.message);
-      });
-    return () => control.abort();
-  }, [selected, version]);
-  useEffect(() => {
-    if (!review) return;
-    const control = new AbortController();
-    fetch(
-      `/admin/dashboard/detail?kind=${review.kind}&id=${review.request_id}`,
-      { signal: control.signal, cache: "no-store" },
-    )
-      .then(async (r) => {
-        const value = await r.json();
-        if (!r.ok) throw new Error(value.error);
-        return value as DashboardDetail;
-      })
-      .then(setReviewData)
-      .catch((e) => {
-        if (e.name !== "AbortError") setError(e.message);
-      });
-    return () => control.abort();
-  }, [review, version]);
-  useEffect(() => {
-    if (!selected) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setSelected(null);
-        setReview(null);
-        const next = new URLSearchParams(window.location.search);
-        next.delete("business");
-        window.history.replaceState(null, "", `?${next}`);
-        lastFocus.current?.focus();
+      if (e.key === "Escape" && !e.defaultPrevented) {
+        e.preventDefault();
+        close();
       }
       if (e.key === "Tab" && window.innerWidth < 1100 && drawerRef.current) {
         const controls = Array.from(
           drawerRef.current.querySelectorAll<HTMLElement>(
-            "button:not(:disabled),a[href],input:not(:disabled),textarea:not(:disabled),select:not(:disabled)",
+            "button:not(:disabled),a[href],input:not(:disabled):not([type=hidden]),textarea:not(:disabled),select:not(:disabled),summary",
           ),
         );
         const first = controls[0],
@@ -235,7 +269,7 @@ export function BusinessesWorkspace({
     if (mobile)
       drawerRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
     return () => document.removeEventListener("keydown", onKey);
-  }, [selected, mobile]);
+  }, [selected, mobile, close]);
   const row = record?.id === selected ? record.business : null;
   const tabs = [
     ["all", "Directory"],
@@ -245,7 +279,17 @@ export function BusinessesWorkspace({
     ["followup", "Follow-up"],
   ] as const;
   return (
-    <div className={`business-workspace ${s.workspace}`} aria-busy={pending}>
+    <div className={`business-workspace ${s.workspace}`} aria-busy={pending}
+      onSubmitCapture={event => {
+        const form = event.target as HTMLFormElement;
+        if (form.classList.contains(s.filters)) return;
+        const otherDraft = Array.from(drawerRef.current?.querySelectorAll('form[data-admin-draft="true"]') ?? [])
+          .some(other => other !== form);
+        if (otherDraft && !discard()) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      }}>
       <header className={s.heading}>
         <div>
           <h1>Businesses</h1>
@@ -255,6 +299,7 @@ export function BusinessesWorkspace({
         </div>
         <button
           onClick={() => {
+            if (!discard()) return;
             setVersion((v) => v + 1);
             router.refresh();
           }}
@@ -322,7 +367,7 @@ export function BusinessesWorkspace({
                   value={params.get("status") ?? "active"}
                   onChange={(e) => query({ status: e.target.value })}
                 >
-                  <option value="">Status: All</option>
+                  <option value="">All statuses</option>
                   <option value="active">Active</option>
                   <option value="inactive">Inactive</option>
                 </select>
@@ -356,7 +401,7 @@ export function BusinessesWorkspace({
               </CompactFilters>
             </form>
             {filtered && <div className={s.results}>
-              <span>{[data.total.toLocaleString() + (data.total === 1 ? " match" : " matches"), params.get("city"), params.get("ownership")].filter(Boolean).join(" · ")}</span>
+              <span>{[data.total.toLocaleString() + (data.total === 1 ? " match" : " matches"), params.get("q") && `“${params.get("q")}”`, params.get("status") === "" ? "All statuses" : params.get("status") === "inactive" ? "Inactive" : "Active", params.get("city"), params.get("ownership")].filter(Boolean).join(" · ")}</span>
               <Link href="/admin/locations">Reset filters</Link>
             </div>}
             <div className={s.tableWrap}>
@@ -368,6 +413,7 @@ export function BusinessesWorkspace({
                         <label className={s.checkTarget}><input
                           type="checkbox"
                           aria-label="Select all businesses on this page"
+                          disabled={!data.items.length}
                           checked={
                             data.items.length > 0 &&
                             visibleChecked.length === data.items.length
@@ -476,60 +522,40 @@ export function BusinessesWorkspace({
                       </td>
                       <td className={s.actionCell}>
                         <div className={s.icons}>
+                          <button aria-label={`Details of ${b.name}`} onClick={() => open(b.id)}>View</button>
                           {can(P.locationsUpdate) && (
-                            <button
-                              aria-label={`Edit ${b.name}`}
-                              title="Edit information"
-                              onClick={() => open(b.id, "edit")}
-                            >
-                              <Icon name="edit" />
-                            </button>
+                            <button aria-label={`Edit ${b.name}`} onClick={() => open(b.id, "edit")}>Edit</button>
                           )}
-                          {can(P.locationsUpdateStatus) && (
-                            <>
-                              <button
-                                aria-label={`${b.status === "active" ? "Disable" : "Restore"} ${b.name}`}
-                                title={
-                                  b.status === "active"
-                                    ? "Disable business"
-                                    : "Restore business"
-                                }
-                                onClick={() => open(b.id, "status")}
-                              >
-                                <Icon name="lock" />
-                              </button>
-                              <button
-                                aria-label={`Follow up ${b.name}`}
-                                aria-pressed={b.marked}
-                                title="Follow-up"
-                                onClick={() => open(b.id, "followup")}
-                              >
-                                <Icon name="flag" />
-                              </button>
-                            </>
+                          {(can(P.locationsUpdateStatus) || can(P.auditRead)) && (
+                            <BusinessMenu name={b.name}>
+                              {can(P.locationsUpdateStatus) && (
+                                <button aria-label={`Follow up ${b.name}`} aria-pressed={b.marked} onClick={() => open(b.id, "followup")}>
+                                  <Icon name="flag" />{b.marked ? "Edit follow-up" : "Add follow-up"}
+                                </button>
+                              )}
+                              {can(P.auditRead) && (
+                                <button aria-label={`Activity of ${b.name}`} onClick={() => open(b.id, "activity")}>
+                                  <Icon name="history" />Activity history
+                                </button>
+                              )}
+                              {can(P.locationsUpdateStatus) && (
+                                <button aria-label={`${b.status === "active" ? "Disable" : "Restore"} ${b.name}`}
+                                  className={b.status === "active" ? s.disableAction : undefined}
+                                  onClick={() => open(b.id, "status")}>
+                                  <Icon name="lock" />{b.status === "active" ? "Disable business" : "Restore business"}
+                                </button>
+                              )}
+                            </BusinessMenu>
                           )}
-                          {can(P.auditRead) && (
-                            <button
-                              aria-label={`Activity of ${b.name}`}
-                              title="Activity history"
-                              onClick={() => open(b.id, "activity")}
-                            >
-                              <Icon name="history" />
-                            </button>
-                          )}
-                          <button
-                            aria-label={`Details of ${b.name}`}
-                            onClick={() => open(b.id)}
-                          >
-                            <Icon name="arrow" />
-                          </button>
                         </div>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              {!data.items.length && <p className={s.empty}>No businesses match these filters.</p>}
+              {!data.items.length && <div className={s.empty}>No businesses match these filters.
+                {(params.get("status") ?? "active") && <button type="button" className={s.textButton} onClick={() => query({ status: "" })}>Search all statuses</button>}
+              </div>}
             </div>
             {visibleChecked.length > 0 && (
               <DashboardActionForm
@@ -634,11 +660,7 @@ export function BusinessesWorkspace({
                   {can(P.dashboardRead) ? (
                     <button
                       className={s.primary}
-                      onClick={() => {
-                        open(task.location_id);
-                        setReviewData(null);
-                        setReview(task);
-                      }}
+                      onClick={() => open(task.location_id, "overview", task)}
                     >
                       Review
                     </button>
@@ -747,6 +769,10 @@ export function BusinessesWorkspace({
             aria-modal={mobile || undefined}
             className={s.drawer}
             aria-label="Business details"
+            onChangeCapture={event => {
+              const form = (event.target as HTMLElement).closest("form");
+              if (form && !form.hasAttribute("data-admin-draft")) form.dataset.adminDraft = "true";
+            }}
           >
             <div className={s.drawerHeader}>
               <div className={s.avatar}>
@@ -763,7 +789,7 @@ export function BusinessesWorkspace({
             {error && (
               <div role="alert" className={s.error}>
                 {error}
-                <button onClick={() => setVersion((v) => v + 1)}>Retry</button>
+                <button onClick={retry}>Retry</button>
               </div>
             )}
             {!row && !error && (
@@ -774,8 +800,13 @@ export function BusinessesWorkspace({
             {row && record && (
               <>
                 <div className={s.identity}>
-                  <Link href={record.href}>Open full profile ↗</Link>
-                  <dl>
+                  <div className={s.profileTools}>
+                    <Link href={record.href}>Open full profile ↗</Link>
+                    {!review && mode === "overview" && can(P.locationsUpdate) && (
+                      <button className={s.textButton} onClick={() => changeMode("edit")}>Edit information</button>
+                    )}
+                  </div>
+                  {!review && mode === "overview" && <dl>
                     <dt>Address</dt>
                     <dd>{address(row) || "Not provided"}</dd>
                     <dt>Phone</dt>
@@ -804,14 +835,9 @@ export function BusinessesWorkspace({
                     </dd>
                     <dt>Created</dt>
                     <dd>{date(row.created_at)}</dd>
-                  </dl>
-                  <div className={s.badges}>
-                    <Badge value={row.ownership} />
-                    <Badge
-                      value={row.verification}
-                      label={verification(row.verification)}
-                    />
-                  </div>
+                    <dt>Last updated</dt>
+                    <dd>{date(row.updated_at)}</dd>
+                  </dl>}
                 </div>
                 <nav
                   className={s.detailTabs}
@@ -827,10 +853,9 @@ export function BusinessesWorkspace({
                     .map((t) => (
                       <button
                         key={t}
-                        aria-current={mode === t ? "page" : undefined}
+                        aria-current={!review && mode === t ? "page" : undefined}
                         onClick={() => {
-                          setMode(t);
-                          setReview(null);
+                          changeMode(t);
                         }}
                       >
                         {t}
@@ -843,6 +868,7 @@ export function BusinessesWorkspace({
                       {e}
                     </p>
                   ))}
+                  {record.errors.length > 0 && <button className={s.textButton} onClick={retry}>Retry sections</button>}
                   {review ? (
                     <>
                       {reviewData ? (
@@ -866,29 +892,18 @@ export function BusinessesWorkspace({
                       ) : (
                         !error && <p>Loading review…</p>
                       )}
-                      <button onClick={() => setReview(null)}>
+                      <button onClick={() => changeMode("overview")}>
                         Back to business
                       </button>
                     </>
                   ) : (
                     <>
-                      {(mode === "overview" || mode === "edit") && (
+                      {mode === "edit" && can(P.locationsUpdate) && (
                         <section>
                           <div className={s.sectionHeading}>
-                            <h3>Business details</h3>
-                            {can(P.locationsUpdate) && (
-                              <button
-                                onClick={() =>
-                                  setMode(mode === "edit" ? "overview" : "edit")
-                                }
-                              >
-                                {mode === "edit"
-                                  ? "Cancel"
-                                  : "Edit information"}
-                              </button>
-                            )}
+                            <h3>Edit business</h3>
+                            <button onClick={() => changeMode("overview")}>Cancel</button>
                           </div>
-                          {mode === "edit" ? (
                             <DashboardActionForm
                               key={row.updated_at}
                               className={s.form}
@@ -933,18 +948,6 @@ export function BusinessesWorkspace({
                                 Save information
                               </button>
                             </DashboardActionForm>
-                          ) : (
-                            <dl>
-                              <dt>Business name</dt>
-                              <dd><SalonName name={row.name} salonId={row.id}/></dd>
-                              <dt>Address</dt>
-                              <dd>{address(row) || "Not provided"}</dd>
-                              <dt>Phone</dt>
-                              <dd>{row.phone || "Not provided"}</dd>
-                              <dt>Last updated</dt>
-                              <dd>{date(row.updated_at)}</dd>
-                            </dl>
-                          )}
                         </section>
                       )}
                       {mode === "overview" && (
@@ -984,8 +987,13 @@ export function BusinessesWorkspace({
                       )}
                       {(mode === "overview" || mode === "followup") && (
                         <section>
-                          <h3>Follow-up</h3>
-                          {can(P.locationsUpdateStatus) &&
+                          <div className={s.sectionHeading}>
+                            <h3>Follow-up</h3>
+                            {mode === "overview" && can(P.locationsUpdateStatus) && (
+                              <button onClick={() => changeMode("followup")}>{record.followup ? "Edit follow-up" : "Add follow-up"}</button>
+                            )}
+                          </div>
+                          {mode === "followup" && can(P.locationsUpdateStatus) &&
                           !record.errors.some((e) =>
                             e.startsWith("Follow-up"),
                           ) ? (
@@ -1071,11 +1079,12 @@ export function BusinessesWorkspace({
                             </DashboardActionForm>
                           ) : (
                             <p>
-                              {record.followup?.reason ||
-                                "No follow-up scheduled."}
+                              {record.followup
+                                ? [record.followup.reason, record.followup.assignee || "Unassigned", record.followup.due_at && date(record.followup.due_at)].filter(Boolean).join(" · ")
+                                : "No follow-up scheduled."}
                             </p>
                           )}
-                          {record.followup && can(P.locationsUpdateStatus) && (
+                          {mode === "followup" && record.followup && can(P.locationsUpdateStatus) && (
                             <DashboardActionForm
                               className={s.form}
                               action={dashboardAccountAction}
@@ -1181,7 +1190,10 @@ export function BusinessesWorkspace({
                                     </small>
                                   </article>
                                 ))}
-                            {can(P.notesCreate) && (
+                            {mode === "overview" && can(P.notesCreate) && (
+                              <button className={s.textButton} onClick={() => changeMode("notes")}>Add note</button>
+                            )}
+                            {mode === "notes" && can(P.notesCreate) && (
                               <DashboardActionForm
                                 className={s.form}
                                 action={createAdminNoteAction}
@@ -1211,42 +1223,18 @@ export function BusinessesWorkspace({
                     </>
                   )}
                 </div>
-                <footer className={s.drawerFooter}>
-                  {can(P.locationsUpdate) && (
-                    <button
-                      className={s.primary}
-                      onClick={() => {
-                        setReview(null);
-                        setMode("edit");
-                      }}
-                    >
-                      Edit business
-                    </button>
-                  )}
-                  {can(P.locationsUpdateStatus) && (
-                    <>
-                      <button
-                        onClick={() => {
-                          setReview(null);
-                          setMode("status");
-                        }}
-                      >
-                        <Icon name="lock" />
-                        {row.status === "active" ? "Disable" : "Restore"}{" "}
-                        business
+                {!review && can(P.locationsUpdateStatus) && (
+                  <footer className={s.drawerFooter}>
+                    {mode !== "overview" && mode !== "followup" && (
+                      <button onClick={() => changeMode("followup")}><Icon name="flag" />Follow-up</button>
+                    )}
+                    {mode !== "status" && (
+                      <button onClick={() => changeMode("status")}><Icon name="lock" />
+                        {row.status === "active" ? "Disable" : "Restore"} business
                       </button>
-                      <button
-                        onClick={() => {
-                          setReview(null);
-                          setMode("followup");
-                        }}
-                      >
-                        <Icon name="flag" />
-                        Follow-up
-                      </button>
-                    </>
-                  )}
-                </footer>
+                    )}
+                  </footer>
+                )}
               </>
             )}
           </aside>

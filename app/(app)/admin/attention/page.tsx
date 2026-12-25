@@ -12,7 +12,7 @@ import { loadOptionalAdminSection, SectionError } from "../_components/optional-
 
 type Kind = AttentionRecord["target_type"];
 const labels = { user: "Users", location: "Businesses", all: "All records" };
-const views = { all: "All dates", due: "Due today or earlier", overdue: "Overdue", undated: "No date" } as const;
+const views = { all: "All dates", today: "Today remaining", due: "Due today or earlier", overdue: "Overdue", undated: "No date" } as const;
 const date = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Chicago" });
 
 async function loadFollowups(kind: Kind) {
@@ -24,7 +24,7 @@ async function AttentionPage({ searchParams }: { searchParams: Promise<Record<st
   const params = await searchParams;
   const actor = await requirePlatformAdmin();
   const kind = params.kind === "location" || params.kind === "user" ? params.kind : "all";
-  const view: FollowupView = params.view === "due" || params.view === "overdue" || params.view === "undated" ? params.view : "all";
+  const view: FollowupView = params.view === "today" || params.view === "due" || params.view === "overdue" || params.view === "undated" ? params.view : "all";
   const assignee = params.assignee === "mine" || params.assignee === "unassigned" ? params.assignee : "all";
   const pageSize = [10, 25, 50, 100].includes(Number(params.pageSize)) ? Number(params.pageSize) : 25;
   const allowed = (["user", "location"] as const).filter(value => actor.permissions.includes(value === "user" ? P.usersRead : P.locationsRead));
@@ -42,16 +42,21 @@ async function AttentionPage({ searchParams }: { searchParams: Promise<Record<st
     `/admin/attention?kind=${nextKind}&view=${nextView}&pageSize=${pageSize}&assignee=${owner}`;
   return <div className="admin-dashboard">
     <AdminPageHeader eyebrow="Support" title="Attention list">Follow-ups in order of due date. Times are Central.</AdminPageHeader>
-    {allowed.length > 1 && <nav className="admin-tabs" aria-label="Attention records">
-      {(["all", ...allowed] as const).map(value => <Link key={value} href={href(value, view)} aria-current={kind === value ? "page" : undefined}>{labels[value]}</Link>)}
-    </nav>}
     <nav className="admin-queue-summary" aria-label="Follow-up assignee">
       {([["all", "Everyone"], ["mine", "Assigned to me"], ["unassigned", "Unassigned"]] as const).map(([value, label]) =>
         <Link key={value} href={href(kind, view, value)} aria-current={assignee === value ? "page" : undefined}>{label}</Link>)}
     </nav>
-    <nav className="admin-queue-summary" aria-label="Follow-up dates">
-      {(Object.keys(views) as FollowupView[]).map(value => <Link key={value} href={href(kind, value)} aria-current={view === value ? "page" : undefined}>{views[value]}</Link>)}
-    </nav>
+    <details className="admin-followup-filters" key={kind + view}>
+      <summary className="cursor-pointer py-3 text-sm font-medium text-[var(--admin-link)]">
+        Filters · {labels[kind]} · {views[view]}
+      </summary>
+      {allowed.length > 1 && <nav className="admin-tabs" aria-label="Attention records">
+        {(["all", ...allowed] as const).map(value => <Link key={value} href={href(value, view)} aria-current={kind === value ? "page" : undefined}>{labels[value]}</Link>)}
+      </nav>}
+      <nav className="admin-queue-summary" aria-label="Follow-up dates">
+        {(Object.keys(views) as FollowupView[]).map(value => <Link key={value} href={href(kind, value)} aria-current={view === value ? "page" : undefined}>{views[value]}</Link>)}
+      </nav>
+    </details>
     {results.map(result => result.error && <SectionError key={result.kind} message={`${labels[result.kind]} could not load. Retry to see all matching follow-ups.`} />)}
     {records.length ? <>
       <ul className="admin-review-list mt-4 grid">

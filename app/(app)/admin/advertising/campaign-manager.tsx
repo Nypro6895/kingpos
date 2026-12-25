@@ -8,6 +8,7 @@ import {
 } from "@/types/advertising-report";
 /* eslint-disable @next/next/no-img-element -- Campaign thumbnail preserves GIF animations. */
 import { useState, useRef } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Campaign } from "@/types/explore-advertising";
 import { campaignStatus } from "@/lib/explore-advertising-rules";
@@ -26,11 +27,13 @@ const formats = {
   ticker: "Announcement",
 };
 export function CampaignManager({
+  canReviewSalonAds,
   initialCampaigns,
   error,
   report,
   limits,
 }: {
+  canReviewSalonAds: boolean;
   initialCampaigns: Campaign[];
   error: string;
   report: AdvertisingReportRow[] | null;
@@ -119,12 +122,13 @@ export function CampaignManager({
       <header className={styles.heading}>
         <div>
           <span className={styles.eyebrow}>EXPLORE</span>
-          <h1>Advertising</h1>
+          <h1>Platform advertising</h1>
           <p>
-            Manage your campaigns, placements and announcements in one place.
+            Manage Reylumi placements, popups and announcements.
           </p>
         </div>
-        {tab !== "new" && !editing && <button
+        {tab !== "new" && !editing && <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <button
           className={styles.primary}
           disabled={Boolean(busy)}
           onClick={() => {
@@ -137,7 +141,9 @@ export function CampaignManager({
           }}
         >
           + Create campaign
-        </button>}
+        </button>
+        {canReviewSalonAds && <Link className="admin-touch-link dashboard-link" href="/admin/plugins/campaigns">Salon ad reviews →</Link>}
+        </div>}
       </header>
       <nav className={styles.tabs} aria-label="Campaign status">
         {tabs.map(([key, label]) => (

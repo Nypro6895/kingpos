@@ -96,6 +96,52 @@ try{
  assert.ok(panel && panel.y>=0 && panel.y+panel.height<=470,"The menu must open inside a short viewport");
  await page.keyboard.press("Escape");
  await page.setViewportSize({width:1536,height:1024});
+ // Immediate and reordered responses must never clear or replace the active user.
+ await page.evaluate(async ids=>{
+  const original=window.fetch;
+  const profiles=await Promise.all(ids.map(async id=>(await original('/admin/users/workspace?id='+id)).json()));
+  window.fetch=async(url,options)=>{
+   if(typeof url==='string'&&url.startsWith('/admin/users/export?')) {
+    window.__exportUrl=url;
+    return window.__csvError ? Response.json({error:'Export failed. Retry.'},{status:503}) : new Response("Example,CSV",{headers:{"Content-Type":"text/csv"}});
+   }
+   if(typeof url!=='string'||!url.startsWith('/admin/users/workspace?'))return original(url,options);
+   const requested=ids.indexOf(new URL(url,location.href).searchParams.get('id'));
+   if(requested<0)return original(url,options);
+   if(window.__load==='failed')return {ok:false,json:async()=>({error:'Could not load account.'})};
+   if(window.__load==='mismatch')return {ok:true,json:async()=>profiles[1]};
+   if(window.__load==='late')await new Promise(resolve=>window.__release=resolve);
+   return {ok:true,json:async()=>profiles[requested]};
+  };
+ },users.slice(0,2).map(user=>user.id));
+ const security=page.getByRole('button',{name:'Security',exact:true}).first();
+ const closeDrawer=page.getByRole('button',{name:'Close drawer',exact:true});
+ const retry=page.getByRole('button',{name:'Retry',exact:true});
+ await page.evaluate(()=>window.__load='failed');
+ await security.click();await retry.waitFor();
+ await page.evaluate(()=>window.__load='mismatch');await retry.click();
+ await page.getByText('Unable to load this user. Please retry.').waitFor();
+ await page.evaluate(()=>window.__load='instant');await retry.click();
+ await page.getByRole('button',{name:'Change email',exact:true}).waitFor();
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ assert.equal(await page.getByText('Loading user…').count(),0);
+ await closeDrawer.click();
+ await page.evaluate(()=>window.__load='late');await security.click();
+ await page.waitForFunction(()=>Boolean(window.__release));
+ await page.evaluate(()=>window.__load='instant');
+ await page.getByRole('button',{name:'Next user',exact:true}).click();
+ await page.getByRole('heading',{name:'Michael Tran',exact:true}).waitFor();
+ await page.evaluate(()=>window.__release());
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ assert.equal(await page.getByRole('heading',{name:'Emma Nguyen',exact:true}).count(),0);await closeDrawer.click();
+ await page.evaluate(()=>window.__csvError=true);
+ const csv=page.getByRole('button',{name:'Export CSV'});
+ await csv.click();await page.getByText('Export failed. Retry.').waitFor();
+ assert.match(await page.evaluate(()=>window.__exportUrl),/status=active/);
+ await page.evaluate(()=>window.__csvError=false);
+ await csv.click();await page.getByText('CSV download started.').waitFor();
+ await page.getByRole('button',{name:'Dismiss export result'}).click();
+
  const more=page.getByLabel('More actions for Emma Nguyen',{exact:true});const menu=more.locator('..');
 
  await more.click();assert.equal(await menu.getAttribute('open'),'');await page.getByRole('heading',{name:'Users',exact:true}).click();assert.equal(await menu.getAttribute('open'),null);

@@ -27,7 +27,8 @@ export async function DashboardOperations({ userId, loadedAt, permissions }: { u
       </div>
       {followups.error ? <SectionError message={followups.error} /> : <>
         <p className="dashboard-list-description">
-          {followups.data?.due_today ?? 0} due today or earlier · <Link className="dashboard-link" href="/admin/attention?view=overdue">{followups.data?.overdue ?? 0} overdue</Link>
+          <Link className="dashboard-link" href="/admin/attention?view=overdue">{followups.data?.overdue ?? 0} overdue</Link>
+          {" · "}<Link className="dashboard-link" href="/admin/attention?view=today">{Math.max(0, (followups.data?.due_today ?? 0) - (followups.data?.overdue ?? 0))} still due today</Link>
           {" · "}<Link className="dashboard-link" href="/admin/attention">{followups.data?.total ?? 0} total follow-ups</Link>
         </p>
         {due.length ? <div className="dashboard-table-scroll"><table className="dashboard-audit-table">

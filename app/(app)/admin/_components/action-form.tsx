@@ -2,18 +2,24 @@
 
 import { useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { useSupportDraftGuard } from "../inbox/support-editing";
 
 export type AdminActionResult = { ok: boolean; message: string; href?: string; rotateRequest?: boolean };
 
-export function AdminActionForm({ action, children, className, confirmMessage, successMessage = "Changes saved.", resetOnSuccess = false, refreshOnSuccess = true }: {
+export function AdminActionForm({ action, children, className, confirmMessage, successMessage = "Changes saved.", resetOnSuccess = false, refreshOnSuccess = true, protectDraft = false }: {
   action: (form: FormData) => Promise<AdminActionResult | void>;
-  children: ReactNode; className?: string; confirmMessage?: string; successMessage?: string; resetOnSuccess?: boolean; refreshOnSuccess?: boolean;
+  children: ReactNode; className?: string; confirmMessage?: string; successMessage?: string; resetOnSuccess?: boolean; refreshOnSuccess?: boolean; protectDraft?: boolean;
 }) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [notice, setNotice] = useState<AdminActionResult | null>(null);
   const [pending, startTransition] = useTransition();
-  return <form ref={formRef} className={className} onSubmit={event => {
+  const [edited, setEdited] = useState(false);
+  const draft = protectDraft && (edited || pending);
+  useSupportDraftGuard(draft);
+  return <form ref={formRef} className={className} data-admin-draft={protectDraft ? draft : undefined}
+    onChange={protectDraft ? () => setEdited(true) : undefined}
+    onReset={protectDraft ? () => setEdited(false) : undefined} onSubmit={event => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
@@ -26,6 +32,7 @@ export function AdminActionForm({ action, children, className, confirmMessage, s
         const outcome = result ?? { ok: true, message: successMessage };
         setNotice(outcome);
         if (outcome.ok) {
+          if (protectDraft) setEdited(false);
           if (resetOnSuccess) formRef.current?.reset();
           if (outcome.href) router.push(outcome.href);
           if (refreshOnSuccess) router.refresh();

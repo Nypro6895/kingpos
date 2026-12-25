@@ -8,7 +8,7 @@ import { loadAdminDashboardWorkspace } from "@/lib/platform-admin/dashboard-work
 import { PLATFORM_ADMIN_PERMISSIONS as P } from "@/types/platform-admin";
 import { filterDashboardQueue, parseDashboardFilters } from "@/lib/admin-dashboard-model";
 import { loadOptionalAdminSection, SectionError } from "./_components/optional-section";
-import { DashboardWorkspace, DashboardRefresh } from "./dashboard/dashboard-workspace";
+import { DashboardWorkspace, DashboardRefresh, NewestUsersJump } from "./dashboard/dashboard-workspace";
 import { DashboardAudit } from "./dashboard/dashboard-secondary";
 import { DashboardNewAccounts } from "./dashboard/dashboard-new-accounts";
 import { DashboardSurface } from "./dashboard/dashboard-surface";
@@ -37,7 +37,9 @@ async function AdminPage({ searchParams }: { searchParams: Promise<Record<string
     </Link>;
   };
   return <DashboardSurface loadedAt={loadedAt} initialSelection={initialSelection}><div className="admin-dashboard admin-home">
-    <header className="dashboard-page-heading"><h1>Dashboard</h1><div className="admin-home-actions"><DashboardRefresh loadedAt={loadedAt} />
+    <header className="dashboard-page-heading"><h1>Dashboard</h1><div className="admin-home-actions">
+        {can(P.usersRead) && <NewestUsersJump />}
+        <DashboardRefresh loadedAt={loadedAt} />
         {can(P.reportsCreate) && can(P.reportsRead) && <Link className="dashboard-button dashboard-button-primary" href="/admin/reports?compose=1#create-case"><DashboardIcon name="plus"/>Create case</Link>}
       </div></header>
     {adReviews?.error?<SectionError message="Campaign reviews could not load. Open Advertising to retry."/>:adReviews?.data?<p role="status"><Link className="dashboard-link" href="/admin/plugins/campaigns">{adReviews.data} owner ads awaiting review →</Link></p>:null}

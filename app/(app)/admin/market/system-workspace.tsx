@@ -25,23 +25,28 @@ function Save({label='Save changes'}:{label?:string}){return <div className="sys
 function Failure(){return <p role="alert" className="system-note system-error">Could not load this section. Refresh before making changes.</p>;}
 export async function MarketSystemWorkspace({section='system',pluginId}:{section?:'plugins'|'system';pluginId?:string}={}){
  const actor=await requirePlatformAdmin(P.teamManage);if(actor.roleSlug!=='platform_owner')notFound();
- const client=marketServiceClient();
+ const system=section==='system';
+ const client=system?marketServiceClient():null;
+ // Directory screens need the catalog only. Tax and deposit policy belong to plugin details.
  const [billingResult,paymentResult,twilioResult,emailResult,operationsResult,purchasesResult,eventsResult,invoicesResult,auditResult,taxResult]=await Promise.allSettled([
- loadMarketBillingAdminState(),paymentConfig(),getTwilioSettings(),getSupportEmailConfig(),marketPaymentSettings(),
- client.from('market_card_purchases').select('id,plugin_id,amount_cents,status,paid_until,last_error,created_at,subscription_id').order('created_at',{ascending:false}).limit(100),
- client.from('market_card_events').select('id,type,status,attempts,last_error,created_at').order('created_at',{ascending:false}).limit(100),
- client.from('market_card_invoices').select('id,purchase_id,amount_cents,refunded_cents,status,period_end').order('updated_at',{ascending:false}).limit(100),
- client.from('market_system_audit').select('id,action,created_at').order('created_at',{ascending:false}).limit(25),loadMarketTaxAdminState()
+ loadMarketBillingAdminState(),
+ system?paymentConfig():null,system?getTwilioSettings():null,system?getSupportEmailConfig():null,
+ !system&&pluginId==='booking-deposit'?marketPaymentSettings():null,
+ client?.from('market_card_purchases').select('id,plugin_id,amount_cents,status,paid_until,last_error,created_at,subscription_id').order('created_at',{ascending:false}).limit(100),
+ client?.from('market_card_events').select('id,type,status,attempts,last_error,created_at').order('created_at',{ascending:false}).limit(100),
+ client?.from('market_card_invoices').select('id,purchase_id,amount_cents,refunded_cents,status,period_end').order('updated_at',{ascending:false}).limit(100),
+ client?.from('market_system_audit').select('id,action,created_at').order('created_at',{ascending:false}).limit(25),
+ system||pluginId?loadMarketTaxAdminState():null
  ]);
  const billing=billingResult.status==='fulfilled'?billingResult.value:null;
- const payment=paymentResult.status==='fulfilled'?publicPayment(paymentResult.value):null;
- const twilio=twilioResult.status==='fulfilled'?publicTwilioSettings(twilioResult.value):null;
- const email=emailResult.status==='fulfilled'?publicSupportEmailConfig(emailResult.value):null;
+ const payment=paymentResult.status==='fulfilled'&&paymentResult.value?publicPayment(paymentResult.value):null;
+ const twilio=twilioResult.status==='fulfilled'&&twilioResult.value?publicTwilioSettings(twilioResult.value):null;
+ const email=emailResult.status==='fulfilled'&&emailResult.value?publicSupportEmailConfig(emailResult.value):null;
  const operations=operationsResult.status==='fulfilled'?operationsResult.value:null;
- const purchases=purchasesResult.status==='fulfilled'&&!purchasesResult.value.error?purchasesResult.value.data:null;
- const events=eventsResult.status==='fulfilled'&&!eventsResult.value.error?eventsResult.value.data:null;
- const invoices=invoicesResult.status==='fulfilled'&&!invoicesResult.value.error?invoicesResult.value.data:null;
- const audit=auditResult.status==='fulfilled'&&!auditResult.value.error?auditResult.value.data:null;
+ const purchases=purchasesResult.status==='fulfilled'&&purchasesResult.value&&!purchasesResult.value.error?purchasesResult.value.data:null;
+ const events=eventsResult.status==='fulfilled'&&eventsResult.value&&!eventsResult.value.error?eventsResult.value.data:null;
+ const invoices=invoicesResult.status==='fulfilled'&&invoicesResult.value&&!invoicesResult.value.error?invoicesResult.value.data:null;
+ const audit=auditResult.status==='fulfilled'&&auditResult.value&&!auditResult.value.error?auditResult.value.data:null;
  const tax=taxResult.status==='fulfilled'?taxResult.value:null;
  const plugin=billing?.catalog.find(item=>item.plugin_id===pluginId);
  const extra=pluginId==='payroll-data-download'?{name:'Payroll Data Download',value:'Free',scope:'Available'}:pluginId==='service-relay'?{name:'Phone Checkin',value:'Existing access',scope:'Billing review'}:null;
@@ -81,7 +86,7 @@ export async function MarketSystemWorkspace({section='system',pluginId}:{section
  </>}{section==='plugins'&&<>
  {!pluginId&&<div className="plugin-directory"><div className="plugin-directory-head"><span>Plugin</span><span>Price</span><span>Status</span><span/></div>
  {billing?.catalog.map(item=><Link key={item.plugin_id} className="plugin-directory-row" href={`/admin/plugins/${encodeURIComponent(item.plugin_id)}`}><span className="plugin-directory-name">{item.name}</span><span className="plugin-directory-price">{cardMoney(item.price_cents)} / month</span><span className="plugin-directory-status">{!item.published?'Hidden':CARD_PLUGINS.some(id=>id===item.plugin_id)&&item.fulfillment_ready?'Published':'Preview'}</span><span aria-hidden="true">→</span></Link>)}
- <Link className="plugin-directory-row" href="/admin/plugins/campaigns"><span className="plugin-directory-name">Campaigns</span><span className="plugin-directory-price">120 credits = $1</span><span className="plugin-directory-status">Available</span><span aria-hidden="true">→</span></Link>
+ <Link className="plugin-directory-row" href="/admin/plugins/campaigns"><span className="plugin-directory-name">Salon ad reviews</span><span className="plugin-directory-price">120 credits = $1</span><span className="plugin-directory-status">Available</span><span aria-hidden="true">→</span></Link>
  <Link className="plugin-directory-row" href="/admin/plugins/payroll-data-download"><span className="plugin-directory-name">Payroll Data Download</span><span className="plugin-directory-price">Free</span><span className="plugin-directory-status">Available</span><span aria-hidden="true">→</span></Link>
  <Link className="plugin-directory-row" href="/admin/plugins/service-relay"><span className="plugin-directory-name">Phone Checkin</span><span className="plugin-directory-price">Existing access</span><span className="plugin-directory-status">Billing review</span><span aria-hidden="true">→</span></Link></div>}
  {!billing&&<Failure/>}
@@ -91,7 +96,7 @@ export async function MarketSystemWorkspace({section='system',pluginId}:{section
  {item.plugin_id==='booksms'&&<><Field label="Monthly SMS allowance"><input name="monthly_sms_limit" type="number" min="0" max="1000000" step="1" defaultValue={item.monthly_sms_limit??0} required/></Field><Field label="Fulfillment ready"><input name="fulfillment_ready" type="checkbox" defaultChecked={item.fulfillment_ready}/></Field></>}
  <Field label="Visible in Market"><input name="published" type="checkbox" defaultChecked={item.published}/></Field>
  <Field label="Publisher commission (%)"><input name="commission" type="number" min="0" max="100" step="0.01" defaultValue={item.commission_bps/100} required/></Field>
- <div className="system-field"><span>Payment / currency</span><span>Stripe / USD <small className="system-inherited"> · Shared</small></span></div><div className="system-field"><span>Tax / fees</span><span>{tax?.settings.enabled?'Automatic tax':`${billing.settings.tax_bps/100}% fixed tax`} / {billing.settings.fee_bps/100}% + {cardMoney(billing.settings.fixed_fee_cents)} <small className="system-inherited"> · Shared</small></span></div>
+ <div className="system-field"><span>Payment / currency</span><span>Stripe / USD <small className="system-inherited"> · Shared</small></span></div><div className="system-field"><span>Tax / fees</span><span>{!tax?'Tax status unavailable':tax.settings.enabled?'Automatic tax':`${billing.settings.tax_bps/100}% fixed tax`} / {billing.settings.fee_bps/100}% + {cardMoney(billing.settings.fixed_fee_cents)} <small className="system-inherited"> · Shared</small></span></div>
  <p className="system-note">Price changes apply to new subscriptions. Existing paid periods and renewals retain their original terms.</p><Save label="Save plugin"/></AdminActionForm>
  {item.plugin_id==='booking-deposit'&&operations&&<AdminActionForm action={saveMarketPluginOperations} className="system-form"><hr/><div className="system-field"><span>Appointment charge recipient</span><span>Salon connected account</span></div><Field label="Allow deposit testing"><input type="checkbox" name="booking_deposit_test_enabled" defaultChecked={operations.booking_deposit_test_enabled}/></Field><p className="system-note">Test bookings are real appointments without a money charge. Each salon controls its deposit amount.</p><Save label="Save testing policy"/></AdminActionForm>}
  </section>)}

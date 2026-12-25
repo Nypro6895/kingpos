@@ -1,6 +1,6 @@
 import type { AttentionRecord } from "@/lib/platform-admin/attention";
 
-export type FollowupView = "all" | "due" | "overdue" | "undated";
+export type FollowupView = "all" | "due" | "today" | "overdue" | "undated";
 const chicagoDay = new Intl.DateTimeFormat("en-US", {
   year: "numeric", month: "2-digit", day: "2-digit", timeZone: "America/Chicago",
 });
@@ -19,7 +19,7 @@ export function filterAdminFollowups(records: AttentionRecord[], view: FollowupV
   // once per unique mark, rather than at every comparison in the cross-kind sort.
   const unique = new Map<string, AttentionRecord>();
   for (const record of records) unique.set(`${record.target_type}:${record.target_id}`, record);
-  const today = view === "due" ? chicagoDay.format(now) : null;
+  const today = view === "due" || view === "today" ? chicagoDay.format(now) : null;
   const selected = [];
   for (const [key, record] of unique) {
     if (owner?.assignee === "mine" && record.assigned_user_id !== owner.userId) continue;
@@ -27,6 +27,7 @@ export function filterAdminFollowups(records: AttentionRecord[], view: FollowupV
     const due = record.due_at ? Date.parse(record.due_at) : Number.POSITIVE_INFINITY;
     const scheduled = Number.isFinite(due);
     if (view === "undated" && scheduled) continue;
+    if (view === "today" && (!scheduled || due < now || chicagoDay.format(due) !== today)) continue;
     if (view === "overdue" && !(due < now)) continue;
     if (view === "due" && (!scheduled || (due >= now && chicagoDay.format(due) !== today))) continue;
     selected.push({ key, record, due, created: Date.parse(record.created_at) });

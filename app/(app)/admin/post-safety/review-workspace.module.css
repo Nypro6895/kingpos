@@ -29,3 +29,13 @@
 @media(max-width:700px){.recordFacts .facts{grid-template-columns:1fr}}
 
 .decisionPanel{min-width:0;border:1px solid #d8e3ed;border-radius:5px;background:#fff;padding:12px}.decisionPanel>summary{cursor:pointer;color:var(--admin-link);font-weight:600}.decisionPanel[open]>summary{margin-bottom:12px}.decisionPanel>.actionRow{margin-bottom:10px}.card>.aside>.region:first-child .body{display:grid;gap:12px}.card>.aside>.region:first-child p{margin:0}.issue>strong{font-size:15px}.issue .caption{white-space:pre-wrap;padding:10px;background:#f5f8fa;border-radius:4px}
+
+.workspace .toolbar label, .workspace .topbar a, .workspace .button, .workspace .queueControls :is(input,select) {
+ min-height:var(--admin-control,44px);
+}
+.workspace .queueControls :is(input,select) { min-width:0; max-width:100%; }
+.workspace .topbar a { display:inline-flex; align-items:center; }
+@media (max-width: 768px) {
+ .workspace .queueControls :is(input,select) { font-size:16px; }
+ .workspace .queue { top:var(--admin-bar,0px); }
+}

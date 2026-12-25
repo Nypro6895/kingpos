@@ -11,6 +11,7 @@ import {
 } from "@/app/(app)/admin/_components/admin-ui";
 import Link from "next/link";
 import { EntityPicker } from "../_components/entity-picker";
+import { adminAuditChanges } from "@/lib/admin-audit-changes";
 import { adminAuditTargetHref } from "@/lib/admin-dashboard-model";
 import { searchPlatformAdminAuditLogs } from "@/lib/platform-admin/audit";
 import { requirePlatformAdmin } from "@/lib/platform-admin/auth";
@@ -83,6 +84,7 @@ async function AdminAuditPage({ searchParams }: AuditPageProps) {
             }
           >
             {logs.items.map((log) => {
+              const changes = adminAuditChanges(log.before_data, log.after_data);
               const href = adminAuditTargetHref(log.target_type, log.target_id, actor.permissions);
               return (
                 <div
@@ -112,6 +114,17 @@ async function AdminAuditPage({ searchParams }: AuditPageProps) {
                     <summary className="min-h-11 cursor-pointer py-3 font-medium text-[var(--admin-link)]">
                       View changes<span className="sr-only"> for {log.action} · {log.id}</span>
                     </summary>
+                    {changes && (changes.length ? <dl className="divide-y rounded-lg border border-zinc-200 px-3">
+                      {changes.map(change => <div key={change.key} className="grid min-w-0 gap-2 py-3 md:grid-cols-2">
+                        <dt className="font-semibold md:col-span-2">{change.key}</dt>
+                        {(["before", "after"] as const).map(side => <dd key={side} className="min-w-0">
+                          <span className="block text-xs text-zinc-600">{side === "before" ? "Before" : "After"}</span>
+                          <code className="block max-h-32 overflow-auto whitespace-pre-wrap text-xs">{change[side]}</code>
+                        </dd>)}
+                      </div>)}
+                    </dl> : <p>No field differences in the recorded data.</p>)}
+                    <details open={!changes}>
+                      <summary className="min-h-11 cursor-pointer py-3 font-medium text-[var(--admin-link)]">Full recorded data</summary>
                     <div className="grid gap-3 md:grid-cols-2">
                       {(["Before", "After"] as const).map((label) => {
                         const data = label === "Before" ? log.before_data : log.after_data;
@@ -123,6 +136,7 @@ async function AdminAuditPage({ searchParams }: AuditPageProps) {
                         </div>;
                       })}
                     </div>
+                    </details>
                   </details>
                 </div>
               );

@@ -8,13 +8,14 @@ import {
 } from "@/lib/explore-advertising";
 import { CampaignManager } from "./campaign-manager";
 async function AdvertisingPage() {
-  await requirePlatformAdmin(PLATFORM_ADMIN_PERMISSIONS.advertisingManage);
+  const actor = await requirePlatformAdmin(PLATFORM_ADMIN_PERMISSIONS.advertisingManage);
   const [campaigns, limits, report] = await Promise.allSettled([
     getCampaigns(), getAdvertisingLimits(), getAdvertisingReport(),
   ]);
   return (
     <>
     <CampaignManager
+      canReviewSalonAds={actor.permissions.includes(PLATFORM_ADMIN_PERMISSIONS.advertisingReview)}
       initialCampaigns={campaigns.status === "fulfilled" ? campaigns.value : []}
       error={campaigns.status === "rejected" ? "Campaigns could not load." : ""}
       report={report.status === "fulfilled" ? report.value : null}

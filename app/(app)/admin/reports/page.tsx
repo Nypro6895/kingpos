@@ -56,15 +56,55 @@ async function AdminReportsPage({ searchParams }: ReportsPageProps) {
   );
 
   const listHref = supportQueueHref("reports", params);
-  const canAssign = canCreate && hasAdminPermission(context, PLATFORM_ADMIN_PERMISSIONS.reportsAssign);
+  const composing = canCreate && params.compose === "1";
+  const canReadUsers = hasAdminPermission(context, PLATFORM_ADMIN_PERMISSIONS.usersRead);
+  const canReadLocations = hasAdminPermission(context, PLATFORM_ADMIN_PERMISSIONS.locationsRead);
+  const canReadInbox = hasAdminPermission(context, PLATFORM_ADMIN_PERMISSIONS.inboxRead);
+  const canAssign = composing && hasAdminPermission(context, PLATFORM_ADMIN_PERMISSIONS.reportsAssign);
   const assignees = canAssign ? await loadOptionalAdminSection(() => callPlatformAdminRpc<Array<{id:string;name:string;role:string}>>("get_platform_admin_case_assignees")) : null;
 
   return (
     <>
       <Link href="/admin/post-safety?origin=user" className="mb-4 inline-flex rounded-xl border bg-white px-4 py-2 text-sm font-semibold">Review reported posts</Link>
-      <AdminPageHeader eyebrow="Review & support" title="Support cases" actions={canCreate ? <Link className="dashboard-button dashboard-button-primary" href={`${listHref}${listHref.includes("?") ? "&" : "?"}compose=1#create-case`}>Create case</Link> : undefined}>
+      <AdminPageHeader eyebrow="Review & support" title="Support cases" actions={composing ? <Link className="dashboard-button" href={listHref}>Back to cases</Link> : canCreate ? <Link className="dashboard-button dashboard-button-primary" href={`${listHref}${listHref.includes("?") ? "&" : "?"}compose=1#create-case`}>Create case</Link> : undefined}>
         Customer requests, reported content and evidence. Read the context, assign an owner and record the outcome.
       </AdminPageHeader>
+
+      {composing ? (
+        <div id="create-case" className="scroll-mt-20"><AdminSection title="New support case">
+          <AdminActionForm
+            protectDraft
+            action={createAdminReportAction}
+            className="grid gap-4 rounded-lg border border-zinc-200 bg-white p-4 shadow-sm lg:grid-cols-2"
+          >
+            <TextInput label="Category" name="category" required />
+            <SelectInput
+              defaultValue="normal"
+              label="Priority"
+              name="priority"
+              options={[
+                { label: "Low", value: "low" },
+                { label: "Normal", value: "normal" },
+                { label: "High", value: "high" },
+                { label: "Urgent", value: "urgent" },
+              ]}
+            />
+            <div className="lg:col-span-2">
+              <TextInput label="Summary" name="summary" required />
+            </div>
+            <div className="lg:col-span-2">
+              <TextArea label="Description" name="description" />
+            </div>
+            <TextInput defaultValue="manual" label="Source" name="source" required />
+            {canReadUsers && <EntityPicker kind="user" label="Reported by" name="reporter_user_id" inlineResults />}
+            <CaseSubjectPicker canReadUsers={canReadUsers} canReadLocations={canReadLocations} />
+            {canAssign && <SelectInput label="Assign to" name="assigned_membership_id" options={[{label:"Unassigned",value:""},...(assignees?.data ?? []).map(member=>({label:`${member.name ?? "Admin"} · ${member.role}`,value:member.id}))]}/>}{assignees?.error && <SectionError message={assignees.error}/>}
+            <div className="lg:col-span-2">
+              <SubmitButton>Create case</SubmitButton>
+            </div>
+          </AdminActionForm>
+        </AdminSection></div>
+      ) : null}
 
       <SearchForm defaultQuery={query}>
         <SelectInput
@@ -141,6 +181,9 @@ async function AdminReportsPage({ searchParams }: ReportsPageProps) {
                 </div>
                 <div className="text-sm text-zinc-600 md:col-span-2">
                   {report.preview?.reporter_name||report.preview?.guest_name||"Reporter not recorded"}<br/><span className="text-xs text-zinc-500">{report.subject?.label||report.preview?.context_path||report.preview?.review?.title||"See report context"}</span>
+                  {canReadInbox && report.preview?.inbox_thread_id && (
+                    <div><Link prefetch={false} className="dashboard-link min-h-11" href={supportQueueHref("inbox", {}, report.preview.inbox_thread_id)}>Open linked email →</Link></div>
+                  )}
                 </div>
                 <div className="text-sm text-zinc-600 md:col-span-1">
                   {formatAdminDateTime(report.created_at)}
@@ -171,40 +214,6 @@ async function AdminReportsPage({ searchParams }: ReportsPageProps) {
         />
       </AdminSection>
 
-      {canCreate ? (
-        <div id="create-case"><AdminSection title="New support case"><details className="admin-compact-editor" open={params.compose === "1"}><summary>Create a support case</summary>
-          <AdminActionForm
-            action={createAdminReportAction}
-            className="grid gap-4 rounded-lg border border-zinc-200 bg-white p-4 shadow-sm lg:grid-cols-2"
-          >
-            <TextInput label="Category" name="category" required />
-            <SelectInput
-              defaultValue="normal"
-              label="Priority"
-              name="priority"
-              options={[
-                { label: "Low", value: "low" },
-                { label: "Normal", value: "normal" },
-                { label: "High", value: "high" },
-                { label: "Urgent", value: "urgent" },
-              ]}
-            />
-            <TextInput defaultValue="manual" label="Source" name="source" required />
-            <CaseSubjectPicker/>
-            <EntityPicker kind="user" label="Reported by" name="reporter_user_id"/>
-            {canAssign && <SelectInput label="Assign to" name="assigned_membership_id" options={[{label:"Unassigned",value:""},...(assignees?.data ?? []).map(member=>({label:`${member.name ?? "Admin"} · ${member.role}`,value:member.id}))]}/>}{assignees?.error && <SectionError message={assignees.error}/>}
-            <div className="lg:col-span-2">
-              <TextInput label="Summary" name="summary" required />
-            </div>
-            <div className="lg:col-span-2">
-              <TextArea label="Description" name="description" />
-            </div>
-            <div className="lg:col-span-2">
-              <SubmitButton>Create case</SubmitButton>
-            </div>
-          </AdminActionForm></details>
-        </AdminSection></div>
-      ) : null}
     </>
   );
 }

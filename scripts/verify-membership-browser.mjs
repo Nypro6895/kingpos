@@ -45,7 +45,7 @@ try{
  assert.equal((await call('reylumi_membership_public')).length,3);assert.equal((await call('reylumi_membership_website_public')).title,'One membership for your salon');
  await page.getByRole('button',{name:'Plans & pricing',exact:true}).click();assert.ok((await page.locator('#root').boundingBox()).height<900,'desktop plan page should stay compact');await page.screenshot({path:out+'/settings-plans-desktop.png',fullPage:true});
  assert.doesNotMatch(await page.locator('body').innerText(),/Setup minutes|Training minutes|Completed minutes/);
- await page.getByRole('button',{name:'Manage',exact:true}).click();await page.getByRole('button',{name:'+ Add salon',exact:true}).click();await page.getByRole('combobox',{name:/^Find active salon/}).fill('Test');await page.getByRole('listbox',{name:'Matching active salons'}).getByRole('option',{name:/Test Salon/}).click();await page.getByRole('button',{name:'Confirm membership',exact:true}).click();
+ await page.getByRole('button',{name:'Manage',exact:true}).click();await page.getByRole('button',{name:'+ Assign plan',exact:true}).click();await page.getByRole('combobox',{name:/^Find active salon/}).fill('Test');await page.getByRole('listbox',{name:'Matching active salons'}).getByRole('option',{name:/Test Salon/}).click();await page.getByRole('button',{name:'Confirm membership',exact:true}).click();
  const salon=page.getByRole('region',{name:'Salon memberships'}).getByRole('row').filter({has:page.getByRole('button',{name:'Test Salon',exact:true})});await salon.waitFor();assert.match(await salon.innerText(),/100/);
  await salon.getByRole('button',{name:'Adjust balance',exact:true}).click();await page.getByLabel('Credit adjustment',{exact:true}).fill('25');await page.getByLabel('Reason',{exact:true}).fill('Local adjustment check');await page.getByRole('button',{name:'Apply adjustment',exact:true}).click();await salon.getByRole('cell',{name:'125',exact:true}).waitFor();
  for(const width of [320,360,375,390,414,430,568,768,820,1024,1280,1366,1440,1920]){
@@ -61,7 +61,7 @@ try{
  await page.getByRole('button',{name:'Manage',exact:true}).click();
  await page.setViewportSize({width:1440,height:1000});
  await page.screenshot({path:out+'/manage-salons-desktop.png',fullPage:true});
- await page.getByRole('button',{name:'SMS & credit',exact:true}).click();await salon.getByRole('button',{name:'Adjust balance',exact:true}).click();await page.getByLabel('Credit service',{exact:true}).selectOption('campaign');await page.getByLabel('Credit adjustment',{exact:true}).fill('20');await page.getByLabel('Reason',{exact:true}).fill('Local adjustment check');await page.getByRole('button',{name:'Apply adjustment',exact:true}).click();await salon.getByRole('cell',{name:'70',exact:true}).waitFor();await page.screenshot({path:out+'/manage-credit-desktop.png',fullPage:true});
+ assert.equal(await page.getByRole('button',{name:'SMS & credit',exact:true}).count(),0);await salon.getByRole('button',{name:'Adjust balance',exact:true}).click();await page.getByLabel('Credit service',{exact:true}).selectOption('campaign');await page.getByLabel('Credit adjustment',{exact:true}).fill('20');await page.getByLabel('Reason',{exact:true}).fill('Local adjustment check');await page.getByRole('button',{name:'Apply adjustment',exact:true}).click();await salon.getByRole('cell',{name:'70',exact:true}).waitFor();await page.screenshot({path:out+'/manage-credit-desktop.png',fullPage:true});
  // A successful debit with a failed read must never be submitted twice.
  let writes=0, failedRead=false;
  await page.route('**/rpc',async route=>{
@@ -85,7 +85,25 @@ try{
  await salon.getByRole('cell',{name:'115',exact:true}).waitFor();
  assert.equal(writes,1,'refresh must not apply the adjustment twice');
  await page.unroute('**/rpc');
- await salon.getByRole('button',{name:'History',exact:true}).click();await page.getByRole('button',{name:'Create service request',exact:true}).click();await page.getByLabel('Request',{exact:true}).fill('Initial remote setup');await page.getByLabel('Reason',{exact:true}).fill('Initial salon setup');await page.getByRole('button',{name:'Create request',exact:true}).click();
+ // A failed filter change must never enable adjustments on the previous result.
+ await page.route('**/rpc',async route=>{
+   if(route.request().postDataJSON().name==='reylumi_membership_workspace')return route.fulfill({json:{error:'Offline search'}});
+   return route.continue();
+ });
+ const search=page.getByLabel('Find salon membership',{exact:true});
+ await search.fill('Different salon');
+ await page.getByRole('button',{name:'Search',exact:true}).click();
+ await page.getByText('Offline search',{exact:true}).waitFor();
+ assert.equal(await salon.getByRole('button',{name:'Adjust balance',exact:true}).isDisabled(),true);
+ await page.unroute('**/rpc');
+ await search.fill('');
+ await page.getByRole('button',{name:'Search',exact:true}).click();
+ await salon.getByRole('button',{name:'Adjust balance',exact:true}).click();
+ await page.getByRole('region',{name:'Balance adjustment'}).waitFor();
+ assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('aria-label')),'Balance adjustment');
+ await page.getByRole('region',{name:'Balance adjustment'}).getByRole('button',{name:'Close'}).click();
+ await page.waitForFunction(()=>document.activeElement?.textContent==='Adjust balance');
+ await salon.getByRole('button',{name:'Test Salon',exact:true}).click();await page.getByRole('button',{name:'Create service request',exact:true}).click();await page.getByLabel('Request',{exact:true}).fill('Initial remote setup');await page.getByLabel('Reason',{exact:true}).fill('Initial salon setup');await page.getByRole('button',{name:'Create request',exact:true}).click();
  await page.getByRole('button',{name:'History & support',exact:true}).click();await page.getByRole('button',{name:'Update',exact:true}).click();await page.getByLabel('Status',{exact:true}).selectOption('completed');await page.getByLabel('Assigned technician',{exact:true}).fill('Technician A');await page.getByRole('button',{name:'Save service update',exact:true}).click();await page.getByRole('dialog').waitFor({state:'hidden'});
  await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('button',{name:'Website',exact:true}).click();await page.screenshot({path:out+'/settings-website-desktop.png',fullPage:true});
  await page.goto(url+'/membership');await page.getByRole('heading',{name:'One membership for your salon',exact:true}).waitFor();assert.match(await page.locator('body').innerText(),/100 sms segments/);assert.match(await page.locator('body').innerText(),/2 training sessions/);assert.doesNotMatch(await page.locator('body').innerText(),/Setup minutes|Training minutes/);await page.screenshot({path:out+'/public-desktop.png',fullPage:true});

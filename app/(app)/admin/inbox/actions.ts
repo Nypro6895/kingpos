@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requirePlatformAdmin } from "@/lib/platform-admin/auth";
 import { PLATFORM_ADMIN_PERMISSIONS as P } from "@/lib/platform-admin/permissions";
 import { callPlatformAdminRpc } from "@/lib/platform-admin/rpc";
+import { getSupportThread } from "@/lib/platform-admin/inbox";
 import { assertUuid, readRequiredFormString } from "@/lib/platform-admin/validation";
 import { getSupportEmailConfig, supportEmailReady, sendSupportEmail } from "@/lib/support-email";
 import { supportServiceClient } from "@/lib/support-server";
@@ -32,14 +33,27 @@ export async function addSupportNoteAction(form: FormData): Promise<AdminActionR
   } catch (error) { return { ok: false, message: error instanceof Error ? error.message : "Unable to save this note." }; }
 }
 
-export async function sendSupportReplyAction(form: FormData): Promise<AdminActionResult & { rotateRequest?: boolean }> {
+export async function sendSupportReplyAction(form: FormData): Promise<AdminActionResult & { changedAt?: string }> {
   const actor = await requirePlatformAdmin(P.inboxReply);
   let threadId: string | undefined;
   try {
     threadId = assertUuid(field(form, "thread_id"));
+    const requestId = assertUuid(field(form, "request_id"));
+    const body = supportText(form.get("body"), "Reply", 5000);
     const config = await getSupportEmailConfig();
     if (!supportEmailReady(config)) return { ok: false, message: "Support email is not connected. Ask a platform owner to connect it in Settings, or use Open email." };
-    const reply = await callPlatformAdminRpc<{ should_send: boolean; id: string; status: string; to: string; subject: string; body: string; name: string }>("prepare_platform_support_reply", { p_thread_id: threadId, p_request_id: assertUuid(field(form, "request_id")), p_body: supportText(form.get("body"), "Reply", 5000) });
+    // The existing RPC still locks the thread and deduplicates request IDs. This
+    // additional read warns on intervening replies, notes or assignment changes.
+    if (form.has("expected_updated_at")) {
+      const { thread, messages } = await getSupportThread(threadId);
+      if (thread.customer_email !== form.get("expected_recipient")) {
+        return { ok: false, message: "The recipient changed. Reopen this conversation before sending." };
+      }
+      if (thread.updated_at !== form.get("expected_updated_at") && !messages.some(message => message.id === requestId)) {
+        return { ok: false, changedAt: thread.updated_at, message: "The conversation changed. No email was sent. Check the latest messages and assignment before replying." };
+      }
+    }
+    const reply = await callPlatformAdminRpc<{ should_send: boolean; id: string; status: string; to: string; subject: string; body: string; name: string }>("prepare_platform_support_reply", { p_thread_id: threadId, p_request_id: requestId, p_body: body });
     if (!reply.should_send) {
       refresh(threadId);
       return { ok: reply.status === "sent", rotateRequest: reply.status === "failed", message: reply.status === "sent" ? "This reply has already been accepted by the email service." : reply.status === "failed" ? "The previous attempt failed. Review the connection and try again." : "This reply is awaiting delivery confirmation. Check the delivery history before sending again." };

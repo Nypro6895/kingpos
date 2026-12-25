@@ -275,7 +275,7 @@ test("global search distinguishes namesakes without adding contact details or qu
     "@/lib/platform-admin/users": { searchPlatformAdminUsers: async () => ({ items: ids.map(id => ({
       id, display_name: "Alex", status: "suspended", email: "private@example.invalid",
     })) }) },
-    "@/lib/platform-admin/locations": { searchPlatformAdminLocations: async () => { businessReads++; throw Error("unavailable"); } },
+    "@/lib/platform-admin/business-workspace": { getBusinessWorkspace: async () => { businessReads++; throw Error("unavailable"); } },
   });
   const run = () => GET({ nextUrl: new URL("https://fixture.test/admin/dashboard/search?q=Alex") });
   const result = await run();
@@ -334,4 +334,51 @@ test("dashboard activity rechecks each permission before lookup, limits fields a
   fail = true;
   await run(503);
   assert.equal(reads, 3);
+});
+
+test("support lookup checks each permission, separates namesakes and never returns message or contact contents", async () => {
+  const required = [permissions.access, permissions.inboxRead, permissions.inboxManage, permissions.recoveryManage, permissions.usersReadSensitive];
+  const actor = { permissions: [] };
+  let reads = 0;
+  const rows = ["a1111111","b2222222"].map(id => ({
+    id: id + "-1234-4567-8234-123456789012", customer_name: "Same name", status: "new",
+    customer_email: "private@example.invalid", message: "Private request", preview: "Private preview",
+  }));
+  const { GET } = load(admin + "lookup/route.ts", {
+    "next/server": { NextResponse: { json: (data, options) => ({ ...data, options }) } },
+    "@/lib/platform-admin/permissions": { PLATFORM_ADMIN_PERMISSIONS: permissions },
+    "@/lib/platform-admin/auth": { getCurrentPlatformAdminContext: async () => actor },
+    "@/lib/platform-admin/inbox": {
+      listSupportInbox: async ({ q, pageSize }) => { reads++; assert.equal(q, "Same"); assert.equal(pageSize, "10"); return { items: rows }; },
+      getSupportThread: async id => { reads++; assert.equal(id, rows[1].id); return { thread: rows[1], messages: ["Private"] }; },
+    },
+  });
+  const run = q => GET({ nextUrl: new URL("https://fixture.test/admin/lookup?kind=support&q=" + q) });
+  for (const missing of required) {
+    actor.permissions = required.filter(p => p !== missing);
+    assert.equal((await run("Same")).options.status, 403);
+  }
+  assert.equal(reads, 0);
+  actor.permissions = required;
+  assert.deepEqual((await run("a")).items, []);
+  assert.equal(reads, 0);
+  const result = await run("Same");
+  assert.equal(result.items.length, 2);
+  assert.notEqual(result.items[0].label, result.items[1].label);
+  assert.deepEqual((await run(rows[1].id)).items, [result.items[1]]);
+  assert.equal(result.options.headers["Cache-Control"], "private, no-store");
+  assert.deepEqual(Object.keys(result.items[0]).sort(), ["id", "label"]);
+  assert.doesNotMatch(JSON.stringify(result.items), /private|preview|customer_email/i);
+  assert.equal(reads, 2);
+});
+
+test("verification can order by the submission date shown to reviewers without changing the claims default", () => {
+  const { filterAdminReviewQueue } = load("lib/admin-review-queue.ts");
+  const rows = [
+    { id: "resubmitted", created_at: "2026-01-01", submitted_at: "2026-02-03" },
+    { id: "first", created_at: "2026-02-02", submitted_at: null },
+  ];
+  const options = { page: 1, pageSize: 10 };
+  assert.equal(filterAdminReviewQueue(rows, options, () => "").items[0].id,"resubmitted");
+  assert.equal(filterAdminReviewQueue(rows, options, () => "", r => r.submitted_at || r.created_at).items[0].id,"first");
 });

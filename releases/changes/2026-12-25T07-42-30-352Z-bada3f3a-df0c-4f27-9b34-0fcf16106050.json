@@ -1,0 +1,33 @@
+{
+  "source": {
+    "commit": "370b92ddc77211ad084bd57550fbb4787b26a708"
+  },
+  "changeId": "admin-workspace-20261222",
+  "status": "working",
+  "kind": "change",
+  "channels": [
+    "web"
+  ],
+  "validation": [
+    {
+      "name": "Scoped interaction, viewport, regression and build checks",
+      "result": "pending"
+    }
+  ],
+  "summary": "Improve the seven observed Admin interaction issues and related desktop, tablet and phone workflows in the reviewed Admin workspace",
+  "files": [
+    "app/(app)/admin/_components/admin-topbar.tsx",
+    "app/(app)/admin/users/users-workspace.tsx",
+    "app/(app)/admin/locations/businesses-workspace.tsx",
+    "app/(app)/admin/plugins/campaigns/campaign-list.tsx",
+    "app/(app)/admin/dashboard/dashboard-workspace.tsx",
+    "app/(app)/admin/claims/review-controls.tsx",
+    "app/(app)/admin/inbox/[threadId]/page.tsx",
+    "DEPLOY_QUEUE.md"
+  ],
+  "id": "bada3f3a-df0c-4f27-9b34-0fcf16106050",
+  "recordedAt": "2026-12-25T07:42:30.352Z",
+  "worktree": "C:\\Reylumi-worktrees\\admin-workspace-20261222",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

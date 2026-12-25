@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentPlatformAdminContext } from "@/lib/platform-admin/auth";
 import { searchPlatformAdminUsers } from "@/lib/platform-admin/users";
-import { searchPlatformAdminLocations } from "@/lib/platform-admin/locations";
+import { getBusinessWorkspace } from "@/lib/platform-admin/business-workspace";
 import { searchPlatformAdminReports } from "@/lib/platform-admin/reports";
 import { listSupportInbox } from "@/lib/platform-admin/inbox";
 import { PLATFORM_ADMIN_PERMISSIONS as P } from "@/types/platform-admin";
@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
   if (q.length < 2 || q.length > 100) return NextResponse.json({ groups: [] }, { headers });
   const jobs: Array<{ label: string; load: () => Promise<Result[]> }> = [];
   if (actor.permissions.includes(P.usersRead)) jobs.push({ label: "Users", load: async () => (await searchPlatformAdminUsers({ q, pageSize: "5" })).items.map(row => ({ id: row.id, label: row.display_name || "Unnamed user", detail: `${row.status.replaceAll("_", " ")} · ${row.id.slice(0, 8)}`, href: `/admin/users/${row.id}` })) });
-  if (actor.permissions.includes(P.locationsRead)) jobs.push({ label: "Businesses", load: async () => (await searchPlatformAdminLocations({ q, pageSize: "5" })).items.map(row => ({ id: row.id, label: row.name, detail: `${row.status.replaceAll("_", " ")} · ${row.id.slice(0, 8)}`, href: `/admin/locations/${row.id}` })) });
+  if (actor.permissions.includes(P.locationsRead)) jobs.push({ label: "Businesses", load: async () => (await getBusinessWorkspace({ q, status: "" })).items.slice(0, 5).map(row => ({ id: row.id, label: row.name, detail: `${row.status.replaceAll("_", " ")} · ${row.id.slice(0, 8)}`, href: `/admin/locations/${row.id}` })) });
   if (actor.permissions.includes(P.reportsRead)) jobs.push({ label: "Support cases", load: async () => (await searchPlatformAdminReports({ q, pageSize: "5" })).items.map(row => ({ id: row.id, label: `${row.report_number} · ${row.summary}`, detail: row.status.replaceAll("_", " "), href: `/admin/reports/${row.id}` })) });
   if (actor.permissions.includes(P.inboxRead)) jobs.push({ label: "Support inbox", load: async () => (await listSupportInbox({ q, pageSize: "5" })).items.map(row => ({ id: row.id, label: row.customer_name, detail: row.preview, href: `/admin/inbox/${row.id}` })) });
   const results = await Promise.allSettled(jobs.map(job => job.load()));

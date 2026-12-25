@@ -93,6 +93,8 @@ test("Central due follow-ups include both record types and earlier days, excludi
   ];
   const filtered = view => followups.filterAdminFollowups(records, view, now);
   assert.deepEqual(filtered("due").map(row => row.target_type), ["location", "user"]);
+  assert.deepEqual(filtered("today").map(row => row.target_id), ["abc"]);
+  assert.equal(filtered("due").length, filtered("overdue").length + filtered("today").length);
   assert.equal(filtered("all").length, 4);
   assert.equal(filtered("overdue").length, 1);
   assert.equal(filtered("undated")[0].target_id, "missing");

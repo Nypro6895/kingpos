@@ -18,7 +18,7 @@ async function AdminNotificationsPage({ searchParams }: { searchParams: Promise<
   const filteredName = messages.items.find(item => item.recipient_user_id === userId)?.recipient_name;
   const filteredLabel = userId ? `${filteredName ?? "User"} · ${userId.slice(0, 8)}` : "";
   return <>
-    <AdminPageHeader eyebrow="Communication" title="Notifications">
+    <AdminPageHeader eyebrow="Communication" title="Notifications" actions={canCompose ? <a className="dashboard-link admin-touch-link" href="#delivery-history">Delivery history ↓</a> : undefined}>
       {canCompose ? "Send targeted in-app messages and review delivery history." : "Review in-app notification delivery history."} Advertising announcements are managed separately.
     </AdminPageHeader>
     {canCompose && <AdminSection title="New notification">
@@ -27,9 +27,11 @@ async function AdminNotificationsPage({ searchParams }: { searchParams: Promise<
         <div className="max-w-3xl pb-4"><NotificationComposer /></div>
       </details>
     </AdminSection>}
+    <div id="delivery-history" tabIndex={-1}>
     <SearchForm defaultQuery={read("q")} placeholder="Search title or recipient name">
       {canLookup ? <EntityPicker kind="user" name="userId" label="Recipient" defaultValue={userId} defaultLabel={filteredLabel} inlineResults /> : null}
     </SearchForm>
+    </div>
     {userId && <div className="mt-2 flex flex-wrap items-center gap-2 text-sm [overflow-wrap:anywhere]">
       <span>History for <strong>{filteredLabel}</strong></span>
       {canCompose && <Link className="inline-flex min-h-11 items-center font-semibold text-[var(--admin-link)]"

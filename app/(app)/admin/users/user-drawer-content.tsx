@@ -18,6 +18,7 @@ export function UserDrawerContent({data,tab,onResult,caseId,setCaseId}:{data:Use
  const [command,setCommand]=useState<string|null>(null);
  const [membership,setMembership]=useState<{scope:string;entityId:string;name:string;role:string;status:string;remove?:boolean}|null>(null);
  const [notify,setNotify]=useState(false);
+ const [conversation,setConversation]=useState<{id:string;label:string}|null>(null);
  const [renderTime]=useState(()=>Date.now());
  const u=data.user;const editable=u.status!=="deleted";const accessEditable=!data.ownAccount&&!['deleted','pending_deletion'].includes(u.status);
  const identityBlocked=data.identity_jobs.some(j=>j.status==='pending'||j.status==='unknown');
@@ -82,7 +83,12 @@ export function UserDrawerContent({data,tab,onResult,caseId,setCaseId}:{data:Use
    </UserOperationForm>:<p>{data.platform_membership?.role_name??'Standard user'} · {data.platform_membership?.status??'No platform access'}</p>}
   </Section>}
  </>}
- {tab==='security'&&<>{can(P.recoveryManage)&&can(P.inboxManage)&&can(P.usersReadSensitive)&&<details><summary>Link an existing support conversation to this user</summary><UserOperationForm operation="recovery_link_support" userId={u.id} onResult={result} label="Link support request"><label>Support thread ID<input name="thread_id" required placeholder="UUID from the admin Inbox request URL"/></label><UserReason label="Why this request relates to this account"/></UserOperationForm></details>}
+ {tab==='security'&&<>{can(P.recoveryManage)&&can(P.inboxManage)&&can(P.usersReadSensitive)&&<details><summary>Link an existing support conversation to this user</summary><UserOperationForm operation="recovery_link_support" userId={u.id} onResult={result} label="Link support request"
+    confirm={`Link ${conversation?.label ?? "this support thread"} to ${userName(u)} (#${u.id.slice(0,8)})?`}>
+    {can(P.inboxRead)?<div className={styles.full}>
+      <EntityPicker kind="support" name="thread_id" label="Support conversation" inlineResults required onSelectionChange={setConversation}/>
+      {conversation&&<a className="admin-touch-link dashboard-link" href={`/admin/inbox/${conversation.id}`} target="_blank" rel="noopener">Review {conversation.label} ↗</a>}
+    </div>:<label>Support thread ID<input name="thread_id" required placeholder="UUID from the admin Inbox request URL"/></label>}<UserReason label="Why this request relates to this account"/></UserOperationForm></details>}
   <Section title="Authentication"><div className={styles.authFacts}><span>{data.authentication?data.authentication.email_confirmed_at?'✓ Email verified':'Email unverified':'Authentication restricted / unavailable'}</span>{data.authentication&&<span>{data.authentication.factors.some(f=>f.status==='verified')?'✓ MFA enabled':'MFA not enrolled'}</span>}</div>
    {can(P.usersAuthManage)&&<div className={styles.actions}>{[['password_reset',data.identity_jobs.some(j=>j.operation==='password_reset'&&j.status==='accepted')?'Resend reset link':'Send password reset'],['email_change','Change email'],['verify_email','Verify email'],['reset_mfa','Reset MFA']].map(([op,label])=><button key={op} disabled={!authEditable||(['email_change','verify_email','reset_mfa'].includes(op)&&(!verifiedCases.length||!can(P.recoveryManage)))} className={styles.button} onClick={()=>setCommand(command===op?null:op)}>{label}</button>)}</div>}
   {data.identity_jobs.slice(0,3).map(j=><div key={j.id} className={styles.notice}>{j.operation.replaceAll('_',' ')} · {j.status==='accepted'?'Provider accepted':j.status} · {userDate(j.created_at)}{can(P.teamManage)&&['pending','unknown'].includes(j.status)&&<button className={styles.ghost} onClick={()=>setCommand(`review:${j.id}`)}>Review outcome</button>}</div>)}

@@ -115,7 +115,7 @@ export function AdvertisingInsights({
         logins are excluded. Events are attributed to the original view date, in
         Chicago time.
       </p>
-      <div className={styles.reportScroll}>
+      {filtered.length > 0 ? <div className={styles.reportScroll}>
         <table className={styles.reportTable}>
           <thead>
             <tr>
@@ -147,13 +147,12 @@ export function AdvertisingInsights({
               ))}
           </tbody>
         </table>
-      </div>
-      {!filtered.length ? (
+      </div> : (
         <p className={styles.notice}>
           No tracked activity in this period. Campaign activity will appear here
           after visitors see or click an ad.
         </p>
-      ) : null}
+      )}
       </>}
       <h2 className={styles.sectionTitle}>Session limits</h2>
       {limits ? <SessionLimits limits={limits} /> : <SectionError message="Session limits could not load. Retry before making changes." />}
