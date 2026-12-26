@@ -1,0 +1,62 @@
+{
+  "kind": "change",
+  "changeId": "store-checkout-provider-binding-20261218",
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Validated web portion of store-checkout-provider-binding-20261218 on the exact serving baseline with the merged release.",
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\frozen-web-39709a9ad24c",
+    "commit": "39709a9ad24c976f3602388e6aa77e4214346beb"
+  },
+  "files": [
+    "DEPLOY_QUEUE.md",
+    "app/api/booking-payment/webhook/route.ts",
+    "lib/booking-deposit.ts",
+    "lib/campaign-payments.ts",
+    "tests/booking-deposit-provider-binding.test.mjs",
+    "tests/booking-hosted-checkout.test.mjs",
+    "tests/campaign-payment-delivery.test.mjs"
+  ],
+  "deletedFiles": [],
+  "priorIntegrationEvent": "857e819b-b717-405a-9e72-c5374485582e",
+  "dependencies": [
+    "store-campaign-payment-delivery-20261218"
+  ],
+  "validation": [
+    {
+      "name": "Web build, lint, TypeScript, 463 passing checks and offline asset validation",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\web-final\\assembled-validation.json"
+    },
+    {
+      "name": "Deployed source archive matches every sealed member",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\web-final\\candidate-actual-source-verification.json"
+    },
+    {
+      "name": "17 reviewed migrations, atomic rehearsal with rollback and access checks",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\db17\\wrapper-r1\\wrapper-rehearsal.json"
+    },
+    {
+      "name": "Traffic and Users in Chromium and WebKit at 23 sizes per engine",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\integrated-browser\\summary.json"
+    }
+  ],
+  "id": "c8f61d05-280b-4ed3-8304-f60338c3c9df",
+  "recordedAt": "2026-12-26T06:32:13.567Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-web-20261226-0005",
+  "supersedesEvents": [],
+  "fileHashes": {
+    "DEPLOY_QUEUE.md": "c8e322b6e425f85e141271fa3b668fd0ca14a67a40ec9d3409b54df33fc6d76c",
+    "app/api/booking-payment/webhook/route.ts": "9bd32d40e48f118455ba6c9c7ad759aa669aa6beed5728fb56b795704861929e",
+    "lib/booking-deposit.ts": "62ae99ce241b8df60e9dbd731d4c356301ccf1b3753e08944103d32ce19daada",
+    "lib/campaign-payments.ts": "c119060f9bf0b5abdc5fa0df4b7b8f2023f2b2a45dc1e51c9c8d84d77f0f79b7",
+    "tests/booking-deposit-provider-binding.test.mjs": "2b9228a6bd4d3a31921a33cfe60243161df8539225549352e8f496806cc663c4",
+    "tests/booking-hosted-checkout.test.mjs": "e547cea5380efbb1ea25eebb72a53be30af093c7b3d2fb66165b88cc625fa56a",
+    "tests/campaign-payment-delivery.test.mjs": "9082714dd8503a7efc888aff70559fa6b57d8bc80cbcc8d55ecb6df80d7bbed2"
+  }
+}

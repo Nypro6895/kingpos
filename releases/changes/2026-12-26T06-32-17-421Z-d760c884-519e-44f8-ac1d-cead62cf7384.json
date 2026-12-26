@@ -1,0 +1,76 @@
+{
+  "kind": "change",
+  "changeId": "admin-online-members-20261226",
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Owner-only online roster with per-account channel, coarse region and direct Users profile navigation.",
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\frozen-web-39709a9ad24c",
+    "commit": "39709a9ad24c976f3602388e6aa77e4214346beb"
+  },
+  "files": [
+    "DEPLOY_QUEUE.md",
+    "app/(app)/admin/admin-workspace.css",
+    "app/(app)/admin/traffic/online-members.tsx",
+    "app/(app)/admin/traffic/page.tsx",
+    "app/(app)/admin/traffic/traffic-dashboard.tsx",
+    "app/api/admin/traffic/online/route.ts",
+    "lib/traffic-collection.ts",
+    "scripts/build-offline-assets.mjs",
+    "supabase/migrations/20261226000600_traffic_online_members.sql",
+    "tests/admin-traffic-members-ui.test.mjs",
+    "tests/admin-traffic.test.mjs",
+    "tests/offline-build-assets-scope.test.mjs",
+    "tests/platform-traffic.integration.test.mjs",
+    "tests/traffic-collection.test.mjs"
+  ],
+  "deletedFiles": [],
+  "priorIntegrationEvent": "fb4326e2-19e5-427a-a8d8-0515cb815e7d",
+  "dependencies": [
+    "admin-traffic-20261225"
+  ],
+  "validation": [
+    {
+      "name": "Web build, lint, TypeScript, 463 passing checks and offline asset validation",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\web-final\\assembled-validation.json"
+    },
+    {
+      "name": "Deployed source archive matches every sealed member",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\web-final\\candidate-actual-source-verification.json"
+    },
+    {
+      "name": "17 reviewed migrations, atomic rehearsal with rollback and access checks",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\db17\\wrapper-r1\\wrapper-rehearsal.json"
+    },
+    {
+      "name": "Traffic and Users in Chromium and WebKit at 23 sizes per engine",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\integrated-browser\\summary.json"
+    }
+  ],
+  "id": "d760c884-519e-44f8-ac1d-cead62cf7384",
+  "recordedAt": "2026-12-26T06:32:17.421Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-web-20261226-0005",
+  "supersedesEvents": [],
+  "fileHashes": {
+    "DEPLOY_QUEUE.md": "c8e322b6e425f85e141271fa3b668fd0ca14a67a40ec9d3409b54df33fc6d76c",
+    "app/(app)/admin/admin-workspace.css": "badd7f16f31a3b0a8f65ddaa5b13b0b8d0d336383a8063d0b795bb8f551e6121",
+    "app/(app)/admin/traffic/online-members.tsx": "5d0015f0410a417ff90ef7810adf351d3a518201472248aac01fbef1fb5df3ad",
+    "app/(app)/admin/traffic/page.tsx": "e42a0ce84f85e3ff1d518c332a43185911238906e6198c5f9d2135945da06365",
+    "app/(app)/admin/traffic/traffic-dashboard.tsx": "f6d1d85768d9f6f4eb7db0c25b00d49e0ee22f5a57e4fb8e7f0aa64b132f7112",
+    "app/api/admin/traffic/online/route.ts": "92a9e77648d3f5c0cc9fa998309dca15e942e5d93e12ed5eab8a0663414d217c",
+    "lib/traffic-collection.ts": "9df1b8a02b3e2d3784a8435f80e20a4cfefff8bc140434cff929095576496476",
+    "scripts/build-offline-assets.mjs": "2e329b830eff48c47c5e2902dfda8699c8426bb3d88cb2b556c2136366e9e8cd",
+    "supabase/migrations/20261226000600_traffic_online_members.sql": "d9ab7b3b25f4526da5bc8b7a6d1013019d8effe30198a8dcaeecedf92f16a7de",
+    "tests/admin-traffic-members-ui.test.mjs": "8a5c190c6265db6ec8043599f50f4f67be2edf65fd916468812da477b12cabad",
+    "tests/admin-traffic.test.mjs": "38936080f12d9287766e40dbcf97beb357d682ad72c6b166e0ebac67d03e7b4a",
+    "tests/offline-build-assets-scope.test.mjs": "53d56e6f9e4b295b2772ae0828d1b03d1a6581008ada0f985b8d6268217cadfa",
+    "tests/platform-traffic.integration.test.mjs": "4d3d3ca6a8ec816cb1d4cf174bd0c5e3c9a3544ed92f6eb513ac775c3f265a68",
+    "tests/traffic-collection.test.mjs": "88f7ed3e79997002e0f30bd36b344086fbb8d04958e4f1aef08d3506e6511bda"
+  }
+}

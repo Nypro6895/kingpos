@@ -1,0 +1,56 @@
+{
+  "kind": "change",
+  "changeId": "store-ipad-booking-link-20261218",
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Validated web portion of store-ipad-booking-link-20261218 on the exact serving baseline with the merged release.",
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\frozen-web-39709a9ad24c",
+    "commit": "39709a9ad24c976f3602388e6aa77e4214346beb"
+  },
+  "files": [
+    "DEPLOY_QUEUE.md",
+    "app/book/[salonId]/booking-app-choice.tsx",
+    "lib/booking-app-links.ts",
+    "tests/booking-app-choice-ui.test.mjs",
+    "tests/booking-app-links.test.mjs"
+  ],
+  "deletedFiles": [],
+  "priorIntegrationEvent": "4977e617-84c9-45e0-9afd-acd5e85bc723",
+  "dependencies": [],
+  "validation": [
+    {
+      "name": "Web build, lint, TypeScript, 463 passing checks and offline asset validation",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\web-final\\assembled-validation.json"
+    },
+    {
+      "name": "Deployed source archive matches every sealed member",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\web-final\\candidate-actual-source-verification.json"
+    },
+    {
+      "name": "17 reviewed migrations, atomic rehearsal with rollback and access checks",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\db17\\wrapper-r1\\wrapper-rehearsal.json"
+    },
+    {
+      "name": "Traffic and Users in Chromium and WebKit at 23 sizes per engine",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\integrated-browser\\summary.json"
+    }
+  ],
+  "id": "9ab34443-d77b-45d4-a919-fa6dfb6a62f4",
+  "recordedAt": "2026-12-26T06:32:14.321Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-web-20261226-0005",
+  "supersedesEvents": [],
+  "fileHashes": {
+    "DEPLOY_QUEUE.md": "c8e322b6e425f85e141271fa3b668fd0ca14a67a40ec9d3409b54df33fc6d76c",
+    "app/book/[salonId]/booking-app-choice.tsx": "3c9dfb69cb9d72016379ce7eaee76ba0a11dc8600671edc456568e5e93f3dd3b",
+    "lib/booking-app-links.ts": "7e85b72d77b9afa1103c147e70fa68ef239bb53bcb2e76bc1c3e7ff49e63d753",
+    "tests/booking-app-choice-ui.test.mjs": "75912b38c836852df78bd83062e6b1e4a5497506957659417229b24820b591b5",
+    "tests/booking-app-links.test.mjs": "1bf8adaa0d7a6caa3e44728f202b2668d28ea825864e945f1b22378d2178134f"
+  }
+}

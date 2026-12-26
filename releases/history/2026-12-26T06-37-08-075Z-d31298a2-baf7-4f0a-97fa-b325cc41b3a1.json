@@ -1,0 +1,110 @@
+{
+  "kind": "release",
+  "releaseId": "combined-web-20261226-0005",
+  "summary": "Published 14 completed web changes and their combined integration. Traffic and its five-minute Users drill-down are restricted to platform owners. No native release.",
+  "changes": [
+    "384f322a-6278-441d-ae43-2043db1d24ab",
+    "c8f61d05-280b-4ed3-8304-f60338c3c9df",
+    "9ab34443-d77b-45d4-a919-fa6dfb6a62f4",
+    "96b66d51-f483-4f1f-b0b3-de79b28d4e4d",
+    "ea9bfbf6-4e2e-4f6a-b30e-690c0bc8804b",
+    "9543a32c-eca0-423d-992f-776deb4f42d3",
+    "a64e607c-4bdf-4673-9b54-2e08411cc57c",
+    "6b368e77-550e-443e-9641-207fb3339bd7",
+    "bdbcaccd-379f-428b-a9c8-7375c84edfef",
+    "9221d18c-0bd7-4208-b891-355788a40845",
+    "eccd9d5c-67ef-489d-9ffa-9768fdc13a2a",
+    "d76e3a03-f673-40d6-befd-c7f39ae68122",
+    "15006dfe-1ad4-4650-ba0e-294814061d1e",
+    "d760c884-519e-44f8-ac1d-cead62cf7384",
+    "1a889e7e-0220-42aa-aaf5-5d2d19c1c284"
+  ],
+  "targets": {
+    "web": {
+      "status": "published",
+      "verified": true,
+      "deploymentId": "dpl_CJSDVKv6xwXPNUN6UMUWk9KKZ7NT",
+      "baselineDeploymentId": "dpl_b5TXL9BmrcoRyjbxb32xXakfM4Wu",
+      "sourceSha256": "5dde257e66ce1761df18302571e2bce6b171d07e03d17289499597765074715c",
+      "overlaySha256": "6ac2133b3b28dc56d321bee25e709d83ce3399a1f8d2f69eb40496abd5e5a90c",
+      "commit": "39709a9ad24c976f3602388e6aa77e4214346beb",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\web-final\\live-verified.json"
+    }
+  },
+  "source": {
+    "commit": "39709a9ad24c976f3602388e6aa77e4214346beb",
+    "priorCommit": "5bba7a4607e3a027b3e4be7e04bb73552342ded1",
+    "branch": "release/combined-web-20261226-0005",
+    "files": 5714,
+    "retained": 5407,
+    "changed": 307,
+    "deployedArchiveVerified": true,
+    "archiveSha256": "f57f2e51b62f04211ccfcf96f7d3cbaa43e75447ee5210f7e72981aacbaa856a"
+  },
+  "database": {
+    "verified": true,
+    "transactionSha256": "07c4377f1e96e1d2cbc7f4f687c419e6b9d463ec95b2de4bdb0f137f6bdb038f",
+    "applied": 17,
+    "ledgerBefore": 539,
+    "ledgerAfter": 556,
+    "protectedAggregateParity": true,
+    "ownerGates": 2,
+    "expiredDataCleanupJobs": 2,
+    "evidence": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\db17\\production-apply-success.json"
+  },
+  "checks": {
+    "candidate": 21,
+    "live": 21,
+    "localTests": {
+      "targeted": 429,
+      "isolated": 25,
+      "otherIsolated": 9,
+      "skipped": "installed app My Place test requires a newly packaged native bundle; withheld"
+    },
+    "wrapperTests": 7,
+    "wrapperPostconditions": 63,
+    "types": true,
+    "lint": {
+      "scopedFiles": 310,
+      "scopedWarnings": 4,
+      "errors": 0,
+      "warnings": 147
+    },
+    "adminBrowsers": [
+      "Chromium",
+      "WebKit"
+    ],
+    "viewportsPerEngine": 23
+  },
+  "rollback": "Recheck current alias and database ledger first. If necessary, restore the previous compatible web deployment only if this release still serves. Preserve applied database structures and new data. Do not replay migrations or undo any customer actions.",
+  "heldIOS": [
+    {
+      "changeId": "my-place-settings-20261225",
+      "eventId": "a64e607c-4bdf-4673-9b54-2e08411cc57c"
+    },
+    {
+      "changeId": "notification-clarity-20261225",
+      "eventId": "6b368e77-550e-443e-9641-207fb3339bd7"
+    },
+    {
+      "changeId": "audit-fixes-20261225",
+      "eventId": "a06da82d-cd5c-4e44-9ef4-4104310d991d"
+    },
+    {
+      "changeId": "admin-traffic-20261225",
+      "eventId": "2fa45415-c6ae-4aa1-bdda-8a795c821ba2"
+    },
+    {
+      "changeId": "booking-opportunity-20261225",
+      "eventId": "15006dfe-1ad4-4650-ba0e-294814061d1e"
+    }
+  ],
+  "limits": [
+    "No TestFlight, App Store, Android or Windows installer release. The existing installed iOS local bundle does not send the new analytics signal.",
+    "No real payments, customer messages or physical-device acceptance. Owner UI tested with isolated fixtures. Live checks excluded personal data.",
+    "Admin report follow-up still working at scope freeze, Business Status Sync blocked, native-only checks held."
+  ],
+  "id": "d31298a2-baf7-4f0a-97fa-b325cc41b3a1",
+  "recordedAt": "2026-12-26T06:37:08.075Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-web-20261226-0005"
+}

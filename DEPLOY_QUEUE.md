@@ -4,8 +4,8 @@
 - Thay đổi & lý do: ghép các phần đã hoàn tất về thanh toán, lịch hẹn, xoay vòng thợ, báo cáo, kiểm duyệt, quyền Admin, Traffic, My Place và thông báo. Giữ kiểm tra phiên bản khi xử lý công việc đồng thời, đối chiếu báo giá và xác thực thanh toán. Bổ sung giải thích về đo lượt truy cập và quyền xem trong mục Device / Usage / Analytics Data.
 - Ảnh hưởng / rủi ro: không mở quyền cho nhân viên, không hoàn tiền, tạo lịch hay gửi tin lại cho đơn cũ. Không thêm cầu nối Traffic cho ứng dụng cài sẵn. Giữ lịch sử và tương thích yêu cầu cũ. Hai tệp JS trống của API đối soát chỉ dùng qua mạng được loại khỏi gói ngoại tuyến, giữ giới hạn 600 tệp.
 - Cần làm khi deploy: kiểm tra nguồn chính xác, quyền, hash hàm và sổ migration. Chạy theo thứ tự trong giao dịch có kiểm tra và đối chiếu kết quả trước khi chuyển tên miền. Chỉ áp dụng REYLUMI_TRAFFIC_ENABLED=1 ở build và runtime của bản web. Giữ nguyên cấu hình tải Windows hiện tại.
-- Đã kiểm tra: mã nguồn mốc 5bba7a4, đối chiếu 534 worktree và các hồ sơ phát hành, chạy thử trên cơ sở dữ liệu biệt lập, kiểm thử API, TypeScript, trình duyệt, lint và build. Kết quả và phạm vi phát hành chi tiết tại C:/Reylumi/artifacts/combined-web-20261226-0005.
-- Trạng thái: chờ deploy
+- Đã kiểm tra: đối chiếu 534 worktree và 5.714 tệp trên Vercel. Build, TypeScript và 463 kiểm thử đạt, lint không lỗi và còn 147 cảnh báo. Bỏ qua một ca cần bản cài iOS mới. Thử giao dịch 17 migration biệt lập với 7 kiểm thử và 63 điều kiện, đối chiếu đầy đủ sổ migration, quyền, dữ liệu lịch hẹn và thanh toán trước và sau. Thử 23 khung hình trên mỗi trình duyệt Chromium và WebKit từ 320 đến 1920 px. Đạt 21 kiểm tra trên bản chờ và 21 trên tên miền chính. WebKit đã mở trang Privacy công khai để xác minh một lượt khách thật. Chưa thử trên thiết bị thật hoặc giao dịch của nhà cung cấp. Bằng chứng tại C:/Reylumi/artifacts/combined-web-20261226-0005.
+- Trạng thái: đã phát hành web ngày 26/12/2026 trong combined-web-20261226-0005. Phiên bản dpl_CJSDVKv6xwXPNUN6UMUWk9KKZ7NT, mã nguồn 39709a9ad24c, biên nhận d31298a2-baf7-4f0a-97fa-b325cc41b3a1. Không cập nhật gói cài đặt.
 
 ## 2026-12-26 — Mở danh sách đang hoạt động từ Signed in trong Admin Traffic
 - Phạm vi: Admin web, API và DB. Cần có admin-traffic-20261225. Chỉ Platform Owner có quyền đọc Dashboard và Users.
@@ -14,7 +14,7 @@
 - Ảnh hưởng / rủi ro: từ chối truy cập tại trang, API và SQL nếu thiếu quyền. Liên kết tài khoản tách riêng và chỉ hiển thị trong 5 phút. Dọn định kỳ và khi phát sinh lượt mới. Đổi tài khoản hoặc đăng xuất sẽ bỏ liên kết cũ khi có tín hiệu. Không lưu IP gốc, GPS hoặc danh tính trong số liệu lịch sử. Bỏ qua khách và hồ sơ không còn hợp lệ.
 - Cần làm khi deploy: chạy sau migration Traffic, xác minh tác vụ reylumi-traffic-online-expiration, cập nhật thông tin sử dụng dữ liệu trên web và bật cờ thu thập web. Giữ phần iOS riêng.
 - Đã kiểm tra: 550 migration biệt lập, 13 kiểm thử DB, 19 kiểm thử API và bộ nhớ ngoại tuyến, kiểm tra đồng thời và thu hồi quyền. Kiểm tra hành trình trên Chromium và WebKit với 23 khung mỗi trình duyệt, 320–1920 px, xoay ngang, máy tính bảng và 900×650. Dùng tài khoản tổng hợp, chưa thử thiết bị thật. Bằng chứng tại C:/Reylumi/artifacts/combined-web-20261226-0005/online-qa.
-- Trạng thái: chờ deploy
+- Trạng thái: đã phát hành web ngày 26/12/2026 trong combined-web-20261226-0005.
 
 ## 2026-12-25 — Xoay vòng thợ theo cơ hội nhận lịch thực tế trên Online, Owner và POS Book New
 - Phạm vi: Web, backend, DB và gói JS dùng chung iOS/Windows. Nhánh codex/booking-opportunity-20261225, phụ thuộc audit-fixes-20261225.
@@ -23,7 +23,7 @@
 - Ảnh hưởng / rủi ro: Một người đủ điều kiện thì giữ nguyên thứ tự chung. Chỉ định thợ, xem giờ, dịch vụ phụ, sửa lịch và gửi lại không cộng thêm lượt. Không đổi Turn, check-in, giao dịch cũ hay mức cọc. Khóa theo tiệm khi ghi, chỉ tính cọc khi xác nhận thành công. Giữ lịch chờ cọc có thể cùng chọn một thợ ở các giờ khác nhau. POS ngoại tuyến áp dụng lúc đồng bộ. Nếu báo giá thay đổi, giữ bản nháp để xem lại.
 - Cần làm khi deploy: Ghép sau audit-fixes-20261225. Đối chiếu định nghĩa SQL và quyền RPC, áp dụng lần lượt 20261226010000, 20261226011000, 20261226011500 và 20261226012000 trước web. Kiểm tra nạp schema và khóa theo tiệm, dùng khóa service role hiện có chỉ trên máy chủ. Kiểm lại gói JS iOS/Windows, 599/600 tài nguyên offline và thanh toán thật trong đợt phát hành chung.
 - Đã kiểm tra: Build web, TypeScript và ESLint trên 19 tệp đạt. ESLint toàn dự án có 148 cảnh báo cũ, 0 lỗi. Hồi quy 235/235, tích hợp ba kênh 9/9 trên 557 migration cô lập, cọc Online 15/15, luồng đặt lịch 7/7. Mỗi trường hợp C đủ điều kiện 48, 12 hoặc 6 trong 60 lịch đã thử 1.000 thứ tự. Trình duyệt 18/18, 24 kích thước mỗi luồng gồm 320/360/375/390/414/430 và 768/820/1024 dọc, ngang, 900×600, 900×650, 1280/1366/1440/1920. Bằng chứng C:/Reylumi/artifacts/booking-opportunity-20261225. Chưa thử trên thiết bị thật hay thu cọc thật.
-- Trạng thái: chờ deploy
+- Trạng thái: đã phát hành web ngày 26/12/2026 trong combined-web-20261226-0005. Phần iOS vẫn chờ phát hành.
 
 ## 2026-12-25 — Thêm Traffic vào Admin cho chủ nền tảng
 - Phạm vi: web /admin/traffic, web công khai và sau đăng nhập, app dùng web (Android, Windows, PWA), iOS/iPadOS, API và DB. Phụ thuộc admin-workspace-20261222, bản gốc 5a80e97.
@@ -32,7 +32,7 @@
 - Ảnh hưởng / rủi ro: mặc định tắt. Không lưu IP gốc hay GPS trong thống kê. Chỉ giữ mã phiên và tài khoản đã băm tạm thời, lưu số tổng hợp của tháng hiện tại và 12 tháng trước. Không truy ngược dữ liệu cũ, không đổi giao dịch và quyền nghiệp vụ. Có thể thiếu lượt khi người dùng từ chối, mất mạng hoặc dùng app cũ. VPN có thể làm sai khu vực. Kiểm tra tải ghi theo quy mô thật và giới hạn lưu lượng tại hạ tầng trước khi mở rộng.
 - Cần làm khi deploy: ghép với Admin và các thay đổi chung mới nhất, rà soát công bố quyền riêng tư web/app và yêu cầu cửa hàng. Áp dụng migration trước, xác minh quyền và lịch reylumi-traffic-expiration, kiểm tra header vùng trên Vercel. Chỉ bật REYLUMI_TRAFFIC_ENABLED=1 khi được duyệt ở bước build và runtime. Kiểm tra lại tài nguyên offline đã đủ 600/600, bản ghép web, build iOS mới, XCTest và thiết bị thật trước phát hành.
 - Đã kiểm tra: build, TypeScript, ESLint 29 file thay đổi, 299 bài đạt và 2 bài cần DB riêng cũng đạt khi chạy lại. Trong đó có 35 bài Traffic. DB tách biệt chạy 549 migration, kiểm tra quyền, đồng thời và đổi tài khoản. Chromium và WebKit mỗi trình duyệt 23 khung gồm 320/360/375/390/414/430 và 768/820/1024 dọc, ngang cùng 900×650, 1280/1366/1440/1920. Lint toàn dự án còn 18 lỗi và 183 cảnh báo cũ. Bộ kiểm thử chung còn lỗi cũ notification-read-redirect-chain do ngày đặt lịch cố định. Chưa chạy Xcode hay máy thật. Bằng chứng tại C:/Reylumi/artifacts/admin-traffic-20261225.
-- Trạng thái: chờ deploy
+- Trạng thái: đã phát hành web ngày 26/12/2026 trong combined-web-20261226-0005. Phần iOS vẫn chờ phát hành.
 
 ## 2026-12-25 — Admin xử lý báo cáo và yêu cầu ẩn tiệm khỏi Explore
 - Phạm vi: Web Admin, API máy chủ và Supabase. Ghép sau bản Admin admin-workspace-20261222 đã dùng làm nền (5a80e97). Không cần bản native.
@@ -41,7 +41,7 @@
 - Ảnh hưởng / rủi ro: Ẩn trang làm mất đường vào đặt lịch từ trang đó và chặn đăng lại khi lệnh ẩn còn hiệu lực. Giữ trạng thái kinh doanh, hồ sơ, lịch hẹn và giao dịch. Không tự ẩn, đóng hay gửi email khi nhận tin. Kiểm tra quyền theo nguồn, phiên bản, bằng chứng mới và biên nhận gửi. Chỉ khôi phục trang đủ điều kiện đã bị Admin ẩn. Không sửa dữ liệu sản xuất.
 - Cần làm khi deploy: Kiểm tra migration và chỉ mục với dữ liệu thực tế, áp dụng 20261225233000 rồi 20261225233100 trước khi cập nhật web. Không có biến môi trường mới. Dùng cấu hình email Support hiện có. Kiểm tra lại phân quyền, truy cập công khai và cache Explore, luồng email, thiết bị thật và giới hạn ngoại tuyến sau khi ghép (bản này 600/600 tệp, 13.296.982 byte).
 - Đã kiểm tra: TypeScript, build, ESLint 20 tệp, 203 bài đạt trong 30 tệp và 2 bài tích hợp chạy riêng trên Supabase cục bộ với 550 migration. Chromium và WebKit mô phỏng mỗi trình duyệt 167 kiểm tra bố cục và 24 thao tác, gồm 320/360/375/390/414/430 và 768/820/1024 dọc, ngang, 1280/1366/1440/1920 cùng cửa sổ 900×650. Không gửi thư thật. Lint toàn kho còn 18 lỗi và 183 cảnh báo như bản nền. Kiểm thử thông báo lịch hẹn dùng ngày mẫu 20/12 đã qua cũng lỗi trên bản nền. Xem C:/Reylumi/artifacts/admin-salon-reports-20261225.
-- Trạng thái: chờ deploy
+- Trạng thái: đã phát hành web ngày 26/12/2026 trong combined-web-20261226-0005.
 
 ## 2026-12-25 — Sửa luồng đặt hẹn và tiền cọc, tính tiền, gửi tin, hàng đợi và mã dư sau kiểm toán
 - Phạm vi: Web, backend, DB, gói JS iOS/Windows và liên kết đặt lịch Android. Nhánh codex/audit-fixes-20261225 dựa trên 370b92d, phụ thuộc admin-workspace-20261222. Ghép riêng theo kênh.
@@ -50,7 +50,7 @@
 - Ảnh hưởng / rủi ro: Giao dịch cũ giữ nguyên. Khoản cọc đã thu thiếu lịch phải đối chiếu theo docs/public-booking-deposit-reconciliation-20261225.md. Không chạy lại giao dịch, gửi trùng tin chưa rõ kết quả hoặc dọn bảng lịch sử. Theo dõi khóa DB, tải Inbox khi nhiều dòng và worker đang chạy. Thử lại sau mất phản hồi cần biểu mẫu còn mở.
 - Cần làm khi deploy: Trên nguồn ghép đã xác minh, kiểm định nghĩa SQL rồi áp dụng 20261225 theo thứ tự 010000, 020000, 030000, 031000, 040000 trước worker và web. Kiểm quyền và RPC sau nạp schema. Không thêm biến môi trường. Kiểm lại 599/600 tài nguyên offline, bản cài cũ, iOS, Windows và APK Android đúng nguồn ed9acb9. Xác nhận riêng nhà cung cấp và thiết bị thật.
 - Đã kiểm tra: Build web và TypeScript đạt, ESLint 0 lỗi, 148 cảnh báo còn lại ngoài 57 tệp JS/TS đã sửa. 15/15 Booking trên Supabase cô lập, bộ audit 198/198, POS khớp 133.007 ca. Booking Edge và WebKit 92 lượt gồm 320/360/375/390/414/430 và 768/820/1024 dọc, ngang, 900×650 và 1280/1366/1440/1920. Android unit 20/20. Portable Glass gặp một lỗi WebKit /api/rewards khi chạy song song, chạy riêng đạt. Bằng chứng C:/Reylumi/artifacts/audit-fixes-20261225.
-- Trạng thái: chờ deploy
+- Trạng thái: đã phát hành web ngày 26/12/2026 trong combined-web-20261226-0005. Phần iOS vẫn chờ phát hành.
 
 ## 2026-12-25 — Thông báo lịch hẹn hiện đúng thợ, giờ làm và mức riêng tư trên điện thoại
 - Phạm vi: hàm SQL trên Supabase, web, giao diện dùng chung iPhone/iPad và chuông POS Portable, kể cả khi dùng trong cửa sổ Windows.
@@ -59,7 +59,7 @@
 - Ảnh hưởng / rủi ro: giữ bản ghi cũ, quyền, phiên, chỉ dấu đã đọc, xác nhận và hủy lịch, giờ yên lặng và quy trình chi trả. Không thay bảng hoặc gửi lại tin. Cài đặt áp dụng theo tài khoản. Chọn Kín đáo sẽ tắt hiển thị số tiền. Giữ tiếng Anh cho tài khoản cá nhân, dùng tiếng Việt khi người nhận đã chọn và tiệm còn quyền. Không bật thêm loại thông báo.
 - Cần làm khi deploy: tích hợp với nguồn mới nhất, kiểm tra lại các hàm lấy hàng đợi và điều hướng nếu có thay đổi song song. Áp dụng ba migration theo thứ tự 115000 → 115500 → 120000 trước web. Dựng lại LocalAppBundle khi đóng gói iOS. Không đổi khóa APNs hay quyền hệ điều hành. Thử nhận thật khi khóa máy, ẩn xem trước, chạm mở đúng lịch, nhiều thợ, đổi giờ và đổi chế độ trước lúc gửi.
 - Đã kiểm tra: build web, TypeScript, 391 kiểm thử liên quan và một ca tích hợp đầy đủ qua 551 migration trên Supabase cô lập. Kiểm tra chuông và hộp thư trên Chromium/WebKit ở 24 kích thước, cài đặt và POS ở 23 kích thước mỗi ngôn ngữ, gồm 320–1920 px, ngang, dọc và 900 × 650. ESLint phần sửa không lỗi, một cảnh báo ảnh có sẵn. ESLint toàn dự án có 18 lỗi ngoài phạm vi, trùng bản nền. Chưa gửi APNs thật hoặc thử trên thiết bị thật.
-- Trạng thái: chờ deploy
+- Trạng thái: đã phát hành web ngày 26/12/2026 trong combined-web-20261226-0005. Phần iOS vẫn chờ phát hành.
 
 ## 2026-12-25 — My Place mở đúng mục trong All Settings và giữ nguyên Help khi trở lại app
 - Phạm vi: web và giao diện dùng chung trong app iOS, bao gồm menu POS trên web và cửa sổ Windows.
@@ -68,7 +68,7 @@
 - Ảnh hưởng / rủi ro: chủ, quản lý, nhân viên và tài khoản cá nhân. Kiểm tra quyền theo tiệm khi mở và lưu, hỗ trợ cả dữ liệu app cũ. Giữ các điểm vào cũ phục vụ tương thích và khôi phục tài khoản. Không đổi cấu trúc DB, OTP hay luồng thanh toán. Kiểm tra thêm đổi tiệm, quay lại và đưa app từ nền lên trên thiết bị thật.
 - Cần làm khi deploy: tích hợp với nguồn web và iOS mới nhất, phát hành web trước hoặc cùng app để đồng bộ kiểm tra quyền và thao tác Staff. Dựng lại LocalAppBundle cho bản iOS mới. Không có migration hay biến môi trường mới.
 - Đã kiểm tra: build web, TypeScript, 76 kiểm thử liên quan, 12 kiểm thử app trên mỗi trình duyệt Chrome và WebKit, Help Anh/Việt trên bản web dựng cục bộ. My Place qua 23 kích thước từ 320 đến 1920 px, ngang và dọc, gồm 900 × 650. Kết quả ESLint trùng mã nền. Kiểm thử chung có ca ngày đặt lịch mẫu 20/12 đã hết hạn, cũng lỗi trên mã nền. Chưa kiểm thử iPhone/iPad thật hay tài khoản production.
-- Trạng thái: chờ deploy
+- Trạng thái: đã phát hành web ngày 26/12/2026 trong combined-web-20261226-0005. Phần iOS vẫn chờ phát hành.
 
 ## 2026-12-18 — Giảm số lần tính lại đối soát khi mở Today của Owner
 - Phạm vi: DB, truy vấn chỉ đọc phục vụ Today và Needs Attention của Owner trên các nền tảng.
@@ -77,7 +77,7 @@
 - Ảnh hưởng / rủi ro: giữ nguyên số tiền, tiền tip, phân quyền, chữ ký hàm, phạm vi salon, lịch sử và mã phiên bản của từng mục. Có thể tăng bộ nhớ tạm khi đọc nhiều ngày hoặc nhiều phiếu. Chưa xác nhận nguyên nhân của lỗi 503 trên máy chủ.
 - Cần làm khi deploy: đối chiếu hai định nghĩa hàm với môi trường đích, kiểm tra giới hạn bộ nhớ và thời gian bằng dữ liệu thử tương đương trước khi chạy migration. Nếu định nghĩa khác, dừng và ghép lại. Sau triển khai kiểm tra thời gian đọc, lỗi 503, Today và lịch sử. Không cần cập nhật iOS.
 - Đã kiểm tra: 16/16 bài, TypeScript và ESLint tệp mới đạt. Dữ liệu giả trong PGlite cho 81 ngày giảm từ 1159 xuống 161 lần tính theo ngày. So sánh trước, sau và hoàn tác với 7 bộ dữ liệu 48 phiếu cho kết quả giống nhau. Đã kiểm cả hai máy bản 123 trước bản vá. Chưa kiểm bản vá trên DB thật.
-- Trạng thái: chờ deploy
+- Trạng thái: đã phát hành web ngày 26/12/2026 trong combined-web-20261226-0005.
 
 ## 2026-12-18 — Đối chiếu môi trường Stripe Connect và giao dịch thẻ quà tặng trước khi ghi nhận
 - Phạm vi: máy chủ web, kết nối Stripe cho cọc đặt lịch và xác nhận thanh toán Gift.
@@ -86,7 +86,7 @@
 - Ảnh hưởng / rủi ro: sự kiện khác môi trường được bỏ qua. Tham chiếu mâu thuẫn dừng trước khi ghi sổ và webhook cho phép gửi lại. Giữ nguyên quyền, giá, cài đặt cọc, tham số ghi sổ, dữ liệu cũ có trường tùy chọn trống và hành vi hoàn tiền hợp lệ.
 - Cần làm khi deploy: ghép sau store-checkout-provider-binding-20261218 và stripe-checkout-request-version-20261218 từ đúng baseline web. Không migration, đổi cấu hình, cài đặt Stripe hoặc cập nhật native. Kiểm tra riêng Connect và webhook giao thật trong sandbox cô lập trước khi xác nhận hoạt động với nhà cung cấp.
 - Đã kiểm tra: 60/60 tình huống mô phỏng so với 51/60 trên mã gốc, 122/122 kiểm thử liên quan gồm 13 ca mới, thử lại hàm phát thẻ và đối soát trong PGlite, ESLint theo tệp, TypeScript, build web 336 trang và 596 tài nguyên ngoại tuyến. Không đổi giao diện. Bằng chứng tại C:/Reylumi/artifacts/store-preflight-20261217/followup-20261218/stripe-device-qa/provider-guard/README.vi.md.
-- Trạng thái: chờ deploy.
+- Trạng thái: đã phát hành web ngày 26/12/2026 trong combined-web-20261226-0005.
 
 ## 2026-12-18 — Giữ phiên bản API tương thích khi mở Stripe Checkout bằng thẻ
 - Phạm vi: máy chủ web, gồm mua tín dụng quảng cáo, lưu thẻ, cọc đặt lịch, thẻ quà tặng và thuê bao cũ có chỉ định phương thức thẻ.
@@ -95,7 +95,7 @@
 - Ảnh hưởng / rủi ro: giữ nguyên giá, loại thẻ, tài khoản Connect, nội dung yêu cầu và mã chống trùng. Không đổi phiên bản mặc định của tài khoản, lệnh đọc phiên, hủy, hoàn tiền, webhook hay Developer Marketplace. Không thay đổi giao diện hoặc gói iOS.
 - Cần làm khi deploy: ghép sau store-checkout-provider-binding-20261218, giữ cả các kiểm tra phiên và chế độ thanh toán. Không cần migration hoặc biến môi trường mới. Còn cần thử chuyển webhook thật vào máy chủ kiểm thử riêng và nghiệm thu các luồng cọc, thẻ quà tặng, thuê bao trên môi trường tương ứng.
 - Đã kiểm tra: đạt 91/91 ca cục bộ, TypeScript và ESLint ở các tệp sửa. Hai biên bản Stripe Sandbox cùng mã nguồn Campaign xác nhận hủy rồi kiểm tra lại ghi 0 lần và thanh toán thử 5 USD rồi xác nhận hai lần ghi 1 lần trong bộ nhớ. Chưa gửi webhook ngoài vào ứng dụng. Bằng chứng tại C:/Reylumi/artifacts/store-preflight-20261217/followup-20261218/stripe-checkout-version/summary.json.
-- Trạng thái: chờ deploy.
+- Trạng thái: đã phát hành web ngày 26/12/2026 trong combined-web-20261226-0005.
 
 ## 2026-12-18 — Mở lịch hẹn từ Safari khi iPad yêu cầu trang máy tính
 - Phạm vi: web đặt lịch công khai cho khách trên iPad. Không sửa bộ cài iPhone, iPad hay ứng dụng Windows.
@@ -104,7 +104,7 @@
 - Ảnh hưởng / rủi ro: giữ nguyên địa chỉ, quyền truy cập, bước xác nhận và fallback. Không tự mở ứng dụng. Không hiển thị thêm khi chạy trong Reylumi hoặc chế độ độc lập. Cần xác minh bàn giao Safari trên iPad thật.
 - Cần làm khi deploy: ghép vào web phát hành chung. Thử cả đường dẫn hợp lệ, mở lại trình duyệt và trường hợp máy chưa cài ứng dụng. Không có migration hoặc biến môi trường mới.
 - Đã kiểm tra: 5 ca chức năng và 92/92 trường hợp Chromium cùng WebKit ở 23 kích thước mỗi trạng thái. Đã thử dọc và ngang ở 320, 360, 375, 390, 414, 430, 768, 820, 1024 px, cửa sổ 900 × 650 và desktop 1280, 1366, 1440, 1920 px. TypeScript, build và lint các tệp sửa đạt. Xem followup-20261218/ipad-link/matrix.json.
-- Trạng thái: chờ deploy
+- Trạng thái: đã phát hành web ngày 26/12/2026 trong combined-web-20261226-0005.
 
 ## 2026-12-18 — Đối chiếu phiên mua credit và tiền cọc dịch vụ
 - Phạm vi: web và backend cho chủ tiệm, khách đặt lịch, thu cọc tại tiệm, Gift và xử lý webhook. Chỉ kiểm tra cục bộ, ngoài phạm vi bản iOS TestFlight.
@@ -113,7 +113,7 @@
 - Ảnh hưởng / rủi ro: giữ nguyên giá, số dư, quyền, schema và luồng cọc giả lập. Đơn credit cũ thiếu lựa chọn lưu thẻ không tự mở lại bằng yêu cầu mới. Khách có thể hoàn tất trên trang gốc. Nếu hết hạn, đối chiếu trước khi tạo lại. Khi dữ liệu nhà cung cấp mâu thuẫn, không xác nhận giao dịch. Cần thử đường dùng chung Gift, hủy cọc và webhook thật trong môi trường thử.
 - Cần làm khi deploy: ghép cùng store-campaign-payment-delivery-20261218, thử trên Stripe tách biệt, đối soát đơn chờ cũ và kiểm tra trả về từ Safari trước khi mở. Không có migration hoặc biến môi trường mới. Không tự phát lại sự kiện hoặc thu lại tiền.
 - Đã kiểm tra: 248/248 ca credit, 63/63 ca có tiền cọc và 13/13 ca tương thích Market. Kiểm tra trang thanh toán trên Chromium và WebKit đạt 96/96 trường hợp ở 24 kích thước dọc, ngang và desktop. TypeScript và build 336 trang đạt. Lint 10 tệp sửa sạch, toàn dự án còn 18 lỗi và 186 cảnh báo cũ. Các bộ có giao nhau. Xem followup-20261218/web/summary.json.
-- Trạng thái: chờ deploy
+- Trạng thái: đã phát hành web ngày 26/12/2026 trong combined-web-20261226-0005.
 
 ## 2026-12-18 — Nhận lại thông báo Stripe khi đơn credit hết hạn và kiểm tra phiên thanh toán
 - Phạm vi: web và backend dùng chung cho chủ tiệm, xử lý sự kiện Stripe riêng và chung, lưu thẻ, nạp tự động và đối soát. Không sửa giao diện hoặc gói cài.
@@ -122,7 +122,7 @@
 - Ảnh hưởng / rủi ro: không đổi giá, cách tính credit, quyền, API công khai hoặc schema. Sự kiện trùng không hủy đơn đã trả, tự động hoặc gắn phiên khác. Đơn cũ thiếu mã phiên hoặc sự kiện cũ đã bị ghi xử lý thành công cần đối soát riêng. Không tự phát lại hoặc tự trừ tiền.
 - Cần làm khi deploy: ghép ba tệp máy chủ cùng nhau. Xác minh dùng cấu hình chung hoặc đủ cặp khóa riêng, không đưa khóa thử lên production. Kiểm thử Stripe Sandbox riêng trước khi thông qua. Không migration hoặc biến mới. Không cần ký lại iOS vì bản sửa máy chủ này. Build 1.0.1 (120) từ 5bba7a4 đã ký và kiểm tra riêng, chưa tải TestFlight hay gửi App Review.
 - Đã kiểm tra: TypeScript, build 336 trang và 596 tài nguyên, lint bốn tệp sạch. Lint toàn kho còn đúng 18 lỗi và 186 cảnh báo cũ. Bộ 17 tệp đạt 154 ca gồm 12 ca mới, bỏ qua một ca cần real449. Kiểm tra hoàn tiền và webhook Market đạt 13/13. Bộ credit quảng cáo cô lập đạt 60/60, 43/43 và 8/8. Không thay giao diện ở bất kỳ khung hình nào. Xem C:/Reylumi/artifacts/store-preflight-20261217/finish-qa/web-regression/final/summary.json và stripe/ads/summary.json trong cùng hồ sơ QA.
-- Trạng thái: chờ deploy. Chỉ kiểm tra cục bộ, chưa thử giao dịch qua nhà cung cấp.
+- Trạng thái: đã phát hành web ngày 26/12/2026 trong combined-web-20261226-0005. Chưa thử giao dịch qua nhà cung cấp.
 
 ## 2026-12-25 — Sửa 7 vấn đề ưu tiên và rút gọn thao tác Admin
 - Phạm vi: web /admin cho máy tính, iPad và điện thoại. Bản admin-workspace-20261222 này bao gồm các bản Admin trước trong cùng chuỗi. Chỉ ghép bản mới nhất một lần.
@@ -131,7 +131,7 @@
 - Ảnh hưởng / rủi ro: giữ quyền máy chủ, dữ liệu cũ, hợp đồng hiện có, giá, thanh toán và quy tắc tín dụng. Bổ sung tìm hội thoại theo quyền tại Admin lookup. Kiểm tra hội thoại trước khi gửi giúp phát hiện dữ liệu cũ nhưng chưa ngăn tuyệt đối hai lần gửi đồng thời. Email ngoài cần người dùng xác nhận đã gửi. Không ghi dữ liệu thật.
 - Cần làm khi deploy: không cần migration, biến môi trường hay bản native. Chạy lại kiểm tra trên bản ghép, đặc biệt số tài nguyên offline đã đạt 600/600 (13.283.879 byte). Kiểm tra theo vai trò, mạng chậm, gửi đồng thời, bàn phím và Safari trên thiết bị thật.
 - Đã kiểm tra: build, TypeScript, ESLint 57 file JS/TS thay đổi, 172 bài đạt trong 24 file kiểm thử, 1 bài cần Supabase riêng chưa chạy. Lint toàn dự án còn 18 lỗi và 183 cảnh báo cũ. Chrome và WebKit mô phỏng 22 khung mỗi trình duyệt (320/360/375/390/414/430 và 768/820/1024 dọc, ngang cùng 1280/1366/1440/1920). Kiểm tra thêm khung Windows 900×650, dữ liệu hội viên cục bộ và 93 ảnh giao diện. Bằng chứng tại C:/Reylumi/artifacts/admin-convenience-20261225.
-- Trạng thái: chờ deploy
+- Trạng thái: đã phát hành web ngày 26/12/2026 trong combined-web-20261226-0005.
 
 ## 2026-12-22 — Tối ưu thao tác và rà soát chức năng Admin
 - Phạm vi: web Admin, bản mới nhất của admin-workspace-20261222 bao gồm cả hai mục Admin bên dưới. Chỉ ghép một lần theo bản mới nhất.
@@ -140,7 +140,7 @@
 - Ảnh hưởng / rủi ro: mặc định Admin Recovery chỉ xem hồ sơ chờ, All requests xem cả lịch sử. Giữ liên kết cũ, quyền máy chủ, cơ sở dữ liệu, bảng giá, thanh toán, hợp đồng ghi và cách mở Recovery trong Settings. Bộ chọn dùng chung cần kiểm tra lại với dữ liệu lớn. Không gửi thật, không thay đổi hệ thống thật.
 - Cần làm khi deploy: ghép bản web đã xác minh. Không cần migration, biến môi trường hay bản native. Chạy lại kiểm tra cùng bản ghép và kiểm tra tài nguyên offline (599/600). Xác nhận với tài khoản từng vai trò, mạng chậm, bàn phím ảo và thiết bị thật.
 - Đã kiểm tra: build, TypeScript, ESLint 80 file JS/TS của bản gộp. Lint toàn dự án còn 18 lỗi và 184 cảnh báo cũ, không phát sinh mới. 21 tệp kiểm thử có 159 bài đạt, 1 bài Supabase riêng bỏ qua. Chrome và WebKit mô phỏng 22 khung mỗi trình duyệt (320/360/375/390/414/430, 768/820/1024 dọc và ngang, 1280/1366/1440/1920). Kiểm tra riêng luồng thông báo, Ads, Claims, Verification, Audit, quyền và lỗi mạng. Bằng chứng tại C:/Reylumi/artifacts/admin-functions-20261222.
-- Trạng thái: chờ deploy
+- Trạng thái: đã phát hành web ngày 26/12/2026 trong combined-web-20261226-0005. Đã ghép trong bản Admin 9221d18c.
 
 ## 2026-12-22 — Tối ưu bố cục và tải dữ liệu Admin
 - Phạm vi: web /admin trên máy tính, iPad và điện thoại. Bản hoàn thiện của admin-workspace-20261222 bao gồm toàn bộ thay đổi trong mục liền dưới. Khi ghép chỉ lấy bản mới nhất một lần.
@@ -149,7 +149,7 @@
 - Ảnh hưởng / rủi ro: giới hạn trong Admin web. Đường đọc nội bộ /admin/dashboard/activity kiểm tra quyền truy cập, Dashboard và Audit, trả tối đa 8 dòng và không cho lưu cache. Không thay DB, giá, dữ liệu cũ hoặc quyền ghi. Giữ chu kỳ Support 5 giây, Inbox và quảng cáo 30 giây khi đang xem. Tốc độ mạng thật và danh sách theo dõi lớn chưa được đo.
 - Cần làm khi deploy: ghép bản web mới nhất theo nhật ký, không cần migration, biến môi trường hay bản native. Chạy lại kiểm tra cùng các thay đổi khác, gồm giới hạn tài nguyên offline (599/600 trong bản build này). Xác nhận các vai trò, bàn phím ảo và xoay máy trên thiết bị thật.
 - Đã kiểm tra: build, TypeScript và 18 tệp JS/TS vừa sửa sạch ESLint. Lint toàn dự án còn 18 lỗi và 184 cảnh báo cũ. 14 tệp test liên quan có 113 bài đạt, 1 bài Supabase độc lập bỏ qua. Chrome và WebKit mỗi trình duyệt 66 lượt ở 22 khung (320/360/375/390/414/430, 768/820/1024 và chiều xoay, 1280/1366/1440/1920). Kiểm tra bổ sung ở 5 khung mỗi trình duyệt, cả 10 lần giả lập lỗi đọc nhật ký đều thử lại thành công. Không sử dụng phiên production hoặc thiết bị thật. Bằng chứng tại C:/Reylumi/artifacts/admin-optimize-20261222.
-- Trạng thái: chờ deploy
+- Trạng thái: đã phát hành web ngày 26/12/2026 trong combined-web-20261226-0005. Đã ghép trong bản Admin 9221d18c.
 
 ## 2026-12-22 — Sắp xếp lại Admin và sửa quy trình hỗ trợ, xét duyệt, Membership
 - Phạm vi: web /admin trên máy tính, iPad và điện thoại. Thay đổi admin-workspace-20261222.
@@ -158,7 +158,7 @@
 - Ảnh hưởng / rủi ro: chỉ khu vực quản trị web. Dùng kiểm tra quyền, xác nhận và RPC hiện có. Không thay schema, API công khai, giá hay ứng dụng native. Danh sách theo dõi phải đọc các trang được phép trước khi lọc ngày, cần theo dõi độ trễ khi có nhiều hồ sơ.
 - Cần làm khi deploy: ghép lên đúng nguồn web đang chạy, giữ các thay đổi dùng chung, chạy lại kiểm tra tích hợp. Không cần migration, biến môi trường mới hay bản native. Kiểm tra bằng các vai trò thực trên môi trường được phép, bao gồm bàn phím ảo và xoay thiết bị. Chưa thử trên máy thật, gửi thư thật hoặc tài khoản production.
 - Đã kiểm tra: build web, TypeScript, ESLint 50 tệp JS/TS thay đổi sạch. Nhóm Admin và liên quan 53 đạt, 1 bỏ qua, gồm 17 bài mới đạt. Chrome và WebKit mỗi trình duyệt 66 lượt trên Dashboard, Users, Businesses ở 22 khung gồm 320/360/375/390/414/430, 768/820/1024 và chiều xoay, 1280/1366/1440/1920. Users, Businesses, Membership chạy riêng ở 14 độ rộng. Toàn dự án còn 18 lỗi và 184 cảnh báo lint có sẵn. Lượt npm test có 3.273 đạt, 29 bỏ qua, 2 lỗi ngoài Admin. Payroll chạy riêng đạt 5/5, Booking dùng ngày 20/12 đã qua và lỗi tương tự trên nguồn gốc. Bằng chứng cục bộ tại C:/Reylumi/artifacts/admin-workspace-20261222.
-- Trạng thái: chờ deploy
+- Trạng thái: đã phát hành web ngày 26/12/2026 trong combined-web-20261226-0005. Đã ghép trong bản Admin 9221d18c.
 
 ## 2026-12-17 — Phát hành chung tám nhóm thay đổi sau bản 16/12
 - Phạm vi: web, backend, DB, Windows Online và iOS TestFlight cho iPhone và iPad.

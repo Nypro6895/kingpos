@@ -1,0 +1,66 @@
+{
+  "kind": "change",
+  "changeId": "admin-traffic-20261225",
+  "status": "needs-integration",
+  "channels": [
+    "ios"
+  ],
+  "summary": "Native portion of admin-traffic-20261225 held under the web-only release instruction. Integrate with the actual uploaded iOS baseline and validate before any future app release.",
+  "source": {
+    "commit": "c3448e13b7fa3fc986d9d7d68e307e3fce36daac",
+    "snapshot": "C:\\Reylumi\\artifacts\\admin-traffic-20261225\\snapshot"
+  },
+  "files": [
+    ".env.example",
+    "app/(app)/admin/_components/admin-icon.tsx",
+    "app/(app)/admin/_components/admin-ui.tsx",
+    "app/(app)/admin/admin-workspace.css",
+    "app/(app)/admin/layout.tsx",
+    "app/(app)/admin/traffic/loading.tsx",
+    "app/(app)/admin/traffic/page.tsx",
+    "app/(app)/admin/traffic/traffic-dashboard.tsx",
+    "app/(app)/layout.tsx",
+    "app/api/admin/traffic/route.ts",
+    "app/api/app-local/context/route.ts",
+    "app/api/app-local/traffic/route.ts",
+    "app/api/traffic/route.ts",
+    "app/layout.tsx",
+    "app/local-app/entry.tsx",
+    "components/experience-cache-lifecycle.tsx",
+    "components/traffic-beacon.tsx",
+    "ios/Reylumi/AppLocalBridge.js",
+    "ios/Reylumi/ReylumiLocalAppTransport.swift",
+    "ios/Reylumi/ReylumiLocalAppViewController.swift",
+    "ios/Reylumi/ReylumiViewController.swift",
+    "ios/ReylumiTests/LocalAppTransportTests.swift",
+    "lib/admin-traffic.ts",
+    "lib/app-local-host.ts",
+    "lib/traffic-client.ts",
+    "lib/traffic-collection.ts",
+    "lib/traffic-identity.ts",
+    "proxy.ts",
+    "scripts/build-offline-assets.mjs",
+    "supabase/migrations/20261225230000_platform_traffic.sql",
+    "tests/admin-traffic.test.mjs",
+    "tests/admin-workspace-operations.test.mjs",
+    "tests/offline-build-assets-scope.test.mjs",
+    "tests/platform-traffic.integration.test.mjs",
+    "tests/traffic-client.test.mjs",
+    "tests/traffic-collection.test.mjs"
+  ],
+  "deletedFiles": [],
+  "dependencies": [
+    "admin-workspace-20261222"
+  ],
+  "priorIntegrationEvent": "b8aa672a-3f6e-4b25-80e2-7ec2a2f031d6",
+  "validation": [
+    {
+      "name": "iOS package and device acceptance",
+      "result": "pending"
+    }
+  ],
+  "id": "2fa45415-c6ae-4aa1-bdda-8a795c821ba2",
+  "recordedAt": "2026-12-26T06:32:17.013Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-web-20261226-0005",
+  "supersedesEvents": []
+}

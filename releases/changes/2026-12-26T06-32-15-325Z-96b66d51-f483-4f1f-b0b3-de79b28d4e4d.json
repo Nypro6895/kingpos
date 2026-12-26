@@ -1,0 +1,58 @@
+{
+  "kind": "change",
+  "changeId": "stripe-checkout-request-version-20261218",
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Validated web portion of stripe-checkout-request-version-20261218 on the exact serving baseline with the merged release.",
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\frozen-web-39709a9ad24c",
+    "commit": "39709a9ad24c976f3602388e6aa77e4214346beb"
+  },
+  "files": [
+    "DEPLOY_QUEUE.md",
+    "lib/booking-deposit.ts",
+    "lib/campaign-payments.ts",
+    "lib/market-payments.ts",
+    "tests/stripe-checkout-version.test.mjs"
+  ],
+  "deletedFiles": [],
+  "priorIntegrationEvent": "2d31267a-59b1-4bf5-8de5-33530faf7281",
+  "dependencies": [
+    "store-checkout-provider-binding-20261218"
+  ],
+  "validation": [
+    {
+      "name": "Web build, lint, TypeScript, 463 passing checks and offline asset validation",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\web-final\\assembled-validation.json"
+    },
+    {
+      "name": "Deployed source archive matches every sealed member",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\web-final\\candidate-actual-source-verification.json"
+    },
+    {
+      "name": "17 reviewed migrations, atomic rehearsal with rollback and access checks",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\db17\\wrapper-r1\\wrapper-rehearsal.json"
+    },
+    {
+      "name": "Traffic and Users in Chromium and WebKit at 23 sizes per engine",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\integrated-browser\\summary.json"
+    }
+  ],
+  "id": "96b66d51-f483-4f1f-b0b3-de79b28d4e4d",
+  "recordedAt": "2026-12-26T06:32:15.325Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-web-20261226-0005",
+  "supersedesEvents": [],
+  "fileHashes": {
+    "DEPLOY_QUEUE.md": "c8e322b6e425f85e141271fa3b668fd0ca14a67a40ec9d3409b54df33fc6d76c",
+    "lib/booking-deposit.ts": "62ae99ce241b8df60e9dbd731d4c356301ccf1b3753e08944103d32ce19daada",
+    "lib/campaign-payments.ts": "c119060f9bf0b5abdc5fa0df4b7b8f2023f2b2a45dc1e51c9c8d84d77f0f79b7",
+    "lib/market-payments.ts": "621323e94a7438d3edc83e29851fe92447185c6d8252dd8261dee00deb85f33f",
+    "tests/stripe-checkout-version.test.mjs": "2c96cade05bd026ad6e8869331868ebb544337ab017ac37b3f66dc752cae7c72"
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "kind": "change",
+  "changeId": "admin-traffic-20261225",
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Validated web portion of admin-traffic-20261225 on the exact serving baseline with the merged release.",
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\frozen-web-39709a9ad24c",
+    "commit": "39709a9ad24c976f3602388e6aa77e4214346beb"
+  },
+  "files": [
+    ".env.example",
+    "app/(app)/admin/_components/admin-icon.tsx",
+    "app/(app)/admin/_components/admin-ui.tsx",
+    "app/(app)/admin/admin-workspace.css",
+    "app/(app)/admin/layout.tsx",
+    "app/(app)/admin/traffic/loading.tsx",
+    "app/(app)/admin/traffic/page.tsx",
+    "app/(app)/admin/traffic/traffic-dashboard.tsx",
+    "app/(app)/layout.tsx",
+    "app/api/admin/traffic/route.ts",
+    "app/api/traffic/route.ts",
+    "app/layout.tsx",
+    "components/experience-cache-lifecycle.tsx",
+    "components/traffic-beacon.tsx",
+    "lib/admin-traffic.ts",
+    "lib/traffic-client.ts",
+    "lib/traffic-collection.ts",
+    "lib/traffic-identity.ts",
+    "proxy.ts",
+    "scripts/build-offline-assets.mjs",
+    "supabase/migrations/20261225230000_platform_traffic.sql",
+    "tests/admin-traffic.test.mjs",
+    "tests/admin-workspace-operations.test.mjs",
+    "tests/offline-build-assets-scope.test.mjs",
+    "tests/platform-traffic.integration.test.mjs",
+    "tests/traffic-client.test.mjs",
+    "tests/traffic-collection.test.mjs"
+  ],
+  "deletedFiles": [],
+  "priorIntegrationEvent": "b8aa672a-3f6e-4b25-80e2-7ec2a2f031d6",
+  "dependencies": [
+    "admin-workspace-20261222"
+  ],
+  "validation": [
+    {
+      "name": "Web build, lint, TypeScript, 463 passing checks and offline asset validation",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\web-final\\assembled-validation.json"
+    },
+    {
+      "name": "Deployed source archive matches every sealed member",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\web-final\\candidate-actual-source-verification.json"
+    },
+    {
+      "name": "17 reviewed migrations, atomic rehearsal with rollback and access checks",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\db17\\wrapper-r1\\wrapper-rehearsal.json"
+    },
+    {
+      "name": "Traffic and Users in Chromium and WebKit at 23 sizes per engine",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\combined-web-20261226-0005\\integrated-browser\\summary.json"
+    }
+  ],
+  "id": "d76e3a03-f673-40d6-befd-c7f39ae68122",
+  "recordedAt": "2026-12-26T06:32:16.604Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-web-20261226-0005",
+  "supersedesEvents": [],
+  "fileHashes": {
+    ".env.example": "06d5414b3b991cfe6997ca0cf4ff75f75a746a9057c54c0e35c0ed8a65379c9c",
+    "app/(app)/admin/_components/admin-icon.tsx": "a9f9de721a57e3de18bcaa48b574bee2f08727ad0b2187ba3dbdbb8ae62a90a6",
+    "app/(app)/admin/_components/admin-ui.tsx": "339dd0dc42f568ef6c6acc0332f4e6d9bdf5b67b89bf1603688daa9ef38485a4",
+    "app/(app)/admin/admin-workspace.css": "badd7f16f31a3b0a8f65ddaa5b13b0b8d0d336383a8063d0b795bb8f551e6121",
+    "app/(app)/admin/layout.tsx": "482769d51d50c28e7dd18cf73b439077f84996c2d806905576a6d47283384edf",
+    "app/(app)/admin/traffic/loading.tsx": "f9871c638174780b97233fbf88e8299ea38c5cba2cbdc545d781949797ab8a2c",
+    "app/(app)/admin/traffic/page.tsx": "e42a0ce84f85e3ff1d518c332a43185911238906e6198c5f9d2135945da06365",
+    "app/(app)/admin/traffic/traffic-dashboard.tsx": "f6d1d85768d9f6f4eb7db0c25b00d49e0ee22f5a57e4fb8e7f0aa64b132f7112",
+    "app/(app)/layout.tsx": "8ecbb39b39343a05317fe2dcae9a01f60f4b7dd9759152de679e4a7a923e0600",
+    "app/api/admin/traffic/route.ts": "67c6a7f96fd2d54e9cc8a48b3f24db37dd715414009d1466a34454b05d98618f",
+    "app/api/traffic/route.ts": "09dca1eb04017dbdfb9258f8098f2c1b6b3aff84491df60807f39959eaaee2d5",
+    "app/layout.tsx": "181e618b9023000e758dabc007d227173ec9d38daadd78410a4314d13196e9a0",
+    "components/experience-cache-lifecycle.tsx": "e0d884b947bf257c5fdeefd48b02b142a9df3410037886e905c2c91d50d53f63",
+    "components/traffic-beacon.tsx": "2662f15295efc5446280d64e5c7a9011c3cf3d8633ca13ecdc51441860a52db6",
+    "lib/admin-traffic.ts": "4f49fad24a3202687664d2e320edfb65d1e78e5d97b7d5c75e6d173f8689a273",
+    "lib/traffic-client.ts": "7fb25d6dc67b3b84394a87e71b833fbd81c6fc27f38ab5f50b1d73e51fb24faf",
+    "lib/traffic-collection.ts": "9df1b8a02b3e2d3784a8435f80e20a4cfefff8bc140434cff929095576496476",
+    "lib/traffic-identity.ts": "3b2268fa56f887e7c12d7a4ceda21abce451f40b4ca30287c8ead0a6dd46cf61",
+    "proxy.ts": "b2fad9bd2f88b2fe97bc8fc1702a81fd610472c6af48b47d01b188c32309f61b",
+    "scripts/build-offline-assets.mjs": "2e329b830eff48c47c5e2902dfda8699c8426bb3d88cb2b556c2136366e9e8cd",
+    "supabase/migrations/20261225230000_platform_traffic.sql": "ff15eea02335d11777bf14b7259aa22b5bdcd0698f2db5206ca7f80daef10dfd",
+    "tests/admin-traffic.test.mjs": "38936080f12d9287766e40dbcf97beb357d682ad72c6b166e0ebac67d03e7b4a",
+    "tests/admin-workspace-operations.test.mjs": "1a910388ce5574589036dfe6e1a39cf31da14ec3dc4e18acf9a4e750fe6c7a95",
+    "tests/offline-build-assets-scope.test.mjs": "53d56e6f9e4b295b2772ae0828d1b03d1a6581008ada0f985b8d6268217cadfa",
+    "tests/platform-traffic.integration.test.mjs": "4d3d3ca6a8ec816cb1d4cf174bd0c5e3c9a3544ed92f6eb513ac775c3f265a68",
+    "tests/traffic-client.test.mjs": "15350226b4344f5323460a35c2d52ddbcc9e17e3519321d218509de93634f575",
+    "tests/traffic-collection.test.mjs": "88f7ed3e79997002e0f30bd36b344086fbb8d04958e4f1aef08d3506e6511bda"
+  }
+}
