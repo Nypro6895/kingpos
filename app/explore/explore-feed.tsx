@@ -1,5 +1,4 @@
 "use client";
-import { SalonName } from "@/components/salon-member-badge";
 
 import { COLLAPSED_COMMENTS, editorialCommentOptions, feedCommentCandidate, selectExploreCommentPresentation, type ExploreCommentPresentation } from "@/lib/explore-comment-presentation";
 import { useExploreCommentPresentation } from "./use-explore-comment-presentation";
@@ -25,12 +24,11 @@ import { PostActions } from "@/app/salon-profile/post-actions";
 import { useHiddenPosts, postIdentity } from "@/components/post-safety";
 import { usePostCaption } from "@/components/post-change-state";
 import { PostCommentThread } from "@/app/post-comments/post-comment-thread";
-import { SavePostButton } from "@/app/saved-post/save-post-button";
+
 import { BeforeAfterCompare } from "@/components/before-after-compare";
-import { InspirationAvailability } from "@/components/inspiration-availability";
-import { ExploreBookButton, ExploreSalonLove } from "@/components/explore-account-actions";
+
 import { ExploreAdSlot } from "@/components/explore-advertising";
-import { SalonTrustLine, SalonVerifiedBadge } from "@/components/salon-trust-line";
+
 import {
   ReylumiIcon,
   type ReylumiIconName,
@@ -368,137 +366,11 @@ function displayName(value: string | null | undefined, fallback: string) {
   return trimmed ? trimmed.replace(/\s+/g, " ") : fallback;
 }
 
-function locationLabel(item: ExploreFeedItem) {
-  return [item.salon?.city, item.salon?.state].filter(Boolean).join(", ") || null;
-}
-
 function serviceLabel(item: ExploreFeedItem) {
   return (
     displayName(item.serviceName, "") ||
     displayName(item.serviceCategory, "") ||
     null
-  );
-}
-
-
-function formatMoney(value: number) {
-  return new Intl.NumberFormat("en-US", {
-    currency: "USD",
-    maximumFractionDigits: value % 1 === 0 ? 0 : 2,
-    style: "currency",
-  }).format(value);
-}
-
-function formatDuration(minutes: number) {
-  const rounded = Math.max(1, Math.round(minutes));
-  const hours = Math.floor(rounded / 60);
-  const remainingMinutes = rounded % 60;
-
-  if (hours > 0 && remainingMinutes > 0) {
-    return `${hours}h ${remainingMinutes}m`;
-  }
-
-  if (hours > 0) {
-    return `${hours}h`;
-  }
-
-  return `${remainingMinutes}m`;
-}
-
-function priceLabel(item: ExploreFeedItem) {
-  return item.bookingMeta.price !== null
-    ? `${formatMoney(item.bookingMeta.price)}+`
-    : item.booking?.eligible
-      ? "Price varies"
-      : null;
-}
-
-function durationLabel(item: ExploreFeedItem) {
-  return item.bookingMeta.durationMinutes !== null
-    ? formatDuration(item.bookingMeta.durationMinutes)
-    : item.booking?.eligible
-      ? "Time varies"
-      : null;
-}
-
-function distanceLabel(item: ExploreFeedItem) {
-  const distance = item.bookingMeta.distanceMiles;
-
-  if (distance === null) {
-    return null;
-  }
-
-  return distance < 10 ? `${distance.toFixed(1)} mi` : `${Math.round(distance)} mi`;
-}
-
-
-function availabilityLabel(item: ExploreFeedItem) {
-  if (item.bookingMeta.availabilityLabel) {
-    return item.bookingMeta.availabilityLabel;
-  }
-
-  if (item.salon?.operatingStatus.isOpen) {
-    return item.salon.operatingStatus.closesAtLocal
-      ? `Open until ${item.salon.operatingStatus.closesAtLocal}`
-      : "Open now";
-  }
-
-  return item.salon?.operatingStatus.nextOpensLabel ?? null;
-}
-
-function ActionTooltip({
-  children,
-  label,
-}: {
-  children: ReactNode;
-  label: string;
-}) {
-  return (
-    <span className="group/action relative inline-flex">
-      {children}
-      <span
-        className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-zinc-950 px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-lg sm:group-hover/action:block sm:group-focus-within/action:block"
-        role="tooltip"
-      >
-        {label}
-      </span>
-    </span>
-  );
-}
-
-function ShareActionIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="h-4 w-4"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="2"
-      viewBox="0 0 24 24"
-    >
-      <path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7" />
-      <path d="m16 6-4-4-4 4" />
-      <path d="M12 2v14" />
-    </svg>
-  );
-}
-
-function CommentActionIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="h-4 w-4"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="2"
-      viewBox="0 0 24 24"
-    >
-      <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z" />
-    </svg>
   );
 }
 
@@ -634,115 +506,6 @@ function FeedAvatar({ item }: { item: ExploreFeedItem }) {
         initialsFor(avatarName)
       )}
     </span>
-  );
-}
-
-function FeedHeaderTitle({authorHref,item}:{authorHref:string;item:ExploreFeedItem}) {
- return <span className="flex min-w-0 items-start gap-1 text-sm text-text-primary"><PostIdentity source={item.sourceType} salonName={item.salon?.name} salonHref={item.salon?.href} authorName={item.sourceType==='salon'?item.salonAuthorName:item.author.name} authorHref={item.sourceType==='salon'?null:authorHref} authorRole={item.salonAuthorRole}/><SalonVerifiedBadge verified={item.salon?.trust.identityVerified}/></span>;
-}
-function FeedSalonIdentityLine({item}:{item:ExploreFeedItem}) {
- if(!item.salon)return <span className="block truncate text-xs text-text-secondary">{itemContextLabel(item)}</span>;
- return <SalonTrustLine signals={item.salon.trust} href={item.salon.href} name={item.salon.name} distance={distanceLabel(item)} className="text-text-secondary"/>;
-}
-
-
-function shareTitle(item: ExploreFeedItem) {
-  return (
-    displayName(item.caption, "") ||
-    `${itemContextLabel(item)} by ${displayName(item.author.name, "Reylumi")}`
-  );
-}
-
-function FeedShareButton({
-  href,
-  item,
-}: {
-  href: string;
-  item: ExploreFeedItem;
-}) {
-  const [status, setStatus] = useState<"copied" | "idle">("idle");
-  const timerRef = useRef<number | null>(null);
-
-  function markCopied() {
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
-    }
-
-    setStatus("copied");
-    timerRef.current = window.setTimeout(() => {
-      setStatus("idle");
-      timerRef.current = null;
-    }, 1600);
-  }
-
-  async function copyUrl(url: string) {
-    if (!navigator.clipboard) {
-      return;
-    }
-
-    await navigator.clipboard.writeText(url);
-    markCopied();
-  }
-
-  async function sharePost(event: MouseEvent<HTMLButtonElement>) {
-    event.preventDefault();
-    event.stopPropagation();
-
-    const url = new URL(href, window.location.origin).toString();
-
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: shareTitle(item),
-          url,
-        });
-        window.dispatchEvent(new CustomEvent("reylumi:explore-share", { detail: item.contentKey }));
-        return;
-      }
-
-      await copyUrl(url);
-      window.dispatchEvent(new CustomEvent("reylumi:explore-share", { detail: item.contentKey }));
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") {
-        return;
-      }
-
-      try {
-        await copyUrl(url);
-      } catch {
-        setStatus("idle");
-      }
-    }
-  }
-
-  useEffect(
-    () => () => {
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-      }
-    },
-    [],
-  );
-
-  return (
-    <ActionTooltip label={status === "copied" ? "Copied" : "Share"}>
-      <button
-        aria-label={`Share ${itemContextLabel(item)} by ${displayName(
-          item.author.name,
-          "Reylumi",
-        )}`}
-        className="grid h-11 w-11 place-items-center rounded-full bg-white text-text-secondary ring-1 ring-divider-subtle transition hover:bg-surface-muted hover:text-brand-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
-        onClick={(event) => {
-          void sharePost(event);
-        }}
-        type="button"
-      >
-        <ShareActionIcon />
-      </button>
-      <span aria-live="polite" className="sr-only">
-        {status === "copied" ? "Link copied." : ""}
-      </span>
-    </ActionTooltip>
   );
 }
 
@@ -1007,144 +770,6 @@ function exploreCommentTarget(item: ExploreFeedItem): PostCommentTarget | null {
     sourceType: item.saveTarget.sourceType,
     title: displayName(item.caption, "") || itemContextLabel(item),
   };
-}
-
-function FeedHeroIntro({
-  item,
-  service,
-  viewer,
-}: {
-  item: ExploreFeedItem;
-  service: string | null;
-  viewer: PostCommentViewer;
-}) {
-  const [imageFailed, setImageFailed] = useState(false);
-  const salonName = item.salon?.name ?? item.author.name;
-  const firstMedia = item.media[0];
-  const city = item.salon?.city ?? "Milwaukee";
-  const title =
-    item.feedKey.startsWith("showcase:hero:")
-      ? "Chrome Season"
-      : service ?? salonName ?? itemContextLabel(item);
-  const supporting = [
-    item.feedKey.startsWith("showcase:hero:")
-      ? "23 artists near you can create this look"
-      : null,
-    null,
-    !item.feedKey.startsWith("showcase:hero:")
-      ? distanceLabel(item) ?? locationLabel(item)
-      : null,
-    !item.feedKey.startsWith("showcase:hero:") ? availabilityLabel(item) : null,
-  ]
-    .filter(Boolean)
-    .join(" / ");
-  const href = item.destination.href ?? item.booking?.href ?? "/explore";
-
-  return (
-    <div className="relative min-h-[20.5rem] overflow-hidden rounded-t-[1.05rem] bg-text-primary sm:hidden">
-      {firstMedia && !imageFailed ? (
-        <Image
-          alt={imageAlt(item)}
-          className="object-cover"
-          fill
-          loading="eager"
-          onError={() => setImageFailed(true)}
-          sizes="(max-width: 639px) calc(100vw - 1.5rem), 0px"
-          src={firstMedia.imageUrl}
-        />
-      ) : (
-        <div className="grid h-full min-h-[20.5rem] place-items-center bg-[linear-gradient(135deg,#fff0e8,#e7f7f5)] px-6 text-center text-xl font-semibold text-brand-orange">
-          <SalonName name={salonName} salonId={item.salon?.id}/>
-        </div>
-      )}
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.03),rgba(0,0,0,0.24)_42%,rgba(0,0,0,0.68))]"
-      />
-      <div className="absolute left-3 top-3 rounded-full bg-white/18 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur">
-        Only {city}
-      </div>
-      {item.saveTarget && exploreCommentTarget(item) ? (
-        <SavePostButton
-          className="absolute right-3 top-3"
-          initialSaved={item.saveTarget.saved}
-          isAuthenticated={viewer.isAuthenticated}
-          saveCount={item.saveTarget.saveCount}
-          size="compact"
-          target={item.saveTarget}
-        />
-      ) : null}
-      <div className="absolute inset-x-0 bottom-0 grid gap-3 p-4 text-white">
-        <div>
-          <p className="w-fit rounded-full bg-white/16 px-2.5 py-1 text-[11px] font-bold uppercase tracking-normal text-white ring-1 ring-white/18">
-            Trending in {city}
-          </p>
-          <h2 className="mt-2 text-3xl font-semibold leading-tight tracking-normal">
-            {title}
-          </h2>
-          {supporting ? (
-            <p className="mt-1 max-w-[19rem] text-sm font-semibold leading-5 text-white/88">
-              {supporting}
-            </p>
-          ) : null}
-        </div>
-        <Link prefetch={false}
-          className="inline-flex min-h-11 w-fit items-center rounded-[0.65rem] bg-white px-4 text-sm font-semibold text-text-primary transition hover:bg-brand-orange hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-          href={href}
-        >
-          Explore look
-        </Link>
-      </div>
-    </div>
-  );
-}
-
-function FeedDecisionMeta({
-  item,
-  service,
-}: {
-  item: ExploreFeedItem;
-  service: string | null;
-}) {
-  const metrics = [
-
-    { label: "Service", value: service },
-    { label: "Price", value: priceLabel(item) },
-    { label: "Duration", value: durationLabel(item) },
-    { label: "Status", value: item.salon?.operatingStatus.label ?? null },
-    { label: "Availability", value: availabilityLabel(item) },
-  ].filter(
-    (metric): metric is { label: string; value: string } =>
-      typeof metric.value === "string" && metric.value.trim().length > 0,
-  );
-
-  if (metrics.length === 0) {
-    return null;
-  }
-
-  return (
-    <dl className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-text-secondary">
-      {metrics.map((metric) => (
-        <div
-          className={[
-            "inline-flex min-w-0 items-center gap-1",
-            metric.label === "Availability"
-              ? "rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700 ring-1 ring-emerald-100"
-              : "",
-            metric.label === "Price" ? "text-text-primary" : "",
-          ].join(" ")}
-          key={metric.label}
-        >
-          <dt className="sr-only">
-            {metric.label}
-          </dt>
-          <dd className="truncate">
-            {metric.value}
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
 }
 
 function feedDiscoveryTitle(shortcut: ExploreDiscoveryShortcut) {

@@ -1,0 +1,35 @@
+{
+  "kind": "change",
+  "changeId": "owner-attention-read-once-20261218",
+  "summary": "Compare and reduce repeated per-day computations in Owner Today financial checks while preserving all amounts, permissions and item revisions. No production changes.",
+  "status": "working",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "supabase/migrations/20261218235500_owner_attention_read_once.sql",
+    "tests/owner-attention-read-once.integration.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "dependencies": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\owner-attention-read-20261218-1756",
+    "commit": "5bba7a4607e3a027b3e4be7e04bb73552342ded1"
+  },
+  "validation": [
+    {
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\ios-recovery\\owner-attention\\invocations.json",
+      "name": "Scoped read-only GET failure observation, no customer data"
+    },
+    {
+      "result": "pending",
+      "name": "Before/after comparison and regression tests"
+    }
+  ],
+  "id": "197887f6-13f4-4952-bea8-4dda2d0f0b24",
+  "recordedAt": "2026-12-18T23:57:00.294Z",
+  "worktree": "C:\\Reylumi-worktrees\\owner-attention-read-20261218-1756",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -70,7 +70,7 @@ type Panel =
   | { type: "salon" | "activity"; workspace: Workspace }
   | { type: "apply" };
 const textLink =
-  "inline-flex min-h-8 items-center text-xs font-medium text-zinc-500 underline-offset-4 hover:text-[#d65c2b] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f26f3d]";
+  "inline-flex min-h-11 min-w-11 items-center text-xs font-medium text-zinc-600 underline-offset-4 hover:text-[#d65c2b] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f26f3d]";
 
 /** Public structure only; native still admits and fetches its settled DTO. */
 export function MyPlaceLoading({ error, onRetry }: { error?: string; onRetry?: () => void }) {
@@ -104,6 +104,7 @@ export function MyPlaceProgressiveClient({
 
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const [createAccountId, setCreateAccountId] = useState("");
   const [notice, setNotice] = useState<{
     text: string;
     error?: boolean;
@@ -130,11 +131,14 @@ export function MyPlaceProgressiveClient({
     w.menuActions.some((a) => a.id === "create-salon"),
   );
 
+  const createAccount = createAccounts.length === 1 ? createAccounts[0]
+    : createAccounts.find(account => account.accountId === (createAccountId || currentWorkspace?.accountId));
+
   function complete(text: string) {
     setNotice({ text });
     router.refresh();
   }
-  function run(workspace: Workspace, action: CurrentWorkspaceAction) {
+  function run(workspace: Workspace, action: Pick<CurrentWorkspaceAction, "href">) {
     if (lock.current) return;
     lock.current = true;
     setPendingId(workspace.id);
@@ -183,6 +187,18 @@ export function MyPlaceProgressiveClient({
       } finally { lock.current = false; }
     });
   }
+  function openDetails(workspace: Workspace) {
+    const details = placeShortcuts(workspace).find(link => link.id === "details");
+    if (!details) {
+      // Staff and read-only members without salon settings retain the address sheet.
+      setPanel({ type: "salon", workspace });
+    } else if (currentWorkspace?.id === workspace.id) {
+      router.push(details.destination);
+    } else {
+      run(workspace, { href: details.destination });
+    }
+  }
+
   function salonRow(workspace: Workspace) {
     const salon = salons.find((s) => s.id === workspace.salonId);
     const managing = workspace.salonMode === "manage";
@@ -194,10 +210,7 @@ export function MyPlaceProgressiveClient({
       !closed &&
       Boolean(salon);
     const links = placeShortcuts(workspace).filter(
-      (link) =>
-        !managing ||
-        active ||
-        !["Booking settings", "POS settings"].includes(link.label),
+      link => active || !link.activeOnly,
     );
     const shortAddress = salon
       ? [salon.city, salon.state].filter(Boolean).join(", ")
@@ -213,13 +226,13 @@ export function MyPlaceProgressiveClient({
             </div>
             <div className="flex min-w-0 flex-wrap items-center gap-x-3 text-xs text-zinc-500">
               <span><WorkspaceText text={workspace.roleLabel} /></span>
-              {workspace.primaryAction ? <button className="inline-flex min-h-9 items-center text-xs text-orange-600 disabled:opacity-50" disabled={busy} onClick={() => run(workspace, workspace.primaryAction!)}><WorkspaceText text={pendingId === workspace.id ? "Opening…" : "Switch"} /></button> : null}
+              {currentWorkspace?.id !== workspace.id && workspace.primaryAction ? <button className="inline-flex min-h-11 min-w-11 items-center text-xs text-orange-600 disabled:opacity-50" disabled={busy} onClick={() => run(workspace, workspace.primaryAction!)}><WorkspaceText text={pendingId === workspace.id ? "Opening…" : "Switch"} /></button> : null}
               {shortAddress ? <span>{shortAddress}</span> : null}
             </div>
             {managing && salon ? canToggle ? (
               <button type="button" role="switch" aria-checked={active} aria-label={__vt(`Salon activity for ${workspace.label}`)} disabled={busy}
                 onClick={() => setPanel({ type: "activity", workspace })}
-                className="inline-flex min-h-9 items-center gap-2 text-xs text-zinc-600 disabled:opacity-50">
+                className="inline-flex min-h-11 items-center gap-2 text-xs text-zinc-600 disabled:opacity-50">
                 <span aria-hidden="true" className={`h-2 w-2 rounded-full ${active ? "bg-teal-600" : "bg-zinc-400"}`} />
                 <WorkspaceText text={active ? "Active" : "Temporarily paused"} /><span aria-hidden="true">⌄</span>
               </button>
@@ -227,9 +240,23 @@ export function MyPlaceProgressiveClient({
           </div>
         </div>
         <nav aria-label={__vt(`Shortcuts for ${workspace.label}`)} className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-0" data-place-shortcuts>
-          {managing && workspace.roleCode === "OWNER" ? <Link href="/pos/portable" prefetch={false} className={textLink} title={__vt("Open Portable using your salon’s Portable ID and access code")}><WorkspaceText text="Portable" /></Link> : null}
-          {links.map(link => <a key={link.label} className={textLink} href={link.href}><WorkspaceText text={link.label} /></a>)}
-          <button className={textLink} disabled={busy} onClick={() => setPanel({ type: "salon", workspace })}><WorkspaceText text="Details" /></button>
+          {links.map(link => currentWorkspace?.id === workspace.id ? (
+            <Link key={link.id} className={textLink} href={link.destination} prefetch={false}>
+              <WorkspaceText text={link.label} />
+            </Link>
+          ) : (
+            <a key={link.id} className={textLink} href={link.href} aria-disabled={busy}
+              onClick={event => {
+                if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                if (!busy) run(workspace, { href: link.destination });
+              }}>
+              <WorkspaceText text={link.label} />
+            </a>
+          ))}
+          {!links.some(link => link.id === "details") && (
+            <button className={textLink} disabled={busy} onClick={() => openDetails(workspace)}><WorkspaceText text="Details" /></button>
+          )}
         </nav>
       </div>
     );
@@ -252,7 +279,7 @@ export function MyPlaceProgressiveClient({
           {query ? (
             <button
               aria-label={__vt("Clear search")}
-              className="absolute inset-y-0 right-3 text-xs font-semibold text-zinc-600"
+              className="absolute inset-y-0 right-2 min-w-11 text-xs font-semibold text-zinc-600"
               onClick={() => setQuery("")}
             >
               <WorkspaceText text="Clear" />
@@ -271,12 +298,24 @@ export function MyPlaceProgressiveClient({
         count={<Suspense fallback="…"><InvitationCount invitations={invitations} owners={owners.length} /></Suspense>}
         action={
           createAccounts.length ? (
-            <PhoneReady phoneVerified={phoneVerified}><button
-              className="min-h-11 text-xs text-orange-600"
-              onClick={() => { const accountId = createAccounts.find(account => account.accountId === currentWorkspace?.accountId)?.accountId ?? createAccounts[0]?.accountId; router.push(`/salons/new${accountId ? `?${new URLSearchParams({ accountId })}` : ""}`); }}
-            >
-              <WorkspaceText text="＋ Create salon" />
-            </button></PhoneReady>
+            <PhoneReady phoneVerified={phoneVerified}>
+              <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
+                {createAccounts.length > 1 && (
+                  <select aria-label={__vt("Business account")} className={`${inputClass} min-w-0 max-w-full sm:w-auto sm:max-w-xs`}
+                    value={createAccount?.accountId ?? ""} onChange={event => setCreateAccountId(event.target.value)}>
+                    <option value="" disabled>{__vt("Choose an account")}</option>
+                    {createAccounts.map(account => <option key={account.id} value={account.accountId ?? ""}>{account.label}</option>)}
+                  </select>
+                )}
+                <button type="button" disabled={!createAccount?.accountId || busy}
+                  className="min-h-11 text-xs text-orange-600 disabled:text-zinc-500"
+                  onClick={() => {
+                    if (createAccount?.accountId) router.push(`/salons/new?${new URLSearchParams({ accountId: createAccount.accountId })}`);
+                  }}>
+                  <WorkspaceText text="＋ Create salon" />
+                </button>
+              </div>
+            </PhoneReady>
           ) : null
         }
       >
@@ -310,11 +349,8 @@ export function MyPlaceProgressiveClient({
                     (s) =>
                       s.salonMode === "manage" && s.accountId === w.accountId,
                   )}
-                  onCreate={() => router.push(`/salons/new?${new URLSearchParams({ accountId: w.accountId ?? "" })}`)}
                   onNotice={complete}
-                  onSalon={(workspace) =>
-                    setPanel({ type: "salon", workspace })
-                  }
+                  onSalon={openDetails}
                 /></PhoneReady>
               ))}
             </div>

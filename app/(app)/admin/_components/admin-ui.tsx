@@ -30,6 +30,7 @@ type AdminNavItem = {
 
 const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { href: "/admin", label: "Dashboard", permission: PLATFORM_ADMIN_PERMISSIONS.dashboardRead, group: "" },
+  { href: "/admin/traffic", label: "Traffic", permission: PLATFORM_ADMIN_PERMISSIONS.dashboardRead, group: "" },
   { href: "/admin/users", label: "Users", permission: PLATFORM_ADMIN_PERMISSIONS.usersRead, group: "Users & businesses" },
   { href: "/admin/locations", label: "Businesses", permission: PLATFORM_ADMIN_PERMISSIONS.locationsRead, group: "Users & businesses" },
   { href: "/admin/membership", label: "Membership", permission: PLATFORM_ADMIN_PERMISSIONS.membershipRead, group: "Users & businesses" },
@@ -78,6 +79,7 @@ function adminDestinations(context: PlatformAdminContext, counts: Record<string,
   const canConfigure = owner && can(PLATFORM_ADMIN_PERMISSIONS.teamManage);
   const canReviewAds = can(PLATFORM_ADMIN_PERMISSIONS.advertisingReview);
   const navItems = ADMIN_NAV_ITEMS.filter((item) => {
+    if (item.href === "/admin/traffic") return owner && can(PLATFORM_ADMIN_PERMISSIONS.access) && can(item.permission);
     if (item.href === "/admin/system") return canConfigure;
     if (item.href === "/admin/plugins") return can(PLATFORM_ADMIN_PERMISSIONS.access) && (owner ? canConfigure : canReviewAds);
     if (item.href === "/admin/attention") return can(PLATFORM_ADMIN_PERMISSIONS.usersRead) || can(PLATFORM_ADMIN_PERMISSIONS.locationsRead);
@@ -105,7 +107,7 @@ export function AdminShell({ children, context, counts = {} }: AdminShellProps) 
   const { navItems, tools, canConfigure, canReviewAds, can } = adminDestinations(context, counts);
   const home = navItems[0]?.href ?? "/account";
   const account = <>
-    <Link href="/account" className="admin-sidebar-account">
+    <Link href="/settings?section=personal-profile" className="admin-sidebar-account">
       <span className="admin-avatar" aria-hidden="true">{context.roleName.split(" ").map(word => word[0]).slice(0, 2).join("")}</span>
       <span><strong>{context.roleName}</strong><small>My account</small></span>
     </Link>

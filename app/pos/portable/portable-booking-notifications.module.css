@@ -46,8 +46,10 @@
 /* Portable's single bell uses flat rows. Owner's standalone sync panel keeps its existing presentation. */
 .compactPanel { width:min(360px,calc(100vw - 24px)); }
 .compactPanel .heading { gap:8px; padding:6px 8px 6px 12px; }
-.compactPanel .heading > div { align-items:center; gap:8px; }
+.compactPanel .heading > div { flex-direction:column; align-items:flex-start; gap:2px; min-width:0; }
 .compactPanel .heading h2 { font-size:15px; }
+.compactPanel .breakdown { display:flex; flex-wrap:wrap; gap:2px 12px; margin:0; font-variant-numeric:tabular-nums; }
+.breakdown b { color:var(--text-primary); }
 .headingCount { display:inline-flex; align-items:center; justify-content:center; min-width:20px; min-height:20px; margin-left:6px; padding:1px 5px; border-radius:5px; background:var(--pg-accent-soft,#f4f4f5); color:var(--pg-accent,var(--text-primary)); font-size:11px; font-weight:600; font-variant-numeric:tabular-nums; }
 .compactPanel .headingCount { margin-left:0; }
 .compactPanel .close { background:transparent; }
@@ -56,7 +58,17 @@
 .compactPanel .appointmentItem:last-child { border-bottom:0; }
 .compactPanel .appointmentItem .footer { flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:4px; max-width:144px; }
 .compactPanel .item p { font-size:11px; }
+.compactPanel .appointmentItem strong { font-size:14px; }
+.appointmentItem time { font-size:12px; line-height:1.4; font-variant-numeric:tabular-nums; color:var(--text-secondary); }
+.appointmentItem time b { color:var(--text-primary); white-space:nowrap; }
+.compactPanel .appointmentItem .staff { font-size:12px; }
+.appointmentItem .staff span { flex-shrink:0; color:var(--text-secondary); }
+.appointmentItem .staff bdi { font-weight:600; }
 .compactPanel .updateKind { color:var(--text-primary); }
+@media(max-width:430px) {
+  .compactPanel .appointmentItem { grid-template-columns:minmax(0,1fr); gap:4px; }
+  .compactPanel .appointmentItem .footer { justify-content:flex-start; max-width:none; }
+}
 .quietAction { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; min-width:44px; min-height:44px; padding:6px; border:0; border-radius:8px; background:transparent; color:var(--pg-accent,var(--text-primary)); font-size:12px; text-decoration:none; cursor:pointer; }
 .quietAction:hover { background:var(--pg-accent-soft,#f4f4f5); }
 .quietAction:disabled { opacity:.5; cursor:default; }

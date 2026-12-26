@@ -197,7 +197,7 @@ export function GuestNavigationShell({ children, authenticated = false, accountF
           {authenticated === true ? (
             <Link
               className="inline-flex min-h-11 shrink-0 items-center justify-center self-end rounded-full border border-border-subtle bg-white px-4 text-sm font-semibold text-text-primary transition hover:bg-brand-orange-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange sm:self-auto"
-              href="/account"
+              href="/settings?section=personal-profile"
             >
               <WorkspaceText text="My account" />
             </Link>

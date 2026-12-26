@@ -15,7 +15,7 @@ import {
 } from "@/components/workspace-language";
 import { WorkspaceNavigationIcon as Icon } from "@/components/workspace-navigation-icon";
 import { RoleMoreContent } from "@/components/role-more-content";
-import { staffSettingsEntry } from "@/lib/settings-entry";
+import { staffSettingsEntry, workspaceSettingsHref } from "@/lib/settings-entry";
 
 import { LogoutButton } from "@/app/account/logout-button";
 import { ExploreAdSlot } from "@/components/explore-advertising";
@@ -942,11 +942,11 @@ function CustomerContextSheet({
         setError(null);
         if (workspace.id === currentWorkspaceId) {
           closeAndFocus();
-          router.push(action.href);
+          router.push(workspaceSettingsHref(action.href, workspace.salonId, workspace.salonMode));
           router.refresh();
           return;
         }
-        navigateToWorkspace(workspace.id, action.href);
+        navigateToWorkspace(workspace.id, workspaceSettingsHref(action.href, workspace.salonId, workspace.salonMode));
         closeAndFocus();
       },
       () => setError(WORKSPACE_SWITCH_ERROR),
@@ -961,7 +961,7 @@ function CustomerContextSheet({
         setError(null);
         if (workspace.id === currentWorkspaceId) {
           closeAndFocus();
-          router.push(action.href);
+          router.push(workspaceSettingsHref(action.href, workspace.salonId, workspace.salonMode));
           router.refresh();
           return;
         }
@@ -1538,12 +1538,12 @@ function CustomerDesktopWorkspaceSwitcher({
       () => {
         setError(null);
         if (workspace.id === currentWorkspaceId) {
-          router.push(action.href);
+          router.push(workspaceSettingsHref(action.href, workspace.salonId, workspace.salonMode));
           router.refresh();
           setOpen(false);
           return;
         }
-        navigateToWorkspace(workspace.id, action.href);
+        navigateToWorkspace(workspace.id, workspaceSettingsHref(action.href, workspace.salonId, workspace.salonMode));
         setOpen(false);
       },
       () => setError(WORKSPACE_SWITCH_ERROR),
@@ -1557,7 +1557,7 @@ function CustomerDesktopWorkspaceSwitcher({
       () => {
         setError(null);
         if (workspace.id === currentWorkspaceId) {
-          router.push(action.href);
+          router.push(workspaceSettingsHref(action.href, workspace.salonId, workspace.salonMode));
           router.refresh();
           setOpen(false);
           return;
@@ -1936,6 +1936,8 @@ function NotificationDropdown({
   const detailsRef = useDismissibleDetails();
   const displaySummary = notificationSummary;
   const previewItems = displaySummary.previewItems;
+  const pending = previewItems.filter(item => item.source !== "app");
+  const recent = previewItems.filter(item => item.source === "app").slice(0, 5);
 
   return (
     <details
@@ -1955,7 +1957,7 @@ function NotificationDropdown({
         aria-current={isActive ? "page" : undefined}
         aria-label={__vt("Notifications")}
         data-app-notification-trigger="true"
-        className={[triggerClassName, "cursor-pointer list-none"].join(" ")}
+        className={[triggerClassName, "min-h-11 min-w-11 cursor-pointer list-none"].join(" ")}
       >
         <span
           className={
@@ -1981,81 +1983,60 @@ function NotificationDropdown({
         <div
           className={`fixed right-2 ${bottom ? "workspace-mobile-panel bottom-[calc(5rem+env(safe-area-inset-bottom))]" : "top-[calc(4.75rem+env(safe-area-inset-top))]"} z-[70] flex max-h-[calc(100dvh-7rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-[min(24rem,calc(100vw-1rem))] flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white text-zinc-950 shadow-2xl sm:right-4`}
         >
-          <header className="px-4 pb-3 pt-4">
-            <div className="flex items-center gap-3">
-              <h2 className="min-w-0 flex-1 text-xl font-bold">
+          <header className="shrink-0 border-b border-zinc-100 px-3 py-2">
+            <div className="flex items-center gap-2">
+              <h2 className="min-w-0 flex-1 text-lg font-bold [overflow-wrap:anywhere]">
                 <WorkspaceText text="Notifications" />
               </h2>
+              <Link
+                className="inline-flex min-h-11 min-w-11 items-center justify-center text-sm font-semibold text-blue-700 hover:underline"
+                href="/notifications"
+                prefetch={false}
+              >
+                <WorkspaceText text="View all" />
+              </Link>
               <Link
                 aria-label={__vt("Notification settings")}
                 prefetch={false}
                 href="/settings?section=notifications"
-                className="rounded-md p-2 text-zinc-500 hover:bg-zinc-100"
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-md text-zinc-500 hover:bg-zinc-100"
               >
                 <Icon name="gear" />
               </Link>
-
             </div>
           </header>
-          {error && (
-            <p
-              role="alert"
-              className="mx-3 rounded-md bg-red-50 p-2 text-xs text-red-700"
-            >
-              <WorkspaceText text={error} />{" "}
-              <button
-                type="button"
-                onClick={() => {
-                  setError("");
-                  window.dispatchEvent(new Event(NOTIFICATIONS_REFRESH));
-                }}
-                className="inline-flex min-h-8 items-center justify-center rounded-full px-2.5 text-xs font-semibold text-brand-orange transition hover:bg-brand-orange-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
-
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            {error && (
+              <p
+                role="alert"
+                className="mx-3 rounded-md bg-red-50 p-2 text-xs text-red-700"
               >
-                <WorkspaceText text="Retry" />
-              </button>
-            </p>
-          )}
-          <div className="flex items-center gap-3 px-4 pb-1">
-            <p className="min-w-0 flex-1 text-base font-bold">
+                <WorkspaceText text={error} />{" "}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError("");
+                    window.dispatchEvent(new Event(NOTIFICATIONS_REFRESH));
+                  }}
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2.5 text-sm font-semibold text-brand-orange transition hover:bg-brand-orange-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
+                >
+                  <WorkspaceText text="Retry" />
+                </button>
+              </p>
+            )}
+            {pending.length > 0 && (
+              <section className="border-b border-zinc-100">
+                <h3 className="px-3 pt-3 text-sm font-semibold text-zinc-700">
+                  <WorkspaceText text="Needs action" />
+                </h3>
+                <NotificationFeedList compact items={pending} />
+              </section>
+            )}
+            {recent.length > 0 && <h3 className="px-3 pt-3 text-sm font-semibold text-zinc-700">
               <WorkspaceText text="Recent updates" />
-            </p>
-            <Link
-              className="text-sm font-semibold text-blue-700 transition hover:text-blue-800"
-              href="/notifications"
-            >
-              <WorkspaceText text="View all" />
-            </Link>
+            </h3>}
+            {(recent.length > 0 || (!error && !pending.length)) && <NotificationFeedList compact items={recent} />}
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            <NotificationFeedList
-              compact
-              emptyLabel="No notifications yet."
-              items={previewItems
-                .filter((item) => item.source === "app")
-                .slice(0, 5)}
-            />
-          </div>
-          {previewItems.some((item) => item.source !== "app") && (
-            <section className="max-h-40 overflow-y-auto border-t border-zinc-100 p-3">
-              <h3 className="mb-2 text-sm font-bold">
-                <WorkspaceText text="Needs action" />
-              </h3>
-              <NotificationFeedList
-                compact
-                items={previewItems.filter((item) => item.source !== "app")}
-              />
-            </section>
-          )}
-          <footer className="border-t border-zinc-100 p-3">
-            <Link
-              className="inline-flex min-h-10 w-full items-center justify-center rounded-md bg-zinc-200 px-4 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-500"
-              href="/notifications"
-              prefetch={false}
-            >
-              <WorkspaceText text="View notification center" />
-            </Link>
-          </footer>
         </div>
       </DetailsPortal>
     </details>

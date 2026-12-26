@@ -33,6 +33,15 @@ test("selective defaults and real reason identities preserve personal opt-outs",
 });
 test("settings validation accepts DST-aware IANA zones and rejects malformed controls", () => {
   assert.equal(catalog.validNotificationSettingsPatch({ quietStart: "22:00", quietEnd: "07:00", timeZone: "America/Los_Angeles", deviceEnabled: false }), true);
+  for (const previewMode of ["private", "compact", "detail"]) assert.equal(catalog.validNotificationSettingsPatch({ previewMode }), true);
+  for (const previewMode of [null, "", "Private", "sensitive", true, ["detail"], 1]) assert.equal(catalog.validNotificationSettingsPatch({ previewMode }), false);
+  assert.equal(catalog.notificationSettingsFromRow().previewMode, "compact");
+  assert.equal(catalog.notificationSettingsFromRow({ preview_mode: "private", sensitive_preview: true }).sensitivePreview, false);
+  const privateRow = { notification_type: "preview.private", channel: "device", salon_id: null, enabled: true };
+  const detailRow = { ...privateRow, notification_type: "preview.detail" };
+  assert.equal(catalog.notificationPreviewMode([detailRow, privateRow]), "private");
+  assert.equal(catalog.notificationPreviewMode([{ ...privateRow, channel: "in_app" }, detailRow]), "detail");
+  assert.equal(catalog.notificationPreviewMode([{ ...detailRow, salon_id: "ignore" }]), "compact");
   for (const value of [null, [], {}, { quietStart: "24:00" }, { timeZone: "not-a-zone" }, { deviceEnabled: "false" }, { user_id: "someone" }]) assert.equal(catalog.validNotificationSettingsPatch(value), false);
 });
 test("SQL preferences: identity, RLS, masters, legacy opt-outs, scope overrides and independent channels", async () => {
@@ -88,7 +97,35 @@ test("SQL preferences: identity, RLS, masters, legacy opt-outs, scope overrides 
     await assert.rejects(db.query("select public.set_notification_delivery_settings($1)", [{ quiet_enabled: true, quiet_start: "07:00" }]), /different start/);
     const config = (await db.query("select * from public.notification_delivery_settings")).rows[0];
     assert.equal(config.time_zone, "America/Los_Angeles"); assert.equal(config.quiet_start, "22:00:00");
+    await db.exec(await readFile("supabase/migrations/20261225115000_notification_preview_settings.sql", "utf8"));
+    const mode = async who => (await db.query("select public.notification_preview_mode($1) as mode", [who])).rows[0].mode;
+    const patch = async settings => (await db.query("select public.set_notification_delivery_settings($1) as saved", [settings])).rows[0].saved;
+    assert.equal(await mode(person), "compact");
+    assert.equal((await patch({ sensitive_preview: true })).preview_mode, "compact");
+    const detailed = await patch({ preview_mode: "detail" });
+    assert.equal(detailed.preview_mode, "detail");
+    assert.equal(detailed.sensitive_preview, true);
+    assert.equal(detailed.time_zone, "America/Los_Angeles", "previous settings are retained");
+    assert.equal(await mode(other), "compact");
+    assert.equal(await enabled("booking_change", "device", salon), false);
+    for (const preview_mode of ["full", "PRIVATE", null, 0, ["detail"]]) await assert.rejects(patch({ preview_mode }), /Invalid preview mode/);
+    await assert.rejects(patch({ preview_mode: "private", quiet_enabled: true, quiet_start: "07:00" }), /different start/);
+    assert.equal(await mode(person), "detail", "a rejected save rolls back the entire patch");
+    for (const key of ["preview.detail", "preview.private"]) {
+      await assert.rejects(db.query("select public.set_notification_type_preference($1,'device',true)", [key]), /Invalid notification preference/);
+    }
+    assert.equal((await patch({ preview_mode: "private", sensitive_preview: true })).sensitive_preview, false);
+    assert.equal(await mode(person), "private");
+    assert.equal((await patch({ sensitive_preview: true })).sensitive_preview, false, "legacy clients cannot override private mode");
+    assert.equal((await patch({ preview_mode: "compact" })).sensitive_preview, false, "changing the preview never restores amounts automatically");
+    assert.equal(await mode(person), "compact");
+    assert.equal((await db.query("select count(*)::int as n from notification_type_preferences where notification_type like 'preview.%'")).rows[0].n, 2);
     await db.exec("set role authenticated");
+    await assert.rejects(mode(other), /permission denied/);
+    assert.equal((await patch({ preview_mode: "private" })).preview_mode, "private");
+    await db.query("select set_config('test.actor',$1,false)", [other]);
+    assert.equal((await db.query("select * from public.notification_type_preferences where notification_type like 'preview.%'")).rows.length, 0);
+    await db.query("select set_config('test.actor',$1,false)", [person]);
     assert.equal((await db.query("select * from public.notification_type_preferences where user_id=$1", [other])).rows.length, 0);
     await assert.rejects(db.query("insert into public.notification_type_preferences(user_id,notification_type,channel,enabled) values($1,'booking_change','device',true)", [other]), /permission denied/);
     await db.exec("reset role");
@@ -98,8 +135,14 @@ test("preferences API rejects cross-origin/invalid types before data access and 
   const calls = [];
   globalThis.notificationPreferenceApiFixture = {
     client: {
-      rpc: async (name, args) => { calls.push([name, args]); return { data: name === "current_public_user_id" ? "00000000-0000-4000-8000-000000000001" : {}, error: null }; },
-      from: () => ({ upsert: async value => { calls.push(["legacy", value]); return { error: null }; } }),
+      rpc: async (name, args) => { calls.push([name, args]); return { data: name === "current_public_user_id" ? "00000000-0000-4000-8000-000000000001" : args?.p_settings ?? {}, error: null }; },
+      from: table => ({
+        upsert: async value => { calls.push(["legacy", value]); return { error: null }; },
+        select: () => ({
+          data: [], maybeSingle: async () => ({ data: table === "notification_delivery_settings" ? { sensitive_preview: true } : null }),
+          order: async () => ({ data: ["preview.private", "preview.detail", "booking_change"].map(notification_type => ({ notification_type, channel: "device", salon_id: null, enabled: true })) }),
+        }),
+      }),
     },
   };
   const api = await bundle("app/api/notifications/preferences/route.ts", {
@@ -110,9 +153,19 @@ test("preferences API rejects cross-origin/invalid types before data access and 
   const post = (value, origin = "https://reylumi.com") => api.POST(new Request("https://reylumi.com/api/notifications/preferences", { method: "POST", headers: { origin }, body: typeof value === "string" ? value : JSON.stringify(value) }));
   assert.equal((await post({ type: "booking_change", channel: "device", enabled: true }, "https://invalid.test")).status, 403);
   assert.equal((await post({ type: "manual_turn", channel: "device", enabled: true })).status, 400);
+  assert.equal((await post({ type: "booking_change", channel: ["device"], enabled: true })).status, 400);
   assert.equal((await post({ settings: { deviceEnabled: "yes" } })).status, 400);
+  assert.equal((await post({ settings: { previewMode: "invalid" } })).status, 400);
+  assert.equal((await post({ type: "preview.detail", channel: "device", enabled: true })).status, 400);
   assert.equal((await post("null")).status, 400);
   assert.equal(calls.length, 0);
+  const read = await (await api.GET()).json();
+  assert.equal(read.settings.previewMode, "private");
+  assert.equal(read.settings.sensitivePreview, false);
+  assert.deepEqual(read.typePreferences.map(row => row.notification_type), ["booking_change"]);
+  const response = await post({ kind: "settings", settings: { previewMode: "detail" } });
+  assert.equal((await response.json()).settings.previewMode, "detail");
+  assert.deepEqual(calls.at(-1), ["set_notification_delivery_settings", { p_settings: { preview_mode: "detail" } }]);
   assert.equal((await post({ type: "booking_change", channel: "device", enabled: false })).status, 200);
   assert.equal(calls.at(-1)[0], "set_notification_type_preference");
   assert.equal((await post({ category: "booking", enabled: false })).status, 200);

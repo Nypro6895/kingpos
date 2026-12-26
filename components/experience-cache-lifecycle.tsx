@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { resetExperienceCaches } from "@/lib/reset-experience-cache";
 import { subscribeExperienceResets } from "@/lib/experience-cache-events";
+import { notifyTrafficIdentityChange } from "@/lib/traffic-identity";
 
 const IDENTITY_KEY = "reylumi:experience-identity:v1";
 
@@ -27,6 +28,7 @@ export function ExperienceCacheLifecycle({ viewerId, workspace, permissionRevisi
         // the former resource scope and preserve their fresh seeds and writers.
         resetExperienceCaches({ reason, scope: previous.scope ?? "__legacy_experience_scope__", notify: false,
           bookingDrafts: previous.viewerId !== viewerId, preserveBookingHandoff: true, broadcast: true });
+        if (reason === "identity") notifyTrafficIdentityChange();
       } catch { resetExperienceCaches({ scope: "__legacy_experience_scope__", notify: false, bookingDrafts: false }); }
     }
     // Fresh context validation in the provider owns resume; cached props do not.

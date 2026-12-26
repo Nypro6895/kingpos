@@ -72,6 +72,13 @@ installAppLocalPortableHttpClient(getAppLocalCommandScope);
 for(const method of ["pushState","replaceState"] as const){const original=history[method];history[method]=function(...args){const result=original.apply(this,args);window.dispatchEvent(new Event("reylumi:app-local-history"));return result;};}
 function getAppLocalPage(path:string){return getGeneralAppLocalPage(path)??getAppLocalPersonalPage(path)??getAppLocalExplorePage(path)??getAppLocalOwnerPage(path)??getAppLocalBusinessPage(path)??getAppLocalPublicPage(path)??getAppLocalDailyPage(path)??getAppLocalSecondaryPage(path)??getAppLocalPayrollTaxPage(path)??getAppLocalCommercePage(path)??getAppLocalPortablePage(path)??getAppLocalDisplayPage(path);}
 function pageKey(path:string){return appLocalPageKey(path,getAppLocalPage(path)?.id);}
+function localHistoryPath() {
+  const path = location.pathname + location.search;
+  // pushState also runs the history observer during a workspace handoff.
+  // Keep only Settings anchors admitted by the installed page registry.
+  return appLocalPath(location.pathname === "/settings" && location.hash && getGeneralAppLocalPage(path + location.hash)
+    ? path + location.hash : path);
+}
 
 const legalByPath: Record<string, keyof typeof legalDocuments> = { "/privacy": "privacy", "/terms": "terms", "/community": "community", "/business-terms": "business" };
 const ownerPaths = new Set(["/pos", "/pos/check-in", "/pos/book", "/pos/ticket", "/pos/report"]);
@@ -161,7 +168,7 @@ class PageBoundary extends Component<{ children: ReactNode; recover(): void }, {
   render() { return this.state.failed ? <section className="p-6"><h1 className="text-xl font-semibold">Please open this page again</h1><button className="mt-4 rounded border px-4 py-2" onClick={() => { this.setState({ failed: false }); this.props.recover(); }}>Try again</button></section> : this.props.children; }
 }
 function App() {
-  const [path, setPath] = useState(() => appLocalPath(location.pathname === "/index.html" ? "/help" : location.pathname + location.search));
+  const [path, setPath] = useState(() => location.pathname === "/index.html" ? "/help" : localHistoryPath());
   const [admissions, setAdmissions] = useState<Partial<Record<AuthorityFamily, Admission>>>({}), [error, setError] = useState<false | AppLocalContextFailure>(false), [visited, setVisited] = useState<string[]>([]);
   const [helpPresentation, setHelpPresentation] = useState<Admission | null>(null);
   const current = useRef(path), admitted = useRef(admissions), contextEpoch = useRef(0), request = useRef<ContextCheck | null>(null);
@@ -196,9 +203,15 @@ function App() {
     const generation = window.__reylumiAppLocalContext?.generation;
     // Native publishes its context event before the pending handoff callback.
     // Let that destination read finish; its event is not a denied page grant.
-    if (requestedPath.split("?")[0] !== current.current.split("?")[0] || workspaceRecovery.current || pageRecovery.current || handoffPath.current
+    if (isPublic(current.current) || requestedPath.split("?")[0] !== current.current.split("?")[0]
+      || workspaceGesture.current || workspaceRecovery.current || pageRecovery.current || handoffPath.current
       || !value || value.schemaVersion !== 1 || value.offline || !value.context?.authenticated || !value.context.viewerId
-      || !isAppLocalScopeId(value.context.scope) || !generation || value.grantStatus === 401) return false;
+      || !isAppLocalScopeId(value.context.scope) || !generation || !Number.isFinite(value.onlineValidatedAt)
+      || Math.abs(Date.now() - value.onlineValidatedAt) >= 30_000) return false;
+    // Only a current private denial warrants resolving the user's role home.
+    // A stale lease, interrupted read or unconfirmed response is not a denial.
+    const reason = appLocalPageAdmissionReason(value, current.current, { generation, online: navigator.onLine });
+    if (reason !== "permission-denied" && reason !== "workspace-changed" && reason !== "page-authority") return false;
     pageRecovery.current = { path: current.current, viewerId: value.context.viewerId, generation };
     window.dispatchEvent(new Event("reylumi:app-local-page-resolve"));
     return true;
@@ -395,8 +408,15 @@ function App() {
     // public page still obtains its own ordinary context admission.
     setSignInReturnPath(null);
     setGuestContinuation(previous => previous + 1);
+    // The reset can abort the bridge read before its rejection settles.
+    // A user retry must not depend on when that old promise runs its finally.
+    if (current.current === "/explore" && request.current?.controller.signal.aborted) {
+      recoveryAttempts.current.clear();
+      void verify({ fresh: true });
+      return;
+    }
     navigate("/explore");
-  }, [navigate]);
+  }, [navigate, verify]);
   // A cold process has no prior authenticated React state. A confirmed expiry
   // must still enter the hosted login flow, rather than require a button on an
   // empty private page. Explore owns its own ordinary guest admission behind it.
@@ -408,6 +428,10 @@ function App() {
     // Authority withdrawal and the route switch must commit before paint.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     admitted.current = {}; setAdmissions({}); setHelpPresentation(null); setVisited([]);
+    // An expired credential can also reject the public context. A same-page
+    // redirect would either loop or leave the aborted read's spinner forever.
+    // Keep the original private return destination if a login is already open.
+    if (path.split("?")[0] === "/explore") return;
     setSignInReturnPath(returnPath);
     navigate("/explore", true);
   }, [error, path, navigate]);
@@ -423,8 +447,12 @@ function App() {
     const nav = (event: Event) => { const value = (event as CustomEvent<{ path?: string }>).detail?.path; if (value) navigate(value); };
     const fresh = (event: Event) => {
       const value = captureAppLocalReadTrace((event as CustomEvent<AppLocalContext & { contextPath?: string; host?: typeof window.__reylumiAppLocalContext }>).detail);
-      if (typeof value?.contextPath !== "string" || accept(value, value.contextPath)) return;
+      // Swift refreshes even public pages on foreground. A Help/legal reply
+      // grants no private authority, including when it arrives after Back.
+      if (typeof value?.contextPath !== "string" || isPublic(value.contextPath) || isPublic(current.current)) return;
       const pending = nativeResetPending.current, host = window.__reylumiAppLocalContext;
+      if (value.host && host && (value.host.generation !== host.generation || value.host.scopeEpoch !== host.scopeEpoch || value.host.nonce !== host.nonce)) return;
+      if (accept(value, value.contextPath)) return;
       // A current native denial is an actual result, not a still-pending reset.
       // Stale, cached or malformed DTOs cannot settle this presentation clock.
       if (pending?.timer !== undefined && pending.contextEpoch === contextEpoch.current && pending.path === current.current
@@ -434,7 +462,15 @@ function App() {
         && value.host?.version === 1 && value.host.generation === host.generation && value.host.scopeEpoch === host.scopeEpoch && value.host.nonce === host.nonce) {
         finishNativeResetPending(); setError(classifyAppLocalContextFailure({ status: value.grantStatus }));
       }
-      if (!staleScopes.current.has(value.context?.scope)) recoverPage(value, value.contextPath);
+      if (staleScopes.current.has(value.context?.scope) || recoverPage(value, value.contextPath)) return;
+      // A private native-only refresh can withdraw a lease without a pending
+      // JS request to show the error. Keep retry on this page in that case.
+      if (!request.current && !workspaceGesture.current && !workspaceRecovery.current && !handoffPath.current
+        && !admitted.current[authorityFamily(current.current)] && value.contextPath === current.current.split("?")[0]
+        && value.schemaVersion === 1 && isAppLocalScopeId(value.context?.scope) && !value.offline
+        && (value.offlineState === "unconfirmed" || [401, 403, 409].includes(value.grantStatus ?? 0))) {
+        setError(classifyAppLocalContextFailure(appLocalAdmissionError("unconfirmed", value.grantStatus)));
+      }
     };
     const scopeConflict = (event: Event) => {
       const detail = (event as CustomEvent<{ scope?: string; generation?: string }>).detail;
@@ -587,23 +623,29 @@ function App() {
           if (value.offline || value.offlineState === "unconfirmed" || !value.home || !usable({ value, generation: identity.generation }, "/")) {
             throw Object.assign(new Error("Workspace access could not be confirmed"), { status: 503 });
           }
-          const destination = appLocalPath(value.home);
+          // A failed My Place switch might already have changed the cookie.
+          // Revalidate the original account page and show the actual selection.
+          // Never replay the command or substitute Today for the shortcut.
+          const returnToMyPlace = Boolean(identity.workspaceId && current.current.split("?")[0] === "/my-place");
+          const destination = returnToMyPlace ? current.current : appLocalPath(value.home);
           if (destination === "/" || (!isPublic(destination) && !ownerPaths.has(destination.split("?")[0]) && !getAppLocalPage(destination))) throw appLocalAdmissionError("workspace-home");
           if (pageAttempt) pageAttempt.target = destination;
-          // Only the server-selected home is used, then its existing fresh
-          // route authorization runs. A neutral context is never a page grant.
+          // A neutral context is never a page grant. The destination always
+          // passes its own fresh authorization, even when the URL is unchanged.
           workspaceRecovery.current = null; workspaceResolution.current = null;
           handoffPath.current = destination;
-          navigate(destination);
+          if (!returnToMyPlace) navigate(destination);
           const destinationPath = current.current;
           const admission = verify({ fresh: true });
           const destinationEpoch = contextEpoch.current;
           await admission;
-          if (identity.workspaceId && value.context.workspaceId !== identity.workspaceId
+          if (identity.workspaceId && (returnToMyPlace || value.context.workspaceId !== identity.workspaceId)
             && window.__reylumiAppLocalContext?.generation === identity.generation
             && contextEpoch.current === destinationEpoch && current.current === destinationPath
             && admitted.current[authorityFamily(destinationPath)]?.value.context.viewerId === identity.viewerId) {
-            window.dispatchEvent(new CustomEvent("reylumi:app-local-workspace-error", { detail: "Your workspace did not change. Please select the workspace again." }));
+            window.dispatchEvent(new CustomEvent("reylumi:app-local-workspace-error", { detail: returnToMyPlace
+              ? "Unable to open this workspace. Check the current workspace in My Place and try again."
+              : "Your workspace did not change. Please select the workspace again." }));
           }
         } catch (cause) {
           recordExperienceTrace("auth.reject", { source: "app-local", contextReason: appLocalContextFailureReason(cause), status: (cause as { status?: number })?.status });
@@ -621,7 +663,7 @@ function App() {
       if (isPublic(current.current) || admitted.current[authorityFamily(current.current)]?.value.context.scope !== scope || accessCheck) return;
       accessCheck = setTimeout(() => { accessCheck = undefined; if (!isPublic(current.current) && admitted.current[authorityFamily(current.current)]?.value.context.scope === scope) void verify({ fresh: true }); }, 50);
     };
-    const pop = () => transition(appLocalPath(location.pathname + location.search));
+    const pop = () => transition(localHistoryPath());
     window.addEventListener("reylumi:app-local-navigate", nav); window.addEventListener("reylumi:app-local-context", fresh); window.addEventListener("reylumi:app-local-reset", reset); window.addEventListener("reylumi:app-local-access-changed", reset); window.addEventListener("popstate", pop);window.addEventListener("reylumi:app-local-history",pop);
     window.addEventListener("reylumi:app-local-scope-conflict", scopeConflict);
     window.addEventListener("online", resume); window.addEventListener("reylumi:foreground", resume);
@@ -709,17 +751,18 @@ function App() {
   const ownerAdmission = admissions.account, ownerContext = ownerAdmission?.value;
   const owner = ownerContext?.grant?.kind === "owner" || Boolean(ownerContext && !ownerContext.offline && ownerContext.access?.ownerWorkspace);
   const windows=new Map<string,string>();for(const href of [...visited,path])if(!isPublic(href)&&getAppLocalPage(href))windows.set(pageKey(href),href);
+  const exploreSignIn = !context && error === "sign-in" && path.split("?")[0] === "/explore";
   const ownerVisited=ownerPaths.has(path.split("?")[0])||visited.some(href=>ownerPaths.has(href.split("?")[0]));
   return <AppLocalNavigationProvider value={{ path, navigate, refresh: refreshNavigation }}><ExperienceScopeProvider context={context?.context ?? publicExperience}><AppLocalShell context={context} presentationContext={presentationContext} path={path} checkContext={checkSession} onContinueAsGuest={continueAsGuest} guestContinuation={guestContinuation} signInReturnPath={signInReturnPath}>
     <div className="app-local-body" data-app-local-ready="true">
       {isPublic(path) ? <div className="app-local-page"><PublicPage path={path} navigate={navigate} experienceScope={presentationContext?.context.scope} /></div> : null}
-      {!isPublic(path) && !context && (error || getAppLocalPage(path)?.requiresContext !== false) ? <section className="p-6" aria-busy={!error} data-context-failure={error || undefined}>{error && (error !== "sign-in" || ["portable", "display"].includes(authorityFamily(path))) ? <><h1 className="text-xl font-semibold">{getAppLocalPage(path)?.title ?? "POS"}</h1><p className="mt-4">{contextFailureMessages[error]}</p><button disabled={error === "sign-in" && openingSignIn} className="mt-4 rounded border px-4 py-2" onClick={() => { if (error === "sign-in") { void openSignIn(); return; } recoveryAttempts.current.clear(); if (workspaceRecovery.current) window.dispatchEvent(new Event("reylumi:app-local-workspace-retry")); else void verify({ fresh: true }); }}>{error === "sign-in" ? "Sign in" : "Try again"}</button>{error === "sign-in" ? <button type="button" className="ml-3 mt-4 rounded border px-4 py-2" onClick={continueAsGuest}>Continue as guest</button> : null}{error === "sign-in" && signInError ? <p role="alert" className="mt-3">Sign-in could not be opened. Check your connection and try again.</p> : null}</> : <><LumiLoadingStatus />{switchingWorkspace ? <p role="status" className="mt-4 text-center text-sm text-zinc-600">Switching workspace…</p> : null}</>}</section> : null}
+      {!isPublic(path) && !context && (error || getAppLocalPage(path)?.requiresContext !== false) ? <section className="p-6" aria-busy={!error} data-context-failure={error || undefined}>{error && (error !== "sign-in" || exploreSignIn || ["portable", "display"].includes(authorityFamily(path))) ? <><h1 className="text-xl font-semibold">{getAppLocalPage(path)?.title ?? "POS"}</h1><p className="mt-4">{contextFailureMessages[error]}</p><button type="button" disabled={error === "sign-in" && openingSignIn} className="mt-4 min-h-11 rounded border px-4 py-2" onClick={() => { if (error === "sign-in") { void openSignIn(); return; } recoveryAttempts.current.clear(); if (workspaceRecovery.current) window.dispatchEvent(new Event("reylumi:app-local-workspace-retry")); else void verify({ fresh: true }); }}>{error === "sign-in" ? "Sign in" : "Try again"}</button>{error === "sign-in" ? <button type="button" className="ml-3 mt-4 min-h-11 rounded border px-4 py-2" onClick={continueAsGuest}>Continue as guest</button> : null}{error === "sign-in" && signInError ? <p role="alert" className="mt-3">Sign-in could not be opened. Check your connection and try again.</p> : null}</> : <><LumiLoadingStatus />{switchingWorkspace ? <p role="status" className="mt-4 text-center text-sm text-zinc-600">Switching workspace…</p> : null}</>}</section> : null}
       {context && !owner && ownerPaths.has(path.split("?")[0]) ? <section className="p-6" aria-busy={!error}><h1 className="text-xl font-semibold">{path.startsWith("/pos/check-in") ? "Check In" : "POS"}</h1><p className="mt-4">{error || context.offline ? "Connect to verify access to this workspace." : "Opening your workspace…"}</p><button className="mt-4 rounded border px-4 py-2" onClick={() => void verify()}>Try again</button></section> : null}
         {ownerContext && owner && ownerVisited && ownerContext.context.salonId ? <div className="app-local-page" key={"owner:" + privateAdmissionKey(ownerAdmission)} hidden={!context || !ownerPaths.has(path.split("?")[0])}><ExperienceScopeProvider context={ownerContext.context} guardForms={false}><PageBoundary recover={() => void verify()}><OwnerPages context={ownerContext} path={path} navigate={navigate} active={Boolean(context && ownerPaths.has(path.split("?")[0]))} /></PageBoundary></ExperienceScopeProvider></div> : null}
         {!isPublic(path) && !context && activeAdmission && getAppLocalPage(path)?.requiresContext === false ? (() => { const page = getAppLocalPage(path)!; return <div className="app-local-page"><page.Component context={null} path={path} navigate={navigate} /></div>; })() : null}
         {[...windows].map(([key,href]) => {
           const page = getAppLocalPage(href), admission = admissions[authorityFamily(href)], ownContext = admission?.value ?? null;
-          const active = key === pageKey(path) && (usable(admission) || !admission && !page?.requiresContext);
+          const active = !exploreSignIn && key === pageKey(path) && (usable(admission) || !admission && !page?.requiresContext);
           return page && (ownContext || !page.requiresContext) ? <Activity mode={active ? "visible" : "hidden"} key={page.requiresContext || ownContext?.context.authenticated ? key + ":" + privateAdmissionKey(admission) : key}><div className="app-local-page"><AppLocalNavigationProvider value={{path:href,navigate,refresh:refreshNavigation}}><ExperienceScopeProvider context={ownContext?.context ?? publicExperience} guardForms={false}><PageBoundary recover={() => void verify()}><page.Component context={ownContext} path={href} navigate={navigate} /></PageBoundary></ExperienceScopeProvider></AppLocalNavigationProvider></div></Activity> : null;
         })}
     </div>

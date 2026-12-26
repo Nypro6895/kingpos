@@ -67,6 +67,28 @@ export function resolveSettingsSection(
   return { group: "personal", item: "", step: "home" as const, unresolved: true };
 }
 
+export function salonSettingsHome(salonId: string) {
+  return `/settings?${new URLSearchParams({ section: `salon-${salonId}` })}`;
+}
+
+/** The compact switcher also receives legacy paths from cached workspace snapshots. */
+export function workspaceSettingsHref(href: string, salonId: string | null, mode: "manage" | "staff" | null) {
+  if (href === "/account") return "/settings?section=personal-profile";
+  if (href === "/settings/login-security") return "/settings?section=login-security";
+  if (!salonId) return href;
+  if (mode === "staff" && href === "/staff/my-work?profile=1") return staffSettingsEntry(salonId, "profile");
+  if (mode !== "manage") return href;
+  switch (href) {
+    case "/salon-settings": return salonSettingsHome(salonId);
+    case "/salon-settings#operating-hours": return salonSettingsEntry(salonId, "booking", "opening-hours");
+    case "/bookings?tab=settings": return salonSettingsEntry(salonId, "booking", "booking-access", { bookingAccess: "booking-page" });
+    case "/pos/settings": return salonSettingsEntry(salonId, "pos-display");
+    case "/staff": return salonSettingsEntry(salonId, "staff-team");
+    case "/services": return servicesSettingsEntry(salonId);
+    default: return href;
+  }
+}
+
 export function salonSettingsEntry(salonId: string, kind: string, child = "", params: Readonly<Record<string, string>> = {}) {
   const search = new URLSearchParams({ ...params, section: `salon-${salonId}-${kind}` });
   return `/settings?${search}${child ? `#${encodeURIComponent(child)}` : ""}`;

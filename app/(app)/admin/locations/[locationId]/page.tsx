@@ -1,4 +1,5 @@
 
+import { ListingReview } from "../../listing-review/slot";
 import { SalonName } from "@/components/salon-member-badge";
 import { withExperiencePage } from "@/components/experience-page";
 import { callPlatformAdminRpc } from "@/lib/platform-admin/rpc";
@@ -193,7 +194,9 @@ async function AdminLocationDetailPage({
             </AdminSection>
           ) : null}
 
-          <AdminSection title="Related Reports">
+          <div id="listing-review" className="min-w-0">
+          <ListingReview source="location" sourceId={locationId} permissions={context.permissions}
+            fallback={context.permissions.includes(PLATFORM_ADMIN_PERMISSIONS.reportsRead) && <AdminSection title="Related Reports">
             {detail.related_reports.length === 0 ? (
               <EmptyState title="No reports tied to this business" />
             ) : (
@@ -214,12 +217,14 @@ async function AdminLocationDetailPage({
                 ))}
               </FieldGrid>
             )}
-          </AdminSection>
+          </AdminSection>} />
+          </div>
         </div>
 
         <aside className="grid content-start gap-6">
           {canUpdateStatus ? (
             <AdminSection title="Status">
+              <p className="mb-3 text-sm text-zinc-600">Changing business status affects the whole business. To hide only the public page, use <a className="admin-touch-link dashboard-link" href="#listing-review">Listing review</a>.</p>
               <AdminActionForm
                 action={updateAdminLocationStatusAction}
                 className="grid gap-3 rounded-lg border border-zinc-200 bg-white p-4 shadow-sm"

@@ -6,6 +6,9 @@ import { pathToFileURL } from "node:url";
 // Admin entry points are never admitted by getExperienceOfflinePath. Shared and
 // lazy chunks remain complete; do not infer dependencies from the visible HTML.
 export function isOfflineBuildAsset(name) {
+  // These network-only handlers have no offline screen. Match only
+  // their generated route entries, never a sibling page or a shared chunk.
+  if (/^chunks\/app\/api\/(?:admin\/traffic(?:\/online)?|(?:app-local\/)?traffic|(?:payments|reports)\/reconcile)\/route-[a-f0-9]+\.js$/.test(name)) return false;
   return !(name.startsWith("chunks/app/(app)/admin/") && name.endsWith(".js"));
 }
 /** The build owns every shared/lazy asset and every offline-capable page entry. */

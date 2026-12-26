@@ -42,6 +42,7 @@ import {
 import type { Service } from "@/types/service";
 import type { Staff } from "@/types/staff";
 import Link from "next/link";
+import { salonSettingsEntry } from "@/lib/settings-entry";
 import {
   useEffect,
   useLayoutEffect,
@@ -1346,7 +1347,7 @@ export function SalonProfileStudio({
             </button>
             <Link
               className="inline-flex min-h-10 items-center rounded-md border border-zinc-300 bg-white px-4 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-50"
-              href="/salon-settings#public-profile-discovery"
+              href={salonSettingsEntry(setting.salon_id, "public-profile")}
             >
               <WorkspaceText text="Publication settings" />
             </Link>

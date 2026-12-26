@@ -3,6 +3,8 @@ import { BookingSetupGuide } from "./booking-setup-guide";
 import { discoverySetupAction, salonSetupHref } from "@/lib/salon-setup-navigation";
 import { getSalonOnlineBookingStatus, onlineBookingAccessForSave, type SalonOnlineBookingSettings } from "@/lib/booking-status";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { salonSettingsEntry } from "@/lib/settings-entry";
 import "./settings-salon-compact.css";
 
 import { SettingsChildPage, SettingsDetails, useSettingsChildNavigation } from "@/app/settings/settings-child-pages";
@@ -87,11 +89,19 @@ export function SalonDetailsPanel({
   const __vt = useWorkspaceTranslation();
 
   const s = data.setting;
+  const mediaLink = data.kind === "salon-profile" && data.canEditMedia ? (
+    <Link className="inline-flex min-h-11 items-center font-medium text-teal-700" href={salonSettingsEntry(data.salonId, "public-profile", "salon-media")}>
+      <WorkspaceText text="Logo & cover" />　›
+    </Link>
+  ) : null;
   if (!data.canManage)
     return (
-      <p className="text-sm text-zinc-500">
-        <WorkspaceText text="You can view this salon but do not have permission to change its settings." />
-      </p>
+      <>
+        <p className="text-sm text-zinc-500">
+          <WorkspaceText text="You can view this salon but do not have permission to change its settings." />
+        </p>
+        {mediaLink}
+      </>
     );
   if (data.kind === "public-profile")
     return (
@@ -131,7 +141,7 @@ export function SalonDetailsPanel({
             <ul className="mt-2 grid gap-2 text-sm">{data.readiness.items.map(item => <li key={item.id} className="flex flex-wrap justify-between gap-2">{item.complete?<WorkspaceText text={item.label}/>:<a href={discoverySetupAction(item.id,data.salonId).href}><WorkspaceText text={discoverySetupAction(item.id,data.salonId).label}/> →</a>}<span className={item.complete ? "text-emerald-800" : "text-amber-800"}><WorkspaceText text={item.complete ? "Done" : "Missing"} /></span></li>)}</ul>
           </div>
         </InlineForm></SettingsEditSection>:null}
-        <SettingsDetails inline className="settings-salon-media"><summary><WorkspaceText text="Logo & cover" /></summary><PublicIdentity data={data} onSaved={onSaved}/></SettingsDetails>
+        <SettingsDetails inline id="salon-media" className="settings-salon-media"><summary><WorkspaceText text="Logo & cover" /></summary><PublicIdentity data={data} onSaved={onSaved}/></SettingsDetails>
         <SettingsEditSection inline title={__vt("Website appearance & verification")} action="Manage" closeOnSave={false}><SalonProfilePreferencesPanel expectedSalonId={data.salonId}/></SettingsEditSection>
       </div>
     );
@@ -195,6 +205,7 @@ export function SalonDetailsPanel({
         </SettingsFieldGroup></SettingsDetails>
       </InlineForm>
       </SettingsEditSection>
+      {mediaLink}
       {!data.mapLocation.providerConfigured || !process.env.NEXT_PUBLIC_MAPTILER_KEY?.trim() ? null : <SettingsDetails inline><summary className="cursor-pointer text-sm font-semibold"><WorkspaceText text="Map location" /></summary><div className="mt-3">
 
         <InlineForm disabled={!data.mapLocation.refreshEnabled} save={()=>refreshSettingsMap(data.salonId)} onSaved={onSaved} label={__vt("Update map from saved address")}>

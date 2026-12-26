@@ -20,12 +20,28 @@ type TicketCalculationInput = {
   tipValue?: number;
 };
 
-function roundMoney(value: number) {
-  return Math.round((value + Number.EPSILON) * 100) / 100;
+// Match PostgreSQL numeric(p, scale) nearest rounding, including decimal ties.
+// Shift the decimal representation before rounding (10.075 * 100 is 1007.499...).
+function units(value: number, scale = 2) {
+  const numeric = Number(value);
+  const scaled = numeric * 10 ** scale;
+  if (Number.isSafeInteger(scaled)) return scaled;
+  if (!Number.isFinite(numeric)) return Number.NaN;
+  const [mantissa, exponent = "0"] = Math.abs(numeric).toString().split("e");
+  const result = Math.round(Number(mantissa + "e" + (Number(exponent) + scale)));
+  return Number.isSafeInteger(result) ? Math.sign(numeric) * result : Number.NaN;
 }
 
-function sumMoney(values: number[]) {
-  return roundMoney(values.reduce((total, value) => total + value, 0));
+// Rates are hundredths of a percent, except tax which has four decimal places.
+// The product can exceed the safe integer range even when the result fits.
+function percentageCents(cents: number, rate: number, divisor = 10_000) {
+  if (!Number.isSafeInteger(cents) || !Number.isSafeInteger(rate)) return Number.NaN;
+  const magnitude = Math.abs(cents);
+  const adjusted = magnitude * rate + divisor / 2;
+  const rounded = Number.isSafeInteger(adjusted)
+    ? Math.floor(adjusted / divisor)
+    : Number((BigInt(magnitude) * BigInt(rate) + BigInt(divisor / 2)) / BigInt(divisor));
+  return Number.isSafeInteger(rounded) ? Math.sign(cents) * rounded : Number.NaN;
 }
 
 export function calculateTicketTotals({
@@ -37,42 +53,32 @@ export function calculateTicketTotals({
   tipType = "fixed_amount",
   tipValue = 0,
 }: TicketCalculationInput) {
-  const subtotal = sumMoney(items.map((item) => item.line_total));
-  const discount_amount =
-    subtotal <= 0 || discountValue <= 0
-      ? 0
-      : discountType === "percentage"
-        ? Math.min(subtotal, roundMoney((subtotal * discountValue) / 100))
-        : Math.min(subtotal, roundMoney(discountValue));
-  const taxable_amount = roundMoney(subtotal - discount_amount);
-  const tax_amount =
-    taxable_amount <= 0 || taxRate <= 0
-      ? 0
-      : roundMoney((taxable_amount * taxRate) / 100);
-  const after_tax_amount = roundMoney(taxable_amount + tax_amount);
-  const tip_amount =
-    tipValue <= 0
-      ? 0
-      : tipType === "percentage"
-        ? roundMoney((after_tax_amount * tipValue) / 100)
-        : roundMoney(tipValue);
-  const total = roundMoney(after_tax_amount + tip_amount);
-  const paid = sumMoney(payments.map((payment) => payment.amount));
-  const remaining = roundMoney(total - paid);
+  const subtotal = items.reduce((sum, item) => sum + units(item.line_total), 0);
+  const discount = units(discountValue);
+  const tax = units(taxRate, 4);
+  const tip = units(tipValue);
+  const discountCents = subtotal <= 0 || discount <= 0 ? 0 : Math.min(subtotal,
+    discountType === "percentage" ? percentageCents(subtotal, discount) : discount);
+  const taxable = subtotal - discountCents;
+  const taxCents = taxable <= 0 || tax <= 0 ? 0 : percentageCents(taxable, tax, 1_000_000);
+  const afterTax = taxable + taxCents;
+  const tipCents = tip <= 0 ? 0 : tipType === "percentage" ? percentageCents(afterTax, tip) : tip;
+  const total = afterTax + tipCents;
+  const paid = payments.reduce((sum, payment) => sum + units(payment.amount), 0);
 
   return {
-    discount_amount,
+    discount_amount: discountCents / 100,
     discount_type: discountType,
-    discount_value: roundMoney(discountValue),
-    paid,
-    remaining,
-    subtotal,
-    tax_amount,
-    tax_rate: roundMoney(taxRate),
-    taxable_amount,
-    tip_amount,
+    discount_value: discount / 100,
+    paid: paid / 100,
+    remaining: (total - paid) / 100,
+    subtotal: subtotal / 100,
+    tax_amount: taxCents / 100,
+    tax_rate: tax / 10_000,
+    taxable_amount: taxable / 100,
+    tip_amount: tipCents / 100,
     tip_type: tipType,
-    tip_value: roundMoney(tipValue),
-    total,
+    tip_value: tip / 100,
+    total: total / 100,
   };
 }

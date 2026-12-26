@@ -1,0 +1,30 @@
+{
+  "kind": "change",
+  "changeId": "store-ipad-booking-link-20261218",
+  "status": "working",
+  "summary": "Recognize touch-capable iPad desktop Safari for existing web booking app choice while preserving browser fallback.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/booking-app-links.ts",
+    "app/book/[salonId]/booking-app-choice.tsx",
+    "DEPLOY_QUEUE.md"
+  ],
+  "dependencies": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\store-native-20261217-2359",
+    "commit": "f012d8a7adc8969a3fbe1f6b9ce575d9a820e323"
+  },
+  "validation": [
+    {
+      "name": "iPad browser behavior and layout",
+      "result": "pending"
+    }
+  ],
+  "id": "37734082-29bf-4da9-8a25-20e6ccc9e916",
+  "recordedAt": "2026-12-18T16:41:58.180Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-native-20261217-2359",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

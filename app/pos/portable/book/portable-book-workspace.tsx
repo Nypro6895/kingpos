@@ -5,6 +5,7 @@ import { ActionFeedback } from "@/components/action-feedback";
 import { useBookingClock } from "@/components/booking-ui/use-booking-clock";
 import { confirmNoShowHistory } from "@/components/booking-ui/no-show-confirmation";
 import { bookingStatusLabel } from "@/lib/booking-no-show";
+import { BOOKING_QUOTE_CHANGED, reviewedBookingLines } from "@/lib/booking-reviewed-lines";
 import { subscribePosChanges } from "@/lib/pos-workspace-sync";
 import { posUserMessage } from "@/lib/pos-user-messages";
 import { portableSessionIdentity } from "@/lib/portable-session-lifecycle";
@@ -156,8 +157,9 @@ export function PortableBookWorkspace({ action, data, searchCustomersAction, slo
   const [clock, setClock] = useState(0);
   const [slotResponse, setSlotResponse] = useState<{key: string; rows: PortableBookingSlot[]}>({key:"",rows:[]});
   const [slotMessage, setSlotMessage] = useState("");
+  const [quoteRefresh, setQuoteRefresh] = useState({revision:0, at:""});
   const selectedBookingDay = startAt.slice(0,10);
-  const slotRequestKey = JSON.stringify([selectedBookingDay, serviceIds, staffIds, staffId, editing?.id, showCreate]);
+  const slotRequestKey = JSON.stringify([selectedBookingDay, serviceIds, staffIds, staffId, editing?.id, showCreate, quoteRefresh.revision]);
   const slots = slotResponse.key === slotRequestKey ? slotResponse.rows : [];
   useEffect(() => {
     if (!showCreate || !slotsAction || !selectedBookingDay || !serviceId) return;
@@ -180,6 +182,7 @@ export function PortableBookWorkspace({ action, data, searchCustomersAction, slo
     if(showCreate) return;
     setCustomerId(customer?.id);setCustomerName(customer?.name??"");setCustomerPhone(customer?.phone??"");setCustomerEmail(customer?.email??"");
     dismissPortableKeyboard(); setNotes(""); setEditorField(undefined); setServiceIds([]);
+    setQuoteRefresh({ revision: 0, at: "" });
     setEditing(null);setPayment(null);
     setAssignmentMode(policy.autoAssignEnabled === false ? "shared" : "auto"); setStaffId(""); setServiceStaff({});
     const now = Date.now();
@@ -353,6 +356,14 @@ export function PortableBookWorkspace({ action, data, searchCustomersAction, slo
 
   function submitAppointment() {
     if (editingChanged || isPending || payment) return;
+    const reviewedLines = reviewedBookingLines(selectedSlot?.lines);
+    // A stale quote must not silently become an unquoted retry while the
+    // replacement slots are loading. Keep the operator's date and draft.
+    if (!editing && startAt && quoteRefresh.at === startAt && !reviewedLines) {
+      if (slotResponse.key === slotRequestKey) setQuoteRefresh(previous => ({revision: previous.revision + 1, at: startAt}));
+      setError(BOOKING_QUOTE_CHANGED);
+      return;
+    }
     setError("");
     startTransition(async () => {
       try {
@@ -362,6 +373,7 @@ export function PortableBookWorkspace({ action, data, searchCustomersAction, slo
       if (timeError) { setError(timeError); return; }
       const input = {
         ...requestRef.current,
+        reviewedLines,
         idempotencyKey: requestRef.current?.requestId,
         notes,
         customerId,
@@ -383,6 +395,9 @@ export function PortableBookWorkspace({ action, data, searchCustomersAction, slo
       const result: CreateResult = editing && manageAction ? await manageAction({bookingId: editing.id, action: "edit", payload: {notes,customerId,serviceIds,staffId,staffIds,startAt:salonStart,updatedAt:editing.updatedAt}}) : workspace?.offlineEnabled && data.bookingPolicy?.manualDepositRequired !== true ? (await savePortableOperation(workspace.scope, "booking", { ...input, localAppointment }), { ok: true, data: localAppointment }) : await action(input);
 
       if (!result.ok) {
+        if (result.error === BOOKING_QUOTE_CHANGED) {
+          setQuoteRefresh(previous => ({revision: previous.revision + 1, at: startAt}));
+        }
         setError(posUserMessage(result.error));
         return;
       }

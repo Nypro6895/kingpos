@@ -27,3 +27,13 @@ test("choice is limited to mobile browsers and hidden in native/installed apps",
  for(const ua of ['Windows Chrome','iPhone ReylumiIOS/1.0','Android ReylumiAndroid/1.0']) assert.equal(bookingLinkPlatform(ua),null);
  assert.equal(bookingLinkPlatform('iPhone Safari',true),null);
 });
+test("desktop-class iPad Safari needs multitouch and still respects native and standalone guards",()=>{
+ const safari="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15";
+ assert.equal(bookingLinkPlatform(safari,false,5),"ios");
+ assert.equal(bookingLinkPlatform(safari,false,2),"ios");
+ for(const points of [undefined,0,1]) assert.equal(bookingLinkPlatform(safari,false,points),null);
+ assert.equal(bookingLinkPlatform("Windows Chrome",false,5),null);
+ assert.equal(bookingLinkPlatform(safari,true,5),null);
+ assert.equal(bookingLinkPlatform(safari+" ReylumiIOS/1.0",false,5),null);
+ assert.equal(bookingLinkPlatform(safari+" ReylumiAndroid/1.0",false,5),null);
+});

@@ -5,6 +5,7 @@ import { useOverlayViewport } from "@/components/use-overlay-viewport";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import { ActionDialog } from "@/app/action-dialog";
 import { useCloseOnNavigation } from "@/components/overlay-dismissal";
+import { workspaceSettingsHref } from "@/lib/settings-entry";
 import { navigateToWorkspace } from "@/lib/workspace-navigation";
 import {
   CurrentWorkspaceCard,
@@ -191,6 +192,7 @@ export function QuickWorkspacePanel({
     action: CurrentWorkspaceAction,
   ) => {
     const key = actionKey(workspace, action);
+    const destination = workspaceSettingsHref(action.href, workspace.salonId, workspace.salonMode);
 
     if (pendingKey) {
       return;
@@ -201,15 +203,19 @@ export function QuickWorkspacePanel({
     startTransition(async () => {
       if (workspace.id === currentWorkspaceId) {
         closeAndFocus();
-        router.push(action.href);
+        router.push(destination);
         setPendingKey(null);
         return;
       }
 
-      navigateToWorkspace(workspace.id, action.href);
-
-      closeAndFocus();
-      setPendingKey(null);
+      try {
+        navigateToWorkspace(workspace.id, destination);
+        closeAndFocus();
+      } catch {
+        setError("Unable to open this workspace. Please try again.");
+      } finally {
+        setPendingKey(null);
+      }
     });
   };
 

@@ -66,13 +66,22 @@ export function notificationPreferenceType(type: string, kind?: string | null) {
 }
 export function notificationCatalogEntry(type: string) { return NOTIFICATION_CATALOG.find(entry => entry.type === type); }
 export type NotificationTypePreference = { notification_type: string; channel: NotificationChannel; enabled: boolean; salon_id: string | null };
+export const NOTIFICATION_PREVIEW_MODES = ["private", "compact", "detail"] as const;
+type NotificationPreviewMode = (typeof NOTIFICATION_PREVIEW_MODES)[number];
+// These are account preferences, never selectable or deliverable event types.
+export const PREVIEW_FLAGS = { private: "preview.private", detail: "preview.detail" } as const;
+export function notificationPreviewMode(rows: NotificationTypePreference[]): NotificationPreviewMode {
+  const enabled = (key: string) => rows.some(row => row.notification_type === key
+    && row.channel === "device" && row.salon_id === null && row.enabled === true);
+  return enabled(PREVIEW_FLAGS.private) ? "private" : enabled(PREVIEW_FLAGS.detail) ? "detail" : "compact";
+}
 export type NotificationDeliverySettings = {
   inAppEnabled: boolean; deviceEnabled: boolean; quietEnabled: boolean; quietStart: string; quietEnd: string;
-  timeZone: string; morningSummary: boolean; sensitivePreview: boolean;
+  timeZone: string; morningSummary: boolean; sensitivePreview: boolean; previewMode: NotificationPreviewMode;
 };
 export const DEFAULT_NOTIFICATION_SETTINGS: NotificationDeliverySettings = {
   inAppEnabled: true, deviceEnabled: true, quietEnabled: false, quietStart: "22:00", quietEnd: "07:00",
-  timeZone: "America/Chicago", morningSummary: true, sensitivePreview: false,
+  timeZone: "America/Chicago", morningSummary: true, sensitivePreview: false, previewMode: "compact",
 };
 export function effectiveNotificationPreference(type: string, channel: NotificationChannel, rows: NotificationTypePreference[], legacy: Record<string, boolean>, salonId: string | null = null) {
   const source = notificationCatalogEntry(type)?.sourceType ?? type;
@@ -87,9 +96,10 @@ export function validNotificationSettingsPatch(value: unknown): value is Partial
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const booleans = new Set(["inAppEnabled", "deviceEnabled", "quietEnabled", "morningSummary", "sensitivePreview"]);
   const entries = Object.entries(value);
-  if (!entries.length || entries.length > 8) return false;
+  if (!entries.length || entries.length > Object.keys(DEFAULT_NOTIFICATION_SETTINGS).length) return false;
   return entries.every(([key, item]) => {
     if (booleans.has(key)) return typeof item === "boolean";
+    if (key === "previewMode") return NOTIFICATION_PREVIEW_MODES.some(mode => mode === item);
     if (key === "quietStart" || key === "quietEnd") return typeof item === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(item);
     if (key === "timeZone" && typeof item === "string" && item.length <= 100) {
       try { new Intl.DateTimeFormat("en", { timeZone: item }).format(); return true; } catch { return false; }
@@ -99,6 +109,7 @@ export function validNotificationSettingsPatch(value: unknown): value is Partial
 }
 export function notificationSettingsFromRow(row?: Record<string, unknown> | null): NotificationDeliverySettings {
   const d = DEFAULT_NOTIFICATION_SETTINGS;
+  const previewMode = NOTIFICATION_PREVIEW_MODES.find(mode => mode === row?.preview_mode) ?? d.previewMode;
   return {
     inAppEnabled: typeof row?.in_app_enabled === "boolean" ? row.in_app_enabled : d.inAppEnabled,
     deviceEnabled: typeof row?.device_enabled === "boolean" ? row.device_enabled : d.deviceEnabled,
@@ -107,6 +118,7 @@ export function notificationSettingsFromRow(row?: Record<string, unknown> | null
     quietEnd: typeof row?.quiet_end === "string" ? row.quiet_end.slice(0, 5) : d.quietEnd,
     timeZone: typeof row?.time_zone === "string" ? row.time_zone : d.timeZone,
     morningSummary: typeof row?.morning_summary === "boolean" ? row.morning_summary : d.morningSummary,
-    sensitivePreview: typeof row?.sensitive_preview === "boolean" ? row.sensitive_preview : d.sensitivePreview,
+    previewMode,
+    sensitivePreview: previewMode !== "private" && row?.sensitive_preview === true,
   };
 }

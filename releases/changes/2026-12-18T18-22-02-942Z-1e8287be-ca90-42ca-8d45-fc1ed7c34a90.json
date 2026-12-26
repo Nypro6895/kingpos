@@ -1,0 +1,33 @@
+{
+  "kind": "change",
+  "changeId": "stripe-checkout-request-version-20261218",
+  "status": "working",
+  "summary": "Pin direct card Checkout creation to the compatible Stripe request version already used by platform billing. Preserve transaction payloads and all existing explicit versions.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/campaign-payments.ts",
+    "lib/booking-deposit.ts",
+    "lib/market-payments.ts",
+    "tests/stripe-checkout-version.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "dependencies": [
+    "store-checkout-provider-binding-20261218"
+  ],
+  "source": {
+    "commit": "3a6ea1b21658adb8177b4494f4fd8df5c82dc9ff"
+  },
+  "validation": [
+    {
+      "name": "Request header, idempotency, mode and payment regression coverage",
+      "result": "pending"
+    }
+  ],
+  "id": "1e8287be-ca90-42ca-8d45-fc1ed7c34a90",
+  "recordedAt": "2026-12-18T18:22:02.942Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-native-20261217-2359",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

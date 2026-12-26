@@ -45,6 +45,20 @@ function context(scope = scopeA) {
     access: { ownerWorkspace: true, staffWorkspace: false },
     grant: { version: 1, ...identity, scopes: [scope], generation: 'generation-0000000001', grantRevision: 'r1', issuedAt: now - 100, expiresAt: now + 3_600_000, kind: 'owner', path: '/staff' } };
 }
+test('current owner prefetch warms Settings without fetching retired Staff data, including on other pages', () => {
+  const plan = { exports: {} };
+  new Function('module', 'exports', buildSync({ entryPoints: ['lib/app-local-prefetch-plan.ts'], bundle: true, write: false, platform: 'node', format: 'cjs' }).outputFiles[0].text)(plan, plan.exports);
+  const current = context();
+  // An installed reader may retain /staff in its grant. The current owner
+  // prefetch policy requires an admitted offline route such as /pos/book.
+  current.grant.path = '/pos/book';
+  const jobs = path => plan.exports.appLocalPrefetchPlan(current, path).map(job => job.name);
+  assert.equal(jobs('/staff?q=Kim')[0], 'page.settings');
+  for (const path of ['/staff', '/staff/today', '/pos', '/settings']) {
+    assert.equal(jobs(path).includes('page.owner-staff'), false);
+  }
+  assert.deepEqual(jobs('/staff?invite_phone=1234'), []);
+});
 let browser, server, base;
 before(async () => {
   if (!browserPath) return;
@@ -159,7 +173,7 @@ test('selected staff and exact invite lookup inputs keep separate reads, includi
   for(const[query,expected]of cases){await page.evaluate(path=>window.configure({path}),'/staff?'+query+'&add=1');await ready(page);assert.deepEqual((await reads(page)).at(-1).args,expected);}
   assert.equal((await reads(page)).length,1+cases.length);
 });
-test('default prefetch and foreground filter/add transitions agree on the shared Staff key',options,async t=>{
+test('installed Staff view retains its foreground key across filter/add transitions with the current prefetch plan',options,async t=>{
   const page=await fixture(t,{runtime:true});await ready(page);
   for(const path of ['/staff?q=Kim&filter=active','/staff?add=1','/staff?connection_error=synthetic']){await page.evaluate(path=>window.configure({path}),path);await ready(page);await page.waitForTimeout(200);}
   assert.equal((await reads(page)).length,1);assert.deepEqual((await reads(page))[0].args,{});

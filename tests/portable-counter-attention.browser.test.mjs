@@ -22,7 +22,7 @@ async function start(){
  const params=new URL(location.href).searchParams;function App(){const[tab,setTab]=useState('POS');return <><div style={{position:'fixed',top:8,right:8}}><PortableBookingNotifications salonId='salon' timezone='America/Chicago' canConfirm={!params.has('readonly')} canViewAppointments={!params.has('nobook')} scope='${scope}' syncEnabled={!params.has('nosync')} identity={JSON.stringify(['${scope}','generation','device'])}/></div><main><button onClick={()=>setTab('Report')}>Report</button><output>{tab}</output></main></>;}createRoot(document.getElementById('root')).render(<App/>);
  `},bundle:true,write:false,outdir:'fixture',platform:'browser',format:'iife',jsx:'automatic',plugins:[{name:'counter-boundaries',setup(b){
   b.onResolve({filter:/^next\/link$|^@\/components\/(workspace-language|overlay-dismissal)$|^@\/lib\/pos-workspace-sync$|^\.\/actions$/},args=>({path:args.path,namespace:'fixture'}));
-  b.onLoad({filter:/.*/,namespace:'fixture'},({path})=>({resolveDir:process.cwd(),contents:path==='next/link'?`import React from'react';export default function Link({href,...props}){return React.createElement('a',{href,...props});}`:path.endsWith('workspace-language')?`export const WorkspaceText=({text})=>text;export const useWorkspaceTranslation=()=>value=>value;`:path.endsWith('overlay-dismissal')?`export const useNativeDialogNavigation=()=>{};export const useTransientOverlay=()=>{};`:path.endsWith('pos-workspace-sync')?`import{useEffect}from'react';export function usePosResourceRefresh(s,r,refresh,{enabled=true}={}){useEffect(()=>{window.counterRefresh=refresh;if(enabled)void refresh();},[refresh,enabled]);}`:`export const portableManageBooking=input=>window.fixtureManage(input);`}));
+  b.onLoad({filter:/.*/,namespace:'fixture'},({path})=>({resolveDir:process.cwd(),contents:path==='next/link'?`import React from'react';export default function Link({href,...props}){return React.createElement('a',{href,...props});}`:path.endsWith('workspace-language')?`import {translateVietnamese} from './lib/vietnamese-dictionary';const vi=new URL(location.href).searchParams.has('vi');const translate=value=>translateVietnamese(value,vi);export const WorkspaceText=({text})=>translate(text);export const useWorkspaceTranslation=()=>translate;export const useWorkspaceLocale=()=>vi?'vi-VN':'en-US';`:path.endsWith('overlay-dismissal')?`export const useNativeDialogNavigation=()=>{};export const useTransientOverlay=()=>{};`:path.endsWith('pos-workspace-sync')?`import{useEffect}from'react';export function usePosResourceRefresh(s,r,refresh,{enabled=true}={}){useEffect(()=>{window.counterRefresh=refresh;if(enabled)void refresh();},[refresh,enabled]);}`:`export const portableManageBooking=input=>window.fixtureManage(input);`}));
  }}]});
  server=createServer(async(req,res)=>{
   const state=states.get(req.headers['x-counter-fixture']);
@@ -66,12 +66,16 @@ test('one counter bell separates viewed updates, unresolved requests and retaine
  await page.getByRole('button',{name:'POS notifications, 2 needing attention'}).waitFor();state.mode='auth';
  await page.evaluate(()=>window.ops.savePortableOperation('salon:key','receipt',{customerName:'Sam',total:25,lines:[{serviceLabel:'Manicure',total:25}]}));
  const bell=page.getByRole('button',{name:'POS notifications, 3 needing attention'});await bell.waitFor();await bell.click();
+ await page.getByText('Appointments 2',{exact:true}).waitFor();
+ await page.getByText('Sync 1',{exact:true}).waitFor();
  await page.getByRole('heading',{name:'Needs confirmation',exact:true}).waitFor();await page.getByRole('heading',{name:'Updates',exact:true}).waitFor();await page.getByRole('heading',{name:'Saved changes'}).waitFor();
  assert.equal(await page.getByText('Viewing an update does not confirm an appointment.',{exact:false}).count(),0);
  assert.equal(await page.getByRole('link',{name:'View appointment',exact:true}).count(),2,'View remains distinct from Confirm and Mark viewed');
  await page.getByText('Sign in with the original POS ID to upload this saved work.',{exact:false}).waitFor();
  await page.getByRole('button',{name:'Mark viewed',exact:true}).click();await page.getByRole('button',{name:'POS notifications, 2 needing attention'}).waitFor();
  await page.getByRole('button',{name:'Confirm',exact:true}).click();await page.getByRole('button',{name:'POS notifications, 1 needing attention'}).waitFor();assert.equal(state.confirmed.length,1);assert.equal(state.confirmed[0].payload.updatedAt,at);
+ await page.getByText('Appointments 0',{exact:true}).waitFor();
+ await page.getByText('Sync 1',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Open sign-in settings',exact:true}).click();assert.equal(await page.evaluate(()=>window.settingsOpened),1);
  await page.getByRole('button',{name:'Close POS notifications'}).click();await page.getByRole('button',{name:'Report',exact:true}).click();await page.getByText('Report',{exact:true}).last().waitFor();
  await page.getByRole('button',{name:'POS notifications, 1 needing attention'}).click();state.mode='ok';await page.getByRole('button',{name:'Try again',exact:true}).click();await page.getByRole('button',{name:'POS notifications, 0 needing attention'}).waitFor();
@@ -151,14 +155,39 @@ test('read-only booking devices cannot confirm; pagination and exact appointment
 
 test('booking-only devices without local sync still detect offline and disable confirmation',{timeout:30000},async()=>fixture(async({page,context})=>{
  await page.getByRole('button',{name:'POS notifications, 2 needing attention'}).click();await context.setOffline(true);
+ assert.equal(await page.getByText('Sync 0',{exact:true}).count(),0);
  await page.getByText('Offline. Showing the last appointment update. Connect before responding.',{exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Confirm',exact:true}).isDisabled(),true);assert.equal(await page.getByRole('heading',{name:'Data on this device'}).count(),0);
 },'?nosync'));
 
-test('counter panel stays within each required viewport and every visible control has a 44px touch target',{timeout:60000},async()=>fixture(async({page})=>{
- const dir='qa-evidence/portable-completion-20261215';fs.mkdirSync(dir,{recursive:true});
- await page.getByRole('button',{name:'POS notifications, 2 needing attention'}).click();
- const sizes=[[320,640],[360,740],[375,812],[390,844],[414,896],[430,932],[740,360],[768,1024],[820,1180],[1024,768],[1280,800],[1366,768],[1440,900],[1920,1080]];
+test('appointment details keep names, staff and salon-local time ahead of services in Vietnamese',{timeout:30000},async()=>fixture(async({page})=>{
+ const bell=page.getByRole('button',{name:'Thông báo POS, 2 mục cần xử lý'});await bell.waitFor();
+ Object.assign(state.page.items[0],{customerName:'Summer',staffNames:['Tracy',' Mai '],startAt:'2026-12-21T01:30:00Z'});
+ state.page.items[1].staffNames=['  '];
+ await page.evaluate(()=>window.counterRefresh());await bell.click();
+ await page.getByText('Lịch hẹn 2',{exact:true}).waitFor();await page.getByText('Đồng bộ 0',{exact:true}).waitFor();
+ const first=page.getByRole('listitem').first();
+ assert.equal(await first.locator('strong').textContent(),'Summer');
+ assert.match(await first.locator('time').innerText(),/19:30.*20.*12.*2026/);
+ assert.match(await first.innerText(),/(Thợ|Nhân viên)\s+Tracy, Mai\s+Manicure/);
+ assert.match(await first.getByRole('link').getAttribute('href'),/date=2026-12-20&bookingId=booking-request/);
+ assert.equal(await page.getByRole('listitem').nth(1).locator('bdi').textContent(),'Chưa phân công');
+},'?vi'));
+
+test('sync-only devices do not fetch or disclose appointments',{timeout:30000},async()=>fixture(async({page})=>{
+ await page.getByRole('button',{name:'POS notifications, 0 needing attention'}).click();
+ await page.getByText('Appointment access is not available for this POS ID.',{exact:true}).waitFor();
+ assert.equal(state.attentionReads??0,0);assert.equal(await page.getByText('Appointments 0',{exact:true}).count(),0);
+ assert.equal(await page.getByRole('link',{name:'View appointment'}).count(),0);
+},'?nobook'));
+
+for (const vi of [false,true]) test('counter panel stays within each required viewport with 44px controls ('+(vi?'VI':'EN')+')',{timeout:60000},async()=>fixture(async({page})=>{
+ const dir='qa/runtime/notification-clarity-20261225/'+(vi?'vi':'en');fs.mkdirSync(dir,{recursive:true});
+ const bell=page.getByRole('button',{name:vi?'Thông báo POS, 2 mục cần xử lý':'POS notifications, 2 needing attention'});
+ await bell.waitFor();
+ Object.assign(state.page.items[1],{customerName:'Nguyễn Thị Ánh Dương',staffNames:['Mai','Tracy','Nguyễn Thanh Thảo'],serviceNames:['Manicure','Pedicure','NailArt'.repeat(8)]});
+ await page.evaluate(()=>window.counterRefresh());await bell.click();
+ const sizes=[[320,568],[360,740],[375,812],[390,844],[414,896],[430,932],[568,320],[740,360],[812,375],[844,390],[896,414],[932,430],[768,1024],[820,1180],[1024,1366],[1024,768],[1180,820],[1366,1024],[900,650],[1280,800],[1366,768],[1440,900],[1920,1080]];
  const results=[];
- for(const[width,height]of sizes){await page.setViewportSize({width,height});const geometry=await page.getByRole('region',{name:'POS notifications',exact:true}).evaluate(panel=>{const r=panel.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,overflow:panel.scrollWidth>panel.clientWidth,small:[...panel.querySelectorAll('button,a')].filter(n=>n.getClientRects().length).map(n=>({name:n.textContent.trim(),height:n.getBoundingClientRect().height})).filter(n=>n.height<43.9)}});assert.ok(geometry.left>=0&&geometry.right<=width&&geometry.top>=0&&geometry.bottom<=height,JSON.stringify({width,height,geometry}));assert.equal(geometry.overflow,false);assert.deepEqual(geometry.small,[]);results.push({width,height,...geometry});if(width===320||width===1024)await page.screenshot({path:dir+'/counter-bell-'+width+'x'+height+'.png'});}
+ for(const[width,height]of sizes){await page.setViewportSize({width,height});const geometry=await page.getByRole('region',{name:vi?'Thông báo POS':'POS notifications',exact:true}).evaluate(panel=>{const r=panel.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,overflow:panel.scrollWidth>panel.clientWidth,small:[...panel.querySelectorAll('button,a')].filter(n=>n.getClientRects().length).map(n=>({name:n.textContent.trim(),width:n.getBoundingClientRect().width,height:n.getBoundingClientRect().height})).filter(n=>n.height<43.9||n.width<43.9)}});assert.ok(geometry.left>=0&&geometry.right<=width&&geometry.top>=0&&geometry.bottom<=height,JSON.stringify({width,height,geometry}));assert.equal(geometry.overflow,false);assert.deepEqual(geometry.small,[]);results.push({width,height,...geometry});if(width===320||width===390||width===568||width===1024)await page.screenshot({path:dir+'/counter-bell-'+width+'x'+height+'.png'});}
  fs.writeFileSync(dir+'/counter-bell-viewports.json',JSON.stringify({scope:'Actual counter components with fixture-only transport; Chromium does not establish physical Windows/iOS acceptance',results},null,2));
-}));
+},vi?'?vi':''));

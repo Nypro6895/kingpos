@@ -1,0 +1,125 @@
+{
+  "kind": "change",
+  "changeId": "admin-salon-reports-20261225",
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "summary": "Admin listing review links salon reports and Inbox by business, adds audited reversible Explore visibility, previewed case resolution and one-recipient reply with receipt-based recovery.",
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\admin-salon-reports-20261225\\snapshot",
+    "commit": "efd4f62456f52964dec6e7cf8a26b7f08f15afa8"
+  },
+  "files": [
+    "DEPLOY_QUEUE.md",
+    "app/(app)/admin/dashboard/dashboard-detail.tsx",
+    "app/(app)/admin/inbox/[threadId]/page.tsx",
+    "app/(app)/admin/layout.tsx",
+    "app/(app)/admin/listing-review/actions.ts",
+    "app/(app)/admin/listing-review/context/route.ts",
+    "app/(app)/admin/listing-review/listing-review.module.css",
+    "app/(app)/admin/listing-review/listing-review.tsx",
+    "app/(app)/admin/listing-review/model.ts",
+    "app/(app)/admin/listing-review/resolve-actions.ts",
+    "app/(app)/admin/listing-review/resolve-reply.module.css",
+    "app/(app)/admin/listing-review/resolve-reply.tsx",
+    "app/(app)/admin/listing-review/slot.tsx",
+    "app/(app)/admin/locations/[locationId]/page.tsx",
+    "app/(app)/admin/locations/businesses-workspace.tsx",
+    "app/(app)/admin/lookup/route.ts",
+    "app/(app)/admin/reports/[reportId]/page.tsx",
+    "app/(app)/admin/reports/report-case-view.module.css",
+    "app/(app)/admin/reports/report-case-view.tsx",
+    "scripts/qa-admin-listing-review.mjs",
+    "supabase/migrations/20261225233000_admin_listing_review.sql",
+    "supabase/migrations/20261225233100_admin_listing_resolution.sql",
+    "tests/admin-listing-resolution.test.mjs",
+    "tests/admin-listing-review-db.test.mjs",
+    "tests/admin-listing-review.integration.test.mjs",
+    "tests/admin-listing-review.test.mjs"
+  ],
+  "dependencies": [
+    "admin-workspace-20261222"
+  ],
+  "validation": [
+    {
+      "name": "Production build and offline manifest (600/600 files, 13,296,982 bytes)",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\admin-salon-reports-20261225\\buildFinal.log"
+    },
+    {
+      "name": "TypeScript no emit",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\admin-salon-reports-20261225\\tscFinal.log"
+    },
+    {
+      "name": "ESLint on all 20 changed JS and TypeScript files",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\admin-salon-reports-20261225\\changedFinal.log"
+    },
+    {
+      "name": "203 passed across 30 files. Both opt-in suites were run separately.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\admin-salon-reports-20261225\\adminFinal.log"
+    },
+    {
+      "name": "Isolated Supabase, 550 migrations, PostgREST, grouping, public visibility, suppression, restoration, support receipt simulation and retry",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\admin-salon-reports-20261225\\integration3.log"
+    },
+    {
+      "name": "Isolated Supabase regression for case moderation, inventory and simultaneous edits",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\admin-salon-reports-20261225\\exactFinal.log"
+    },
+    {
+      "name": "Chromium and WebKit, 167 checks and 24 simulated actions per engine, 23 standard viewports plus reduced height",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\admin-salon-reports-20261225\\uiFinal.log"
+    },
+    {
+      "name": "No additional repository ESLint diagnostics compared with Admin dependency",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\admin-salon-reports-20261225\\lint-comparison.json"
+    }
+  ],
+  "broader": {
+    "lint": "Repository ESLint has the same 18 errors and 183 warnings as the Admin dependency. No new diagnostics.",
+    "tests": "The full repository test run started during implementation. The initial ad controls and exact-text rendering failures passed on rerun after isolating the shared UI. An unrelated notification redirect fixture dated Dec 20 expects an upcoming booking and fails on the unchanged dependency as well. See testsAll.log, adminFinal.log and notificationBaseline.log.",
+    "limits": "Synthetic fixtures and emulated browsers only. Email acceptance simulated. No physical device, owner/customer mutation, live migration, deployment or delivery.",
+    "integration": "Use the latest compatible admin-workspace-20261222 revision first, then 20261225233000 and 20261225233100 in order before web. Revalidate migration order, authorization, Explore cache and offline asset limit on the combined source. No native changes or new environment variable."
+  },
+  "id": "eccd9d5c-67ef-489d-9ffa-9768fdc13a2a",
+  "recordedAt": "2026-12-26T05:50:59.121Z",
+  "worktree": "C:\\Reylumi-worktrees\\admin-salon-reports-20261225",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "DEPLOY_QUEUE.md": "0bf3bd93280e6894ba338f916792d13faefef13b6aa5f7c1ba969b4df75e0f4d",
+    "app/(app)/admin/dashboard/dashboard-detail.tsx": "ebb2776ab42775e355f90b1c1a58106e272c4b63f37c0eb331b96df110413af1",
+    "app/(app)/admin/inbox/[threadId]/page.tsx": "50cbd94c10b50530d37feda6f7add6199b20b9ea759954530130cac7ab166cdf",
+    "app/(app)/admin/layout.tsx": "cd335377fc4863ff72a458112bce7089401af7e3e6d84631e8292bd97b41eced",
+    "app/(app)/admin/listing-review/actions.ts": "d2db17744f8e63fe0b70927cf0c7ce6c4a08b4c4d0fbdffd7eeb18fa64baf6e9",
+    "app/(app)/admin/listing-review/context/route.ts": "a65c9b8e7c272d6c30d026fdff9442fe80c1b3ec74623120250d0c6f70e52dc5",
+    "app/(app)/admin/listing-review/listing-review.module.css": "319752d4ee2e72bb4f0d97f739e0249a45db15e65d8c5b3dadb2b8d0f768273e",
+    "app/(app)/admin/listing-review/listing-review.tsx": "83ed2cfc438b8efd8339971143eeea4684571d80551471609e50a9ea87e96d9f",
+    "app/(app)/admin/listing-review/model.ts": "ee33c0e9dbd6ebe60e1aac948011c090a4127d290a455b09bf4c00c9e20e3a7f",
+    "app/(app)/admin/listing-review/resolve-actions.ts": "8043b242e3a914f0576fd56efbf39e61cff7244b68543e9878751c297d51f11f",
+    "app/(app)/admin/listing-review/resolve-reply.module.css": "cededbebec7623974466670ff9decea063c8984d6a2972bc9522eae156a935a9",
+    "app/(app)/admin/listing-review/resolve-reply.tsx": "7c132a3e2282d3782984fd0e702e84570887f0cd500f0d2bdebc49f86fb5682a",
+    "app/(app)/admin/listing-review/slot.tsx": "a402aabca9ca2d3efab4a46bc354fba3d338aabe297e190c707ff6faec29dd5e",
+    "app/(app)/admin/locations/[locationId]/page.tsx": "d9f7d794abe42a9aca9510068bd2bddf16660bd952415930870e4afd057ece7c",
+    "app/(app)/admin/locations/businesses-workspace.tsx": "3095e262cd2d7e452ea6022a755b6deb09a619a8c8d8dd007a20f7ed17ce722a",
+    "app/(app)/admin/lookup/route.ts": "e0fb8f46f7c65b39f65864435cdda9e354bef1ff6c41ea2f5106627bcb2cdc48",
+    "app/(app)/admin/reports/[reportId]/page.tsx": "9ddc1caf50f76f35aacf21b3ee5d480b7fe9e5e286b5142aade0b9a613ac4166",
+    "app/(app)/admin/reports/report-case-view.module.css": "955ce3e2a33848e4e8a35d647895f34585d4aedd07707ced337fda1ad3810f5a",
+    "app/(app)/admin/reports/report-case-view.tsx": "f7c9bfed3471ff38556e2b51b27a05ad3af1da1e3818d6bcd2145628154fdac3",
+    "scripts/qa-admin-listing-review.mjs": "db76f98725c9850444710d2ac479284317bc07e0241696691c65b16999a73a71",
+    "supabase/migrations/20261225233000_admin_listing_review.sql": "6e5593ca1e0d1b392631e44380329f9325ecbe318c77b9fe09ab4ad54f9a4852",
+    "supabase/migrations/20261225233100_admin_listing_resolution.sql": "f1ed731b975fd5928671bd4e0ad32fa37930eb761cbc582fc9629c96bcfeb176",
+    "tests/admin-listing-resolution.test.mjs": "c9b6bfb4447a785cfaeff13a937bc4fd4196063dab72ea9ee52a0b106c174f70",
+    "tests/admin-listing-review-db.test.mjs": "be34b4c0d3c1a43cf84ddc7bcdb6b4d446f99d4c38810b3b5cbc673e7e80f50e",
+    "tests/admin-listing-review.integration.test.mjs": "05cf549a7d30fce94e06e0d9d1e8a85908710f82b34fd1557e264cc306acf527",
+    "tests/admin-listing-review.test.mjs": "ba3583d0601ea78291dfe849fca0e5155303172d6b02359e36f4ce114870c139"
+  }
+}

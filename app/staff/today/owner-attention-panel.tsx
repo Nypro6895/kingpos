@@ -49,18 +49,19 @@ export function OwnerAttentionPanel({ salonId, initialData, initialPage = 0, ful
   const [page, setPage] = useState(initialPage), [history, setHistory] = useState(false);
   const [selecting, setSelecting] = useState(false), [snapshot, setSnapshot] = useState<OwnerAttentionSelection | null>(null);
   const [selected, setSelected] = useState<Record<string, string>>({}), [all, setAll] = useState(false);
-  const [busy, setBusy] = useState(false), [operation, setOperation] = useState<string | null>(null), [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false), [operation, setOperation] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ text: string; count?: number; requested?: number } | null>(null);
   const [pending, setPending] = useState<OwnerAttentionData | null>(null);
   const controller = useRef<AbortController | null>(null), mutation = useRef<{ signature: string; id: string } | null>(null);
   const live = useRef(true), locked = useRef(false), dataRef = useRef(data), selectingRef = useRef(selecting);
   dataRef.current = data; selectingRef.current = selecting;
-  const load = useCallback(async (replace = false, nextPage = page, nextHistory = history) => {
+  const load = useCallback(async (replace = false) => {
     controller.current?.abort(); const current = new AbortController(); controller.current = current;
     try {
-      const next = await callOwnerAttention(salonId, { op: "read", page: nextPage, mode: nextHistory ? "history" : "active" }, current.signal) as OwnerAttentionData;
+      const next = await callOwnerAttention(salonId, { op: "read", page, mode: history ? "history" : "active" }, current.signal) as OwnerAttentionData;
       if (!live.current || current.signal.aborted) return;
       const old = dataRef.current;
-      if (!replace && old && !nextHistory && (selectingRef.current || next.items.some(item => !old.items.some(previous => previous.item_key === item.item_key && previous.revision === item.revision)))) setPending(next);
+      if (!replace && old && !history && (selectingRef.current || next.items.some(item => !old.items.some(previous => previous.item_key === item.item_key && previous.revision === item.revision)))) setPending(next);
       else { setData(next); setPending(null); }
       setError("");
     } catch (e) { if (live.current && !current.signal.aborted) setError(e instanceof Error ? e.message : "Checks unavailable"); }
@@ -103,17 +104,36 @@ export function OwnerAttentionPanel({ salonId, initialData, initialPage = 0, ful
     try {
       const result = await callOwnerAttention(salonId, { op: "ignore-selection", snapshotId: snapshot.snapshotId, requestId: mutation.current.id, all, items, viewerId: data?.viewerId }) as OwnerAttentionOperation;
       if (!live.current) return;
-      setOperation(result.operationId); setMessage("Ignored"); cancel(); await load(true);
+      if (!Number.isInteger(result.ignoredCount) || result.ignoredCount < 0 || result.ignoredCount > selectedCount) throw new Error("Unable to confirm saved changes");
+      setOperation(!result.undone && result.ignoredCount > 0 ? result.operationId : null);
+      setMessage(result.undone ? { text: "Already restored" } : {
+        text: result.ignoredCount === 0 ? "No items ignored" : result.ignoredCount < selectedCount ? "Some items ignored" : "Ignored",
+        count: result.ignoredCount, requested: selectedCount,
+      });
+      cancel(); await load(true);
     } catch (e) { if (live.current) setError(e instanceof Error ? e.message : "Unable to save"); }
     finally { locked.current = false; if (live.current) setBusy(false); }
   }
   async function undo() {
     if (!operation || locked.current) return; locked.current = true; setBusy(true);
-    try { await callOwnerAttention(salonId, { op: "undo", operationId: operation, viewerId: data?.viewerId }); if (live.current) { setOperation(null); setMessage("Restored"); await load(true); } }
+    try {
+      const result = await callOwnerAttention(salonId, { op: "undo", operationId: operation, viewerId: data?.viewerId });
+      if (live.current) {
+        setOperation(null);
+        setMessage({ text: result.restoredCount ? "Restored" : "Already restored", count: result.restoredCount });
+        await load(true);
+      }
+    }
     catch (e) { if (live.current) setError(e instanceof Error ? e.message : "Unable to restore"); }
     finally { locked.current = false; if (live.current) setBusy(false); }
   }
-  async function changeMode(nextHistory: boolean) { if (busy) return; cancel(); setHistory(nextHistory); setPage(0); await load(true, 0, nextHistory); }
+  // The effect owns the read when page/mode changes. Never expose rows from
+  // the previous mode under the new mode's actions, even on a failed read.
+  function navigate(nextPage: number, nextHistory = history) {
+    if (busy || selecting) return;
+    controller.current?.abort(); setData(null); setPending(null); setError("");
+    setPage(nextPage); setHistory(nextHistory);
+  }
   const visible = data?.salonId === salonId ? (fullPage ? data.items : data.items.slice(0, 5)) : [];
   return <section className={s.panel} aria-busy={busy || !data && !error}>
     <div className={s.selectionHeading}><h2><T text={history ? "Attention history" : "Needs Attention"} /> <span className={s.selectionCount}>{data?.total ?? "…"}</span></h2>
@@ -129,11 +149,11 @@ export function OwnerAttentionPanel({ salonId, initialData, initialPage = 0, ful
     {visible.map(item => <AttentionNotification key={`${item.item_key}:${item.operation_id ?? item.revision ?? ""}`} data={data!} item={item} selection={!history ? { selected: all ? !Object.hasOwn(selected, item.item_key) : Object.hasOwn(selected, item.item_key), disabled: busy || !item.revision, selecting, toggle: () => selecting && snapshot ? toggle(item) : void begin(item) } : undefined} />)}
     {data && !error && !data.total && <p className={s.detail}><T text={history ? "No acknowledgment history." : "No financial items awaiting review."} /></p>}
     <div className={s.selectionFooter}>
-      <button type="button" disabled={busy || selecting} onClick={() => void changeMode(!history)}><T text={history ? "Back to active items" : "History"} /></button>
+      <button type="button" disabled={busy || selecting} onClick={() => navigate(0, !history)}><T text={history ? "Back to active items" : "History"} /></button>
       {!fullPage && !history && data && data.total > 5 && <Link href="/staff/today/attention"><T text={`View all ${data.total} items`} /></Link>}
-      {fullPage && <>{page > 0 && <button type="button" disabled={busy || selecting} onClick={() => { setPage(page - 1); void load(true, page - 1); }}><T text="Previous" /></button>}{data && (page + 1) * 50 < data.total && <button type="button" disabled={busy || selecting} onClick={() => { setPage(page + 1); void load(true, page + 1); }}><T text="Next" /></button>}</>}
+      {fullPage && <>{page > 0 && <button type="button" disabled={busy || selecting} onClick={() => navigate(page - 1)}><T text="Previous" /></button>}{data && (page + 1) * 50 < data.total && <button type="button" disabled={busy || selecting} onClick={() => navigate(page + 1)}><T text="Next" /></button>}</>}
     </div>
-    <div className={s.selectionStatus} role="status"><T text={message} />{operation && <button type="button" disabled={busy} onClick={() => void undo()}><T text="Undo" /></button>}</div>
+    <div className={s.selectionStatus} role="status">{message && <span><T text={message.text} />{message.count !== undefined && <> · {message.count}{message.requested !== undefined && <>/{message.requested}</>}</>}</span>}{operation && <button type="button" disabled={busy} onClick={() => void undo()}><T text="Undo" /></button>}</div>
   </section>;
 }
 

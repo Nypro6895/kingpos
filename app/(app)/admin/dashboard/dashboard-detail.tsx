@@ -1,4 +1,5 @@
 "use client";
+import { ListingReview } from "../listing-review/slot";
 import { SalonName } from "@/components/salon-member-badge";
 
 
@@ -95,6 +96,7 @@ export function DashboardDetailPanel({ data, item, viewerId, onComplete }: { dat
     const needsReview = messages.some(message => message.kind === "email_reply" && ["sending", "unknown"].includes(message.delivery_status));
     return <div className="dashboard-detail-grid dashboard-detail-grid-support">
       <Panel title="Conversation"><Facts><Fact label="Customer">{thread.customer_name}</Fact><Fact label="Email">{thread.customer_email}</Fact><Fact label="Received">{date(thread.created_at)}</Fact></Facts><p className="dashboard-body">{thread.message}</p>
+        <ListingReview source="thread" sourceId={thread.id} permissions={data.permissions} onChange={message => onComplete({ ok: true, message })} />
         <details className="dashboard-history"><summary>Conversation history ({messages.length})</summary>{messages.map(message => <div className="dashboard-note" key={message.id}><strong>{message.kind.replaceAll("_", " ")} · {message.delivery_status}</strong><p>{message.body}</p><small>{message.actor_name || "Admin"} · {date(message.created_at)}</small>{message.failure_reason && <p className="dashboard-error">{message.failure_reason}</p>}
           {can(P.inboxReply) && message.kind === "email_reply" && ["sending", "unknown"].includes(message.delivery_status) && <DashboardActionForm action={resolveSupportDeliveryAction} onComplete={onComplete} confirmMessage="Record the delivery outcome you verified in the email provider? This does not resend the reply."><Hidden name="message_id" value={message.id} /><label>Verified delivery outcome<select name="outcome"><option value="sent">Accepted by email service</option><option value="failed">Not sent</option></select></label><Reason label="Delivery review reason" /><button className="dashboard-button">Record delivery outcome</button></DashboardActionForm>}
         </div>)}</details>{fullDetails}
@@ -108,10 +110,12 @@ export function DashboardDetailPanel({ data, item, viewerId, onComplete }: { dat
           assignedToOther={thread.assigned_user_id && thread.assigned_user_id !== viewerId ? data.detail.assignee || "another admin" : null}
           updatedAt={thread.updated_at} blocked={needsReview || thread.status === "spam"} onComplete={onComplete} />
       </> : <p className="dashboard-muted">Your role has read-only access.</p>}</Panel>
-      <Panel title="Handling"><p className="dashboard-muted">{data.detail.assignee ? `Assigned to ${data.detail.assignee}` : "Unassigned"}</p>{can(P.inboxManage) && <DashboardActionForm action={updateSupportThreadAction} onComplete={onComplete}><Hidden name="thread_id" value={thread.id} /><label>Status<select name="status" defaultValue={thread.status}>{SUPPORT_STATUSES.map(status => <option key={status} value={status}>{SUPPORT_STATUS_LABELS[status]}</option>)}</select></label><label>Assignment<select name="assignment"><option value="keep">Keep current assignment</option><option value="me">Assign to me</option><option value="unassign">Unassign</option></select></label><button className="dashboard-button dashboard-button-primary">Save handling</button></DashboardActionForm>}</Panel>
+      <Panel title="Handling"><p className="dashboard-muted">{data.detail.assignee ? `Assigned to ${data.detail.assignee}` : "Unassigned"}</p>{can(P.inboxManage) && <DashboardActionForm action={updateSupportThreadAction} onComplete={onComplete}><Hidden name="thread_id" value={thread.id} /><Hidden name="expected_updated_at" value={thread.updated_at} /><label>Status<select name="status" defaultValue={thread.status}>{SUPPORT_STATUSES.map(status => <option key={status} value={status}>{SUPPORT_STATUS_LABELS[status]}</option>)}</select></label><label>Assignment<select name="assignment"><option value="keep">Keep current assignment</option><option value="me">Assign to me</option><option value="unassign">Unassign</option></select></label><button className="dashboard-button dashboard-button-primary">Save handling</button></DashboardActionForm>}</Panel>
     </div>;
   }
-  if (data.kind === "cases") return <ReportCaseView data={data} permissions={data.permissions} assignees={data.assignees} membershipId={data.membershipId} roleSlug={data.roleSlug} compact onComplete={onComplete}/>;
+  if (data.kind === "cases") return <ReportCaseView data={data} permissions={data.permissions} assignees={data.assignees} membershipId={data.membershipId} roleSlug={data.roleSlug} compact onComplete={onComplete}
+    listingReview={<ListingReview source="report" sourceId={data.detail.report.id} permissions={data.permissions}
+      fallbackSalonId={data.detail.report.subject_location_id} onChange={message => onComplete({ok:true, message})} />}/>;
   if (data.kind === "post_safety") return <PostSafetyCaseCard item={data.detail} viewerId={data.viewerId} canReview={can(P.reportsUpdate)} canSuspend={can(P.usersSuspend)} canContact={can(P.notificationsSend)} onDecision={()=>onComplete({ok:true,message:"Review updated."})}/>;
   if (data.kind === "pending_deletion") {
     const { user } = data.detail;

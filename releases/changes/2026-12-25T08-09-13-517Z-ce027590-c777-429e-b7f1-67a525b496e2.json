@@ -1,0 +1,286 @@
+{
+  "dependencies": [
+    "admin-workspace-20261222"
+  ],
+  "kind": "change",
+  "summary": "Đã kiểm tra bản sửa 14 mục audit và mã dư. Ghép năm migration trước worker và web, kiểm lại gói offline, app cài sẵn, Android và đối soát riêng tiền cọc cũ.",
+  "validation": [
+    {
+      "name": "Build 337 pages, 599 assets and TypeScript",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\audit-fixes-20261225\\source-build.txt"
+    },
+    {
+      "name": "ESLint whole source 0 errors and 148 existing warnings",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\audit-fixes-20261225\\lint-final.json"
+    },
+    {
+      "name": "ESLint 57 JS/TS files 0 errors and 0 warnings",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\audit-fixes-20261225\\source-lint.json"
+    },
+    {
+      "name": "Audit selection 198/198",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\audit-fixes-20261225\\audit-suite.txt"
+    },
+    {
+      "name": "Full local Supabase, 553 migration files with known fixture overlay, 15/15",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\audit-fixes-20261225\\booking-quote-after.log"
+    },
+    {
+      "name": "POS 133007 cases match SQL",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\audit-fixes-20261225\\money-parity-after.json"
+    },
+    {
+      "name": "Today report same-snapshot consistency",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\audit-fixes-20261225\\report-after.json"
+    },
+    {
+      "name": "Payroll 7/14/31 days and totals",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\audit-fixes-20261225\\payroll-benchmark.json"
+    },
+    {
+      "name": "Financial tests and Waiting 115/115",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\audit-fixes-20261225\\financial-suite.log"
+    },
+    {
+      "name": "Booking, staff, payroll, admin, rewards and Today 75/75",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\audit-fixes-20261225\\journey-rerun.txt"
+    },
+    {
+      "name": "Booking 23 sizes on two browsers with and without deposit",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\audit-fixes-20261225\\booking-all-sizes-2.txt"
+    },
+    {
+      "name": "Booking changed deposit and preserved guest input",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\audit-fixes-20261225\\booking-policy.txt"
+    },
+    {
+      "name": "Notification and attention 46 checks",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\audit-fixes-20261225\\worker-viewports.json"
+    },
+    {
+      "name": "Admin selection and refresh on 23 sizes",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\audit-fixes-20261225\\admin-viewports.txt"
+    },
+    {
+      "name": "Explore and location 125/125",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\audit-fixes-20261225\\explore-final.txt"
+    },
+    {
+      "name": "Booking, POS, reports, workers and admin 48/48",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\audit-fixes-20261225\\financial-final-check.txt"
+    },
+    {
+      "name": "Android tests debug and QA",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\audit-fixes-20261225\\booking-android.log"
+    },
+    {
+      "name": "Existing Android preview manifest and signature, no new APK",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\audit-fixes-20261225\\booking-android-preview.json"
+    },
+    {
+      "name": "Portable Glass isolated rerun 2/2",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\audit-fixes-20261225\\portable-glass-fixture-alone.log"
+    },
+    {
+      "name": "Combined baseline, native device and provider acceptance, review parallel WebKit rewards failure before publication",
+      "result": "pending",
+      "evidence": "C:\\Reylumi\\artifacts\\audit-fixes-20261225\\portable-glass-fixture.log"
+    }
+  ],
+  "source": {
+    "commit": "3be12fae01c7bebfa234a4002fd3fdd1d97301a8",
+    "snapshot": "C:\\Reylumi\\artifacts\\audit-fixes-20261225\\snapshot-3be12fa"
+  },
+  "changeId": "audit-fixes-20261225",
+  "files": [
+    "DEPLOY_QUEUE.md",
+    "android/app/src/main/AndroidManifest.xml",
+    "android/app/src/main/java/com/reylumi/android/MainActivity.java",
+    "android/app/src/main/java/com/reylumi/android/NavigationPolicy.java",
+    "android/app/src/test/java/com/reylumi/android/NavigationPolicyTest.java",
+    "app/(app)/admin/dashboard/actions.ts",
+    "app/(app)/admin/dashboard/dashboard-detail.tsx",
+    "app/(app)/admin/dashboard/dashboard-workspace.tsx",
+    "app/(app)/admin/inbox/[threadId]/page.tsx",
+    "app/(app)/admin/inbox/actions.ts",
+    "app/api/payments/reconcile/route.ts",
+    "app/api/public-booking/confirm/route.ts",
+    "app/book/[salonId]/public-booking-client.tsx",
+    "app/bookings/booking-workspace-client.tsx",
+    "app/explore/explore-client.tsx",
+    "app/explore/explore-feed.tsx",
+    "app/explore/explore-initial-editorial.tsx",
+    "app/explore/use-explore-editorial-feed.ts",
+    "app/notifications/notification-center-client.tsx",
+    "app/pos/pos-desk-client.tsx",
+    "app/settings/all-settings-client.tsx",
+    "app/settings/salon-list-panel.tsx",
+    "app/staff/staff-directory-editor.tsx",
+    "app/staff/today/owner-attention-panel.tsx",
+    "components/rewardlumi/reward-activity.tsx",
+    "components/rewardlumi/rewards-nearby.tsx",
+    "docs/audit-fixes-20261225.md",
+    "docs/public-booking-deposit-reconciliation-20261225.md",
+    "docs/sql/public-booking-deposit-reconciliation-20261225.sql",
+    "lib/admin-dashboard-model.ts",
+    "lib/app-local-explore-registry.tsx",
+    "lib/app-local-owner-staff-view.tsx",
+    "lib/app-local-prefetch-plan.ts",
+    "lib/appointment-waiting-selection.ts",
+    "lib/booking-deposit.ts",
+    "lib/booking-notifications.ts",
+    "lib/customer-bookings.ts",
+    "lib/daily-pos-report.ts",
+    "lib/market-card.ts",
+    "lib/notification-experience.ts",
+    "lib/platform-admin/dashboard-workspace.ts",
+    "lib/pos-ticket-calculations.ts",
+    "lib/public-booking-attempt.ts",
+    "lib/public-booking-review.ts",
+    "lib/public-booking.ts",
+    "lib/vietnamese-workspace-copy.json",
+    "scripts/verify-salon-creation-routing.mjs",
+    "supabase/migrations/20261225010000_public_booking_group_cycle.sql",
+    "supabase/migrations/20261225020000_daily_report_consistency.sql",
+    "supabase/migrations/20261225030000_booking_dispatch_reservations.sql",
+    "supabase/migrations/20261225031000_market_reconciliation_queue.sql",
+    "supabase/migrations/20261225040000_admin_work_consistency.sql",
+    "tests/admin-bulk-version-ui.test.mjs",
+    "tests/admin-dashboard-queue.test.mjs",
+    "tests/admin-reviewed-work.test.mjs",
+    "tests/appointment-waiting-prefill.test.mjs",
+    "tests/attention-selection-ui.test.mjs",
+    "tests/booking-compact-all-ui.test.mjs",
+    "tests/booking-dispatch-reservations.integration.test.mjs",
+    "tests/booking-group-cycle.full-schema.integration.test.mjs",
+    "tests/booking-journey-audit-ui.test.mjs",
+    "tests/booking-link-recovery.test.mjs",
+    "tests/booking-post-note.test.mjs",
+    "tests/daily-report-consistency.test.mjs",
+    "tests/explore-editorial-seed-runtime.test.mjs",
+    "tests/explore-gps-recovery-runtime.test.mjs",
+    "tests/helpers/portable-glass-ui-entry.tsx",
+    "tests/helpers/portable-reset-composed-entry.tsx",
+    "tests/market-reconciliation-queue.integration.test.mjs",
+    "tests/notification-window-gaps.test.mjs",
+    "tests/owner-staff-shared-loading.test.mjs",
+    "tests/pos-ticket-cent-parity.test.mjs",
+    "tests/public-booking-entry.test.mjs",
+    "tests/reward-activity-lifecycle-ui.test.mjs",
+    "tests/service-addon-scheduling.test.mjs",
+    "tests/settings-regression-hub.test.mjs"
+  ],
+  "status": "needs-integration",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "deletedFiles": [
+    "app/settings/all-settings-client.tsx",
+    "app/settings/salon-list-panel.tsx",
+    "app/staff/staff-directory-editor.tsx",
+    "components/rewardlumi/rewards-nearby.tsx",
+    "lib/app-local-owner-staff-view.tsx"
+  ],
+  "fileHashes": {
+    "DEPLOY_QUEUE.md": "2de5b62c4a2f0da242baac461b880bfe55b666205049ac402ec392853ced5345",
+    "android/app/src/main/AndroidManifest.xml": "436d030bffc92b8f562997bd0fb4b26f79c12b247337074313cade821991c081",
+    "android/app/src/main/java/com/reylumi/android/MainActivity.java": "02f0574a8313a68fc6ad6c0f1215b039ebf626780eca0e184702583bb110b543",
+    "android/app/src/main/java/com/reylumi/android/NavigationPolicy.java": "aebd9a659eb29f3a02de8529004b41b8a616663c003edae7ae9e790b4620290b",
+    "android/app/src/test/java/com/reylumi/android/NavigationPolicyTest.java": "5251ae7e3885fb9566d6e7945051153c290342dfac487d7eedbae5819ca1bfff",
+    "app/(app)/admin/dashboard/actions.ts": "f2cd2ff52dda677bc8fffab1144b641a5da813f3a924c586a04c6f2bc1a87ca1",
+    "app/(app)/admin/dashboard/dashboard-detail.tsx": "899f2f0650b39feff059bdce6c5ce1c4cc826a26d23ad84d96dae55e28c23d23",
+    "app/(app)/admin/dashboard/dashboard-workspace.tsx": "84a66360ca929371cbc737e5a6f7a45b42b9b67d064f712f9abe4cfd24c5c7f1",
+    "app/(app)/admin/inbox/[threadId]/page.tsx": "68a02faa47c1f67ffed7c39923dc0f631b1e6fd0c632535b177acec5e1e9b884",
+    "app/(app)/admin/inbox/actions.ts": "f21680a83c748d92fa67ba4ae810eb888c5b0b1423239308512a502bdd599220",
+    "app/api/payments/reconcile/route.ts": "be0f2aa8df2ea8ccdf3aaf2b5a6d9d2b850ebe2ae493f76f1c01bebcc0b23f20",
+    "app/api/public-booking/confirm/route.ts": "c3dd7dfaa49ba54d60a74ad4a4bc639a5a375c66496ef56a8da9bbecfca52146",
+    "app/book/[salonId]/public-booking-client.tsx": "f2c12531f073b081f15df58c14c49d328a38e275de7c6b2ead6cc157509e4b37",
+    "app/bookings/booking-workspace-client.tsx": "f8f3470697aac62608cb1cba977b235dd0a8dee9f76fd1fc8c51cb04fe2443bf",
+    "app/explore/explore-client.tsx": "420330eba6e513483506be44c7f6d72b9e06cbc1efbec36c68cb90b6ca8eb977",
+    "app/explore/explore-feed.tsx": "791a628832fab8024eb3751d314b525982395c11e2f273d3703c0d9b1d66ab30",
+    "app/explore/explore-initial-editorial.tsx": "89b43976083d384ef3e7884eafc706a9d18a74da6cf4a862e9ed4894a7767a26",
+    "app/explore/use-explore-editorial-feed.ts": "1017c3528680d99da07abab12879fdf5cc4c2dc7f74bc4ef6c946210291504f4",
+    "app/notifications/notification-center-client.tsx": "3dd41b99406000300940c0d552229a3c2c4a566a58088bdc7aa30c5236564dc0",
+    "app/pos/pos-desk-client.tsx": "dc5b4ba269d2cc41ad880fe04fe0f22cf46f4e91a8c1b64b64aaa688aa2e8098",
+    "app/settings/all-settings-client.tsx": null,
+    "app/settings/salon-list-panel.tsx": null,
+    "app/staff/staff-directory-editor.tsx": null,
+    "app/staff/today/owner-attention-panel.tsx": "c1f7e633186f99e8e87c839f1bd2296a60a490d7227221d30e2ae6104a1467c7",
+    "components/rewardlumi/reward-activity.tsx": "1936a4774b688d5d21a7631514c6df361dd64bf1fb28d8cdebe2ca321b8e1fba",
+    "components/rewardlumi/rewards-nearby.tsx": null,
+    "docs/audit-fixes-20261225.md": "f21d2d1d4983d402826b24bf622879a3ee65a34b02d73410d4e777bbffcb7016",
+    "docs/public-booking-deposit-reconciliation-20261225.md": "0a24935463f365065c2a85f7083f0805c2a8bc55029121e2fd04b2b11a66404e",
+    "docs/sql/public-booking-deposit-reconciliation-20261225.sql": "2f7e039b364a149ad67812d6a9e5e376917c343d41469f99719cc7598767b1b1",
+    "lib/admin-dashboard-model.ts": "5bc6c9a7200f658e7080bb5296f8ad63533f7df057a3262b345ea0ad49320e07",
+    "lib/app-local-explore-registry.tsx": "8bdb87474ae856b0a59864ee1127b1a4da2506d16d2904ef947bf026155939c6",
+    "lib/app-local-owner-staff-view.tsx": null,
+    "lib/app-local-prefetch-plan.ts": "55fc81666ee1b1a281bc49e5959ad28fc3c8bb31fd4d7a99c6b4409d2b65bb64",
+    "lib/appointment-waiting-selection.ts": "33ce80eefd1abeaa2ae8b74f86cd321baaf5b79fd128911c4fe1ec37c3010a7b",
+    "lib/booking-deposit.ts": "aa8ec46c77e20458c41905c3ac02abe464bf3433e9894bfb7700d59f5d11be11",
+    "lib/booking-notifications.ts": "2ef6e1bad078d2a72f7377f734f257c11524702a4e5a80d84ffc68d12ed7e817",
+    "lib/customer-bookings.ts": "a113441a198161a6644cff08d4ea30006cdeb247f1508c96296f6e5e5af5ddcb",
+    "lib/daily-pos-report.ts": "ece4898fb8e99a3c99e13b96240e7210c05b9a56bf2144aa56bfd68f6ce7365c",
+    "lib/market-card.ts": "50815c270c8def85d96c48cdd03b44c9fa7c7e22cb854410d76a1d62e44347db",
+    "lib/notification-experience.ts": "8fc0308086134774bbc6ccaeb95b165f3577dc7bfa9c5a97b4960bd58e61c58b",
+    "lib/platform-admin/dashboard-workspace.ts": "4a03b8e6f48ed4e4d6cd49df7e62819117dfd316f942f572d3838898327bb9d4",
+    "lib/pos-ticket-calculations.ts": "6aeede28f28b99b6e4bcdb041f2859529f5b733d00698a9672f9a13ebca91343",
+    "lib/public-booking-attempt.ts": "2e09e049172d0622ec08866d6f0a2376e25ab0a08aca64a038d4a53fdfe41fac",
+    "lib/public-booking-review.ts": "a9d766a7e94afe1d752616e13bde70365674fe36734a44888c98179138bbbf2e",
+    "lib/public-booking.ts": "336710ce6cd556fef5fdf8cb9154c19788fc03528a5db926fa81559b18e28521",
+    "lib/vietnamese-workspace-copy.json": "00ae89e01cf6286620ec94cf9f5b7276e99ae8adb0215e0284df8bf010aea771",
+    "scripts/verify-salon-creation-routing.mjs": "0e4dc713ccb16cf711406f71db73bb7a437b7f1a758d85d1c693f026651064df",
+    "supabase/migrations/20261225010000_public_booking_group_cycle.sql": "c770eb03efda2c9fd948755150dbe93f5f752b4375308494902a3cec3e492526",
+    "supabase/migrations/20261225020000_daily_report_consistency.sql": "fe1508936c79934ac771c3675ec3308b9decbdeebb1462f0f7d7220d773e75f4",
+    "supabase/migrations/20261225030000_booking_dispatch_reservations.sql": "6d30f4567985a2d95d227779b743fa34adb893b96d5267937ebe1f170221c3fd",
+    "supabase/migrations/20261225031000_market_reconciliation_queue.sql": "eaa96905aa70999dc09e1324996b14b1ea081747b4c2c4cf11c944b11d0c0ace",
+    "supabase/migrations/20261225040000_admin_work_consistency.sql": "dba6723a9e06c1cf93c87e6ba47453a0cc916c52021f06f209c1b12c45d0f14d",
+    "tests/admin-bulk-version-ui.test.mjs": "2cc1f4728c158f2af9dd3dd24161ae534442590f558dd477ba1a096661f3cd63",
+    "tests/admin-dashboard-queue.test.mjs": "fab5f5e9ca1e1ccfd8e6a663b56289b7985ad0109198ed72f50eaf1bba19deeb",
+    "tests/admin-reviewed-work.test.mjs": "251764082aa7ac3cde1f07d28f44978d9e6b387f536ca30f937ff89e7f8f3299",
+    "tests/appointment-waiting-prefill.test.mjs": "289616ad302ecc831709b2979ee5049071e05dd40af664c794c38e1b8aa9fa21",
+    "tests/attention-selection-ui.test.mjs": "fe5e93fbc2458bd098245d7f7bb265f4a9662fb16d2c6f1ac4c2f0bcbea80ae8",
+    "tests/booking-compact-all-ui.test.mjs": "5fb60a7407e3a09ee6f769a890b3ccb8386fbd3935d0442a0782a95d336ca4a6",
+    "tests/booking-dispatch-reservations.integration.test.mjs": "e6f664a8e2dd2b97d854ec04ce0306e5d8445b9ecfd9ff29299d987b02dbbe66",
+    "tests/booking-group-cycle.full-schema.integration.test.mjs": "0dcdeb819b42bbed270ccbb66f50375349d07dda1fcef79d9ae31388de1501d2",
+    "tests/booking-journey-audit-ui.test.mjs": "d202d87e9cbc97ebe6b33b6d2158574c227d4b4b24ca35d30752e0d512adb36f",
+    "tests/booking-link-recovery.test.mjs": "a3c14d2324d5b915516442ab49319249757b0b6665e90f2a5400f791026b4afa",
+    "tests/booking-post-note.test.mjs": "81b8607e6e482d15321a205f1e0576b008ef7883c7691299ba9207aa707d5dff",
+    "tests/daily-report-consistency.test.mjs": "92d894f58e00b1c2eccc897ffdb8dbe059fd8de1543ffab2685da4e7fa4b36f4",
+    "tests/explore-editorial-seed-runtime.test.mjs": "bb766284f5db35a33de8700276082984ae536f4e4e2183c540fbd730810a01ff",
+    "tests/explore-gps-recovery-runtime.test.mjs": "9a5f55ad651c5a3170a45b27985874c5eab02f01c4284b74a21c8a461ffbe398",
+    "tests/helpers/portable-glass-ui-entry.tsx": "a30d0ee6057b04cb7e4969489ee952b3b75a5fa6455216c6cde4fd7dcb76a238",
+    "tests/helpers/portable-reset-composed-entry.tsx": "cca2770c057dddcd082ddebd20e2e3b39473a3fd4e4bf8ca6b09407d4c88a590",
+    "tests/market-reconciliation-queue.integration.test.mjs": "6bcd7ab62e96ce5fcc4a6bee650399c4468a419b4620f3cbd499f44ee78b996e",
+    "tests/notification-window-gaps.test.mjs": "288bce3b27806c2d3f59c9b329c03712959c90d117f40010ffcf960d78b5556f",
+    "tests/owner-staff-shared-loading.test.mjs": "11ce6be679520a2cda3d91f983f2c4b66a1ed02eb9fed951403c04e478bbce6a",
+    "tests/pos-ticket-cent-parity.test.mjs": "10f09a3fbc46677d126c326d4719fedf9352ac75e43c7b96f1aeceaef3784b3b",
+    "tests/public-booking-entry.test.mjs": "5308a1bdc3159c9f611aaee8a93fedb8264d32b54f664cf8569651a9466a3c66",
+    "tests/reward-activity-lifecycle-ui.test.mjs": "2c3ddbfa21a61e2f4114293b4ee7283290617cb2f08b2f19c3992814718a0a92",
+    "tests/service-addon-scheduling.test.mjs": "16fab950f2e793b7f6b74e930f888387e1c4712a35820fdfa19563ef75882414",
+    "tests/settings-regression-hub.test.mjs": "c48e519c151d4f068a6f33f514095358b03164d9011d6451ec53870d64a45db1"
+  },
+  "id": "ce027590-c777-429e-b7f1-67a525b496e2",
+  "recordedAt": "2026-12-25T08:09:13.517Z",
+  "worktree": "C:\\Reylumi-worktrees\\audit-fixes-20261225",
+  "supersedesEvents": []
+}

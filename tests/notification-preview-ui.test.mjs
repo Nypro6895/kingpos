@@ -17,7 +17,7 @@ const mocks={
  'next/navigation':`export const useRouter=()=>({refresh:()=>window.f.refreshes++});export const usePathname=()=>location.pathname;export const useSearchParams=()=>new URLSearchParams(location.search);`,
  'next/link':`import React from'react';export default function Link({prefetch,children,...p}){return<a {...p}>{children}</a>}`,
  '@/components/experience-scope':`import{useSyncExternalStore}from'react';export const useExperienceScope=()=>useSyncExternalStore(fn=>{window.contextListeners.add(fn);return()=>window.contextListeners.delete(fn)},()=>window.contextSnapshot,()=>window.contextSnapshot);`,
- '@/components/workspace-language':`import React from'react';export const WorkspaceText=({text})=><>{text}</>;export const useWorkspaceTranslation=()=>value=>value;`,
+ '@/components/workspace-language':`import React from'react';export const WorkspaceText=({text})=><>{text}</>;export const useWorkspaceLocale=()=>'en-US';export const useWorkspaceTranslation=()=>value=>value;`,
  '@/components/overlay-dismissal':`export const useNativeDialogNavigation=()=>{};`,
  '@/lib/native-notifications':`export const getNativeNotificationStatus=async()=>({supported:false,authorization:'notDetermined',registered:false});`,
  '@/app/notifications/actions':`export const openAppNotificationAction=async()=>{};export async function runNotificationBookingAction(input){window.f.commands.push(input);if(f.bookingMode==='hold')return new Promise(resolve=>f.pendingCommands.push(resolve));if(f.bookingMode==='noshow')return{ok:false,noShowHistory:[{id:'x',startAt:'2026-12-08T18:00:00Z',timezone:'America/Chicago',services:['Full Set']}]};return{ok:true};}`,

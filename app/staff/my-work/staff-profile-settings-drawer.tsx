@@ -75,7 +75,7 @@ export function StaffProfileSettingsDrawer({
           <section className="mb-5 border-b border-zinc-200 pb-4">
             <h3 className="text-sm font-semibold"><WorkspaceText text="Legal name" /></h3>
             <p className="mt-1 text-sm">{getStaffLegalName(staff) || <WorkspaceText text="Not set" />}</p>
-            <Link className="mt-1 inline-flex min-h-11 items-center text-sm text-teal-700 underline" href="/account"><WorkspaceText text="Edit legal name in Personal" /></Link>
+            <Link className="mt-1 inline-flex min-h-11 items-center text-sm text-teal-700 underline" href="/settings?section=personal-profile"><WorkspaceText text="Edit legal name in Personal" /></Link>
           </section>
           <StaffPublicProfileEditor
             avatarUrl={avatarUrl}

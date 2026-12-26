@@ -1,4 +1,7 @@
 import "server-only";
+import { marketServiceClient } from "@/lib/market-payments";
+import { bookingAttemptKey, findBookingAcknowledgement } from "@/lib/public-booking-attempt";
+import { changedBookingReview, reviewedBooking, reviewedDeposit } from "@/lib/public-booking-review";
 import { getReadAbortSignal } from "@/lib/read-context-scope";
 import { prepareBookingDeposit, publicBookingDeposit } from "@/lib/booking-deposit";
 import type { BookingDepositSettings } from "@/types/booking-deposit";
@@ -264,6 +267,10 @@ export type PublicBookingAvailabilityHint = {
 };
 
 export type PublicBookingCreateInput = PublicBookingSlotRequest & {
+  /** Installed clients predating review v1 omit all three fields. */
+  review?: string;
+  attemptProof?: string;
+  retry?: boolean;
   expectedAccountId?: string | null;
   customerEmail?: string | null;
   customerFirstName?: string | null;
@@ -282,6 +289,7 @@ export type PublicBookingCreateInput = PublicBookingSlotRequest & {
 };
 
 export type PublicBookingActionResult = {
+  currentDeposit?: BookingDepositSettings | null;
   savedContact?: { name: string | null; email: string | null; phone: string | null };
   payment?: { token: string; checkout: "embedded" | "hosted"; account: string; amountCents: number; url?: string; clientSecret?: string; testMode?: boolean };
   receipt?: { amountCents: number; refundedCents: number; url?: string | null; testMode?: boolean };
@@ -349,7 +357,7 @@ type RawContext = {
   assignments: AssignmentRow[];
   availabilityRules: AvailabilityRuleRow[];
   busyLines: BusyLineRow[];
-  staffCycle: { lastStaffId: string | null; version: string };
+  staffCycle: { lastStaffId: string | null; balances: ReadonlyMap<string, number> };
   contentOptions: PublicContentBookingOption[];
   looks: PublicBookingLook[];
   profile: PublicBookingSalon | null;
@@ -362,6 +370,8 @@ type RawContext = {
 };
 
 type AssignmentRow = {
+  effectiveStartDate: string | null;
+  effectiveEndDate: string | null;
   customDurationMinutes: number | null;
   customPrice: number | null;
   serviceId: string;
@@ -398,6 +408,7 @@ type DraftLine = {
 };
 
 type SlotBuildOptions = {
+  targetStart?: string;
   horizonDays?: number;
   ignoreBookingId?: string | null;
   limit?: number;
@@ -607,7 +618,10 @@ function parseContextPayload(payload: unknown): RawContext {
   }
 
   return {
-    staffCycle: { lastStaffId: cleanUuid(cycle.last_staff_id), version: String(cycle.version ?? "0") },
+    staffCycle: {
+      lastStaffId: cleanUuid(cycle.last_staff_id),
+      balances: new Map(Object.entries(asRecord(cycle.balances)).map(([id, score]) => [id, numberValue(score, 0)])),
+    },
     assignments: asArray(row.assignments)
       .map((item) => {
         const assignment = asRecord(item);
@@ -620,13 +634,15 @@ function parseContextPayload(payload: unknown): RawContext {
 
         return {
           customDurationMinutes:
-            assignment.custom_duration_minutes === null
+            assignment.custom_duration_minutes == null
               ? null
               : Math.max(1, Math.round(numberValue(assignment.custom_duration_minutes, 0))),
           customPrice:
-            assignment.custom_price === null
+            assignment.custom_price == null
               ? null
               : numberValue(assignment.custom_price, 0),
+          effectiveStartDate: cleanDate(assignment.effective_start_date),
+          effectiveEndDate: cleanDate(assignment.effective_end_date),
           serviceId,
           staffId,
         } satisfies AssignmentRow;
@@ -771,11 +787,16 @@ async function loadRawContext(salonId: string, options?: { includeContentOptions
   const rangeAnchor = rangeDate ? new Date(`${rangeDate}T00:00:00Z`) : null;
   const signal = getReadAbortSignal();
   if (signal?.aborted) throw signal.reason ?? new DOMException("Read cancelled", "AbortError");
-  const contextRead = supabase.rpc("get_public_booking_context", {
+  const range = {
     p_range_end: options?.metadataOnly ? new Date(now.getTime() + 1).toISOString() : rangeAnchor ? addDays(rangeAnchor, 2).toISOString() : addDays(now, MAX_PUBLIC_SLOT_DAYS + 1).toISOString(),
     p_range_start: rangeAnchor ? addDays(rangeAnchor, -1).toISOString() : now.toISOString(),
     target_salon_id: salonId,
-  });
+  };
+  // Only the server-side planner reads balances. This RPC calls the original
+  // public visibility checks and returns only online staff in this salon.
+  const contextRead = options?.metadataOnly
+    ? supabase.rpc("get_public_booking_context", range)
+    : marketServiceClient().rpc("get_booking_opportunity_context", range);
   const [{ data, error }, contentOptions, operating] = await Promise.all([signal ? contextRead.abortSignal(signal) : contextRead, options?.includeContentOptions === false ? Promise.resolve([]) : loadPublicContentBookingOptions([salonId], options?.contentId), getPublicSalonOperatingHours(salonId)]);
   if (signal?.aborted) throw signal.reason ?? new DOMException("Read cancelled", "AbortError");
 
@@ -913,13 +934,20 @@ function availabilityRulesForStaff(
   context: RawContext,
   staffId: string,
   ruleType: AvailabilityRuleRow["ruleType"],
+  date: string,
 ) {
-  const rules = context.availabilityRules.filter((rule) => rule.ruleType === ruleType);
+  // Match booking_staff_available. Only an effective shift on this weekday
+  // replaces shared hours. Shared and personal breaks always apply together.
+  const day = dayOfWeek(date);
+  const rules = context.availabilityRules.filter((rule) =>
+    rule.ruleType === ruleType && (!rule.staffId || rule.staffId === staffId) &&
+    rule.dayOfWeek === day &&
+    (!rule.effectiveStartDate || rule.effectiveStartDate <= date) &&
+    (!rule.effectiveEndDate || rule.effectiveEndDate >= date),
+  );
+  if (ruleType === "break") return rules;
   const staffRules = rules.filter((rule) => rule.staffId === staffId);
-
-  return staffRules.length > 0
-    ? staffRules
-    : rules.filter((rule) => !rule.staffId);
+  return staffRules.length ? staffRules : rules;
 }
 
 function eligibleStaffIds(context: RawContext, serviceId: string) {
@@ -931,21 +959,11 @@ function staffCanPerformLines(context: RawContext, lines: DraftLine[], staffId: 
   return lines.every((line) => Boolean(serviceAssignment(context, line.service.id, staffId)));
 }
 
-function sharedStaffCandidates(input: {
-  context: RawContext;
-  lines: DraftLine[];
-  mode: PublicBookingStaffMode;
-  staffId: string | null;
-}) {
-  if (input.mode === "specific") {
-    return input.staffId && staffCanPerformLines(input.context, input.lines, input.staffId)
-      ? [input.staffId]
-      : [];
-  }
-
-  return input.context.staff
-    .map((staff) => staff.id)
-    .filter((staffId) => staffCanPerformLines(input.context, input.lines, staffId));
+function groupStaffChoice(request: PublicBookingSlotRequest, index: number, anyProfessionalEnabled: boolean) {
+  const mode = request.staffMode ?? "any";
+  const staffId = mode === "split" ? cleanUuid(request.lineStaffIds?.[index])
+    : mode === "specific" || !anyProfessionalEnabled ? cleanUuid(request.staffId) : null;
+  return { staffId, automatic: !staffId && mode !== "specific" && anyProfessionalEnabled };
 }
 
 function normalizedPrimaryServices(
@@ -1074,6 +1092,7 @@ function selectionLines(
 }
 
 function lineAvailable(input: {
+  assignment: AssignmentRow;
   context: RawContext;
   endMs: number;
   ignoreBookingId?: string | null;
@@ -1091,28 +1110,21 @@ function lineAvailable(input: {
   const localStart = timeZoneParts(start, settings.timezoneIana);
   const localEnd = timeZoneParts(end, settings.timezoneIana);
 
-  if (localStart.date !== localEnd.date) {
+  const { effectiveStartDate, effectiveEndDate } = input.assignment;
+  if (localStart.date !== localEnd.date ||
+    (effectiveStartDate && localStart.date < effectiveStartDate) ||
+    (effectiveEndDate && localStart.date > effectiveEndDate)) {
     return false;
   }
 
-  const localDay = dayOfWeek(localStart.date);
   if (input.context.operating && !salonBookingIntervalAvailable({
     startAt: start.toISOString(), endAt: end.toISOString(), operating: input.context.operating,
     fallbackHours: input.context.availabilityRules.filter(rule => rule.ruleType === "working" &&
       (!rule.effectiveStartDate || rule.effectiveStartDate <= localStart.date) && (!rule.effectiveEndDate || rule.effectiveEndDate >= localStart.date))
       .map(rule => ({ dayOfWeek: rule.dayOfWeek, opensAtLocal: rule.startsAtLocal, closesAtLocal: rule.endsAtLocal })),
   })) return false;
-  const matchesRuleScope = (rule: AvailabilityRuleRow) =>
-    rule.dayOfWeek === localDay &&
-    (!rule.effectiveStartDate || rule.effectiveStartDate <= localStart.date) &&
-    (!rule.effectiveEndDate || rule.effectiveEndDate >= localStart.date);
-  const isWorking = availabilityRulesForStaff(
-    input.context,
-    input.staffId,
-    "working",
-  ).some(
+  const isWorking = availabilityRulesForStaff(input.context, input.staffId, "working", localStart.date).some(
     (rule) =>
-      matchesRuleScope(rule) &&
       timeToMinutes(rule.startsAtLocal) <= localStart.minutes &&
       timeToMinutes(rule.endsAtLocal) >= localEnd.minutes,
   );
@@ -1121,13 +1133,8 @@ function lineAvailable(input: {
     return false;
   }
 
-  const hasBreak = availabilityRulesForStaff(
-    input.context,
-    input.staffId,
-    "break",
-  ).some(
+  const hasBreak = availabilityRulesForStaff(input.context, input.staffId, "break", localStart.date).some(
     (rule) =>
-      matchesRuleScope(rule) &&
       timeToMinutes(rule.startsAtLocal) < localEnd.minutes &&
       timeToMinutes(rule.endsAtLocal) > localStart.minutes,
   );
@@ -1157,141 +1164,136 @@ function lineAvailable(input: {
   );
 }
 
-function assignmentDuration(
-  context: RawContext,
-  service: PublicBookingService,
-  staffId: string,
-) {
-  const assignment = serviceAssignment(context, service.id, staffId);
-  return assignment?.customDurationMinutes ?? service.durationMinutes;
+// Mirror booking_opportunity_choose. Every eligible person earns the same
+// fraction, so rank before crediting it. PostgreSQL rounds ties away from zero.
+function compareOpportunity(a: string, b: string, balances: ReadonlyMap<string, number>, last: string | null) {
+  const score = (id: string) => {
+    const value = balances.get(id) ?? 0;
+    return Math.sign(value) * Math.round(Math.abs(value) * 1e9);
+  };
+  const side = (id: string) => last && id <= last ? 1 : 0;
+  return score(b) - score(a) || side(a) - side(b) || a.localeCompare(b);
 }
 
-function assignmentPrice(
-  context: RawContext,
-  service: PublicBookingService,
-  staffId: string,
-) {
-  const assignment = serviceAssignment(context, service.id, staffId);
-  return assignment?.customPrice ?? service.basePrice;
+// Build assignments and quotes once per request, before scanning possible starts.
+// selectionLines places each main service immediately before its selected extras.
+function slotGroups(context: RawContext, request: PublicBookingSlotRequest) {
+  const settings = context.settings;
+  if (!settings) return [];
+  const lines = selectionLines(context, request);
+  const groups = [];
+  for (let index = 0; index < lines.length;) {
+    const first = index++;
+    while (lines[index]?.lineType === "add_on") index++;
+    const group = lines.slice(first, index);
+    const choice = groupStaffChoice(request, first, settings.anyProfessionalEnabled);
+    if (!choice.automatic && !choice.staffId) return [];
+    const candidates = context.staff
+      .filter(staff => !choice.staffId || staff.id === choice.staffId)
+      .flatMap(staff => {
+        const quotes = [];
+        let offsetMs = 0;
+        for (const line of group) {
+          const assignment = serviceAssignment(context, line.service.id, staff.id);
+          if (!assignment) return [];
+          const duration = assignment.customDurationMinutes ?? line.service.durationMinutes;
+          const startOffset = offsetMs;
+          offsetMs += (duration + settings.defaultCleanupBufferMinutes) * 60_000;
+          quotes.push({
+            assignment, line, duration, startOffset, endOffset: offsetMs,
+            price: assignment.customPrice ?? line.service.basePrice,
+          });
+        }
+        return [{ staff, quotes, totalMs: offsetMs }];
+      })
+      .sort((a, b) => compareOpportunity(a.staff.id, b.staff.id,
+        context.staffCycle.balances, context.staffCycle.lastStaffId));
+    if (!candidates.length) return [];
+    groups.push({ automatic: choice.automatic, candidates });
+  }
+  return groups;
 }
 
 function buildSlotPlan(
   context: RawContext,
-  request: PublicBookingSlotRequest,
+  groups: ReturnType<typeof slotGroups>,
   startMs: number,
-  options: SlotBuildOptions = {},
+  options: SlotBuildOptions,
 ): PublicBookingSlot | null {
   const settings = context.settings;
-  const lines = selectionLines(context, request);
-
-  if (!settings || lines.length === 0) {
-    return null;
-  }
-
-  const requestedMode = request.staffMode ?? "any";
-  const mode =
-    requestedMode === "any" && !settings.anyProfessionalEnabled
-      ? "specific"
-      : requestedMode === "any" && lines.length > 1 ? "split" : requestedMode;
-  const selectedStaffId = cleanUuid(request.staffId);
-  const lineStaffIds = request.lineStaffIds ?? [];
-  const visitStaffCandidates =
-    mode === "split"
-      ? []
-      : sharedStaffCandidates({
-          context,
-          lines,
-          mode,
-          staffId: selectedStaffId,
-        });
+  if (!settings) return null;
   const slotLines: PublicBookingSlotLine[] = [];
   let cursorMs = startMs;
-  let cycleStaffId = context.staffCycle.lastStaffId;
+  // Virtual balances belong to this start only. Viewing another time must
+  // never spend credit; only the locked database writer advances the salon.
+  let last = context.staffCycle.lastStaffId;
+  const balances = new Map(context.staffCycle.balances);
+  type Candidate = (typeof groups)[number]["candidates"][number];
+  const valid = (candidate: Candidate, at: number) =>
+    candidate.quotes.every(({ assignment, startOffset, endOffset }) =>
+      lineAvailable({
+        assignment, context, ignoreBookingId: options.ignoreBookingId, staffId: candidate.staff.id,
+        startMs: at + startOffset, endMs: at + endOffset,
+      }),
+    );
 
-  for (const [index, line] of lines.entries()) {
-    let candidates: string[] = [];
+  // Equal start times share the same remaining choices. Count a professional
+  // only if their duration leaves a feasible continuation for this visit.
+  const suffix = new Map<string, boolean>();
+  function canFinish(index: number, at: number): boolean {
+    if (index === groups.length) return true;
+    const key = index + ":" + at;
+    const known = suffix.get(key);
+    if (known !== undefined) return known;
+    const possible = groups[index].candidates.some(candidate =>
+      valid(candidate, at) && canFinish(index + 1, at + candidate.totalMs));
+    suffix.set(key, possible);
+    return possible;
+  }
 
-    const parentStaffId = line.lineType === "add_on"
-      ? slotLines.find(item => item.lineType === "service" && item.serviceId === line.parentServiceId)?.staffId
-      : null;
-    if (line.lineType === "add_on") {
-      candidates = parentStaffId ? [parentStaffId] : [];
-    } else if (mode === "split") {
-      const lineStaffId = cleanUuid(lineStaffIds[index]);
-      if (!lineStaffId && !settings.anyProfessionalEnabled) return null;
-      candidates = lineStaffId ? [lineStaffId] : eligibleStaffIds(context, line.service.id);
-    } else {
-      candidates = visitStaffCandidates;
+  for (const [index, { automatic, candidates }] of groups.entries()) {
+    const final = index === groups.length - 1;
+    const ordered = index === 0 || !automatic ? candidates : [...candidates].sort((a, b) =>
+      compareOpportunity(a.staff.id, b.staff.id, balances, last));
+    // For the last service the top feasible candidate suffices. No later
+    // choice depends on the denominator and daily slot grids stay cheap.
+    const eligible = final ? [] : ordered.filter(candidate =>
+      valid(candidate, cursorMs) && canFinish(index + 1, cursorMs + candidate.totalMs));
+    const winner = final ? ordered.find(candidate => valid(candidate, cursorMs)) : eligible[0];
+    if (!winner) return null;
+    const { staff, quotes, totalMs } = winner;
+    if (automatic && eligible.length > 1) {
+      const share = 1 / eligible.length;
+      for (const { staff: { id } } of eligible) {
+        balances.set(id, (balances.get(id) ?? 0) + share - Number(id === staff.id));
+      }
+      last = staff.id;
     }
 
-    if (mode !== "specific" && !(mode === "split" && cleanUuid(lineStaffIds[index]))) {
-      // A salon-wide cursor persists across booking dates. Explicit choices never move it.
-      candidates = [...candidates].sort((a, b) => {
-        const sideA = cycleStaffId && a <= cycleStaffId ? 1 : 0;
-        const sideB = cycleStaffId && b <= cycleStaffId ? 1 : 0;
-        return sideA - sideB || a.localeCompare(b);
+    for (const { line, duration, price, startOffset, endOffset } of quotes) {
+      slotLines.push({
+        showDurationOnBooking: line.service.showDurationOnBooking !== false,
+        cleanupBufferMinutes: settings.defaultCleanupBufferMinutes,
+        displayOrder: slotLines.length,
+        durationMinutes: duration,
+        endAt: new Date(cursorMs + endOffset).toISOString(),
+        lineType: line.lineType,
+        parentServiceId: line.parentServiceId,
+        serviceId: line.service.id,
+        serviceName: line.service.name,
+        staffId: staff.id,
+        staffName: staff.displayName,
+        startAt: new Date(cursorMs + startOffset).toISOString(),
+        unitPrice: price,
       });
     }
-    const chosen = candidates.find((staffId) => {
-      // Choose a primary professional who can also perform its selected extras.
-      // Extras never cause a separate professional to be assigned.
-      if (line.lineType === "service" && !staffCanPerformLines(context,
-        lines.filter(item => item === line || item.parentServiceId === line.service.id), staffId)) {
-        return false;
-      }
-      if (!serviceAssignment(context, line.service.id, staffId)) {
-        return false;
-      }
-
-      const duration = assignmentDuration(context, line.service, staffId);
-      const endMs =
-        cursorMs + (duration + settings.defaultCleanupBufferMinutes) * 60_000;
-
-      return lineAvailable({
-        context,
-        endMs,
-        ignoreBookingId: options.ignoreBookingId,
-        staffId,
-        startMs: cursorMs,
-      });
-    });
-
-    if (!chosen) {
-      return null;
-    }
-
-    if (mode !== "specific" && !(mode === "split" && cleanUuid(lineStaffIds[index]))) cycleStaffId = chosen;
-    const staff = context.staff.find((candidate) => candidate.id === chosen);
-    const duration = assignmentDuration(context, line.service, chosen);
-    const endMs =
-      cursorMs + (duration + settings.defaultCleanupBufferMinutes) * 60_000;
-
-    slotLines.push({
-      showDurationOnBooking: line.service.showDurationOnBooking !== false,
-      cleanupBufferMinutes: settings.defaultCleanupBufferMinutes,
-      displayOrder: index,
-      durationMinutes: duration,
-      endAt: new Date(endMs).toISOString(),
-      lineType: line.lineType,
-      parentServiceId: line.parentServiceId,
-      serviceId: line.service.id,
-      serviceName: line.service.name,
-      staffId: chosen,
-      staffName: staff?.displayName ?? "Professional",
-      startAt: new Date(cursorMs).toISOString(),
-      unitPrice: assignmentPrice(context, line.service, chosen),
-    });
-
-    cursorMs = endMs;
+    cursorMs += totalMs;
   }
 
   const startAt = new Date(startMs).toISOString();
-  const endAt = new Date(cursorMs).toISOString();
-  const date = formatDateInTimeZone(new Date(startAt), settings.timezoneIana);
-
   return {
-    date,
-    endAt,
+    date: formatDateInTimeZone(new Date(startMs), settings.timezoneIana),
+    endAt: new Date(cursorMs).toISOString(),
     label: slotLabel(startAt, settings.timezoneIana),
     lines: slotLines,
     startAt,
@@ -1300,46 +1302,15 @@ function buildSlotPlan(
 
 function candidateStartsForDate(
   context: RawContext,
-  request: PublicBookingSlotRequest,
+  firstGroup: ReturnType<typeof slotGroups>[number],
   date: string,
 ) {
   const settings = context.settings;
-  const lines = selectionLines(context, request);
-
-  if (!settings || lines.length === 0) {
-    return [];
-  }
-
-  const requestedMode = request.staffMode ?? "any";
-  const mode =
-    requestedMode === "any" && !settings.anyProfessionalEnabled
-      ? "specific"
-      : requestedMode === "any" && lines.length > 1 ? "split" : requestedMode;
-  const selectedStaffId = cleanUuid(request.staffId);
-  const firstLineStaffIds =
-    mode === "split" && cleanUuid(request.lineStaffIds?.[0])
-        ? [cleanUuid(request.lineStaffIds?.[0]) as string]
-        : mode === "split"
-          ? eligibleStaffIds(context, lines[0].service.id)
-          : sharedStaffCandidates({
-              context,
-              lines,
-              mode,
-              staffId: selectedStaffId,
-            });
-  const localDay = dayOfWeek(date);
+  if (!settings) return [];
   const starts = new Set<number>();
 
-  for (const staffId of firstLineStaffIds) {
-    for (const rule of availabilityRulesForStaff(context, staffId, "working")) {
-      if (
-        rule.dayOfWeek !== localDay ||
-        (rule.effectiveStartDate && rule.effectiveStartDate > date) ||
-        (rule.effectiveEndDate && rule.effectiveEndDate < date)
-      ) {
-        continue;
-      }
-
+  for (const { staff } of firstGroup.candidates) {
+    for (const rule of availabilityRulesForStaff(context, staff.id, "working", date)) {
       const startIso = zonedDateTimeToUtcIso({
         date,
         time: rule.startsAtLocal.slice(0, 5),
@@ -1379,7 +1350,9 @@ export function generatePublicBookingSlots(
     return [];
   }
 
-  const limit = options.limit ?? 60;
+  const groups = slotGroups(context, request);
+  if (!groups.length) return [];
+  const targetMs = options.targetStart === undefined ? null : Date.parse(options.targetStart);
   const now = new Date();
   const horizonDays = Math.min(
     MAX_PUBLIC_SLOT_DAYS,
@@ -1405,22 +1378,23 @@ export function generatePublicBookingSlots(
   const slots: PublicBookingSlot[] = [];
 
   for (const date of dates) {
-    for (const startMs of candidateStartsForDate(context, request, date)) {
+    for (const startMs of candidateStartsForDate(context, groups[0], date)) {
+      // A direct confirmation must still be on the salon's actual slot grid.
+      if (targetMs !== null && startMs !== targetMs) continue;
       if (startMs <= now.getTime() || startMs < earliestMs ||
         ((settings.onlineBookingWindowEnabled || !requestedDate) && startMs > latestMs)) {
         continue;
       }
 
-      const slot = buildSlotPlan(context, request, startMs, options);
-
-      if (slot) {
-        slots.push(slot);
-      }
-
-      if (slots.length >= limit) {
-        return slots;
-      }
+      const slot = buildSlotPlan(context, groups, startMs, options);
+      if (!slot) continue;
+      slots.push(slot);
+      if (targetMs !== null || (options.limit !== undefined && slots.length >= options.limit)) return slots;
     }
+
+    // The picker displays one salon day. Return every start on that day,
+    // including late shifts even at five-minute intervals. Hints still stop at one.
+    if (slots.length) break;
   }
 
   return slots;
@@ -1943,12 +1917,9 @@ export async function getPublicBookingPageData(
       staffMode: initialSelection.staffMode,
       addOnSelections: initialSelection.addOnSelections,
     },
-    { limit: requestedStart ? 96 : 24 },
   );
   if (!initialSelection.dateExplicit && slots[0]) {
-    initialSelection.date = formatDateInTimeZone(new Date(slots[0].startAt), context.settings.timezoneIana);
-    const nextDayIndex = slots.findIndex(slot => formatDateInTimeZone(new Date(slot.startAt), context.settings!.timezoneIana) !== initialSelection.date);
-    if (nextDayIndex >= 0) slots.splice(nextDayIndex);
+    initialSelection.date = slots[0].date;
   }
   if (requestedStart && initialSelection.initialStep === 2 && slots.some(slot => slot.startAt === requestedStart)) {
     initialSelection.startAt = requestedStart;
@@ -1989,14 +1960,19 @@ export async function loadPublicBookingSlots(input: {
   return initialAvailableSlots(context, input.selection);
 }
 
-function initialAvailableSlots(context: RawContext, selection: PublicBookingSlotRequest, ignoreBookingId?: string) {
-  if (!selection.findEarliest || !context.settings) return generatePublicBookingSlots(context, selection, { limit: 36, ignoreBookingId });
-  const first = generatePublicBookingSlots(context, { ...selection, date: null }, { limit: 1, ignoreBookingId })[0];
-  if (!first) return [];
-  return generatePublicBookingSlots(context, { ...selection, date: formatDateInTimeZone(new Date(first.startAt), context.settings.timezoneIana) }, { limit: 36, ignoreBookingId });
+function initialAvailableSlots(
+  context: RawContext,
+  selection: PublicBookingSlotRequest,
+  ignoreBookingId?: string,
+  targetStart?: string,
+) {
+  return generatePublicBookingSlots(context, selection.findEarliest ? { ...selection, date: null } : selection, {
+    ignoreBookingId, targetStart,
+  });
 }
 
 export async function loadPublicBookingRescheduleSlots(input: {
+  targetStart?: string;
   bookingId: string;
   salonId: string;
   selection: PublicBookingSlotRequest;
@@ -2014,7 +1990,7 @@ export async function loadPublicBookingRescheduleSlots(input: {
     return [];
   }
 
-  return initialAvailableSlots(context, input.selection, bookingId);
+  return initialAvailableSlots(context, input.selection, bookingId, input.targetStart);
 }
 
 export async function loadPublicBookingAvailabilityHints(input: {
@@ -2163,16 +2139,36 @@ export async function createPublicBooking(
     return publicBookingFailure("Choose a service to continue.", "selection_incomplete");
   }
 
+  const reviewed = input.review !== undefined;
+  if ((reviewed && (typeof input.review !== "string" || !input.review || !input.idempotencyKey?.trim() ||
+      typeof input.attemptProof !== "string" || !/^[a-f0-9]{64}$/.test(input.attemptProof))) ||
+      (!reviewed && (input.attemptProof !== undefined || input.retry !== undefined || input.idempotencyKey?.trim().startsWith("review-v1-")))) {
+    return publicBookingFailure("Please review your appointment again.", "invalid_request");
+  }
+  const accountRead = loadBookingAccount();
+  // On a lost response, resolve the original identity and receipt before checking
+  // availability. The saved appointment itself can now occupy this slot.
+  const prior = reviewed && input.retry ? await accountRead : null;
+  if (prior && (prior.currentUser?.id ?? null) === (input.expectedAccountId ?? null)) {
+    const actor = prior.currentUser?.id ?? null;
+    const saved = await findBookingAcknowledgement(salonId, actor, bookingAttemptKey(input, actor), startAt);
+    if (saved) return saved;
+  }
   const [context, account, bookingDeposit] = await Promise.all([
     loadRawContext(salonId, { includeContentOptions: false, rangeDate: startAt.slice(0, 10) }),
-    loadBookingAccount(),
+    accountRead,
     publicBookingDeposit(salonId),
   ]);
+  const { authenticatedSupabase, currentUser } = account;
+  if ((reviewed || input.expectedAccountId) && (currentUser?.id ?? null) !== (input.expectedAccountId ?? null)) {
+    return publicBookingFailure("Please sign in again to confirm this booking. Your selection is saved.", "account_session_changed");
+  }
 
   if (context.state !== "ready" || !context.settings) {
     return publicBookingFailure("Online booking is not available for this salon.", context.state);
   }
 
+  const { anyProfessionalEnabled } = context.settings;
   const date = formatDateInTimeZone(new Date(startAt), context.settings.timezoneIana);
   const slot = generatePublicBookingSlots(
     context,
@@ -2186,17 +2182,17 @@ export async function createPublicBooking(
       staffId: input.staffId,
       staffMode: input.staffMode,
     },
-    { limit: 96 },
+    { targetStart: startAt },
   ).find((candidate) => candidate.startAt === startAt);
 
   if (!slot) {
     return publicBookingFailure("That time is no longer available.", "unavailable_slot");
   }
 
-  const { authenticatedSupabase, currentUser } = account;
-  // Do not silently create a guest booking when the account session changes.
-  if (input.expectedAccountId && currentUser?.id !== input.expectedAccountId) {
-    return publicBookingFailure("Please sign in again to confirm this booking. Your selection is saved.", "account_session_changed");
+  const totalCents = Math.round(slot.lines.reduce((sum, line) => sum + line.unitPrice, 0) * 100);
+  if (reviewed && (input.review !== reviewedBooking(slot, context.settings.timezoneIana, bookingDeposit)
+    || slot.lines.length !== requestedServiceIds.length + (input.addOnSelections?.length || input.addOnServiceIds?.length || 0))) {
+    return changedBookingReview(bookingDeposit);
   }
   const supabase = authenticatedSupabase ?? createSupabaseServerClient();
 
@@ -2250,10 +2246,14 @@ export async function createPublicBooking(
     p_customer_last_name: customerLastName || currentUser?.last_name || null,
     p_customer_phone: customerPhone || currentUser?.phone || null,
     p_end_at: slot.endAt,
-    p_idempotency_key: input.idempotencyKey?.trim() || crypto.randomUUID(),
+    p_idempotency_key: reviewed ? bookingAttemptKey(input, currentUser?.id ?? null) : input.idempotencyKey?.trim() || crypto.randomUUID(),
     p_lines: slot.lines.map((line) => ({
       assigned_staff_id: line.staffId,
-      auto_assigned: input.staffMode !== "specific" && !(input.staffMode === "split" && cleanUuid(input.lineStaffIds?.[line.displayOrder])),
+      // Existing checkout hashes include every legacy flag. SQL normalizes
+      // those orders too, so a retry never needs to change an immutable quote.
+      auto_assigned: reviewed
+        ? line.lineType === "service" && groupStaffChoice(input, line.displayOrder, anyProfessionalEnabled).automatic
+        : input.staffMode !== "specific" && !(input.staffMode === "split" && cleanUuid(input.lineStaffIds?.[line.displayOrder])),
       cleanup_buffer_minutes: line.cleanupBufferMinutes,
       display_order: line.displayOrder,
       line_type: line.lineType,
@@ -2270,11 +2270,14 @@ export async function createPublicBooking(
     p_source_reference_type: inspirationId ? sourceReferenceType : null,
     p_start_at: slot.startAt,
   };
-  const payment = await prepareBookingDeposit(bookingArgs, Math.round(slot.lines.reduce((sum, line) => sum + line.unitPrice, 0) * 100), currentUser?.id ?? null, input.paymentCheckout === "hosted" ? "hosted" : "embedded");
+  const payment = await prepareBookingDeposit(bookingArgs, totalCents, currentUser?.id ?? null,
+    input.paymentCheckout === "hosted" ? "hosted" : "embedded",
+    reviewed ? reviewedDeposit(bookingDeposit, totalCents) : undefined);
   if (payment) return payment;
   const { data, error } = await supabase.rpc("create_public_booking", bookingArgs);
 
   if (error) {
+    if (reviewed && error.code === "PBQ01") return changedBookingReview(bookingDeposit);
     console.error("Create public booking RPC failed", {
       code: error.code,
       details: error.details,
@@ -2566,7 +2569,6 @@ export async function getGuestManagePageData(
     selection,
     {
       ignoreBookingId: loaded.booking.booking.id,
-      limit: 24,
     },
   );
 
@@ -2617,7 +2619,7 @@ export async function rescheduleGuestBooking(input: {
     selectionFromGuestBooking(loaded.booking, date),
     {
       ignoreBookingId: loaded.booking.booking.id,
-      limit: 96,
+      targetStart: startAt,
     },
   ).find((candidate) => candidate.startAt === startAt);
 

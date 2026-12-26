@@ -11,7 +11,7 @@ const pages: { id: string; label: string; icon: OwnerPosIconName; href: string }
  { id:"book",label:"Bookings",icon:"booking",href:"/pos/book" },
  { id:"checkIn",label:"Check In",icon:"checkin",href:"/pos/check-in" },
  { id:"report",label:"Report",icon:"report",href:"/pos/report" },
- { id:"settings",label:"Settings",icon:"settings",href:"/pos/settings" },
+ { id:"settings",label:"Settings",icon:"settings",href:"/settings?section=pos-display" },
 ];
 export function OwnerNotebookMenu({active,more}:{active:string;more:ReactNode}) {
  const translate=useWorkspaceTranslation();

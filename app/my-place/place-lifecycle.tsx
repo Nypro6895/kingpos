@@ -136,7 +136,7 @@ export function PlaceLifecyclePanel({
                 rows={2}
               />
             </label>
-            <label className="flex items-start gap-2 text-sm">
+            <label className="flex min-h-11 cursor-pointer items-start gap-2 text-sm">
               <input
                 className="mt-1"
                 type="checkbox"

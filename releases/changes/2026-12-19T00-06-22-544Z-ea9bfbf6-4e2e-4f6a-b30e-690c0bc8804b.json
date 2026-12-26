@@ -1,0 +1,57 @@
+{
+  "kind": "change",
+  "changeId": "stripe-connect-gift-provider-guard-20261218",
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/booking-deposit.ts",
+    "lib/gift-card-stripe.ts",
+    "app/api/gift-cards/webhook/route.ts",
+    "app/api/booking-payment/connect/route.ts",
+    "app/market/booking-deposit-actions.ts",
+    "tests/stripe-connect-gift-provider-guard.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "dependencies": [
+    "stripe-checkout-request-version-20261218",
+    "store-checkout-provider-binding-20261218"
+  ],
+  "summary": "Verify Stripe Connect state and mode before linking, and bind Gift webhooks to their verified payment before fulfillment or review.",
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\stripe-device-qa\\provider-guard\\frozen",
+    "commit": "f055e1780ee81bb70b4275c9ea35cd1218475a1d"
+  },
+  "validation": [
+    {
+      "name": "60 offline paired cases passed after reproducing the same nine inconsistent synthetic inputs against the original source",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\stripe-device-qa\\provider-guard\\results.json"
+    },
+    {
+      "name": "Serial in-memory fulfillment, duplicate issuance, matched refund and dispute review, unrelated dispute rejected before SQL",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\stripe-device-qa\\provider-guard\\sql-proof.json"
+    },
+    {
+      "name": "122 offline tests including 13 new cases, scoped lint, TypeScript, isolated Next build and offline asset manifest passed",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\stripe-device-qa\\provider-guard\\summary.json"
+    }
+  ],
+  "id": "ea9bfbf6-4e2e-4f6a-b30e-690c0bc8804b",
+  "recordedAt": "2026-12-19T00:06:22.544Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-provider-guard-20261218-1756",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "lib/booking-deposit.ts": "e7af86c88aeb069ad1d5ec49a4341f2bab05a4ba22d0ea05d45e460f12d3f534",
+    "lib/gift-card-stripe.ts": "9301ec31b6dc81d3a1be86f6764e51868a34b1c6f797d769366992f5943069b1",
+    "app/api/gift-cards/webhook/route.ts": "f269a53f65da924b85605df1996d22c6f1345efb18d973e07aef6d78b84e8614",
+    "app/api/booking-payment/connect/route.ts": "333171b86896242482d8478cde9e547e367e9fd914efb3c3593b7482b38c9eaa",
+    "app/market/booking-deposit-actions.ts": "7c4997599561a08b8b086d8f35bee817e8d24d98db8bd03d3e3fa656feb1f0c3",
+    "tests/stripe-connect-gift-provider-guard.test.mjs": "ced9a3a92f40c2753c8a80775f3bbea75e93e3e9436837cb64c3e2afc10c48fa",
+    "DEPLOY_QUEUE.md": "76809bb3ae77d835c3fb3078b110b6c82e95cc911bacfd31f0454559da449f6f"
+  }
+}

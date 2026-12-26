@@ -28,6 +28,7 @@ import {
 } from "@/lib/current-context";
 import { refreshCurrentSalonMapLocation } from "@/lib/location/salon-map-location";
 import { hasPermission } from "@/lib/permissions";
+import { withSettingsTarget } from "@/lib/settings-target-context";
 import { PORTABLE_POS_ACCESS_SETUP_MESSAGE } from "@/lib/pos-portable-access";
 import { createAuthenticatedSupabaseServerClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
@@ -603,9 +604,33 @@ export type PublicTeamBatchUpdate = {
   staffId: string;
 };
 
+export type PublicTeamAccessUpdate = Pick<PublicTeamBatchUpdate, "staffId"> &
+  Partial<Pick<PublicTeamBatchUpdate, "onlineBookingEnabled" | "salonProfileContentPostingEnabled">>;
+type AccessEdits = { salonId: string; changes: PublicTeamAccessUpdate[] };
+type TeamSaveResult = { error: string | null; updatedCount: number };
+
 export async function updateStaffPublicTeamBatchAction(
-  updates: PublicTeamBatchUpdate[],
-): Promise<{ error: string | null; updatedCount: number }> {
+  input: PublicTeamBatchUpdate[] | AccessEdits,
+): Promise<TeamSaveResult> {
+  // Retain the array form for installed clients. The hub can edit a salon
+  // other than the active workspace and keeps reordering in its own editor.
+  if (Array.isArray(input)) return savePublicTeamBatch(input);
+  if (!input || typeof input.salonId !== "string" || !input.salonId || !Array.isArray(input.changes) ||
+      !input.changes.length || input.changes.some(change =>
+        !change || typeof change.staffId !== "string" || !change.staffId ||
+        (change.onlineBookingEnabled === undefined && change.salonProfileContentPostingEnabled === undefined) ||
+        (change.onlineBookingEnabled !== undefined && typeof change.onlineBookingEnabled !== "boolean") ||
+        (change.salonProfileContentPostingEnabled !== undefined && typeof change.salonProfileContentPostingEnabled !== "boolean")
+      ) || new Set(input.changes.map(change => change.staffId)).size !== input.changes.length)
+    return { error: "Choose the salon and staff access changes again.", updatedCount: 0 };
+  try {
+    return await withSettingsTarget(input.salonId, () => savePublicTeamBatch(input), "manage");
+  } catch {
+    return { error: "Check your access to this salon and reload Staff before trying again.", updatedCount: 0 };
+  }
+}
+
+async function savePublicTeamBatch(input: PublicTeamBatchUpdate[] | AccessEdits): Promise<TeamSaveResult> {
   const context = await getCurrentBusinessContext();
 
   if (
@@ -623,7 +648,9 @@ export async function updateStaffPublicTeamBatchAction(
   const Account = context.currentAccount;
   const salon = context.currentSalon;
 
-  if (!(await hasPermission("salon_settings.manage", context))) {
+  if (!(await hasPermission("salon_settings.manage", context)) ||
+      (!Array.isArray(input) && (salon.id !== input.salonId ||
+        !(await hasPermission("salon_settings.view", context)) || !(await hasPermission("staff.view", context))))) {
     return {
       error: "You do not have permission to manage public team settings.",
       updatedCount: 0,
@@ -639,11 +666,13 @@ export async function updateStaffPublicTeamBatchAction(
     };
   }
 
-  if (!Array.isArray(updates) || updates.length === 0) {
+  if (Array.isArray(input) && input.length === 0) {
     return { error: null, updatedCount: 0 };
   }
 
-  const normalizedUpdates = updates.map((update) => ({
+  // The batch RPC uses the current column value for absent keys. A booking
+  // edit must not overwrite a concurrent posting or display-order change.
+  const normalizedUpdates = Array.isArray(input) ? input.map((update) => ({
     online_booking_enabled: update.onlineBookingEnabled === true,
     profile_display_order: Number.isFinite(update.profileDisplayOrder)
       ? Math.trunc(update.profileDisplayOrder)
@@ -651,6 +680,10 @@ export async function updateStaffPublicTeamBatchAction(
     salon_profile_content_posting_enabled:
       update.salonProfileContentPostingEnabled === true,
     staff_id: update.staffId,
+  })) : input.changes.map(change => ({
+    staff_id: change.staffId,
+    ...(change.onlineBookingEnabled === undefined ? {} : { online_booking_enabled: change.onlineBookingEnabled }),
+    ...(change.salonProfileContentPostingEnabled === undefined ? {} : { salon_profile_content_posting_enabled: change.salonProfileContentPostingEnabled }),
   }));
 
   const { data, error } = await supabase.rpc("update_staff_public_team_batch", {
@@ -672,6 +705,7 @@ export async function updateStaffPublicTeamBatchAction(
   }
 
   revalidatePath("/salon-settings");
+  revalidatePath("/settings");
   revalidatePath("/staff");
   revalidatePath("/staff/my-work");
   revalidatePath("/services");

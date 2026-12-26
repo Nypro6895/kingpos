@@ -36,7 +36,9 @@ export async function GET(request: NextRequest) {
     const items = kind === "user"
       ? (await searchPlatformAdminUsers({ q, pageSize: "10" })).items.map(user => ({ id: user.id, label: `${user.display_name ?? "Unnamed user"}${user.email ? ` · ${user.email}` : ` · ${user.id.slice(0,8)}`}` }))
       : kind === "business" ? (await searchPlatformAdminBusinesses({ q, pageSize: "10" })).items.map(item => ({ id: item.id, label: item.name }))
-      : (await getBusinessWorkspace({ q, status: "" })).items.slice(0, 10).map(item => ({ id: item.id, label: item.name }));
+      : (await getBusinessWorkspace({ q, status: "" })).items.slice(0, 10).map(item => ({
+          id: item.id, label: [item.name, item.address_line1, item.city, item.state].filter(Boolean).join(" · "),
+        }));
     return NextResponse.json({ items }, { headers: { "Cache-Control": "private, no-store" } });
   } catch { return NextResponse.json({ error: "Search unavailable" }, { status: 503 }); }
 }

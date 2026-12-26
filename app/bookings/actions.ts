@@ -7,6 +7,7 @@ import {
   createCanonicalBookingForCurrentSalon,
 } from "@/lib/booking-domain/mutations";
 import { readBookingAvailability, type BookingAvailabilityLine, type BookingAvailabilityResult } from "@/lib/booking-availability";
+import { BOOKING_QUOTE_CHANGED, type ReviewedBookingLine } from "@/lib/booking-reviewed-lines";
 import { prepareManualBookingDeposit, readManualBookingDepositLink } from "@/lib/manual-booking-deposit";
 import {
   BOOKING_PERMISSIONS,
@@ -70,6 +71,7 @@ export type CreateOwnerAppointmentInput = {
   idempotencyKey: string;
   internalNotes?: string | null;
   lines: OwnerAppointmentLineInput[];
+  reviewedLines?: ReviewedBookingLine[];
   overbookingOverrideReason?: string | null;
   publicNotes?: string | null;
   source?: BookingSource;
@@ -891,6 +893,7 @@ export async function createOwnerAppointmentAction(
       return success("Appointment created.",existing.id);
     }
     const deposit = await prepareManualBookingDeposit({salonId:context.data.salon.id,creatorUserId:context.data.user.id,entry:"owner",authenticatedClient:context.data.supabase,
+      reviewedLines: input.reviewedLines,
       customer,serviceIds:validated.serviceLines.map(line=>line.serviceId),staffIds:validated.serviceLines.map(line=>line.staffId),
       parentServiceIds:validated.serviceLines.map(line=>line.parentServiceId),startAt,idempotencyKey:validated.idempotencyKey,
       confirmationMode,publicNotes:cleanString(input.publicNotes),internalNotes:cleanString(input.internalNotes),
@@ -904,6 +907,7 @@ export async function createOwnerAppointmentAction(
     const schedule = fresh.requested;
     if (!schedule || schedule.startLocal !== input.startLocal.slice(0,16)) return failure("This time is no longer available. Choose another time or professional. Your details are kept.",{code:"availability_conflict",field:"startLocal"});
     const createResult = await createCanonicalBookingForCurrentSalon({
+      reviewedLines: input.reviewedLines,
       confirmationMode,
       confirmationStatus:
         confirmationMode === "instant_booking" ? "confirmed" : "requested",
@@ -913,6 +917,7 @@ export async function createOwnerAppointmentAction(
       internalNotes: cleanString(input.internalNotes),
       lines: schedule.lines.map((line, index) => ({
         assignedStaffId: line.staffId,
+        autoAssigned: !validated.serviceLines[index].staffId && !validated.serviceLines[index].parentServiceId,
         cleanupBufferMinutes: line.bufferMinutes ?? settings.cleanupBufferMinutes,
         displayOrder: index,
         scheduledEndAt: line.endAt,
@@ -944,6 +949,9 @@ export async function createOwnerAppointmentAction(
     after(() => broadcastPosStaffChange(context.data.salon.id, "booking"));
     return success("Appointment created.", createResult.data.bookingId);
   } catch (error) {
+    if (error instanceof Error && error.message === BOOKING_QUOTE_CHANGED) {
+      return failure(BOOKING_QUOTE_CHANGED, { code: "availability_conflict", field: "startLocal" });
+    }
     return failure(
       error instanceof Error ? error.message : "Appointment could not be created.",
       { code: "database_error" },

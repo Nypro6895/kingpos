@@ -96,7 +96,7 @@ const EXISTING_HELP_GUIDES: readonly HelpGuide[] = [
       "owner"
     ],
     "entry": {
-      "href": "/pos/settings",
+      "href": "/settings?section=pos-display",
       "label": "Open POS settings"
     },
     "prerequisite": "Use an Owner account with access to the intended salon. Prepare active services and staff, a Windows computer or supported browser, and your separate card terminal if you accept cards.",
@@ -996,7 +996,7 @@ const EXISTING_HELP_GUIDES: readonly HelpGuide[] = [
       "staff"
     ],
     "entry": {
-      "href": "/pos/settings",
+      "href": "/settings?section=pos-display",
       "label": "Open POS settings"
     },
     "prerequisite": "Use an authorized salon account or device session. Download and setup options depend on your salon and the available release.",

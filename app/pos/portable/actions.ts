@@ -652,6 +652,7 @@ export type PortableBookData = {
 };
 
 export type PortableCreateAppointmentInput = {
+  reviewedLines?: import("@/lib/booking-reviewed-lines").ReviewedBookingLine[];
   idempotencyKey?: string;
   notes?: string;
   staffIds?: (string | null)[];
@@ -2804,6 +2805,7 @@ export async function portableCreateAppointment(
           staffId: input.staffId || null,
           staffIds: input.staffIds,
           notes: input.notes,
+          reviewedLines: input.reviewedLines,
           startAt: input.startAt,
           idempotencyKey: input.idempotencyKey || requestId,
         },

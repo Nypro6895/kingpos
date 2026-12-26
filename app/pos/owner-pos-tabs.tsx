@@ -17,7 +17,7 @@ const shortcuts: { id: string; href: string; label: string; icon: OwnerPosIconNa
   { id: "book", href: "/pos/book", label: "Bookings", icon: "booking" },
   { id: "checkIn", href: "/pos/check-in", label: "Check In", icon: "checkin" },
   { id: "report", href: "/pos/report", label: "Reports", icon: "report" },
-  { id: "settings", href: "/pos/settings", label: "Settings", icon: "settings" },
+  { id: "settings", href: "/settings?section=pos-display", label: "Settings", icon: "settings" },
 ];
 
 function OwnerMoreMenu() {

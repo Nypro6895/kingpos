@@ -83,6 +83,9 @@ test("selection contains only the 25 actions that can actually be submitted", ()
   const rows = Array.from({ length: 50 }, (_, index) => item("cases", String(index)));
   assert.deepEqual(model.dashboardSelectionKeys(rows), rows.slice(0, 25).map(row => "cases:" + row.id));
   assert.deepEqual(model.dashboardSelectionKeys([]), []);
+  const earlier = { ...rows[0], version: "2026-12-01T00:00:00.000100Z" };
+  const updated = { ...earlier, version: "2026-12-01T00:00:00.000101Z" };
+  assert.ok(!model.dashboardSelectionKeys([earlier]).includes(model.dashboardSelectionKey(updated)));
 });
 
 test("Central due follow-ups include both record types and earlier days, excluding undated and tomorrow across DST", () => {
@@ -191,7 +194,11 @@ test("the dashboard shares inbox and exact moderation/recovery counts with navig
     react: { cache: renderCache },
     "./auth": { getCurrentPlatformAdminContext: async () => renders.getStore().get("actor") },
     "@/lib/supabase/server": { createAuthenticatedSupabaseServerClient: async () => { clientReads++; return client; } },
-    "./rpc": { callPlatformAdminRpc: async () => assert.fail("No locations permission") },
+    "./rpc": { callPlatformAdminRpc: async name => {
+      assert.equal(name, "dashboard_open_support_inbox");
+      reads.push({ table: "inbox", status: "open" });
+      return { items: [], counts: { new: 0, in_progress: 0 } };
+    } },
     "./inbox": { listSupportInbox: async params => {
       reads.push({ table: "inbox", ...params });
       return { ...emptyPage, counts: { new: 0, in_progress: 0 } };
@@ -215,7 +222,7 @@ test("the dashboard shares inbox and exact moderation/recovery counts with navig
   assert.equal(counts["/admin/inbox"], 0);
   assert.equal(sources.find(source => source.kind === "recovery").items.length, 501);
   assert.equal(sources.find(source => source.kind === "post_safety").items.length, 500);
-  assert.deepEqual(reads.filter(row => row.table === "inbox").map(row => row.status).sort(), ["in_progress", "new"]);
+  assert.deepEqual(reads.filter(row => row.table === "inbox").map(row => row.status), ["open"]);
   assert.deepEqual(reads.filter(row => row.table === "post_safety_cases").map(row => row.range), [[0, 499]]);
   assert.deepEqual(reads.filter(row => row.table === "account_recovery_requests").map(row => row.range), [[0, 499], [500, 999]]);
   reads.length = 0;
@@ -230,6 +237,7 @@ test("the dashboard shares inbox and exact moderation/recovery counts with navig
 test("a failed shared read keeps a working badge but never disguises missing rows as an empty queue", async () => {
   const api = workspace([P.dashboardRead, P.recoveryRead, P.inboxRead], {
     react: { cache: renderCache },
+    "./rpc": { callPlatformAdminRpc: async () => { throw Error("inbox history unavailable"); } },
     "./inbox": { listSupportInbox: async params => {
       if (params.status) throw Error("inbox history unavailable");
       return { ...emptyPage, counts: { new: 4, in_progress: 2 } };

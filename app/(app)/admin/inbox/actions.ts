@@ -19,7 +19,7 @@ export async function updateSupportThreadAction(form: FormData): Promise<AdminAc
   await requirePlatformAdmin(P.inboxManage);
   try {
     const id = assertUuid(field(form, "thread_id"));
-    await callPlatformAdminRpc("update_platform_support_thread", { p_thread_id: id, p_status: field(form, "status"), p_assignment: String(form.get("assignment") || "keep") });
+    await callPlatformAdminRpc("update_reviewed_support_thread", { p_thread_id: id, p_expected_updated_at: field(form, "expected_updated_at"), p_status: field(form, "status"), p_assignment: String(form.get("assignment") || "keep") });
     refresh(id); return { ok: true, message: "Conversation updated." };
   } catch (error) { return { ok: false, message: error instanceof Error ? error.message : "Unable to update this conversation." }; }
 }

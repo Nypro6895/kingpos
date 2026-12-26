@@ -35,6 +35,8 @@ import {
 import { ServicesManager } from "@/app/services/services-manager";
 import { StaffAvailabilityEditor } from "@/app/booking-setup/booking-setup-editors";
 import { StaffPublicProfileEditor } from "@/app/staff/staff-public-profile-editor";
+import { StaffCreationPermission } from "@/app/staff/appointments/staff-create-appointment";
+import { PublicTeamSettingsEditor } from "@/app/salon-settings/public-team-settings-editor";
 import { RecoveryBackOfficePanel } from "./recovery-back-office/recovery-back-office-panel";
 import { staffBookingPreferencesAction } from "@/app/staff/appointments/staff-preferences-actions";
 import "@/app/services/services.css";
@@ -155,11 +157,26 @@ function Content({
     case "booking-availability":
       return <BookingAvailabilityPanel salonId={data.salonId} setup={data.setup} canManageStaffOnlineBooking={data.canManageStaffOnlineBooking} onSaved={reload} />;
     case "staff-team":
-      return <TeamSettingsPanel data={data} onSaved={reload} requestTools={requestTools} initialAddStaff={initialAddStaff} initialStaffQuery={initialStaffQuery} />;
+      return <TeamSettingsPanel data={data} onSaved={reload} requestTools={requestTools} initialAddStaff={initialAddStaff} initialStaffQuery={initialStaffQuery}
+        accessTools={canManageSalonStatus || (data.canViewSalonInformation && data.canManagePublicTeam) ? (
+          <div key={data.salonId} className="grid min-w-0 gap-4">
+            {canManageSalonStatus && <StaffCreationPermission salonId={data.salonId} />}
+            {data.canViewSalonInformation && data.canManagePublicTeam && (
+              <PublicTeamSettingsEditor permissionsSalonId={data.salonId} onSaved={reload}
+                canManageSettings={data.canManagePublicTeam}
+                members={data.staff.map(member => ({
+                  avatarUrl: member.staff_profile_avatar_url, displayName: member.staff_profile_display_name,
+                  id: member.id, isActive: member.is_active, jobTitle: member.job_title,
+                  onlineBookingEnabled: member.online_booking_enabled, profileDisplayOrder: member.profile_display_order,
+                  salonProfileContentPostingEnabled: member.salon_profile_content_posting_enabled,
+                }))} />
+            )}
+          </div>
+        ) : null} />;
     case "payroll":
       return <PayrollSettingsPanel data={data} onSaved={reload} />;
     case "pos-display":
-      return <PosSettingsPanel data={data} onSaved={reload} />;
+      return <PosSettingsPanel data={data} onSaved={reload} allowPortable={canManageSalonStatus} />;
     case "ownership":
       return <OwnershipSettingsPanel data={data} onSaved={reload} />;
     case "close-salon":
@@ -167,7 +184,7 @@ function Content({
     case "staff-workspace":
       return (
         <div className="grid gap-4">
-          <SettingsReadRow label="Legal name" value={<><span>{getStaffLegalName(data.staff) || <WorkspaceText text="Not set" />}</span><Link className="inline-flex min-h-11 items-center text-sm text-teal-700" href="/account"><WorkspaceText text="Edit legal name in Personal" /></Link></>}/>
+          <SettingsReadRow label="Legal name" value={<><span>{getStaffLegalName(data.staff) || <WorkspaceText text="Not set" />}</span><Link className="inline-flex min-h-11 items-center text-sm text-teal-700" href="/settings?section=personal-profile"><WorkspaceText text="Edit legal name in Personal" /></Link></>}/>
           <SettingsChildPage inline title={<WorkspaceText text="Public staff profile"/>}>
           <div className="settings-team-public-profile">
           <StaffPublicProfileEditor

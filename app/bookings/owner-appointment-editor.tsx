@@ -5,6 +5,7 @@ import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-l
 import { bookingPhoneDisplay } from "@/lib/booking-phone-display";
 import { bookingHintStaff } from "@/lib/booking-slot-hints";
 import type { BookingAvailabilitySlot } from "@/lib/booking-availability";
+import { BOOKING_QUOTE_CHANGED, reviewedBookingLines } from "@/lib/booking-reviewed-lines";
 import type { BookingWorkspaceData, BookingWorkspaceItem } from "@/lib/bookings";
 import { ownerAppointmentAddOns, ownerAppointmentIsAddOn, ownerAppointmentEstimate, ownerAppointmentInitialDate, ownerAppointmentLinesForDate, type OwnerAppointmentDraftLine } from "@/lib/owner-appointment-draft";
 import { portableBookingTime } from "@/lib/portable-booking-time";
@@ -76,6 +77,7 @@ export function OwnerAppointmentEditor({ calendarDate, onClose, onCreated, onPen
   const [errorField, setErrorField] = useState("");
   const [availability, setAvailability] = useState<{key:string;slots:BookingAvailabilitySlot[];loading:boolean;error:string}>({key:"",slots:[],loading:false,error:""});
   const [availabilityRevision, setAvailabilityRevision] = useState(0);
+  const [staleQuoteAt, setStaleQuoteAt] = useState<number | null>(null);
   const [selectedStartAt, setSelectedStartAt] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -176,6 +178,8 @@ export function OwnerAppointmentEditor({ calendarDate, onClose, onCreated, onPen
     if (!hasCustomer) return fail("Enter a customer name or select a customer.", "customer");
     if (!lines.length) return fail("Choose at least one service.", "services");
     if (!startAt) return fail("Choose a valid appointment date and time.", "startLocal");
+    const reviewedLines = reviewedBookingLines(slots.find(slot => slot.startAt === selectedStartAt)?.lines);
+    if (staleQuoteAt === Date.parse(startAt) && !reviewedLines) return fail(BOOKING_QUOTE_CHANGED, "startLocal");
     if (!allowAny && lines.some(line => !line.staffId)) return fail("Choose a professional for each service.", "staff");
     if (lines.some(line => line.staffId && !bookingHintStaff(options, line.serviceId, date).some(staff => staff.id === line.staffId))) return fail("Choose a qualified professional for each service.", "staff");
     if (newCustomer && customerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) return fail("Enter a valid email address.", "customer");
@@ -183,6 +187,7 @@ export function OwnerAppointmentEditor({ calendarDate, onClose, onCreated, onPen
     startTransition(async () => {
       try {
         const response = await createOwnerAppointmentAction({
+          reviewedLines,
           confirmationMode, customerId: selectedCustomer?.id ?? "",
           customerName: newCustomer ? customerName : "", customerPhone: newCustomer ? customerPhone : "", customerEmail: newCustomer ? customerEmail : "",
           customerUserId: prefill?.customerUserId, idempotencyKey: key, internalNotes, lines,
@@ -191,7 +196,10 @@ export function OwnerAppointmentEditor({ calendarDate, onClose, onCreated, onPen
         });
         setResult(response); setErrorField(response.field ?? "");
         if (response.ok) { onPendingChange?.(false); onCreated(); if (!response.paymentRequired) onClose(); }
-        else if (response.field === "startLocal" || response.code === "availability_conflict") setAvailabilityRevision(value => value + 1);
+        else if (response.field === "startLocal" || response.code === "availability_conflict") {
+          if (response.message === BOOKING_QUOTE_CHANGED) setStaleQuoteAt(Date.parse(startAt));
+          setAvailabilityRevision(value => value + 1);
+        }
       } catch {
         setResult({ ok: false, message: "Could not save the appointment. Your details are kept. Try again." });
       } finally { submitting.current = false; onPendingChange?.(false); }

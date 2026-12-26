@@ -226,7 +226,7 @@ export function SalonDetailsPanel({
                   <div key={label}>
                     <dt className="text-xs text-zinc-500"><WorkspaceText text={label} /></dt>
                     <dd className="mt-1 break-words font-medium">
-                      {label === "Address" && value ? <SalonAddressLink address={value} /> : <WorkspaceText text={value || "Not provided"} />}
+                      {label === "Address" && value ? <SalonAddressLink address={value} className="inline-flex min-h-11 max-w-full items-center underline decoration-current/30 underline-offset-4 hover:decoration-current" /> : <WorkspaceText text={value || "Not provided"} />}
                     </dd>
                   </div>
                 ))}

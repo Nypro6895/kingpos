@@ -4,12 +4,14 @@ import {paymentConfig,paymentStripe} from './platform-payment';
 import {validCardQuote} from './market-card-rules';
 import {fulfillCreditPayment,expireCreditCheckout,fulfillCampaignCardSetup} from './campaign-payments';
 import {recordMarketTaxInvoice,validateMarketTaxInvoice} from './market-tax';
-export async function syncCardSubscription(subscriptionId:string) {
+export async function syncCardSubscription(subscriptionId:string, expectedPurchaseId?:string) {
  if(!/^sub_[A-Za-z0-9]+$/.test(subscriptionId))throw Error('Invalid subscription.');
  const observed=new Date().toISOString();
  const config=await paymentConfig();
  const sub=await paymentStripe(`subscriptions/${subscriptionId}?expand[]=latest_invoice.payment_intent.latest_charge&expand[]=items.data.price.product`,undefined,undefined,config);
- const id=sub.metadata?.market_card_purchase;if(!id)return false;
+ const id=sub.metadata?.market_card_purchase;
+ if(expectedPurchaseId && id!==expectedPurchaseId)throw Error('Subscription does not match this reconciliation request.');
+ if(!id)return false;
  const client=marketServiceClient();const {data:purchase,error}=await client.from('market_card_purchases').select('*').eq('id',id).single();
  if(error||!purchase||purchase.snapshot.account_id!==config.accountId||sub.livemode!==true||sub.metadata.salon_id!==purchase.salon_id||sub.metadata.plugin_id!==purchase.plugin_id||!validCardQuote(sub,purchase.amount_cents))throw Error('Subscription does not match the saved purchase.');
  const automatic=purchase.snapshot.automatic_tax?.enabled===true;
@@ -45,9 +47,9 @@ export async function processCardEvent(eventId:string) {
  if(event.livemode!==true)return;
  const {error:logError}=await client.from('market_card_events').upsert({id:eventId,type:event.type,object_id:obj?.id??null,status:'pending',attempts:(prior?.attempts??0)+1,updated_at:new Date().toISOString()});if(logError)throw Error('Event could not be recorded.');
  try {
- if(event.type==='payment_intent.succeeded'&&obj.metadata?.campaign_credit_order)await fulfillCreditPayment(obj.id);
+ if(event.type==='payment_intent.succeeded'&&obj.metadata?.campaign_credit_order)await fulfillCreditPayment(obj.id,obj.metadata.campaign_credit_order);
  if(event.type==='checkout.session.completed'&&obj.metadata?.campaign_card_setup)await fulfillCampaignCardSetup(obj.id);
- if(event.type==='checkout.session.expired'&&obj.metadata?.campaign_credit_order)await expireCreditCheckout(obj.metadata.campaign_credit_order);
+ if(event.type==='checkout.session.expired'&&obj.metadata?.campaign_credit_order)await expireCreditCheckout(obj.metadata.campaign_credit_order,obj.id);
  let subscription=event.type.startsWith('customer.subscription.')?obj.id:obj.subscription;
  let invoice=obj.invoice;
  // Event objects retain their original API shape. Newer Stripe versions omit

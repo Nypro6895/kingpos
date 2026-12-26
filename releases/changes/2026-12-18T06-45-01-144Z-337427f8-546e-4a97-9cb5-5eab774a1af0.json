@@ -1,0 +1,31 @@
+{
+  "kind": "change",
+  "changeId": "store-campaign-payment-delivery-20261218",
+  "status": "working",
+  "summary": "Retry failed manual ad credit expirations and validate the provider mode and reference before fulfillment.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/campaign-payments.ts",
+    "app/api/campaigns/payment-webhook/route.ts",
+    "tests/campaign-payment-delivery.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "dependencies": [],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\store-native-20261217-2359",
+    "commit": "db83cba64568baeeb14dfb303b6a17fb71773a89"
+  },
+  "validation": [
+    {
+      "result": "pending",
+      "name": "Isolated campaign checkout and webhook regression"
+    }
+  ],
+  "id": "337427f8-546e-4a97-9cb5-5eab774a1af0",
+  "recordedAt": "2026-12-18T06:45:01.144Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-native-20261217-2359",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

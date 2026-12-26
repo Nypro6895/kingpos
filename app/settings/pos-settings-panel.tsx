@@ -10,6 +10,7 @@ import { PortableNativeModeSettings } from "@/app/pos/portable/portable-native-m
 import { PortablePairSettings } from "@/app/pos/settings/portable-pair-settings";
 import { SettingsGroupForm } from "@/app/pos/settings/settings-group-form";
 import { serviceCategoryColor } from "@/lib/pos-service-catalog";
+import { DEFAULT_CUSTOMER_DISPLAY_RECEIPT_BACKGROUND_URL, DEFAULT_CUSTOMER_DISPLAY_PROMO_SLIDE_URL } from "@/lib/pos-display-default-assets";
 import { normalizeWorkspacePreferences } from "@/lib/pos-workspace-preferences";
 import {
   saveDirectPosGroup,
@@ -23,8 +24,10 @@ import {
 
 export function PosSettingsPanel({
   data,
+  allowPortable = false,
 }: {
   data: Extract<DirectData, { kind: "pos-display" }>;
+  allowPortable?: boolean;
   onSaved: () => Promise<void>;
 }) {
   const __vt = useWorkspaceTranslation();
@@ -40,7 +43,10 @@ export function PosSettingsPanel({
   const save = (form: FormData) => saveDirectPosGroup(data.salonId, form);
   return (
     <div className="settings-pos-compact grid gap-4">
-      <PortableNativeModeSettings />
+      {allowPortable && <a className="inline-flex min-h-11 items-center font-medium text-teal-700" href="/pos/portable">
+        <WorkspaceText text="Open Portable POS" />　›
+      </a>}
+      <PortableNativeModeSettings showOpenLink={false} />
       {data.canManagePlugins && <PluginMarketSettings key={data.salonId} salonId={data.salonId} group="pos" />}
       <SettingsDetails inline open>
         <summary className="cursor-pointer font-semibold">
@@ -210,19 +216,25 @@ export function PosSettingsPanel({
                 "customer_background_image",
                 "Background image",
                 v.customerBackgroundImagePath,
+                v.customerBackgroundImageUrl,
+                DEFAULT_CUSTOMER_DISPLAY_RECEIPT_BACKGROUND_URL,
               ],
               [
                 "customer_left_ad_image",
                 "Left promotion image",
                 v.customerLeftAdImagePath,
+                v.customerLeftAdImageUrl,
+                DEFAULT_CUSTOMER_DISPLAY_PROMO_SLIDE_URL,
               ],
               [
                 "customer_right_ad_image",
                 "Right promotion image",
                 v.customerRightAdImagePath,
+                v.customerRightAdImageUrl,
+                null,
               ],
             ] as const
-          ).map(([name, label, path]) => (
+          ).map(([name, label, path, currentUrl, fallbackUrl]) => (
             <div
               className="settings-pos-image-row grid gap-2 border-t border-zinc-100 pt-3"
               key={name}
@@ -241,7 +253,12 @@ export function PosSettingsPanel({
                   accept="image/png,image/jpeg,image/webp"
                 />
               </label>
-              <Check name={`remove_${name}`} label={__vt("Remove saved image")} />
+              {(currentUrl || fallbackUrl) && <figure className="grid min-w-0 gap-1">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img loading="lazy" className="max-h-32 max-w-full rounded-md object-contain" src={currentUrl || fallbackUrl || undefined} alt={__vt(label)} />
+                <figcaption className="text-xs text-zinc-500"><WorkspaceText text={currentUrl ? "Current custom image" : "Default image"} /></figcaption>
+              </figure>}
+              {path && <Check name={`remove_${name}`} label={__vt("Remove saved image")} />}
             </div>
           ))}
         </SettingsGroupForm>
@@ -264,7 +281,15 @@ export function PosSettingsPanel({
               <WorkspaceText text="Windows download is unavailable." />
             </p>
           )}
-          <p className="text-sm text-zinc-600"><WorkspaceText text="Use one ID and 4-digit passcode on the POS and customer screen. Manage both together in Device pairs above." /></p>
+          {data.canManagePortable && <p className="text-sm text-zinc-600"><WorkspaceText text="Use one ID and 4-digit passcode on the POS and customer screen. Manage both together in Device pairs above." /></p>}
+        </div>
+      </SettingsDetails>
+      <SettingsDetails inline>
+        <summary><WorkspaceText text="Data & sync" /></summary>
+        <div className="grid gap-2 text-sm text-zinc-600">
+          <p><WorkspaceText text="Tickets save on the device and upload when connected. Check the sync icon for progress." /></p>
+          <p><WorkspaceText text="Reports update after each device reconnects." /></p>
+          <p><WorkspaceText text="Closing the app keeps saved tickets. Do not clear app or browser data before upload finishes." /></p>
         </div>
       </SettingsDetails>
     </div>

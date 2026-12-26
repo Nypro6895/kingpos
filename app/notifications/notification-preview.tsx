@@ -15,6 +15,7 @@ import { NOTIFICATION_READ_QUERY } from "@/lib/notification-read-state";
 import { closeRetainedNotificationPreview, forgetRetainedNotificationPreview, getRetainedNotificationOpen, getServerRetainedNotificationOpen, NotificationPreviewReadError, openRetainedNotificationPreview, readRetainedNotificationPreview, resetRetainedNotificationPreviews, subscribeRetainedNotificationOpen, type RetainedNotificationOpen } from "@/lib/notification-preview-client";
 import type { RetainedNotificationPreviewPayload } from "@/lib/notification-presentation";
 import { BookingNotificationActions } from "./notification-list";
+import { NotificationActionLabel, NotificationMeta, NotificationTitle } from "./notification-meta";
 import { NotificationRelaySummary } from "@/app/service-relay/notification-relay-summary";
 import styles from "./notification-preview.module.css";
 import { nativeAvailable } from "@/lib/app-local-availability";
@@ -204,10 +205,11 @@ function NotificationPreviewSession({ id, viewerId, retainedRequest }: { id: str
     <header className={styles.header}><h2 id="notification-preview-title"><WorkspaceText text="Notification" /></h2><button type="button" className={styles.close} aria-label={translate("Close notification")} onClick={dismiss}>×</button></header>
     <div className={styles.body}>
       {unavailable ? <p role="status"><WorkspaceText text="This notification is no longer available." /></p> : error ? <div role="alert"><WorkspaceText text={error} /><button type="button" className={styles.link} onClick={() => setRetry(value => value + 1)}><WorkspaceText text="Retry" /></button></div> : payload ? <>
-        <h3 className={styles.title}>{payload.item.title}</h3>
+        <h3 className={styles.title}><NotificationTitle item={payload.item} /></h3>
         {payload.relay ? <NotificationRelaySummary offerId={payload.relay.offerId} salonId={payload.relay.salonId} onPresented={acknowledgeRelay} /> : <>
-          {payload.item.body && <p className={styles.summary}>{payload.item.body}</p>}
+          {payload.item.body && <p className={payload.item.appointmentSummary ? styles.appointment : styles.summary}>{payload.item.body}</p>}
           {payload.item.appointmentSummary && payload.item.appointmentSummary !== payload.item.body && <p className={styles.summary}>{payload.item.appointmentSummary}</p>}
+          <p className={styles.meta}><NotificationMeta item={payload.item} /></p>
           <div className={styles.actions}><BookingNotificationActions key={`${id}:${payload.item.booking?.updatedAt ?? "info"}`} item={payload.item} isCurrent={current}
             targetScoped={Boolean(retainedRequest)} targetSalonId={retainedPayload?.target.salonId ?? undefined}
             onReload={() => { forgetRetainedNotificationPreview(id, viewerId, scope); setRetry(value => value + 1); }} onResolved={() => {
@@ -215,10 +217,10 @@ function NotificationPreviewSession({ id, viewerId, retainedRequest }: { id: str
             dismiss();
           }} /></div>
         </>}
-        <p className={styles.meta}>{payload.item.meta}</p>
+        {payload.relay && <p className={styles.meta}><NotificationMeta item={payload.item} /></p>}
         {payload.destination.href !== "/notifications" && (crossWorkspaceDetails
-          ? <a className={styles.link} href={`/notifications/open/${id}?mode=destination`} onClick={dismiss}><WorkspaceText text={linkLabel} /></a>
-          : <Link prefetch={false} className={styles.link} href={detailsHref ? detailsHref.pathname + detailsHref.search + detailsHref.hash : payload.destination.href} onClick={dismiss}><WorkspaceText text={linkLabel} /></Link>)}
+          ? <a className={styles.link} href={`/notifications/open/${id}?mode=destination`} onClick={dismiss}><NotificationActionLabel label={linkLabel} /></a>
+          : <Link prefetch={false} className={styles.link} href={detailsHref ? detailsHref.pathname + detailsHref.search + detailsHref.hash : payload.destination.href} onClick={dismiss}><NotificationActionLabel label={linkLabel} /></Link>)}
         {["failed", "unavailable"].includes(readStatus ?? "") && <div className={styles.readError} role="status"><WorkspaceText text={readStatus === "unavailable" ? "This notification is no longer available." : "Could not save the viewed status yet."} /><button type="button" className={styles.link} onClick={() => { if (current()) retryNotificationRead(id); }}><WorkspaceText text="Retry" /></button></div>}
       </> : <p role="status"><WorkspaceText text="Loading notification…" /></p>}
     </div>

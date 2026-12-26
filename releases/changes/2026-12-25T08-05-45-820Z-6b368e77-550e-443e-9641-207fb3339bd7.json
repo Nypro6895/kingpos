@@ -1,0 +1,128 @@
+{
+  "kind": "change",
+  "changeId": "notification-clarity-20261225",
+  "status": "ready",
+  "summary": "Hiện đúng thợ và giờ từng người khi thông báo lịch hẹn. Bổ sung ba mức riêng tư cho thông báo đẩy, nội dung theo quyền và ngôn ngữ, đồng bộ chuông, hộp thư và POS. Áp dụng ba migration theo thứ tự trước web và dựng lại gói giao diện iOS. Còn kiểm tra APNs và thiết bị thật khi phát hành.",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "DEPLOY_QUEUE.md",
+    "app/api/notifications/preferences/route.ts",
+    "app/navigation-shell.tsx",
+    "app/notifications/notification-center-client.tsx",
+    "app/notifications/notification-center-frame.tsx",
+    "app/notifications/notification-list.tsx",
+    "app/notifications/notification-meta.tsx",
+    "app/notifications/notification-preview.module.css",
+    "app/notifications/notification-preview.tsx",
+    "app/pos/portable/portable-booking-notifications.module.css",
+    "app/pos/portable/portable-booking-notifications.tsx",
+    "app/settings/notification-preferences-panel.module.css",
+    "app/settings/notification-preferences-panel.tsx",
+    "lib/notification-catalog.ts",
+    "supabase/migrations/20261225115000_notification_preview_settings.sql",
+    "supabase/migrations/20261225115500_notification_event_copy.sql",
+    "supabase/migrations/20261225120000_notification_clarity.sql",
+    "tests/notification-center-ui.test.mjs",
+    "tests/notification-clarity.full-schema.test.mjs",
+    "tests/notification-clarity.integration.test.mjs",
+    "tests/notification-event-copy.integration.test.mjs",
+    "tests/notification-inbox-clarity.browser.test.mjs",
+    "tests/notification-marker-history.browser.test.mjs",
+    "tests/notification-preferences-ui.test.mjs",
+    "tests/notification-preferences.test.mjs",
+    "tests/notification-preview-ui.test.mjs",
+    "tests/notification-read-redirect-chain.test.mjs",
+    "tests/notification-retained-shell.browser.test.mjs",
+    "tests/notification-row-workspace-navigation.browser.test.mjs",
+    "tests/portable-counter-attention.browser.test.mjs",
+    "tests/staff-customer-notification-content-ui.test.mjs"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\notification-clarity-20261225\\frozen-f014cc54dc",
+    "commit": "f014cc54dcca5a707bfbf9ca256d366141d3d725"
+  },
+  "validation": [
+    {
+      "name": "Next.js production build and 597 offline assets",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\notification-clarity-20261225\\build2.log"
+    },
+    {
+      "name": "TypeScript noEmit",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\notification-clarity-20261225\\type-final.exit"
+    },
+    {
+      "name": "391 scoped checks incl. APNs preparation, privacy at send time, assignment, cancellation, revisions, settings, navigation and Portable",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\notification-clarity-20261225\\targeted-final.log"
+    },
+    {
+      "name": "Full isolated Supabase with 551 migrations, authenticating test participants, inbox, preview, three modes and 43 non-booking event codes under three roles",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\notification-clarity-20261225\\full-final-fixture\\notification-clarity.json"
+    },
+    {
+      "name": "Chromium and WebKit inbox and bell at 24 sizes incl. 900x650, desktop, tablet and landscape",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\notification-clarity-20261225\\inbox-tests.log"
+    },
+    {
+      "name": "EN/VI preferences at 23 sizes, permission and account reset checks",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\notification-clarity-20261225\\preferences\\settings-ui-verification.json"
+    },
+    {
+      "name": "Scoped ESLint zero errors, one pre-existing image warning",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\notification-clarity-20261225\\scoped-lint.log"
+    },
+    {
+      "name": "No new project lint errors compared to b0dc75b (18 pre-existing errors outside this patch)",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\notification-clarity-20261225\\lint-comparison.json"
+    }
+  ],
+  "dependencies": [],
+  "id": "6b368e77-550e-443e-9641-207fb3339bd7",
+  "recordedAt": "2026-12-25T08:05:45.820Z",
+  "worktree": "C:\\Reylumi-worktrees\\notification-clarity-20261225",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "DEPLOY_QUEUE.md": "23071624baffdcc7cc634eaba966b17e56e707aa3e5516cdf232c0c8311a95f8",
+    "app/api/notifications/preferences/route.ts": "24f4306aec95d5d76ff190d434bfc0c4ce1ab71a4b39e4de911289a016b57b8e",
+    "app/navigation-shell.tsx": "8de15dfd1a5ff232f842d236b9c792a0d5a545b3f5e9040c040f0b6636771542",
+    "app/notifications/notification-center-client.tsx": "abb6ca0f5b07494a83ea209e34aa444739e2331c2f8693d41052416cf45bda65",
+    "app/notifications/notification-center-frame.tsx": "8548aa7759e82bb1cc2dd0870898905577db582154aa2b6b97cf171ceab8e793",
+    "app/notifications/notification-list.tsx": "1f5bd1b485362f11b293e31447bc14f8f850dda637b08158dd8fc86b12a8d249",
+    "app/notifications/notification-meta.tsx": "68e551601e4ce1eac0738d21e9121965f60f02412dda1a2873d507271863488e",
+    "app/notifications/notification-preview.module.css": "1456bf0f756a5fcf32ce0d8f0397186f2739752ec0f5aeff20c4b8371cb93bb9",
+    "app/notifications/notification-preview.tsx": "062e14c36d8f52733b297d6e0d506fa6c3b4145aaec7ee62234aac06b47731d2",
+    "app/pos/portable/portable-booking-notifications.module.css": "ef899863f013a4d847e731421243aba898c3d2016cf393927c4bf4a8249df9bc",
+    "app/pos/portable/portable-booking-notifications.tsx": "cb667898aa4d1b470cbde920814c0837f14abfab7b2e6f71a4a442e662ca935e",
+    "app/settings/notification-preferences-panel.module.css": "05f60261a256e0594ab9d3bee3f41282126569d24243a63c0b40a41d1a5da1f6",
+    "app/settings/notification-preferences-panel.tsx": "c1d4cb55f9cd948ece67abe20687a05e975157303b8e9e071753f688f77743b0",
+    "lib/notification-catalog.ts": "7a19f386f993e0acaa5c78ee2dd9aeded7913d1f66806fae2bd263defc637a5c",
+    "supabase/migrations/20261225115000_notification_preview_settings.sql": "88818c1b8aa6743254b7077b7f00afad13020861418e16823f9700a99b86c310",
+    "supabase/migrations/20261225115500_notification_event_copy.sql": "e97f27276b33917d050a6fc7b7c9a20822804b38072e7d911f0fad4f26fc3620",
+    "supabase/migrations/20261225120000_notification_clarity.sql": "aaca63287cc6b5f84c31370497adbb676b21f5410e91b9952a5e5ffb0f0787a2",
+    "tests/notification-center-ui.test.mjs": "03723010fadaf39f3db98f3fac71a44f9a3f17cb08c47c3757e729cc61958cbc",
+    "tests/notification-clarity.full-schema.test.mjs": "8e39c7fc184322e4e05a2d42be11f4853f5a772eb49e31f68f28c116240a8d7c",
+    "tests/notification-clarity.integration.test.mjs": "5224f385acf081a9eb33aa4138f094f252921f126dd5fefa757b56a549e866ad",
+    "tests/notification-event-copy.integration.test.mjs": "ff1e801149b437681e30ccef51e3c264cddd60e6bf0b1d223331d7ecf5a36b5c",
+    "tests/notification-inbox-clarity.browser.test.mjs": "249eca9c5064ddf4b7102ca6a6fc61a5a8f85f2de42dddda613deec58f1e0a53",
+    "tests/notification-marker-history.browser.test.mjs": "7240ecf612972b276d5dba139b18ef26bf573b614c285cb5b2d3339d4d328b18",
+    "tests/notification-preferences-ui.test.mjs": "e3de95a66a1c16d051b133e08c08253b358b8b9ef1d5696cc412e497c66f30a6",
+    "tests/notification-preferences.test.mjs": "350e19a9af229696d3f67353fc5b7ea2a299a5ec2c109d7df20d769deaa838c1",
+    "tests/notification-preview-ui.test.mjs": "18a5eaf9470122624b3e2e5b947b818df64b634fd0cc754ebe1b5d32fb4d1851",
+    "tests/notification-read-redirect-chain.test.mjs": "1042206dabc82e6e085e4e7546647a3d99ad2f16be098847a293318341371d9b",
+    "tests/notification-retained-shell.browser.test.mjs": "df397788d1472f5c2fbb3deec83d96347d5821581930ef72acee1b90d3b5cd50",
+    "tests/notification-row-workspace-navigation.browser.test.mjs": "b55f8025f50cd3f87e0766a5e7ebab2d39af100036f4de97e9a86b1ab3263029",
+    "tests/portable-counter-attention.browser.test.mjs": "caa1e298c5f519f39b817841f8007635c8b4d300de6d4c3e348394c33d5b5827",
+    "tests/staff-customer-notification-content-ui.test.mjs": "05260cb591c66a2953daf0ca168ed89a03177edd5af9da3c25d4b04e058577db"
+  }
+}

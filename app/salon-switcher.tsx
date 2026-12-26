@@ -1,5 +1,7 @@
 import { getWorkspaceTranslation } from "@/lib/workspace-language-server";
 import { NavigationShell } from "@/app/navigation-shell";
+import { showOwnerTools } from "@/app/role-more-groups";
+import { RoleMoreAccess } from "@/components/role-more-access";
 import { GuestNavigationShell } from "@/app/guest-navigation-shell";
 import {
   ROLE_NAVIGATION,
@@ -252,5 +254,7 @@ export async function getSalonSwitcherProps(context: CurrentBusinessContext) {
 export async function SalonSwitcher({ children, context }: { children: React.ReactNode; context: CurrentBusinessContext }) {
   const props = await getSalonSwitcherProps(context);
   if (!props) return <GuestNavigationShell>{children}</GuestNavigationShell>;
-  return <NavigationShell {...props}>{children}<Suspense fallback={null}><PendingNotificationSummary context={context}/></Suspense></NavigationShell>;
+  return <RoleMoreAccess ownerTools={showOwnerTools(props.currentWorkspace)}>
+    <NavigationShell {...props}>{children}<Suspense fallback={null}><PendingNotificationSummary context={context}/></Suspense></NavigationShell>
+  </RoleMoreAccess>;
 }

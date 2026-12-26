@@ -258,7 +258,10 @@ test("desktop and mobile navigation keep the same permitted destinations and acc
   };
   const full = render({ roleSlug: "platform_owner", permissions: Object.values(permissions) });
   assert.equal(full[0], "/admin");
-  assert.equal(new Set(full).size, 19);
+  assert.equal(new Set(full).size, 20);
+  assert.equal(full[1], "/admin/traffic");
+  assert.deepEqual(render({ roleSlug: "operations_admin", permissions: [permissions.access, permissions.dashboardRead] }), ["/admin"]);
+  assert.ok(!render({ roleSlug: "platform_owner", permissions: [permissions.access] }).includes("/admin/traffic"));
   const reviewer = render({ roleSlug: "reviewer", permissions: [permissions.access, permissions.locationsRead] });
   assert.deepEqual(reviewer, ["/admin/locations", "/admin/attention", "/admin/claims", "/admin/verification"]);
   assert.deepEqual(render({ roleSlug:"support", permissions:[permissions.access, permissions.inboxRead] }), ["/admin/inbox"]);

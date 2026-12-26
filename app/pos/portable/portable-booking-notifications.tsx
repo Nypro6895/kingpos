@@ -1,8 +1,8 @@
 "use client";
-import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
+import { WorkspaceText, useWorkspaceLocale, useWorkspaceTranslation } from "@/components/workspace-language";
 import { confirmNoShowHistory } from "@/components/booking-ui/no-show-confirmation";
 import { useTransientOverlay } from "@/components/overlay-dismissal";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { portableManageBooking } from "./actions";
 import { usePosResourceRefresh } from "@/lib/pos-workspace-sync";
@@ -16,6 +16,12 @@ export function PortableBookingNotifications({ salonId, timezone, canConfirm, sc
   salonId: string; timezone: string; canConfirm: boolean; scope?: string; identity?: string; syncEnabled?: boolean; canViewAppointments?: boolean;
 }) {
   const translate = useWorkspaceTranslation();
+  const locale = useWorkspaceLocale();
+  const dates = useMemo(() => ({
+    clock: new Intl.DateTimeFormat(locale, { timeZone: timezone, timeStyle: "short" }),
+    day: new Intl.DateTimeFormat(locale, { timeZone: timezone, dateStyle: "medium" }),
+    link: new Intl.DateTimeFormat("en-US", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }),
+  }), [locale, timezone]);
   const id = useId(), root = useRef<HTMLDivElement>(null), bell = useRef<HTMLButtonElement>(null), closeButton = useRef<HTMLButtonElement>(null);
   const revision = useRef(0), confirming = useRef(false), viewing = useRef(false), alive = useRef(true);
   const confirmedResults = useRef(new Map<string, string>());
@@ -122,9 +128,11 @@ export function PortableBookingNotifications({ salonId, timezone, canConfirm, sc
     } catch { if (alive.current) setActionError({ message: "Could not confirm this appointment. Reconnect and review its current status.", code: "retryable" }); }
     finally { confirming.current = false; if (alive.current) { setBusy(null); void refresh(); } }
   }
-  const count = page.attentionCount + local.attentionCount + (offline && !local.attentionCount && local.pendingCount ? 1 : 0);
-  const errors = [...(actionError ? [{ ...actionError, key: "action" }] : []), ...(error && error !== actionError?.message ? [{ message: error, code: errorCode, key: "read" }] : [])];
-  const groups = [
+  const appointmentCount = canViewAppointments ? page.attentionCount : 0;
+  const syncCount = scope && syncEnabled ? local.attentionCount + (offline && !local.attentionCount && local.pendingCount ? 1 : 0) : 0;
+  const count = appointmentCount + syncCount;
+  const errors = !canViewAppointments ? [] : [...(actionError ? [{ ...actionError, key: "action" }] : []), ...(error && error !== actionError?.message ? [{ message: error, code: errorCode, key: "read" }] : [])];
+  const groups = !canViewAppointments ? [] : [
     { title: "Needs confirmation", items: page.items.filter(item => item.actionable) },
     { title: "Updates", items: page.items.filter(item => !item.actionable) },
   ];
@@ -146,23 +154,37 @@ export function PortableBookingNotifications({ salonId, timezone, canConfirm, sc
     </button>
     <span className="sr-only" role="status"><WorkspaceText text={announcement} /></span>
     <section id={id} hidden={!open} className={`${styles.panel} ${styles.compactPanel}`} aria-label={translate("POS notifications")}>
-      <div className={styles.heading}><div><h2 id={id + "-title"}><WorkspaceText text="Notifications" /></h2>{count > 0 && <span className={styles.headingCount}>{count}</span>}</div><button ref={closeButton} className={styles.close} type="button" aria-label={translate("Close POS notifications")} onClick={close}>×</button></div>
+      <div className={styles.heading}>
+        <div>
+          <h2 id={id + "-title"}><WorkspaceText text="Notifications" /></h2>
+          {count > 0 && <p className={styles.breakdown}>
+            {canViewAppointments && loaded && <span>{translate("Appointments")} <b>{appointmentCount}</b></span>}
+            {scope && syncEnabled && <span>{locale === "vi-VN" ? "Đồng bộ" : "Sync"} <b>{syncCount}</b></span>}
+          </p>}
+        </div>
+        <button ref={closeButton} className={styles.close} type="button" aria-label={translate("Close POS notifications")} onClick={close}>×</button>
+      </div>
       <section className={styles.appointmentGroup} aria-label={translate("Appointments")}>
         {!canViewAppointments && <p className={styles.message}><WorkspaceText text="Appointment access is not available for this POS ID." /></p>}
         {canViewAppointments && !loaded && !errors.length && <p role="status" className={styles.message}><WorkspaceText text="Loading appointments…" /></p>}
         {offline && canViewAppointments && <p className={styles.message}><WorkspaceText text="Offline. Showing the last appointment update. Connect before responding." /></p>}
         {canViewAppointments && !canConfirm && page.items.some(item => item.actionable) && <p className={styles.message}><WorkspaceText text="View only. Ask someone with booking access to confirm." /></p>}
         {errors.map(item => <div key={item.key} role="alert" className={styles.message}><p className={styles.error}><WorkspaceText text={posUserMessage(item.message)} /></p>{item.code === "auth_required" ? <button type="button" className={styles.secondary} onClick={signIn}><WorkspaceText text="Open sign-in settings" /></button> : <button type="button" className={styles.secondary} disabled={offline || !!busy} onClick={() => { setActionError(null); void refresh(); }}><WorkspaceText text="Retry" /></button>}</div>)}
-        {loaded && page.items.length === 0 && <p className={styles.message}><WorkspaceText text="No recent appointment updates." /></p>}
+        {canViewAppointments && loaded && page.items.length === 0 && <p className={styles.message}><WorkspaceText text="No recent appointment updates." /></p>}
         {groups.map(group => group.items.length > 0 && <section key={group.title} aria-label={translate(group.title)}>
         <h3 className={styles.groupHeading}><WorkspaceText text={group.title} /></h3>
         <ul className={styles.list}>{group.items.map(item => {
-          const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(item.startAt)).map(part => [part.type, part.value]));
+          const start = new Date(item.startAt);
+          const parts = Object.fromEntries(dates.link.formatToParts(start).map(part => [part.type, part.value]));
+          const staff = item.staffNames.map(name => name.trim()).filter(Boolean).join(", ");
           const href = "/pos/portable/book?date=" + parts.year + "-" + parts.month + "-" + parts.day + "&bookingId=" + encodeURIComponent(item.bookingId) + (item.eventId ? "&counterEventId=" + encodeURIComponent(item.eventId) : "");
           return <li className={`${styles.item} ${styles.appointmentItem}`} key={item.id}>
-            <div className={styles.details}><strong><WorkspaceText text={item.customerName} /></strong>{!item.actionable && <p className={styles.updateKind}><WorkspaceText text={counterAppointmentTitle(item.kind)} /></p>}
-              <p><time dateTime={item.startAt}>{new Intl.DateTimeFormat("en-US", { timeZone: timezone, dateStyle: "medium", timeStyle: "short" }).format(new Date(item.startAt))}</time></p>
-              <p>{item.serviceNames.join(", ") || translate("Appointment")} · {item.staffNames.join(", ") || translate("Unassigned")}</p>
+            <div className={styles.details}>
+              <strong dir="auto">{item.customerName.trim() || translate("Customer")}</strong>
+              <time dateTime={item.startAt}><b>{dates.clock.format(start)}</b> · {dates.day.format(start)}</time>
+              <p className={styles.staff}><span>{translate("Staff")}</span> <bdi>{staff || translate("Unassigned")}</bdi></p>
+              {!item.actionable && <p className={styles.updateKind}><WorkspaceText text={counterAppointmentTitle(item.kind)} /></p>}
+              <p>{item.serviceNames.join(", ") || translate("Appointment")}</p>
             </div>
             <div className={styles.footer}>
               {item.actionable && <button type="button" className={styles.confirm} disabled={!canConfirm || offline || !!busy} onClick={() => void confirm(item)}><WorkspaceText text={busy === item.id ? "Confirming…" : "Confirm"} /></button>}
@@ -171,7 +193,7 @@ export function PortableBookingNotifications({ salonId, timezone, canConfirm, sc
             </div>
           </li>;
         })}</ul></section>)}
-        {page.cursor && <button type="button" className={styles.loadMore} disabled={offline || !!busy} onClick={() => void more()}><WorkspaceText text={busy === "page" ? "Loading…" : "Older appointment updates"} /></button>}
+        {canViewAppointments && page.cursor && <button type="button" className={styles.loadMore} disabled={offline || !!busy} onClick={() => void more()}><WorkspaceText text={busy === "page" ? "Loading…" : "Older appointment updates"} /></button>}
       </section>
       {scope && syncEnabled && <PortableSyncIndicator scope={scope} embedded expanded={open} onSummaryChange={localChanged} />}
     </section>

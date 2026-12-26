@@ -102,14 +102,21 @@ export async function dispatchBookingMessages() {
   if (!url || !key) return { configured: false, processed: 0 };
   const readiness = await bookingMessageReadiness();
   const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data, error } = await client.rpc("claim_booking_messages", { p_limit: 20, p_email_ready: readiness.email, p_sms_ready: readiness.sms });
+  const reservation = crypto.randomUUID();
+  const reserve = (limit: number, recovery: boolean) => client.rpc("reserve_booking_deliveries", {
+    p_reservation: reservation, p_limit: limit, p_email_ready: readiness.email, p_sms_ready: readiness.sms, p_recovery: recovery,
+  });
+  const { data, error } = await reserve(20, false);
   if (error) throw new Error("Unable to claim booking notifications.");
   const deliver = async (messages: Message[]) => {
     await deliverClaimedMessages(messages, message => message.channel === "sms"
       ? "sms:" + (normalizePhoneForIdentity(message.recipient) || message.recipient)
       : "email:" + message.recipient.trim().toLowerCase(), async message => {
+      const started = await client.rpc("begin_booking_delivery", { p_message_id: message.id, p_reservation: reservation });
+      if (started.error || started.data !== true) throw new Error("Unable to start the reserved booking notification.");
       const result = await sendBookingMessage(message);
-      const update = await client.from("booking_message_outbox").update({ ...result, updated_at: new Date().toISOString() }).eq("id", message.id).eq("state", "sending");
+      const update = await client.from("booking_message_outbox").update({ ...result, updated_at: new Date().toISOString() })
+        .eq("id", message.id).eq("state", "sending").is("dispatch_reservation", null).select("id").single();
       if (update.error) throw new Error("Unable to save notification outcome; send remains locked for review.");
     });
   };
@@ -119,7 +126,7 @@ export async function dispatchBookingMessages() {
   await deliver(messages);
   let recovered = 0;
   if (messages.length < 20) {
-    const recovery = await client.rpc("claim_booking_link_recovery_messages", { p_limit: 20 - messages.length, p_email_ready: readiness.email, p_sms_ready: readiness.sms });
+    const recovery = await reserve(20 - messages.length, true);
     if (recovery.error) throw new Error("Unable to claim requested booking links.");
     const requested = (recovery.data ?? []) as Message[];
     await deliver(requested);

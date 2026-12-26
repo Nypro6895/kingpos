@@ -1,0 +1,40 @@
+{
+  "dependencies": [
+    "admin-workspace-20261222"
+  ],
+  "kind": "change",
+  "summary": "Khắc phục các lỗi audit luồng đặt hẹn, POS, đối soát, giao tin, thông báo, Admin và dọn mã đã được xác minh",
+  "validation": [
+    {
+      "result": "pending",
+      "name": "Audit regression"
+    }
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\audit-fixes-20261225",
+    "commit": "370b92ddc77211ad084bd57550fbb4787b26a708"
+  },
+  "changeId": "audit-fixes-20261225",
+  "files": [
+    "lib/public-booking.ts",
+    "lib/pos-ticket-calculations.ts",
+    "lib/daily-pos-report.ts",
+    "lib/booking-notifications.ts",
+    "lib/notification-experience.ts",
+    "app/api/payments/reconcile/route.ts",
+    "app/staff/today/owner-attention-panel.tsx",
+    "app/bookings/booking-workspace-client.tsx",
+    "lib/platform-admin/dashboard-workspace.ts",
+    "DEPLOY_QUEUE.md"
+  ],
+  "status": "working",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "id": "d790bbfe-7440-4025-8c21-1e93a507f167",
+  "recordedAt": "2026-12-25T07:40:51.141Z",
+  "worktree": "C:\\Reylumi-worktrees\\audit-fixes-20261225",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

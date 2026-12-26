@@ -351,7 +351,7 @@ function ReadonlyField({ label, value }: ProfileFieldProps) {
       <span className="text-xs font-semibold uppercase text-zinc-500">
         <WorkspaceText text={label} />
       </span>
-      <span className="flex min-h-11 items-center rounded-md border border-zinc-200 bg-zinc-50 px-3 text-sm font-semibold text-zinc-950">
+      <span className="flex min-h-11 min-w-0 items-center [overflow-wrap:anywhere] rounded-md border border-zinc-200 bg-zinc-50 px-3 text-sm font-semibold text-zinc-950">
         {displayValue(value)}
       </span>
     </div>
@@ -825,7 +825,7 @@ export function AccountProfileEditor({
         status: "connected",
       });
       resetPhoneOtpState();
-      if (input.selectionRequired) router.push("/welcome/phone?next=/activity");
+      if (input.selectionRequired) router.push(compact ? "/welcome/phone?next=/my-place" : "/welcome/phone?next=/activity");
       router.refresh();
     }, 900);
   }
@@ -906,7 +906,7 @@ export function AccountProfileEditor({
           result.phoneClaim?.status === "connected" &&
           result.phoneClaim.selectionRequired
         ) {
-          router.push("/welcome/phone?next=/activity");
+          router.push(compact ? "/welcome/phone?next=/my-place" : "/welcome/phone?next=/activity");
         }
         router.refresh();
       } catch {
@@ -1207,7 +1207,7 @@ export function AccountProfileEditor({
                         </span>
                       ) : (
                         <button
-                          className="min-h-11 text-xs font-semibold text-[#d65c2b] hover:underline disabled:opacity-50"
+                          className="!min-h-11 text-xs font-semibold text-[#d65c2b] hover:underline disabled:opacity-50"
                           disabled={busy}
                           type="button"
                           onClick={values.phone ? saveProfile : beginEdit}
@@ -1230,7 +1230,7 @@ export function AccountProfileEditor({
 
               {!editing ? (
                 <button
-                  className="min-h-9 shrink-0 rounded-md px-2 text-sm font-semibold text-brand-orange transition hover:bg-brand-orange-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950"
+                  className="min-h-11 min-w-11 shrink-0 rounded-md px-2 text-sm font-semibold text-brand-orange transition hover:bg-brand-orange-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-950"
                   aria-label={
                     compact ? __vt("Edit personal information") : undefined
                   }
@@ -1253,7 +1253,7 @@ export function AccountProfileEditor({
                     type="file"
                   />
                   <button
-                    className="min-h-10 rounded-md border border-zinc-300 px-3 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-50 disabled:cursor-wait disabled:opacity-60"
+                    className="!min-h-11 rounded-md border border-zinc-300 px-3 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-50 disabled:cursor-wait disabled:opacity-60"
                     disabled={busy}
                     onClick={() => fileInputRef.current?.click()}
                     type="button"
@@ -1268,7 +1268,7 @@ export function AccountProfileEditor({
                   </button>
                   {avatarPreviewUrl ? (
                     <button
-                      className="min-h-10 rounded-md border border-zinc-300 px-3 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-50 disabled:cursor-wait disabled:opacity-60"
+                      className="!min-h-11 rounded-md border border-zinc-300 px-3 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-50 disabled:cursor-wait disabled:opacity-60"
                       disabled={busy}
                       onClick={removeAvatar}
                       type="button"
@@ -1286,14 +1286,14 @@ export function AccountProfileEditor({
               className="flex flex-wrap items-center gap-x-4 text-xs text-zinc-600"
             >
               <Link
-                className="inline-flex min-h-9 items-center hover:text-orange-600"
-                href="/account"
+                className="inline-flex min-h-11 min-w-11 items-center hover:text-orange-600"
+                href="/settings?section=personal-profile"
               >
                 <WorkspaceText text="Account settings" />
               </Link>
               <Link
-                className="inline-flex min-h-9 items-center hover:text-orange-600"
-                href="/settings/login-security"
+                className="inline-flex min-h-11 min-w-11 items-center hover:text-orange-600"
+                href="/settings?section=login-security"
               >
                 <WorkspaceText text="Security" />
               </Link>
@@ -1383,7 +1383,7 @@ export function AccountProfileEditor({
               >
                 <div className="flex items-center justify-end gap-2">
                   <button
-                    className="min-h-10 rounded-md border border-zinc-300 px-4 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-50 disabled:cursor-wait disabled:opacity-60"
+                    className="!min-h-11 rounded-md border border-zinc-300 px-4 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-50 disabled:cursor-wait disabled:opacity-60"
                     disabled={busy}
                     onClick={cancelEdit}
                     type="button"
@@ -1391,7 +1391,7 @@ export function AccountProfileEditor({
                     <WorkspaceText text="Cancel" />
                   </button>
                   <button
-                    className="min-h-10 rounded-md bg-zinc-950 px-5 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-wait disabled:opacity-60"
+                    className="!min-h-11 rounded-md bg-zinc-950 px-5 text-sm font-semibold text-white transition hover:bg-zinc-800 disabled:cursor-wait disabled:opacity-60"
                     disabled={busy}
                     onClick={saveProfile}
                     type="button"

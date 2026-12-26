@@ -238,6 +238,7 @@ export function SettingsHubClient({
             (!item.owner || s.owner) &&
             (!item.permission || s.owner || s.permissions[item.permission] ||
               (item.kind === "booking" && (s.permissions["salon_settings.view"] || s.permissions["staff.manage"] || s.permissions["booking.manage"])) ||
+              (item.kind === "pos-display" && s.permissions["tickets.manage"]) ||
               (item.kind === "payroll" && s.permissions["payroll.manage"])),
         )
         .map((item) => ({
@@ -342,6 +343,9 @@ export function SettingsHubClient({
             <p>
               <WorkspaceText text="Contact our team about app functionality, records, calculations or account access." />
             </p>
+            <Link className="inline-flex min-h-11 items-center text-orange-700 underline" href="/help">
+              <WorkspaceText text="Browse the Help guides" />
+            </Link>
             <Link className="text-orange-700 underline" href="/support">
               <WorkspaceText text="Send a request & view my conversations" />
             </Link>

@@ -17,7 +17,7 @@ const mocks={
  'next/link':`import React from'react';export default function Link({href,prefetch,children,onClick,...props}){return<a {...props} href={href} onClick={onClick}>{children}</a>}`,
  'next/navigation':`const params=new URLSearchParams(location.search);export const usePathname=()=>location.pathname;export const useSearchParams=()=>params;export const useRouter=()=>({refresh:()=>{throw Error('Forbidden whole-route refresh')}});`,
  '@/components/experience-scope':`export const useExperienceScope=()=>window.retainedUI.experience;`,
- '@/components/workspace-language':`import React from'react';export const WorkspaceText=({text})=><>{text}</>;export const useWorkspaceTranslation=()=>text=>text;`,
+ '@/components/workspace-language':`import React from'react';export const WorkspaceText=({text})=><>{text}</>;export const useWorkspaceLocale=()=>'en-US';export const useWorkspaceTranslation=()=>text=>text;`,
  '@/components/use-dialog-viewport':`export const useDialogViewport=()=>{};`,
  '@/components/overlay-dismissal':`export const useNativeDialogNavigation=()=>{};`,
  '@/lib/notification-client':`export const NOTIFICATIONS_VIEWED='fixture-viewed',NOTIFICATIONS_REFRESH='fixture-refresh';export const queueViewedNotification=()=>{};export const readFeedItems=items=>items;`,

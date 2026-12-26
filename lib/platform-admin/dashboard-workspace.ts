@@ -4,7 +4,7 @@ import { cache } from "react";
 import { getCurrentPlatformAdminContext } from "./auth";
 import { PLATFORM_ADMIN_PERMISSIONS as P } from "@/types/platform-admin";
 import { callPlatformAdminRpc } from "./rpc";
-import { listSupportInbox } from "./inbox";
+import { listSupportInbox, type SupportInboxItem } from "./inbox";
 import { searchPlatformAdminReports } from "./reports";
 import { searchPlatformAdminUsers } from "./users";
 import { createAuthenticatedSupabaseServerClient } from "@/lib/supabase/server";
@@ -28,7 +28,10 @@ type WorkCounts = Record<string, number | null>;
 const renderReads = cache((): { dashboard: boolean; navigation: boolean; workCounts?: Promise<WorkCounts | null> } =>
   ({ dashboard: false, navigation: false }));
 const readClient = cache(() => createAuthenticatedSupabaseServerClient());
-const firstInboxPage = cache(() => listSupportInbox({ status: "new", page: "1", pageSize: "100" }));
+const openInbox = cache(() => callPlatformAdminRpc<{
+  counts: { new: number; in_progress: number };
+  items: Omit<SupportInboxItem, "customer_email">[];
+}>("dashboard_open_support_inbox"));
 const TABLE_PAGE_SIZE = 500;
 
 async function readReviewPage(client: AdminClient, kind: ReviewKind, offset: number, count: boolean) {
@@ -66,7 +69,7 @@ export const loadAdminNavigationCounts = cache(async (): Promise<Record<string, 
   const shared = render.dashboard && can(P.dashboardRead);
   const results = await Promise.allSettled([
     render.workCounts,
-    can(P.inboxRead) ? (shared ? firstInboxPage().catch(() => listSupportInbox({ pageSize: "1" })) : listSupportInbox({ pageSize: "1" })) : null,
+    can(P.inboxRead) ? (shared ? openInbox().catch(() => listSupportInbox({ pageSize: "1" })) : listSupportInbox({ pageSize: "1" })) : null,
     can(P.reportsRead) && client ? reviewCount(client, "post_safety", shared) : null,
     can(P.recoveryRead) && client ? reviewCount(client, "recovery", shared) : null,
     // Match search_platform_admin_reports. The legacy queue RPC includes post moderation.
@@ -149,10 +152,8 @@ export const loadAdminDashboardWorkspace = cache(async (): Promise<DashboardQueu
       }));
     }),
     source("inbox", async () => {
-      const statuses = await Promise.all(["new", "in_progress"].map(status => collectAdminPages(page =>
-        status === "new" && page === 1 ? firstInboxPage() : listSupportInbox({ status, page: String(page), pageSize: "100" }))));
-      return statuses.flat().map(row => ({
-        id: row.id, kind: "inbox", title: row.customer_name, reference: reference(row.id), preview: row.preview,
+      return (await openInbox()).items.map(row => ({
+        id: row.id, version: row.updated_at, kind: "inbox", title: row.customer_name, reference: reference(row.id), preview: row.preview,
         status: row.status, priority: row.needs_delivery_review ? "high" : "normal", createdAt: row.created_at,
         assignedUserId: row.assigned_user_id, assignee: row.assignee, href: `/admin/inbox/${row.id}`,
       }));
@@ -160,7 +161,7 @@ export const loadAdminDashboardWorkspace = cache(async (): Promise<DashboardQueu
     source("cases", async () => {
       const statuses = await Promise.all(OPEN_REPORT_STATUSES.map(status => collectAdminPages(page => searchPlatformAdminReports({ status, page: String(page), pageSize: "100" }))));
       return statuses.flat().map(row => ({
-        id: row.id, kind: "cases", title: reportTitle(row,row.preview), reference: row.report_number, preview: [row.preview?.reporter_name||row.preview?.guest_name||"Reporter not recorded", reportCustomerMessage(row.preview?.description??null,row.preview)?.slice(0,140)||row.subject?.label||reportCategoryLabel(row.category)].join(" · "),
+        id: row.id, version: row.updated_at, kind: "cases", title: reportTitle(row,row.preview), reference: row.report_number, preview: [row.preview?.reporter_name||row.preview?.guest_name||"Reporter not recorded", reportCustomerMessage(row.preview?.description??null,row.preview)?.slice(0,140)||row.subject?.label||reportCategoryLabel(row.category)].join(" · "),
         status: row.status, priority: row.priority, createdAt: row.created_at, assignedUserId: row.assignee?.user_id ?? null,
         assignee: row.assignee?.display_name ?? null, href: `/admin/reports/${row.id}`,
         // These IDs come from server joins in get_admin_report_previews. Never infer a link from free text.

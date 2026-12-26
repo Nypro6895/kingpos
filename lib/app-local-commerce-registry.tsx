@@ -4,6 +4,8 @@ import Link from"next/link";
 import Image from"next/image";
 import{CampaignWorkspace}from"@/app/campaigns/campaign-workspace";
 import{CampaignActivation}from"@/app/campaigns/campaign-entry";
+import { MarketTargetAccessNotice } from "@/components/market-target-access-notice";
+import { useOwnerToolsVisibility } from "@/components/role-more-access";
 import{AppLocalMarketOrderView}from"@/components/app-local-market-order";
 import{AppLocalDepositSettingsView}from"@/components/app-local-deposit-settings";
 import styles from"@/components/owner-campaign.module.css";
@@ -25,10 +27,17 @@ function CampaignDetail({data}:{data:AppLocalPublicCampaign}){
 }
 function CommercePage({context,path,navigate}:AppLocalPageProps){
  const url=new URL(path,"https://reylumi.com"),campaign=url.pathname==="/campaigns",deposit=url.pathname==="/market/booking-deposit/settings",order=url.pathname.startsWith("/market/orders/"),name=campaign?"owner.campaigns":deposit?"owner.deposit-settings":order?"owner.market-order":"public.campaign",id=url.pathname.split("/").at(-1)!,args=order?{orderId:id}:!campaign&&!deposit?{campaignId:id}:{};
- const resource=useAppLocalResource<AppLocalCampaigns|AppLocalDepositSettings|AppLocalMarketOrder|AppLocalPublicCampaign>(context?.context.scope,name,args);
+ const ownerTools = useOwnerToolsVisibility();
+ // The bundled campaigns read has no salon argument. Never show a cached
+ // workspace or its payment controls for another salon's explicit link.
+ const targets = url.searchParams.getAll("salon");
+ const denied = campaign && (ownerTools === false || context?.access?.ownerWorkspace === false ||
+   targets.length > 1 || targets.length === 1 && targets[0] !== context?.context.salonId);
+ const resource=useAppLocalResource<AppLocalCampaigns|AppLocalDepositSettings|AppLocalMarketOrder|AppLocalPublicCampaign>(context?.context.scope,name,args,{ enabled: !denied });
  const depositData=deposit?resource.data as AppLocalDepositSettings|undefined:undefined;
  useEffect(()=>{if(depositData&&(!depositData.active||!depositData.state.installed))navigate("/market/booking-deposit");},[depositData,navigate]);
  const title=campaign?"Campaigns":deposit?"Booking Deposit":order?"Payment order":"Campaign";
+ if (denied) return <MarketTargetAccessNotice />;
  if(!resource.data)return <main className="p-6" aria-busy={resource.loading||resource.refreshing}><h1 className="text-2xl font-semibold">{title}</h1>{resource.error?<><p role="alert">{resource.error}</p><button className="mt-4 rounded border px-4 py-2" onClick={()=>void resource.refresh()}>Try again</button></>:<p role="status">Opening…</p>}</main>;
  if(campaign){const data=resource.data as AppLocalCampaigns;return data.wallet.installed?<CampaignWorkspace {...data} initialTab={url.searchParams.get("tab")==="settings"?"settings":"campaigns"} initialCreditView={url.searchParams.get("payment")==="attention"?"payment":url.searchParams.get("credits")==="needed"&&!data.wallet.auto_topup_enabled?"add":undefined}/>:<CampaignActivation/>;}
   if(depositData){if(!depositData.active||!depositData.state.installed)return <main className="p-6" aria-busy="true"><h1>Booking Deposit</h1></main>;if(url.searchParams.has("salon")&&url.searchParams.get("salon")!==depositData.salonId)return <main className="p-6"><h1>Booking Deposit</h1><p role="alert">Select the salon used for this purchase, then try again.</p><Link href="/market/booking-deposit">Back to plugin</Link></main>;return <AppLocalDepositSettingsView {...depositData} query={{}}/>;}

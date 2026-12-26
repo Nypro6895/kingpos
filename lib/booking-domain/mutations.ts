@@ -11,6 +11,7 @@ import {
 } from "@/lib/booking-domain/errors";
 import { resolveBookingCustomer } from "@/lib/booking-domain/customer-identity";
 import { deriveBookingLineSnapshots } from "@/lib/booking-domain/service-snapshots";
+import { BOOKING_QUOTE_CHANGED } from "@/lib/booking-reviewed-lines";
 import type {
   BookingCancellationInput,
   BookingNoShowInput,
@@ -228,6 +229,17 @@ export async function createCanonicalBookingForCurrentSalon(
       return lineSnapshots;
     }
 
+    const review = input.reviewedLines;
+    if (review && (!Array.isArray(review) || review.length !== lineSnapshots.data.length ||
+      lineSnapshots.data.some((line, index) => {
+        const original = review[index];
+        return !original || original.serviceId !== line.service_id || original.price !== Number(line.unit_price) ||
+          Date.parse(original.startAt) !== Date.parse(line.scheduled_start_at ?? "") ||
+          Date.parse(original.endAt) !== Date.parse(line.scheduled_end_at ?? "");
+      }))) {
+      return bookingFailure("availability_conflict", BOOKING_QUOTE_CHANGED, "startLocal");
+    }
+
     const { data: atomicResult, error } = await context.supabase.rpc("create_owner_booking_atomic", {
       p_customer: {
         id: customerResolution.data.created ? null : customerResolution.data.customer.id,
@@ -244,7 +256,8 @@ export async function createCanonicalBookingForCurrentSalon(
         p_end_at: input.endAt,
         p_idempotency_key: input.idempotencyKey ?? null,
         p_internal_notes: input.internalNotes ?? null,
-        p_lines: lineSnapshots.data,
+        p_lines: lineSnapshots.data.map((line, index) => input.lines[index].autoAssigned && line.line_type === "service"
+          ? { ...line, auto_assigned: true } : line),
         p_overbooking_override_reason: input.overbookingOverrideReason ?? null,
         p_public_notes: input.publicNotes ?? null,
         p_salon_id: context.salon.id,
@@ -255,6 +268,7 @@ export async function createCanonicalBookingForCurrentSalon(
     });
 
     if (error) {
+      if (error.code === "PBQ02") return bookingFailure("availability_conflict", BOOKING_QUOTE_CHANGED, "startLocal");
       throw error;
     }
 

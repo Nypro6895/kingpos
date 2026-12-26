@@ -82,7 +82,7 @@ test('GPS auto, header and sort searches preserve the committed fixed scope when
   const request=api.calls.find(call=>call.kind==='search');assert.ok(request);
   assert.equal(request.input.scopePolicy,'fixed','current committed response wins over the older initial response');
   assert.equal(request.input.locationSource,'gps');assert.equal(request.input.latitude,coordinates.latitude);
-  assert.equal(api.calls.find(call=>call.kind==='history').args[3],'fixed','refresh URL keeps the same committed scope');
+  assert.equal(api.calls.find(call=>call.kind==='history').args[2],'fixed','refresh URL keeps the same committed scope');
  }
 });
 
@@ -91,7 +91,7 @@ test('GPS defaults remain expandable when committed scope is expandable or absen
   const api=harness({providerFails:false,searchFails:false,committedScope,initialScope:'fixed'});
   await api.actions.runGpsSearch(coordinates);
   assert.equal(api.calls.find(call=>call.kind==='search').input.scopePolicy,'expandable');
-  assert.equal(api.calls.find(call=>call.kind==='history').args[3],'expandable');
+  assert.equal(api.calls.find(call=>call.kind==='history').args[2],'expandable');
  }
  const changing=harness({providerFails:false,searchFails:false,committedScope:'expandable'});
  await changing.actions.runGpsSearch(coordinates);
@@ -108,7 +108,7 @@ test('an explicit GPS scope selection overrides either committed policy without 
   assert.equal(request.scopePolicy,chosenScope);assert.equal(request.query,'gold ideas');assert.equal(request.category,'Hair');
   assert.equal(request.target,'salons');assert.equal(request.sort,'closest');assert.equal(request.location,area.label);
   assert.equal(request.latitude,coordinates.latitude);assert.equal(request.longitude,coordinates.longitude);
-  assert.equal(api.calls.find(call=>call.kind==='history').args[3],chosenScope);
+  assert.equal(api.calls.find(call=>call.kind==='history').args[2],chosenScope);
  }
 });
 

@@ -5,7 +5,7 @@ export const WINDOWS_PORTABLE_HELP: HelpGuide = {
   title: "Windows Portable: daily use, settings and turns",
   summary: "Run the front desk, adjust staff turns, configure POS and keep saved work in sync on Windows.",
   roles: ["owner", "staff"],
-  entry: { href: "/pos/settings", label: "Open POS settings" },
+  entry: { href: "/settings?section=pos-display", label: "Open POS settings" },
   prerequisite: "Prepare an active POS ID and passcode from your salon manager. Initial sign-in and offline preparation need internet. Settings require an authorized owner or manager account; a shared POS ID only has its assigned actions.",
   steps: [
     { title: "Prepare your Windows checkout", body: "Install the Windows app from POS settings, sign in and confirm the salon. Keep it online until Offline readiness reports ready." },

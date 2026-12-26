@@ -29,6 +29,32 @@ const visit = {
 };
 const plain = value => JSON.parse(JSON.stringify(value));
 
+test('repeated service prefills consume individual booked staff in the current priced cart only', () => {
+  const rows = ['A','B'].map((staffId,index) => Object.freeze({
+    bookingLineId:String(index+1),serviceId:'manicure',serviceName:'Manicure',staffId,staffName:staffId,
+  }));
+  const draft = selection.appointmentWaitingSelection({...visit,appointmentAssignments:Object.freeze(rows)},services,staff);
+  const suggest = (priced,available=staff,assignments=draft.appointmentAssignments) =>
+    selection.appointmentServiceStaffId(assignments,'manicure',available,priced);
+  const a = {service_id:'manicure',staff_id:'A'}, b = {...a,staff_id:'B'};
+  assert.equal(draft.selectedStaffId,'A');
+  assert.equal(suggest([a]),'B');
+  assert.equal(suggest([b]),'A');
+  assert.equal(suggest([a,b]),null);
+  assert.equal(suggest([a,a]),null);
+  assert.equal(suggest([{...a,staff_id:'other'}]),null);
+  assert.equal(suggest([{...a,service_id:'pedicure'}]),'A');
+  assert.equal(suggest([a],new Set(['A'])),null);
+  assert.equal(suggest([],staff,rows.map(row=>({...row,bookingLineId:''}))),null);
+  assert.equal(suggest([a],staff,rows.map(row=>({...row,staffId:'A'}))),'A');
+  assert.equal(suggest([a],staff,[rows[0],{...rows[1],staffId:null}]),null);
+  assert.equal(suggest([a],staff,plain(rows)),'B');
+  assert.equal(suggest([]),'A');
+  const requested = [visit.requestedServices[0],visit.requestedServices[0],visit.requestedServices[1]];
+  assert.deepEqual(plain(selection.remainingRequestedServices(requested,[a])),visit.requestedServices);
+  assert.deepEqual(plain(selection.remainingRequestedServices(requested,[a,b])),[visit.requestedServices[1]]);
+});
+
 test('the actual live draft action mapper retains booked staff metadata for display snapshots', () => {
   const source = ts.createSourceFile('actions.ts',fs.readFileSync('app/pos/actions.ts','utf8'),ts.ScriptTarget.Latest,true);
   const mapper = source.statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === 'normalizeRequestedService');

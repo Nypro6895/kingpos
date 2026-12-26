@@ -386,7 +386,7 @@ function SessionMiniList({
 }
 
 export function LoginSecurityQuickEditor({
-  detailHref = "/settings/login-security",
+  detailHref = "/settings?section=login-security",
   overview,
   variant = "drawer",
   passwordOnly = false,

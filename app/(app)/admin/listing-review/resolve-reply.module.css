@@ -1,0 +1,121 @@
+.root {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: var(--admin-ink);
+}
+
+.root button, .root a {
+  min-height: var(--admin-control, 44px);
+  max-width: 100%;
+  min-width: 0;
+  font-size: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.root a {
+  display: inline-flex;
+  align-items: center;
+}
+
+.root button:disabled {
+  cursor: not-allowed;
+}
+
+.editor, .field, .preview, .internal {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.editor {
+  margin-top: 12px;
+  gap: 12px;
+  max-width: 48rem;
+}
+
+.field, .cases legend {
+  font-weight: 600;
+}
+
+.field select, .field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--admin-control, 44px);
+  border: 1px solid var(--admin-border);
+  border-radius: var(--admin-radius);
+  padding: 8px 12px;
+  background: white;
+  color: var(--admin-ink);
+  font-size: 16px;
+  font-weight: 400;
+  scroll-margin-block: calc(var(--admin-bar, 56px) + 16px);
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+/* The surrounding review panel wraps controls. A native closed select has
+   room for one line only. The full address is repeated below the control. */
+.field:has(> select) {
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}
+
+.root .editor .field select {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.cases {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.hint {
+  color: var(--admin-muted);
+  font-size: 13px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.option {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: var(--admin-control, 44px);
+  padding-block: 8px;
+  border-bottom: 1px solid var(--admin-border);
+  cursor: pointer;
+}
+
+.option input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--admin-link);
+}
+
+.option:hover, .option:focus-within, .option:has(input:checked) {
+  background: var(--admin-selected);
+}
+
+.preview, .internal, .success, .error {
+  padding: 12px;
+  border-radius: var(--admin-radius);
+  border: 1px solid var(--admin-border);
+  white-space: pre-wrap;
+}
+
+.preview { background: var(--admin-selected); }
+.internal { background: white; }
+.success { margin-top: 8px; background: var(--admin-success-soft); color: var(--admin-success); }
+.error { background: var(--admin-danger-soft); color: var(--admin-danger); }
+.buttons { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }

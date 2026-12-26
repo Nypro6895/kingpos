@@ -22,7 +22,7 @@ export async function loadSettingsHub() {
     const owner = isOwnerMembership(target.currentMembership);
     // resolveSettingsTarget loads this membership's current grants, not the
     // active workspace's. Ownership reads its own protected roster on entry.
-    const permissions = ["salon_settings.view","salon_profile.view","services.view","booking.view","booking.manage","staff.view","staff.manage","payroll.view","payroll.manage","tickets.view"]
+    const permissions = ["salon_settings.view","salon_profile.view","services.view","booking.view","booking.manage","staff.view","staff.manage","payroll.view","payroll.manage","tickets.view","tickets.manage"]
       .map(code => [code, hasPermissionForRender(code, target)] as const);
     // Preserve the existing wire shape for previously installed clients.
     const owners: Awaited<ReturnType<typeof getSalonOwnerRoster>>["owners"] = [], ownersError: string | null = null;

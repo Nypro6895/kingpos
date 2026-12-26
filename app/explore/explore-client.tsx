@@ -8,19 +8,14 @@ import { selectExploreEditorialPosts } from "@/lib/explore-post-presentation";
 import { useTransientOverlay } from "@/components/overlay-dismissal";
 import { SalonAddressLink } from "@/components/salon-address-link";
 import { SalonPostPreview } from "@/components/salon-post-preview";
-import { ExploreInspirationPost } from "./explore-inspiration-post";
+
 import { ExploreSalonCard } from "./explore-salon-card";
 import { RewardDiscovery } from "@/components/rewardlumi/reward-discovery";
 import { ExploreSocialProvider } from "@/components/explore-social";
-import { PostIdentity } from "@/components/post-identity";
 
 import type { ExploreFeedItem } from "@/types/explore";
 
-
-import {SalonTrustLine,SalonVerifiedBadge} from "@/components/salon-trust-line";
 import {salonPopularPrice} from "@/lib/salon-identity";
-import { resolveNailCoverImage, isDefaultNailImage } from "@/lib/default-nail-images";
-import { NailIllustrationCredit } from "@/components/nail-illustration-credit";
 
 import { rememberExplorePreferenceAction } from "@/app/explore/actions";
 import { readExploreStartupInteraction, clearExploreStartupInteraction } from "@/lib/explore-startup-interaction";
@@ -31,9 +26,9 @@ import { ExploreAutoLoad } from "@/app/explore/explore-auto-load";
 import { isExploreAheadCancellation, watchExploreAheadAvailability } from "@/lib/explore-ahead-buffer";
 import { readPriorityScheduler } from "@/lib/read-priority-scheduler";
 import { useExperienceScope } from "@/components/experience-scope";
-import { ExploreEditorialHeading } from "./explore-editorial";
+
 import { ExploreLookEditorial, ExploreSalonDirectory, ExploreBookingEditorial } from "./explore-editorial-sections";
-import { exploreEditorialHref } from "@/lib/explore-editorial";
+
 import { ExploreSearchFilters } from "./explore-search-filters";
 import { exploreFilterParams } from "@/lib/explore-filter-state";
 import { useExploreSearchMedia } from "@/lib/use-explore-search-media";
@@ -51,9 +46,9 @@ import { fetchExploreSearchPage } from "@/lib/explore-search-client";
 import { fetchExploreGpsArea } from "@/lib/location/explore-gps-area-client";
 import type { ExploreGpsArea } from "@/types/explore-gps-area";
 import { classifyExploreSearchError, exploreSearchErrorMessage } from "@/lib/explore-search-rpc";
-import { ExploreBookButton, ExploreSalonLove } from "@/components/explore-account-actions";
+
 import { ExploreAdSlot } from "@/components/explore-advertising";
-import { SavePostAuthProvider, SavePostButton } from "@/app/saved-post/save-post-button";
+import { SavePostAuthProvider } from "@/app/saved-post/save-post-button";
 import {
   ReylumiIcon,
   type ReylumiIconName,
@@ -230,13 +225,6 @@ type DesktopDiscoveryFilterState = {
   trust: "any" | "silver" | "gold";
   time: "any" | "morning" | "afternoon" | "evening";
 };
-type DesktopPopularFilterChip = {
-  category?: string;
-  label: string;
-  more?: string;
-  query?: string;
-};
-
 function cleanCategory(category: string) {
   return category && category !== "All" ? category : "";
 }
@@ -297,27 +285,6 @@ function formatDisplayLocation(value: string) {
   }
 
   return location;
-}
-
-function formatDistance(distanceMiles: number | null) {
-  if (distanceMiles === null) {
-    return null;
-  }
-
-  if (distanceMiles < 10) {
-    return `${distanceMiles.toFixed(1)} mi`;
-  }
-
-  return `${Math.round(distanceMiles)} mi`;
-}
-
-function phoneHref(phone: string | null) {
-  if (!phone) {
-    return null;
-  }
-
-  const normalized = phone.replace(/[^\d+]/g, "");
-  return normalized ? `tel:${normalized}` : null;
 }
 
 function salonProfileHref(salonId: string) {
@@ -425,16 +392,6 @@ function isTechnicalFixtureLabel(value: string) {
   return /^\[e2e\]/i.test(value.trim()) || /\b20\d{10,}\b/.test(value);
 }
 
-function displaySalonName(name: string) {
-  const trimmed = name.trim();
-
-  if (isTechnicalFixtureLabel(trimmed)) {
-    return "Featured salon";
-  }
-
-  return trimmed.replace(/\s+/g, " ") || "Featured salon";
-}
-
 function displayDiscoveryLabel(value: string | null | undefined) {
   const trimmed = value?.trim();
 
@@ -464,53 +421,13 @@ function cardServiceLabel(salon: ExploreSearchResult) {
   return null;
 }
 
-function featuredServiceLine(salon: ExploreSearchResult) {
-  const candidates = [
-    salon.featuredServiceName,
-    salon.bookableServiceName,
-    salon.serviceNames[0],
-    salon.featuredServiceCategory,
-    salon.serviceCategories[0],
-  ];
-
-  for (const candidate of candidates) {
-    const label = displayDiscoveryLabel(candidate);
-
-    if (label) {
-      return label;
-    }
-  }
-
-  return candidates.some(Boolean) ? "Featured service" : null;
-}
-
 function cardDetailLine(salon: ExploreSearchResult) {
   return salonPopularPrice(salon) ?? cardServiceLabel(salon) ?? "";
-}
-
-
-function salonAvailabilityLine(salon: ExploreSearchResult) {
-  if (salon.nextAvailabilityLabel) {
-    return salon.nextAvailabilityLabel;
-  }
-
-  if (salon.operatingStatus.isOpen) {
-    return salon.operatingStatus.closesAtLocal
-      ? `Open until ${salon.operatingStatus.closesAtLocal}`
-      : "Open now";
-  }
-
-  return salon.operatingStatus.nextOpensLabel ?? null;
 }
 
 const ExplorePostContext = createContext<{viewerId: string | null; viewer: PostCommentViewer; items: ExploreInspirationItem[]}>({viewerId: null, viewer:{userId:null,isAuthenticated:false,canModerate:false,canReplyAsSalon:false},items: []});
 function inspirationTarget(item: ExploreInspirationItem): PostCommentTarget {
   return {salonId: item.salonId, sourceId: item.contentId, sourceType: item.contentType === "look" ? "salon_profile_look" : "salon_profile_update", title: item.captionExcerpt};
-}
-function useInspirationHidden(item?: ExploreInspirationItem) {
-  const {viewerId} = useContext(ExplorePostContext);
-  const hidden = useHiddenPosts(viewerId);
-  return Boolean(item && hidden.includes(postIdentity(inspirationTarget(item))));
 }
 
 function inspirationDetailHref(item: ExploreInspirationItem) {
@@ -530,24 +447,6 @@ function inspirationDurationLabel(item: ExploreInspirationItem) {
     ? formatDuration(item.bookingMeta.durationMinutes)
     : null;
 }
-
-function inspirationDistanceLabel(item: ExploreInspirationItem) {
-  const distance = item.bookingMeta.distanceMiles;
-
-  if (distance === null) {
-    return null;
-  }
-
-  return distance < 10 ? `${distance.toFixed(1)} mi` : `${Math.round(distance)} mi`;
-}
-
-
-function inspirationAvailabilityLabel(item: ExploreInspirationItem) {
-  const label = item.bookingMeta.availabilityLabel?.trim();
-  return label && !/^request\s+(?:a|the)\s+time$/i.test(label) ? label : null;
-}
-
-function DesktopInspiredCard({item,onOpen,priority=false}:{item:ExploreInspirationItem;onOpen?:(item:ExploreInspirationItem)=>void;priority?:boolean;editorial?:boolean}) { const {viewer}=useContext(ExplorePostContext);return <ExploreInspirationPost item={item} viewer={viewer} onOpen={onOpen} priority={priority}/>; }
 
 function DesktopExploreLanding({
   content,
@@ -598,7 +497,6 @@ function DesktopExploreLanding({
     </div>
   );
 }
-
 
 function mergeHomeSalons(
   ...groups: ExploreHomeSalon[][]
@@ -1112,80 +1010,6 @@ function feedMatchesDesktopDiscovery(item: ExploreFeedItem, filters: DesktopDisc
   }], filters, structured ? "All" : category).length > 0;
 }
 
-function desktopFilterChipsForCategory(
-  category: string,
-  inspirationItems: ExploreInspirationItem[],
-  services: ExplorePopularService[],
-): DesktopPopularFilterChip[] {
-  const normalizedCategory = cleanCategory(category).toLowerCase();
-  const keywordScores = new Map<string, { label: string; score: number }>();
-
-  function addKeyword(label: string | null, score: number) {
-    const cleanedLabel = label?.replace(/^#+/, "").replace(/\s+/g, " ").trim();
-
-    if (!cleanedLabel || cleanedLabel.length < 3 || cleanedLabel.length > 28) {
-      return;
-    }
-
-    const key = cleanedLabel.toLowerCase();
-    const current = keywordScores.get(key);
-    keywordScores.set(key, {
-      label: current?.label ?? cleanedLabel,
-      score: (current?.score ?? 0) + score,
-    });
-  }
-
-  inspirationItems.forEach((item) => {
-    const itemCategory = (item.serviceCategory ?? "").toLowerCase();
-
-    if (normalizedCategory && itemCategory !== normalizedCategory) {
-      return;
-    }
-
-    const popularity =
-      1 + Math.log2(Math.max(1, (item.saveTarget.saveCount ?? 0) + 1));
-    addKeyword(item.serviceName, popularity * 3);
-    addKeyword(item.serviceCategory, popularity);
-
-    for (const match of item.captionExcerpt?.matchAll(/#([a-z0-9][a-z0-9-]{2,27})/gi) ?? []) {
-      addKeyword(match[1]?.replace(/-/g, " ") ?? null, popularity * 2);
-    }
-  });
-
-  const postKeywordChips: DesktopPopularFilterChip[] = [...keywordScores.values()]
-    .sort((left, right) => right.score - left.score || left.label.localeCompare(right.label))
-    .map(({ label }) => ({ label, query: label }));
-  const serviceChips: DesktopPopularFilterChip[] = services
-    .filter(
-      (service) =>
-        !normalizedCategory || service.category.toLowerCase() === normalizedCategory,
-    )
-    .sort((left, right) => right.salonCount - left.salonCount)
-    .map((service) => ({
-      label: service.category,
-      query: service.category,
-    }));
-  const chips = [
-    ...postKeywordChips,
-    ...serviceChips,
-    { label: "Open now", more: "available_today" },
-    { label: "Under $60", more: "under_60" },
-    { label: "Gold LUMI Truth", more: "trust_gold" },
-  ];
-  const seen = new Set<string>();
-
-  return chips.filter((chip) => {
-    const key = chip.label.toLowerCase();
-
-    if (seen.has(key)) {
-      return false;
-    }
-
-    seen.add(key);
-    return true;
-  }).slice(0, 9);
-}
-
 function sectionHeader({
   actionHref,
   actionLabel = "View all",
@@ -1217,20 +1041,6 @@ function sectionHeader({
       ) : null}
     </div>
   );
-}
-
-function PublicSalonProfilesSection({ salons, selectedCategory = "", editorial = false, location = "" }: { salons: ExploreSearchResult[]; selectedCategory?: string; editorial?: boolean; location?: string }) {
-  const profiles = salons.filter((salon) => salon.hasPublicProfile && UUID_PATTERN.test(salon.id) && salonMatchesDiscoveryCategory(salon, selectedCategory)).slice(0, editorial ? 6 : 12);
-  if (!profiles.length) return null;
-  return <section className="grid gap-3" data-testid="public-salon-profiles">
-    {editorial ? <ExploreEditorialHeading eyebrow="Places to know" title="Recommended for you" description="Get to know the salons, explore their services and find your next favorite place." action={<Link prefetch={false} className="text-sm font-semibold text-brand-orange" href={exploreEditorialHref(selectedCategory, location)}>Explore salons <span aria-hidden>↗</span></Link>} /> : <div className="flex items-center justify-between gap-3">
-      <h2 className="text-base font-semibold text-text-primary">Salons</h2>
-      <Link prefetch={false} className="shrink-0 text-sm font-semibold text-brand-orange" href={`/explore?${new URLSearchParams({ category: cleanCategory(selectedCategory) || "All" })}`}>View all →</Link>
-    </div>}
-    <div className={`grid sm:grid-cols-2 xl:grid-cols-3 ${editorial ? "mt-3 gap-5" : "gap-3"}`}>
-      {profiles.map(salon => <ExploreSalonCard key={salon.id} salon={salon}/>)}
-    </div>
-  </section>;
 }
 
 function CompactSalonCard({salon}:{salon:ExploreHomeSalon}) { return <ExploreSalonCard salon={salon} compact/>; }
@@ -1379,8 +1189,6 @@ function mapSalonToMapSalon(salon: ExploreSearchResult): ExploreMapSalon | null 
     },
   };
 }
-
-
 
 function SalonCard({salon}:{featured?:boolean;imageHref?:string|null;rankAriaLabel:string;rankLabel:string;salon:ExploreSearchResult}) { return <ExploreSalonCard salon={salon}/>; }
 
@@ -2111,101 +1919,6 @@ function ExploreDiscoveryResults({
   );
 }
 
-function DesktopDiscoveryFilterBar({
-  filters,
-  inspirationItems,
-  onChange,
-  onSearchShortcut,
-  onSelectCategory,
-  selectedCategory,
-  services,
-}: {
-  filters: DesktopDiscoveryFilterState;
-  inspirationItems: ExploreInspirationItem[];
-  onChange: (filters: DesktopDiscoveryFilterState) => void;
-  onSearchShortcut: (input: {
-    category?: string;
-    location?: string;
-    query?: string;
-  }) => void;
-  onSelectCategory: (category: string) => void;
-  selectedCategory: string;
-  services: ExplorePopularService[];
-}) {
-  const chips = desktopFilterChipsForCategory(
-    selectedCategory,
-    inspirationItems,
-    services,
-  );
-
-  function update(next: Partial<DesktopDiscoveryFilterState>) {
-    onChange({
-      ...filters,
-      ...next,
-    });
-  }
-
-  function applyChip(chip: DesktopPopularFilterChip) {
-    if (chip.more === "available_today") {
-      update({
-        availability: "open_now",
-        date: "any",
-      });
-      return;
-    }
-
-    if (chip.more === "under_60") {
-      update({
-        more: filters.more.includes("under_60")
-          ? filters.more
-          : [...filters.more, "under_60"],
-        price: "under_75",
-      });
-      return;
-    }
-
-    if (chip.more === "trust_gold") {
-      update({ trust: "gold" });
-      return;
-    }
-
-    if (chip.category) {
-      onSelectCategory(chip.category);
-      return;
-    }
-
-    if (chip.query) {
-      onSearchShortcut({
-        category: cleanCategory(selectedCategory) || undefined,
-        location: filters.location,
-        query: chip.query,
-      });
-    }
-  }
-
-  return (
-    <section
-      aria-label="Popular Explore keywords"
-      className="bg-white p-3 rounded-none border-0 shadow-none"
-      data-testid="desktop-discovery-filters"
-    >
-      <div className="no-scrollbar flex min-w-0 gap-2 overflow-x-auto p-0.5">
-          {chips.map((chip) => (
-            <button
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-surface-muted px-3 text-xs font-semibold text-text-primary ring-1 ring-divider-subtle transition hover:bg-brand-orange-soft hover:text-brand-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
-              key={chip.label}
-              onClick={() => applyChip(chip)}
-              type="button"
-            >
-              <ReylumiIcon className="h-3.5 w-3.5" name="sparkle" />
-              {chip.label}
-            </button>
-          ))}
-      </div>
-    </section>
-  );
-}
-
 function DesktopSectionSkeleton({ title }: { title: string }) {
   return (
     <section
@@ -2409,7 +2122,6 @@ function DesktopProgressiveSections({
     catch { /* Optional navigation cache. */ }
   }, [sessionKey, visibleSectionCount]);
 
-
   return (
     <div className="grid gap-12">
       {sections.slice(0, visibleSectionCount).map((section) => (
@@ -2436,14 +2148,11 @@ function DesktopDiscoveryMarketplace({
   gpsCoordinates,
   location,
   nearYouSalons,
-  onApplySearchShortcut,
-  onSelectCategory,
   selectedCategory,
   strictLocation,
   rewardCoordinates,
 }: {
   activeResults: ExploreSearchResult[];
-  activeDiscoveryResult: ExploreDiscoveryResultKind | null;
   discoveryShortcuts: ExploreDiscoveryShortcut[];
   onDiscoveryShortcutSelect: (shortcut: ExploreDiscoveryShortcut) => void;
   commentViewer: PostCommentViewer;
@@ -2451,15 +2160,7 @@ function DesktopDiscoveryMarketplace({
   gpsCoordinates: GpsCoordinates | null;
   location: string;
   nearYouSalons: ExploreHomeSalon[];
-  onApplySearchShortcut: (input: {
-    category?: string;
-    location?: string;
-    query?: string;
-  }) => void;
-  onCurrentLocation: () => void;
-  onSelectCategory: (category: string) => void;
   selectedCategory: string;
-  workspaceLocation: ExploreInitialLocation;
   strictLocation: boolean;
   rewardCoordinates?: GpsCoordinates | null;
 }) {
@@ -3029,7 +2730,6 @@ export function ExploreClient({
   homeSearchResponse,
   initialSearchMode,
   quickActions,
-  workspaceLocation,
 }: ExploreClientProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -3079,11 +2779,12 @@ export function ExploreClient({
   const [committedGpsContext, setCommittedGpsContext] = useState<ExploreCommittedGpsContext | null>(null);
   useEffect(() => () => { gpsRequestVersion.current += 1; gpsRequest.current?.abort(); }, []);
 
-  useEffect(()=>{
-    if(homeSearchPending && homeSearchResponse && !explicitSearchMode && !gpsResponse && sessionResponse===initialResponse) {
-      setSessionResponse(homeSearchResponse);
-    }
-  },[homeSearchPending,homeSearchResponse,explicitSearchMode,gpsResponse,sessionResponse,initialResponse]);
+  // Adopt the deferred home result once, before children can start a feed
+  // for the empty seed. A committed search or GPS selection always wins.
+  if (homeSearchPending && homeSearchResponse && homeSearchResponse !== initialResponse &&
+      !explicitSearchMode && !gpsResponse && sessionResponse === initialResponse) {
+    setSessionResponse(homeSearchResponse);
+  }
   const gpsActive = Boolean(gpsResponse);
   const searchMode = explicitSearchMode || gpsActive;
   const activeResponse: ExploreSearchResponse =
@@ -3183,7 +2884,7 @@ export function ExploreClient({
     return area;
   }
 
-  function rememberSearchUrl(response: ExploreSearchResponse, rawQuery: string, target: "auto" | "salons" | "posts", scope?: "fixed" | "expandable") {
+  function rememberSearchUrl(response: ExploreSearchResponse, rawQuery: string, scope?: "fixed" | "expandable") {
     const params = new URLSearchParams(searchParams.toString());
     for (const key of ["page", "cursor", "browse", "lat", "lng", "latitude", "longitude"]) params.delete(key);
     if (response.sort && response.sort !== "relevance") params.set("sort", response.sort); else params.delete("sort");
@@ -3287,7 +2988,7 @@ export function ExploreClient({
       }, controller.signal);
       if (version !== gpsRequestVersion.current) return;
 
-      if (!response.error) rememberSearchUrl(response, searchQuery, target, scopePolicy);
+      if (!response.error) rememberSearchUrl(response, searchQuery, scopePolicy);
       setCommittedGpsContext(response.error ? null : { response, coordinates: { ...coordinates } });
       setGpsResponse(response);
       setSearchOrderMode(response.sort ?? "relevance");
@@ -3335,7 +3036,7 @@ export function ExploreClient({
 
       setLocation(response.location || area.label);
       setGpsCoordinates(coordinates);
-      if (!response.error) rememberSearchUrl(response, "", "auto");
+      if (!response.error) rememberSearchUrl(response, "");
       const salons: ExploreHomeSalon[] = response.results
         .filter(salon => salon.searchScope === "A" || salon.searchScope === "B" && salon.distanceMiles !== null && salon.distanceMiles <= 50)
         .map((salon, index) => ({ ...salon, createdAt: null, updatedAt: null, publicDiscoveryPublishedAt: null, homeRank: index + 1, homeSection: "near_you" }));
@@ -3693,7 +3394,7 @@ export function ExploreClient({
       setSearchOrderMode(response.sort ?? "relevance");
       setLocation(response.location); setLocationSource(response.locationSource ?? locationSource);
       setCategory(response.category || "All");
-      if (!response.error) rememberSearchUrl(response, searchQuery, target, scope);
+      if (!response.error) rememberSearchUrl(response, searchQuery, scope);
     } catch (cause) {
       if (version === gpsRequestVersion.current) {
         const kind = classifyExploreSearchError(cause);
@@ -3839,7 +3540,6 @@ export function ExploreClient({
               </div>
               <DesktopDiscoveryMarketplace
                 activeResults={activeResponse.location.trim() ? scopedHomeContent.recommendedSalons : activeResults}
-                activeDiscoveryResult={activeDiscoveryResult}
                 discoveryShortcuts={discoveryContent.shortcuts}
                 onDiscoveryShortcutSelect={selectDiscoveryShortcut}
                 commentViewer={commentViewer}
@@ -3848,11 +3548,7 @@ export function ExploreClient({
                 rewardCoordinates={locationSource === "gps" ? gpsCoordinates : null}
                 location={location}
                 nearYouSalons={nearYouSalons}
-                onApplySearchShortcut={applySearchShortcut}
-                onCurrentLocation={requestCurrentLocation}
-                onSelectCategory={selectCategory}
                 selectedCategory={selectedCategory}
-                workspaceLocation={workspaceLocation}
                 strictLocation={hasUrlLocation}
               />
             </>
@@ -3912,7 +3608,6 @@ export function ExploreClient({
                   </ExploreNotice>
                 ) : null}
 
-
                 {!searchMode && !location.trim() && !activeResponse.error ? (
                   <ExploreNotice
                     action={
@@ -3930,7 +3625,6 @@ export function ExploreClient({
                     distance-aware results.
                   </ExploreNotice>
                 ) : null}
-
 
                 {requiresGps ? <><button type="button" onClick={requestCurrentLocation} disabled={isSearching} className="w-fit rounded-full bg-brand-teal-soft px-4 py-2 font-semibold text-brand-teal">Use current location</button><ExploreSearchOnwardActions {...onward} onChooseArea={() => setSearchAreaOpen(true)} /></> : null}
                 {!searchUnavailable && !requiresGps ? (!hasAnyResults && !activeResponse.hasMore && !isSearching ? (

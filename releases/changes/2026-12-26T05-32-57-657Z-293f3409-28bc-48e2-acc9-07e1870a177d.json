@@ -1,0 +1,33 @@
+{
+  "status": "working",
+  "validation": [
+    {
+      "result": "pending",
+      "name": "Implementation and local verification"
+    }
+  ],
+  "changeId": "admin-traffic-20261225",
+  "dependencies": [
+    "admin-workspace-20261222"
+  ],
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "files": [
+    "app/layout.tsx",
+    "app/(app)/admin/traffic/page.tsx",
+    "DEPLOY_QUEUE.md"
+  ],
+  "kind": "change",
+  "source": {
+    "commit": "5a80e97ee5fe062b22ac4225c1f7c2304b3cce55",
+    "snapshot": "C:\\Reylumi-worktrees\\admin-traffic-20261225"
+  },
+  "summary": "Owner-only active and historical session counts, guest/member, source and coarse network geography without raw IP or GPS. Local only.",
+  "id": "293f3409-28bc-48e2-acc9-07e1870a177d",
+  "recordedAt": "2026-12-26T05:32:57.657Z",
+  "worktree": "C:\\Reylumi-worktrees\\admin-traffic-20261225",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

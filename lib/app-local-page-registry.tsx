@@ -90,7 +90,21 @@ function SettingsPage(props: AppLocalPageProps) {
   const query = url.searchParams.get("q") ?? undefined;
   return <ReadView<AppLocalSettingsData> {...props} name="page.settings" title="All Settings">{data => <SettingsHubClient {...data} initialSection={section} initialQuery={staffSection ? undefined : query} initialStaffQuery={staffSection ? query : undefined} initialServiceId={url.searchParams.get("service")} initialGuidedSetup={url.searchParams.get("setup") === "1"} initialAddStaff={url.searchParams.get("add") === "1"} />}</ReadView>;
 }
-function MyPlacePage(props: AppLocalPageProps) { return <ReadView<AppLocalMyPlaceData> {...props} name="page.my-place" title="My Place">{data => <MyPlaceClient {...data} error={urlFor(props.path).searchParams.get("error") ?? undefined} />}</ReadView>; }
+function MyPlaceContent({ data, path }: { data: AppLocalMyPlaceData; path: string }) {
+  useEffect(() => {
+    // pushState does not scroll to the asynchronously loaded Staff section.
+    if (location.hash !== "#staff") return;
+    const frame = requestAnimationFrame(() => {
+      if (location.pathname !== "/my-place" || location.hash !== "#staff") return;
+      for (const section of document.querySelectorAll("section#staff")) {
+        if (section.getClientRects().length) { section.scrollIntoView({ block: "start" }); break; }
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [path]);
+  return <MyPlaceClient {...data} error={urlFor(path).searchParams.get("error") ?? undefined} />;
+}
+function MyPlacePage(props: AppLocalPageProps) { return <ReadView<AppLocalMyPlaceData> {...props} name="page.my-place" title="My Place">{data => <MyPlaceContent data={data} path={props.path} />}</ReadView>; }
 installServicesCatalogNativeLifecycle(servicesCatalogNativePilotEnabled());
 function ServicesSettingsShortcut(props: AppLocalPageProps) {
   const {navigate} = props;
@@ -114,8 +128,7 @@ function PersonalQrPage(props: AppLocalPageProps) {
 }
 function MorePage(props: AppLocalPageProps) {
   const access = props.context?.access;
-  // The admitted workspace already identifies its menu. Only the optional
-  // Campaign link needs page.more's plugin read; it must not hold every link.
+  // The shell supplies owner access. Keep campaignInstalled in the page DTO for older installed builds.
   const roleKind = access && !(access.ownerWorkspace && access.staffWorkspace)
     ? access.ownerWorkspace ? "owner" : access.staffWorkspace ? "staff" : "personal" : null;
   return <ReadView<AppLocalMoreData> {...props} name="page.more" title="More"
@@ -218,8 +231,11 @@ export function getAppLocalPage(path: string): AppLocalPage | null {
     if (!path.startsWith("/") || path.startsWith("//") || /\\|%2f|%5c|%00/i.test(path)) return null;
     const url = urlFor(path), pathname = url.pathname.replace(/\/$/, "") || "/";
     const financialAnchor = ["/staff/today", "/staff/my-work"].includes(pathname) && ["#input-history", "#ticket-record"].includes(url.hash);
-    const settingsAnchor = pathname === "/settings" && /^#(?:booking-access|booking-hours|opening-hours|special-hours|temporary-salon-status|staff-booking-preferences|staff-(?:services-)?[0-9a-f-]{36})$/i.test(url.hash);
-    if ((url.hash && !financialAnchor && !settingsAnchor) || path.length > 4096 ||
+    const settingsAnchor = pathname === "/settings" && /^#(?:booking-access|booking-hours|opening-hours|salon-media|special-hours|temporary-salon-status|staff-booking-preferences|staff-(?:services-)?[0-9a-f-]{36})$/i.test(url.hash);
+    const staffAnchor = pathname === "/my-place" && url.hash === "#staff";
+    const securityAnchor = pathname === "/settings" && url.searchParams.get("section") === "login-security"
+      && (url.hash === "#sessions" || url.hash === "#trusted-devices");
+    if ((url.hash && !financialAnchor && !settingsAnchor && !staffAnchor && !securityAnchor) || path.length > 4096 ||
       (pathname === "/settings" && (url.searchParams.has("invite_token") || url.searchParams.get("hosted") === "1")) ||
       [...url.searchParams].some(([key, value]) => /^(token|access_token|refresh_token|code|secret|signature|session|session_id|password|payment|bookingStripe|checkout|payment_intent|payment_intent_client_secret|setup_intent|setup_intent_client_secret|redirect_status|client_secret|key|invite|next|return_to)$/i.test(key) || value.length > 512)) return null;
     let id: string | undefined;

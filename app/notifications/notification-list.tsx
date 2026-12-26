@@ -23,6 +23,7 @@ import { observeNotificationViews } from "@/lib/notification-visibility";
 import { canRetainNotificationPopup, openRetainedNotificationPreview } from "@/lib/notification-preview-client";
 import { beginNotificationBookingCommit, publishNotificationBookingCommit } from "@/lib/notification-booking-commit-client";
 import { nextExperienceTraceOperation, recordExperienceTrace } from "@/lib/experience-trace";
+import { NotificationActionLabel, NotificationBody, NotificationMeta, NotificationTitle } from "./notification-meta";
 import type {
   NotificationFeedItem,
   NotificationFeedAction,
@@ -82,23 +83,22 @@ function NotificationContent({ item }: { item: NotificationFeedItem }) {
   return (
     <>
       <NotificationAvatar item={item} />
-      <span className="min-w-0">
+      <span className="min-w-0 [overflow-wrap:anywhere]">
         <span className="block text-sm font-semibold leading-5 text-zinc-950">
-          <WorkspaceText text={item.title} />
+          <NotificationTitle item={item} />
         </span>
         {item.body && (
-          <span className="mt-0.5 block break-words text-xs leading-4 text-zinc-700">
-            {item.body}
+          <span className={item.appointmentSummary
+            ? "mt-1 block whitespace-pre-line text-sm font-medium leading-5 text-zinc-900"
+            : "mt-1 block whitespace-pre-line text-sm leading-5 text-zinc-700"}>
+            <NotificationBody item={item} />
           </span>
         )}
-        {item.appointmentSummary ? <span className="mt-1 block line-clamp-2 break-words text-[11px] leading-4 text-zinc-500">{item.appointmentSummary}</span> : null}
-        <span className="mt-1 flex items-center gap-2 text-[11px] text-zinc-500">
-          {item.meta}
-          {item.status && !["read", "unread"].includes(item.status) && (
-            <span className="rounded bg-zinc-100 px-1 capitalize">
-              <WorkspaceText text={item.status} />
-            </span>
-          )}
+        {item.appointmentSummary && item.appointmentSummary !== item.body && (
+          <span className="mt-1 block whitespace-pre-line text-sm leading-5 text-zinc-700">{item.appointmentSummary}</span>
+        )}
+        <span className="mt-1 block text-xs leading-4 text-zinc-500 empty:hidden">
+          <NotificationMeta item={item} />
         </span>
       </span>
       <span
@@ -108,13 +108,16 @@ function NotificationContent({ item }: { item: NotificationFeedItem }) {
     </>
   );
 }
-const buttonClass =
-  "inline-flex min-h-11 items-center justify-center rounded-md bg-blue-50 px-3 text-xs font-semibold text-blue-700 disabled:opacity-50";
+const actionBase =
+  "inline-flex min-h-11 min-w-11 max-w-full items-center justify-center rounded-md px-3 text-center text-sm font-semibold [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50";
+const buttonClass = `${actionBase} bg-blue-50 text-blue-700 enabled:hover:bg-blue-100`;
+const primaryClass = `${actionBase} bg-blue-700 text-white enabled:hover:bg-blue-800`;
+const cancelClass = `${actionBase} text-red-700 enabled:hover:bg-red-50`;
 function NotificationActions({ action }: { action: NotificationFeedAction }) {
   if (action.type === "open-app") return null;
   if (action.type === "staff-invite")
     return (
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {[
           [acceptStaffInviteByRequestFormAction, "Accept"],
           [declineStaffInviteByRequestFormAction, "Decline"],
@@ -159,6 +162,15 @@ function BookingNotificationActionContent({ item, onResolved, isCurrent, targetS
     [resolved, setResolved] = useState<string | null>(null),
     [error, setError] = useState("");
   const [cancelReview, setCancelReview] = useState(false);
+  const reviewFocus = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef<HTMLButtonElement>(null);
+  const wasReviewing = useRef(false);
+  const translate = useWorkspaceTranslation();
+  useLayoutEffect(() => {
+    if (cancelReview) reviewFocus.current?.focus();
+    else if (wasReviewing.current) returnFocus.current?.focus();
+    wasReviewing.current = cancelReview;
+  }, [cancelReview]);
   const experience = useExperienceScope();
   const scope = experience?.context.scope, viewer = experience?.context.viewerId;
   const validate = experience?.validate;
@@ -246,35 +258,42 @@ function BookingNotificationActionContent({ item, onResolved, isCurrent, targetS
   }
   return (
     <div>
-      <div className="flex gap-2">
+      {!cancelReview ? <div className="flex flex-wrap gap-2">
         <button
           type="button"
           disabled={pending}
-          className={buttonClass}
+          className={primaryClass}
           onClick={() => void run("confirm")}
         >
           <WorkspaceText text={pending ? "Saving..." : "Confirm"} />
         </button>
         {["owner_manager", "staff"].includes(booking.recipientKind) && (
           <button
+            ref={returnFocus}
             type="button"
             disabled={pending}
-            className={buttonClass}
+            className={cancelClass}
             onClick={() => setCancelReview(true)}
           >
             <WorkspaceText text="Cancel" />
           </button>
         )}
-      </div>
-      {cancelReview && <div className="mt-3 rounded-lg border border-zinc-200 p-3" role="group" aria-label="Cancel appointment">
+      </div> : <div className="rounded-lg border border-zinc-200 p-3" role="group" aria-label={translate("Cancel appointment")}>
         <p className="text-sm"><WorkspaceText text="Cancel this appointment?" /></p>
         {booking.recipientKind === "staff" && <p className="mt-2 text-xs text-zinc-600"><WorkspaceText text="This cancels the entire appointment, including all services. The customer will be asked to choose another date or time." /></p>}
-        <div className="mt-2 flex gap-3"><button type="button" className={buttonClass} disabled={pending} onClick={() => setCancelReview(false)}><WorkspaceText text="Keep appointment" /></button><button type="button" className={buttonClass} disabled={pending} onClick={() => void run("cancel")}><WorkspaceText text={pending ? "Saving..." : "Confirm cancellation"} /></button></div>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button ref={reviewFocus} type="button" className={buttonClass} disabled={pending} onClick={() => { setError(""); setCancelReview(false); }}>
+            <WorkspaceText text="Keep appointment" />
+          </button>
+          <button type="button" className={cancelClass} disabled={pending} onClick={() => void run("cancel")}>
+            <WorkspaceText text={pending ? "Saving..." : "Confirm cancellation"} />
+          </button>
+        </div>
       </div>}
       {error && (
-        <p role="alert" className="mt-1 text-xs text-red-700">
+        <p role="alert" className="mt-1 text-sm text-red-700 [overflow-wrap:anywhere]">
           <WorkspaceText text={error} />
-          {onReload && <button type="button" className={buttonClass} disabled={pending} onClick={onReload}><WorkspaceText text="Reload appointment" /></button>}
+          {onReload && <button type="button" className={buttonClass} disabled={pending} onClick={onReload}><NotificationActionLabel label="Reload appointment" /></button>}
         </p>
       )}
     </div>
@@ -283,7 +302,7 @@ function BookingNotificationActionContent({ item, onResolved, isCurrent, targetS
 function NotificationRow({ item }: { item: NotificationFeedItem }) {
   const experience = useExperienceScope();
   const rowClass =
-    "grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 px-3 py-2.5 text-left";
+    "grid min-h-11 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 px-3 py-3 text-left focus-visible:outline-2 focus-visible:-outline-offset-2";
   const action = item.action;
   const crossWorkspace = action.type === "open-app" && Boolean(action.workspaceId) && action.workspaceId !== experience?.context.workspaceId;
   const openHref = action.type === "open-app" ? `/notifications/open/${encodeURIComponent(action.notificationId)}` : "/notifications";
@@ -334,7 +353,7 @@ function NotificationRow({ item }: { item: NotificationFeedItem }) {
           <NotificationContent item={item} />
         </div>
       )}
-      <div className="pb-2 pl-[3.75rem] pr-3">
+      <div className="pb-3 pl-[3.75rem] pr-3 empty:hidden">
         <NotificationActions action={action} />
         <BookingNotificationActions item={item} />
       </div>

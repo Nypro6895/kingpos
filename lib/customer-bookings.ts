@@ -1000,6 +1000,7 @@ export async function requestRescheduleCustomerBooking(input: {
     bookingId,
     salonId: booking.salon_id,
     selection: selection.data,
+    targetStart: parsedStart.toISOString(),
   });
   const slot = slots.find((candidate) => candidate.startAt === parsedStart.toISOString());
 

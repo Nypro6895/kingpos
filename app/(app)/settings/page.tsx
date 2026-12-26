@@ -10,7 +10,7 @@ import { StaffManagementTools } from "@/app/staff/staff-management-workspace";
 import { firstStaffParam, getStaffTeamSectionSalonId, staffTeamSettingsHref, type StaffWorkspaceSearchParams } from "@/lib/staff-settings-navigation";
 import { loginHrefForReturnPath } from "@/lib/auth-routing";
 
-type SettingsSearchParams = StaffWorkspaceSearchParams & Partial<Record<"section" | "service" | "staffId", string | string[]>>;
+type SettingsSearchParams = StaffWorkspaceSearchParams & Partial<Record<"section" | "service" | "staffId" | "bookingAccess", string | string[]>>;
 
 async function SettingsPage({searchParams}: {searchParams:Promise<SettingsSearchParams>}) {
  const params=await searchParams;
@@ -18,7 +18,7 @@ async function SettingsPage({searchParams}: {searchParams:Promise<SettingsSearch
  const context=await getCurrentBusinessContext();
  if(!context.user){
   const intent=new URLSearchParams();
-  for(const key of ["section","service","staff","staffId","add","setup"] as const){
+  for(const key of ["section","service","staff","staffId","add","setup","bookingAccess"] as const){
    const value=firstStaffParam(params[key]);
    if(value)intent.set(key,value);
   }

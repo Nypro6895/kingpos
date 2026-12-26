@@ -657,7 +657,7 @@ export function LoginSecurityPanel({ overview, contactEditor, onSaved }: LoginSe
       ) : null}
 
       <LoginSecurityQuickEditor
-        detailHref="/settings/login-security"
+        detailHref="/settings?section=login-security"
         overview={overview}
         variant="page"
         passwordOnly

@@ -77,9 +77,15 @@ assert(
     !salonActions.includes('.from("salon_memberships")'),
   "Create Salon action must call the atomic Account-to-Salon RPC with an idempotency key.",
 );
-for (const path of ["app/my-place/place-panels.tsx", "app/settings/salon-list-panel.tsx", "components/app-local-salons.tsx", "lib/app-local-business-registry.tsx"]) {
+for (const path of ["app/my-place/place-panels.tsx", "components/app-local-salons.tsx", "lib/app-local-business-registry.tsx"]) {
   assert(read(path).includes("<SalonSetup"), `${path} must use the unified salon setup.`);
 }
+for (const entry of ["app/(app)/settings/page.tsx", "lib/app-local-page-registry.tsx"]) {
+  assert(read(entry).includes("<SettingsHubClient"), `${entry} must render the active settings hub.`);
+}
+const hub = read("app/settings/settings-hub-client.tsx");
+assert(hub.includes('href="/salons/new"') && hub.includes('router.push("/salons/new")'),
+  "Settings must route both Add salon and the creation action through the canonical setup page.");
 assert(read("app/my-place/my-place-client.tsx").includes("/salons/new"), "My Place must open the canonical salon setup route.");
 assert(
   baselineMigration.includes("create or replace function public.create_account_salon") &&

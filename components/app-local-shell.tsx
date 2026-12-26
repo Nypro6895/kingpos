@@ -5,6 +5,8 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
 import { NavigationShell } from "@/app/navigation-shell";
+import { showOwnerTools } from "@/app/role-more-groups";
+import { RoleMoreAccess } from "./role-more-access";
 import { GuestNavigationShell } from "@/app/guest-navigation-shell";
 import { ActionDialog } from "@/app/action-dialog";
 import { WorkspaceLanguageProvider } from "./workspace-language";
@@ -72,6 +74,7 @@ export function AppLocalShell({ context, presentationContext, children, path, ch
       {noticeData?.scope === scope ? <AbuseNoticeView mode={noticeData?.mode ?? null} /> : null}
       {!publicInitial && config?.campaign.runtime ? <OwnerCampaignRuntime {...config.campaign.runtime} /> : null}
       <ExploreAccountActionsProvider authenticated={context?.context.authenticated ?? false}>
+        <RoleMoreAccess ownerTools={menu ? showOwnerTools(menu.navigation?.currentWorkspace) : null}>
         <ExploreAdvertising audience={menu?.audience ?? "guest"} enabled={!publicInitial}>
           <div className="contents" onClickCapture={event => {
             if (!presentationOnly || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !(event.target instanceof Element) || bodyHost?.contains(event.target)) return;
@@ -96,6 +99,7 @@ export function AppLocalShell({ context, presentationContext, children, path, ch
           </div>
           {bodyHost ? createPortal(children, bodyHost) : children}
         </ExploreAdvertising>
+        </RoleMoreAccess>
         {!publicInitial ? <QuickBooking /> : null}
       </ExploreAccountActionsProvider>
       <ActionDialog open={Boolean(error)} title="Workspace action needed" description={error} onClose={() => setError("")} primaryAction={{ label: "Try again", onClick: () => { setError(""); window.dispatchEvent(new Event("reylumi:app-local-workspace-retry")); } }} />

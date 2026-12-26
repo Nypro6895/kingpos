@@ -6,11 +6,19 @@ import type { ExploreFeedValidation } from "@/lib/explore-feed-revisions";
 import type { ExploreFeedDiscoveryOptions } from "@/lib/explore-feed-discovery";
 import type { ExploreFeedPage } from "@/types/explore";
 
+export function freshEditorialSeed(seed: { page: ExploreFeedPage; checkedAt: number } | undefined, now: number) {
+  return seed && seed.checkedAt <= now && now - seed.checkedAt < 30_000 ? seed.page : undefined;
+}
+
 /** Fresh tiles and the continuation share one bounded regional feed session. */
 export function useExploreEditorialFeed(discovery: ExploreFeedDiscoveryOptions, viewerId: string | null, surface: "mobile" | "desktop") {
   const signature = JSON.stringify({ discovery, viewerId });
-  const initial = useExploreInitialEditorial(discovery,viewerId);
-  const [result, setResult] = useState<{ signature: string; page: ExploreFeedPage } | null>(null);
+  const seed = useExploreInitialEditorial(discovery, viewerId);
+  const initial = seed?.page, checkedAt = seed?.checkedAt;
+  const [result, setResult] = useState<{ signature: string; page: ExploreFeedPage } | null>(() => {
+    const page = freshEditorialSeed(seed, Date.now());
+    return page ? {signature, page} : null;
+  });
   useEffect(() => {
     const controller = new AbortController();
     const viewport = window.matchMedia("(min-width:1280px)");
@@ -18,7 +26,9 @@ export function useExploreEditorialFeed(discovery: ExploreFeedDiscoveryOptions, 
     const filters = JSON.parse(signature).discovery as ExploreFeedDiscoveryOptions;
     const load = async () => {
     if (started || viewport.matches !== (surface === "desktop")) return;
-    if(initial){started=true;setResult({signature,page:initial});return;}
+    // Recheck freshness on activation, including a later change of viewport.
+    const fresh = freshEditorialSeed(initial && checkedAt !== undefined ? { page: initial, checkedAt } : undefined, Date.now());
+    if (fresh) { started = true; setResult(current => current?.signature === signature && current.page === fresh ? current : { signature, page: fresh }); return; }
     started = true;
     const key = "reylumi-editorial-v1:" + signature;
     try {
@@ -45,6 +55,6 @@ export function useExploreEditorialFeed(discovery: ExploreFeedDiscoveryOptions, 
     };
     void load(); viewport.addEventListener("change", load);
     return () => { controller.abort(); viewport.removeEventListener("change", load); };
-  }, [signature, surface, initial]);
-  return result?.signature === signature ? result.page : initial;
+  }, [signature, surface, initial, checkedAt]);
+  return result?.signature === signature ? result.page : undefined;
 }

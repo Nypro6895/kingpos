@@ -13,6 +13,7 @@ import {
   setNormalizedWorkspaceContext,
   type CurrentWorkspaceOption,
 } from "@/lib/current-context";
+import { workspaceSettingsHref } from "@/lib/settings-entry";
 import { hasPermission } from "@/lib/permissions";
 import { routes, withSearchParams } from "@/lib/routes";
 import { createAuthenticatedSupabaseServerClient } from "@/lib/supabase/server";
@@ -198,7 +199,7 @@ async function switchWorkspaceToDestination(input: {
     };
   }
 
-  const href = destinationHref || getWorkspaceLandingHref(workspace);
+  const href = destinationHref ? workspaceSettingsHref(destinationHref, workspace.salonId, workspace.salonMode) : getWorkspaceLandingHref(workspace);
 
   if (!isWorkspaceDestinationAllowed(workspace, href)) {
     return {

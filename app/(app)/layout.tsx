@@ -23,6 +23,7 @@ import { ServicesCatalogCacheLifecycle } from "@/components/services-catalog-cac
 import { servicesCatalogPilotEnabled } from "@/lib/services-catalog-pilot-flag";
 import { ExperienceNavigation } from "@/components/experience-navigation";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { getExperienceContext } from "@/lib/experience-context";
 import { ExperienceScopeProvider } from "@/components/experience-scope";
 import { runReadWithDeadline } from "@/lib/bounded-get";
@@ -59,6 +60,9 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Session validation reads a live token and runs a timed network request.
+  // Keep it out of speculative prerenders, including the owner traffic page.
+  await connection();
   const context = await getCurrentBusinessContext();
   const experience = getExperienceContext(context);
   const isOwner = isSalonManageContext(context) && isOwnerMembership(context.currentMembership);

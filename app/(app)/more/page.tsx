@@ -7,34 +7,16 @@ import { getCurrentBusinessContext } from "@/lib/current-context";
 import {
   roleNavigationKindForContext,
   type RoleMoreItem,
-  type RoleNavigationKind,
 } from "@/app/role-navigation";
 import Link from "next/link";
-import { roleMoreGroups } from "@/app/role-more-groups";
+import { roleMoreGroups, showOwnerTools } from "@/app/role-more-groups";
 import { redirect } from "next/navigation";
 import { moreSettingsEntry } from "@/lib/settings-entry";
 
 
 type MoreItem = RoleMoreItem;
-type MoreSection = {
-  id: string;
-  items: MoreItem[];
-  summary: string;
-  title: string;
-};
-
-type MoreContent = {
-  sections: MoreSection[];
-};
-
-
-
 function formatItemCount(count: number) {
   return `${count} ${count === 1 ? "item" : "items"}`;
-}
-
-function roleMoreItems(roleKind: RoleNavigationKind): MoreContent {
-  return { sections: roleMoreGroups(roleKind) };
 }
 
 function MoreItemLink({ item, salonId }: { item: MoreItem; salonId?: string | null }) {
@@ -78,14 +60,14 @@ async function MorePage() {
     salonMode: context.salonMode,
     workspaceType: context.workspaceType,
   });
-  const more = roleMoreItems(roleKind);
+  const sections = roleMoreGroups(roleKind, showOwnerTools(context.currentWorkspace));
 
   return (
     <main className={`${styles.page} min-h-screen px-4 py-5 sm:px-6 lg:px-8`}>
       <div className="mx-auto grid w-full max-w-5xl gap-5">
         <h1 className="text-xl font-semibold text-text-primary"><WorkspaceText text="More" /></h1>
         <div className="grid gap-5">
-          {more.sections.map((section) => (
+          {sections.map((section) => (
             <section
               aria-labelledby={`more-${section.id}-title`}
               className="grid gap-2"

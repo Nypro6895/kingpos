@@ -110,9 +110,9 @@ function reportContextIdentity(context: CurrentBusinessContext) {
   ]);
 }
 
-// The caller owns this collector for a single Today financial read. It joins
-// only pending identical raw SELECTs, after each helper's own admission gates.
-// Settled values are discarded so subsequent reads still observe live writes.
+// The caller owns this collector for one Today financial read. Only its two
+// admitted consumers share a settled whole-day reconciliation. Ordinary table
+// reads remain pending-only, and writes never receive this collector.
 export function createDailyPosReadContext(context: CurrentBusinessContext): DailyPosReadContext {
   const identity = reportContextIdentity(context);
   const pending = new Map<string, Promise<unknown>>();
@@ -128,7 +128,7 @@ export function createDailyPosReadContext(context: CurrentBusinessContext): Dail
       const result = Promise.resolve(read());
       pending.set(key, result);
       const clear = () => { if (pending.get(key) === result) pending.delete(key); };
-      void result.then(clear, clear);
+      void result.then(query[0] === "get_daily_report_reconciliation" ? undefined : clear, clear);
       return result;
     },
   };
@@ -1073,6 +1073,46 @@ export async function getDailyPosTodayFinancialData(input: {
   };
 }
 
+function missingReadFunction(error: {code?: string; message?: string} | null, name: string) {
+  return error?.code === "PGRST202" ||
+    (error?.code === "42883" && error.message?.includes(name));
+}
+
+async function readGiftCashflow(auth: ReportAuthContext, reportDate: string, before: string | null) {
+  const {data, error} = await auth.supabase.rpc("gift_card_day_cashflow", {
+    p_salon: auth.salon.id, p_date: reportDate, p_before: before,
+  });
+  if (error || !data) throw new Error("Gift card source report could not load. Retry before closing the day.");
+  return giftCashflow(data);
+}
+
+function readWholeDayReconciliation(auth: ReportAuthContext, reportDate: string, readContext?: DailyPosReadContext) {
+  const name = "get_daily_report_reconciliation";
+  const args = {p_salon: auth.salon.id, p_date: reportDate};
+  return readDailyPos(auth, readContext, [name, auth.salon.id, reportDate, null], async () => {
+    let reply = await auth.supabase.rpc(name, args);
+    if (missingReadFunction(reply.error, name)) {
+      // During rolling upgrades the old Gift RPC still authorizes this viewer.
+      // Its later balances must never overwrite values from the daily snapshot.
+      reply = await auth.supabase.rpc("get_daily_input_reconciliation", args);
+      if (!reply.error && reply.data) await readGiftCashflow(auth, reportDate, null);
+    }
+    const reconciliation = reply.data as DailyInputReconciliation | null;
+    if (reply.error || reconciliation?.giftSales == null || reconciliation.giftServicePaid == null ||
+        reconciliation.giftTipPaid == null || reconciliation.expectedService == null) {
+      throw new Error("Daily input reconciliation could not be loaded. Please retry.");
+    }
+    // The daily input JSON is denominated in dollars, Gift cashflow in cents.
+    const serviceRedeemed = toCents(reconciliation.giftServicePaid);
+    const tipRedeemed = toCents(reconciliation.giftTipPaid);
+    const giftFlow = giftCashflow({
+      counterSales: toCents(reconciliation.giftSales), serviceRedeemed, tipRedeemed,
+      redeemed: serviceRedeemed + tipRedeemed,
+    });
+    return {reconciliation, giftFlow};
+  });
+}
+
 async function loadLiveDailyPosReport(
   reportDate: string,
   auth: ReportAuthContext,
@@ -1230,12 +1270,25 @@ async function loadLiveDailyPosReport(
   }
   // A partial-day comparison has only ticket-time facts. Whole-day comparisons
   // use the same effective Staff/day authority as Reports and Payroll.
-  const usesTicketCutoff = options.comparisonOnly && Boolean(options.closedBefore);
-  const {data: reconciliationData, error: reconciliationError} = usesTicketCutoff
-    ? {data: {grossService: totalStaffEarnedCents / 100, expectedService: (totalStaffEarnedCents-totalDiscountCents)/100, expectedTip: totalTipCents/100, serviceDifference: null, tipDifference: null, staffInputs: null}, error: null}
-    : await supabase.rpc("get_daily_input_reconciliation", {p_salon: salon.id, p_date: reportDate});
-  if (reconciliationError || !reconciliationData) throw new Error("Daily input reconciliation could not be loaded. Please retry.");
-  const reconciliation = reconciliationData as DailyInputReconciliation;
+  const cutoff = options.comparisonOnly ? options.closedBefore : undefined;
+  const usesTicketCutoff = Boolean(cutoff);
+  const {reconciliation, giftFlow}: {
+    reconciliation: Pick<DailyInputReconciliation, "grossService" | "expectedService" | "expectedTip" | "serviceDifference" | "tipDifference" | "discount"> &
+      Partial<DailyInputReconciliation>;
+    giftFlow: ReturnType<typeof giftCashflow>;
+  } = cutoff
+    ? {
+        reconciliation: {
+          grossService: fromCents(totalStaffEarnedCents),
+          discount: fromCents(totalDiscountCents),
+          expectedService: fromCents(totalStaffEarnedCents - totalDiscountCents),
+          expectedTip: fromCents(totalTipCents),
+          serviceDifference: null,
+          tipDifference: null,
+        },
+        giftFlow: await readGiftCashflow(auth, reportDate, cutoff),
+      }
+    : await readWholeDayReconciliation(auth, reportDate, options.readContext);
   if (!options.comparisonOnly) {
     // Use the same admitted statement for entered values and their balances.
     // An edit between the earlier metadata reads must not mix two revisions.
@@ -1250,9 +1303,6 @@ async function loadLiveDailyPosReport(
     staffId: row.staff_id, staffName: row.staff_name || previousByStaff.get(row.staff_id)?.staffName || "Staff",
     totalEarned: Number(row.service_total), tipAmount: Number(row.tip_amount),
   }));
-  const giftFlowResult = await supabase.rpc("gift_card_day_cashflow", {p_salon:salon.id,p_date:reportDate,p_before:options.closedBefore??null});
-  if(giftFlowResult.error) throw new Error("Gift card source report could not load. Retry before closing the day.");
-  const giftFlow = giftCashflow(giftFlowResult.data);
   const totalGiftCardCents = giftFlow.redeemed;
   const expectedTotalCents = toCents(reconciliation.expectedService) + (usesTicketCutoff ? totalTipCents + giftFlow.counterSales - giftFlow.redeemed : 0);
   const differenceCents = reconciliation.serviceDifference === null ? 0 : toCents(reconciliation.serviceDifference);
@@ -1291,7 +1341,7 @@ async function loadLiveDailyPosReport(
       expectedTotal: fromCents(expectedTotalCents),
       giftCardPaymentTotal: fromCents(totalGiftCardPaymentCents),
       reconciliationStatus: getReconciliationStatus(differenceCents),
-      totalDiscount: usesTicketCutoff ? fromCents(totalDiscountCents) : Number(reconciliation.discount),
+      totalDiscount: Number(reconciliation.discount),
       giftSales: fromCents(giftFlow.counterSales),
       giftServicePaid: fromCents(giftFlow.serviceRedeemed),
       giftTipPaid: fromCents(giftFlow.tipRedeemed),
@@ -2143,19 +2193,9 @@ export async function submitDailyClosingCorrection(
   input: DailyClosingCorrectionInput,
   context?: CurrentBusinessContext,
 ) {
-  const request = await createDailyClosingCorrectionRequest(input, context);
-
-  if (!input.applyImmediately) {
-    return request;
-  }
-
-  return applyDailyClosingCorrection(
-    {
-      adminNote: input.adminNote,
-      correctionRequestId: request.id,
-    },
-    context,
-  );
+  // Keep the legacy command for installed clients. Creation always rejects,
+  // so there is no correction request to apply, even for applyImmediately.
+  return createDailyClosingCorrectionRequest(input, context);
 }
 
 export async function getPayrollReadyDailyFinancials(
@@ -2201,13 +2241,48 @@ export async function getPayrollReadyDailyFinancials(
   return rows;
 }
 
+function expectedCollection(value: unknown) {
+  if ((typeof value !== "number" && (typeof value !== "string" || !value.trim())) ||
+      !Number.isSafeInteger(toCents(Number(value)))) {
+    throw new Error("Daily Report reconciliation could not be loaded.");
+  }
+  return Number(value);
+}
+
 export async function loadPayrollReportExpected(auth: ReportAuthContext, start: string, end: string): Promise<Map<string, number>> {
   const result = new Map<string, number>();
-  for (let day = start; day <= end; ) {
-    const {data, error} = await auth.supabase.rpc("get_daily_input_reconciliation", {p_salon: auth.salon.id, p_date: day});
-    if (error || !data) throw new Error("Daily Report reconciliation could not be loaded.");
-    result.set(day, Number(data.expectedService));
-    const next = new Date(day + "T12:00:00Z"); next.setUTCDate(next.getUTCDate() + 1); day = next.toISOString().slice(0, 10);
+  const name = "get_payroll_expected_range";
+  let legacy = false;
+  for (let cursor = start; cursor <= end; ) {
+    const days: string[] = [];
+    while (days.length < 31 && cursor <= end) {
+      days.push(cursor);
+      cursor = getNextLocalDateString(cursor);
+    }
+    if (!legacy) {
+      const {data, error} = await auth.supabase.rpc(name, {
+        p_salon: auth.salon.id, p_start: days[0], p_end: days[days.length - 1],
+      });
+      legacy = Boolean(missingReadFunction(error, name));
+      if (!legacy) {
+        if (error || !Array.isArray(data) || data.length !== days.length) {
+          throw new Error("Daily Report reconciliation could not be loaded.");
+        }
+        const expectedDays = new Set(days);
+        for (const row of data) {
+          if (!expectedDays.delete(row?.business_date)) throw new Error("Incomplete Daily Report reconciliation.");
+          result.set(row.business_date, expectedCollection(row.expected_total));
+        }
+        continue;
+      }
+    }
+    // Only an absent RPC during a rolling upgrade permits legacy reads.
+    // A denied or incomplete batch must never be retried with fewer checks.
+    for (const day of days) {
+      const {data, error} = await auth.supabase.rpc("get_daily_input_reconciliation", {p_salon: auth.salon.id, p_date: day});
+      if (error || !data) throw new Error("Daily Report reconciliation could not be loaded.");
+      result.set(day, expectedCollection(data.expectedService));
+    }
   }
   return result;
 }

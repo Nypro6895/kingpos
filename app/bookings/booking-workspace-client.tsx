@@ -7,7 +7,7 @@ import { StatusChip, statusLabel } from "@/components/status-chip";
 import { appointmentState } from "@/lib/appointment-state";
 import { useTransientOverlay } from "@/components/overlay-dismissal";
 import { getPublicAppOrigin } from "@/lib/public-app-url";
-import { BookingDepositReceipt } from "@/components/booking-deposit-receipt";
+
 import { countBookedAppointments } from "@/lib/booking-count";
 import { bookingPhoneDisplay } from "@/lib/booking-phone-display";
 import { bookingHintCalendarDates, bookingHintStaff, generateBookingSlotHints } from "@/lib/booking-slot-hints";
@@ -50,19 +50,14 @@ async function reviewBeforeConfirm<T extends { acknowledgeNoShow?: boolean }>(ac
   if (!await confirmNoShowHistory(result.noShowHistory)) return {ok:false,message:"Confirmation cancelled. The appointment is unchanged."};
   return action({...input,acknowledgeNoShow:true});
 }
-const runBookingStatusAction = (input: Parameters<typeof rawRunBookingStatusAction>[0]) => reviewBeforeConfirm(rawRunBookingStatusAction, input);
 const saveOwnerWorkspaceBookingAction = (input: Parameters<typeof rawSaveOwnerWorkspaceBookingAction>[0]) => reviewBeforeConfirm(rawSaveOwnerWorkspaceBookingAction, input);
-
 
 import {
   createBookingPosTicketAction,
   createQuickSetupStaffAction,
   createOwnerAppointmentAction,
-  reassignOwnerBookingAction,
-  rescheduleOwnerBookingAction,
-  runBookingStatusAction as rawRunBookingStatusAction,
+  type runBookingStatusAction,
   saveOwnerWorkspaceBookingAction as rawSaveOwnerWorkspaceBookingAction,
-  replaceOwnerBookingServicesAction,
   type BookingActionResult,
   type CreateOwnerAppointmentInput,
 } from "@/app/bookings/actions";
@@ -147,8 +142,6 @@ const SOURCE_LABELS: Record<BookingSource, string> = {
   staff_manual: "Staff manual",
   walk_in: "Walk-in",
 };
-
-
 
 const styles = {
   avatar: "booking-avatar",
@@ -1210,8 +1203,6 @@ function buildUrl(
   return query ? `${pathname}?${query}` : pathname;
 }
 
-
-
 function SettingsIcon() {
   return <SharedSettingsIcon className="size-4 shrink-0" />;
 }
@@ -1589,10 +1580,6 @@ function DayCalendarCanvas({
   );
 }
 
-
-
-
-
 function staffForBookingDisplay(
   booking: BookingWorkspaceItem,
   options: BookingWorkspaceClientProps["options"],
@@ -1616,15 +1603,6 @@ function bookingTicketConversionBlocked(booking: BookingWorkspaceItem) {
     booking.normalizedStatus === "no_show" ||
     ["requested", "cancelled", "declined"].includes(booking.confirmation_status)
   );
-}
-
-function editableServiceIds(booking: BookingWorkspaceItem) {
-  const serviceIds = booking.lines
-    .filter((line) => line.line_type !== "custom")
-    .map((line) => line.service_id)
-    .filter((serviceId): serviceId is string => Boolean(serviceId));
-
-  return serviceIds.length > 0 ? serviceIds : [];
 }
 
 type AppointmentRowEditMode = "professional" | "services" | "status" | "time";
@@ -1668,351 +1646,6 @@ function quickStatusActions(status: string) {
       command: action.command as QuickStatusCommand,
       label: action.label,
     }));
-}
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-function AppointmentRowEditDialog({
-  booking: serverBooking,
-  mode,
-  onClose,
-  options,
-  timezone,
-}: {
-  booking: BookingWorkspaceItem;
-  mode: AppointmentRowEditMode;
-  onClose: () => void;
-  options: BookingWorkspaceClientProps["options"];
-  timezone: string;
-}) {
-  const __vt = useWorkspaceTranslation();
-
-  const booking = serverBooking;
-
-  const [result, setResult] = useState<BookingActionResult | null>(null);
-  const [isPending, startTransition] = useTransition();
-  const [startLocal, setStartLocal] = useState(
-    toLocalInputValue(booking.start_at, timezone),
-  );
-  const [endLocal, setEndLocal] = useState(
-    toLocalInputValue(booking.end_at, timezone),
-  );
-  const [overrideReason, setOverrideReason] = useState("");
-  const statusOptions = quickStatusActions(booking.normalizedStatus);
-  const [statusCommand, setStatusCommand] = useState<QuickStatusCommand>(
-    statusOptions[0]?.command ?? "confirm",
-  );
-  const [statusReason, setStatusReason] = useState("");
-  const [serviceIds, setServiceIds] = useState(editableServiceIds(booking));
-  const [lineAssignments, setLineAssignments] = useState(
-    booking.lines.map((line) => ({
-      bookingLineId: line.id,
-      staffId: line.assigned_staff_id ?? "",
-    })),
-  );
-  const serviceBlockMessage = serviceReplacementBlockMessage(booking);
-  const title =
-    mode === "time"
-      ? "Adjust time"
-      : mode === "services"
-        ? "Adjust services"
-        : mode === "professional"
-          ? "Adjust professional"
-          : "Adjust status";
-
-  function toggleService(serviceId: string, checked: boolean) {
-    setServiceIds((current) => {
-      if (checked) {
-        return current.includes(serviceId) ? current : [...current, serviceId];
-      }
-
-      return current.filter((id) => id !== serviceId);
-    });
-  }
-
-  function refreshOnSuccess(response: BookingActionResult) {
-    setResult(response);
-
-    if (response.ok) {
-
-      onClose();
-    }
-  }
-
-  function submitStatus(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setResult(null);
-    startTransition(async () => {
-      const response = await runBookingStatusAction({
-        bookingId: booking.id,
-        expectedUpdatedAt: booking.updated_at,
-        command: statusCommand,
-        reason: statusReason,
-      });
-      refreshOnSuccess(response);
-    });
-  }
-
-  function submitTime(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setResult(null);
-    startTransition(async () => {
-      const response = await rescheduleOwnerBookingAction({
-        bookingId: booking.id,
-        expectedUpdatedAt: booking.updated_at,
-        endLocal,
-        overbookingOverrideReason: overrideReason,
-        startLocal,
-      });
-      refreshOnSuccess(response);
-    });
-  }
-
-  function submitServices(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setResult(null);
-    startTransition(async () => {
-      const response = await replaceOwnerBookingServicesAction({
-        bookingId: booking.id,
-        expectedUpdatedAt: booking.updated_at,
-        overbookingOverrideReason: overrideReason,
-        serviceIds,
-      });
-      refreshOnSuccess(response);
-    });
-  }
-
-  function submitProfessional(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setResult(null);
-    startTransition(async () => {
-      const response = await reassignOwnerBookingAction({
-        bookingId: booking.id,
-        expectedUpdatedAt: booking.updated_at,
-        lineAssignments: lineAssignments.map((assignment) => ({
-          bookingLineId: assignment.bookingLineId,
-          staffId: assignment.staffId || null,
-        })),
-        overbookingOverrideReason: overrideReason,
-      });
-      refreshOnSuccess(response);
-    });
-  }
-
-  return (
-    <ModalFrame label={__vt(title)} onClose={onClose} size="detail">
-      <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-4">
-        <div className="min-w-0">
-          <h2 className="truncate text-xl font-semibold text-zinc-950"><WorkspaceText text={title} /></h2>
-          <p className="mt-1 text-sm text-zinc-500">
-            {booking.customer?.name ?? "Unknown customer"}
-                    {Boolean(booking.noShowCount) && <span className="ml-2 inline-block rounded-full bg-orange-50 px-2 py-1 text-[11px] font-semibold text-orange-800">{booking.noShowCount} <WorkspaceText text="previous no-show" />{booking.noShowCount === 1 ? "" : "s"}</span>} /{" "}
-            <WorkspaceText text={formatDateTime(booking.start_at, timezone)} />
-          </p>
-        </div>
-        <button
-          aria-label={__vt("Close appointment details")}
-          className="grid size-11 shrink-0 place-items-center rounded-full border border-zinc-300 text-lg font-semibold"
-          onClick={onClose}
-          type="button"
-        >
-          x
-        </button>
-      </div>
-      <div className="grid flex-1 gap-4 overflow-y-auto px-5 py-5">
-        <Message result={result} />
-        <BookingDepositReceipt booking={booking} />
-        {mode === "status" ? (
-          <form className="grid gap-4" onSubmit={submitStatus}>
-            {statusOptions.length === 0 ? (
-              <p className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-600">
-                <WorkspaceText text="This status has no quick confirm or cancel action." />
-              </p>
-            ) : (
-              <>
-                <label className="grid gap-1">
-                  <span className="text-sm font-semibold text-zinc-700"><WorkspaceText text="Status" /></span>
-                  <select
-                    className={styles.select}
-                    onChange={(event) =>
-                      setStatusCommand(event.target.value as QuickStatusCommand)
-                    }
-                    value={statusCommand}
-                  >
-                    {statusOptions.map((action) => (
-                      <option key={action.command} value={action.command}>
-                        <WorkspaceText text={action.label} />
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="grid gap-1">
-                  <span className="text-sm font-semibold text-zinc-700">
-                    <WorkspaceText text="Reason or note" />
-                  </span>
-                  <input
-                    className={styles.field}
-                    onChange={(event) => setStatusReason(event.target.value)}
-                    value={statusReason}
-                  />
-                </label>
-                <button
-                  className={classNames(styles.primaryButton, "w-fit px-4")}
-                  disabled={isPending}
-                  type="submit"
-                >
-                  <WorkspaceText text={isPending ? "Saving" : "Save status"} />
-                </button>
-              </>
-            )}
-          </form>
-        ) : null}
-
-        {mode === "time" ? (
-          <form className="grid gap-4" onSubmit={submitTime}>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="grid gap-1">
-                <span className="text-sm font-semibold text-zinc-700"><WorkspaceText text="Start" /></span>
-                <input
-                  className={styles.field}
-                  onChange={(event) => setStartLocal(event.target.value)}
-                  type="datetime-local"
-                  value={startLocal}
-                />
-              </label>
-              <label className="grid gap-1">
-                <span className="text-sm font-semibold text-zinc-700"><WorkspaceText text="End" /></span>
-                <input
-                  className={styles.field}
-                  onChange={(event) => setEndLocal(event.target.value)}
-                  type="datetime-local"
-                  value={endLocal}
-                />
-              </label>
-            </div>
-            <label className="grid gap-1">
-              <span className="text-sm font-semibold text-zinc-700">
-                <WorkspaceText text="Override reason" />
-              </span>
-              <input
-                className={styles.field}
-                onChange={(event) => setOverrideReason(event.target.value)}
-                value={overrideReason}
-              />
-            </label>
-            <button
-              className={classNames(styles.primaryButton, "w-fit px-4")}
-              disabled={isPending}
-              type="submit"
-            >
-              <WorkspaceText text={isPending ? "Saving" : "Save time"} />
-            </button>
-          </form>
-        ) : null}
-
-        {mode === "services" ? (
-          <form className="grid gap-4" onSubmit={submitServices}>
-            {serviceBlockMessage ? (
-              <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800">
-                <WorkspaceText text={serviceBlockMessage} />
-              </p>
-            ) : null}
-            <div className="grid gap-2">
-              {options.services.map((service) => (
-                <label className="booking-choice-row" key={service.id}>
-                  <input
-                    checked={serviceIds.includes(service.id)}
-                    disabled={Boolean(serviceBlockMessage)}
-                    onChange={(event) =>
-                      toggleService(service.id, event.target.checked)
-                    }
-                    type="checkbox"
-                  />
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-extrabold text-[#211c24]">
-                      {service.name}
-                    </span>
-                    <span className="block text-xs text-[#786d78]">
-                      {service.duration_minutes} <WorkspaceText text="min /" />{" "}
-                      {formatMoney(Number(service.base_price))}
-                    </span>
-                  </span>
-                </label>
-              ))}
-            </div>
-            <label className="grid gap-1">
-              <span className="text-sm font-semibold text-zinc-700">
-                <WorkspaceText text="Override reason" />
-              </span>
-              <input
-                className={styles.field}
-                disabled={Boolean(serviceBlockMessage)}
-                onChange={(event) => setOverrideReason(event.target.value)}
-                value={overrideReason}
-              />
-            </label>
-            <button
-              className={classNames(styles.primaryButton, "w-fit px-4")}
-              disabled={
-                isPending || Boolean(serviceBlockMessage) || serviceIds.length === 0
-              }
-              type="submit"
-            >
-              <WorkspaceText text={isPending ? "Saving" : "Save services"} />
-            </button>
-          </form>
-        ) : null}
-
-        {mode === "professional" ? (
-          <form className="grid gap-4" onSubmit={submitProfessional}>
-            {booking.lines.map((line, index) => (
-              <label className="grid gap-1" key={line.id}>
-                <span className="text-sm font-semibold text-zinc-700">
-                  {line.service_name_snapshot}
-                </span>
-                <select
-                  className={styles.select}
-                  onChange={(event) => {
-                    setLineAssignments((current) =>
-                      current.map((assignment) =>
-                        assignment.bookingLineId === line.id
-                          ? { ...assignment, staffId: event.target.value }
-                          : assignment,
-                      ),
-                    );
-                  }}
-                  value={lineAssignments[index]?.staffId ?? ""}
-                >
-                  <option value=""><WorkspaceText text="Unassigned" /></option>
-                  {staffForService(options).map((staff) => (
-                    <option key={staff.id} value={staff.id}>
-                      {staff.display_name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ))}
-            <label className="grid gap-1">
-              <span className="text-sm font-semibold text-zinc-700">
-                <WorkspaceText text="Override reason" />
-              </span>
-              <input
-                className={styles.field}
-                onChange={(event) => setOverrideReason(event.target.value)}
-                value={overrideReason}
-              />
-            </label>
-            <button
-              className={classNames(styles.primaryButton, "w-fit px-4")}
-              disabled={isPending}
-              type="submit"
-            >
-              <WorkspaceText text={isPending ? "Saving" : "Save professional"} />
-            </button>
-          </form>
-        ) : null}
-      </div>
-    </ModalFrame>
-  );
 }
 
 type AppointmentRowDraft = {
@@ -3247,10 +2880,6 @@ function actionSetForStatus(status: string) {
   }
 }
 
-function staffForService(options: BookingWorkspaceClientProps["options"]) {
-  return options.staff.filter(staff => staff.is_active);
-}
-
 function selectedServices(options: BookingWorkspaceClientProps["options"], lines: DraftLine[]) {
   return lines
     .map((line) => options.services.find((service) => service.id === line.serviceId))
@@ -3297,7 +2926,6 @@ function AppointmentDrawer({
   timezone: string;
 }) {
   const __vt = useWorkspaceTranslation();
-
 
   const [step, setStep] = useState(0);
   const [resultState, setResultState] = useState<{signature:string;result:BookingActionResult}|null>(null);
@@ -4363,7 +3991,6 @@ export function BookingWorkspaceClient({
     router.push(buildUrl(pathname,searchParams,{date,range:null,view:"day",tab:"calendar",bookingId:null}),{scroll:false});
     navigation.current?.querySelectorAll<HTMLDetailsElement>('details[open]').forEach(item=>item.open=false);
   }
-
 
   function openBooking(booking: BookingWorkspaceItem) {
     if (!bookings.some(item => item.id === booking.id && item.salon_id === salonId)) return;

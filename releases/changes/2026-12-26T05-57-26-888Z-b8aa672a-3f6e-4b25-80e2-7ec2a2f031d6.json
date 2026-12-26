@@ -1,0 +1,135 @@
+{
+  "kind": "change",
+  "changeId": "admin-traffic-20261225",
+  "status": "needs-integration",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "dependencies": [
+    "admin-workspace-20261222"
+  ],
+  "summary": "Add Traffic below Dashboard in existing Admin for Platform Owner. Five-minute activity, Chicago session history, signed-in vs guest, apps, browsers and approximate regions. No raw IP or GPS saved. Default off. Apply 20261225230000_platform_traffic.sql and verify privileges, expiration, geo headers, privacy disclosures and offline budget before enabling REYLUMI_TRAFFIC_ENABLED=1 at build/runtime. Reconcile shared layouts and iOS bridge against release baselines. Local work only.",
+  "source": {
+    "commit": "c3448e13b7fa3fc986d9d7d68e307e3fce36daac",
+    "snapshot": "C:\\Reylumi\\artifacts\\admin-traffic-20261225\\snapshot"
+  },
+  "files": [
+    ".env.example",
+    "app/(app)/admin/_components/admin-icon.tsx",
+    "app/(app)/admin/_components/admin-ui.tsx",
+    "app/(app)/admin/admin-workspace.css",
+    "app/(app)/admin/layout.tsx",
+    "app/(app)/admin/traffic/loading.tsx",
+    "app/(app)/admin/traffic/page.tsx",
+    "app/(app)/admin/traffic/traffic-dashboard.tsx",
+    "app/(app)/layout.tsx",
+    "app/api/admin/traffic/route.ts",
+    "app/api/app-local/context/route.ts",
+    "app/api/app-local/traffic/route.ts",
+    "app/api/traffic/route.ts",
+    "app/layout.tsx",
+    "app/local-app/entry.tsx",
+    "components/experience-cache-lifecycle.tsx",
+    "components/traffic-beacon.tsx",
+    "ios/Reylumi/AppLocalBridge.js",
+    "ios/Reylumi/ReylumiLocalAppTransport.swift",
+    "ios/Reylumi/ReylumiLocalAppViewController.swift",
+    "ios/Reylumi/ReylumiViewController.swift",
+    "ios/ReylumiTests/LocalAppTransportTests.swift",
+    "lib/admin-traffic.ts",
+    "lib/app-local-host.ts",
+    "lib/traffic-client.ts",
+    "lib/traffic-collection.ts",
+    "lib/traffic-identity.ts",
+    "proxy.ts",
+    "scripts/build-offline-assets.mjs",
+    "supabase/migrations/20261225230000_platform_traffic.sql",
+    "tests/admin-traffic.test.mjs",
+    "tests/admin-workspace-operations.test.mjs",
+    "tests/offline-build-assets-scope.test.mjs",
+    "tests/platform-traffic.integration.test.mjs",
+    "tests/traffic-client.test.mjs",
+    "tests/traffic-collection.test.mjs"
+  ],
+  "fileHashes": {
+    ".env.example": "06d5414b3b991cfe6997ca0cf4ff75f75a746a9057c54c0e35c0ed8a65379c9c",
+    "app/(app)/admin/_components/admin-icon.tsx": "a9f9de721a57e3de18bcaa48b574bee2f08727ad0b2187ba3dbdbb8ae62a90a6",
+    "app/(app)/admin/_components/admin-ui.tsx": "566c86d3ee8d503e8b8c1114022db5aaa4ee12b986f40b569ca83f03e263e7f8",
+    "app/(app)/admin/admin-workspace.css": "8155bf986ee71614cc489545da29818a95d4a29979137d910123f484736228a0",
+    "app/(app)/admin/layout.tsx": "663c16d4c82d1d13544e02bf833a44e47858b773a3705dc65cc7dbdb4101a64d",
+    "app/(app)/admin/traffic/loading.tsx": "f9871c638174780b97233fbf88e8299ea38c5cba2cbdc545d781949797ab8a2c",
+    "app/(app)/admin/traffic/page.tsx": "fd4338c498411b73ca2946f076c2a34f54765d99a865994913e36a7eb59be4a1",
+    "app/(app)/admin/traffic/traffic-dashboard.tsx": "67d72aeb21a924f4fbd22675457d1d79df0b0072925377f8569810ad9a01306c",
+    "app/(app)/layout.tsx": "8ecbb39b39343a05317fe2dcae9a01f60f4b7dd9759152de679e4a7a923e0600",
+    "app/api/admin/traffic/route.ts": "67c6a7f96fd2d54e9cc8a48b3f24db37dd715414009d1466a34454b05d98618f",
+    "app/api/app-local/context/route.ts": "6e09d38da797f96bda85c5495c60f4b2b676e7bf506222044e2fb9ac6a3248e2",
+    "app/api/app-local/traffic/route.ts": "a6c7575be323fdc7ed811da239636dd187433ec55ae150d44d31bcbd6d29b694",
+    "app/api/traffic/route.ts": "09dca1eb04017dbdfb9258f8098f2c1b6b3aff84491df60807f39959eaaee2d5",
+    "app/layout.tsx": "181e618b9023000e758dabc007d227173ec9d38daadd78410a4314d13196e9a0",
+    "app/local-app/entry.tsx": "3742f0b0c3981531284fc3fce41480e5d8b9ff0f52e2f59e91bd30a35741bed9",
+    "components/experience-cache-lifecycle.tsx": "e0d884b947bf257c5fdeefd48b02b142a9df3410037886e905c2c91d50d53f63",
+    "components/traffic-beacon.tsx": "2662f15295efc5446280d64e5c7a9011c3cf3d8633ca13ecdc51441860a52db6",
+    "ios/Reylumi/AppLocalBridge.js": "8f1fa843509d4ffadd01d11f5f3a687ccb05661d9ce68d78928d3adddab8c1e8",
+    "ios/Reylumi/ReylumiLocalAppTransport.swift": "dc8f0b1f41e770fb23d84e1b44c5b063e8cb30b9af9a3b66bad82abcda10166d",
+    "ios/Reylumi/ReylumiLocalAppViewController.swift": "74aa500748c42fb16892841679e07cb88cd8c40a13945a9676448bca37b3aaf2",
+    "ios/Reylumi/ReylumiViewController.swift": "57fccd54ff9607b612e5c2903b88b41018b62e89bc0d00312d2386ad036132a3",
+    "ios/ReylumiTests/LocalAppTransportTests.swift": "7fb50cc4b3f9f728fa5f2451f33c0cffe03ca99040623830fdd9e3bca8122df3",
+    "lib/admin-traffic.ts": "4f49fad24a3202687664d2e320edfb65d1e78e5d97b7d5c75e6d173f8689a273",
+    "lib/app-local-host.ts": "f29236afcffd7aedaceebc90218e73e0764f31d4c6c3831aafefc98b2817695a",
+    "lib/traffic-client.ts": "7fb25d6dc67b3b84394a87e71b833fbd81c6fc27f38ab5f50b1d73e51fb24faf",
+    "lib/traffic-collection.ts": "189502c3134da3547e7ddbec5b88d07611b5a7bb26a38813a782122b75ce6e50",
+    "lib/traffic-identity.ts": "3b2268fa56f887e7c12d7a4ceda21abce451f40b4ca30287c8ead0a6dd46cf61",
+    "proxy.ts": "e27dd9a164e126f704f542d6cd95cc7bbb45e06c369c90ff07204f6627bf1bc5",
+    "scripts/build-offline-assets.mjs": "dbf8d5f4917160a341faeba42726f330951c5e1beb96b7a69e6c56e514a5b9b6",
+    "supabase/migrations/20261225230000_platform_traffic.sql": "ff15eea02335d11777bf14b7259aa22b5bdcd0698f2db5206ca7f80daef10dfd",
+    "tests/admin-traffic.test.mjs": "2ca0a68b9ad8821678601d636119700f30cd563dd477cca2463240d73eb348a6",
+    "tests/admin-workspace-operations.test.mjs": "1a910388ce5574589036dfe6e1a39cf31da14ec3dc4e18acf9a4e750fe6c7a95",
+    "tests/offline-build-assets-scope.test.mjs": "2cbcfde908e63e08ea496bca3ce3b04444570680171482abf75919246327ec49",
+    "tests/platform-traffic.integration.test.mjs": "82ca5237b5486b6cb93aa83b6b03bdd9aa2cca02b5b71e628cbfcfb403adf79d",
+    "tests/traffic-client.test.mjs": "47a5233e489634afbb080dacf89afa85ca38ba0d704d27a95a7bcc0bc33a9e2d",
+    "tests/traffic-collection.test.mjs": "443013045420f9be1140f57a76ad03be20ed7e70b1cf4a56c724d3feb7edabab"
+  },
+  "validation": [
+    {
+      "name": "Build, type check, changed-file lint, offline manifest hashes",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/admin-traffic-20261225/verification.json, final-build.log, final-tsc.exit, lint-changed.exit. 600/600 offline entries."
+    },
+    {
+      "name": "Targeted tests including 35 Traffic tests, with both DB opt-ins rerun in isolation",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/admin-traffic-20261225/final-target.log (299 passed, two opt-in), isolated-extra.log (8 passed, includes both opt-in)."
+    },
+    {
+      "name": "Local Supabase Auth, database and roles, migration replay, concurrent activity and end-to-end application",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/admin-traffic-20261225/admin-traffic-full-schema.json, fixture/integrate-report.json, fixture/restrict-report.json, verification.json"
+    },
+    {
+      "name": "Chromium and WebKit, 23 viewports each",
+      "result": "passed",
+      "evidence": "C:/Reylumi/artifacts/admin-traffic-20261225/fixture/matrix-verified-chrome-report.json and matrix-complete-webkit-report.json"
+    },
+    {
+      "name": "Whole repository lint",
+      "result": "failed",
+      "evidence": "C:/Reylumi/artifacts/admin-traffic-20261225/lint.json. Same 18 errors and 183 warnings as Admin baseline. No new findings."
+    },
+    {
+      "name": "Broad regression tests",
+      "result": "failed",
+      "evidence": "C:/Reylumi/artifacts/admin-traffic-20261225/suite0.log, suite1.log, suite2.log, notify-retest.log. Admin menu count adjusted and passed on rerun. Unrelated fixed-date notification-read-redirect-chain still fails."
+    },
+    {
+      "name": "Merged release, edge location, privacy review, Xcode, Swift XCTest and physical device acceptance",
+      "result": "pending",
+      "evidence": "Local Windows only. No release, no production changes."
+    }
+  ],
+  "id": "b8aa672a-3f6e-4b25-80e2-7ec2a2f031d6",
+  "recordedAt": "2026-12-26T05:57:26.888Z",
+  "worktree": "C:\\Reylumi-worktrees\\admin-traffic-20261225",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

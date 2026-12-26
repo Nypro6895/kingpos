@@ -9,6 +9,7 @@ import { OverlayDismissal } from "@/components/overlay-dismissal";
 import ExperienceMediaCache from "@/components/experience-media-cache";
 import { ExperienceOfflineBootstrap } from "@/components/experience-offline-bootstrap";
 import { PublicAppInvite } from "@/components/public-app-invite";
+import { TrafficBeacon } from "@/components/traffic-beacon";
 import { publicAppInviteConfig } from "@/lib/public-app-invite-config";
 import "./globals.css";
 import "@/components/settings-style.css";
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <Suspense fallback={null}><OverlayDismissal /></Suspense>
       <Suspense fallback={null}><ExperienceMediaCache supabaseUrl={process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""} /></Suspense>
       {appInvite.enabled && <Suspense fallback={null}><PublicAppInvite config={appInvite} /></Suspense>}
+      {process.env.REYLUMI_TRAFFIC_ENABLED === "1" && <Suspense fallback={null}><TrafficBeacon /></Suspense>}
       <Suspense fallback={<AppStartupShell />}>{children}</Suspense>
     </body>
   </html>;

@@ -15,7 +15,7 @@ import Link from'next/link';
 import{SettingsChildPage}from'./app/settings/settings-child-pages';
 import{InlineForm,Field}from'./app/settings/direct-settings-ui';
 export function Probe({kind='profile'}){const[token]=useState(()=>++window.qaTokens);useEffect(()=>{window.qaMounts.push({kind,token});return()=>window.qaUnmounts.push({kind,token})},[kind,token]);return <><p data-probe={kind}>Probe {kind} {token}</p><SettingsChildPage inline id={kind+'-edit'} title={'Edit '+kind}><InlineForm save={async form=>{window.qaCalls.push({kind,values:Object.fromEntries(form)});return{ok:false,error:'Synthetic save failed'}}} onSaved={()=>{}}><Field name="draft" label={'Draft '+kind} value="Initial" required/></InlineForm></SettingsChildPage>{kind==='salon-profile'&&<Link href="/settings?section=salon-a-services#services-edit">Open Services deep link</Link>}</>}
-export const AccountProfileEditor=()=> <Probe/>;export const PersonalPublicProfilePanel=()=> <Probe kind="public"/>;export const DeferredPersonalSection=({kind})=><Probe kind={kind}/>;export const NotificationPreferencesPanel=()=> <Probe kind="notifications"/>;export const ConnectionsPanel=()=> <Probe kind="connections"/>;export const SalonListPanel=()=> <Probe kind="create"/>;export const BlockedUsersPanel=()=> <Probe kind="blocked"/>;export const DirectSettingsPanel=({kind})=><Probe kind={kind}/>;export const LanguageSetting=()=> <Probe kind="language"/>;
+export const AccountProfileEditor=()=> <Probe/>;export const PersonalPublicProfilePanel=()=> <Probe kind="public"/>;export const DeferredPersonalSection=({kind})=><Probe kind={kind}/>;export const NotificationPreferencesPanel=()=> <Probe kind="notifications"/>;export const ConnectionsPanel=()=> <Probe kind="connections"/>;export const BlockedUsersPanel=()=> <Probe kind="blocked"/>;export const DirectSettingsPanel=({kind})=><Probe kind={kind}/>;export const LanguageSetting=()=> <Probe kind="language"/>;
 `;
 const fixture=String.raw`
 import React from'react';import{createRoot}from'react-dom/client';import{SettingsHubClient}from'./app/settings/settings-hub-client';import'./components/settings-style.css';import'./app/settings/direct-settings.css';
@@ -42,7 +42,7 @@ const stubs={
  'next/navigation':`export const usePathname=()=>'/settings';export const useSearchParams=()=>new URLSearchParams(location.search);export const useRouter=()=>({refresh(){}});`,
  '@/components/contextual-support':`export const ContextualSupport=()=>null;`,
 };
-const leaves=['@/components/salon-language-preferences','@/app/account/account-profile-editor','./personal-public-profile-panel','./deferred-personal-section','./notification-preferences-panel','./connections-panel','./salon-list-panel','./direct-settings-panel','./blocked-users-panel'];
+const leaves=['@/components/salon-language-preferences','@/app/account/account-profile-editor','./personal-public-profile-panel','./deferred-personal-section','./notification-preferences-panel','./connections-panel','./direct-settings-panel','./blocked-users-panel'];
 
 test('actual SettingsHub retains ordinary drafts, resets protected panes, respects section permissions and handles deep links',{timeout:120000},async()=>{
  mkdirSync(out,{recursive:true});

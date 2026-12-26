@@ -12,7 +12,7 @@ export const DASHBOARD_QUEUE_PERMISSIONS: Record<DashboardQueueKind, PlatformAdm
 };
 export type DashboardQueueItem = {
   id: string; kind: DashboardQueueKind; title: string; reference: string; preview: string;
-  status: string; priority: string; createdAt: string; assignedUserId: string | null;
+  status: string; priority: string; createdAt: string; version?: string; assignedUserId: string | null;
   assignee: string | null; href: string; linkedReportId?: string | null;
   linkedRequest?: { kind: "inbox" | "claims" | "post_safety"; id: string } | null;
   linkedCase?: Pick<DashboardQueueItem, "reference" | "href" | "assignedUserId" | "assignee">;
@@ -28,8 +28,12 @@ export type DashboardQueuePage = {
 };
 
 export const DASHBOARD_ASSIGNMENT_LIMIT = 25;
+export function dashboardSelectionKey(item: DashboardQueueItem) {
+  // Selection belongs to the revision the reviewer saw, even after a soft refresh.
+  return `${item.kind}:${item.id}${item.version ? ":" + item.version : ""}`;
+}
 export function dashboardSelectionKeys(items: DashboardQueueItem[]) {
-  return items.slice(0, DASHBOARD_ASSIGNMENT_LIMIT).map(item => `${item.kind}:${item.id}`);
+  return items.slice(0, DASHBOARD_ASSIGNMENT_LIMIT).map(dashboardSelectionKey);
 }
 
 export function isDashboardQueueKind(value: unknown): value is DashboardQueueKind {

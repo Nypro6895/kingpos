@@ -35,6 +35,14 @@ export async function proxy(request: NextRequest) {
     try { traceRequestId = appLocalTraceRequestId(headers.get(APP_LOCAL_TRACE_REQUEST_ID)) ?? crypto.randomUUID(); headers.set(APP_LOCAL_TRACE_REQUEST_ID, traceRequestId); } catch { /* Correlation cannot block a request. */ }
   }
   headers.delete("x-reylumi-auth-unavailable");
+  // A foreground traffic signal is best effort. It must never extend login,
+  // rotate tokens, or create a safety cookie. Its handler independently checks
+  // Origin and verifies any existing account session before classification.
+  if (request.method === "POST" && request.nextUrl.pathname === "/api/traffic") {
+    headers.delete(ABUSE_HEADER);
+    headers.delete(ABUSE_SIGNATURE_HEADER);
+    return NextResponse.next({ request: { headers } });
+  }
   const refreshStarted = traceCommand ? appLocalTraceNow() : 0;
   const refreshed = await refreshRequestSession(request);
   if (traceCommand) {

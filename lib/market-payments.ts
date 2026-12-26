@@ -16,6 +16,7 @@ export async function marketStripe(path: string, form?: URLSearchParams, idempot
   if (!secret) { const {paymentStripe,paymentConfig}=await import("./platform-payment"); const config=await paymentConfig(); if(path==="billing_portal/sessions"&&form&&config.portalConfigurationId)form.set("configuration",config.portalConfigurationId); return paymentStripe(path,form,idempotencyKey,config); }
   const response = await fetch(`https://api.stripe.com/v1/${path}`, {
     method: form ? "POST" : "GET", headers: { Authorization: `Bearer ${secret}`,
+      ...(path === "checkout/sessions" && form?.has("payment_method_types[0]") ? { "Stripe-Version": "2024-06-20" } : {}),
       ...(form ? { "Content-Type": "application/x-www-form-urlencoded" } : {}),
       ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}) },
     body: form?.toString(), cache: "no-store", signal: AbortSignal.timeout(20000),

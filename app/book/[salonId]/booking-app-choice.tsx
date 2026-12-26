@@ -13,9 +13,11 @@ export function BookingAppChoice() {
   const userAgent = useSyncExternalStore(subscribe, browserSnapshot, serverSnapshot);
   const [dismissed, setDismissed] = useState(false);
   const [attempted, setAttempted] = useState(false);
-  const platform = bookingLinkPlatform(userAgent, Boolean(userAgent && (
-    window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone
-  )));
+  const platform = userAgent ? bookingLinkPlatform(
+    userAgent,
+    window.matchMedia("(display-mode: standalone)").matches || Boolean((navigator as Navigator & { standalone?: boolean }).standalone),
+    navigator.maxTouchPoints,
+  ) : null;
   const links = userAgent ? bookingAppLinks(window.location.href) : null;
   const browserPreferred = Boolean(userAgent && new URLSearchParams(window.location.search).get("openIn") === "browser");
   const visible = Boolean(platform && links && !dismissed && !browserPreferred);

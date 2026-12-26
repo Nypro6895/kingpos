@@ -35,14 +35,12 @@ export function AccountRow({
   workspace,
   current,
   salons,
-  onCreate,
   onSalon,
   onNotice,
 }: {
   workspace: Workspace;
   current: boolean;
   salons: Workspace[];
-  onCreate: () => void;
   onSalon: (w: Workspace) => void;
   onNotice: (text: string) => void;
 }) {
@@ -100,13 +98,13 @@ export function AccountRow({
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2">
             <span className="break-words text-sm font-bold">
-              <WorkspaceText text={salons.length ? `Shared access · ${salons.length ? `Shared access · ${workspace.label}` : "Business setup"}` : "Business setup"} />
+              <WorkspaceText text={salons.length ? "Shared access" : "Business setup"} /> · {workspace.label}
             </span>
             {current ? <CurrentBadge /> : null}
           </span>
           <span className="mt-1 block text-xs text-zinc-500">
             <WorkspaceText text={workspace.roleLabel} /> · {workspace.salonCount ?? salons.length}{" "}
-            <WorkspaceText text="business" />{(workspace.salonCount ?? salons.length) === 1 ? "" : "s"}
+            <WorkspaceText text={(workspace.salonCount ?? salons.length) === 1 ? "business" : "businesses"} />
           </span>
         </span>
         <span className="text-xs font-semibold text-zinc-500">
@@ -129,11 +127,7 @@ export function AccountRow({
                   <WorkspaceText text={s.label} />
                 </button>
               ))}
-              {workspace.menuActions.some((a) => a.id === "create-salon") ? (
-                <button className={button} onClick={onCreate}>
-                  <WorkspaceText text="＋ Create salon" />
-                </button>
-              ) : null}
+
             </div>
           </div>
           {!data ? (
@@ -273,7 +267,7 @@ export function AccountRow({
                 ))}
               </div>
               <details className="text-sm">
-                <summary className="cursor-pointer font-semibold text-zinc-600">
+                <summary className="min-h-11 cursor-pointer py-3 font-semibold text-zinc-600">
                   <WorkspaceText text="Role permissions" />
                 </summary>
                 <div className="mt-3 grid gap-3">

@@ -1,5 +1,5 @@
 import type { CurrentWorkspaceOption } from "@/lib/current-context";
-import { salonSettingsEntry, staffSettingsEntry } from "@/lib/settings-entry";
+import { salonSettingsEntry, salonSettingsHome, staffSettingsEntry } from "@/lib/settings-entry";
 
 export function placeWorkspaceHref(workspaceId: string, destination: string) {
   return `/workspace/open?${new URLSearchParams({ workspace_id: workspaceId, destination })}`;
@@ -8,47 +8,51 @@ export function placeWorkspaceHref(workspaceId: string, destination: string) {
 export function placeShortcuts(workspace: CurrentWorkspaceOption) {
   const actions = [...workspace.quickActions, ...workspace.menuActions];
   const has = (id: string) => actions.some((a) => a.id === id);
-  const links: { label: string; destination: string }[] = [];
+  const links: { id: string; label: string; destination: string; activeOnly?: boolean }[] = [];
   const salonId = workspace.salonId;
+  // A missing salon identifier must never fall back to the currently selected salon.
+  if (!salonId || workspace.type !== "salon") return [];
   if (workspace.salonMode === "staff") {
     if (has("today"))
       links.push({
-        label: "My profile",
-        destination: salonId ? staffSettingsEntry(salonId, "profile") : "/staff/my-work?profile=1",
+        id: "staff-profile", label: "My profile",
+        destination: staffSettingsEntry(salonId, "profile"),
       });
     if (has("schedule"))
       links.push({
-        label: "My appointments",
+        id: "appointments", label: "My appointments",
         destination: "/staff/appointments",
       });
     if (has("payroll"))
       links.push({
-        label: "My payroll",
+        id: "payroll", label: "My payroll",
         destination: "/staff/my-work?tab=payroll",
       });
-  } else {
+  } else if (workspace.salonMode === "manage") {
     if (has("salon-settings"))
       links.push({
-        label: "Working hours",
-        destination: salonId ? salonSettingsEntry(salonId, "booking", "opening-hours") : "/salon-settings#operating-hours",
+        id: "hours", label: "Working hours",
+        destination: salonSettingsEntry(salonId, "booking", "opening-hours"),
       });
-    if (has("book"))
+    if (has("book") && (workspace.canManageBooking ?? workspace.roleCode === "OWNER"))
       links.push({
-        label: "Booking settings",
-        destination: salonId ? salonSettingsEntry(salonId, "booking", "booking-access", { bookingAccess: "booking-page" }) : "/bookings?tab=settings",
+        id: "booking", activeOnly: true, label: "Booking settings",
+        destination: salonSettingsEntry(salonId, "booking", "booking-access", { bookingAccess: "booking-page" }),
       });
     if (has("profile"))
-      links.push({ label: "Salon profile", destination: "/salon-profile" });
+      links.push({ id: "profile", label: "View salon profile", destination: "/salon-profile" });
     if (has("salon-settings"))
       links.push({
-        label: "Business settings",
-        destination: "/salon-settings",
+        id: "business", label: "Business settings",
+        destination: salonSettingsHome(salonId),
       });
     if (has("services"))
-      links.push({ label: "Services", destination: salonId ? salonSettingsEntry(salonId, "services") : "/services" });
-    if (has("staff")) links.push({ label: "Staff", destination: salonId ? salonSettingsEntry(salonId, "staff-team") : "/staff" });
+      links.push({ id: "services", label: "Services", destination: salonSettingsEntry(salonId, "services") });
+    if (has("staff")) links.push({ id: "staff-team", label: "Staff", destination: salonSettingsEntry(salonId, "staff-team") });
     if (has("pos"))
-      links.push({ label: "POS settings", destination: "/pos/settings" });
+      links.push({ id: "pos", activeOnly: true, label: "POS settings", destination: salonSettingsEntry(salonId, "pos-display") });
+    if (has("salon-settings"))
+      links.push({ id: "details", label: "Details", destination: salonSettingsEntry(salonId, "salon-profile") });
   }
   return links.map((link) => ({
     ...link,

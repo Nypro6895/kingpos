@@ -3,12 +3,14 @@ import { createHash } from "node:crypto";
 import { marketServiceClient } from "@/lib/market-payments";
 import { bookingDepositStatus, checkoutBookingDepositOrder, depositStripe, publicBookingDeposit } from "@/lib/booking-deposit";
 import { REYLUMI_METADATA_BASE } from "@/lib/reylumi-config";
+import { BOOKING_QUOTE_CHANGED, type ReviewedBookingLine } from "@/lib/booking-reviewed-lines";
 import type { BookingConfirmationMode, BookingSource } from "@/types/booking";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export type ManualBookingDepositInput = {
+  reviewedLines?: ReviewedBookingLine[];
   salonId: string; creatorUserId: string; entry: "owner" | "staff" | "portable";
   customer: { customerId?: string | null; customerUserId?: string | null; name?: string | null; phone?: string | null; email?: string | null };
   serviceIds: string[]; staffIds: (string | null)[]; parentServiceIds?: (string | null)[]; startAt: string; idempotencyKey: string;
@@ -29,12 +31,14 @@ export async function prepareManualBookingDeposit(input: ManualBookingDepositInp
   const client = input.entry === "portable" ? marketServiceClient() : input.authenticatedClient;
   if (!client) throw new Error("Your booking session could not be verified. Reload before trying again.");
   const payload = { customer: input.customer, serviceIds: input.serviceIds, staffIds: input.staffIds, parentServiceIds: input.parentServiceIds, startAt: input.startAt,
+      reviewedLines: input.reviewedLines,
       idempotencyKey: input.idempotencyKey, confirmationMode: input.confirmationMode, publicNotes: input.publicNotes, internalNotes: input.internalNotes,
       source: input.source, sourceReferenceType: input.sourceReferenceType, sourceReferenceId: input.sourceReferenceId };
   const { data, error } = await client.rpc(input.entry === "portable" ? "prepare_manual_booking_deposit" : "prepare_authenticated_booking_deposit",
     input.entry === "portable" ? {p_salon:input.salonId,p_creator:input.creatorUserId,p_entry:input.entry,p_input:payload}
       : {p_salon:input.salonId,p_entry:input.entry,p_input:payload}).abortSignal(AbortSignal.timeout(15_000));
   if (error) {
+    if (error.code === "PBQ02") throw new Error(BOOKING_QUOTE_CHANGED);
     if (error.code === "42501") throw new Error("Your booking access changed. Reload before trying again.");
     if (error.code === "23P01" || error.message === "This time is unavailable. Choose another time or professional") throw new Error("This time was just booked. Choose another time or professional.");
     if (["Check the selected customer name and phone", "Enter customer name and phone", "Choose a future appointment time", "Choose a qualified professional", "This booking request changed. Reopen the form before creating another payment link.", "This payment hold has ended. Create a new appointment.", "This request already has an appointment. Open its linked appointment instead.", "This request already has a different payment hold. Open its linked appointment instead.", "This booking request is no longer available.", "This booking request belongs to another customer."].includes(error.message)) throw new Error(error.message);

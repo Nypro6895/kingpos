@@ -28,6 +28,29 @@ function setup(){
 }
 const input=()=>({customerId:id(20),idempotencyKey:'stable-owner-key',startLocal:'2099-12-11T09:00',selectedStartAt:'2099-12-11T09:00:00.000Z',confirmationMode:'instant_booking',lines:[{serviceId:id(4),staffId:null},{serviceId:id(5),staffId:null,parentServiceId:id(4)}]});
 
+test('the fresh owner plan preserves automatic intent only on unassigned primary services', async () => {
+  for (const selected of [null, id(2)]) {
+    const q = setup(), request = input();
+    request.lines.forEach(line => { line.staffId = selected; });
+    request.reviewedLines = q.slot.lines.map(({serviceId, startAt, endAt}, i) => ({serviceId, startAt, endAt, price: i ? 10 : 45}));
+    assert.equal((await actual.createOwnerAppointmentAction(request)).ok, true);
+    assert.deepEqual(q.created[0].lines.map(line => line.autoAssigned), [!selected, false]);
+    assert.deepEqual(q.created[0].lines.map(line => line.assignedStaffId), [id(2), id(2)]);
+    assert.deepEqual(q.created[0].reviewedLines, request.reviewedLines);
+    assert.deepEqual(q.deposits[0].reviewedLines, request.reviewedLines);
+  }
+});
+
+test('a changed manual deposit quote refreshes availability and never falls through to unpaid creation', async () => {
+  const q = setup();
+  q.depositError = 'The price or duration changed. Choose a time again to review the appointment.';
+  const response = await actual.createOwnerAppointmentAction(input());
+  assert.equal(response.ok, false);
+  assert.equal(response.code, 'availability_conflict');
+  assert.equal(response.field, 'startLocal');
+  assert.equal(q.created.length, 0);
+});
+
 test('owner save checks permission before reading slots or preparing money',async()=>{const q=setup();q.allowed=false;assert.equal((await actual.createOwnerAppointmentAction(input())).code,'forbidden');assert.equal(q.reads.length+q.deposits.length+q.created.length,0);});
 test('server resolves current complete plan and preserves grouped parent metadata',async()=>{const q=setup();const result=await actual.createOwnerAppointmentAction(input());assert.equal(result.ok,true);const saved=q.created[0];assert.equal(saved.endAt,q.slot.endAt);assert.equal(saved.lines[0].assignedStaffId,id(2));assert.equal(saved.lines[1].lineType,'add_on');assert.equal(saved.lines[1].parentDisplayOrder,0);assert.equal(saved.lines[1].scheduledStartAt,q.slot.lines[1].startAt);assert.equal(saved.status,'confirmed');assert.equal(q.reads[0].args.p_requested_start,input().selectedStartAt);assert.equal(q.deposits[0].creatorUserId,id(99));assert.deepEqual(q.deposits[0].parentServiceIds,[null,id(4)]);});
 test('lost availability or mismatched local/ISO never creates a booking',async()=>{for(const change of[q=>q.slot=null,q=>q.slot.startLocal='2099-12-11T10:00',q=>q.readError={message:'Availability disconnected'}]){const q=setup();change(q);const result=await actual.createOwnerAppointmentAction(input());assert.equal(result.ok,false);assert.equal(q.created.length,0);}});

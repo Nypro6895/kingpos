@@ -51,7 +51,7 @@ const booking={kind:'booking',salonId:'qa',settings:{booking_enabled:true,online
 const pos={kind:'pos-display',salonId:'qa',canManage:true,canManagePlugins:false,canManagePortable:true,serviceCategories:['Pedicure'],snapshot:{workspace_preferences:{serviceCategoriesEnabled:true,serviceCategoryColors:{Pedicure:'#112233'}},staff_check_in_enabled:true,tip_suggestions:[5,10,15,20]},view:{staffCheckInEnabled:true,largeTurnThreshold:25,tipSuggestions:[5,10,15,20],customerPromoTitle:'Welcome'},portable:{schemaReady:true,keys:[{id:'key',label:'Front desk',access_id:'qa-pos',is_active:true,capabilities:[],last_used_at:'2026-12-01',last_login_at:'2026-12-01'}]}};
 window.qaCalls=[];window.qaPreferences={layout:'booking',show_customer_reviews:true,customer_review_count:3,show_featured:true,show_services:true,show_team:true,allow_staff_posts:true,allow_sharing:true,allow_saves:true,allow_comments:true};window.qaDeposit={installed:true,active:true,testMode:false,connected:false,enabled:false,mode:'fixed',value:10,checkout:'both'};
 window.qaCall=async(kind,args)=>{window.qaCalls.push({kind,args:args.map(a=>a instanceof FormData?Object.fromEntries(a):a)});return{ok:true}};
-const root=createRoot(document.getElementById('root'));let renderSeq=0;window.render=(kind)=>{window.history.replaceState(null,'','/settings');window.qaCalls=[];window.qaPairCalls=[];const el=kind==='salon'?<SalonDetailsPanel data={salon} onSaved={async()=>{}}/>:kind==='public'?<SalonDetailsPanel data={{...salon,kind:'public-profile'}} onSaved={async()=>{}}/>:kind==='hours'?<SalonHoursPanel data={salon} onSaved={async()=>{}}/>:kind==='booking'?<BookingSettingsPanel data={booking} onSaved={async()=>{}}/>:kind==='pos'?<PosSettingsPanel data={pos} onSaved={async()=>{}}/>:<SalonProfilePreferencesPanel expectedSalonId='qa'/>;root.render(<div key={kind+'-'+(++renderSeq)} className='settings-style settings-compact-v2'><SettingsChildPages label='Settings' resetKey={kind}>{el}</SettingsChildPages></div>);};window.render('salon');
+const root=createRoot(document.getElementById('root'));let renderSeq=0;window.render=(kind)=>{window.history.replaceState(null,'','/settings');window.qaCalls=[];window.qaPairCalls=[];const el=kind==='salon'?<SalonDetailsPanel data={{...salon,canEditMedia:true}} onSaved={async()=>{}}/>:kind==='public'?<SalonDetailsPanel data={{...salon,kind:'public-profile'}} onSaved={async()=>{}}/>:kind==='hours'?<SalonHoursPanel data={salon} onSaved={async()=>{}}/>:kind==='booking'?<BookingSettingsPanel data={booking} onSaved={async()=>{}}/>:kind==='pos'||kind==='manager-pos'?<PosSettingsPanel allowPortable={kind==='pos'} data={pos} onSaved={async()=>{}}/>:<SalonProfilePreferencesPanel expectedSalonId='qa'/>;root.render(<div key={kind+'-'+(++renderSeq)} className='settings-style settings-compact-v2'><SettingsChildPages label='Settings' resetKey={kind}>{el}</SettingsChildPages></div>);};window.render('salon');
 `;
 async function serve(){
  const result=await build({stdin:{contents:fixture,resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,define:{'process.env':'{}'},loader:{'.svg':'dataurl'},outdir:'fixture',jsx:'automatic',plugins:[{name:'settings-offline',setup(b){b.onResolve({filter:/.*/},a=>{const key=a.path.startsWith('.')?'@/'+relative(process.cwd(),resolve(dirname(a.importer),a.path)).replaceAll('\\','/').replace(/\.tsx?$/,''):a.path;return key in stubs?{path:key,namespace:'qa'}:undefined});b.onLoad({filter:/.*/,namespace:'qa'},a=>({contents:stubs[a.path],loader:'jsx',resolveDir:process.cwd()}));}},isolatedServerActions()]});
@@ -64,6 +64,40 @@ async function serve(){
 async function open(page,text){await page.getByRole('button',{name:new RegExp('^'+text.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))}).first().click();}
 async function reset(page,kind){await page.evaluate(k=>window.render(k),kind);await page.waitForTimeout(80);}
 async function overflow(page){assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);}
+
+test('Salon information opens the media editor, and POS settings expose Portable only to owners',{timeout:60000},async()=>{
+ const source=await serve();
+ const executablePath=process.env.TEST_BROWSER_PATH??['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
+ const browser=await chromium.launch({executablePath,headless:true});
+ try {
+  const page=await browser.newPage({viewport:{width:320,height:568}});
+  page.setDefaultTimeout(5000);
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.route('**/*',route=>route.request().url().startsWith(new URL(source.url).origin)?route.continue():route.abort());
+  await page.goto(source.url);
+  const media=page.getByRole('link',{name:/Logo & cover/});
+  assert.equal(await media.getAttribute('href'),'/settings?section=salon-qa-public-profile#salon-media');
+  await reset(page,'public');
+  await page.evaluate(()=>{location.hash='salon-media'});
+  await page.locator('#salon-media-body').waitFor();
+  await reset(page,'manager-pos');
+  assert.equal(await page.locator('a[href="/pos/portable"]').count(),0);
+  await reset(page,'pos');
+  assert.equal(await page.locator('a[href="/pos/portable"]').count(),1);
+  await open(page,'Data & sync');
+  await page.getByText(/Reports update after each device reconnects/).waitFor();
+  await open(page,'Customer display');
+  await open(page,'Salon settings');
+  assert.equal(await page.getByText('Default image',{exact:true}).count(),2);
+  for(const [width,height] of [[320,568],[360,800],[375,812],[390,844],[414,896],[430,932],[768,1024],[820,1180],[1024,1366]].flatMap(([w,h])=>[[w,h],[h,w]]).concat([[1280,720],[1366,768],[1440,900],[1920,1080]])){
+   await page.setViewportSize({width,height});
+   await overflow(page);
+   assert.deepEqual(await page.locator('.settings-pos-image-field input:visible, a[href="/pos/portable"]').evaluateAll(nodes=>nodes.filter(node=>node.getBoundingClientRect().height<44).map(node=>node.name||node.textContent)),[]);
+  }
+  assert.deepEqual(errors,[]);
+ } finally {await browser.close();await source.close();}
+});
 
 test('salon/booking/POS compact children retain action payloads and distinct UI save boundaries',{timeout:90000},async()=>{
  mkdirSync(out,{recursive:true});const source=await serve();const path=process.env.TEST_BROWSER_PATH??['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync);const browser=await chromium.launch({executablePath:path,headless:true});

@@ -27,15 +27,49 @@ export function appointmentSelectionAssignments(source: AssignmentSource): Appoi
   }));
 }
 
+type PricedLine = { service_id: string | null; staff_id: string | null };
+
+/** A priced line accounts for one request, even if the same service was booked twice. */
+export function remainingRequestedServices<T extends {id: string}>(
+  requested: readonly T[],
+  priced: readonly PricedLine[],
+) {
+  const counts = new Map<string, number>();
+  for (const {service_id} of priced) {
+    if (service_id) counts.set(service_id, (counts.get(service_id) ?? 0) + 1);
+  }
+  return requested.filter(({id}) => {
+    const count = counts.get(id) ?? 0;
+    if (!count) return true;
+    counts.set(id, count - 1);
+    return false;
+  });
+}
+
 /** An explicit Any staff choice must not inherit another service's staff. */
 export function appointmentServiceStaffId(
   assignments: AppointmentSelectionAssignment[] | undefined,
   serviceId: string | null,
   availableStaffIds: ReadonlySet<string>,
+  priced: readonly PricedLine[] = [],
 ): string | null | undefined {
   if (!serviceId) return undefined;
-  const assigned = assignments?.find(assignment => assignment.serviceId === serviceId);
-  if (!assigned) return undefined;
+  const remaining = assignments?.filter(assignment => assignment.serviceId === serviceId);
+  if (!remaining?.length) return undefined;
+  if (remaining.length > 1) {
+    // Old drafts can lack booking-line IDs. Never infer a mixed assignment
+    // from their array position, or silently reuse a consumed staff choice.
+    const ids = new Set(remaining.map(row => row.bookingLineId).filter(Boolean));
+    if (ids.size !== remaining.length && new Set(remaining.map(row => row.staffId)).size > 1) return null;
+    for (const line of priced) {
+      if (line.service_id !== serviceId) continue;
+      const index = remaining.findIndex(row => row.staffId && row.staffId === line.staff_id);
+      if (index < 0) return null;
+      remaining.splice(index, 1);
+    }
+  }
+  const assigned = remaining[0];
+  if (!assigned) return null;
   return assigned.staffId && availableStaffIds.has(assigned.staffId) ? assigned.staffId : null;
 }
 

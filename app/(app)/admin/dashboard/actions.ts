@@ -10,9 +10,6 @@ import { reviewSalonVerificationAction } from "@/app/settings/salon-verification
 import { updateRecoveryBackOfficeCaseAction, secureRecoveryBackOfficeAccountAction } from "@/app/settings/recovery-back-office/actions";
 import { assignAdminReportAction, updateAdminReportAction, resolveAdminReportAction, closeAdminReportAction, createAdminNoteAction } from "../actions";
 import { cancelAdminDeletionAction } from "../workflow-actions";
-import { updateSupportThreadAction } from "../inbox/actions";
-import { getSupportThread } from "@/lib/platform-admin/inbox";
-import { getPlatformAdminReportDetail } from "@/lib/platform-admin/reports";
 import { reviewPostSafetyAction } from "../post-safety/actions";
 import type { AdminActionResult } from "../_components/action-form";
 import type { BusinessClaimRequest } from "@/lib/business-claims";
@@ -102,33 +99,34 @@ export async function dashboardBulkAssignAction(form: FormData): Promise<AdminAc
   try {
     const selection: unknown = JSON.parse(String(form.get("selection") || "[]"));
     if (!Array.isArray(selection) || selection.length < 1 || selection.length > 25) throw new Error("Select between 1 and 25 conversations or cases.");
-    const items = selection.map((item: { id?: string; kind?: string }) => {
+    const items = selection.map((item: { id?: string; kind?: string; version?: string }) => {
       if (!item || (item.kind !== "inbox" && item.kind !== "cases")) throw new Error("Only conversations and support cases can be assigned together.");
-      if (!actor.permissions.includes(item.kind === "inbox" ? P.inboxManage : P.reportsAssign)) throw new Error("Assignment permission is required for every selected item.");
-      return { id: assertUuid(item.id), kind: item.kind };
+      if (!actor.permissions.includes(item.kind === "inbox" ? P.inboxManage : P.reportsAssign) ||
+          !actor.permissions.includes(item.kind === "inbox" ? P.inboxRead : P.reportsRead)) throw new Error("Assignment permission is required for every selected item.");
+      if (!item.version || typeof item.version !== "string" || !Number.isFinite(Date.parse(item.version))) throw new Error("Refresh the queue and review your selection.");
+      // Preserve Postgres microseconds when sending back the observed revision.
+      return { id: assertUuid(item.id), kind: item.kind, version: item.version };
     });
     const reason = readReason(form);
     const assignment = String(form.get("assignment"));
-    if (!['me', 'unassign'].includes(assignment)) throw new Error("Invalid assignment.");
-    let saved = 0;
-    for (const item of items) {
-      const data = new FormData();
-      if (item.kind === "inbox") {
-        const detail = await getSupportThread(item.id);
-        if (!['new', 'in_progress'].includes(detail.thread.status)) continue;
-        data.set("thread_id", item.id); data.set("status", detail.thread.status); data.set("assignment", assignment);
-        const result = await updateSupportThreadAction(data);
-        if (!result.ok) return { ok: false, message: `${saved} item(s) updated. ${result.message} Refresh before retrying.` };
-      } else {
-        const detail = await getPlatformAdminReportDetail(item.id);
-        if (!['new', 'under_review', 'action_required'].includes(detail.report.status)) continue;
-        data.set("report_id", item.id); data.set("reason", reason); data.set("assigned_membership_id", assignment === "me" ? actor.membershipId : "");
-        const result = await assignAdminReportAction(data);
-        if (!result.ok) return { ok: false, message: `${saved} item(s) updated. ${result.message} Refresh before retrying.` };
-      }
-      saved++;
+    if (!["me", "unassign"].includes(assignment)) throw new Error("Invalid assignment.");
+    const skipped: number[] = [], uncertain: number[] = [];
+    for (const [index, item] of items.entries()) {
+      try {
+        const saved = await callPlatformAdminRpc<boolean>("assign_reviewed_dashboard_item", {
+          p_id: item.id, p_kind: item.kind, p_expected_updated_at: item.version, p_assignment: assignment, p_reason: reason,
+        });
+        if (!saved) skipped.push(index + 1);
+        else revalidatePath(`/admin/${item.kind === "inbox" ? "inbox" : "reports"}/${item.id}`);
+      } catch { uncertain.push(index + 1); }
     }
-    revalidatePath("/admin");
-    return { ok: true, message: `${saved} item(s) updated.${saved < items.length ? " Completed items were skipped." : ""}` };
+    revalidatePath("/admin"); revalidatePath("/admin/inbox"); revalidatePath("/admin/reports");
+    const saved = items.length - skipped.length - uncertain.length;
+    return { ok: saved === items.length, message: [
+      `${saved} of ${items.length} updated.`,
+      skipped.length ? `Changed or ineligible selections: ${skipped.join(", ")}.` : "",
+      uncertain.length ? `Could not confirm selections: ${uncertain.join(", ")}.` : "",
+      saved !== items.length ? "Review the refreshed queue before retrying." : "",
+    ].filter(Boolean).join(" ") };
   } catch (error) { revalidatePath("/admin"); return { ok: false, message: error instanceof Error ? error.message : "Unable to assign selected items. Refresh before retrying." }; }
 }

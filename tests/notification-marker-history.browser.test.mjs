@@ -51,7 +51,7 @@ const mocks = {
   'next/navigation': `import{useSyncExternalStore}from'react';const subscribe=fn=>{window.addEventListener('fixture-native-history',fn);return()=>window.removeEventListener('fixture-native-history',fn);};const current=()=>useSyncExternalStore(subscribe,()=>window.fixtureRouterHref);export const usePathname=()=>new URL(current()).pathname;export const useSearchParams=()=>new URL(current()).searchParams;export const useRouter=()=>({replace:path=>history.replaceState(null,'',path),refresh:()=>{}});`,
   'next/link': `import React from'react';export default function Link({prefetch,children,...props}){return<a {...props}>{children}</a>;}`,
   '@/components/experience-scope': `export const useExperienceScope=()=>window.fixtureContext;`,
-  '@/components/workspace-language': `import React from'react';export const WorkspaceText=({text})=><>{text}</>;export const useWorkspaceTranslation=()=>text=>text;`,
+  '@/components/workspace-language': `import React from'react';export const WorkspaceText=({text})=><>{text}</>;export const useWorkspaceLocale=()=>'en-US';export const useWorkspaceTranslation=()=>text=>text;`,
   '@/components/overlay-dismissal': `export const useNativeDialogNavigation=()=>{};`,
   '@/lib/native-notifications': `export const getNativeNotificationStatus=async()=>({supported:false});`,
   '@/app/service-relay/notification-relay-summary': `export const NotificationRelaySummary=()=>null;`,

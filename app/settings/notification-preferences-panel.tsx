@@ -1,21 +1,23 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { WorkspaceText, useWorkspaceLocale } from "@/components/workspace-language";
 import { getNativeNotificationStatus, requestNativeNotificationPermission } from "@/lib/native-notifications";
 import {
-  DEFAULT_NOTIFICATION_SETTINGS, NOTIFICATION_CATALOG, NOTIFICATION_GROUPS, effectiveNotificationPreference,
+  DEFAULT_NOTIFICATION_SETTINGS, NOTIFICATION_CATALOG, NOTIFICATION_GROUPS, NOTIFICATION_PREVIEW_MODES, effectiveNotificationPreference,
   type NotificationChannel, type NotificationDeliverySettings, type NotificationGroup, type NotificationTypePreference,
 } from "@/lib/notification-catalog";
 import styles from "./notification-preferences-panel.module.css";
 
 type NativeStatus = Awaited<ReturnType<typeof getNativeNotificationStatus>>;
-function shortTime(value: string) {
+function shortTime(value: string, vi: boolean) {
+  if (vi) return value;
   const [hour, minute] = value.split(":").map(Number);
   return String(hour % 12 || 12) + (minute ? ":" + String(minute).padStart(2, "0") : "") + (hour >= 12 ? "pm" : "am");
 }
 export function NotificationPreferencesPanel() {
   const vi = useWorkspaceLocale() === "vi-VN";
   const text = (en: string, vn: string) => vi ? vn : en;
+  const previewId = useId();
   const [group, setGroup] = useState<NotificationGroup>("booking");
   const [preferences, setPreferences] = useState<Record<string, boolean>>({});
   const [rows, setRows] = useState<NotificationTypePreference[]>([]);
@@ -45,23 +47,33 @@ export function NotificationPreferencesPanel() {
         if (controller.signal.aborted || generation !== version.current) return;
         data.settings = result.settings;
       }
-      setPreferences(data.preferences); setRows(data.typePreferences); setSettings(data.settings);
+      setPreferences(data.preferences); setRows(data.typePreferences); setSettings({ ...DEFAULT_NOTIFICATION_SETTINGS, ...data.settings });
       setTimeDraft({ start: data.settings.quietStart, end: data.settings.quietEnd });
       setLoaded(true); setError("");
     }).catch(cause => { if (!controller.signal.aborted && generation === version.current) setError(cause.message); });
-    void getNativeNotificationStatus().then(status => { if (generation === version.current) setNative(status); }).catch(() => {});
+    const refreshPermission = () => {
+      if (document.visibilityState !== "visible") return;
+      void getNativeNotificationStatus().then(status => {
+        if (generation === version.current && !saving.current) setNative(status);
+      }).catch(() => {});
+    };
+    refreshPermission();
+    document.addEventListener("visibilitychange", refreshPermission);
     const reset = () => {
       ++version.current; controller.abort(); requests.current.forEach(request => request.abort());
-      saving.current = false; setBusy(false); setLoaded(false); setRows([]); setPreferences({}); setError(""); setRetry(value => value + 1);
+      saving.current = false; setBusy(false); setLoaded(false); setRows([]); setPreferences({}); setError("");
+      setSettings(DEFAULT_NOTIFICATION_SETTINGS); setEditingTime(false); setNative(null); setRetry(value => value + 1);
     };
     window.addEventListener("reylumi:experience-reset", reset);
     const cleanup = () => {
       ++version.current; controller.abort(); requests.current.forEach(request => request.abort());
       window.removeEventListener("reylumi:experience-reset", reset);
+      document.removeEventListener("visibilitychange", refreshPermission);
     };
     return cleanup;
   }, [retry]);
-  async function save(input: object, apply?: () => void) {
+  async function save(input: { kind: "settings"; settings: Partial<NotificationDeliverySettings> }
+    | { kind: "type"; type: string; channel: NotificationChannel; enabled: boolean }, apply?: () => void) {
     if (!loaded || saving.current) return;
     saving.current = true; setBusy(true); setError("");
     const generation = version.current, controller = new AbortController();
@@ -73,7 +85,12 @@ export function NotificationPreferencesPanel() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
       if (controller.signal.aborted || generation !== version.current) return;
-      if (data.settings) setSettings(data.settings);
+      if (input.kind === "settings") {
+        if (!data.settings || (input.settings.previewMode && data.settings.previewMode !== input.settings.previewMode)) {
+          throw new Error(text("Could not verify these settings. Reload and try again.", "Không thể xác minh cài đặt. Hãy tải lại và thử lại."));
+        }
+        setSettings({ ...DEFAULT_NOTIFICATION_SETTINGS, ...data.settings });
+      }
       apply?.();
     } catch (cause) {
       if (!controller.signal.aborted && generation === version.current) setError(cause instanceof Error ? cause.message : "Could not save settings.");
@@ -102,6 +119,19 @@ export function NotificationPreferencesPanel() {
     finally { if (generation === version.current) { saving.current = false; setBusy(false); } }
   }
   const disabled = !loaded || busy;
+  const mode = settings.previewMode;
+  const modeLabels = {
+    private: text("Private", "Kín đáo"),
+    compact: text("Compact", "Gọn"),
+    detail: text("Detailed", "Chi tiết"),
+  };
+  const previewLines = mode === "private"
+    ? ["Reylumi", text("You have a new notification.", "Bạn có thông báo mới.")]
+    : [
+        text("New booking · Tech Linh", "Lịch mới · Thợ Linh"),
+        mode === "detail" ? text("Emma · Dec 26, 2:30 PM", "Khách Emma · 14:30, 26/12") : text("Dec 26, 2:30 PM · Pending", "14:30, 26/12 · Chờ duyệt"),
+        (mode === "detail" ? text("Gel manicure · Pending", "Gel manicure · Chờ duyệt") : "Luna Nails") + (settings.sensitivePreview ? " · $40.00" : ""),
+      ];
   return <div className={styles.panel}>
     {error && <p className={styles.error} role="alert"><WorkspaceText text={error} />{" "}
       <button type="button" onClick={() => { setLoaded(false); setError(""); setRetry(value => value + 1); }}>{text("Retry", "Thử lại")}</button>
@@ -111,17 +141,53 @@ export function NotificationPreferencesPanel() {
       <label>{text("In the app", "Trong ứng dụng")}<input type="checkbox" disabled={disabled} checked={settings.inAppEnabled} onChange={() => setting({ inAppEnabled: !settings.inAppEnabled })} /></label>
       <label>{text("Push notifications", "Thông báo đẩy")}<input type="checkbox" disabled={disabled} checked={settings.deviceEnabled} onChange={() => setting({ deviceEnabled: !settings.deviceEnabled })} /></label>
       {native?.supported && native.authorization === "notDetermined" && <button type="button" disabled={disabled} onClick={() => void permit()}>{text("Allow", "Cho phép")}</button>}
-      {native?.supported && native.authorization === "denied" && <span>{text("Blocked in device settings", "Đang tắt trong cài đặt thiết bị")}</span>}
     </div>
+    {native?.supported && native.authorization === "denied" && <p className={styles.permission} role="status">
+      {text("iOS has blocked alerts. On your device, open Settings → Notifications → Reylumi and allow notifications.",
+        "iOS đang chặn thông báo. Trên thiết bị, vào Cài đặt → Thông báo → Reylumi rồi bật Cho phép thông báo.")}
+    </p>}
+    <fieldset className={styles.previews} aria-describedby={previewId + "-hint"}>
+      <legend>{text("Lock Screen preview", "Xem trước trên màn hình khóa")}</legend>
+      <div className={styles.modes}>
+        {NOTIFICATION_PREVIEW_MODES.map(value => <label key={value}>
+          <input type="radio" name={previewId} value={value} checked={mode === value} disabled={disabled}
+            onChange={() => setting(value === "private" ? { previewMode: value, sensitivePreview: false } : { previewMode: value })} />
+          {modeLabels[value]}
+        </label>)}
+      </div>
+      <p className={styles.hint} id={previewId + "-hint"}>
+        {text("Detailed can show customer names and services. Private hides details and turns off amounts. iOS may hide previews.",
+          "Chi tiết có thể hiện tên khách và dịch vụ. Kín đáo ẩn nội dung và tắt số tiền. iOS có thể ẩn bản xem trước.")}
+      </p>
+      {loaded && <div className={styles.example} aria-live="polite" aria-atomic="true">
+        <span>{text("Example for an owner", "Ví dụ dành cho chủ tiệm")}</span>
+        <strong>{previewLines[0]}</strong>
+        {previewLines.slice(1).map(line => <div key={line}>{line}</div>)}
+      </div>}
+      <label className={styles.option}>
+        <input type="checkbox" checked={mode !== "private" && settings.sensitivePreview} disabled={disabled || mode === "private"}
+          onChange={() => setting({ sensitivePreview: !settings.sensitivePreview })} />
+        {text("Show amounts on lock screen", "Hiện số tiền trên màn hình khóa")}
+      </label>
+    </fieldset>
     <div className={styles.quiet}>
-      <span>{text("Do not disturb", "Không làm phiền")} :</span>
+      <label className={styles.option}>
+        <input type="checkbox" checked={settings.quietEnabled} disabled={disabled} onChange={() => setting({ quietEnabled: !settings.quietEnabled })} />
+        {text("Do not disturb", "Không làm phiền")}
+      </label>
       {editingTime ? <span className={styles.times}>
         <input type="time" aria-label={text("Quiet hours start", "Bắt đầu không làm phiền")} value={timeDraft.start} disabled={disabled} onChange={event => setTimeDraft(old => ({ ...old, start: event.target.value }))} />
         <span>–</span>
         <input type="time" aria-label={text("Quiet hours end", "Kết thúc không làm phiền")} value={timeDraft.end} disabled={disabled} onChange={event => setTimeDraft(old => ({ ...old, end: event.target.value }))} />
         <button type="button" disabled={disabled || !timeDraft.start || !timeDraft.end || timeDraft.start === timeDraft.end} onClick={() => void save({ kind: "settings", settings: { quietStart: timeDraft.start, quietEnd: timeDraft.end } }, () => setEditingTime(false))}>{text("Save", "Lưu")}</button>
-      </span> : <button type="button" className={styles.timeButton} disabled={disabled} onClick={() => { setTimeDraft({ start: settings.quietStart, end: settings.quietEnd }); setEditingTime(true); }}>{shortTime(settings.quietStart)}–{shortTime(settings.quietEnd)}</button>}
-      <input type="checkbox" aria-label={text("Do not disturb", "Không làm phiền")} checked={settings.quietEnabled} disabled={disabled} onChange={() => setting({ quietEnabled: !settings.quietEnabled })} />
+        <button type="button" disabled={disabled} onClick={() => setEditingTime(false)}>{text("Cancel", "Hủy")}</button>
+        {timeDraft.start && timeDraft.start === timeDraft.end && <span className={styles.hint} role="status">{text("Choose a different end time.", "Chọn giờ kết thúc khác giờ bắt đầu.")}</span>}
+      </span> : <button type="button" className={styles.timeButton} disabled={disabled} onClick={() => { setTimeDraft({ start: settings.quietStart, end: settings.quietEnd }); setEditingTime(true); }}>{shortTime(settings.quietStart, vi)}–{shortTime(settings.quietEnd, vi)}</button>}
+      {settings.quietEnabled && <label className={styles.option}>
+        <input type="checkbox" aria-label={text("Morning summary", "Tóm tắt buổi sáng")}
+          checked={settings.morningSummary} disabled={disabled} onChange={() => setting({ morningSummary: !settings.morningSummary })} />
+        {text("Morning summary", "Tóm tắt buổi sáng")}
+      </label>}
     </div>
     <div className={styles.tabs} role="tablist" aria-label={text("Notification groups", "Nhóm thông báo")}>
       {NOTIFICATION_GROUPS.map(item => <button type="button" role="tab" id={"notification-tab-" + item.id} aria-controls={"notification-panel-" + item.id}
@@ -145,16 +211,6 @@ export function NotificationPreferencesPanel() {
             onChange={() => toggle(item.type, channel)} />
         </label>)}
       </div>)}
-      {group === "income" && <div className={styles.row}>
-        <span>{text("Show amounts on lock screen", "Hiện số tiền trên màn hình khóa")}</span><span aria-hidden="true" />
-        <label className={styles.check}><input type="checkbox" aria-label={text("Show amounts on lock screen", "Hiện số tiền trên màn hình khóa")}
-          checked={settings.sensitivePreview} disabled={disabled} onChange={() => setting({ sensitivePreview: !settings.sensitivePreview })} /></label>
-      </div>}
-      {group === "security" && settings.quietEnabled && <div className={styles.row}>
-        <span>{text("Morning summary", "Tóm tắt buổi sáng")}</span><span aria-hidden="true" />
-        <label className={styles.check}><input type="checkbox" aria-label={text("Morning summary", "Tóm tắt buổi sáng")}
-          checked={settings.morningSummary} disabled={disabled} onChange={() => setting({ morningSummary: !settings.morningSummary })} /></label>
-      </div>}
     </section>
   </div>;
 }

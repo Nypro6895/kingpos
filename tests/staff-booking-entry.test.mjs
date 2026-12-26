@@ -65,6 +65,10 @@ function fixture() {
 
 function loader(context) {
   return compile(readFileSync("lib/public-booking.ts", "utf8"), {
+    "@/lib/market-payments": { marketServiceClient: () => ({ rpc: async (name) => {
+      assert.equal(name, "get_booking_opportunity_context");
+      return { data: context, error: null };
+    } }) },
     "@/lib/read-context-scope": { getReadAbortSignal: () => undefined },
     "@/lib/bookings": dateFunctions,
     "@/lib/public-booking-contact": pure.exports,

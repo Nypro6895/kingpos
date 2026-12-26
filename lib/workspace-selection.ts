@@ -5,6 +5,7 @@ import {
   setNormalizedWorkspaceContext,
   type CurrentBusinessContext,
 } from "@/lib/current-context";
+import { workspaceSettingsHref } from "@/lib/settings-entry";
 import { revalidatePath } from "next/cache";
 
 type WorkspaceSelectionResult =
@@ -25,7 +26,8 @@ export async function selectWorkspaceContext(
   const requestedDestination = requestUrl.searchParams.get("destination")?.trim() || getWorkspaceLandingHref(workspace);
   const unavailable = { ok: false, status: 403, error: "That shortcut is no longer available for this workspace." } as const;
   if (!requestedDestination.startsWith("/") || requestedDestination.startsWith("//")) return unavailable;
-  const destination = new URL(requestedDestination, requestUrl.origin);
+  // Old My Place links may still be bookmarked or retained in an installed app.
+  const destination = new URL(workspaceSettingsHref(requestedDestination, workspace.salonId, workspace.salonMode), requestUrl.origin);
   if (destination.origin !== requestUrl.origin) return unavailable;
   const destinationAllowed = isWorkspaceDestinationAllowed(workspace, `${destination.pathname}${destination.search}`)
     || isWorkspaceDestinationAllowed(workspace, destination.pathname);

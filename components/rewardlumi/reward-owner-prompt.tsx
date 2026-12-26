@@ -88,12 +88,12 @@ function RewardOwnerPromptReady({ setup }: { setup: boolean }) {
     const reasons = Array.isArray(data.reasons) ? data.reasons : [];
     const requirement = reasons.find(reason => !/New earning is paused|Local discovery is hidden/.test(reason));
     const href = requirement?.includes("salon profile") ? "/salon-profile"
-      : requirement?.includes("city/state or map location") ? "/salon-settings" : "/reward-system";
+      : requirement?.includes("city/state or map location") ? "/settings?section=salon-profile" : "/reward-system";
     return <section ref={anchor} className={styles.status + " " + styles.attention} aria-label="Reward visibility needs attention">
       <span className={styles.statusMark} aria-hidden="true">!</span>
       <div className={styles.statusCopy}><h2>{!data.nearby ? "Your rewards are hidden from Explore" : "One more step to appear in Explore"}</h2>
         <p>{requirement || "Review your settings to show rewards to local customers."}</p></div>
-      <Link className={styles.manage} href={href} prefetch={false}>{href === "/salon-profile" ? "Review profile" : href === "/salon-settings" ? "Add location" : "Review rewards"}</Link>
+      <Link className={styles.manage} href={href} prefetch={false}>{href === "/salon-profile" ? "Review profile" : href === "/settings?section=salon-profile" ? "Add location" : "Review rewards"}</Link>
     </section>;
   }
 

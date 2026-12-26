@@ -1,0 +1,35 @@
+{
+  "kind": "change",
+  "changeId": "stripe-connect-gift-provider-guard-20261218",
+  "status": "working",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/booking-deposit.ts",
+    "lib/gift-card-stripe.ts",
+    "app/api/gift-cards/webhook/route.ts",
+    "app/api/booking-payment/connect/route.ts",
+    "app/market/booking-deposit-actions.ts",
+    "tests/stripe-connect-gift-provider-guard.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "dependencies": [
+    "stripe-checkout-request-version-20261218"
+  ],
+  "summary": "Verify Stripe Connect state and mode before linking, and bind Gift webhooks to their verified payment before fulfillment or review.",
+  "source": {
+    "commit": "958f4a9dafd4e06c8494cafcc6b6f5f5abd88cad"
+  },
+  "validation": [
+    {
+      "name": "Offline provider fixtures and regression tests",
+      "result": "pending"
+    }
+  ],
+  "id": "4f9117db-5711-46ed-ab6a-2baf9214aea5",
+  "recordedAt": "2026-12-18T23:59:00.732Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-provider-guard-20261218-1756",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

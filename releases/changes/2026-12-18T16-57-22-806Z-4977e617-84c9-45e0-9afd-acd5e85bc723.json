@@ -1,0 +1,48 @@
+{
+  "kind": "change",
+  "changeId": "store-ipad-booking-link-20261218",
+  "status": "needs-integration",
+  "summary": "Offer the existing optional booking app handoff on iPad Safari in desktop mode and preserve browser fallback. Hosted booking page only.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/booking-app-links.ts",
+    "app/book/[salonId]/booking-app-choice.tsx",
+    "DEPLOY_QUEUE.md",
+    "tests/booking-app-links.test.mjs",
+    "tests/booking-app-choice-ui.test.mjs"
+  ],
+  "dependencies": [],
+  "source": {
+    "commit": "80f087579d5bd55714ac3cec67c8e976e7ffb03a",
+    "snapshot": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\frozen-link"
+  },
+  "validation": [
+    {
+      "name": "336 web pages built, typecheck and scoped lint passed, no additional project lint issues. 227 checks passed. Optional Market database case rerun separately with all 11 checks passed. 13 Market replays passed.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\web\\summary.json"
+    },
+    {
+      "name": "5 app choice and link tests.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\ipad-link\\booking-tests.tap"
+    },
+    {
+      "name": "92 layout and fallback cases across two engines and 23 viewports.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\ipad-link\\matrix.json"
+    },
+    {
+      "name": "Physical iPad Safari handoff and hosted web integration.",
+      "result": "pending",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\ipad-link\\native-scope.json"
+    }
+  ],
+  "id": "4977e617-84c9-45e0-9afd-acd5e85bc723",
+  "recordedAt": "2026-12-18T16:57:22.806Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-native-20261217-2359",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

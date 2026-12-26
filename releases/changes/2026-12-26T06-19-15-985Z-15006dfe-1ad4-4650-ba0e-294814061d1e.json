@@ -1,0 +1,113 @@
+{
+  "kind": "change",
+  "changeId": "booking-opportunity-20261225",
+  "status": "ready",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "summary": "Xoay vòng gợi ý thợ theo cơ hội thực tế chung cho Online, Owner và POS Book New xuyên ngày. Không đổi Turn tại tiệm.",
+  "dependencies": [
+    "audit-fixes-20261225"
+  ],
+  "files": [
+    "DEPLOY_QUEUE.md",
+    "app/bookings/actions.ts",
+    "app/bookings/owner-appointment-editor.tsx",
+    "app/pos/portable/actions.ts",
+    "app/pos/portable/book/portable-book-workspace.tsx",
+    "lib/booking-domain/mutations.ts",
+    "lib/booking-domain/types.ts",
+    "lib/booking-reviewed-lines.ts",
+    "lib/manual-booking-deposit.ts",
+    "lib/public-booking.ts",
+    "lib/vietnamese-workspace-copy.json",
+    "supabase/migrations/20261226010000_booking_opportunity.sql",
+    "supabase/migrations/20261226011000_booking_opportunity_planner.sql",
+    "supabase/migrations/20261226011500_booking_opportunity_public.sql",
+    "supabase/migrations/20261226012000_booking_opportunity_manual.sql",
+    "tests/booking-opportunity-distribution.integration.test.mjs",
+    "tests/booking-opportunity-planner.integration.test.mjs",
+    "tests/booking-opportunity.full-schema.integration.test.mjs",
+    "tests/booking-post-note.test.mjs",
+    "tests/owner-booking-create-action.test.mjs",
+    "tests/portable-booking-payment.test.mjs",
+    "tests/public-booking-entry.test.mjs",
+    "tests/service-addon-scheduling.test.mjs",
+    "tests/service-booking-duration-runtime.test.mjs",
+    "tests/staff-booking-entry.test.mjs"
+  ],
+  "source": {
+    "commit": "c6b5956a3fbd12319fae4b567c9eafe6452c1c05",
+    "snapshot": "C:\\Reylumi\\artifacts\\booking-opportunity-20261225\\frozen-c6b5956"
+  },
+  "validation": [
+    {
+      "name": "Build web and TypeScript",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\booking-opportunity-20261225\\build-verified.log and typecheck-verified.log, 337 pages, 599 offline assets. Recheck bundle capacity and native clients in combined release."
+    },
+    {
+      "name": "Scoped ESLint and repository ESLint",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\booking-opportunity-20261225\\lint-scoped.log, 19 files clean. lint.log, no errors and 148 unrelated warnings."
+    },
+    {
+      "name": "Scheduling, owner and POS, arrival, conflicts and prior contracts",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\booking-opportunity-20261225\\regression-verified.log, 235/235. No skipped tests."
+    },
+    {
+      "name": "Shared allocation, replay, isolation, same-time races, deposit holds and unchanged workdays",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\booking-opportunity-20261225\\manual-final/test.log, 9/9. 557 migrations on isolated Auth, PostgREST and PostgreSQL. All four new SQL hashes match manual-final/booking-opportunity-fixture.json."
+    },
+    {
+      "name": "Public pricing, deposit and workflow checks",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\booking-opportunity-20261225\\public-final.log, 15/15. workflows.log, 7/7. Simulated provider responses only."
+    },
+    {
+      "name": "Distribution in SQL",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\booking-opportunity-20261225\\distribution-verified.log, 1000 orderings per case for 48, 12 and 6 eligible starts out of 60. Splits 22/22/16, 28/28/4 and 29/29/2. Also 20/20/20 and 30/30/0 at both limits."
+    },
+    {
+      "name": "Browser behavior and viewport checks",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\booking-opportunity-20261225\\browser-verified.log, 18/18, 24 viewport sizes for each of Online, Owner and POS. Synthetic local data, no physical-device claim."
+    }
+  ],
+  "id": "15006dfe-1ad4-4650-ba0e-294814061d1e",
+  "recordedAt": "2026-12-26T06:19:15.985Z",
+  "worktree": "C:\\Reylumi-worktrees\\booking-opportunity-20261225",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "DEPLOY_QUEUE.md": "5f023675d613b1eeb208869a61c9fc1ae1c5eddff7c1f30e5e99a53d6b72f0b3",
+    "app/bookings/actions.ts": "96ab54e6bb5c21adb12a39fd07bc2fbdcc4bb68ee51ae90a2d2522f68f80381b",
+    "app/bookings/owner-appointment-editor.tsx": "cc2c5b0870d67be4f6fe4c58ba901e6d808e003029f867b081f349aae630b83a",
+    "app/pos/portable/actions.ts": "cd2355c348b30c37696dc9d022fae852086c3fc5634c85d66e869e64d479739f",
+    "app/pos/portable/book/portable-book-workspace.tsx": "286003bfa0314d532ef3ab7d6fb871a4b494100d377edf769d887cac91566484",
+    "lib/booking-domain/mutations.ts": "94e7f6bcc5389054e3648f3dac862cc0a8dee9a82f2796cd30d69ee31841723f",
+    "lib/booking-domain/types.ts": "c02989af5588ad1b0e29ecbdb6abc9d7e51d994263ed7f56df91b0509ba91dcc",
+    "lib/booking-reviewed-lines.ts": "19fc5934d1c5861b35a5195246f468a626b01dec612c478468a8a34b6eea54e3",
+    "lib/manual-booking-deposit.ts": "9cfabad597c30faa9606aee0f66b8fece6e39f4aa4f0d2ae6d432b7abf85cc10",
+    "lib/public-booking.ts": "fa964580b22930a7c30028faa151a5d48dd7f19adca3157d8a01dfe6d5b32ae4",
+    "lib/vietnamese-workspace-copy.json": "b54940f4240d58ab47448aab982ac04f15a0ccff3b3919554be139cb45c1682e",
+    "supabase/migrations/20261226010000_booking_opportunity.sql": "65d45dab5826a742367f439c37b473d82e2bd2ab84b8e8cb36b2a5062502227b",
+    "supabase/migrations/20261226011000_booking_opportunity_planner.sql": "0c3cdaec6ef1cb05a9a0cc958fd66dc4a6a6a03a39d104d692f0734aad57d776",
+    "supabase/migrations/20261226011500_booking_opportunity_public.sql": "c3426e624aa4c3b8d5760c457e6396fa7eadb5c8b4525d0a6273cf48372bd06a",
+    "supabase/migrations/20261226012000_booking_opportunity_manual.sql": "ef281eedd89d0b02154f65e5c27375cde1a5aca788d8d0317501beca3b3fbad6",
+    "tests/booking-opportunity-distribution.integration.test.mjs": "03bbbe8eeb0875a06eec757d62e8e956778e6093cef2e7829b31dd53d23e5cee",
+    "tests/booking-opportunity-planner.integration.test.mjs": "b4ab3face2b48500de75549192a0174c1b48f2434c509bf2ee067778ff3f2104",
+    "tests/booking-opportunity.full-schema.integration.test.mjs": "59f31c8776312cb53f4d7b0c137d33e9b6e3b0edf2ee9d9e9db16ebbf337b124",
+    "tests/booking-post-note.test.mjs": "93d797f9c405742e2e1f43f6c7c465f2277f51457993ef628811d762e454c545",
+    "tests/owner-booking-create-action.test.mjs": "32ac95c8984890695a4d6981e2643af74dd63f8546684f6623983dded2f19c4e",
+    "tests/portable-booking-payment.test.mjs": "bf304568a2d7a6da5dbf6142f10eee70f2857014b7e134eeca62a0f881844c8b",
+    "tests/public-booking-entry.test.mjs": "5800311adab023b00b9ba76a979cb85be56a8b16b967e43e188e6a9f1c0bffe6",
+    "tests/service-addon-scheduling.test.mjs": "0a136b5d9619ed8e165d7d6189cc66d0f1d2795c02ee9dc87f8734c2c698f2a3",
+    "tests/service-booking-duration-runtime.test.mjs": "f6588d21f788116122e61f0fdd84f26b182f9ebe2049d1920cab09ab89dd1ad2",
+    "tests/staff-booking-entry.test.mjs": "9b4863ddc2196b9bcf4f94138c222fe5d630a0f54297d6a71476a0a2d32bcbdd"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "kind": "change",
+  "changeId": "store-campaign-payment-delivery-20261218",
+  "status": "needs-integration",
+  "summary": "Retry failed ad credit expiration writes. Match Checkout, intent, order, Owner and mode on web callbacks. No schema, price, native app or production change.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/campaign-payments.ts",
+    "lib/market-card.ts",
+    "app/api/campaigns/payment-webhook/route.ts",
+    "tests/campaign-payment-delivery.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "dependencies": [],
+  "source": {
+    "commit": "0e38c28d786a6d4a943901d539505ddcf6cd64b3",
+    "snapshot": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\finish-qa\\frozen-payment"
+  },
+  "validation": [
+    {
+      "name": "Build 336 pages, 596 offline assets, TypeScript, scoped lint clean, no new repository lint issues, 154 passed / one unrelated fixture skipped and 13 payment replay checks passed",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\finish-qa\\web-regression\\final\\summary.json"
+    },
+    {
+      "name": "Campaign credit and card setup offline SQL and handler checks 60/60, 43/43 and 8/8",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\finish-qa\\stripe\\ads\\summary.json"
+    },
+    {
+      "name": "Separate Stripe sandbox acceptance and latest web release integration",
+      "result": "pending",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\finish-qa\\stripe\\ads\\README.vi.md"
+    }
+  ],
+  "id": "f70c4c29-ff61-460b-8ba8-b2552693d5a5",
+  "recordedAt": "2026-12-18T06:57:50.565Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-native-20261217-2359",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

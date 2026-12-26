@@ -1,0 +1,35 @@
+{
+  "kind": "change",
+  "changeId": "store-checkout-provider-binding-20261218",
+  "status": "working",
+  "summary": "Bind pending ad checkout and booking-deposit callbacks to the provider mode, order and recorded session. Web only, no changes to price, privacy, schema or TestFlight source.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/campaign-payments.ts",
+    "lib/booking-deposit.ts",
+    "app/api/booking-payment/webhook/route.ts",
+    "tests/booking-deposit-provider-binding.test.mjs",
+    "tests/campaign-payment-delivery.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "dependencies": [
+    "store-campaign-payment-delivery-20261218"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\store-native-20261217-2359",
+    "commit": "f012d8a7adc8969a3fbe1f6b9ce575d9a820e323"
+  },
+  "validation": [
+    {
+      "name": "Isolated checkout regression",
+      "result": "pending"
+    }
+  ],
+  "id": "ef367aea-b3fa-4af0-a4e6-4821e7e7a4b0",
+  "recordedAt": "2026-12-18T16:40:08.745Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-native-20261217-2359",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

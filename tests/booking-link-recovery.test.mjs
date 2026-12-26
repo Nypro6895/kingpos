@@ -36,7 +36,15 @@ test('recovery validates origin/input first and gives the same receipt without d
 
 const sender = await compile('lib/booking-notifications.ts', {
   'server-only': '',
-  '@supabase/supabase-js': `export const createClient=()=>({from:()=>({update:result=>({eq:()=>({eq:async()=>{globalThis.bookingRecoveryFixture.updates.push(result);return {error:null}}})})}),rpc:async(name,args)=>{globalThis.bookingRecoveryFixture.rpc.push({name,args});if(name==='claim_booking_messages')return {data:globalThis.bookingRecoveryFixture.normal??[]};if(name==='claim_booking_link_recovery_messages')return {data:[],error:globalThis.bookingRecoveryFixture.recoveryError};if(name==='booking_message_manage_path')return {data:'/booking/manage/${token}'};return {data:true};}});`,
+  '@supabase/supabase-js': `export const createClient=()=>({from:()=>({update:result=>{
+    const q={eq:()=>q,is:()=>q,select:()=>q,single:async()=>{globalThis.bookingRecoveryFixture.updates.push(result);return {error:null}}};return q;
+  }}),rpc:async(name,args)=>{
+    const state=globalThis.bookingRecoveryFixture;state.rpc.push({name,args});
+    if(name==='reserve_booking_deliveries')return args.p_recovery?{data:[],error:state.recoveryError}:{data:state.normal??[]};
+    if(name==='begin_booking_delivery')return {data:!state.lostLease};
+    if(name==='booking_message_manage_path')return {data:'/booking/manage/${token}'};
+    return {data:true};
+  }});`,
   '@/lib/booksms': `export const bookSmsConfig=async()=>({enabled:true,accountSid:'synthetic',authToken:'synthetic',from:'+14145550100'});`,
   '@/lib/support-email': `export const getNotificationEmailConfig=async()=>null;export const sendSupportEmail=async()=>{throw Error('Unexpected email');};`,
   '@/lib/smtp-mail': `export const sendSmtp=async()=>{throw Error('Unexpected SMTP');};`,
@@ -71,6 +79,11 @@ test('SMS uses normalized saved US/international numbers and counts final link b
     await assert.rejects(sender.dispatchBookingMessages(), /Unable to claim requested booking links/);
     assert.equal(state.sends.length, 4, 'An unavailable recovery queue must not prevent an already claimed normal notification from sending');
     assert.equal(state.updates.length, 1); assert.equal(state.updates[0].state, 'accepted');
+    const reserved=state.rpc.find(x=>x.name==='reserve_booking_deliveries');
+    assert.equal(state.rpc.find(x=>x.name==='begin_booking_delivery').args.p_reservation,reserved.args.p_reservation);
+    state.lostLease=true;
+    await assert.rejects(sender.dispatchBookingMessages(),/Unable to start/);
+    assert.equal(state.sends.length,4,'a stale worker cannot call the provider');
 
   } finally {
     for (const [key, value] of saved) {
@@ -96,6 +109,13 @@ test('recovery queue preserves delivery gates, retry safety, stored-contact auth
   await db.exec(normalization);
   await db.exec(readFileSync('supabase/migrations/20261210000100_booking_message_manage_link.sql', 'utf8'));
   await db.exec(readFileSync('supabase/migrations/20261210000400_booking_link_recovery.sql', 'utf8'));
+  // The recovery fixture does not install the ordinary producer. Use its real
+  // timeout statement so the reservation migration can guard it as deployed.
+  const ordinary=readFileSync('supabase/migrations/202609240003_booking_notifications.sql','utf8');
+  const timeout=ordinary.slice(ordinary.indexOf("update booking_message_outbox set state='unknown'"),ordinary.indexOf("return query update booking_message_outbox"));
+  await db.exec(`alter table booking_message_outbox add column detail text;
+    create function claim_booking_messages(integer,boolean,boolean) returns setof booking_message_outbox language plpgsql as $$begin ${timeout}return;end $$;`);
+  await db.exec(readFileSync('supabase/migrations/20261225030000_booking_dispatch_reservations.sql','utf8'));
   await db.exec(`insert into users(id) values('${id(2)}');insert into locations values('${id(1)}','Synthetic salon');insert into booking_settings(salon_id) values('${id(1)}');
     insert into customers values('${id(10)}','${id(1)}','Synthetic','(469) 555-1234','Saved@Example.invalid',null);
     insert into bookings values('${id(20)}','${id(1)}','${id(10)}',now()+interval '2 days',now()+interval '2 days 30 minutes','confirmed','confirmed','America/Chicago','${token}');`);
@@ -106,9 +126,14 @@ test('recovery queue preserves delivery gates, retry safety, stored-contact auth
   assert.deepEqual(await request(101), { ok: true }); await request(101); await request(102);
   assert.equal(await scalar('select count(*)::int as v from booking_link_recovery_targets'), 1);
   assert.equal(await scalar('select count(*)::int as v from claim_booking_link_recovery_messages(20,false,false)'), 0);
-  const rows = (await db.query('select * from claim_booking_link_recovery_messages(20,true,false)')).rows;
+  const rows = (await db.query(`select * from reserve_booking_deliveries('${id(901)}',20,true,false,true)`)).rows;
   assert.equal(rows.length, 1); assert.equal(rows[0].recipient, 'Saved@Example.invalid'); assert.equal(rows[0].state, 'sending');
   const message = rows[0].id;
+  await db.exec("update booking_message_outbox set updated_at=now()-interval '6 minutes'; select * from claim_booking_messages(20,true,true)");
+  assert.equal(await scalar(`select count(*)::int as v from reserve_booking_deliveries('${id(902)}',20,false,false,true)`),0);
+  assert.equal(await scalar(`select id as v from reserve_booking_deliveries('${id(903)}',20,true,false,true)`),message);
+  assert.equal(await scalar(`select begin_booking_delivery('${message}','${id(901)}') as v`),false);
+  assert.equal(await scalar(`select begin_booking_delivery('${message}','${id(903)}') as v`),true);
   assert.equal(await scalar(`select booking_message_manage_path('${message}') as v`), '/booking/manage/' + token);
   await db.exec(`update bookings set start_at=start_at+interval '1 hour' where id='${id(20)}'`);
   assert.equal(await scalar(`select booking_message_manage_path('${message}') as v`), null);

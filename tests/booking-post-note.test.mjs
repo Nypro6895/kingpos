@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { webcrypto } from "node:crypto";
+import { createHash, webcrypto } from "node:crypto";
 import test from "node:test";
 import vm from "node:vm";
 import ts from "typescript";
@@ -115,7 +115,7 @@ function confirmation(options = {}) {
   };
   const rpc = async (name, args) => {
     rpcCalls.push({ name, args });
-    if (name === "get_public_booking_context") return { data: context, error: null };
+    if (name === "get_booking_opportunity_context" || name === "get_public_booking_context") return { data: context, error: null };
     if (name === "get_public_seo_salon_post") {
       if (options.networkError) throw Error("Network unavailable");
       return { data: options.missingPost ? null : { salon_id: salonId }, error: null };
@@ -124,7 +124,35 @@ function confirmation(options = {}) {
     if (name === "create_public_booking") return { data: { ok: true, booking_id: bookingId, manage_token: "a".repeat(64), status: "pending" }, error: null };
     throw Error(`Unexpected RPC ${name}`);
   };
+  const review = compile(readFileSync("lib/public-booking-review.ts", "utf8"), {
+    "@/types/booking-deposit": compile(readFileSync("types/booking-deposit.ts", "utf8")),
+  });
+  const attempts = compile(readFileSync("lib/public-booking-attempt.ts", "utf8"), {
+    "node:crypto": { createHash },
+    "@/lib/market-payments": { marketServiceClient: () => ({
+      from(table) {
+        assert.ok(["bookings", "booking_deposit_orders"].includes(table));
+        const filters = {};
+        return {
+          select() { return this; }, eq(name, value) { filters[name] = value; return this; },
+          async maybeSingle() {
+            assert.equal(filters.salon_id, salonId);
+            if (table === "booking_deposit_orders") {
+              assert.match(filters.request_key, /^review-v1-[0-9a-f]{64}$/);
+              return { data: options.order ?? null, error: options.orderError };
+            }
+            const found = rpcCalls.find(c => c.name === "create_public_booking" && c.args.p_idempotency_key === filters.idempotency_key);
+            return { data: found ? { id: bookingId, customer_user_id: null, start_at: found.args.p_start_at,
+              status: "pending", ...options.savedRow } : null };
+          },
+        };
+      },
+    }) },
+  });
   const api = compile(readFileSync("lib/public-booking.ts", "utf8"), {
+    "@/lib/public-booking-review": review,
+    "@/lib/market-payments": { marketServiceClient: () => ({ rpc }) },
+    "@/lib/public-booking-attempt": attempts,
     "@/lib/read-context-scope": { getReadAbortSignal: () => undefined },
     "@/lib/bookings": dateFunctions,
     "@/lib/public-booking-contact": pure.exports,
@@ -137,11 +165,73 @@ function confirmation(options = {}) {
     "@/lib/supabase/server": { createSupabaseServerClient: () => ({ rpc }), createAuthenticatedSupabaseServerClient: async () => null },
     "@/lib/salon-profile": { getSalonProfileMediaUrl: () => null },
     "@/lib/staff-profile": { getStaffProfileAvatarUrl: () => null },
-    "@/lib/booking-deposit": { publicBookingDeposit: async () => null, prepareBookingDeposit: async (...args) => { deposits.push(args); return options.payment ? { ok: false, code: "payment_required" } : null; } },
+    "@/lib/booking-deposit": { publicBookingDeposit: async () => options.policy ?? null, prepareBookingDeposit: async (...args) => { deposits.push(args); return options.payment ? { ok: false, code: "payment_required" } : null; } },
   });
-  return { ...api, rpcCalls, deposits };
+  return { ...api, rpcCalls, deposits, context, review, attempts };
 }
 const bookingInput = { salonId, serviceId, staffId, staffMode: "specific", startAt: "2026-12-11T15:00:00.000Z", customerFirstName: "Test", customerLastName: "Customer", customerEmail: "test@example.invalid", customerPhone: "5555550100", publicNotes: "Please keep this shape.", inspirationId: contentId, sourceReferenceType: "salon_profile_look", idempotencyKey: "post-note-proof" };
+
+async function reviewedInput(api) {
+  const slots = await api.loadPublicBookingSlots({ salonId, selection: { ...bookingInput, date: "2026-12-11" } });
+  const slot = slots.find(s => s.startAt === bookingInput.startAt);
+  assert.ok(slot);
+  return { ...bookingInput, attemptProof: "b".repeat(64), retry: false,
+    review: api.review.reviewedBooking(slot, "America/Chicago", null) };
+}
+
+test("review rejects price, duration, removed add-on and deposit drift before any write", async () => {
+  for (const change of ["price", "duration", "extra", "deposit"]) {
+    const options = {};
+    const api = confirmation(options);
+    const input = await reviewedInput(api);
+    if (change === "price") api.context.services[0].base_price++;
+    if (change === "duration") api.context.services[0].duration_minutes += 15;
+    if (change === "extra") input.addOnSelections = [{ parentServiceId: serviceId, serviceId: contentId }];
+    if (change === "deposit") options.policy = { enabled: true, mode: "fixed", value: 10, checkout: "both" };
+    const result = await api.createPublicBooking(input);
+    assert.equal(result.code, "review_changed", change);
+    assert.equal(api.deposits.length, 0);
+    assert.equal(api.rpcCalls.filter(c => c.name === "create_public_booking").length, 0);
+  }
+});
+
+test("lost response acknowledges only the same guest attempt before checking a now occupied slot", async () => {
+  const options = {};
+  const api = confirmation(options);
+  const input = await reviewedInput(api);
+  assert.equal((await api.createPublicBooking(input)).ok, true);
+  api.context.busy_lines.push({ booking_id: bookingId, staff_id: staffId, scheduled_start_at: input.startAt, scheduled_end_at: "2026-12-11T15:45:00.000Z" });
+  const count = api.rpcCalls.length;
+  const retry = { ...input, retry: true };
+  const receipt = await api.createPublicBooking(retry);
+  assert.equal(receipt.bookingId, bookingId);
+  assert.equal(receipt.manageToken, undefined);
+  assert.equal(receipt.savedContact, undefined);
+  assert.equal(api.rpcCalls.length, count);
+  for (const altered of [{ attemptProof: "c".repeat(64) }, { customerPhone: "5555550101" }]) {
+    assert.equal((await api.createPublicBooking({ ...retry, ...altered })).code, "unavailable_slot");
+  }
+  for (const savedRow of [{ status: "cancelled" }, { customer_user_id: profileId }, { day_reset_at: now }]) {
+    options.savedRow = savedRow;
+    assert.equal((await api.createPublicBooking(retry)).code, "check_previous_booking");
+  }
+  assert.equal((await api.createPublicBooking({ ...retry, expectedAccountId: profileId })).code, "account_session_changed");
+  assert.equal(api.deposits.length, 1);
+});
+
+test("a paid or disputed attempt without an appointment never creates a second checkout", async () => {
+  const options = {};
+  const api = confirmation(options);
+  const retry = { ...await reviewedInput(api), retry: true };
+  for (const status of ["paid", "refund_pending", "refunded", "test_completed"]) {
+    options.order = { status, actor_id: null };
+    assert.equal((await api.createPublicBooking(retry)).code, "check_previous_payment");
+  }
+  options.orderError = { code: "unavailable" };
+  await assert.rejects(api.createPublicBooking(retry), /previous payment/);
+  assert.equal(api.deposits.length, 0);
+  assert.equal(api.rpcCalls.filter(c => c.name === "create_public_booking").length, 0);
+});
 
 test("confirmation persists each validated source in notes before either ordinary booking or deposit creation", async () => {
   for (const [sourceReferenceType, href] of [["salon_profile_look", lookHref], ["salon_profile_update", updateHref], ["beauty_post", beautyHref]]) {

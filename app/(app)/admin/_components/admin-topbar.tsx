@@ -111,7 +111,7 @@ export function AdminTopbar({ tools, roleName, canReadReports, canNotifications,
           <AdminIcon name="next" size={14}/>
         </summary>
         <div>
-          <Link href="/account">My account</Link>
+          <Link href="/settings?section=personal-profile">My account</Link>
           {canNotifications && <Link href="/admin/notifications">Notification history</Link>}
           {canConfigure && <Link href="/admin/system">Admin settings</Link>}
         </div>

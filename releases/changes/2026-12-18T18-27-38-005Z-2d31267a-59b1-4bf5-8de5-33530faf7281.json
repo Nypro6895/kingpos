@@ -1,0 +1,56 @@
+{
+  "kind": "change",
+  "changeId": "stripe-checkout-request-version-20261218",
+  "status": "needs-integration",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/campaign-payments.ts",
+    "lib/booking-deposit.ts",
+    "lib/market-payments.ts",
+    "tests/stripe-checkout-version.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "dependencies": [
+    "store-checkout-provider-binding-20261218"
+  ],
+  "summary": "Pin direct card-only Stripe Checkout creation to 2024-06-20 for campaign credits and card setup, deposits, gift cards and the legacy explicit-card subscription. No price, account setting or native change.",
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\stripe-checkout-version\\frozen",
+    "commit": "4fa3f7a2ddcd1b91206bca3e673388734c9ca586"
+  },
+  "fileHashes": {
+    "lib/campaign-payments.ts": "c119060f9bf0b5abdc5fa0df4b7b8f2023f2b2a45dc1e51c9c8d84d77f0f79b7",
+    "lib/booking-deposit.ts": "5fdcb432fa9f4ef7d0fd8855f123bd8c8d5ddc33fd95d9e8a2b9269c49307148",
+    "lib/market-payments.ts": "621323e94a7438d3edc83e29851fe92447185c6d8252dd8261dee00deb85f33f",
+    "tests/stripe-checkout-version.test.mjs": "5d56911116ddd450cee8891e21c1d76711fa6ed5d891a0b6faf1860aceb16f49",
+    "DEPLOY_QUEUE.md": "ee116128cdbd8a183974cd15a7878c323795baafcba94ccc38090b82e0cc235e"
+  },
+  "validation": [
+    {
+      "name": "91 offline checks, including 7 focused header and transport checks. TypeScript, scoped lint, isolated webpack build and offline asset manifest passed.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\stripe-checkout-version\\summary.json"
+    },
+    {
+      "name": "Coordinator verified campaign cancellation replay in the selected sandbox with zero local purchases.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\stripe-device-qa\\access\\cancel-verified.json"
+    },
+    {
+      "name": "Coordinator verified hosted campaign sandbox payment and duplicate confirmation with one local ledger entry.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\stripe-device-qa\\access\\paid-verified.json"
+    },
+    {
+      "name": "Integration with pending provider binding changes, incoming provider webhook delivery and remaining non-campaign provider scenarios.",
+      "result": "pending"
+    }
+  ],
+  "id": "2d31267a-59b1-4bf5-8de5-33530faf7281",
+  "recordedAt": "2026-12-18T18:27:38.005Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-native-20261217-2359",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

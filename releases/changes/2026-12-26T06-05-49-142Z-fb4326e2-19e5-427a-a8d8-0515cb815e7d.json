@@ -1,0 +1,34 @@
+{
+  "kind": "change",
+  "changeId": "admin-online-members-20261226",
+  "status": "working",
+  "channels": [
+    "web"
+  ],
+  "summary": "Owner-only active member drilldown in Admin Traffic with recent channel, coarse location and direct Users links, web-only integration.",
+  "dependencies": [
+    "admin-traffic-20261225"
+  ],
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\admin-traffic-20261225",
+    "commit": "4b6e18b94d4b126aaa92b3bb052400f9e8e49ed3"
+  },
+  "files": [
+    "app/(app)/admin/traffic/traffic-dashboard.tsx",
+    "app/api/admin/traffic/online/route.ts",
+    "lib/traffic-collection.ts",
+    "supabase/migrations/20261226000600_traffic_online_members.sql",
+    "DEPLOY_QUEUE.md"
+  ],
+  "validation": [
+    {
+      "name": "Implementation and tests",
+      "result": "pending"
+    }
+  ],
+  "id": "fb4326e2-19e5-427a-a8d8-0515cb815e7d",
+  "recordedAt": "2026-12-26T06:05:49.142Z",
+  "worktree": "C:\\Reylumi-worktrees\\admin-traffic-20261225",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

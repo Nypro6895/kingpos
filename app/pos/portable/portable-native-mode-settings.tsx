@@ -7,7 +7,7 @@ import { getAppLocalHost } from "@/lib/app-local-host";
 import { portableNativeReadiness, PORTABLE_NATIVE_READY_CHANGED, type PortableNativeReadiness } from "@/lib/portable-native-client";
 
 /** Device-local launch preference: switching it never discards an open cart. */
-export function PortableNativeModeSettings() {
+export function PortableNativeModeSettings({ showOpenLink = true }: { showOpenLink?: boolean } = {}) {
   const [mode, setMode] = useState<"portable" | "personal" | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -61,7 +61,7 @@ export function PortableNativeModeSettings() {
     <p><WorkspaceText text="This changes the start screen on this device. Your open ticket stays available." /></p></>}
     {readiness && <p role="status" data-portable-native-offline={readiness.offlineReady ? "ready" : "preparing"}><WorkspaceText text={readiness.offlineReady ? "Ready for offline work on this device." : "Connect and keep POS open to finish preparing offline work."} />{(readiness.pending ?? 0) > 0 && <> <WorkspaceText text="Waiting to sync" />: {readiness.pending}</>}</p>}
     {readiness?.offlineReady && <p><WorkspaceText text="Reconnect before" /> {new Date(readiness.expiresAt).toLocaleString()}. <WorkspaceText text="Saved tickets stay on this device." /></p>}
-    {mode === "portable" && typeof location !== "undefined" && !location.pathname.startsWith("/pos/portable") && <a className="inline-flex min-h-11 items-center underline" href="/pos/portable"><WorkspaceText text="Open Portable POS" /></a>}
+    {showOpenLink && mode === "portable" && typeof location !== "undefined" && !location.pathname.startsWith("/pos/portable") && <a className="inline-flex min-h-11 items-center underline" href="/pos/portable"><WorkspaceText text="Open Portable POS" /></a>}
     {!dedicatedAndroidPos && typeof location !== "undefined" && location.pathname.startsWith("/pos/portable") && <button type="button" className="inline-flex min-h-11 items-center underline" disabled={busy} onClick={() => void returnToReylumi()}><WorkspaceText text="Return to Reylumi" /></button>}
     {error && <p role="alert"><WorkspaceText text={error} /></p>}
   </section>;

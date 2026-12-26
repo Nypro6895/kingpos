@@ -30,6 +30,7 @@ export type BookingCustomerResolution = {
 
 export type BookingDomainLineInput = {
   assignedStaffId?: string | null;
+  autoAssigned?: boolean;
   cleanupBufferMinutes?: number | null;
   displayOrder?: number | null;
   durationMinutes?: number | null;
@@ -65,6 +66,7 @@ export type CanonicalBookingRpcLine = {
 };
 
 export type CreateCanonicalBookingInput = {
+  reviewedLines?: import("@/lib/booking-reviewed-lines").ReviewedBookingLine[];
   confirmationMode?: BookingConfirmationMode;
   confirmationStatus?: BookingConfirmationStatus;
   customer: BookingCustomerResolutionInput;

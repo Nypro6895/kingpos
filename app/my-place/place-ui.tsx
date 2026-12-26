@@ -12,7 +12,7 @@ import {
 import type { CurrentWorkspaceOption } from "@/lib/current-context";
 
 export const button =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#eadfd7] bg-white px-3.5 text-sm font-semibold text-[#302a28] transition hover:bg-[#fff5ef] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f26f3d] disabled:cursor-wait disabled:opacity-50";
+  "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#eadfd7] bg-white px-3.5 text-sm font-semibold text-[#302a28] transition hover:bg-[#fff5ef] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f26f3d] disabled:cursor-wait disabled:opacity-50";
 export const primaryButton = `${button} !border-[#f26f3d] !bg-[#f26f3d] !text-white hover:!bg-[#dc5c2c]`;
 export const inputClass =
   "min-h-11 w-full rounded-xl border border-[#e5ddd7] bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-[#f26f3d] focus:ring-2 focus:ring-[#fff0e8] disabled:bg-zinc-50";

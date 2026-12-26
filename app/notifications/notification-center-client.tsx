@@ -14,7 +14,7 @@ import type { NotificationFeedItem } from "@/types/notifications";
 import type { NotificationCursor } from "@/lib/notification-center";
 import { useExperienceScope } from "@/components/experience-scope";
 import { experienceResourceCache, ExperienceResourceAccessError } from "@/lib/experience-resource-cache";
-import { appendNotificationWindow, reconcileNotificationWindow, type NotificationExperienceSnapshot } from "@/lib/notification-experience";
+import { appendNotificationWindow, notificationOrder, reconcileNotificationWindow, type NotificationExperienceSnapshot } from "@/lib/notification-experience";
 import { activateNotificationReadContext, confirmedNotificationItems, notificationReadState } from "@/lib/notification-read-sync";
 
 const CACHE_POLICY = { freshForMs: 15_000, retainForMs: 10 * 60_000, tags: ["notification-center"] };
@@ -134,16 +134,28 @@ export function NotificationCenterClient({
             const params = new URLSearchParams({ filter: next, limit: String(background ? Math.max(10, Math.min(previous.items.length, 50)) : 10) });
             if (digestId) params.set("digest", digestId);
             if (append && previous.cursor) { params.set("before", previous.cursor.at); params.set("id", previous.cursor.id); }
-            const response = await fetch(`/api/notifications?${params}`, { cache: "no-store", signal: requestController.signal,
-              headers: digestId ? undefined : { "x-reylumi-inbox": "actor-v1" } });
-            if ([401, 403, 409].includes(response.status)) throw new ExperienceResourceAccessError(response.status);
-            const page = await response.json();
-            if (!response.ok) throw Error(page.error);
-            if (!viewerId || page.scopeKey?.split(":")[0] !== viewerId) {
-              if (active.current && requestVersion === version.current && readViewer.current === viewerId) void validate?.(true);
-              throw new ExperienceResourceAccessError(409);
+            const readPage = async (): Promise<NotificationExperienceSnapshot> => {
+              const response = await fetch(`/api/notifications?${params}`, { cache: "no-store", signal: requestController.signal,
+                headers: digestId ? undefined : { "x-reylumi-inbox": "actor-v1" } });
+              if ([401, 403, 409].includes(response.status)) throw new ExperienceResourceAccessError(response.status);
+              const page = await response.json();
+              if (!response.ok) throw Error(page.error);
+              if (!viewerId || page.scopeKey?.split(":")[0] !== viewerId) {
+                if (active.current && requestVersion === version.current && readViewer.current === viewerId) void validate?.(true);
+                throw new ExperienceResourceAccessError(409);
+              }
+              return { items: page.items, cursor: page.cursor };
+            };
+            let fresh = await readPage();
+            if (background && !append && previous.items.length) {
+              const seen = new Set(previous.items.map(item => item.id));
+              // Bound background work. Larger bursts retain an explicit cursor
+              // for "Load older" even if the prior window had reached the end.
+              for (let i = 0; i < 2 && fresh.cursor && !fresh.items.some(item => seen.has(item.id)); i++) {
+                params.set("before", fresh.cursor.at); params.set("id", fresh.cursor.id); params.set("limit", "50");
+                fresh = appendNotificationWindow(fresh, await readPage());
+              }
             }
-            const fresh: NotificationExperienceSnapshot = { items: page.items, cursor: page.cursor };
             return { data: append ? appendNotificationWindow(previous, fresh) : background ? reconcileNotificationWindow(previous, fresh) : fresh };
           } finally { signal.removeEventListener("abort", abort); }
         };
@@ -158,7 +170,7 @@ export function NotificationCenterClient({
           const updated = new Map(data.items.map(item => [item.id, item]));
           // Keep acknowledged rows in place until the reader changes the view.
           apply({ items: previous.flatMap(item => updated.has(item.id) ? [updated.get(item.id)!] : !item.unread ? [item] : []), cursor: data.cursor }, true);
-        } else apply(data, false);
+        } else apply(data, append);
         setHasFeed(true);
       } catch (e) {
         if (e instanceof ExperienceResourceAccessError && active.current && requestVersion === version.current) {
@@ -295,16 +307,16 @@ export function NotificationCenterClient({
     >
     {pendingItems.length > 0 && <button type="button" className="min-h-11 w-full border-b border-blue-100 bg-blue-50 text-sm font-semibold text-blue-700" onClick={() => {
       const merged = [...new Map([...pendingItems, ...current.current.items].map(item => [item.id, item])).values()]
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id));
+        .sort(notificationOrder);
       apply({ items: merged, cursor: current.current.cursor }, true);
       setPendingItems([]);
     }}><WorkspaceText text="New notifications" /> ({pendingItems.length})</button>}
     {error && <div role="alert" className="m-3 rounded-md bg-red-50 p-3 text-sm text-red-700">
-      <WorkspaceText text={error} /> <button type="button" className="font-semibold underline" onClick={() => void load(filter)}><WorkspaceText text="Retry" /></button>
+      <WorkspaceText text={error} /> <button type="button" className="min-h-11 min-w-11 font-semibold underline" onClick={() => void load(filter)}><WorkspaceText text="Retry" /></button>
     </div>}
     <div ref={list}>{admitted && hasFeed && !withdrawn && <NotificationFeedList items={confirmedNotificationItems(items, viewerId)} emptyLabel={digestId ? "You are all caught up." : undefined} />}</div>
     {(loading || !admitted) && !withdrawn && <p role="status" className="p-4 text-sm text-zinc-500"><WorkspaceText text="Loading notifications…" /></p>}
     <div ref={sentinel} aria-hidden="true" />
-    {admitted && cursor && !withdrawn && <button type="button" disabled={loading} className="min-h-10 w-full border-t border-zinc-100 p-3 text-sm font-semibold text-blue-700 disabled:opacity-50" onClick={() => void load(filter, true)}><WorkspaceText text="Load older notifications" /></button>}
+    {admitted && cursor && !withdrawn && <button type="button" disabled={loading} className="min-h-11 w-full border-t border-zinc-100 p-3 text-sm font-semibold text-blue-700 disabled:opacity-50" onClick={() => void load(filter, true)}><WorkspaceText text="Load older notifications" /></button>}
   </NotificationCenterFrame>;
 }

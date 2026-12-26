@@ -802,6 +802,7 @@ export function BusinessesWorkspace({
                 <div className={s.identity}>
                   <div className={s.profileTools}>
                     <Link href={record.href}>Open full profile ↗</Link>
+                    <Link href={`${record.href}#listing-review`}>Listing & reports →</Link>
                     {!review && mode === "overview" && can(P.locationsUpdate) && (
                       <button className={s.textButton} onClick={() => changeMode("edit")}>Edit information</button>
                     )}

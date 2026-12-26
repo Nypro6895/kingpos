@@ -8,6 +8,7 @@ export const ADMIN_ICON_PATHS = {
   business: "M3 9h18l-2-6H5ZM5 9v12h14V9M9 21v-7h6v7",
   salon: "M4 3l16 18M4 21 20 3M8 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
   dashboard: "M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z",
+  traffic: "M3 3v18h18M8 16v-5M13 16V5M18 16V8",
   reports: "M21 11.5a8.5 8.5 0 0 1-8.5 8.5H3l2-5a8.5 8.5 0 1 1 16-3.5ZM8 10h8M8 14h5",
   lock: "M5 10h14v11H5ZM8 10V6a4 4 0 0 1 8 0v4M12 14v3",
   mail: "M3 5h18v14H3ZM3 5l9 7 9-7",

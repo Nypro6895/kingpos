@@ -31,9 +31,10 @@ export function bookingAppLinks(value: string) {
   };
 }
 
-export function bookingLinkPlatform(userAgent: string, standalone = false): "ios" | "android" | null {
+export function bookingLinkPlatform(userAgent: string, standalone = false, maxTouchPoints = 0): "ios" | "android" | null {
   if (standalone || /Reylumi(?:IOS|Android)\//.test(userAgent)) return null;
   if (/Android/i.test(userAgent)) return "android";
-  if (/iPhone|iPad|iPod/i.test(userAgent)) return "ios";
+  // iPadOS Safari can identify as Macintosh when requesting desktop sites.
+  if (/iPhone|iPad|iPod/i.test(userAgent) || (/Macintosh/i.test(userAgent) && maxTouchPoints > 1)) return "ios";
   return null;
 }

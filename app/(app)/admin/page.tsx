@@ -14,6 +14,10 @@ import { DashboardNewAccounts } from "./dashboard/dashboard-new-accounts";
 import { DashboardSurface } from "./dashboard/dashboard-surface";
 import { DashboardOperations } from "./dashboard/dashboard-operations";
 
+// This request must finish the live Admin session and permission checks
+// before rendering dashboard data, including after switching accounts.
+export const instant = false;
+
 async function AdminPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const actor = await requirePlatformAdmin(P.dashboardRead);
   const params = await searchParams;

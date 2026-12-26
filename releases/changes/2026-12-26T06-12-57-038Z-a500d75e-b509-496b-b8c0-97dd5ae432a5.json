@@ -1,0 +1,41 @@
+{
+  "validation": [
+    {
+      "name": "Assembled web verification",
+      "result": "pending"
+    }
+  ],
+  "summary": "Assemble, validate and publish verified web-only changes on the current production baseline. Retain all native work for separate distribution.",
+  "channels": [
+    "web"
+  ],
+  "status": "working",
+  "files": [
+    "DEPLOY_QUEUE.md"
+  ],
+  "source": {
+    "commit": "5a80e97ee5fe062b22ac4225c1f7c2304b3cce55",
+    "snapshot": "C:/Reylumi-worktrees/combined-web-20261226-0005"
+  },
+  "kind": "change",
+  "dependencies": [
+    "store-campaign-payment-delivery-20261218",
+    "store-checkout-provider-binding-20261218",
+    "store-ipad-booking-link-20261218",
+    "stripe-checkout-request-version-20261218",
+    "stripe-connect-gift-provider-guard-20261218",
+    "owner-attention-read-once-20261218",
+    "my-place-settings-20261225",
+    "notification-clarity-20261225",
+    "audit-fixes-20261225",
+    "admin-workspace-20261222",
+    "admin-salon-reports-20261225",
+    "admin-traffic-20261225"
+  ],
+  "changeId": "combined-web-20261226-0005",
+  "id": "a500d75e-b509-496b-b8c0-97dd5ae432a5",
+  "recordedAt": "2026-12-26T06:12:57.038Z",
+  "worktree": "C:\\Reylumi-worktrees\\combined-web-20261226-0005",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

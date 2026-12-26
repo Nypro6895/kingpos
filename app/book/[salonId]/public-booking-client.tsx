@@ -28,6 +28,7 @@ import type {
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { BookingCardPayment } from "@/components/booking-card-payment";
 import { openBookingPayment } from "@/lib/open-market-payment";
+import { reviewedBooking } from "@/lib/public-booking-review";
 import { bookingDepositCents } from "@/types/booking-deposit";
 import type { PublicBookingActionResult } from "@/lib/public-booking";
 
@@ -706,7 +707,11 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
     document.addEventListener("visibilitychange", refresh);
     return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); };
   }, [settings?.onlineBookingWindowEnabled]);
-  const bookingDeposit = data.bookingDeposit?.enabled === true ? data.bookingDeposit : null;
+  const [updatedPolicy, setUpdatedPolicy] = useState<{
+    salonId: string; original: typeof data.bookingDeposit; deposit: NonNullable<PublicBookingActionResult["currentDeposit"]> | null;
+  } | null>(null);
+  const bookingDeposit = updatedPolicy && updatedPolicy.salonId === data.salon?.salonId && updatedPolicy.original === data.bookingDeposit
+    ? updatedPolicy.deposit : data.bookingDeposit?.enabled === true ? data.bookingDeposit : null;
   const submittingBooking = useRef(false);
   const [keepInitialStaff, setKeepInitialStaff] = useState(true);
   const personalStaffId = keepInitialStaff && data.staffLink?.available ? data.staffLink.staffId : null;
@@ -754,6 +759,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
   const [editDetails, setEditDetails] = useState(false);
   const [accountSessionChanged, setAccountSessionChanged] = useState(false);
   const bookingContentRef=useRef<HTMLDivElement>(null);
+  const bookingFooterRef = useRef<HTMLElement>(null);
   const previousBookingStep=useRef(step);
   useEffect(()=>{if(previousBookingStep.current===step)return;previousBookingStep.current=step;if(!embedded&&step<STEP_DONE){const title=bookingContentRef.current?.querySelector<HTMLElement>("h1");title?.focus({preventScroll:true});title?.scrollIntoView({block:"start",behavior:"instant"});}},[step,embedded]);
   const [optionsServiceId, setOptionsServiceId] = useState<string | null>(null);
@@ -837,6 +843,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
   } | null>(null);
   const [fieldErrors, setFieldErrors] = useState<CustomerFieldErrors>({});
   const [idempotencyKey, setIdempotencyKey] = useState(newIdempotencyKey);
+  const attempt = useRef<{ key: string; proof: string } | null>(null);
   const [inspirationRemoved, setInspirationRemoved] = useState(false);
   useEffect(() => {
     const scope = `${data.currentUser?.id ?? "guest"}:${data.salon?.salonId ?? ""}`;
@@ -969,6 +976,12 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
     () => summaryLines.map((line) => lineStaffByKey[line.lineType === "add_on" ? `service:${line.key.split(":")[1]}` : line.key] ?? ""),
     [lineStaffByKey, summaryLines],
   );
+  // Automatic rotation may choose a different eligible professional at the
+  // same price and time. Only promise a name when the customer selected it.
+  function reviewedStaffName(index: number) {
+    if (staffMode === "any" || (staffMode === "split" && !lineStaffIds[index])) return "Any available";
+    return selectedSlot?.lines[index]?.staffName ?? "Any available";
+  }
   const slotRequestSignature = useMemo(
     () =>
       JSON.stringify({
@@ -1505,7 +1518,8 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
       : result?.manageToken
         ? `/booking/manage/${result.manageToken}`
         : null;
-  const manageHref = accountManageHref ?? guestManageHref;
+  const manageHref = accountManageHref ?? guestManageHref ??
+    (result?.ok && result.code === "duplicate" && !result.accountLinked ? "/booking/recover" : null);
   const authReturnPath =
     data.salon && activeInspiration
       ? `/book/${data.salon.salonId}?${new URLSearchParams({
@@ -1556,12 +1570,19 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
 
   function submitBooking() {
     if (submittingBooking.current) return;
-    if (!selectedSlot) {
+    if (!selectedSlot || !settings) {
       setError("Choose an available time.");
       setStep(STEP_TIME);
       return;
     }
 
+    if (selectedSlot.lines.length !== summaryLines.length ||
+        summaryLines.some((line, i) => selectedSlot.lines[i]?.serviceId !== line.service.id)) {
+      setError("Your service selection has changed. Check the services and add-ons again.");
+      setSelectedSlotStart("");
+      setStep(STEP_SERVICES);
+      return;
+    }
     if (selectedServiceIds.length === 0) {
       setError("Choose a service to continue.");
       setStep(STEP_SERVICES);
@@ -1578,7 +1599,14 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
     onBusyChange?.(true);
     startTransition(async () => {
       try {
+        const previous = attempt.current?.key === idempotencyKey ? attempt.current : null;
+        const proof = previous?.proof ?? Array.from(crypto.getRandomValues(new Uint8Array(32)),
+          byte => byte.toString(16).padStart(2, "0")).join("");
+        attempt.current = { key: idempotencyKey, proof };
         const response = await createPublicBookingAction({
+          attemptProof: proof,
+          retry: !!previous,
+          review: reviewedBooking(selectedSlot, settings.timezoneIana, bookingDeposit),
           expectedAccountId: data.currentUser?.id ?? null,
           addOnSelections: selectedAddOnSelections,
           customerEmail: customer.email,
@@ -1643,13 +1671,19 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
           return;
         }
 
-        if (response.code === "unavailable_slot") {
+        if (response.code === "review_changed" || response.code === "unavailable_slot") {
+          if (response.code === "review_changed") {
+            setUpdatedPolicy({salonId: data.salon?.salonId ?? "", original: data.bookingDeposit, deposit: response.currentDeposit ?? null});
+            setPaymentCheckout(response.currentDeposit?.checkout === "hosted" ? "hosted" : "embedded");
+            setIdempotencyKey(newIdempotencyKey());
+            slotCache.current.clear();
+          }
           slotCache.current.delete(slotRequestSignature);
           hintCache.current.clear();
           setSlotResult({ signature: "", slots: [] });
           setAvailabilityRetry(value => value + 1);
           setSelectedSlotStart("");
-          setError("That time is no longer available. Choose another time.");
+          setError(response.code === "review_changed" ? response.message : "That time is no longer available. Choose another time.");
           setStep(STEP_TIME);
           return;
         }
@@ -1794,7 +1828,16 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
       {!embedded && step < STEP_DONE ? <nav className={compact.progress} aria-label="Booking progress" data-testid="public-booking-stepper">
         {visibleSteps.map(({label, index}, position) => <span key={label} className="inline-flex items-center gap-3"><button aria-current={step === index || (index === STEP_TIME && isAvailability) ? "step" : undefined} data-complete={index<step && !(index === STEP_TIME && isAvailability)} disabled={(index > step && !(index === STEP_TIME && isAvailability)) || isPending} onClick={() => setStep(index)} type="button"><span className={compact.stepIndex} aria-hidden="true">{position+1}</span>{label}</button>{position < visibleSteps.length - 1 ? <span aria-hidden="true">&rsaquo;</span> : null}</span>)}
       </nav> : null}
-      <div ref={bookingContentRef} className={`${compact.content} ${step === STEP_DONE ? compact.successContent : ""}`} data-testid="public-booking-content">
+      <div ref={bookingContentRef} onFocusCapture={event => {
+        const field = event.target;
+        if (embedded || !(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) ||
+            !field.classList.contains(compact.field)) return;
+        const edge = bookingFooterRef.current?.getBoundingClientRect().top ?? window.innerHeight;
+        if (field.getBoundingClientRect().bottom >= edge ||
+            window.matchMedia("(max-width:767px), (max-height:500px)").matches) {
+          field.scrollIntoView({block:"center",behavior:"instant"});
+        }
+      }} className={`${compact.content} ${step === STEP_DONE ? compact.successContent : ""}`} data-testid="public-booking-content">
         {personalStaff && step < STEP_DONE ? <div className={compact.personalStaff} aria-label="Selected staff">
           {personalStaff.avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -1866,14 +1909,14 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
             <button className={compact.icon} aria-label="Later times" type="button" onClick={() => timesRail.current?.scrollBy({ left: 240, behavior: "smooth" })}>&rsaquo;</button>
           </div>
           {slotsLoading ? <p role="status" className={compact.muted}>Checking available times...</p> : slotError ? <p role="alert" className={compact.error}>Times could not be loaded. <button className={compact.textLink} type="button" onClick={() => setAvailabilityRetry(value => value + 1)}>Try again</button></p> : slots.length === 0 ? <div className={compact.emptyState}><p>{noFutureTimes ? "No available times in the current booking window." : "No available times on this date."}</p>{!noFutureTimes ? <button type="button" className={compact.textLink} onClick={findFirstAvailable}>Find first available</button> : null}</div> : <p className={compact.muted}>Available slots follow salon hours.</p>}
-          {selectedSlot ? <div className={compact.selectedTime}><div><strong>{formatTime(selectedSlot.startAt, settings.timezoneIana)}&ndash;{formatTime(selectedSlot.endAt, settings.timezoneIana)}</strong><p className={compact.muted}>{[...new Set(selectedSlot.lines.map(line => line.staffName))].join(" + ")}</p></div><span className={compact.muted}>{showTotalDuration ? <>{minutes(totalMinutes)} &middot; </> : null}{slotHour(selectedSlot, settings.timezoneIana) < 12 ? "Morning" : "Afternoon"}</span></div> : null}
+          {selectedSlot ? <div className={compact.selectedTime}><div><strong>{formatTime(selectedSlot.startAt, settings.timezoneIana)}&ndash;{formatTime(selectedSlot.endAt, settings.timezoneIana)}</strong><p className={compact.muted}>{[...new Set(selectedSlot.lines.map((_, i) => reviewedStaffName(i)))].join(" + ")}</p></div><span className={compact.muted}>{showTotalDuration ? <>{minutes(totalMinutes)} &middot; </> : null}{slotHour(selectedSlot, settings.timezoneIana) < 12 ? "Morning" : "Afternoon"}</span></div> : null}
           </div></div>
         </section> : null}
         {isReview ? <section><h1 tabIndex={-1}>Review &amp; confirm</h1>
           <div className={compact.receipt}>
             <div className={compact.receiptHeader}>{embedded ? <ReylumiIcon className="h-5 w-5 shrink-0" name="calendar" /> : null}<div><strong>{selectedSlot ? formatDateTime(selectedSlot.startAt, settings.timezoneIana) : "Choose a time"}{selectedSlot ? `\u2013${formatTime(selectedSlot.endAt, settings.timezoneIana)}` : ""}</strong><p className={compact.muted}><SalonName name={data.salon.name} salonId={data.salon.salonId}/> &middot; <SalonAddressLink address={salonLocation} /></p></div></div>
             {embedded ? <div className={compact.selectionTitle}><strong>Services</strong>{addMoreButton}</div> : null}
-            {summaryLines.map((line,index) => <div className={compact.receiptRow} key={line.key}><div><strong>{line.service.name}</strong><p className={compact.muted}>{[selectedSlot?.lines[index]?.staffName ?? "Any available", line.service.showDurationOnBooking !== false && selectedSlot?.lines[index]?.showDurationOnBooking !== false ? minutes(selectedSlot?.lines[index]?.durationMinutes ?? line.service.durationMinutes) : null, line.parentName ? `Add-on for ${line.parentName}` : null].filter(Boolean).join(" · ")}</p></div><strong>{money(selectedSlot?.lines[index]?.unitPrice ?? line.service.basePrice)}</strong></div>)}
+            {summaryLines.map((line,index) => <div className={compact.receiptRow} key={line.key}><div><strong>{line.service.name}</strong><p className={compact.muted}>{[reviewedStaffName(index), line.service.showDurationOnBooking !== false && selectedSlot?.lines[index]?.showDurationOnBooking !== false ? minutes(selectedSlot?.lines[index]?.durationMinutes ?? line.service.durationMinutes) : null, line.parentName ? `Add-on for ${line.parentName}` : null].filter(Boolean).join(" · ")}</p></div><strong>{money(selectedSlot?.lines[index]?.unitPrice ?? line.service.basePrice)}</strong></div>)}
           {activeInspiration ? <details className={compact.notes}><summary>{embedded ? "Inspiration (optional)" : "Booked look & notes"}</summary><div className="flex gap-3">{activeInspiration.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img className="h-20 w-20 rounded-lg object-cover" src={activeInspiration.imageUrl} alt="Booked look" />
@@ -1887,7 +1930,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
             {(editDetails || !signedIn || signedInNeedsName || signedInNeedsPhone || signedInNeedsEmail) ? <div className="mt-3 flex justify-between text-xs"><strong>Your details</strong><span className={compact.muted}>Required *</span></div> : null}
             <div className={compact.fields}>
               {editDetails || !signedIn || signedInNeedsName ? <label><span>Full name <span className="text-red-600">*</span></span><input id="public-booking-fullName" className={compact.field} autoComplete="name" value={customer.fullName ?? [customer.firstName, customer.lastName].filter(Boolean).join(" ")} required aria-invalid={Boolean(fieldErrors.firstName)} aria-describedby={fieldErrors.firstName ? "error-firstName" : undefined} onChange={event => { const value = event.target.value; setCustomer(current => ({ ...current, fullName: value, ...splitPublicBookingName(value) })); setFieldErrors(current => ({ ...current, firstName: undefined, lastName: undefined })); if (!signedIn) setIdentityMode("guest"); }} />{fieldErrors.firstName ? <span id="error-firstName" className={compact.error}>{fieldErrors.firstName}</span> : null}</label> : null}
-              {(["phone", "email"] as const).filter(key => editDetails || !signedIn || (key === "phone" ? signedInNeedsPhone : signedInNeedsEmail)).map(key => <label key={key}><span>{key === "phone" ? "Phone" : "Email"} {key === "phone" || emailRequired ? <span className="text-red-600">*</span> : <span className={compact.muted}>(optional)</span>}</span><input id={`public-booking-${key}`} onFocus={event=>{if(!embedded&&window.matchMedia("(max-width:767px), (max-height:500px)").matches)event.currentTarget.scrollIntoView({block:"center",behavior:"instant"});}} className={compact.field} autoComplete={key === "phone" ? "tel" : "email"} type={key === "phone" ? "tel" : "email"} value={customer[key]} required={key === "phone" || emailRequired} aria-invalid={Boolean(fieldErrors[key])} aria-describedby={fieldErrors[key] ? `error-${key}` : undefined} onChange={event => { setCustomerField(key,event.target.value); if (!signedIn) setIdentityMode("guest"); }} />{fieldErrors[key] ? <span id={`error-${key}`} className={compact.error}>{fieldErrors[key]}</span> : null}</label>)}
+              {(["phone", "email"] as const).filter(key => editDetails || !signedIn || (key === "phone" ? signedInNeedsPhone : signedInNeedsEmail)).map(key => <label key={key}><span>{key === "phone" ? "Phone" : "Email"} {key === "phone" || emailRequired ? <span className="text-red-600">*</span> : <span className={compact.muted}>(optional)</span>}</span><input id={`public-booking-${key}`} className={compact.field} autoComplete={key === "phone" ? "tel" : "email"} type={key === "phone" ? "tel" : "email"} value={customer[key]} required={key === "phone" || emailRequired} aria-invalid={Boolean(fieldErrors[key])} aria-describedby={fieldErrors[key] ? `error-${key}` : undefined} onChange={event => { setCustomerField(key,event.target.value); if (!signedIn) setIdentityMode("guest"); }} />{fieldErrors[key] ? <span id={`error-${key}`} className={compact.error}>{fieldErrors[key]}</span> : null}</label>)}
             </div>
             {!signedIn && !emailRequired ? <p className={compact.muted}>Save the secure manage link after booking to view, change or cancel your appointment.</p> : null}
             <details className={compact.notes}><summary>Add a note (optional)</summary><textarea className={compact.field} aria-label="Appointment note" value={customer.notes} onChange={event => setCustomerField("notes", event.target.value)} /></details>
@@ -1900,7 +1943,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
           title={confirmationTitle} confirmed={bookingConfirmed}
           time={selectedSlot ? `${formatDateTime(selectedSlot.startAt, settings.timezoneIana)}–${formatTime(selectedSlot.endAt, settings.timezoneIana)}` : ""}
           salon={<SalonName name={data.salon.name} salonId={data.salon.salonId} />}
-          services={summaryLines.map((line, index) => ({ key: line.key, name: line.service.name, detail: [selectedSlot?.lines[index]?.staffName, line.service.showDurationOnBooking !== false && selectedSlot?.lines[index]?.showDurationOnBooking !== false ? minutes(selectedSlot?.lines[index]?.durationMinutes ?? line.service.durationMinutes) : null].filter(Boolean).join(" · ") }))}
+          services={summaryLines.map((line, index) => ({ key: line.key, name: line.service.name, detail: [reviewedStaffName(index), line.service.showDurationOnBooking !== false && selectedSlot?.lines[index]?.showDurationOnBooking !== false ? minutes(selectedSlot?.lines[index]?.durationMinutes ?? line.service.durationMinutes) : null].filter(Boolean).join(" · ") }))}
           estimate={money(total)} address={salonLocation} policy={data.bookingPolicy}
           manageHref={manageHref} accountState={result.accountLinked ? "linked" : signedIn ? "unlinked" : "guest"}
           token={result.manageToken} contact={result.savedContact} salonPhone={data.salon.phone} receipt={result.receipt}
@@ -1908,7 +1951,7 @@ export function PublicBookingClient({ data, embedded = false, onClose, onBusyCha
         {step < STEP_DONE ? <footer className="mt-4"><a className={compact.textLink} href="/booking/recover">Find my booking</a></footer> : null}
       </div>
       {step === STEP_DONE && result?.ok && result.accountLinked && result.bookingId ? <BookingRewardPending key={result.bookingId} bookingId={result.bookingId}/> : null}
-      {step < STEP_DONE ? <footer data-overlay-sticky-edge="bottom" className={compact.footer}>
+      {step < STEP_DONE ? <footer ref={bookingFooterRef} data-overlay-sticky-edge="bottom" className={compact.footer}>
         {step === STEP_SERVICES ? <><h2 className={compact.summaryTitle}>Appointment summary</h2><ul className={compact.summaryServices} aria-label="Selected services">{summaryLines.map(line => <li key={line.key}>{line.service.name}</li>)}</ul></> : null}
         <div className={compact.footerMeta} hidden={embedded && (step === STEP_TIME || step === STEP_REVIEW)}><div className={compact.footerSelection}><div className={compact.selectionTitle}><strong>{summaryLines.length ? `${summaryLines.length} ${summaryLines.length === 1 ? "service" : "services"}` : "Choose services"}</strong>{step > STEP_SERVICES ? addMoreButton : null}</div>{showTotalDuration && <small>{minutes(totalMinutes)}</small>}</div><strong>{money(total)} est.</strong></div><button className={compact.primary} data-testid="public-booking-next" type="button" disabled={primaryActionDisabled} onClick={activatePrimaryAction}>{primaryActionLabel}</button></footer> : null}
       {optionsServiceId && optionsParent ? <dialog className={compact.dialog} ref={optionsDialog} aria-labelledby="service-options-title" onClose={() => setOptionsServiceId(null)} onClick={event => { if (event.target === event.currentTarget) optionsDialog.current?.close(); }}><div className={compact.dialogTitle}><h2 id="service-options-title">{optionsParent.name} options</h2><button type="button" className={compact.icon} aria-label="Close service options" onClick={() => optionsDialog.current?.close()}>&times;</button></div>

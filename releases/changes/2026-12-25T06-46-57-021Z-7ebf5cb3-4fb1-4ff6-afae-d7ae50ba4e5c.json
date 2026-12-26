@@ -1,0 +1,34 @@
+{
+  "validation": [
+    {
+      "result": "pending",
+      "name": "Web and installed app navigation"
+    }
+  ],
+  "changeId": "my-place-settings-20261225",
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\my-place-settings-20261225",
+    "commit": "edd500491527761b46904de49986f03da27cc0d4"
+  },
+  "status": "working",
+  "files": [
+    "app/my-place/my-place-client.tsx",
+    "app/my-place/place-shortcuts.ts",
+    "app/local-app/entry.tsx",
+    "app/account/account-profile-editor.tsx",
+    "lib/current-context.ts",
+    "app/settings/settings-hub-client.tsx"
+  ],
+  "dependencies": [],
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "summary": "Unify My Place navigation in All Settings and prevent public pages returning to Today on iOS",
+  "kind": "change",
+  "id": "7ebf5cb3-4fb1-4ff6-afae-d7ae50ba4e5c",
+  "recordedAt": "2026-12-25T06:46:57.021Z",
+  "worktree": "C:\\Reylumi-worktrees\\my-place-settings-20261225",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

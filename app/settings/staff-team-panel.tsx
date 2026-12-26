@@ -85,12 +85,14 @@ export function TeamSettingsPanel({
   data,
   onSaved,
   requestTools,
+  accessTools,
   initialAddStaff = false,
   initialStaffQuery = "",
 }: {
   data: TeamData;
   onSaved: () => Promise<void>;
   requestTools?: ReactNode;
+  accessTools?: ReactNode;
   initialAddStaff?: boolean;
   initialStaffQuery?: string;
 }) {
@@ -123,7 +125,7 @@ export function TeamSettingsPanel({
 
   const activePane = (id: string) => navigation?.inPath(id) ?? false;
   const requestsId = "staff-requests";
-  const anyPane = ["staff-new", requestsId, "staff-public-order", "staff-customer-contacts"].some(activePane) ||
+  const anyPane = ["staff-new", requestsId, "staff-public-order", "staff-customer-contacts", "staff-booking-access"].some(activePane) ||
     data.staff.some(staff => activePane("staff-" + staff.id));
   const matchedStaff = data.staff.filter(staff => staff.id === linkedStaffId || activePane("staff-" + staff.id) || searchTextMatches([
     staff.display_name, staff.staff_profile_display_name, staff.first_name, staff.last_name,
@@ -363,10 +365,11 @@ export function TeamSettingsPanel({
           <h2><WorkspaceText text="Staff" /></h2>
           <div className="staff-workspace-toolbar">
           {data.canManage && <button type="button" className="settings-team-new" onClick={startAdd}>+ <WorkspaceText text="Add staff" /></button>}
-          {(data.canManagePublicTeam && data.canManage || data.canManageCustomerContacts) && (
+          {(accessTools || data.canManagePublicTeam && data.canManage || data.canManageCustomerContacts) && (
             <details className="settings-row-menu">
               <summary aria-label={__vt("Staff tools")}>⋯</summary>
               <div>
+                {accessTools && <button type="button" onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); open?.("staff-booking-access"); }}><WorkspaceText text="Booking & posting access" /></button>}
                 {data.canManage && data.canManagePublicTeam && <button type="button" onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); open?.("staff-public-order"); }}><WorkspaceText text="Public team order" /></button>}
                 {data.canManageCustomerContacts && <button type="button" onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); open?.("staff-customer-contacts"); }}><WorkspaceText text="Customer contact access" /></button>}
               </div>
@@ -386,7 +389,7 @@ export function TeamSettingsPanel({
           </button>
         )}
         {requestError("roster")}
-        {!data.canManage && <p className="staff-workspace-read-only"><WorkspaceText text="This role can only view the staff list." /></p>}
+        {!data.canManage && !accessTools && <p className="staff-workspace-read-only"><WorkspaceText text="This role can only view the staff list." /></p>}
         {!data.staff.length && <p className="text-sm text-zinc-500"><WorkspaceText text="No staff yet." /></p>}
         {linkedStaffId && !data.staff.some(staff => staff.id === linkedStaffId) ? (
           <p role="status"><WorkspaceText text="This staff member is no longer available in this salon." /></p>
@@ -409,6 +412,7 @@ export function TeamSettingsPanel({
           </div> : editor()}
         </StaffPane>}
         {data.canManage && requestTools && <StaffPane id={requestsId} title="Staff invitations and requests" defer={false}>{requestTools}</StaffPane>}
+        {accessTools && <StaffPane id="staff-booking-access" title="Booking & posting access">{accessTools}</StaffPane>}
         {data.canManage && data.canManagePublicTeam && <StaffPane id="staff-public-order" title="Public team order"><PublicTeamOrder data={data} onSaved={onSaved} /></StaffPane>}
         {data.canManageCustomerContacts && <StaffPane id="staff-customer-contacts" title="Customer contact access">
           <InlineForm

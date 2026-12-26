@@ -6,6 +6,7 @@ import { currentWorkspaceReadGraph, loadWorkspaceReadGraph, runWithWorkspaceRead
 
 import { getStaffProfilePhotoUrl } from "@/lib/staff-profile";
 import { routes } from "@/lib/routes";
+import { workspaceSettingsHref } from "@/lib/settings-entry";
 import { loadMembershipPermissionCodes } from "@/lib/membership-permissions";
 import {
   isActiveSalonLifecycle,
@@ -62,6 +63,9 @@ export type CurrentWorkspaceAction = {
 };
 
 export type CurrentWorkspaceOption = {
+  /** Optional on older app snapshots. The server rechecks permissions when opening the editor. */
+  canManageBooking?: boolean;
+  canUseOwnerTools?: boolean;
   staffDisplayName?: string | null;
   staffAvatarUrl?: string | null;
   accountId: string | null;
@@ -770,6 +774,8 @@ function buildManageWorkspaceOption(input: {
   });
 
   return {
+    canUseOwnerTools: isOwner && lifecycleStatus === "active" && input.account.status === "active",
+    canManageBooking: lifecycleStatus === "active" && canUseManageAction(input.permissionCodes, isOwner, "booking.manage"),
     accountId: input.account.id,
     accountName: input.account.name,
     avatarUrl: input.avatarUrl,
@@ -1913,7 +1919,7 @@ export function getWorkspaceLandingHref(workspace: CurrentWorkspaceOption) {
     return "/explore";
   }
 
-  return workspace.defaultHref;
+  return workspaceSettingsHref(workspace.defaultHref, workspace.salonId, workspace.salonMode);
 }
 
 function workspaceDestinationPath(href: string) {
@@ -1933,14 +1939,25 @@ export function isWorkspaceDestinationAllowed(
 
   const destinationPath = workspaceDestinationPath(destinationHref);
   if (destinationPath === "/settings" && workspace.salonId) {
-    const section = new URL(destinationHref, "https://reylumi.com").searchParams.get("section");
+    const params = new URL(destinationHref, "https://reylumi.com").searchParams;
+    if (params.getAll("section").length !== 1) return false;
+    const section = params.get("section");
     const salonId = workspace.salonId;
     const actions = [...workspace.quickActions, ...workspace.menuActions];
     const has = (id: string) => actions.some(action => action.id === id);
+    if (section === `salon-${salonId}` || section === `salon-${salonId}-salon-profile`)
+      return workspace.salonMode === "manage" && has("salon-settings");
+    if (section === `salon-${salonId}-pos-display`) return workspace.salonMode === "manage" && has("pos");
     if (section === `salon-${salonId}-staff-team`) return workspace.salonMode === "manage" && has("staff");
     if (section === `salon-${salonId}-services`) return workspace.salonMode === "manage" && has("services");
-    if (section === `salon-${salonId}-booking`) return workspace.salonMode === "manage" && (has("book") || has("salon-settings"));
+    if (section === `salon-${salonId}-booking`) {
+      const access = params.has("bookingAccess");
+      return workspace.salonMode === "manage" && (access
+        ? has("book") && workspace.canManageBooking === true
+        : has("book") || has("salon-settings"));
+    }
     if (section === `staff-${salonId}-profile`) return workspace.salonMode === "staff" && has("today");
+    return false;
   }
 
   return Array.from(getWorkspaceActionHrefs(workspace)).some((href) => {

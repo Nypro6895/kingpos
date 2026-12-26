@@ -536,7 +536,7 @@ export function TaxWorkspace({
               Tax profile
             </button>
           )}
-          <Link href="/settings/login-security">Security & sessions</Link>
+          <Link href="/settings?section=login-security">Security & sessions</Link>
           {workspaces.map((w) => (
             <a
               key={w.id}
@@ -549,7 +549,7 @@ export function TaxWorkspace({
                   : `${w.roleLabel} · ${w.label}`}
             </a>
           ))}
-          <Link href="/account">My Reylumi account</Link>
+          <Link href="/settings?section=personal-profile">My Reylumi account</Link>
           <LogoutButton returnHref="/tax/login" />
         </TaxAccountMenu>
       </header>
@@ -561,7 +561,7 @@ export function TaxWorkspace({
       )}
       <div className="tax-shell">
         <aside className="tax-sidebar">
-          <Link href={isOwner ? "/payroll" : isStaff ? "/account" : "/tax"}>
+          <Link href={isOwner ? "/payroll" : isStaff ? "/settings?section=personal-profile" : "/tax"}>
             {isOwner
               ? "← Payroll"
               : isStaff

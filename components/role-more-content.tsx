@@ -3,6 +3,7 @@
 import Link from "@/components/feedback-link";
 import type { RoleNavigationKind } from "@/app/role-navigation";
 import { roleMoreGroups } from "@/app/role-more-groups";
+import { useOwnerToolsVisibility } from "./role-more-access";
 import { WorkspaceText, useWorkspaceTranslation } from "@/components/workspace-language";
 import { WorkspaceNavigationIcon as Icon } from "@/components/workspace-navigation-icon";
 import { useExperienceScope } from "@/components/experience-scope";
@@ -21,6 +22,7 @@ export function RoleMoreContent({ roleKind, activeItemIds, onNavigate, onClose =
   const destinations: Record<string,string> = workspace === "pos" ? {"/bookings":"/pos/book","/reports":"/pos/report","/pos-tickets":"/pos/ticket"} : {};
   const translate = useWorkspaceTranslation();
   const salonId = useExperienceScope()?.context.salonId;
+  const ownerTools = useOwnerToolsVisibility();
   return <>
     <div className="role-more-header">
       <h2><WorkspaceText text="More" /></h2>
@@ -28,7 +30,7 @@ export function RoleMoreContent({ roleKind, activeItemIds, onNavigate, onClose =
       <button type="button" className="role-more-close" aria-label={translate("Close")} onClick={onClose}><span aria-hidden="true">×</span></button>
     </div>
     <div className={["role-more-groups", listClassName].join(" ")} data-role-more-items>
-      {roleMoreGroups(roleKind).map(group => <section className="role-more-group" key={group.id} aria-label={translate(group.title)}>
+      {roleMoreGroups(roleKind, ownerTools === true).map(group => <section className="role-more-group" key={group.id} aria-label={translate(group.title)}>
         <h3><WorkspaceText text={group.title} /></h3>
         <div className="role-more-grid">
           {group.items.map(item => <Link

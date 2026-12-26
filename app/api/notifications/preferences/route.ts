@@ -3,13 +3,14 @@ import { isSameOriginMutation } from "@/lib/request-origin";
 import { createAuthenticatedSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentBusinessContext, isSalonStaffContext } from "@/lib/current-context";
 import { NOTIFICATION_CATEGORIES } from "@/lib/notification-categories";
-import { notificationCatalogEntry, notificationSettingsFromRow, validNotificationSettingsPatch } from "@/lib/notification-catalog";
+import { PREVIEW_FLAGS, notificationCatalogEntry, notificationPreviewMode, notificationSettingsFromRow, validNotificationSettingsPatch, type NotificationTypePreference } from "@/lib/notification-catalog";
 import { headers as requestHeaders } from "next/headers";
 const headers = { "Cache-Control": "private, no-store" };
 const reply = (error: string, status: number) => Response.json({ error }, { status, headers });
 const settingsKeys: Record<string, string> = {
   inAppEnabled: "in_app_enabled", deviceEnabled: "device_enabled", quietEnabled: "quiet_enabled",
   quietStart: "quiet_start", quietEnd: "quiet_end", timeZone: "time_zone", morningSummary: "morning_summary", sensitivePreview: "sensitive_preview",
+  previewMode: "preview_mode",
 };
 export async function GET() {
   if ((await requestHeaders()).get("x-reylumi-auth-unavailable") === "1") return reply("Authentication temporarily unavailable", 503);
@@ -20,7 +21,7 @@ export async function GET() {
     if (actor.error || !actor.data) return reply("Please sign in again.", 401);
     const [legacy, types, settings, security, context] = await Promise.all([
       client.from("notification_preferences").select("category,enabled"),
-      client.from("notification_type_preferences").select("notification_type,channel,enabled,salon_id"),
+      client.from("notification_type_preferences").select("notification_type,channel,enabled,salon_id").order("salon_id", { nullsFirst: true }),
       client.from("notification_delivery_settings").select("in_app_enabled,device_enabled,quiet_enabled,quiet_start,quiet_end,time_zone,morning_summary,sensitive_preview").maybeSingle(),
       client.from("account_security_preferences").select("login_alerts_enabled").maybeSingle(),
       getCurrentBusinessContext(),
@@ -33,8 +34,10 @@ export async function GET() {
       const own = await client.rpc("own_staff_booking_preferences", { p_salon_id: context.currentSalon.id });
       if (!own.error && own.data?.ok) staffBooking = { salonId: context.currentSalon.id, enabled: Boolean(own.data.notifications) };
     }
+    const rows: NotificationTypePreference[] = types.data ?? [];
+    const typePreferences = rows.filter(row => row.notification_type !== PREVIEW_FLAGS.private && row.notification_type !== PREVIEW_FLAGS.detail);
     return Response.json({
-      preferences, typePreferences: types.data ?? [], settings: notificationSettingsFromRow(settings.data), hasSettings: Boolean(settings.data),
+      preferences, typePreferences, settings: notificationSettingsFromRow({ ...settings.data, preview_mode: notificationPreviewMode(rows) }), hasSettings: Boolean(settings.data),
       checkInDefault: isSalonStaffContext(context), staffBooking,
       salons: context.workspaceOptions.filter(option => option.salonId).map(option => ({ id: option.salonId, name: option.salonName })),
     }, { headers });
@@ -57,7 +60,7 @@ export async function POST(request: Request) {
   const allowedKeys = isSettings ? ["kind", "settings"] : isType ? ["kind", "type", "channel", "enabled", "salonId"] : ["category", "enabled"];
   if (Object.keys(input).some(key => !allowedKeys.includes(key)) || (input.kind !== undefined && input.kind !== (isSettings ? "settings" : "type"))) return reply("Invalid notification settings.", 400);
   if (isSettings ? !validNotificationSettingsPatch(input.settings) : isType
-    ? typeof input.type !== "string" || !notificationCatalogEntry(input.type) || !["in_app", "device"].includes(String(input.channel)) || typeof input.enabled !== "boolean"
+    ? typeof input.type !== "string" || !notificationCatalogEntry(input.type) || typeof input.channel !== "string" || !["in_app", "device"].includes(input.channel) || typeof input.enabled !== "boolean"
       || (input.salonId !== undefined && input.salonId !== null && (typeof input.salonId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.salonId)))
     : !legacy) return reply("Invalid notification settings.", 400);
   if (isSettings && isType) return reply("Choose one settings change.", 400);

@@ -7,7 +7,7 @@ import { useWorkspaceTranslation } from "@/components/workspace-language";
 import "./owner-windows-compact-menu.css";
 
 const pages: { id: string; label: string; icon: OwnerPosIconName; href?: string }[] = [
-  { id: "settings", label: "Settings", icon: "settings", href: "/pos/settings" },
+  { id: "settings", label: "Settings", icon: "settings", href: "/settings?section=pos-display" },
   { id: "report", label: "Reports", icon: "report", href: "/pos/report" },
   { id: "checkIn", label: "Check In", icon: "checkin", href: "/pos/check-in" },
   { id: "book", label: "Bookings", icon: "booking", href: "/pos/book" },

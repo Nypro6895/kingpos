@@ -33,14 +33,14 @@ function ExplorePage({ path, context }: AppLocalPageProps) {
   const url = new URL(path, "https://reylumi.com"), params = new URLSearchParams(url.search);
   params.delete("page"); params.sort();
   const scope = context?.context.scope;
-  const [seed, setSeed] = useState<{ scope: string; data: AppLocalExploreCore } | null>(null);
+  const [seed, setSeed] = useState<{ scope: string; data: AppLocalExploreCore; checkedAt: number } | null>(null);
   const [startup, setStartup] = useState({ scope, query: params.toString() });
   if (startup.scope !== scope || seed?.scope !== scope && startup.query !== params.toString()) setStartup({ scope, query: params.toString() });
   const query = startup.scope === scope ? startup.query : params.toString();
   const resource = useAppLocalResource<AppLocalExploreCore>(scope, "page.explore", { query }, { enabled: Boolean(scope) });
   // A later server refresh must not replace the active discovery cursor or its
   // entered search. The existing progressive client quietly applies optional rails.
-  if (resource.data && scope && seed?.scope !== scope) setSeed({ scope, data: resource.data });
+  if (resource.data && scope && seed?.scope !== scope) setSeed({ scope, data: resource.data, checkedAt: resource.updatedAt });
   const data = seed?.scope === scope ? seed?.data : undefined;
   const extrasEnabled = Boolean(data && (data.deferred?.extras ?? true)), feedEnabled = Boolean(data?.deferred?.feed);
   const extrasResource = useAppLocalResource<AppLocalExploreExtras>(scope, "page.explore-extras", { query }, { enabled: extrasEnabled });
@@ -66,7 +66,7 @@ function ExplorePage({ path, context }: AppLocalPageProps) {
   const extrasPromise = useMemo(() => extras ? Promise.resolve(extras) : extrasPending.promise, [extras, extrasPending]);
   const source = params.get("locationSource");
   const locationSource: ExploreLocationSource = source === "gps" || source === "activity" || source === "saved" || source === "workspace" ? source : params.get("location") ? "manual" : "none";
-  return data ? <ExploreInitialEditorialProvider viewerId={context?.context.viewerId} discovery={{category:data.initialResponse.category,location:data.initialResponse.location}} page={!resource.offline && !context?.offline ? data.initialFeed : undefined} checkedAt={resource.updatedAt}><HiddenPostsInitialProvider viewerId={context?.context.viewerId} ids={data.initialHiddenPosts}><ExploreProgressiveClient initial={data} extras={extrasPromise} feed={feedEnabled ? feedPending.promise : undefined} /></HiddenPostsInitialProvider></ExploreInitialEditorialProvider> : <>
+  return data ? <ExploreInitialEditorialProvider viewerId={context?.context.viewerId} discovery={{category:data.initialResponse.category,location:data.initialResponse.location}} page={!resource.offline && !context?.offline ? data.initialFeed : undefined} checkedAt={seed?.checkedAt ?? 0}><HiddenPostsInitialProvider viewerId={context?.context.viewerId} ids={data.initialHiddenPosts}><ExploreProgressiveClient initial={data} extras={extrasPromise} feed={feedEnabled ? feedPending.promise : undefined} /></HiddenPostsInitialProvider></ExploreInitialEditorialProvider> : <>
     <ExploreStartupShell query={params.get("q") ?? ""} category={params.get("category") || "All"} location={params.get("location") ?? ""} source={locationSource} viewerId={context?.context.viewerId ?? null} />
     {resource.error ? <div role="status" className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3"><p>Could not open Explore. Please try again.</p><button type="button" onClick={() => void resource.refresh()}>Try again</button></div> : null}
   </>;

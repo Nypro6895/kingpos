@@ -1,0 +1,31 @@
+{
+  "changeId": "booking-opportunity-20261225",
+  "channels": [
+    "web",
+    "ios"
+  ],
+  "kind": "change",
+  "dependencies": [
+    "audit-fixes-20261225"
+  ],
+  "files": [
+    "lib/public-booking.ts",
+    "supabase/migrations/20261226010000_booking_opportunity.sql",
+    "supabase/migrations/20261226011000_booking_opportunity_planner.sql",
+    "supabase/migrations/20261226012000_booking_opportunity_manual.sql",
+    "DEPLOY_QUEUE.md"
+  ],
+  "status": "working",
+  "validation": [
+    {
+      "name": "Cross-channel availability, atomic allocation, idempotency and deposit regressions",
+      "result": "pending"
+    }
+  ],
+  "summary": "Chia cơ hội đặt lịch tự động theo khả năng nhận thực tế, dùng chung Online, Owner, POS, độc lập Turn",
+  "id": "227c987f-6346-4bed-bcdc-a97f35652363",
+  "recordedAt": "2026-12-26T05:59:07.588Z",
+  "worktree": "C:\\Reylumi-worktrees\\booking-opportunity-20261225",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

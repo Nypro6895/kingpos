@@ -123,6 +123,7 @@ import {
   appointmentCustomerSelection,
   appointmentServiceStaffId,
   appointmentWaitingSelection,
+  remainingRequestedServices,
   type AppointmentSelectionAssignment,
 } from "@/lib/appointment-waiting-selection";
 import { isPosConnectionError, posUserMessage } from "@/lib/pos-user-messages";
@@ -1184,11 +1185,7 @@ export function PosDeskClient({
     [staffLines],
   );
   const unpricedRequestedServices = useMemo(
-    () =>
-      requestedServices.filter(
-        (service) =>
-          !positiveStaffLines.some((line) => line.service_id === service.id),
-      ),
+    () => remainingRequestedServices(requestedServices, positiveStaffLines),
     [positiveStaffLines, requestedServices],
   );
   const tipSuggestions =
@@ -3271,7 +3268,7 @@ export function PosDeskClient({
 
     const service = services.find((item) => item.id === serviceId);
     const bookedStaffId = draft.appointmentStaffSelectionExplicit ? undefined :
-      appointmentServiceStaffId(draft.appointmentAssignments, serviceId, new Set(staff.map(member => member.id)));
+      appointmentServiceStaffId(draft.appointmentAssignments, serviceId, new Set(staff.map(member => member.id)), positiveStaffLines);
     const selectedStaffId = bookedStaffId !== undefined ? bookedStaffId : draft.selectedStaffId;
 
     if (!draft.editingLineId && !selectedStaffId) {

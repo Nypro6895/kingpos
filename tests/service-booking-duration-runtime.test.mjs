@@ -30,6 +30,10 @@ function context(visible) {
 }
 function api(input, manage) {
   return compile(readFileSync("lib/public-booking.ts", "utf8"), {
+    "@/lib/market-payments": { marketServiceClient: () => ({ rpc: async (name) => {
+      assert.equal(name, "get_booking_opportunity_context");
+      return { data: input, error: null };
+    } }) },
     "@/lib/bookings": dates,
     "@/lib/read-context-scope": { getReadAbortSignal: () => undefined },
     "@/lib/public-booking-contact": domain.exports, "@/lib/public-booking-link-selection": domain.exports, "@/lib/salon-booking-availability": domain.exports,

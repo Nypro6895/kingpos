@@ -18,6 +18,16 @@ const id=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const appointment={id:id(1),customerName:'Mai',customerPhone:'4145550101',startAt:'2099-12-11T15:00:00Z',endAt:'2099-12-11T15:35:00Z',serviceNames:['Manicure'],staffName:'Linh',status:'pending'};
 const input={requestId:id(2),requestedAt:'2026-12-10T12:00:00Z',customerName:' Mai ',customerPhone:'4145550101',serviceId:id(3),serviceIds:[id(3)],staffIds:[id(4)],startAt:appointment.startAt};
 function reset(data){Object.assign(state,{result:{data,error:null},calls:[],denied:false,revalidated:[]});}
+test('automatic POS replay carries the reviewed quote without pinning a suggested staff member', async () => {
+  reset(appointment);
+  const reviewedLines = [{serviceId:id(3),startAt:appointment.startAt,endAt:appointment.endAt,price:45}];
+  await portableCreateAppointment({...input, staffIds:[null], reviewedLines});
+  const payload=state.calls[0].args.p_payload;
+  assert.deepEqual(payload.reviewedLines, reviewedLines);
+  assert.deepEqual(payload.staffIds, [null]);
+  assert.equal(payload.staffId,null);
+  assert.equal(payload.idempotencyKey,input.requestId);
+});
 test('Portable normal create retains actual appointment result and replay identity',async()=>{
   reset(appointment);assert.deepEqual(await portableCreateAppointment(input),{ok:true,data:appointment});assert.equal(state.capability,'portable.book.create');assert.equal(state.calls[0].name,'replay_pos_portable_operation');assert.equal(state.calls[0].args.p_operation_id,input.requestId);assert.equal(state.calls[0].args.p_payload.idempotencyKey,input.requestId);assert.equal(state.calls[0].args.p_payload.customerName,'Mai');
 });

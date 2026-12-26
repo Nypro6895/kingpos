@@ -29,7 +29,7 @@ const dateSource = dates.statements.filter(node => ts.isFunctionDeclaration(node
 const dateFunctions = compile(dateSource);
 
 const pure = { exports: {} };
-new Function("module", "exports", buildSync({ stdin: { contents: 'export * from "./lib/public-booking-contact";export * from "./lib/public-booking-link-selection";export * from "./lib/salon-booking-availability";', loader: "ts", resolveDir: process.cwd() }, bundle: true, platform: "node", format: "cjs", write: false }).outputFiles[0].text)(pure, pure.exports);
+new Function("module", "exports", buildSync({ stdin: { contents: 'export * from "./lib/public-booking-review";export * from "./lib/public-booking-contact";export * from "./lib/public-booking-link-selection";export * from "./lib/salon-booking-availability";', loader: "ts", resolveDir: process.cwd() }, bundle: true, platform: "node", format: "cjs", write: false }).outputFiles[0].text)(pure, pure.exports);
 
 function fixture() {
   return {
@@ -117,20 +117,112 @@ test('add-ons inherit their primary staff and ignore stale independent staff cho
   assert.equal(slot.endAt,'2026-10-13T15:10:00.000Z');
 });
 
-function loader(context) {
+test('Any retries the complete group if a later extra conflicts, keeping explicit choices fixed', async () => {
+  const context = extrasFixture(), second = '88888888-8888-4888-8888-888888888888';
+  context.settings.any_professional_enabled = true;
+  context.staff.push({id:second,display_name:'Second'});
+  context.availability_rules.push(...context.availability_rules.map(rule=>({...rule,staff_id:second})));
+  context.assignments.push(...context.assignments.map(a=>({...a,staff_id:second})));
+  context.time_blocks.push({staff_id:staffId,starts_at:'2026-10-13T15:00:00Z',ends_at:'2026-10-13T15:10:00Z'});
+  const any = {...selection,staffMode:'any',staffId:null};
+  assert.equal(atNine(await load(context,selection)), undefined);
+  const slot = atNine(await load(context,any));
+  assert.deepEqual(Array.from(slot.lines,line=>line.staffId),[second,second,second]);
+  const writes = [];
+  const api = loader(context, args => writes.push(args));
+  const create = choice => api.createPublicBooking({...choice,salonId,startAt:slot.startAt,idempotencyKey:'group-fixture',
+    customerFirstName:'Test',customerLastName:'Guest',customerPhone:'3125550101'});
+  assert.equal((await create(any)).ok,true);
+  assert.equal((await create({...selection,staffMode:'split',lineStaffIds:[second,'','']})).ok,true);
+  // Legacy checkout hashes freeze all of these flags. The full-schema test
+  // verifies that the resolver still consumes only a main service's turn.
+  assert.deepEqual(Array.from(writes[0].p_lines,line=>line.auto_assigned),[true,true,true]);
+  assert.deepEqual(Array.from(writes[1].p_lines,line=>line.auto_assigned),[false,true,true]);
+  const reviewed = { ...any, review: pure.exports.reviewedBooking(slot, 'America/Chicago', null), attemptProof: 'a'.repeat(64) };
+  assert.equal((await create(reviewed)).ok,true);
+  assert.deepEqual(Array.from(writes[2].p_lines,line=>line.auto_assigned),[true,false,false]);
+  context.time_blocks = [];
+  const extra = context.assignments.find(a=>a.staff_id===staffId && a.service_id===massageId);
+  extra.effective_start_date = '2026-10-14';
+  assert.equal(atNine(await load(context,any)).lines[0].staffId,second);
+  extra.effective_start_date = '2026-10-13';
+  extra.effective_end_date = '2026-10-13';
+  assert.equal(atNine(await load(context,any)).lines[0].staffId,staffId);
+});
+
+function opportunityFixture() {
+  const c = fixture();
+  c.settings.any_professional_enabled = true;
+  c.settings.split_staff_appointment_enabled = true;
+  const a = staffId, b = gelId, d = frenchId;
+  const shifts = c.availability_rules.slice();
+  for (const id of [b,d]) {
+    c.staff.push({id, display_name: id === b ? "B" : "C"});
+    c.assignments.push({...c.assignments[0], staff_id:id});
+    c.availability_rules.push(...shifts.map(rule => ({...rule, staff_id:id})));
+  }
+  c.staff_cycle = {last_staff_id:b, version:"10", balances:{[a]:1/6,[b]:1/6,[d]:-1/3}};
+  const request = {date:selection.date, serviceIds:[serviceId], staffMode:'any'};
+  return {c,a,b,d,request};
+}
+
+test('preview uses opportunity balances before the old cursor, never exposes or consumes them',async()=>{
+  const {c,a,b,d,request}=opportunityFixture();
+  const before=JSON.stringify(c.staff_cycle), api=loader(c);
+  for(const date of [request.date,'2026-10-14',request.date]) {
+    const slots=await api.loadPublicBookingSlots({salonId,selection:{...request,date}});
+    assert.ok(slots.length>1);
+    assert.ok(slots.every(slot=>slot.lines[0].staffId===a),'the old cursor alone would have selected C');
+  }
+  assert.equal(atNine(await load(c,{...request,staffMode:'specific',staffId:d})).lines[0].staffId,d);
+  const page=await api.getPublicBookingPageData(salonId,{serviceId});
+  assert.doesNotMatch(JSON.stringify(page),/staffCycle|balances|opportunities/);
+  assert.equal(JSON.stringify(c.staff_cycle),before);
+  c.staff_cycle.balances={[a]:0,[b]:0,[d]:0};
+  assert.equal(atNine(await load(c,request)).lines[0].staffId,d,'ties follow the last shared choice');
+});
+
+test('multiple automatic groups use virtual credit; an explicit group does not change the order',async()=>{
+  const {c,a,b,d,request}=opportunityFixture();
+  c.services.push({...c.services[0],id:massageId,name:'Second service'});
+  c.assignments.push(...c.assignments.map(row=>({...row,service_id:massageId})));
+  const group={...request,serviceIds:[serviceId,massageId]};
+  const getStaff=async selection=>Array.from(atNine(await load(c,selection)).lines,line=>line.staffId);
+  assert.deepEqual(await getStaff(group),[a,b]);
+  assert.deepEqual(await getStaff({...group,staffMode:'split',lineStaffIds:[d,null]}),[d,a]);
+  assert.deepEqual(await getStaff({...group,staffMode:'split',lineStaffIds:[a,null]}),[a,a]);
+  c.assignments[0].custom_duration_minutes=60;
+  c.time_blocks=[{staff_id:b,starts_at:'2026-10-13T15:30:00Z',ends_at:'2026-10-13T16:00:00Z'}];
+  assert.deepEqual(await getStaff({...group,staffMode:'split',lineStaffIds:[null,b]}),[b,b],
+    'A is free but their longer service would put the explicit second service into a break');
+});
+
+function loader(context, onCreate) {
   return compile(readFileSync("lib/public-booking.ts", "utf8"), {
+    "@/lib/market-payments": { marketServiceClient: () => ({ rpc: async (name) => {
+      assert.equal(name, "get_booking_opportunity_context");
+      return { data: context, error: null };
+    } }) },
     "@/lib/read-context-scope": { getReadAbortSignal: () => undefined },
     "@/lib/bookings": dateFunctions,
     "@/lib/public-booking-contact": pure.exports,
+    "@/lib/public-booking-review": pure.exports,
+    "@/lib/public-booking-attempt": { bookingAttemptKey: () => "review-v1-group-fixture" },
     "@/lib/public-booking-link-selection": pure.exports,
     "@/lib/salon-booking-availability": pure.exports,
     "@/lib/salon-operating-status": { getPublicSalonOperatingHours: async () => ({ timeZone: "America/Chicago", weeklyHours: [1,2,3,4,5,6].map(dayOfWeek=>({dayOfWeek,opensAtLocal:"09:00",closesAtLocal:"17:00"})), specialHours: [], override: null, status: { kind: "open" } }) },
     "@/lib/supabase/server": {
-      createSupabaseServerClient: () => ({ rpc: async name => ({ data: name === "get_public_booking_context" ? context : null, error: null }) }),
+      createSupabaseServerClient: () => ({ rpc: async (name,args) => {
+        if (name === "create_public_booking") {
+          onCreate(args);
+          return { data: { ok: true, booking_id: salonId, manage_token: "a".repeat(64) }, error: null };
+        }
+        return { data: name === "get_public_booking_context" ? context : null, error: null };
+      } }),
       createAuthenticatedSupabaseServerClient: async () => null,
     },
     "@/lib/content-booking": { loadPublicContentBookingOptions: async () => [] },
-    "@/lib/booking-deposit": { publicBookingDeposit: async () => null },
+    "@/lib/booking-deposit": { publicBookingDeposit: async () => null, prepareBookingDeposit: async () => null },
     "@/lib/salon-profile": { getSalonProfileMediaUrl: () => null },
     "@/lib/staff-profile": { getStaffProfileAvatarUrl: () => null },
   });

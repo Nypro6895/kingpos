@@ -95,7 +95,7 @@ export function PhoneSafety({ onRemoved }: { onRemoved?: () => void } = {}) {
   return <details className="min-w-0 px-3 text-sm text-text-primary" onToggle={event => {
     if (event.currentTarget.open) void refresh();
   }}>
-    <summary className="min-h-11 cursor-pointer py-3 font-semibold">Phone safety &amp; requests</summary>
+    <summary className="!min-h-11 cursor-pointer py-3 font-semibold">Phone safety &amp; requests</summary>
     <div className="grid min-w-0 gap-3 pb-3" aria-busy={busy}>
       {updated ? <p role="status">Request updated. Check your phone and security settings.</p> : null}
       {busy ? <p role="status">Checking…</p> : error ? <p role="alert">{error}</p> : <>

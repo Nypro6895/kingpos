@@ -7,13 +7,15 @@ import { requireCampaignOwner, readOwnerCampaigns } from "@/lib/owner-campaigns"
 import { CampaignWorkspace } from "@/app/campaigns/campaign-workspace";
 import { CampaignActivation, CampaignLoadError } from "@/app/campaigns/campaign-entry";
 import { completeCampaignCardAction } from "@/app/campaigns/credit-actions";
-import { getCurrentBusinessContext, isOwnerMembership, isSalonManageContext } from "@/lib/current-context";
+import { getCurrentBusinessContext } from "@/lib/current-context";
+import { isActiveOwnerWorkspace } from "@/lib/active-owner-workspace";
+import { MarketTargetAccessNotice } from "@/components/market-target-access-notice";
 import { confirmCampaignCheckout, cancelCampaignCheckout } from "@/lib/campaign-payments";
 import type { OwnerCampaign } from "@/types/owner-campaign";
 async function CampaignsPage({ searchParams }: { searchParams: Promise<CampaignQuery> }) {
   const context=await getCurrentBusinessContext();
   if(!context.user)redirect("/login?next=/campaigns");
-  if(!isSalonManageContext(context)||!isOwnerMembership(context.currentMembership))redirect("/my-place");
+  if (!isActiveOwnerWorkspace(context)) return <MarketTargetAccessNotice />;
   const data=await loadCampaignPage(await searchParams);
   if(data.kind==="failed")return <CampaignLoadError/>;
   if(data.kind==="inactive")return <CampaignActivation/>;

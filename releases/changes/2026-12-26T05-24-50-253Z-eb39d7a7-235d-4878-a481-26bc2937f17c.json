@@ -1,0 +1,32 @@
+{
+  "changeId": "admin-salon-reports-20261225",
+  "kind": "change",
+  "status": "working",
+  "source": {
+    "snapshot": "C:\\Reylumi-worktrees\\admin-salon-reports-20261225",
+    "commit": "5a80e97ee5fe062b22ac4225c1f7c2304b3cce55"
+  },
+  "channels": [
+    "web"
+  ],
+  "summary": "Admin salon report links, audited Explore visibility and support follow-up",
+  "files": [
+    "app/(app)/admin/reports/report-case-view.tsx",
+    "app/(app)/admin/inbox/[threadId]/page.tsx",
+    "app/(app)/admin/locations/[locationId]/page.tsx"
+  ],
+  "validation": [
+    {
+      "name": "Local integration",
+      "result": "pending"
+    }
+  ],
+  "dependencies": [
+    "admin-workspace-20261222"
+  ],
+  "id": "eb39d7a7-235d-4878-a481-26bc2937f17c",
+  "recordedAt": "2026-12-26T05:24:50.253Z",
+  "worktree": "C:\\Reylumi-worktrees\\admin-salon-reports-20261225",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

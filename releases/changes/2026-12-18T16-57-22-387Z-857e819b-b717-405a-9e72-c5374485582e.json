@@ -1,0 +1,57 @@
+{
+  "kind": "change",
+  "changeId": "store-checkout-provider-binding-20261218",
+  "status": "needs-integration",
+  "summary": "Validate saved Checkout sessions, card choice and booking deposit confirmations, including matching account, session, intent, charge and refund. Web only.",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "lib/campaign-payments.ts",
+    "lib/booking-deposit.ts",
+    "app/api/booking-payment/webhook/route.ts",
+    "tests/booking-deposit-provider-binding.test.mjs",
+    "tests/campaign-payment-delivery.test.mjs",
+    "DEPLOY_QUEUE.md",
+    "tests/booking-hosted-checkout.test.mjs"
+  ],
+  "dependencies": [
+    "store-campaign-payment-delivery-20261218"
+  ],
+  "source": {
+    "commit": "80f087579d5bd55714ac3cec67c8e976e7ffb03a",
+    "snapshot": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\frozen-payment"
+  },
+  "validation": [
+    {
+      "name": "336 web pages built, typecheck and scoped lint passed, no additional project lint issues. 227 checks passed. Optional Market database case rerun separately with all 11 checks passed. 13 Market replays passed.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\web\\summary.json"
+    },
+    {
+      "name": "248 successful offline campaign checks across provider responses and SQL ledger behavior.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\ads\\verified.json"
+    },
+    {
+      "name": "63 deposit and related checks including 33 new provider contract cases.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\deposits\\summary.json"
+    },
+    {
+      "name": "96 browser layouts and 6 checks in each of WebKit and Chromium with mock checkout.",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\hosted-browser\\summary.json"
+    },
+    {
+      "name": "Stripe acceptance in an isolated environment including connected accounts, Gift and refunds. Integrate against latest server source.",
+      "result": "pending",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\ads\\README.vi.md"
+    }
+  ],
+  "id": "857e819b-b717-405a-9e72-c5374485582e",
+  "recordedAt": "2026-12-18T16:57:22.387Z",
+  "worktree": "C:\\Reylumi-worktrees\\store-native-20261217-2359",
+  "deletedFiles": [],
+  "supersedesEvents": []
+}

@@ -119,8 +119,8 @@
 .settings-compact-v2 .settings-media-picker-content button[class~="bg-zinc-950"] {background:#0f766e;color:#fff;}
 .settings-compact-v2 .settings-website-preferences .settings-inline-disclosure .settings-field-group>legend {position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip:rect(0,0,0,0);overflow:hidden;border:0;white-space:nowrap;}
 .settings-compact-v2 .settings-pos-image-row .settings-pos-image-field {display:grid;grid-template-columns:minmax(88px,34%) minmax(0,1fr);align-items:center;gap:8px;min-height:44px;margin:0;font-size:13px;}
-.settings-compact-v2 .settings-pos-image-field input[type=file] {width:100%;min-width:0;min-height:38px;padding:0;border:0;border-radius:0;background:transparent;font-size:11px;}
-.settings-compact-v2 .settings-pos-image-field input[type=file]::file-selector-button {min-height:38px;padding:4px 6px 4px 0;border:0;background:transparent;color:#0f766e;font-size:12px;cursor:pointer;}
+.settings-compact-v2 .settings-pos-image-field input[type=file] {width:100%;min-width:0;min-height:44px;padding:0;border:0;border-radius:0;background:transparent;font-size:11px;}
+.settings-compact-v2 .settings-pos-image-field input[type=file]::file-selector-button {min-height:44px;padding:4px 6px 4px 0;border:0;background:transparent;color:#0f766e;font-size:12px;cursor:pointer;}
 .settings-compact-v2 .settings-opening-hours .opening-hours-open input:focus-visible {outline:0;}
 .settings-compact-v2 .settings-opening-hours .opening-hours-day .opening-hours-open {min-height:24px;padding:0;}
 .settings-compact-v2 .settings-opening-hours .opening-hours-day .opening-hours-open .settings-toggle-track {width:32px;height:20px;}

@@ -3,7 +3,6 @@ import type { AppLocalContext } from "./app-local-host";
 import { isExperienceOfflineGrant } from "./experience-offline-policy";
 import { isTrustedStaffOfflineBinding } from "./staff-offline-binding";
 import { ownerLocalReadArgs, ownerLocalReadName } from "./owner-local-workspace";
-import { ownerStaffReadArgs } from "./owner-staff-read-args";
 import { payrollReadArgs } from "./payroll-read-args";
 import { APP_LOCAL_EXPLORE_QUERY_KEYS } from "./app-local-explore-metadata";
 import type { TodayDashboard } from "./today-dashboard";
@@ -81,7 +80,7 @@ function defaultJobs(role: Audience, value: AppLocalContext): Job[] {
   if (role === "owner") return [
     read("/staff/today", "page.owner-today", {phase:"shell"}), ...ownerBookingJobs("/pos/book"), read("/salon-profile", "owner.salon-profile"), common[0],
     ownerPanel("/pos"), ownerPanel("/pos/ticket"), ownerPanel("/pos/report"), read("/customers", "page.owner-customers"),
-    read("/staff", "page.owner-staff"), read("/services", "page.services"), read("/payroll", "page.owner-payroll", payrollReadArgs("/payroll")), ...common.slice(1),
+    read("/services", "page.services"), read("/payroll", "page.owner-payroll", payrollReadArgs("/payroll")), ...common.slice(1),
   ];
   if (role === "staff") {
     const id = staffId(value);
@@ -126,7 +125,9 @@ function currentJobs(role: Audience, value: AppLocalContext, url: URL): Job[] {
     if (pathname === "/customers") return [read(path, "page.owner-customers", query(url, ["page", "q"]))];
     const detail = pathname.match(/^\/customers\/([^/]+)$/);
     if (detail && uuid.test(detail[1])) return [read(path, "page.owner-customer-detail", { customerId: detail[1], ...query(url, ["group"]) })];
-    if (pathname === "/staff") return [read(path, "page.owner-staff", ownerStaffReadArgs(path))];
+    // The current owner registry redirects /staff into Settings. Installed
+    // builds still have their own plan and the legacy server reader.
+    if (pathname === "/staff") return [read(path, "page.settings")];
     if (pathname === "/payroll") return [read(path, "page.owner-payroll", payrollReadArgs(path))];
   }
   if (role === "staff") {

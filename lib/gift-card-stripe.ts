@@ -1,6 +1,6 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { depositStripe } from "@/lib/booking-deposit";
+import { depositStripe, matchesBookingPaymentMode } from "@/lib/booking-deposit";
 import { marketServiceClient } from "@/lib/market-payments";
 import { REYLUMI_METADATA_BASE } from "@/lib/reylumi-config";
 
@@ -61,14 +61,33 @@ export async function prepareGiftOnline(salonId: string, amount: number, request
   if (session.status !== "open" || typeof session.url !== "string" || new URL(session.url).hostname !== "checkout.stripe.com") throw new Error("Checkout expired. Start a new purchase.");
   return { url: session.url as string, order: order.token as string };
 }
-export async function syncGiftOnline(id: string, expectedAccount?: string, forceReview = false) {
+// Stripe references can be nullable, an ID, or an expanded object.
+export function giftPaymentReference(value: unknown): string | undefined {
+  if (value == null) return undefined;
+  if (typeof value === "string" && value) return value;
+  if (typeof value === "object" && "id" in value && typeof value.id === "string" && value.id &&
+      (!("livemode" in value) || matchesBookingPaymentMode(value.livemode))) return value.id;
+  throw new Error("Invalid payment reference.");
+}
+
+type GiftEventReferences = { session?: string; intent?: string; charge?: string };
+export async function syncGiftOnline(id: string, expectedAccount?: string, forceReview = false, event: GiftEventReferences = {}) {
   const db = marketServiceClient(); const { data: order, error } = await db.from("gift_card_online_orders").select("*").eq("id", id).single();
   if (error || !order || !order.stripe_session || expectedAccount && order.stripe_account !== expectedAccount) throw new Error("Payment account mismatch.");
+  if (event.session && event.session !== order.stripe_session) throw new Error("Payment session mismatch.");
   const session = await depositStripe(`checkout/sessions/${order.stripe_session}?expand[]=payment_intent.latest_charge`, order.stripe_account);
-  if (session.metadata?.gift_card_order !== id || session.currency !== "usd" || session.amount_total !== order.amount || session.livemode !== !process.env.BOOKING_STRIPE_SECRET_KEY?.startsWith("sk_test_")) throw new Error("Payment identity mismatch.");
+  if (session.metadata?.gift_card_order !== id || session.currency !== "usd" || session.amount_total !== order.amount || !matchesBookingPaymentMode(session.livemode)) throw new Error("Payment identity mismatch.");
   if (session.payment_status !== "paid" || session.status !== "complete") return;
   const intent = session.payment_intent;
   if (!intent || intent.status !== "succeeded" || intent.currency !== "usd" || intent.amount_received !== order.amount) throw new Error("Verified payment required.");
+  const charge = intent.latest_charge;
+  const chargeId = giftPaymentReference(charge);
+  const chargeIntent = giftPaymentReference(charge?.payment_intent);
+  if (!giftPaymentReference(intent) || !matchesBookingPaymentMode(intent.livemode) ||
+      (order.payment_intent != null && order.payment_intent !== intent.id) ||
+      (intent.metadata?.gift_card_order !== undefined && intent.metadata.gift_card_order !== id) ||
+      (event.intent && event.intent !== intent.id) || (event.charge && event.charge !== chargeId) ||
+      (chargeIntent && chargeIntent !== intent.id)) throw new Error("Payment reference mismatch.");
   const fulfilled = await db.rpc("gift_card_online_fulfill", { p_order: id, p_intent: intent.id, p_refunded: forceReview ? order.amount : intent.latest_charge?.amount_refunded ?? 0 });
   if (fulfilled.error) throw new Error("Payment received; card confirmation will retry.");
 }

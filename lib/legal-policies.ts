@@ -662,6 +662,12 @@ const privacySections: LegalSection[] = [
     title: "Device / Usage / Analytics Data",
     blocks: [
       paragraph(
+        "On the web, ReyLUMI uses a temporary random session identifier in local storage to measure visits. For signed-in accounts active in the last five minutes, the platform owner can see the profile name, latest activity time, app or browser type, and approximate area inferred from the network. Guest visits are counted without a named profile. This traffic report does not store raw IP addresses or use GPS.",
+      ),
+      paragraph(
+        "A visit ends after 30 minutes of inactivity. Older traffic reports contain totals by time, access method and area for the current month and up to 12 prior months. The web traffic counter honors Global Privacy Control and Do Not Track signals.",
+      ),
+      paragraph(
         "The app uses cookies and local browser storage for login sessions, selected workspace, authentication routing, saved preferences, booking draft continuity, POS device preferences, Explore preferences, and similar product behavior.",
       ),
       paragraph(
@@ -1511,6 +1517,7 @@ export const legalDocuments = {
     description:
       "How ReyLUMI collects, uses, shares, secures, and retains personal and business information.",
     href: "/privacy",
+    lastUpdated: "December 26, 2026",
     intro:
       "How personal accounts, bookings, public content, business data, staff records, POS records, payroll records, and deletion requests are handled.",
     sections: privacySections,

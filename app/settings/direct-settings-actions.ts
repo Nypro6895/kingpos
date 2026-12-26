@@ -220,13 +220,15 @@ export async function loadDirectSettings(kind: DirectSettingsKind, targetSalonId
     case "salon-profile": {
       const { setting } = await getCurrentSalonSetting();
       if (!setting) throw new Error("Salon settings are unavailable.");
-      const [hours, readiness, canManage] = await Promise.all([
+      const [hours, readiness, canManage, canViewProfile, canManageProfile] = await Promise.all([
         getCurrentSalonOperatingHoursSettings(),
         getCurrentSalonDiscoveryReadiness(setting),
         hasPermission("salon_settings.manage", context),
+        hasPermission("salon_profile.view", context),
+        hasPermission("salon_profile.manage", context),
       ]);
       const mapLocation = await getCurrentSalonMapLocationState({context,setting});
-      return { kind, ...common, setting, hours, readiness, canManage, mapLocation } as const;
+      return { kind, ...common, setting, hours, readiness, canManage, canEditMedia: canViewProfile && canManageProfile, mapLocation } as const;
     }
     case "shortcuts":
       return {kind,...common,configuration:await getTodayQuickAccessConfiguration(context)} as const;
@@ -315,7 +317,8 @@ export async function loadDirectSettings(kind: DirectSettingsKind, targetSalonId
       } as const;
     }
     case "pos-display": {
-      await requirePermission("tickets.view", context);
+      const canManage = await hasPermission("tickets.manage", context);
+      if (!canManage) await requirePermission("tickets.view", context);
       const [view, portable, snapshot, categories] = await Promise.all([
         getCurrentSalonPosSettings(context),
         getCurrentSalonPortablePosAccessState(context),
@@ -338,7 +341,7 @@ export async function loadDirectSettings(kind: DirectSettingsKind, targetSalonId
         serviceCategories: categories.error ? null : [...new Set(
           (categories.data ?? []).map(service => service.category?.trim()).filter((category): category is string => Boolean(category)),
         )].sort(),
-        canManage: await hasPermission("tickets.manage", context),
+        canManage,
         canManagePortable: await hasPermission("salon_settings.manage", context),
       } as const;
     }

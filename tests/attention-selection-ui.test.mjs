@@ -19,6 +19,7 @@ test('Actual Attention checkbox, snapshot selection, exact ticket navigation and
   window.fetch=async(url,options)=>{const u=new URL(String(url),location.origin);const body=options?.body?JSON.parse(options.body):null;window.calls.push({url:u.pathname+u.search,body});
    if(!body){if(u.searchParams.get('mode')==='waiting')return Response.json({revisions:{[visit]:'c'.repeat(32)},ignored:waitingIgnored?[visit]:[],operations:waitingIgnored?{[visit]:'00000000-0000-4000-8000-000000000062'}:{}});return Response.json(summary(u.searchParams.get('mode')==='history'));}
    if(body.op==='selection')return Response.json({snapshotId:'00000000-0000-4000-8000-000000000051',count:total,cutoff:'2026-12-01T18:00:00Z'});
+   if(body.op==='ignore-selection'&&window.reply)return Response.json(window.reply);
    if(body.op==='ignore-selection'){const amount=body.all?62-body.items.length:body.items.length;total=62-amount;current=body.all?rows.filter(r=>body.items.some(x=>x.key===r.item_key)):rows.filter(r=>!body.items.some(x=>x.key===r.item_key));ignored=true;restored=false;return Response.json({operationId:'00000000-0000-4000-8000-000000000061',ignoredCount:amount});}
    if(body.op==='ignore-waiting'){waitingIgnored=true;return Response.json({operationId:'00000000-0000-4000-8000-000000000062'});}
    if(body.op==='undo'){if(body.operationId.endsWith('62'))waitingIgnored=false;else{total=62;current=rows;ignored=false;restored=true;}return Response.json({restoredCount:1});}
@@ -39,7 +40,7 @@ test('Actual Attention checkbox, snapshot selection, exact ticket navigation and
   assert.match(await page.locator('[data-owner-attention-item]').first().innerText(),/\$30.*\$40.*\+\$10/);
   assert.match(await page.locator('[data-owner-attention-item]').first().innerText(),/Anna.*Nhập sai giá/);
   await page.screenshot({path:output+'/attention-phone.png',fullPage:true});
-  await page.getByRole('checkbox').first().check();await page.getByRole('button',{name:'Mark ignored (1)',exact:true}).waitFor();assert.deepEqual(await page.evaluate(()=>window.targets),[],'checkbox must never open ticket');
+  await attention.getByRole('checkbox').first().check();await attention.getByRole('button',{name:'Mark ignored (1)',exact:true}).waitFor();assert.deepEqual(await page.evaluate(()=>window.targets),[],'checkbox must never open ticket');
   await page.locator('[data-owner-attention-item]').first().getByRole('button').click();assert.equal(await page.getByRole('checkbox').first().isChecked(),false,'row toggles selection while selecting');
   await page.getByRole('button',{name:'Cancel',exact:true}).click();
   await page.locator('[data-owner-attention-item]').first().getByRole('link').click();assert.equal((await page.evaluate(()=>window.targets))[0],'/pos-tickets/00000000-0000-4000-8000-000000000031?inputEvent=00000000-0000-4000-8000-000000000041');
@@ -50,8 +51,16 @@ test('Actual Attention checkbox, snapshot selection, exact ticket navigation and
   assert.equal(await page.locator('[data-actual-queue-count]').innerText(),'1');
   assert.ok((await page.evaluate(()=>window.calls)).some(c=>c.body?.op==='ignore-selection'&&c.body.all&&c.body.items.length===1),'Select all uses server snapshot plus explicit exclusions');
   await page.getByRole('button',{name:'History',exact:true}).click();await page.getByRole('heading',{name:'Attention history 61',exact:true}).waitFor();assert.equal(await page.getByRole('checkbox').count(),0,'history has no selection controls');
-  await page.getByRole('button',{name:'Undo',exact:true}).click();await page.getByText('Restored',{exact:true}).waitFor();
+  assert.equal((await page.evaluate(()=>window.calls.filter(c=>c.url.includes('mode=history')))).length,1);
+  await page.getByRole('button',{name:'Undo',exact:true}).click();await page.getByText('Restored · 1',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Back to active items',exact:true}).click();await page.getByRole('heading',{name:'Needs Attention 62',exact:true}).waitFor();
+  for(const [ignoredCount,undone,expected,undo] of [[0,false,'No items ignored · 0/2',0],[1,false,'Some items ignored · 1/2',1],[2,true,'Already restored',0]]){
+    await page.evaluate(({ignoredCount,undone})=>{window.reply={operationId:'00000000-0000-4000-8000-000000000061',ignoredCount,undone};},{ignoredCount,undone});
+    await page.getByRole('checkbox').first().check();await page.getByRole('checkbox').last().check();
+    await page.getByRole('button',{name:'Mark ignored (2)',exact:true}).click();
+    await page.getByText(expected,{exact:true}).waitFor();
+    assert.equal(await page.getByRole('button',{name:'Undo',exact:true}).count(),undo);
+  }
   const waiting=page.locator('[data-waiting-section]');await waiting.getByRole('button',{name:'Ignore',exact:true}).click();await waiting.getByText('Reminder hidden').waitFor();assert.equal(await page.locator('[data-actual-queue-count]').innerText(),'1');
   await page.screenshot({path:output+'/waiting-ignored-phone.png',fullPage:true});
   await waiting.getByRole('button',{name:'Undo',exact:true}).click();await waiting.getByText('Emily · Manicure').waitFor();

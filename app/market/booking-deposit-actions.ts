@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { marketPluginContext } from "@/lib/market-plugins";
 import { getCurrentBusinessContext } from "@/lib/current-context";
-import { bookingDepositState } from "@/lib/booking-deposit";
+import { bookingDepositState, bookingStripeConfigured } from "@/lib/booking-deposit";
 import { bookingDepositPayment } from "@/lib/booking-deposit-subscription";
 import { REYLUMI_METADATA_BASE } from "@/lib/reylumi-config";
 import type { BookingDepositSettings, BookingDepositState } from "@/types/booking-deposit";
@@ -56,7 +56,7 @@ export async function connectBookingStripeAction(targetSalonId?: string): Promis
     return await withSettingsTarget(targetSalonId, async () => {
     const { salonId } = await marketPluginContext();
     const context = await getCurrentBusinessContext();
-    if (!context.user || !process.env.BOOKING_STRIPE_CONNECT_CLIENT_ID || !process.env.BOOKING_STRIPE_SECRET_KEY) throw new Error("Stripe Connect is not configured yet.");
+    if (!context.user || !process.env.BOOKING_STRIPE_CONNECT_CLIENT_ID || !bookingStripeConfigured()) throw new Error("Stripe Connect is not configured yet.");
     const nonce = randomUUID();
     (await cookies()).set("booking-stripe-state", JSON.stringify({ nonce, salonId, owner: context.user.id, expires: Date.now() + 600000 }), { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 600 });
     const url = new URL("https://connect.stripe.com/oauth/authorize");

@@ -43,7 +43,7 @@ test('booking links use exact Stripe Checkout, preserve normal browser navigatio
 
 test('the same existing deposit session is used for initial and retry links, with no new payment request',async()=>{
   const calls=[];
-  let session={url:good,status:'open',metadata:{booking_deposit_order:order.id},currency:'usd',amount_total:2000,payment_status:'unpaid'};
+  let session={id:order.stripe_session,mode:'payment',livemode:true,client_reference_id:order.id,url:good,status:'open',metadata:{booking_deposit_order:order.id},currency:'usd',amount_total:2000,payment_status:'unpaid'};
   const fetch=async (url,init)=>{calls.push({url,method:init.method});return Response.json(session)};
   const stubs={
     'server-only':'',

@@ -455,7 +455,7 @@
         "owner"
       ],
       "entry": {
-        "href": "/salon-settings",
+        "href": "/settings?section=salon-profile",
         "label": "Open salon settings"
       },
       "prerequisite": "Select the salon you manage. Editing requires salon settings permission.",

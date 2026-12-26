@@ -47,6 +47,10 @@ function fixture() {
 
 function loader(context, monitor) {
   return compile(readFileSync("lib/public-booking.ts", "utf8"), {
+    "@/lib/market-payments": { marketServiceClient: () => ({ rpc: async (name, args) => {
+      assert.equal(name, "get_booking_opportunity_context");
+      return { data: monitor?.(name, args) ?? context, error: null };
+    } }) },
     "@/lib/bookings": dateFunctions,
     "@/lib/public-booking-contact": pure.exports,
     "@/lib/public-booking-link-selection": pure.exports,
@@ -61,7 +65,7 @@ function loader(context, monitor) {
       createAuthenticatedSupabaseServerClient: async () => null,
     },
     "@/lib/content-booking": { loadPublicContentBookingOptions: async () => [] },
-    "@/lib/booking-deposit": { publicBookingDeposit: async () => null },
+    "@/lib/booking-deposit": { publicBookingDeposit: async () => null, prepareBookingDeposit: async () => null },
     "@/lib/salon-profile": { getSalonProfileMediaUrl: () => null },
     "@/lib/staff-profile": { getStaffProfileAvatarUrl: () => null },
   });
@@ -75,7 +79,7 @@ test("guest change links load conflicts around the chosen date even beyond the d
     if(name==="get_public_booking_by_manage_token") return {ok:true,
       booking:{id:salonId,salon_id:salonId,start_at:start,end_at:end,timezone:"America/Chicago",can_change:true},
       lines:[{service_id:serviceId,staff_id:staffId,scheduled_start_at:start,scheduled_end_at:end,duration_minutes:45}]};
-    if(name==="get_public_booking_context"){
+    if(name==="get_booking_opportunity_context"){
       reads.push(args);
       const blocked=args.p_range_start<=start&&args.p_range_end>end;
       return {...context,time_blocks:blocked?[{staff_id:staffId,starts_at:start,ends_at:end}]:[]};
@@ -105,7 +109,7 @@ test("metadata-first public entry avoids future conflict transfer while exact se
   const selected = await api.getPublicBookingPageData(salonId, query, pure.exports.publicBookingEntryReadOptions(query));
   assert.equal(selected.initialSelection.startAt, "2026-10-13T14:00:00.000Z"); assert.equal(selected.initialSelection.initialStep, 3);
   assert.equal(selected.availabilityResolved, true);
-  assert.equal(Date.parse(calls.find(call => call.name === "get_public_booking_context").args.p_range_end) - Date.parse(calls.find(call => call.name === "get_public_booking_context").args.p_range_start), 3 * 86400000);
+  assert.equal(Date.parse(calls.find(call => call.name === "get_booking_opportunity_context").args.p_range_end) - Date.parse(calls.find(call => call.name === "get_booking_opportunity_context").args.p_range_start), 3 * 86400000);
 });
 
 test("the direct booking link stays open before a required professional is selected", async () => {
@@ -229,6 +233,82 @@ test("an enabled invalid online window fails closed while disabled legacy settin
     context.settings.online_booking_window_enabled = false;
     assert.equal((await loader(context).getPublicBookingPageData(salonId, {})).settings.onlineBookingWindowEnabled, false);
   }
+});
+
+function longDay(interval) {
+  const context = fixture();
+  context.services[0].duration_minutes = 30;
+  context.settings.slot_interval_minutes = interval;
+  context.availability_rules = [2, 3].map(day_of_week => ({
+    staff_id: staffId, rule_type: "working", day_of_week, starts_at_local: "09:00:00", ends_at_local: "19:00:00",
+  }));
+  return context;
+}
+
+test("one complete day survives exact links, earliest-day search and the 24/36/96 former cutoffs", async () => {
+  const date = "2026-10-13", startAt = "2026-10-13T23:30:00.000Z";
+  const selection = { date, serviceId, staffId, staffMode: "specific" };
+  for (const [interval, count] of [[15, 39], [10, 58], [5, 115]]) {
+    const api = loader(longDay(interval));
+    const slots = await api.loadPublicBookingSlots({ salonId, selection });
+    assert.equal(slots.length, count);
+    assert.equal(slots.at(-1).startAt, startAt);
+    const earliest = await api.loadPublicBookingSlots({ salonId, selection: { ...selection, date: "2026-10-14", findEarliest: true } });
+    assert.equal(earliest.length, count);
+    assert.ok(earliest.every(slot => slot.date === date));
+    const page = await api.getPublicBookingPageData(salonId, { serviceId, staffId, startAt });
+    assert.equal(page.slots.length, count);
+    assert.equal(page.initialSelection.startAt, startAt);
+    assert.equal(page.initialSelection.initialStep, 3);
+  }
+});
+
+test("late starts work for create, guest and account moves, but an off-grid start still fails", async () => {
+  const context = longDay(5), token = "a".repeat(64), writes = [];
+  const startAt = "2026-10-13T23:30:00.000Z", offGrid = "2026-10-13T23:29:00.000Z";
+  const selection = { date: "2026-10-13", serviceId, staffId, staffMode: "specific" };
+  const api = loader(context, (name, args) => {
+    if (name === "get_public_booking_by_manage_token") return { ok: true,
+      booking: { id: salonId, salon_id: salonId, start_at: "2026-10-13T14:00:00Z", end_at: "2026-10-13T14:30:00Z", timezone: "America/Chicago", can_change: true },
+      lines: [{ service_id: serviceId, staff_id: staffId, scheduled_start_at: "2026-10-13T14:00:00Z", scheduled_end_at: "2026-10-13T14:30:00Z", duration_minutes: 30 }] };
+    if (name === "create_public_booking" || name === "reschedule_public_booking_by_manage_token") {
+      writes.push(args);
+      return { ok: true, booking_id: salonId, manage_token: token };
+    }
+  });
+  const create = value => api.createPublicBooking({ ...selection, salonId, startAt: value, idempotencyKey: "late-start-fixture",
+    customerFirstName: "Test", customerLastName: "Guest", customerPhone: "3125550101" });
+  assert.equal((await create(startAt)).ok, true);
+  assert.equal((await create(offGrid)).code, "unavailable_slot");
+  assert.equal((await api.getGuestManagePageData(token)).slots.length, 115);
+  assert.equal((await api.loadGuestManageSlots({ token, date: selection.date })).length, 115);
+  assert.equal((await api.rescheduleGuestBooking({ token, startAt })).ok, true);
+  assert.equal((await api.rescheduleGuestBooking({ token, startAt: offGrid })).code, "unavailable_slot");
+  assert.deepEqual(writes.map(args => args.p_start_at), [startAt, startAt]);
+  const move = { salonId, bookingId: salonId, selection };
+  assert.equal((await api.loadPublicBookingRescheduleSlots(move)).length, 115);
+  assert.equal((await api.loadPublicBookingRescheduleSlots({ ...move, targetStart: startAt }))[0].startAt, startAt);
+  assert.equal((await api.loadPublicBookingRescheduleSlots({ ...move, targetStart: offGrid })).length, 0);
+});
+
+test("staff shifts override only an effective weekday and shared breaks still apply", async () => {
+  const context = longDay(15), api = loader(context);
+  const selection = { date: "2026-10-13", serviceId, staffId, staffMode: "specific" };
+  const shared = { ...context.availability_rules[0], staff_id: null };
+  const personal = { ...shared, staff_id: staffId, starts_at_local: "10:00:00" };
+  context.availability_rules = [shared, { ...personal, day_of_week: 3 },
+    { ...personal, effective_start_date: "2026-10-14" }, { ...personal, effective_end_date: "2026-10-12" },
+    { ...shared, rule_type: "break", starts_at_local: "11:00:00", ends_at_local: "11:30:00" },
+    { ...personal, rule_type: "break", starts_at_local: "13:00:00", ends_at_local: "13:30:00" }];
+  const load = () => api.loadPublicBookingSlots({ salonId, selection });
+  const sharedSlots = await load();
+  assert.equal(sharedSlots[0].startAt, "2026-10-13T14:00:00.000Z");
+  assert.equal(sharedSlots.length, 33);
+  context.availability_rules.push({ ...personal, effective_start_date: selection.date, effective_end_date: selection.date });
+  const overrides = await load();
+  assert.equal(overrides[0].startAt, "2026-10-13T15:00:00.000Z");
+  assert.equal(overrides.length, 29);
+  assert.ok(!overrides.some(slot => ["2026-10-13T16:00:00.000Z", "2026-10-13T18:00:00.000Z"].includes(slot.startAt)));
 });
 
 test("public slot reads intersect salon opening hours and special closures with staff working hours", async () => {

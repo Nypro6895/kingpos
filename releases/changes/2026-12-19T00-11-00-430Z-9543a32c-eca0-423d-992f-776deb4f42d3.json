@@ -1,0 +1,46 @@
+{
+  "kind": "change",
+  "changeId": "owner-attention-read-once-20261218",
+  "summary": "Reuse daily reconciliation and eligible ticket snapshots within each Owner Attention read. No change to amounts, filters, API, roles or access. DB-only under the web release channel. Apply the guarded migration only after staging checks.",
+  "status": "ready",
+  "channels": [
+    "web"
+  ],
+  "files": [
+    "supabase/migrations/20261218235500_owner_attention_read_once.sql",
+    "tests/owner-attention-read-once.integration.test.mjs",
+    "DEPLOY_QUEUE.md"
+  ],
+  "dependencies": [],
+  "source": {
+    "snapshot": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\ios-recovery\\owner-attention\\frozen",
+    "commit": "1af6b251b87e7509fe5fd5e50de702f37b004aca"
+  },
+  "validation": [
+    {
+      "name": "16 focused tests including real reader chain, history, ACLs, data identity and refusal on drift",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\ios-recovery\\owner-attention\\regression.tap"
+    },
+    {
+      "name": "PGlite results matched for seven 48-ticket fixtures against the proposed migration and its reversal",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\ios-recovery\\owner-attention\\performance-check\\compared.json"
+    },
+    {
+      "name": "Matched hosted catalog and checked frozen files, targeted ESLint and TypeScript",
+      "result": "passed",
+      "evidence": "C:\\Reylumi\\artifacts\\store-preflight-20261217\\followup-20261218\\ios-recovery\\owner-attention\\summary.json"
+    }
+  ],
+  "id": "9543a32c-eca0-423d-992f-776deb4f42d3",
+  "recordedAt": "2026-12-19T00:11:00.430Z",
+  "worktree": "C:\\Reylumi-worktrees\\owner-attention-read-20261218-1756",
+  "deletedFiles": [],
+  "supersedesEvents": [],
+  "fileHashes": {
+    "supabase/migrations/20261218235500_owner_attention_read_once.sql": "a3fdf527338228d5c82966950c96cc7f055b32fd7aec4d03f3087ea016e525b1",
+    "tests/owner-attention-read-once.integration.test.mjs": "4f5076e246256f55a53e2e1238a20e574ff2865ce5bbcd0086b342960f886e68",
+    "DEPLOY_QUEUE.md": "760ebefc2a9b1180948832b58f774e502db1488026c618e57b5bcbabf715a5fd"
+  }
+}

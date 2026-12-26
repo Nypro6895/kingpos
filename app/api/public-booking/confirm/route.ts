@@ -13,6 +13,9 @@ export async function POST(request: Request) {
     const input = JSON.parse(raw) as PublicBookingCreateInput;
     if (input?.expectedAccountId != null && (typeof input.expectedAccountId !== "string" || !uuid.test(input.expectedAccountId))) throw new SyntaxError();
     if (!input || typeof input !== "object" || Array.isArray(input) || typeof input.salonId !== "string" || !uuid.test(input.salonId)) throw new SyntaxError();
+    if (input.review !== undefined && (typeof input.review !== "string" || input.review.length > 24000)) throw new SyntaxError();
+    if (input.retry !== undefined && typeof input.retry !== "boolean") throw new SyntaxError();
+    if (input.attemptProof !== undefined && (typeof input.attemptProof !== "string" || !/^[a-f0-9]{64}$/.test(input.attemptProof))) throw new SyntaxError();
     for (const value of [input.customerEmail, input.customerFirstName, input.customerLastName, input.customerPhone, input.honeypot, input.idempotencyKey, input.inspirationId, input.lookId, input.publicNotes, input.serviceId, input.staffId, input.startAt, input.date, input.source, input.sourceReferenceType, input.staffMode]) {
       if (value != null && (typeof value !== "string" || value.length > 4000)) throw new SyntaxError();
     }

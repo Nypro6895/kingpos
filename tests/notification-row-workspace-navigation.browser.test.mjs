@@ -16,7 +16,7 @@ createRoot(document.getElementById('root')).render(<details open data-dismissibl
 const mocks = {
   'next/link': `import React from'react';export default function Link({href,prefetch,children,onClick,...props}){return<a {...props} href={href} data-next-link='true' data-prefetch={String(prefetch)} onClick={event=>{onClick?.(event);if(!event.defaultPrevented){event.preventDefault();window.rowFixture.nextClicks.push(href);}}}>{children}</a>;}`,
   '@/components/experience-scope': `export const useExperienceScope=()=>({context:window.rowFixture.context,validate:async()=>true});`,
-  '@/components/workspace-language': `import React from'react';export const WorkspaceText=({text})=><>{text}</>;export const useWorkspaceTranslation=()=>text=>text;`,
+  '@/components/workspace-language': `import React from'react';export const WorkspaceText=({text})=><>{text}</>;export const useWorkspaceLocale=()=>'en-US';export const useWorkspaceTranslation=()=>text=>text;`,
   '@/lib/notification-client': `export const NOTIFICATIONS_VIEWED='fixture-viewed';export const NOTIFICATIONS_REFRESH='fixture-refresh';export const queueViewedNotification=id=>window.rowFixture.viewed.push(id);export const readFeedItems=items=>items;`,
   '@/app/notifications/actions': `export const runNotificationBookingAction=async()=>{throw Error('No mutations in row navigation');};`,
   '@/app/staff/actions': `export const acceptStaffInviteByRequestFormAction=()=>{};export const declineStaffInviteByRequestFormAction=()=>{};export const cancelStaffSalonApplicationFormAction=()=>{};`,

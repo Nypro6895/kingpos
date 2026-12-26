@@ -11,5 +11,5 @@ export function ExploreInitialEditorialProvider({viewerId,discovery,page,checked
 }
 export function useExploreInitialEditorial(discovery:ExploreFeedDiscoveryOptions,viewerId:string|null){
  const initial=useContext(InitialEditorial);
- return initial&&initial.viewerId===viewerId&&initial.signature===signature(discovery)&&initial.checkedAt<=Date.now()&&Date.now()-initial.checkedAt<30_000?initial.page:undefined;
+ return initial&&initial.viewerId===viewerId&&initial.signature===signature(discovery)?initial:undefined;
 }

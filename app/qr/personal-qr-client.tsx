@@ -87,7 +87,7 @@ export function PersonalQrClient({ viewerId, initial, initialError, entry, initi
   return <main className={styles.page} data-personal-qr>
     <h1 data-personal-qr-title><WorkspaceText text={catalog ? "Choose services" : visit?.appointmentId ? "Checked in to your appointment" : visitId ? "Your check-in" : "My QR"} /></h1>
     {!online && <p role="status" className={styles.notice}><WorkspaceText text="Offline. Showing the last saved status and prices." /></p>}
-    {error && <div role="alert" className={styles.notice}><WorkspaceText text={error} /><div><button type="button" disabled={!online || busy} onClick={() => void refresh()}><WorkspaceText text="Refresh" /></button> <Link href="/account"><WorkspaceText text="Account" /></Link></div></div>}
+    {error && <div role="alert" className={styles.notice}><WorkspaceText text={error} /><div><button type="button" disabled={!online || busy} onClick={() => void refresh()}><WorkspaceText text="Refresh" /></button> <Link href="/settings?section=personal-profile"><WorkspaceText text="Account" /></Link></div></div>}
     {catalog ? <section className={styles.card} aria-label="Choose check-in services">
       <h2><WorkspaceText text="Hello," /> {customerName.split(/\s+/)[0].toUpperCase()}!</h2>
       <p className={styles.muted}><SalonName name={catalog.salonName} salonId={catalog.salonId}/></p>

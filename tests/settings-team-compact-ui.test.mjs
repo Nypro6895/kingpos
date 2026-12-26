@@ -15,6 +15,8 @@ import{TeamSettingsPanel,PayrollSettingsPanel}from'./app/settings/team-payroll-p
 import{ShortcutsSettingsPanel}from'./app/settings/shortcuts-settings-panel';
 import{SettingsChildPages}from'./app/settings/settings-child-pages';
 import{RequestsWorkspace}from'./app/staff/requests-workspace';
+import{PublicTeamSettingsEditor}from'./app/salon-settings/public-team-settings-editor';
+import{StaffCreationPermission}from'./app/staff/appointments/staff-create-appointment';
 const staff=(id,name,order)=>({id,updated_at:'2026-12-08T10:00:00.000Z',salon_id:'qa-salon',display_name:name,staff_profile_display_name:name,staff_profile_avatar_url:null,first_name:name,last_name:'Example',email:null,phone:null,job_title:'Technician',is_active:true,pos_enabled:true,online_booking_enabled:true,profile_display_order:order,salon_profile_content_posting_enabled:false,public_profile_visible:true,public_bio:null,specialties:[],account_user_id:null,user_id:null,connected_user:null,public_profile_photo_path:null});
 const members=[staff('alice','Alice',5),staff('bob','Bob',9)];
 const setup={salonId:'qa-salon',staff:members,services:[{id:'one',name:'Manicure',is_active:true,online_booking_enabled:true,booking_parent_service_id:null},{id:'two',name:'Pedicure',is_active:true,online_booking_enabled:true,booking_parent_service_id:null}],assignments:[{staff_id:'alice',service_id:'one',is_active:true,online_bookable:true}],availabilityRules:[],timeBlocks:[],timezone:'America/Chicago',readinessByStaffId:{alice:{ready:true,reasons:[],staffId:'alice'},bob:{ready:false,reasons:[],staffId:'bob'}},permissions:{canManageAssignments:true,canManageAvailability:true,canManageBooking:true,canManageServices:true,canManageStaff:true,canViewAssignments:true}};
@@ -27,9 +29,16 @@ const shortcuts={selected:[{id:'bookings',label:'Bookings'},{id:'pos',label:'POS
 window.qaCodes=new Map();window.qaCalls=[];window.qaFail=false;window.qaTeam=team;window.qaReloadFail=false;
 window.qaRecord=async(kind,args)=>{window.qaCalls.push({kind,args});if(window.qaFail)return{ok:false,error:'Fixture save failed'};if(kind==='staff'&&!args[1].staff_id){window.qaPendingStaff=staff(args[1].creation_request_id,args[1].display_name,10);return {ok:true,staffId:window.qaPendingStaff.id};}if(kind==='public-team'){args[2].forEach((id,index)=>{members.find(member=>member.id===id).profile_display_order=index;});}return{ok:true,staffId:'created'};};
 function App(){const[view,setView]=useState('team'),[rev,setRev]=useState(0),[inviteTarget,setInviteTarget]=useState(inviteFromUrl);useEffect(()=>{const restore=()=>setInviteTarget(inviteFromUrl());window.addEventListener('popstate',restore);return()=>window.removeEventListener('popstate',restore);},[]);window.qaNavigateToInvite=href=>{history.pushState(history.state,'',href);setInviteTarget(inviteFromUrl());};window.qaRefresh=async()=>{if(window.qaReloadFail)throw Error('Fixture reload failed');if(window.qaPendingStaff){members.push(window.qaPendingStaff);window.qaPendingStaff=null;}setRev(value=>value+1);};window.qaChangeStaffRevision=()=>{members[0].updated_at='2026-12-08T11:00:00.000Z';setRev(value=>value+1);};window.qaView=kind=>{history.replaceState(null,'',location.pathname);setView(kind);setRev(value=>value+1);};return <><div className="fixture-caption">Actual Settings components · synthetic data/actions · Chromium only</div><div className="settings-style settings-hub compact-settings settings-compact-v2" data-revision={rev}><SettingsChildPages key={view} label="Settings" resetKey={view}>{view==='team'?<TeamSettingsPanel data={team} onSaved={window.qaRefresh} requestTools={window.__reylumiAppLocalContext ? undefined : requestsFor(inviteTarget)}/>:view==='payroll'?<PayrollSettingsPanel data={payroll} onSaved={window.qaRefresh}/>:<ShortcutsSettingsPanel salonId="qa-salon" configuration={shortcuts} onSaved={window.qaRefresh}/>}</SettingsChildPages></div></>;}
-createRoot(document.getElementById('root')).render(<App/>);
+const root=createRoot(document.getElementById('root'));
+window.qaOpenAccess=()=>{
+ const permissions=members.map((m,i)=>({id:m.id,displayName:m.display_name,jobTitle:m.job_title,isActive:!i,onlineBookingEnabled:true,profileDisplayOrder:m.profile_display_order,salonProfileContentPostingEnabled:false}));
+ const tools=<div className="grid min-w-0 gap-4"><StaffCreationPermission salonId={team.salonId}/><PublicTeamSettingsEditor members={permissions} canManageSettings permissionsSalonId={team.salonId} onSaved={async()=>{}}/></div>;
+ root.render(<div className="settings-style settings-hub compact-settings settings-compact-v2"><SettingsChildPages label="Staff"><TeamSettingsPanel data={team} accessTools={tools} onSaved={async()=>{}}/></SettingsChildPages></div>);
+};
+root.render(<App/>);
 `;
 const stubs={
+ '@/app/salon-settings/actions':`export async function updateStaffPublicTeamBatchAction(input){window.qaCalls.push(input);return window.qaFail?{error:'Server unavailable',updatedCount:0}:{error:null,updatedCount:input.changes.length}}`,
  '@/components/workspace-language':`export const WorkspaceText=({text})=>text;export const useWorkspaceTranslation=()=>s=>s;export const useWorkspaceLocale=()=>"en-US";`,
  'next/navigation':`export const usePathname=()=>'/settings';export const useSearchParams=()=>new URLSearchParams();export const useRouter=()=>({refresh(){},replace(){}});`,
  'next/link':`export default function Link({href,children,...props}){return <a href={href} {...props}>{children}</a>;}`,
@@ -58,6 +67,53 @@ const pause=page=>page.waitForTimeout(60);
 const selectView=async(page,view)=>{await page.evaluate(view=>window.qaView(view),view);await pause(page);};
 const teamStaff=(page,id)=>page.locator('#staff-'+id);
 async function noOverflow(page){assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);}
+
+test('Staff tools keep permission changes in the chosen salon and preserve edits on failure',{timeout:60000},async()=>{
+ const fixture=await localFixture();
+ const executablePath=process.env.TEST_BROWSER_PATH??['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
+ const browser=await chromium.launch({executablePath,headless:true});
+ try {
+  const page=await browser.newPage({viewport:{width:320,height:568}});
+  page.setDefaultTimeout(5000);
+  const errors=[],writes=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
+  await page.route('**/api/staff/create-appointment*',route=>{
+    const request=route.request();
+    if(request.method()==='POST')writes.push(request.postDataJSON());
+    return route.fulfill({json:{enabled:request.method()!=='POST'}});
+  });
+  await page.goto(fixture.url);
+  await page.evaluate(()=>window.qaOpenAccess());
+  await page.getByLabel('Staff tools',{exact:true}).click();
+  await page.getByRole('button',{name:'Booking & posting access',exact:true}).click();
+  const panel=page.locator('#staff-booking-access');
+  const toggle=panel.getByRole('switch',{name:'Staff can create appointments'});
+  await toggle.click();
+  await page.waitForFunction(()=>document.querySelector('#staff-appointment-permission [role=switch]')?.getAttribute('aria-checked')==='false');
+  assert.deepEqual(writes,[{salonId:'qa-salon',action:'permission',enabled:false}]);
+  assert.equal(await panel.getByText('Display order',{exact:true}).count(),0);
+  await panel.getByText('Apply to all staff',{exact:true}).click();
+  for(const [width,height] of [[320,568],[360,800],[375,812],[390,844],[414,896],[430,932],[768,1024],[820,1180],[1024,1366]].flatMap(([w,h])=>[[w,h],[h,w]]).concat([[1280,720],[1366,768],[1440,900],[1920,1080]])){
+    await page.setViewportSize({width,height});
+    await noOverflow(page);
+    assert.ok(await panel.getByRole('button',{name:'Salon Profile posting: On for active'}).isVisible());
+    assert.deepEqual(await panel.locator('button:visible').evaluateAll(buttons=>buttons.filter(b=>b.getBoundingClientRect().height<44).map(b=>b.textContent)),[]);
+  }
+  await panel.getByRole('button',{name:'Salon Profile posting: On for active'}).click();
+  await page.evaluate(()=>{window.qaFail=true});
+  const save=panel.getByRole('button',{name:'Save changes'});
+  await save.click();
+  await panel.getByRole('alert').waitFor();
+  assert.equal(await panel.getByRole('switch',{name:'Alice: Allow Salon Profile posting'}).isChecked(),true);
+  assert.equal(await panel.getByRole('switch',{name:'Bob: Allow Salon Profile posting'}).isChecked(),false);
+  await page.evaluate(()=>{window.qaFail=false});
+  await save.click();
+  await panel.getByText('1 staff setting saved.',{exact:true}).waitFor();
+  assert.deepEqual(await page.evaluate(()=>window.qaCalls.at(-1)),{salonId:'qa-salon',changes:[{staffId:'alice',salonProfileContentPostingEnabled:true}]});
+  assert.deepEqual(errors,[]);
+ } finally {await browser.close();await fixture.close();}
+});
 
 test('Team, public order, shortcuts and payroll preserve existing action payloads and compact child forms',{timeout:90000},async()=>{
  mkdirSync(output,{recursive:true});const fixture=await localFixture();const executablePath=process.env.TEST_BROWSER_PATH??['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync);const browser=await chromium.launch({executablePath,headless:true});const results=[];

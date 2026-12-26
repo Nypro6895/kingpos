@@ -188,7 +188,7 @@ export function TaxEntry({
         </Link>
         <TaxAccountMenu label={<>{profile.display_name} · Tax</>}>
           <button onClick={() => setView("profile")}>Tax profile</button>
-          <Link href="/settings/login-security">Security & sessions</Link>
+          <Link href="/settings?section=login-security">Security & sessions</Link>
           {workspaces
             .filter((w) => w.type !== "tax")
             .map((w) => (

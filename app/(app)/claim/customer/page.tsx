@@ -113,7 +113,7 @@ function StatusState({ status }: { status: string }) {
         {!success ? (
           <Link
             className="inline-flex min-h-11 items-center justify-center rounded-full border border-border-subtle px-4 text-sm font-bold text-text-primary transition hover:border-brand-orange/50"
-            href="/account"
+            href="/settings?section=personal-profile"
           >
             Account
           </Link>
